@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-forest-score-too-good",
+  "version": 1,
+  "title": "The farm score that is too good to be true",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "out-of-bag",
+      "random-forest",
+      "debugging"
+    ],
+    "patterns": [
+      "boolean-mask",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea of the out-of-bag score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T m n C`: trees, draws per tree, farms, classes. Then come `T` lines with the `m` rows each tree learned from, `T` lines with the `n` votes of each tree, and one line with the `n` true classes.",
+  "output_format": "For every case one line: the score with 6 decimals and the number of farms that were not skipped. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 300`\n- `1 ≤ m, n ≤ 2000`\n- `2 ≤ C ≤ 6`\n- `the sum of T · m and the sum of T · n over all cases ≤ 60000 each`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of T * m is at most 60000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of T * n is at most 60000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "draw",
+      "type": "int",
+      "min": 0,
+      "max": 1999
+    },
+    {
+      "name": "vote",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every farm is skipped the score is 0.000000 and the count is 0.",
+    "ties": "Equal votes go to the smallest class number.",
+    "floating": "The score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-starter-as-given.py"
+      },
+      "expect": "WA",
+      "why": "Lets exactly the trees vote that learned from the farm, so it scores what they know by heart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-tree-votes.py"
+      },
+      "expect": "WA",
+      "why": "Drops the table and lets every tree vote, so the trees that know the answer still help."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skipped-farms-get-class-zero.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the farms without a voter; their empty counts turn into the answer 0 and spoil the share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 4 2\n0 1 1 0\n2 0 2 3\n0 1 0 2\n0 1 0 1\n1 1 0 1\n0 0 0 0\n0 1 1 1\n",
+          "expected": "0.333333 3\n",
+          "explanation": "Farm 0 is in all three piles, so it is skipped. Farm 1 is judged by tree 1 alone (class 1, right), farm 2 by tree 0 alone (class 0, wrong). For farm 3 trees 0 and 2 say 1 and 0; the tie gives class 0, wrong."
+        },
+        {
+          "input": "1\n1 2 2 2\n0 1\n1 0\n1 0\n",
+          "expected": "0.000000 0\n",
+          "explanation": "The only tree learned from both farms. Nobody may vote, so both are skipped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2\n0\n1\n1\n",
+          "note": "one farm, one tree that learned from it"
+        },
+        {
+          "input": "1\n1 1 2 2\n0\n0 1\n1 1\n",
+          "note": "one voter for one of two farms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3 3\n0\n1\n2\n2 1 0\n2 1 0\n2 0 0\n2 1 0\n",
+          "note": "one draw per tree: almost every tree may vote"
+        },
+        {
+          "input": "1\n6 1 2 6\n1\n1\n1\n1\n1\n1\n5 0\n4 0\n3 0\n2 0\n1 0\n0 0\n0 5\n",
+          "note": "six classes, all votes different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2\n0 1\n1 0\n0 1 1\n0 1 1\n0 1 1\n",
+          "note": "a skipped farm of class 0 must not count as right"
+        },
+        {
+          "input": "1\n2 2 3 2\n0 1\n1 0\n1 1 1\n1 1 1\n1 1 1\n",
+          "note": "a skipped farm of class 1 must not count as wrong"
+        },
+        {
+          "input": "1\n4 2 2 2\n0 0\n0 0\n1 1\n1 1\n1 0\n1 0\n0 1\n0 1\n1 1\n",
+          "note": "trees that learned the farm are right, the others wrong"
+        },
+        {
+          "input": "1\n3 2 3 3\n0 1\n1 1\n2 0\n0 1 2\n2 1 1\n0 0 2\n2 1 2\n",
+          "note": "as many farms as trees, so a wrong axis still runs"
+        },
+        {
+          "input": "1\n2 1 2 3\n0\n0\n0 2\n0 1\n0 1\n",
+          "note": "a tie between classes 1 and 2"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          8,
+          8,
+          3,
+          "same"
+        ],
+        [
+          13,
+          40,
+          9,
+          5,
+          7,
+          4,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          3,
+          12,
+          4,
+          2,
+          "all"
+        ],
+        [
+          15,
+          40,
+          8,
+          6,
+          6,
+          6,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          4,
+          10,
+          12,
+          3,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30,
+          2000,
+          2000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          200,
+          200,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8,
+          1500,
+          1500,
+          3,
+          "full"
+        ],
+        [
+          32,
+          1,
+          3,
+          2000,
+          2000,
+          2,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the first sample and work out on paper which trees may vote for farm 0. Then print which trees the program lets vote.",
+    "Say in words what a `True` in the table `seen` means, and then what the counting line does with it.",
+    "A tree that learned from a farm knows its answer by heart. The table is filled rightly; it is the side of the table that votes which is wrong."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T (m + C))",
+      "space": "O(T m)",
+      "summary": "For every farm, go over all the trees, look for the farm in the tree's own list and count the vote only when it is not there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T (m + n C))",
+      "space": "O(T n)",
+      "summary": "Mark for each tree the farms it learned from, count the votes only where the mark is missing, and average over the farms with at least one vote."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with one row per tree and one column per farm. Filled cells are farms the tree learned from. Farm by farm, the trees that may vote light up with their class, and the fair score grows below. With few trees some farms have no voter.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"trees","kind":"choice","label":{"en":"Trees","hi-Latn":"Trees"},"values":["3","6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Farm 0: 1 of 3 trees never met it. Votes for class 0, 1, 2: 1, 0, 0. The answer 0 is right.","hi-Latn":"Khet 0: 3 mein se 1 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 0. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["0","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[["main","mute","mute",null,"mute",null,"mute","mute","mute",null],["second","mute",null,"mute","mute",null,"mute","mute",null,null],["second","mute",null,"mute",null,"mute","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0",null,null,null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"1 of 1","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 1: all 3 trees learned from it. Nobody may vote, so it is skipped.","hi-Latn":"Khet 1: saare 3 trees isse seekh chuke hain. Koi vote nahi de sakta, isliye ye chhoot jaata hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[[null,"second","mute",null,"mute",null,"mute","mute","mute",null],["mute","second",null,"mute","mute",null,"mute","mute",null,null],["mute","second",null,"mute",null,"mute","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-",null,null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"1 of 1","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 2: 2 of 3 trees never met it. Votes for class 0, 1, 2: 0, 2, 0. The answer 1 is right.","hi-Latn":"Khet 2: 3 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 0, 2, 0. Jawab 1 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","1","in","in","","in","in","",""],["in","in","1","in","","in","in","in","",""]],"tones":[[null,"mute","second",null,"mute",null,"mute","mute","mute",null],["mute","mute","main","mute","mute",null,"mute","mute",null,null],["mute","mute","main","mute",null,"mute","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1",null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"2 of 2","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 3: 1 of 3 trees never met it. Votes for class 0, 1, 2: 1, 0, 0. The answer 0 is wrong.","hi-Latn":"Khet 3: 3 mein se 1 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 0. Jawab 0 galat hai."},"panels":[{"type":"cells","rows":[["","in","in","0","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[[null,"mute","mute","main","mute",null,"mute","mute","mute",null],["mute","mute",null,"second","mute",null,"mute","mute",null,null],["mute","mute",null,"second",null,"mute","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0",null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"2 of 3","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"0.67","tone":"main"}]},{"caption":{"en":"Farm 4: 1 of 3 trees never met it. Votes for class 0, 1, 2: 1, 0, 0. The answer 0 is right.","hi-Latn":"Khet 4: 3 mein se 1 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 0. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","0","in","in","in","",""]],"tones":[[null,"mute","mute",null,"second",null,"mute","mute","mute",null],["mute","mute",null,"mute","second",null,"mute","mute",null,null],["mute","mute",null,"mute","main","mute","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0",null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"3 of 4","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"0.75","tone":"main"}]},{"caption":{"en":"Farm 5: 2 of 3 trees never met it. Votes for class 0, 1, 2: 1, 0, 1. The answer 0 is right.","hi-Latn":"Khet 5: 3 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 1. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","2","in","in","in",""],["in","in","","in","in","0","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[[null,"mute","mute",null,"mute","main","mute","mute","mute",null],["mute","mute",null,"mute","mute","main","mute","mute",null,null],["mute","mute",null,"mute",null,"second","mute","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0","0",null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good","good",null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"4 of 5","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"0.80","tone":"main"}]},{"caption":{"en":"Farm 6: all 3 trees learned from it. Nobody may vote, so it is skipped.","hi-Latn":"Khet 6: saare 3 trees isse seekh chuke hain. Koi vote nahi de sakta, isliye ye chhoot jaata hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[[null,"mute","mute",null,"mute",null,"second","mute","mute",null],["mute","mute",null,"mute","mute",null,"second","mute",null,null],["mute","mute",null,"mute",null,"mute","second","mute",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0","0","-",null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good","good","mute",null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"4 of 5","tone":"good"},{"label":"Skipped","value":"2","tone":"mute"},{"label":"Score","value":"0.80","tone":"main"}]},{"caption":{"en":"Farm 7: all 3 trees learned from it. Nobody may vote, so it is skipped.","hi-Latn":"Khet 7: saare 3 trees isse seekh chuke hain. Koi vote nahi de sakta, isliye ye chhoot jaata hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""]],"tones":[[null,"mute","mute",null,"mute",null,"mute","second","mute",null],["mute","mute",null,"mute","mute",null,"mute","second",null,null],["mute","mute",null,"mute",null,"mute","mute","second",null,null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0","0","-","-",null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good","good","mute","mute",null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"4 of 5","tone":"good"},{"label":"Skipped","value":"3","tone":"mute"},{"label":"Score","value":"0.80","tone":"main"}]},{"caption":{"en":"Farm 8: 2 of 3 trees never met it. Votes for class 0, 1, 2: 1, 0, 1. The answer 0 is right.","hi-Latn":"Khet 8: 3 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 1. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","0",""],["in","in","","in","","in","in","in","2",""]],"tones":[[null,"mute","mute",null,"mute",null,"mute","mute","second",null],["mute","mute",null,"mute","mute",null,"mute","mute","main",null],["mute","mute",null,"mute",null,"mute","mute","mute","main",null]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0","0","-","-","0",null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good","good","mute","mute","good",null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"5 of 6","tone":"good"},{"label":"Skipped","value":"3","tone":"mute"},{"label":"Score","value":"0.83","tone":"main"}]},{"caption":{"en":"Farm 9: 3 of 3 trees never met it. Votes for class 0, 1, 2: 1, 1, 1. The answer 0 is wrong.","hi-Latn":"Khet 9: 3 mein se 3 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 1, 1. Jawab 0 galat hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in","2"],["in","in","","in","in","","in","in","","0"],["in","in","","in","","in","in","in","","1"]],"tones":[[null,"mute","mute",null,"mute",null,"mute","mute","mute","main"],["mute","mute",null,"mute","mute",null,"mute","mute",null,"main"],["mute","mute",null,"mute",null,"mute","mute","mute",null,"main"]],"rowNames":["tree 1","tree 2","tree 3"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","-","1","0","0","0","-","-","0","0"],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","mute","good","bad","good","good","mute","mute","good","bad"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"5 of 7","tone":"good"},{"label":"Skipped","value":"3","tone":"mute"},{"label":"Score","value":"0.71","tone":"main"}]}]},{"frames":[{"caption":{"en":"Farm 0: 1 of 6 trees never met it. Votes for class 0, 1, 2: 1, 0, 0. The answer 0 is right.","hi-Latn":"Khet 0: 6 mein se 1 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 0. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["0","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","","","","in","in","in","","in","in"]],"tones":[["main","mute","mute",null,"mute",null,"mute","mute","mute",null],["second","mute",null,"mute","mute",null,"mute","mute",null,null],["second","mute",null,"mute",null,"mute","mute","mute",null,null],["second","mute","mute",null,null,"mute","mute",null,"mute","mute"],["second","mute","mute",null,"mute",null,"mute","mute","mute",null],["second",null,null,null,"mute","mute","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0",null,null,null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"1 of 1","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 1: 1 of 6 trees never met it. Votes for class 0, 1, 2: 0, 0, 1. The answer 2 is right.","hi-Latn":"Khet 1: 6 mein se 1 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 0, 0, 1. Jawab 2 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","2","","","in","in","in","","in","in"]],"tones":[[null,"second","mute",null,"mute",null,"mute","mute","mute",null],["mute","second",null,"mute","mute",null,"mute","mute",null,null],["mute","second",null,"mute",null,"mute","mute","mute",null,null],["mute","second","mute",null,null,"mute","mute",null,"mute","mute"],["mute","second","mute",null,"mute",null,"mute","mute","mute",null],["mute","main",null,null,"mute","mute","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2",null,null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"2 of 2","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 2: 3 of 6 trees never met it. Votes for class 0, 1, 2: 1, 2, 0. The answer 1 is right.","hi-Latn":"Khet 2: 6 mein se 3 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 2, 0. Jawab 1 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","1","in","in","","in","in","",""],["in","in","1","in","","in","in","in","",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","","0","","in","in","in","","in","in"]],"tones":[[null,"mute","second",null,"mute",null,"mute","mute","mute",null],["mute","mute","main","mute","mute",null,"mute","mute",null,null],["mute","mute","main","mute",null,"mute","mute","mute",null,null],["mute","mute","second",null,null,"mute","mute",null,"mute","mute"],["mute","mute","second",null,"mute",null,"mute","mute","mute",null],["mute",null,"main",null,"mute","mute","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1",null,null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"3 of 3","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 3: 4 of 6 trees never met it. Votes for class 0, 1, 2: 1, 3, 0. The answer 1 is right.","hi-Latn":"Khet 3: 6 mein se 4 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 3, 0. Jawab 1 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","0","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","1","","in","in","","in","in"],["in","in","in","1","in","","in","in","in",""],["in","","","1","in","in","in","","in","in"]],"tones":[[null,"mute","mute","main","mute",null,"mute","mute","mute",null],["mute","mute",null,"second","mute",null,"mute","mute",null,null],["mute","mute",null,"second",null,"mute","mute","mute",null,null],["mute","mute","mute","main",null,"mute","mute",null,"mute","mute"],["mute","mute","mute","main","mute",null,"mute","mute","mute",null],["mute",null,null,"main","mute","mute","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1",null,null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"4 of 4","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 4: 2 of 6 trees never met it. Votes for class 0, 1, 2: 2, 0, 0. The answer 0 is right.","hi-Latn":"Khet 4: 6 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 2, 0, 0. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","0","in","in","in","",""],["in","in","in","","0","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","","","","in","in","in","","in","in"]],"tones":[[null,"mute","mute",null,"second",null,"mute","mute","mute",null],["mute","mute",null,"mute","second",null,"mute","mute",null,null],["mute","mute",null,"mute","main","mute","mute","mute",null,null],["mute","mute","mute",null,"main","mute","mute",null,"mute","mute"],["mute","mute","mute",null,"second",null,"mute","mute","mute",null],["mute",null,null,null,"second","mute","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0",null,null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"5 of 5","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 5: 3 of 6 trees never met it. Votes for class 0, 1, 2: 2, 0, 1. The answer 0 is right.","hi-Latn":"Khet 5: 6 mein se 3 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 2, 0, 1. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","2","in","in","in",""],["in","in","","in","in","0","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","0","in","in","in",""],["in","","","","in","in","in","","in","in"]],"tones":[[null,"mute","mute",null,"mute","main","mute","mute","mute",null],["mute","mute",null,"mute","mute","main","mute","mute",null,null],["mute","mute",null,"mute",null,"second","mute","mute",null,null],["mute","mute","mute",null,null,"second","mute",null,"mute","mute"],["mute","mute","mute",null,"mute","main","mute","mute","mute",null],["mute",null,null,null,"mute","second","mute",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0","0",null,null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good","good",null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"6 of 6","tone":"good"},{"label":"Skipped","value":"0","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 6: all 6 trees learned from it. Nobody may vote, so it is skipped.","hi-Latn":"Khet 6: saare 6 trees isse seekh chuke hain. Koi vote nahi de sakta, isliye ye chhoot jaata hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","","","","in","in","in","","in","in"]],"tones":[[null,"mute","mute",null,"mute",null,"second","mute","mute",null],["mute","mute",null,"mute","mute",null,"second","mute",null,null],["mute","mute",null,"mute",null,"mute","second","mute",null,null],["mute","mute","mute",null,null,"mute","second",null,"mute","mute"],["mute","mute","mute",null,"mute",null,"second","mute","mute",null],["mute",null,null,null,"mute","mute","second",null,"mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0","0","-",null,null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good","good","mute",null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"6 of 6","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 7: 2 of 6 trees never met it. Votes for class 0, 1, 2: 1, 1, 0. The answer 0 is right.","hi-Latn":"Khet 7: 6 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 1, 0. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","",""],["in","in","","in","","in","in","in","",""],["in","in","in","","","in","in","0","in","in"],["in","in","in","","in","","in","in","in",""],["in","","","","in","in","in","1","in","in"]],"tones":[[null,"mute","mute",null,"mute",null,"mute","second","mute",null],["mute","mute",null,"mute","mute",null,"mute","second",null,null],["mute","mute",null,"mute",null,"mute","mute","second",null,null],["mute","mute","mute",null,null,"mute","mute","main","mute","mute"],["mute","mute","mute",null,"mute",null,"mute","second","mute",null],["mute",null,null,null,"mute","mute","mute","main","mute","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0","0","-","0",null,null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good","good","mute","good",null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"7 of 7","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 8: 2 of 6 trees never met it. Votes for class 0, 1, 2: 1, 0, 1. The answer 0 is right.","hi-Latn":"Khet 8: 6 mein se 2 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 0, 1. Jawab 0 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in",""],["in","in","","in","in","","in","in","0",""],["in","in","","in","","in","in","in","2",""],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in",""],["in","","","","in","in","in","","in","in"]],"tones":[[null,"mute","mute",null,"mute",null,"mute","mute","second",null],["mute","mute",null,"mute","mute",null,"mute","mute","main",null],["mute","mute",null,"mute",null,"mute","mute","mute","main",null],["mute","mute","mute",null,null,"mute","mute",null,"second","mute"],["mute","mute","mute",null,"mute",null,"mute","mute","second",null],["mute",null,null,null,"mute","mute","mute",null,"second","mute"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0","0","-","0","0",null],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good","good","mute","good","good",null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"8 of 8","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]},{"caption":{"en":"Farm 9: 4 of 6 trees never met it. Votes for class 0, 1, 2: 1, 2, 1. The answer 1 is right.","hi-Latn":"Khet 9: 6 mein se 4 trees isse kabhi nahi mile. Class 0, 1, 2 ko vote: 1, 2, 1. Jawab 1 sahi hai."},"panels":[{"type":"cells","rows":[["","in","in","","in","","in","in","in","2"],["in","in","","in","in","","in","in","","0"],["in","in","","in","","in","in","in","","1"],["in","in","in","","","in","in","","in","in"],["in","in","in","","in","","in","in","in","1"],["in","","","","in","in","in","","in","in"]],"tones":[[null,"mute","mute",null,"mute",null,"mute","mute","mute","main"],["mute","mute",null,"mute","mute",null,"mute","mute",null,"main"],["mute","mute",null,"mute",null,"mute","mute","mute",null,"main"],["mute","mute","mute",null,null,"mute","mute",null,"mute","second"],["mute","mute","mute",null,"mute",null,"mute","mute","mute","main"],["mute",null,null,null,"mute","mute","mute",null,"mute","second"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"in = the tree learned from this farm","hi-Latn":"in = tree ne is khet se seekha"}},{"type":"cells","rows":[["0","2","1","1","0","0","-","0","0","1"],["0","2","1","1","0","0","1","0","0","1"]],"tones":[["good","good","good","good","good","good","mute","good","good","good"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["forest","truth"],"colNames":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9"],"title":{"en":"Answer and truth","hi-Latn":"Jawab aur sach"}}],"readouts":[{"label":"Right","value":"9 of 9","tone":"good"},{"label":"Skipped","value":"1","tone":"mute"},{"label":"Score","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the out-of-bag score of a forest, and which mistake makes it far too good?",
+    "back": "Each row is answered only by the trees whose sample did not hold it, and rows without such a tree are skipped. Letting the trees vote that did hold the row scores memory, not skill."
+  },
+  "related": [
+    "ml-lucky-draw-of-loan-files",
+    "ml-forest-votes-on-a-loan",
+    "ml-shuffle-one-column-and-see"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ka score jo zyada hi achha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `T m n C` hai: trees, har tree ke draws, khet, classes. Phir `T` lines mein har tree ki `m` rows jinse usne seekha, `T` lines mein har tree ke `n` votes, aur ek line mein `n` asli classes.",
+      "output_format": "Har case ke liye ek line: score 6 decimals ke saath, aur un kheton ki ginti jo chhode nahi gaye. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 300`\n- `1 ≤ m, n ≤ 2000`\n- `2 ≤ C ≤ 6`\n- `the sum of T · m and the sum of T · n over all cases ≤ 60000 each`",
+      "statement_rules": {
+        "output_when_empty": "Jab har khet chhoot jaaye to score 0.000000 aur ginti 0 hai.",
+        "ties": "Barabar votes mein sabse chhota class number jeetta hai.",
+        "floating": "Score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehla sample lo aur kaagaz par nikalo ki khet 0 ke liye kaunse trees vote de sakte hain. Phir print karo ki program kin trees ko vote dene deta hai.",
+        "Shabdon mein bolo ki table `seen` mein `True` ka matlab kya hai, aur phir ginne wali line uska kya karti hai.",
+        "Jis tree ne ek khet se seekha hai, use uska jawab ratta hua hai. Table sahi bhara hai; galat ye hai ki table ka kaunsa hissa vote deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khet ke liye saare trees par chalo, khet ko tree ki apni list mein dhoondho aur vote tabhi gino jab wo wahan na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tree ke liye un kheton par nishaan lagao jinse usne seekha, vote sirf wahan gino jahan nishaan nahi hai, aur mean sirf un kheton par lo jinhe kam se kam ek vote mila."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khet 0 teeno dheron mein hai, isliye chhoot jaata hai. Khet 1 ko sirf tree 1 dekhta hai (class 1, sahi), khet 2 ko sirf tree 0 (class 0, galat). Khet 3 ke liye tree 0 aur 2 kehte hain 1 aur 0; tie class 0 deta hai, galat."
+            },
+            {
+              "explanation": "Iklaute tree ne dono kheton se seekha hai. Koi vote nahi de sakta, isliye dono chhoot jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jisme har tree ki ek row aur har khet ka ek column hai. Bhare cells wo khet hain jinse tree ne seekha. Ek ek khet karke vote dene wale trees apni class ke saath chamakte hain, aur neeche sahi score banta hai. Kam trees ho to kuch kheton ka koi voter nahi hota."
+        }
+      ],
+      "revision_card": {
+        "front": "Forest ka out-of-bag score kya hai, aur kaunsi galti use zaroorat se zyada achha dikhati hai?",
+        "back": "Har row ka jawab sirf wo trees dete hain jinke sample mein wo nahi thi, aur jis row ka aisa koi tree na ho wo chhoot jaati hai. Jin trees ke paas row thi unhe vote dene do to yaaddaasht ka score milta hai, hunar ka nahi."
+      }
+    }
+  }
+}

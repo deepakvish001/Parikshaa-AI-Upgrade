@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-questions-at-each-split",
+  "version": 1,
+  "title": "Only a few questions may be looked at",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "feature-subsets",
+      "random-forest"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a random forest that looks at a few features at each split.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n p m`. Then come `n` lines with the `p` feature values of a scooter, one line with the `n` costs, and one line with the `order`: the numbers from 0 to `p - 1`, shuffled.",
+  "output_format": "For every case one line: the feature, the threshold, the fall (both with 6 decimals) and the number of entries turned over. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ p ≤ 5000`\n- `the sum of n · p over all cases ≤ 100000`\n- `-1000 ≤ feature value ≤ 1000, at most 1 decimal`\n- `0 ≤ cost ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * p is at most 100000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 0,
+      "max": 4999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every feature is constant (always so for n = 1) print -1 0.000000 0.000000 p.",
+    "ties": "Falls less than 1e-9 below the largest are equal; the smallest feature number wins, then the smallest threshold.",
+    "floating": "Threshold and fall are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-constant-features-use-up-looks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first m entries of the order and drops the constant ones afterwards, so a node may look at too few features."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-every-feature.py"
+      },
+      "expect": "WA",
+      "why": "Searches all the columns that vary, as a single tree does, and so ignores the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-between-equal-values.py"
+      },
+      "expect": "WA",
+      "why": "Allows a cut between two equal values, which puts scooters with the same reading on different sides."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 3 1\n5 1 7\n5 2 7\n5 3 8\n5 4 9\n10 20 30 40\n0 2 1\n3 2 2\n4 4\n4 4\n4 4\n1 2 3\n1 0\n",
+          "expected": "2 7.500000 100.000000 2\n-1 0.000000 0.000000 2\n",
+          "explanation": "Feature 0 is constant and does not count, so feature 2 is the one look. Its cut at 7.5 has the means 15 and 35 and a fall of 100. In case 2 no feature can cut."
+        },
+        {
+          "input": "1\n4 3 2\n1 3 0\n2 3 0\n3 5 1\n4 5 1\n0 0 6 6\n1 2 0\n",
+          "expected": "1 4.000000 9.000000 2\n",
+          "explanation": "Features 1 and 2 are looked at. Both separate the costs fully with a fall of 9, and the smaller number, 1, wins. Feature 0 would do the same but was never turned over."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1\n3 4\n50\n1 0\n",
+          "note": "one scooter: nothing can be cut"
+        },
+        {
+          "input": "1\n2 1 1\n-1.5\n2\n0 100\n0\n",
+          "note": "two scooters, one feature"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n-1000\n1000\n1000\n0 100 100\n0\n",
+          "note": "largest values on both sides"
+        },
+        {
+          "input": "1\n3 4 4\n1 5 2 9\n1 6 2 9\n1 7 2 8\n4 8 20\n3 2 1 0\n",
+          "note": "the order runs out before m looks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n1 9 3\n2 9 1\n3 8 2\n4 8 4\n7 7 7 7\n2 0 1\n",
+          "note": "all costs equal: a fall of 0 is still a cut, smallest feature and threshold"
+        },
+        {
+          "input": "1\n4 1 1\n1\n2\n2\n2\n0 0 90 90\n0\n",
+          "note": "equal values may not be parted"
+        },
+        {
+          "input": "1\n3 5 2\n4 4 1 4 9\n4 4 2 4 5\n4 4 3 4 7\n10 20 60\n0 1 3 4 2\n",
+          "note": "all looks come after the constant features"
+        },
+        {
+          "input": "1\n3 1 1\n1\n2\n3\n0 10 0\n0\n",
+          "note": "two thresholds with equal falls: the smaller one"
+        },
+        {
+          "input": "1\n4 2 1\n1 1\n9 2\n2 8\n8 9\n5 6 80 90\n0 1\n",
+          "note": "the best feature is last in the order and never seen"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "flat"
+        ],
+        [
+          13,
+          40,
+          8,
+          5,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          7,
+          6,
+          "twin"
+        ],
+        [
+          15,
+          50,
+          5,
+          8,
+          "flat"
+        ],
+        [
+          16,
+          50,
+          12,
+          3,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20,
+          5000,
+          "blanks"
+        ],
+        [
+          32,
+          1,
+          300,
+          333,
+          "blanks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the choosing first and the cutting later: which columns are not constant, and which of them come first in the order?",
+    "For one column, sort it and carry the costs along. A running sum of the costs gives the left side of every cut, and the total gives the right side.",
+    "The fall can be had from the two means alone: it is the two shares multiplied, times the squared gap between the left mean and the right mean."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n^2)",
+      "space": "O(n)",
+      "summary": "Go through the order one by one; for each feature that is looked at, try every midpoint and work out both variances from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n p + m n log n)",
+      "space": "O(n m)",
+      "summary": "Drop the constant columns, keep the first m of the order, sort these columns together and read every cut from running sums of the costs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Features of one node lie in a shuffled row like face-down cards. They are turned over one at a time: a constant one is passed over, each other one shows its best cut on the scooters and gets a bar for its fall. The number of looks allowed can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"looks","kind":"choice","label":{"en":"Looks allowed","hi-Latn":"Kitne dekhne hain"},"values":["2","3","5"],"start":1}],"marks":[{"type":"segments","pairs":[[4.5,0,4.5,65]],"tone":"main"},{"type":"line","points":[[0,42.2],[4.5,42.2]],"tone":"third"},{"type":"line","points":[[4.5,21.25],[9,21.25]],"tone":"third"},{"type":"dots","points":[[8,12],[3,18],[6,15],[7,30],[2,34],[5,28],[3,52],[1,58],[4,49]],"tone":"second"},{"type":"dots","points":[[2,12],[2,18],[2,15],[2,30],[2,34],[2,28],[2,52],[2,58],[2,49]],"tone":"second"},{"type":"segments","pairs":[[3.5,0,3.5,65]],"tone":"main"},{"type":"line","points":[[0,13.5],[3.5,13.5]],"tone":"third"},{"type":"line","points":[[3.5,38.43],[10,38.43]],"tone":"third"},{"type":"dots","points":[[3,12],[6,18],[2,15],[5,30],[8,34],[7,28],[4,52],[9,58],[6,49]],"tone":"second"},{"type":"segments","pairs":[[5.5,0,5.5,65]],"tone":"main"},{"type":"line","points":[[0,22.83],[5.5,22.83]],"tone":"third"},{"type":"line","points":[[5.5,53],[9,53]],"tone":"third"},{"type":"dots","points":[[1,12],[2,18],[2,15],[4,30],[5,34],[3,28],[7,52],[6,58],[8,49]],"tone":"second"},{"type":"segments","pairs":[[2.5,0,2.5,65]],"tone":"main"},{"type":"line","points":[[0,26.8],[2.5,26.8]],"tone":"third"},{"type":"line","points":[[2.5,40.5],[4,40.5]],"tone":"third"},{"type":"dots","points":[[1,12],[3,18],[2,15],[1,30],[3,34],[2,28],[3,52],[3,58],[1,49]],"tone":"second"},{"type":"segments","pairs":[[32,0,32,65]],"tone":"main"},{"type":"line","points":[[0,22.83],[32,22.83]],"tone":"third"},{"type":"line","points":[[32,53],[48,53]],"tone":"third"},{"type":"dots","points":[[5,12],[9,18],[7,15],[21,30],[24,34],[19,28],[44,52],[47,58],[40,49]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"'service' is look 1 of 2. Its best cut at 4.5 has a fall of 108.4. Best so far: 'service'.","hi-Latn":"'service' 2 mein se dekha hua number 1 hai. Iska sabse achha cut 4.5 par, fall 108.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,9],"y":[0,65],"marks":[0,1,2,3],"xLabel":"service","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","?","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 2","tone":"main"},{"label":"Turned over","value":"1","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'wheels' is the same for all nine scooters. It is passed over and is not a look.","hi-Latn":"'wheels' sab nau scooters ke liye ek jaisa hai. Ise chhod dete hain, ye ginti mein nahi aata."},"panels":[{"type":"plot","x":[0,3],"y":[0,65],"marks":[4],"xLabel":"wheels","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","main","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 2","tone":"main"},{"label":"Turned over","value":"2","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'tyre' is look 2 of 2. Its best cut at 3.5 has a fall of 107.4. Best so far: 'service'.","hi-Latn":"'tyre' 2 mein se dekha hua number 2 hai. Iska sabse achha cut 3.5 par, fall 107.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,10],"y":[0,65],"marks":[5,6,7,8],"xLabel":"tyre","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","?","?","?","?"],"values":[108.4,0,107.4,0,0,0,0],"range":[0,260],"tones":["good","second","main","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"2 of 2","tone":"main"},{"label":"Turned over","value":"3","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]}]},{"frames":[{"caption":{"en":"'service' is look 1 of 3. Its best cut at 4.5 has a fall of 108.4. Best so far: 'service'.","hi-Latn":"'service' 3 mein se dekha hua number 1 hai. Iska sabse achha cut 4.5 par, fall 108.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,9],"y":[0,65],"marks":[0,1,2,3],"xLabel":"service","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","?","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 3","tone":"main"},{"label":"Turned over","value":"1","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'wheels' is the same for all nine scooters. It is passed over and is not a look.","hi-Latn":"'wheels' sab nau scooters ke liye ek jaisa hai. Ise chhod dete hain, ye ginti mein nahi aata."},"panels":[{"type":"plot","x":[0,3],"y":[0,65],"marks":[4],"xLabel":"wheels","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","main","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 3","tone":"main"},{"label":"Turned over","value":"2","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'tyre' is look 2 of 3. Its best cut at 3.5 has a fall of 107.4. Best so far: 'service'.","hi-Latn":"'tyre' 3 mein se dekha hua number 2 hai. Iska sabse achha cut 3.5 par, fall 107.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,10],"y":[0,65],"marks":[5,6,7,8],"xLabel":"tyre","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","?","?","?","?"],"values":[108.4,0,107.4,0,0,0,0],"range":[0,260],"tones":["good","second","main","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"2 of 3","tone":"main"},{"label":"Turned over","value":"3","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'age' is look 3 of 3. Its best cut at 5.5 has a fall of 202.2. Best so far: 'age'.","hi-Latn":"'age' 3 mein se dekha hua number 3 hai. Iska sabse achha cut 5.5 par, fall 202.2. Ab tak sabse achha: 'age'."},"panels":[{"type":"plot","x":[0,9],"y":[0,65],"marks":[9,10,11,12],"xLabel":"age","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","age","?","?","?"],"values":[108.4,0,107.4,202.2,0,0,0],"range":[0,260],"tones":["second","second","second","good","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"3 of 3","tone":"main"},{"label":"Turned over","value":"4","tone":"mute"},{"label":"Best fall","value":"202.2","tone":"good"}]}]},{"frames":[{"caption":{"en":"'service' is look 1 of 5. Its best cut at 4.5 has a fall of 108.4. Best so far: 'service'.","hi-Latn":"'service' 5 mein se dekha hua number 1 hai. Iska sabse achha cut 4.5 par, fall 108.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,9],"y":[0,65],"marks":[0,1,2,3],"xLabel":"service","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","?","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 5","tone":"main"},{"label":"Turned over","value":"1","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'wheels' is the same for all nine scooters. It is passed over and is not a look.","hi-Latn":"'wheels' sab nau scooters ke liye ek jaisa hai. Ise chhod dete hain, ye ginti mein nahi aata."},"panels":[{"type":"plot","x":[0,3],"y":[0,65],"marks":[4],"xLabel":"wheels","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","?","?","?","?","?"],"values":[108.4,0,0,0,0,0,0],"range":[0,260],"tones":["good","main","mute","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"1 of 5","tone":"main"},{"label":"Turned over","value":"2","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'tyre' is look 2 of 5. Its best cut at 3.5 has a fall of 107.4. Best so far: 'service'.","hi-Latn":"'tyre' 5 mein se dekha hua number 2 hai. Iska sabse achha cut 3.5 par, fall 107.4. Ab tak sabse achha: 'service'."},"panels":[{"type":"plot","x":[0,10],"y":[0,65],"marks":[5,6,7,8],"xLabel":"tyre","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","?","?","?","?"],"values":[108.4,0,107.4,0,0,0,0],"range":[0,260],"tones":["good","second","main","mute","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"2 of 5","tone":"main"},{"label":"Turned over","value":"3","tone":"mute"},{"label":"Best fall","value":"108.4","tone":"good"}]},{"caption":{"en":"'age' is look 3 of 5. Its best cut at 5.5 has a fall of 202.2. Best so far: 'age'.","hi-Latn":"'age' 5 mein se dekha hua number 3 hai. Iska sabse achha cut 5.5 par, fall 202.2. Ab tak sabse achha: 'age'."},"panels":[{"type":"plot","x":[0,9],"y":[0,65],"marks":[9,10,11,12],"xLabel":"age","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","age","?","?","?"],"values":[108.4,0,107.4,202.2,0,0,0],"range":[0,260],"tones":["second","second","second","good","mute","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"3 of 5","tone":"main"},{"label":"Turned over","value":"4","tone":"mute"},{"label":"Best fall","value":"202.2","tone":"good"}]},{"caption":{"en":"'fuel' is the same for all nine scooters. It is passed over and is not a look.","hi-Latn":"'fuel' sab nau scooters ke liye ek jaisa hai. Ise chhod dete hain, ye ginti mein nahi aata."},"panels":[{"type":"plot","x":[0,3],"y":[0,65],"marks":[4],"xLabel":"fuel","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","age","fuel","?","?"],"values":[108.4,0,107.4,202.2,0,0,0],"range":[0,260],"tones":["second","second","second","good","main","mute","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"3 of 5","tone":"main"},{"label":"Turned over","value":"5","tone":"mute"},{"label":"Best fall","value":"202.2","tone":"good"}]},{"caption":{"en":"'brand' is look 4 of 5. Its best cut at 2.5 has a fall of 46.3. Best so far: 'age'.","hi-Latn":"'brand' 5 mein se dekha hua number 4 hai. Iska sabse achha cut 2.5 par, fall 46.3. Ab tak sabse achha: 'age'."},"panels":[{"type":"plot","x":[0,4],"y":[0,65],"marks":[13,14,15,16],"xLabel":"brand","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","age","fuel","brand","?"],"values":[108.4,0,107.4,202.2,0,46.34,0],"range":[0,260],"tones":["second","second","second","good","second","main","mute"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"4 of 5","tone":"main"},{"label":"Turned over","value":"6","tone":"mute"},{"label":"Best fall","value":"202.2","tone":"good"}]},{"caption":{"en":"'km' is look 5 of 5. Its best cut at 32.0 has a fall of 202.2. Best so far: 'age'.","hi-Latn":"'km' 5 mein se dekha hua number 5 hai. Iska sabse achha cut 32.0 par, fall 202.2. Ab tak sabse achha: 'age'."},"panels":[{"type":"plot","x":[0,48],"y":[0,65],"marks":[17,18,19,20],"xLabel":"km","yLabel":"cost","title":{"en":"The feature just turned over","hi-Latn":"Abhi palta hua feature"}},{"type":"bars","names":["service","wheels","tyre","age","fuel","brand","km"],"values":[108.4,0,107.4,202.2,0,46.34,202.2],"range":[0,260],"tones":["second","second","second","good","second","second","main"],"title":{"en":"Best fall of each one","hi-Latn":"Har ek ka sabse achha fall"}}],"readouts":[{"label":"Looks","value":"5 of 5","tone":"main"},{"label":"Turned over","value":"7","tone":"mute"},{"label":"Best fall","value":"202.2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "At a split a random forest may look at m features. What happens to constant ones, and why is the look limited at all?",
+    "back": "Constant ones are passed over and do not count. The limit keeps one strong feature from leading every tree, so the trees differ and their mean gets steadier."
+  },
+  "related": [
+    "ml-lucky-draw-of-loan-files",
+    "ml-why-more-trees-stop-helping",
+    "ml-which-column-did-the-cutting",
+    "ml-cuts-thrown-at-random"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf kuch hi sawaal dekhne ki ijaazat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n p m` hai. Phir `n` lines mein har scooter ki `p` feature values, ek line mein `n` kharch, aur ek line mein `order`: 0 se `p - 1` tak ke numbers, shuffle kiye hue.",
+      "output_format": "Har case ke liye ek line: feature, threshold, fall (dono 6 decimals ke saath) aur palti gayi entries ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ p ≤ 5000`\n- `the sum of n · p over all cases ≤ 100000`\n- `-1000 ≤ feature value ≤ 1000, at most 1 decimal`\n- `0 ≤ cost ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Jab har feature constant ho (n = 1 mein hamesha) to -1 0.000000 0.000000 p print karo.",
+        "ties": "Jo fall sabse bade se 1e-9 se kam neeche hon wo barabar hain; sabse chhota feature number jeetta hai, phir sabse chhota threshold.",
+        "floating": "Threshold aur fall 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle chunna, baad mein kaatna: kaunse columns constant nahi hain, aur unmein se order mein pehle kaun aate hain?",
+        "Ek column ko sort karo aur kharch ko saath le chalo. Kharch ka running sum har cut ka left hissa deta hai, aur total se right hissa milta hai.",
+        "Fall sirf do means se nikal aata hai: dono hisson ke share ka guna, times left mean aur right mean ke farq ka square."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order par ek ek karke chalo; har dekhe hue feature ke liye har midpoint aazmao aur dono variance shuru se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Constant columns hatao, order ke pehle m rakho, in columns ko ek saath sort karo aur kharch ke running sum se har cut padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Feature 0 constant hai aur ginti mein nahi aata, isliye feature 2 hi wo ek dekha hua feature hai. 7.5 par uske cut mein means 15 aur 35 hain aur fall 100. Case 2 mein koi feature kaat nahi sakta."
+            },
+            {
+              "explanation": "Feature 1 aur 2 dekhe jaate hain. Dono kharch ko poora alag kar dete hain, fall 9, aur chhota number 1 jeetta hai. Feature 0 bhi yahi karta, par wo palta hi nahi gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek node ke features shuffle karke ulte cards ki tarah rakhe hain. Ek ek karke palte jaate hain: constant wala chhod diya jaata hai, baaki har ek scooters par apna sabse achha cut dikhata hai aur apne fall ka bar paata hai. Kitne dekhne hain, ye badal sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Random forest ek split par m features dekh sakta hai. Constant features ka kya hota hai, aur limit hoti hi kyun hai?",
+        "back": "Constant features chhod diye jaate hain aur ginti mein nahi aate. Limit ki wajah se ek taakatwar feature har tree mein sabse upar nahi aata, isliye trees alag hote hain aur unka mean zyada sthir hota hai."
+      }
+    }
+  }
+}
