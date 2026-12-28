@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, d, classes, m = ints(4, 1, 1500)
+n, d, classes, m = ints(4, 1, 1000)
 need(n >= 2 and 2 <= d <= 3 and 2 <= classes <= 4 and m <= 1000, "sizes")
 for i in range(n + m):
     row = line().split()

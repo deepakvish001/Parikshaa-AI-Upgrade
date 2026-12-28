@@ -39,7 +39,7 @@ Old rows 0 (class A), 1 (class B), 3 (class B), new row 0.4, T = 1. Squared dist
 
 ### Brute force
 
-Vote for one row at a time in plain Python, for every old row, every other row and every temperature. For 1500 rows and six temperatures that is 13 million exponentials.
+Vote for one row at a time in plain Python, for every old row, every other row and every temperature. For 1000 rows and six temperatures that is 6 million exponentials.
 
 ### Optimal
 

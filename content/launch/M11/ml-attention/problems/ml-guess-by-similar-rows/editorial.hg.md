@@ -39,7 +39,7 @@ Purani rows 0 (class A), 1 (class B), 3 (class B), nayi row 0.4, T = 1. Squared 
 
 ### Brute force
 
-Plain Python mein ek-ek row ke liye vote karo, har purani row, har doosri row aur har temperature ke saath. 1500 rows aur chhe temperatures par ye 13 million exponentials hain.
+Plain Python mein ek-ek row ke liye vote karo, har purani row, har doosri row aur har temperature ke saath. 1000 rows aur chhe temperatures par ye 6 million exponentials hain.
 
 ### Optimal
 
