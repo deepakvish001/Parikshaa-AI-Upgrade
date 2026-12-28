@@ -130,8 +130,9 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
    *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
 6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Iske bina Submit judge nahi hota:
-   1. VM par ek baar: `cd ~/parikshaa && sudo WEB_JUDGE=on ./scripts/setup-server.sh` (agle deploy yaad rakhte hain). Container apni jaanch khud karta hai;
-      ye step asli VM par abhi tak kisi ne nahi chalaya.
+   1. Actions → *Staging admin* (branch `main`), `site` `demo`: pehle `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi);
+      phir `web-judge-on` **bina tick** (image banti hai, API kuch second ke liye restart hoti hai). Hara tabhi jab judge ne ek page sach me jaancha ho.
+      Import chalte waqt nahi. Asli VM par abhi tak kisi ne nahi chalaya.
    2. *Content import (VM)*: kadam 3 ke inputs, `stages` `W0 W1 W2 W3`; pehle `publish` off, phir on.
    3. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
       nahi dikhta (list, search, seedha link: 404), aur page kehta hai ki abhi problems nahi hain.
@@ -143,7 +144,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 | Kya | Kaise | Asar |
 |---|---|---|
 | Page chhupana | Site settings → Learn settings → Screens → ML Problems (ya Web Problems) → Off, Save | link aur page turant gayab; data waisa hi. Problem ka seedha link, Courses aur search phir bhi khulte hain |
-| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: `sudo WEB_JUDGE=off ./scripts/setup-server.sh` | har web problem turant gayab, seedhe link se bhi |
+| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: *Staging admin* → `web-judge-off`, dry_run bina tick | har web problem turant gayab, seedhe link se bhi |
 | Course chhupana | Console → Content → Catalog → us course par Unpublish | Courses se gaya |
 | Ek problem hatana | Console → Content → Problems → us problem par "Shown to learners" hatao, Save | list, search aur seedhe link se gaya; learner ke submissions rehte hain |
 | Pura stage | upar ke dono, har problem par: **ek saath hatane ka koi button ya command nahi hai** | isliye kadam 3 aur chhote run |
