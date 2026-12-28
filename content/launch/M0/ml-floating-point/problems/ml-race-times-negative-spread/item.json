@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-race-times-negative-spread",
+  "version": 1,
+  "title": "The race whose spread is below zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "floating-point",
+      "statistics"
+    ],
+    "patterns": [
+      "catastrophic-cancellation",
+      "centering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, broken program and tests; the classic idea is the loss of digits in the short variance formula.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Floating point traps",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d`; then come `n` lines with `d` times each.",
+  "output_format": "For every case one line: the `n` variances with 6 decimals. A difference up to `0.000001`, or `0.000001` times the right answer, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d`\n- `the sum of n * d over all cases ≤ 60000`\n- `0 ≤ time ≤ 2000000000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "time",
+      "type": "float",
+      "min": 0,
+      "max": 2000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one race and one runner. With one runner the variance is 0.",
+    "floating": "The numbers are compared with a tolerance of 0.000001, absolute or relative to the right answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-program-as-it-was.py"
+      },
+      "expect": "WA",
+      "why": "The broken program itself: it subtracts two huge, nearly equal numbers whose last digits are already rounded."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-the-minus-sign.py"
+      },
+      "expect": "WA",
+      "why": "Turns negative answers into 0, which hides the symptom; the other answers are still made of rounding errors."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-mean-for-all-races.py"
+      },
+      "expect": "WA",
+      "why": "Takes off the mean of the whole table, so the distance between two races is counted as spread inside a race."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4\n10.50 12.00 11.00 14.50\n1200000010.50 1200000012.00 1200000011.00 1200000014.50\n",
+          "expected": "2.375000 2.375000\n",
+          "explanation": "The mean of race 1 is 12. The distances are -1.5, 0, -1 and 2.5, their squares add up to 9.5, and 9.5 / 4 = 2.375. Race 2 has the same gaps, so the same variance. The function in the editor gives -256 for it."
+        },
+        {
+          "input": "2\n1 1\n1999999999.99\n2 2\n0.00 10.00\n1000000000.00 1000000010.00\n",
+          "expected": "0.000000\n25.000000 25.000000\n",
+          "explanation": "One runner is 0 away from the mean. In case 2 both races have runners 10 seconds apart, so each runner is 5 from the mean and the variance is 25, whatever the clock says."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "one runner at time 0"
+        },
+        {
+          "input": "1\n1 2\n1500000000.00 1500000000.01\n",
+          "note": "two runners, one hundredth apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n2000000000.00 1999999999.99 1999999999.98\n2000000000 2000000000 2000000000\n",
+          "note": "the largest times"
+        },
+        {
+          "input": "1\n1 2\n0 2000000000\n",
+          "note": "the widest possible race"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\n1234567890.12 1234567890.12 1234567890.12 1234567890.12 1234567890.12\n987654321.99 987654321.99 987654321.99 987654321.99 987654321.99\n",
+          "note": "all runners together at a large clock time"
+        },
+        {
+          "input": "1\n3 3\n1700000001.00 1700000002.00 1700000003.00\n1700000001.00 1700000005.00 1700000009.00\n1700000001.00 1700000001.50 1700000002.00\n",
+          "note": "as many races as runners, so a wrong axis has the right shape"
+        },
+        {
+          "input": "1\n3 4\n12.50 14.00 13.25 15.75\n1700000012.50 1700000014.00 1700000013.25 1700000015.75\n100000012.50 100000014.00 100000013.25 100000015.75\n",
+          "note": "small and large clock in one table"
+        },
+        {
+          "input": "1\n2 3\n1000000001 1000000002 1000000006\n1 2 6\n",
+          "note": "whole numbers in the text"
+        },
+        {
+          "input": "1\n4 1\n5.00\n1600000000.25\n0.01\n2000000000.00\n",
+          "note": "many races of one runner"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "any"
+        ],
+        [
+          12,
+          30,
+          6,
+          "clock"
+        ],
+        [
+          13,
+          30,
+          7,
+          "close"
+        ],
+        [
+          14,
+          30,
+          7,
+          "watch"
+        ],
+        [
+          15,
+          40,
+          5,
+          "any"
+        ],
+        [
+          16,
+          40,
+          8,
+          "clock"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          20000,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          "clock"
+        ],
+        [
+          32,
+          60,
+          30,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "On paper the function's formula is correct. Print the two numbers it subtracts, for one race with clock times. How many digits do they have, and how many digits can a float hold?",
+    "Both numbers are near 3000000000000000000 and nearly equal. The answer lies in the digits that a float had to round away before the subtraction.",
+    "Make the numbers small **before** you square them. Moving all times of a race by the same amount does not change its variance, and the race's own mean is a good amount to move by."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d) with exact fractions",
+      "space": "O(d)",
+      "summary": "Use exact fractions, where no digit is ever rounded, and follow the definition of the variance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(n d)",
+      "summary": "Take each race's mean off its times first, then square the small distances and average them along the row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five runners always finish the same seconds apart, while a slider moves the start of the clock from 0 to ten billion. Two huge bars look equal, and small bars show what is left after subtracting them, next to the true variance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"slider","label":{"en":"Clock starts at","hi-Latn":"Clock ki shuruaat"},"values":["0","10","1000","100000","1000000","10000000","30000000","50000000","100000000","200000000","500000000","1000000000","2000000000","5000000000","10000000000"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Clock starts at 0: the numbers differ by 3.3650. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 0 se shuru: numbers ka farq 3.3650 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,79.39],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.365,3.365],"range":[0,3.87],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"16.324999999999999","tone":"main"},{"label":"Square of mean","value":"12.960000000000001","tone":"second"},{"label":"Left over","value":"3.365","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 10: the numbers differ by 3.3650. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 10 se shuru: numbers ka farq 3.3650 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,98.21],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.365,3.365],"range":[0,3.87],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"188.32499999999999","tone":"main"},{"label":"Square of mean","value":"184.95999999999998","tone":"second"},{"label":"Left over","value":"3.365","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 1000: the numbers differ by 3.3650. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 1000 se shuru: numbers ka farq 3.3650 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.365,3.365],"range":[0,3.87],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"1007216.325","tone":"main"},{"label":"Square of mean","value":"1007212.9600000001","tone":"second"},{"label":"Left over","value":"3.365","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 100000: the numbers differ by 3.3650. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 100000 se shuru: numbers ka farq 3.3650 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.365,3.365],"range":[0,3.87],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"10000720016.325001","tone":"main"},{"label":"Square of mean","value":"10000720012.960001","tone":"second"},{"label":"Left over","value":"3.365","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 1000000: the numbers differ by 3.3650. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 1000000 se shuru: numbers ka farq 3.3650 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.365,3.365],"range":[0,3.87],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"1000007200016.325","tone":"main"},{"label":"Square of mean","value":"1000007200012.96","tone":"second"},{"label":"Left over","value":"3.36499","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 10000000: the numbers differ by 3.3750. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 10000000 se shuru: numbers ka farq 3.3750 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.375,3.365],"range":[0,3.881],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"100000072000016.33","tone":"main"},{"label":"Square of mean","value":"100000072000012.95","tone":"second"},{"label":"Left over","value":"3.375","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 30000000: the numbers differ by 3.3750. The true variance is 3.3650, so enough digits are left.","hi-Latn":"Clock 30000000 se shuru: numbers ka farq 3.3750 hai. Asli variance 3.3650 hai, yaani kaafi digits bache hain."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.375,3.365],"range":[0,3.881],"tones":["good","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"900000216000016.38","tone":"main"},{"label":"Square of mean","value":"900000216000013","tone":"second"},{"label":"Left over","value":"3.375","tone":"good"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 50000000: the numbers differ by 3.5, but the true variance is still 3.3650.","hi-Latn":"Clock 50000000 se shuru: numbers ka farq 3.5 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[3.5,3.365],"range":[0,4.025],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"2500000360000016.5","tone":"main"},{"label":"Square of mean","value":"2500000360000013","tone":"second"},{"label":"Left over","value":"3.5","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 100000000: the numbers differ by 4, but the true variance is still 3.3650.","hi-Latn":"Clock 100000000 se shuru: numbers ka farq 4 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[4,3.365],"range":[0,4.6],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"10000000720000016","tone":"main"},{"label":"Square of mean","value":"10000000720000012","tone":"second"},{"label":"Left over","value":"4","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 200000000: the numbers differ by 8, but the true variance is still 3.3650.","hi-Latn":"Clock 200000000 se shuru: numbers ka farq 8 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[8,3.365],"range":[0,9.2],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"40000001440000016","tone":"main"},{"label":"Square of mean","value":"40000001440000008","tone":"second"},{"label":"Left over","value":"8","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 500000000: the numbers differ by -32, but the true variance is still 3.3650.","hi-Latn":"Clock 500000000 se shuru: numbers ka farq -32 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[-32,3.365],"range":[-36.8,36.8],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"2.500000036e+17","tone":"main"},{"label":"Square of mean","value":"2.5000000360000003e+17","tone":"second"},{"label":"Left over","value":"-32","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 1000000000: the numbers differ by 0, but the true variance is still 3.3650.","hi-Latn":"Clock 1000000000 se shuru: numbers ka farq 0 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[0,3.365],"range":[0,3.87],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"1.0000000072e+18","tone":"main"},{"label":"Square of mean","value":"1.0000000072e+18","tone":"second"},{"label":"Left over","value":"0","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 2000000000: the numbers differ by 512, but the true variance is still 3.3650.","hi-Latn":"Clock 2000000000 se shuru: numbers ka farq 512 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[512,3.365],"range":[0,588.8],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"4.0000000144e+18","tone":"main"},{"label":"Square of mean","value":"4.0000000143999995e+18","tone":"second"},{"label":"Left over","value":"512","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 5000000000: the numbers differ by -4096, but the true variance is still 3.3650.","hi-Latn":"Clock 5000000000 se shuru: numbers ka farq -4096 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[-4096,3.365],"range":[-4710,4710],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"2.5000000035999998e+19","tone":"main"},{"label":"Square of mean","value":"2.5000000036000002e+19","tone":"second"},{"label":"Left over","value":"-4096","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]},{"frames":[{"caption":{"en":"Clock starts at 10000000000: the numbers differ by -16384, but the true variance is still 3.3650.","hi-Latn":"Clock 10000000000 se shuru: numbers ka farq -16384 hai, par asli variance ab bhi 3.3650 hai."},"panels":[{"type":"bars","names":["mean of sq.","sq. of mean"],"values":[100,100],"range":[0,110],"tones":["main","second"],"title":{"en":"The two numbers, % of the larger","hi-Latn":"Do numbers, bade wale ke % mein"}},{"type":"bars","names":["left over","true variance"],"values":[-16380,3.365],"range":[-18840,18840],"tones":["bad","third"],"title":{"en":"What is left","hi-Latn":"Kya bacha"}}],"readouts":[{"label":"Mean of squares","value":"1.00000000072e+20","tone":"main"},{"label":"Square of mean","value":"1.0000000007200001e+20","tone":"second"},{"label":"Left over","value":"-16384","tone":"bad"},{"label":"True variance","value":"3.3650","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can \"mean of squares minus square of mean\" give a negative variance?",
+    "back": "For large values both numbers are huge and nearly equal, and a float has already rounded the digits in which they differ. Take the mean off first, then square the small distances."
+  },
+  "related": [
+    "ml-tiny-daily-gain-kept",
+    "ml-canteen-coins-three-sums"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo race jiska spread zero se neeche hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d` se shuru hota hai; phir `n` lines aati hain, har ek mein `d` times.",
+      "output_format": "Har case ke liye ek line: `n` variances, 6 decimals ke saath. `0.000001` tak ka farq, ya sahi jawab ke `0.000001` guna tak ka farq, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d`\n- `the sum of n * d over all cases ≤ 60000`\n- `0 ≤ time ≤ 2000000000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek race aur ek runner hamesha hota hai. Ek runner ho to variance 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedhi ya sahi jawab ke hisaab se."
+      },
+      "hints": [
+        "Kaagaz par function ka formula sahi hai. Clock times wali ek race ke liye wo do numbers print karo jinhe ye ghatata hai. Unme kitne digits hain, aur float kitne digits rakh sakta hai?",
+        "Dono numbers 3000000000000000000 ke paas hain aur lagbhag barabar. Jawab un digits mein hai jinhe float ne ghatane se pehle hi round kar diya.",
+        "Square karne se **pehle** numbers ko chhota karo. Ek race ke saare times ko barabar khiskane se variance nahi badalta, aur khiskane ke liye us race ka apna mean achha number hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Exact fractions lo, jinme koi digit round nahi hota, aur variance ki definition ke hisaab se chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle har race ke times se uska mean ghatao, phir chhoti dooriyon ka square karke row mein average lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Race 1 ka mean 12 hai. Dooriyan -1.5, 0, -1 aur 2.5 hain, unke squares ka jod 9.5 hai, aur 9.5 / 4 = 2.375. Race 2 mein wahi farq hain, isliye wahi variance. Editor wala function uske liye -256 deta hai."
+            },
+            {
+              "explanation": "Ek runner apne mean se 0 door hai. Case 2 mein dono races ke runners 10 seconds ke farq par hain, har runner mean se 5 door hai aur variance 25 hai, clock kuch bhi kahe."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch runners hamesha utne hi seconds ke farq se pahunchte hain, aur slider clock ki shuruaat ko 0 se das billion tak le jaata hai. Do bade bars barabar dikhte hain, aur chhote bars dikhate hain ki ghatane par kya bacha aur asli variance kya hai."
+        }
+      ],
+      "revision_card": {
+        "front": "\"Squares ka mean minus mean ka square\" negative variance kaise de sakta hai?",
+        "back": "Bade values par dono numbers bahut bade aur lagbhag barabar hote hain, aur jin digits mein farq hai unhe float pehle hi round kar chuka hota hai. Pehle mean ghatao, phir chhoti dooriyon ka square lo."
+      }
+    }
+  }
+}

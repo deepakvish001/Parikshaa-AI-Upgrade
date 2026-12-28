@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-absent-words-also-vote",
+  "version": 1,
+  "title": "The words that are not in the SMS",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "naive-bayes",
+      "probability"
+    ],
+    "patterns": [
+      "bernoulli-naive-bayes",
+      "laplace-smoothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the Bernoulli naive Bayes classifier.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n V K m alpha`. Then come `n` lines, each with the folder number and the `V` values of one training SMS. Then come `m` lines with the `V` values of one new SMS each.",
+  "output_format": "For every new SMS one line: the chosen folder, then the `K` scores with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000, 1 ≤ m ≤ 1000, 1 ≤ V ≤ 50`\n- `1 ≤ K ≤ 6, K ≤ n`\n- `0.01 ≤ alpha ≤ 10`\n- `the sum of (n + m) · V over all cases ≤ 250000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one training SMS in each folder and one new SMS.",
+    "ties": "Scores within 0.000000001 of the largest are equal; the smallest folder number wins.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-present-words.py"
+      },
+      "expect": "WA",
+      "why": "Adds terms only for the words that are present, so the absent words never vote."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-alpha-below.py"
+      },
+      "expect": "WA",
+      "why": "Adds alpha once below the line, but a word has two outcomes, present and absent, so the two chances no longer add to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-folder-share.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the share of each folder, so a rare folder is treated like a common one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 1\n0 1 0\n0 1 1\n1 0 1\n1 0 0\n1 0\n0 0\n",
+          "expected": "0 -1.67397643 -2.77258872\n1 -2.77258872 -1.67397643\n",
+          "explanation": "The first word has chance 3/4 in folder 0 and 1/4 in folder 1; the second has 1/2 in both. The empty SMS goes to folder 1 only because the first word is absent."
+        },
+        {
+          "input": "1\n4 1 3 1 0.5\n0 1\n0 1\n1 0\n2 1\n0\n",
+          "expected": "1 -2.48490665 -1.67397643 -2.77258872\n",
+          "explanation": "The word is absent. Folder 0 gives 1/2 · 1/6, folder 1 gives 1/4 · 3/4 and folder 2 gives 1/4 · 1/4, so folder 1 wins although folder 0 is larger."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0 1\n1\n",
+          "note": "one folder, one word, one SMS"
+        },
+        {
+          "input": "1\n1 1 1 1 0.01\n0 0\n1\n",
+          "note": "one folder, the word was never seen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 2 2 0.01\n0 1 1\n1 0 0\n1 0 0\n1 0\n0 1\n3 2 2 2 10\n0 1 1\n1 0 0\n1 0 0\n1 0\n0 1\n",
+          "note": "the smallest and the largest alpha"
+        },
+        {
+          "input": "1\n6 3 6 2 1\n5 1 1 1\n4 1 1 0\n3 1 0 1\n2 0 1 1\n1 0 0 1\n0 0 0 0\n1 1 1\n0 0 0\n",
+          "note": "six folders with one SMS each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2 2 1\n1 1 0 1\n0 1 0 1\n0 0 1 1\n1 0 1 1\n1 1 0\n0 0 0\n",
+          "note": "two equal folders: the smaller number"
+        },
+        {
+          "input": "1\n2 3 2 2 0.1\n0 1 1 0\n1 0 1 1\n1 0 1\n0 1 0\n",
+          "note": "the same counts at other words: a tie up to rounding"
+        },
+        {
+          "input": "1\n5 2 2 1 0.5\n0 1 0\n0 1 1\n0 1 0\n1 1 1\n1 1 1\n0 0\n",
+          "note": "a word in every training SMS is absent now"
+        },
+        {
+          "input": "1\n7 1 2 2 1\n0 1\n0 0\n0 1\n0 0\n0 1\n0 1\n1 1\n1\n0\n",
+          "note": "a rare folder and a common one"
+        },
+        {
+          "input": "1\n3 6 2 2 2\n0 1 1 1 0 0 0\n1 0 0 0 1 1 1\n0 1 1 0 0 0 1\n1 1 1 1 1 1\n0 0 0 0 0 0\n",
+          "note": "all words present, then none, more words than SMS"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          12,
+          6,
+          4,
+          6,
+          "rare"
+        ],
+        [
+          14,
+          30,
+          10,
+          5,
+          4,
+          4,
+          "same"
+        ],
+        [
+          15,
+          40,
+          4,
+          2,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          20,
+          7,
+          3,
+          5,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          50,
+          1000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          10,
+          400,
+          40,
+          200,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          40,
+          12,
+          6,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          60,
+          30,
+          12,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one folder first. Its rows of `X` are all you need to count, word by word, how many SMS have each word.",
+    "Keep two tables of logs with shape `(K, V)`: one for a present word, one for an absent word. A new SMS picks one entry per word from them.",
+    "`Q` picks the present terms and `1 - Q` picks the absent ones, so each score is a sum of products. That is a matrix product with the turned table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + mK) V)",
+      "space": "O(KV)",
+      "summary": "Walk over every new SMS, every folder and every word, and add the right log one at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + mK) V)",
+      "space": "O((n + m) V)",
+      "summary": "Count each folder's words once, turn the counts into two log tables, and get all scores with two matrix products, one for present and one for absent words."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five words pull a marker left towards the chat folder or right towards the offer folder. Each step adds one word's arrow; pick another SMS to see present and absent words pull differently.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sms","kind":"choice","label":{"en":"Words in the SMS","hi-Latn":"SMS ke words"},"values":["win free link","link","none of them","lunch home"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,0,6.6]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.4055,6]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.4055,5,1.984,5]],"tone":"second"},{"type":"words","at":[-9.3,5],"text":{"en":"win yes","hi-Latn":"win haan"},"tone":"second"},{"type":"dots","points":[[1.984,5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.984,4,3.537,4]],"tone":"second"},{"type":"words","at":[-9.3,4],"text":{"en":"free yes","hi-Latn":"free haan"},"tone":"second"},{"type":"dots","points":[[3.537,4]],"tone":"main","big":true},{"type":"arrows","pairs":[[3.537,3,3.912,3]],"tone":"third"},{"type":"words","at":[-9.3,3],"text":{"en":"lunch no","hi-Latn":"lunch nahi"},"tone":"third"},{"type":"dots","points":[[3.912,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[3.912,2,4.392,2]],"tone":"third"},{"type":"words","at":[-9.3,2],"text":{"en":"home no","hi-Latn":"home nahi"},"tone":"third"},{"type":"dots","points":[[4.392,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[4.392,1,6.441,1]],"tone":"second"},{"type":"words","at":[-9.3,1],"text":{"en":"link yes","hi-Latn":"link haan"},"tone":"second"},{"type":"dots","points":[[6.441,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[-0.4055,5,-1.486,5]],"tone":"third"},{"type":"words","at":[-9.3,5],"text":{"en":"win no","hi-Latn":"win nahi"},"tone":"third"},{"type":"dots","points":[[-1.486,5]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.486,4,-2.246,4]],"tone":"third"},{"type":"words","at":[-9.3,4],"text":{"en":"free no","hi-Latn":"free nahi"},"tone":"third"},{"type":"dots","points":[[-2.246,4]],"tone":"main","big":true},{"type":"arrows","pairs":[[-2.246,3,-1.872,3]],"tone":"third"},{"type":"dots","points":[[-1.872,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.872,2,-1.392,2]],"tone":"third"},{"type":"dots","points":[[-1.392,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.392,1,0.6571,1]],"tone":"second"},{"type":"dots","points":[[0.6571,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.392,1,-2.592,1]],"tone":"third"},{"type":"words","at":[-9.3,1],"text":{"en":"link no","hi-Latn":"link nahi"},"tone":"third"},{"type":"dots","points":[[-2.592,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[-2.246,3,-3.663,3]],"tone":"second"},{"type":"words","at":[-9.3,3],"text":{"en":"lunch yes","hi-Latn":"lunch haan"},"tone":"second"},{"type":"dots","points":[[-3.663,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[-3.663,2,-5.235,2]],"tone":"second"},{"type":"words","at":[-9.3,2],"text":{"en":"home yes","hi-Latn":"home haan"},"tone":"second"},{"type":"dots","points":[[-5.235,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[-5.235,1,-6.435,1]],"tone":"third"},{"type":"dots","points":[[-6.435,1]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start with the folder shares, 20 offers and 30 chats: the difference is -0.41.","hi-Latn":"Folder ke hisse se shuru: 20 offer aur 30 chat, farq -0.41 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,1],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-0.41","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"win\" is present: it pulls by 2.39 towards offer. The total is now 1.98.","hi-Latn":"\"win\" maujood hai: ye 2.39 se offer ki taraf kheenchta hai. Ab total 1.98 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,2,3,4],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"1.98","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]},{"caption":{"en":"\"free\" is present: it pulls by 1.55 towards offer. The total is now 3.54.","hi-Latn":"\"free\" maujood hai: ye 1.55 se offer ki taraf kheenchta hai. Ab total 3.54 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,2,3,5,6,7],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"3.54","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]},{"caption":{"en":"\"lunch\" is absent: it pulls by 0.37 towards offer. The total is now 3.91.","hi-Latn":"\"lunch\" nahi hai: ye 0.37 se offer ki taraf kheenchta hai. Ab total 3.91 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,2,3,5,6,8,9,10],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"3.91","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]},{"caption":{"en":"\"home\" is absent: it pulls by 0.48 towards offer. The total is now 4.39.","hi-Latn":"\"home\" nahi hai: ye 0.48 se offer ki taraf kheenchta hai. Ab total 4.39 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,2,3,5,6,8,9,11,12,13],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"4.39","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]},{"caption":{"en":"\"link\" is present: it pulls by 2.05 towards offer. The total is now 6.44.","hi-Latn":"\"link\" maujood hai: ye 2.05 se offer ki taraf kheenchta hai. Ab total 6.44 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,2,3,5,6,8,9,11,12,14,15,16],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"6.44","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start with the folder shares, 20 offers and 30 chats: the difference is -0.41.","hi-Latn":"Folder ke hisse se shuru: 20 offer aur 30 chat, farq -0.41 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,1],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-0.41","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"win\" is absent: it pulls by 1.08 towards chat. The total is now -1.49.","hi-Latn":"\"win\" nahi hai: ye 1.08 se chat ki taraf kheenchta hai. Ab total -1.49 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,19],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.49","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"free\" is absent: it pulls by 0.76 towards chat. The total is now -2.25.","hi-Latn":"\"free\" nahi hai: ye 0.76 se chat ki taraf kheenchta hai. Ab total -2.25 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,22],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-2.25","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"lunch\" is absent: it pulls by 0.37 towards offer. The total is now -1.87.","hi-Latn":"\"lunch\" nahi hai: ye 0.37 se offer ki taraf kheenchta hai. Ab total -1.87 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,24],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.87","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"home\" is absent: it pulls by 0.48 towards offer. The total is now -1.39.","hi-Latn":"\"home\" nahi hai: ye 0.48 se offer ki taraf kheenchta hai. Ab total -1.39 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,25,12,26],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.39","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"link\" is present: it pulls by 2.05 towards offer. The total is now 0.66.","hi-Latn":"\"link\" maujood hai: ye 2.05 se offer ki taraf kheenchta hai. Ab total 0.66 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,25,12,27,15,28],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"0.66","tone":"main"},{"label":"Leads","value":"offer","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start with the folder shares, 20 offers and 30 chats: the difference is -0.41.","hi-Latn":"Folder ke hisse se shuru: 20 offer aur 30 chat, farq -0.41 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,1],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-0.41","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"win\" is absent: it pulls by 1.08 towards chat. The total is now -1.49.","hi-Latn":"\"win\" nahi hai: ye 1.08 se chat ki taraf kheenchta hai. Ab total -1.49 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,19],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.49","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"free\" is absent: it pulls by 0.76 towards chat. The total is now -2.25.","hi-Latn":"\"free\" nahi hai: ye 0.76 se chat ki taraf kheenchta hai. Ab total -2.25 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,22],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-2.25","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"lunch\" is absent: it pulls by 0.37 towards offer. The total is now -1.87.","hi-Latn":"\"lunch\" nahi hai: ye 0.37 se offer ki taraf kheenchta hai. Ab total -1.87 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,24],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.87","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"home\" is absent: it pulls by 0.48 towards offer. The total is now -1.39.","hi-Latn":"\"home\" nahi hai: ye 0.48 se offer ki taraf kheenchta hai. Ab total -1.39 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,25,12,26],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.39","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"link\" is absent: it pulls by 1.20 towards chat. The total is now -2.59.","hi-Latn":"\"link\" nahi hai: ye 1.20 se chat ki taraf kheenchta hai. Ab total -2.59 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,23,9,25,12,29,30,31],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-2.59","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start with the folder shares, 20 offers and 30 chats: the difference is -0.41.","hi-Latn":"Folder ke hisse se shuru: 20 offer aur 30 chat, farq -0.41 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,1],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-0.41","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"win\" is absent: it pulls by 1.08 towards chat. The total is now -1.49.","hi-Latn":"\"win\" nahi hai: ye 1.08 se chat ki taraf kheenchta hai. Ab total -1.49 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,19],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-1.49","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"free\" is absent: it pulls by 0.76 towards chat. The total is now -2.25.","hi-Latn":"\"free\" nahi hai: ye 0.76 se chat ki taraf kheenchta hai. Ab total -2.25 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,22],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-2.25","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"lunch\" is present: it pulls by 1.42 towards chat. The total is now -3.66.","hi-Latn":"\"lunch\" maujood hai: ye 1.42 se chat ki taraf kheenchta hai. Ab total -3.66 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,32,33,34],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-3.66","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"home\" is present: it pulls by 1.57 towards chat. The total is now -5.23.","hi-Latn":"\"home\" maujood hai: ye 1.57 se chat ki taraf kheenchta hai. Ab total -5.23 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,32,33,35,36,37],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-5.23","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]},{"caption":{"en":"\"link\" is absent: it pulls by 1.20 towards chat. The total is now -6.44.","hi-Latn":"\"link\" nahi hai: ye 1.20 se chat ki taraf kheenchta hai. Ab total -6.44 hai."},"panels":[{"type":"plot","x":[-11,11],"y":[0,6.8],"marks":[0,17,18,20,21,32,33,35,36,38,30,39],"xLabel":"offer score minus chat score","title":{"en":"Left of 0: chat. Right of 0: offer","hi-Latn":"0 ke baayein: chat. Daayein: offer"}}],"readouts":[{"label":"Difference","value":"-6.44","tone":"main"},{"label":"Leads","value":"chat","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a Bernoulli naive Bayes model, what does a word that is absent add to the score?",
+    "back": "It adds log(1 - p) for that class. The smoothed chance is p = (count + alpha) / (class size + 2 alpha), with 2 because a word is either present or absent."
+  },
+  "related": [
+    "ml-tiny-chances-fair-shares",
+    "ml-sms-folders-word-counts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo words jo SMS mein nahi hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n V K m alpha` hai. Phir `n` lines hain, har ek mein folder number aur ek training SMS ki `V` values. Phir `m` lines hain, har ek mein ek naye SMS ki `V` values.",
+      "output_format": "Har naye SMS ke liye ek line: chuna hua folder, phir `K` scores 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000, 1 ≤ m ≤ 1000, 1 ≤ V ≤ 50`\n- `1 ≤ K ≤ 6, K ≤ n`\n- `0.01 ≤ alpha ≤ 10`\n- `the sum of (n + m) · V over all cases ≤ 250000`",
+      "statement_rules": {
+        "output_when_empty": "Har folder mein kam se kam ek training SMS aur kam se kam ek naya SMS hamesha hota hai.",
+        "ties": "Sabse bade score se 0.000000001 ke andar wale scores barabar hain; sabse chhota folder number jeetta hai.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek folder lo. `X` ki uski rows se hi word by word gin sakte ho ki kitne SMS mein kaunsa word hai.",
+        "Logs ki do tables rakho, shape `(K, V)`: ek maujood word ke liye, ek gair-maujood word ke liye. Naya SMS har word par inmein se ek entry chunta hai.",
+        "`Q` maujood terms chunta hai aur `1 - Q` gair-maujood terms, isliye har score products ka sum hai. Yahi palti hui table ke saath matrix product hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye SMS, har folder aur har word par chalo aur sahi log ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har folder ke words ek baar gino, ginti se do log tables banao, aur do matrix products se saare scores nikalo: ek maujood words ka, ek gair-maujood words ka."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle word ka chance folder 0 mein 3/4 aur folder 1 mein 1/4 hai; doosre ka dono mein 1/2. Khaali SMS folder 1 mein sirf isliye jaata hai ki pehla word usmein nahi hai."
+            },
+            {
+              "explanation": "Word nahi hai. Folder 0 se 1/2 · 1/6, folder 1 se 1/4 · 3/4 aur folder 2 se 1/4 · 1/4 milta hai, isliye folder 0 bada hone par bhi folder 1 jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch words ek marker ko baayein chat folder ya daayein offer folder ki taraf kheenchte hain. Har step ek word ka arrow jodta hai; doosra SMS chuno aur dekho ki maujood aur gair-maujood words alag kheenchte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Bernoulli naive Bayes model mein jo word nahi hai, wo score mein kya jodta hai?",
+        "back": "Wo us class ke liye log(1 - p) jodta hai. Smoothed chance p = (count + alpha) / (class size + 2 alpha) hai, 2 isliye ki word ya to hai ya nahi hai."
+      }
+    }
+  }
+}

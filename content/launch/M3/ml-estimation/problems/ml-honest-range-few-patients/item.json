@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-honest-range-few-patients",
+  "version": 1,
+  "title": "An honest range from few patients",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1510,
+  "tags": {
+    "topics": [
+      "numpy",
+      "confidence-interval",
+      "estimation"
+    ],
+    "patterns": [
+      "closed-form",
+      "quadratic-roots"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Wilson's score interval for a proportion beside the plain one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `r`, the number of clinics, and `z`; then the `r` values of `k`; then the `r` values of `n`.",
+  "output_format": "For every clinic one line with four numbers: plain low, plain high, honest low, honest high, with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 15000`\n- `the sum of r over all cases ≤ 15000`\n- `0 ≤ k ≤ n ≤ 1000000000`\n- `0.1 ≤ z ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 15000,
+      "note": "the sum over all cases is at most 15000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": 0,
+      "max": 6,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A clinic with no patient has both ranges from 0 to 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-range-may-leave-the-scale.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to cut the plain range, so a share can go below 0 or above 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-left-at-the-seen-share.py"
+      },
+      "expect": "WA",
+      "why": "Uses the new width but keeps it around the seen share, so the range is not moved towards one half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-term-under-the-root-lost.py"
+      },
+      "expect": "WA",
+      "why": "Drops the term that does not depend on the seen share, so with 0 or n successes the range closes to one point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-clinic-as-one-patient.py"
+      },
+      "expect": "WA",
+      "why": "Swaps 0 patients for 1 only to avoid dividing by zero and never sets the rule for an empty clinic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2.00\n0 3 2 0\n4 3 4 0\n",
+          "expected": "0.000000000 0.000000000 0.000000000 0.500000000\n1.000000000 1.000000000 0.428571429 1.000000000\n0.000000000 1.000000000 0.146446609 0.853553391\n0.000000000 1.000000000 0.000000000 1.000000000\n",
+          "explanation": "With 0 of 4 and z = 2 the honest range ends where p · p = p(1 - p), that is at 0.5. With 3 of 3 it starts where 1 - p = 4p / 3, at 3/7. With 2 of 4 the plain range just fills 0 to 1. The last clinic had no patient."
+        },
+        {
+          "input": "2\n1 1.96\n45\n50\n1 1.00\n1\n9\n",
+          "expected": "0.816844243 0.983155757 0.786395097 0.956524876\n0.006354551 0.215867671 0.043281263 0.256718737\n",
+          "explanation": "With 45 of 50 the honest range reaches further down than up. With 1 of 9 and z = 1 its ends are 0.15 minus and plus the root of 0.01139."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1.96\n0\n1\n",
+          "note": "one patient, not well"
+        },
+        {
+          "input": "1\n1 1.96\n1\n1\n",
+          "note": "one patient, well"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 6.00\n0 1000000000 500000000 1\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the largest counts, at both ends and in the middle"
+        },
+        {
+          "input": "2\n3 0.10\n0 1 2\n2 2 2\n3 6.00\n0 1 2\n2 2 2\n",
+          "note": "the narrowest and the widest z"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1.64\n0 0 0\n0 0 0\n",
+          "note": "only clinics with no patient"
+        },
+        {
+          "input": "1\n3 3.00\n1 2 3\n4 4 4\n",
+          "note": "the plain range would leave the scale on both sides"
+        },
+        {
+          "input": "1\n5 1.96\n1 1 1 1 1\n2 20 200 2000 200000\n",
+          "note": "one well patient among more and more"
+        },
+        {
+          "input": "1\n5 2.58\n1 5 25 125 3000000\n1 5 25 125 3000000\n",
+          "note": "all well, growing clinics"
+        },
+        {
+          "input": "1\n3 1.28\n7 0 0\n9 0 9\n",
+          "note": "an empty clinic between two others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          30,
+          10,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          12,
+          "big"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          30,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          15000,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          250,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The ends of the honest range are where the two sides are equal. Which kind of equation is left when you square both sides?",
+    "Squaring gives a quadratic in $p$. Collect the terms: the one with $p^2$ holds $1 + z^2/n$.",
+    "Its two roots sit around a middle that is not the seen share: it is moved a little towards one half. Handle clinics with no patient apart, before dividing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · 100)",
+      "space": "O(r)",
+      "summary": "For each clinic walk out from the seen share to both sides, halving the step, to find the last share that still satisfies the condition."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r)",
+      "space": "O(r)",
+      "summary": "Squaring the condition leaves a quadratic in p; its two roots are (p̂ + z²/2n ± z·sqrt(p̂(1-p̂)/n + z²/4n²)) / (1 + z²/n), worked out for all clinics at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "For 10 patients, the left plot draws the gap between the seen share and each possible share as a V, and the error allowed there as an arch. The part where the V lies under the arch is the honest range. The right plot sets it beside the plain range while the number of well patients moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"well","kind":"slider","label":{"en":"Well, out of 10","hi-Latn":"10 mein se theek"},"values":["0","1","2","3","4","5","6","7","8","9","10"],"start":3}],"marks":[{"type":"rects","boxes":[[0,0,0.2775,1]],"tone":"good"},{"type":"line","points":[[0,0],[0.01667,0.07935],[0.03333,0.1113],[0.05,0.1351],[0.06667,0.1546],[0.08333,0.1713],[0.1,0.1859],[0.1167,0.199],[0.1333,0.2107],[0.15,0.2213],[0.1667,0.231],[0.1833,0.2398],[0.2,0.2479],[0.2167,0.2553],[0.2333,0.2621],[0.25,0.2684],[0.2667,0.2741],[0.2833,0.2793],[0.3,0.284],[0.3167,0.2883],[0.3333,0.2922],[0.35,0.2956],[0.3667,0.2987],[0.3833,0.3013],[0.4,0.3036],[0.4167,0.3056],[0.4333,0.3071],[0.45,0.3083],[0.4667,0.3092],[0.4833,0.3097],[0.5,0.3099],[0.5167,0.3097],[0.5333,0.3092],[0.55,0.3083],[0.5667,0.3071],[0.5833,0.3056],[0.6,0.3036],[0.6167,0.3013],[0.6333,0.2987],[0.65,0.2956],[0.6667,0.2922],[0.6833,0.2883],[0.7,0.284],[0.7167,0.2793],[0.7333,0.2741],[0.75,0.2684],[0.7667,0.2621],[0.7833,0.2553],[0.8,0.2479],[0.8167,0.2398],[0.8333,0.231],[0.85,0.2213],[0.8667,0.2107],[0.8833,0.199],[0.9,0.1859],[0.9167,0.1713],[0.9333,0.1546],[0.95,0.1351],[0.9667,0.1113],[0.9833,0.07935],[1,0]],"tone":"second"},{"type":"line","points":[[0,0],[1,1]],"tone":"main"},{"type":"segments","pairs":[[0,2,0,2]],"tone":"bad"},{"type":"dots","points":[[0,2],[0,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0,1,0.2775,1]],"tone":"good"},{"type":"dots","points":[[0,1],[0.2775,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0,0.8,0,2.2]],"tone":"mute","dashed":true},{"type":"words","at":[0.5,2.5],"text":{"en":"plain range","hi-Latn":"plain range"},"tone":"bad"},{"type":"words","at":[0.5,0.45],"text":{"en":"honest range","hi-Latn":"honest range"},"tone":"good"},{"type":"rects","boxes":[[0.01788,0,0.4042,1]],"tone":"good"},{"type":"line","points":[[0,0.1],[0.1,0],[1,0.9]],"tone":"main"},{"type":"segments","pairs":[[0,2,0.2859,2]],"tone":"bad"},{"type":"dots","points":[[0,2],[0.2859,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.01788,1,0.4042,1]],"tone":"good"},{"type":"dots","points":[[0.01788,1],[0.4042,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.1,0.8,0.1,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.05668,0,0.5098,1]],"tone":"good"},{"type":"line","points":[[0,0.2],[0.2,0],[1,0.8]],"tone":"main"},{"type":"segments","pairs":[[0,2,0.4479,2]],"tone":"bad"},{"type":"dots","points":[[0,2],[0.4479,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.05668,1,0.5098,1]],"tone":"good"},{"type":"dots","points":[[0.05668,1],[0.5098,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.2,0.8,0.2,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.1078,0,0.6032,1]],"tone":"good"},{"type":"line","points":[[0,0.3],[0.3,0],[1,0.7]],"tone":"main"},{"type":"segments","pairs":[[0.01597,2,0.584,2]],"tone":"bad"},{"type":"dots","points":[[0.01597,2],[0.584,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.1078,1,0.6032,1]],"tone":"good"},{"type":"dots","points":[[0.1078,1],[0.6032,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.3,0.8,0.3,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.1682,0,0.6873,1]],"tone":"good"},{"type":"line","points":[[0,0.4],[0.4,0],[1,0.6]],"tone":"main"},{"type":"segments","pairs":[[0.09636,2,0.7036,2]],"tone":"bad"},{"type":"dots","points":[[0.09636,2],[0.7036,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.1682,1,0.6873,1]],"tone":"good"},{"type":"dots","points":[[0.1682,1],[0.6873,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.4,0.8,0.4,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.2366,0,0.7634,1]],"tone":"good"},{"type":"line","points":[[0,0.5],[0.5,0],[1,0.5]],"tone":"main"},{"type":"segments","pairs":[[0.1901,2,0.8099,2]],"tone":"bad"},{"type":"dots","points":[[0.1901,2],[0.8099,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.2366,1,0.7634,1]],"tone":"good"},{"type":"dots","points":[[0.2366,1],[0.7634,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.8,0.5,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.3127,0,0.8318,1]],"tone":"good"},{"type":"line","points":[[0,0.6],[0.6,0],[1,0.4]],"tone":"main"},{"type":"segments","pairs":[[0.2964,2,0.9036,2]],"tone":"bad"},{"type":"dots","points":[[0.2964,2],[0.9036,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.3127,1,0.8318,1]],"tone":"good"},{"type":"dots","points":[[0.3127,1],[0.8318,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,0.8,0.6,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.3968,0,0.8922,1]],"tone":"good"},{"type":"line","points":[[0,0.7],[0.7,0],[1,0.3]],"tone":"main"},{"type":"segments","pairs":[[0.416,2,0.984,2]],"tone":"bad"},{"type":"dots","points":[[0.416,2],[0.984,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.3968,1,0.8922,1]],"tone":"good"},{"type":"dots","points":[[0.3968,1],[0.8922,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.7,0.8,0.7,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.4902,0,0.9433,1]],"tone":"good"},{"type":"line","points":[[0,0.8],[0.8,0],[1,0.2]],"tone":"main"},{"type":"segments","pairs":[[0.5521,2,1,2]],"tone":"bad"},{"type":"dots","points":[[0.5521,2],[1,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.4902,1,0.9433,1]],"tone":"good"},{"type":"dots","points":[[0.4902,1],[0.9433,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.8,0.8,0.8,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.5958,0,0.9821,1]],"tone":"good"},{"type":"line","points":[[0,0.9],[0.9,0],[1,0.1]],"tone":"main"},{"type":"segments","pairs":[[0.7141,2,1,2]],"tone":"bad"},{"type":"dots","points":[[0.7141,2],[1,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.5958,1,0.9821,1]],"tone":"good"},{"type":"dots","points":[[0.5958,1],[0.9821,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.9,0.8,0.9,2.2]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.7225,0,1,1]],"tone":"good"},{"type":"line","points":[[0,1],[1,0]],"tone":"main"},{"type":"segments","pairs":[[1,2,1,2]],"tone":"bad"},{"type":"dots","points":[[1,2],[1,2]],"tone":"bad","shape":"square"},{"type":"segments","pairs":[[0.7225,1,1,1]],"tone":"good"},{"type":"dots","points":[[0.7225,1],[1,1]],"tone":"good","big":true},{"type":"segments","pairs":[[1,0.8,1,2.2]],"tone":"mute","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"0 of 10 well: the plain range is 0.00 to 0.00, the honest one 0.00 to 0.28.","hi-Latn":"10 mein se 0 theek: plain range 0.00 se 0.00, honest range 0.00 se 0.28."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[0,1,2],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[3,4,5,6,7,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.0","tone":"main"},{"label":"Plain width","value":"0.00","tone":"bad"},{"label":"Honest width","value":"0.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 of 10 well: the plain range is 0.00 to 0.29, the honest one 0.02 to 0.40.","hi-Latn":"10 mein se 1 theek: plain range 0.00 se 0.29, honest range 0.02 se 0.40."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[10,1,11],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[12,13,14,15,16,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.1","tone":"main"},{"label":"Plain width","value":"0.29","tone":"bad"},{"label":"Honest width","value":"0.39","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 of 10 well: the plain range is 0.00 to 0.45, the honest one 0.06 to 0.51.","hi-Latn":"10 mein se 2 theek: plain range 0.00 se 0.45, honest range 0.06 se 0.51."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[17,1,18],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[19,20,21,22,23,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.2","tone":"main"},{"label":"Plain width","value":"0.45","tone":"bad"},{"label":"Honest width","value":"0.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"3 of 10 well: the plain range is 0.02 to 0.58, the honest one 0.11 to 0.60.","hi-Latn":"10 mein se 3 theek: plain range 0.02 se 0.58, honest range 0.11 se 0.60."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[24,1,25],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[26,27,28,29,30,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.3","tone":"main"},{"label":"Plain width","value":"0.57","tone":"bad"},{"label":"Honest width","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 of 10 well: the plain range is 0.10 to 0.70, the honest one 0.17 to 0.69.","hi-Latn":"10 mein se 4 theek: plain range 0.10 se 0.70, honest range 0.17 se 0.69."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[31,1,32],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[33,34,35,36,37,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.4","tone":"main"},{"label":"Plain width","value":"0.61","tone":"bad"},{"label":"Honest width","value":"0.52","tone":"good"}]}]},{"frames":[{"caption":{"en":"5 of 10 well: the plain range is 0.19 to 0.81, the honest one 0.24 to 0.76.","hi-Latn":"10 mein se 5 theek: plain range 0.19 se 0.81, honest range 0.24 se 0.76."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[38,1,39],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[40,41,42,43,44,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.5","tone":"main"},{"label":"Plain width","value":"0.62","tone":"bad"},{"label":"Honest width","value":"0.53","tone":"good"}]}]},{"frames":[{"caption":{"en":"6 of 10 well: the plain range is 0.30 to 0.90, the honest one 0.31 to 0.83.","hi-Latn":"10 mein se 6 theek: plain range 0.30 se 0.90, honest range 0.31 se 0.83."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[45,1,46],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[47,48,49,50,51,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.6","tone":"main"},{"label":"Plain width","value":"0.61","tone":"bad"},{"label":"Honest width","value":"0.52","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 of 10 well: the plain range is 0.42 to 0.98, the honest one 0.40 to 0.89.","hi-Latn":"10 mein se 7 theek: plain range 0.42 se 0.98, honest range 0.40 se 0.89."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[52,1,53],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[54,55,56,57,58,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.7","tone":"main"},{"label":"Plain width","value":"0.57","tone":"bad"},{"label":"Honest width","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"8 of 10 well: the plain range is 0.55 to 1.00, the honest one 0.49 to 0.94.","hi-Latn":"10 mein se 8 theek: plain range 0.55 se 1.00, honest range 0.49 se 0.94."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[59,1,60],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[61,62,63,64,65,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.8","tone":"main"},{"label":"Plain width","value":"0.45","tone":"bad"},{"label":"Honest width","value":"0.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"9 of 10 well: the plain range is 0.71 to 1.00, the honest one 0.60 to 0.98.","hi-Latn":"10 mein se 9 theek: plain range 0.71 se 1.00, honest range 0.60 se 0.98."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[66,1,67],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[68,69,70,71,72,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"0.9","tone":"main"},{"label":"Plain width","value":"0.29","tone":"bad"},{"label":"Honest width","value":"0.39","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 of 10 well: the plain range is 1.00 to 1.00, the honest one 0.72 to 1.00.","hi-Latn":"10 mein se 10 theek: plain range 1.00 se 1.00, honest range 0.72 se 1.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[73,1,74],"xLabel":"possible true share p","yLabel":"gap","title":{"en":"V: the gap. Arch: allowed error","hi-Latn":"V: gap. Mehraab: allowed error"}},{"type":"plot","x":[-0.05,1.05],"y":[0,3],"marks":[75,76,77,78,79,8,9],"xLabel":"share","title":{"en":"Dashed line: the seen share","hi-Latn":"Dashed line: dikha hua share"}}],"readouts":[{"label":"Seen share","value":"1.0","tone":"main"},{"label":"Plain width","value":"0.00","tone":"bad"},{"label":"Honest width","value":"0.28","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does the plain range for a share fail at 0 or n successes, and what replaces it?",
+    "back": "It puts the seen share into the error formula, and there the error is 0. Ask each possible share about its own error instead: a quadratic whose roots stay inside 0 to 1 and never close to a point."
+  },
+  "related": [
+    "ml-average-fever-error-bar",
+    "ml-redraw-the-late-trains",
+    "ml-new-bowler-old-seasons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam patients se imaandaar range",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `r`, clinics ki ginti, aur `z`; phir `k` ki `r` values; phir `n` ki `r` values.",
+      "output_format": "Har clinic ke liye ek line mein chaar numbers: plain low, plain high, honest low, honest high, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 15000`\n- `the sum of r over all cases ≤ 15000`\n- `0 ≤ k ≤ n ≤ 1000000000`\n- `0.1 ≤ z ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Bina patient wali clinic ki dono ranges 0 se 1 hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Honest range ke sire wahan hain jahan dono taraf barabar hon. Dono taraf square karne par kis tarah ki equation bachti hai?",
+        "Square karne se $p$ mein quadratic milti hai. Terms ikatthe karo: $p^2$ wale ke saath $1 + z^2/n$ aata hai.",
+        "Uske do roots ek aise beech ke dono taraf hain jo dikha hua share nahi hai: wo thoda aadhe ki taraf khiska hai. Bina patient wali clinics ko divide se pehle alag sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har clinic ke liye dikhe hue share se dono taraf jao, interval aadha karte hue, aur aakhri share dhoondo jo condition ko abhi bhi maanta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Condition ko square karne par p mein quadratic bachti hai; uske do roots (p̂ + z²/2n ± z·sqrt(p̂(1-p̂)/n + z²/4n²)) / (1 + z²/n) hain, saari clinics ke liye ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 mein se 0 aur z = 2 par honest range wahan khatam hoti hai jahan p · p = p(1 - p), yaani 0.5 par. 3 mein se 3 par wo wahan shuru hoti hai jahan 1 - p = 4p / 3, yaani 3/7 par. 4 mein se 2 par plain range theek 0 se 1 bharti hai. Aakhri clinic mein koi patient nahi tha."
+            },
+            {
+              "explanation": "50 mein se 45 par honest range upar se zyada neeche tak jaati hai. 9 mein se 1 aur z = 1 par uske sire 0.15 minus aur plus 0.01139 ka root hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "10 patients ke liye baayan plot dikhe hue share aur har possible share ka gap V ki tarah banata hai, aur wahan ki allowed error ko mehraab ki tarah. Jahan V mehraab ke neeche hai wahi honest range hai. Daayan plot use plain range ke saath rakhta hai jab theek hue patients ki ginti badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Share ki plain range 0 ya n successes par kyun toot jaati hai, aur uski jagah kya?",
+        "back": "Wo dikhe hue share ko error formula mein daalti hai, aur wahan error 0 hai. Uski jagah har possible share se uski apni error poocho: ek quadratic, jiske roots 0 se 1 ke andar rehte hain aur kabhi ek point nahi bante."
+      }
+    }
+  }
+}

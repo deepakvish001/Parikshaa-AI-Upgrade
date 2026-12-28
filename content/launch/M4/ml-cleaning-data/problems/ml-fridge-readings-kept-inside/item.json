@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fridge-readings-kept-inside",
+  "version": 1,
+  "title": "Fridge readings that must stay inside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "outliers",
+      "cleaning"
+    ],
+    "patterns": [
+      "clipping",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of clipping values to a range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `lo` and `hi`; then the `n` readings.",
+  "output_format": "For every case two lines: the number of raised and the number of lowered readings; then the new array with 2 decimals.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-60 ≤ lo ≤ hi ≤ 60`\n- `-60 ≤ reading ≤ 60, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "lo",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    },
+    {
+      "name": "hi",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": -60,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading.",
+    "ties": "A reading equal to `lo` or `hi` is not changed and not counted.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bounds-lose-their-decimals.py"
+      },
+      "expect": "WA",
+      "why": "Writes the bounds into a copy that still holds whole numbers, so 2.5 is cut to 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-readings-on-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Counts readings that are equal to a bound, though nothing happens to them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-throws-wild-readings-away.py"
+      },
+      "expect": "WA",
+      "why": "Removes the readings outside the range, so the array gets shorter and every later hour moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 2.00 8.00\n1.50 4.00 9.20 8.00 -3.00\n3 2.50 6.50\n1 4 7\n",
+          "expected": "2 1\n2.00 4.00 8.00 8.00 2.00\n1 1\n2.50 4.00 6.50\n",
+          "explanation": "In case 1 the readings 1.5 and -3 rise to 2 and 9.2 comes down to 8; the reading 8 is on the edge and is not counted. In case 2 the readings are whole numbers, but the bounds 2.5 and 6.5 keep their decimals."
+        },
+        {
+          "input": "1\n4 5.00 5.00\n5.00 4.90 5.10 5.00\n",
+          "expected": "1 1\n5.00 5.00 5.00 5.00\n",
+          "explanation": "The range is the single value 5, so 4.9 is raised, 5.1 is lowered and the two fives are left alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.00 5.00\n3.00\n",
+          "note": "one reading inside"
+        },
+        {
+          "input": "1\n1 1.75 4.00\n1\n",
+          "note": "one whole reading, a bound with decimals"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 -60.00 60.00\n-60.00 60.00 0.00 12.34\n",
+          "note": "the widest range changes nothing"
+        },
+        {
+          "input": "2\n3 60.00 60.00\n-60.00 60.00 59.99\n3 -60.00 -60.00\n-60.00 60.00 -59.99\n",
+          "note": "the range is one end of the scale"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2.00 8.00\n2.00 8.00 8.00 2.00 2.00\n",
+          "note": "every reading sits exactly on a bound"
+        },
+        {
+          "input": "1\n4 10.50 20.00\n1.00 2.00 -3.00 10.49\n",
+          "note": "everything is too low"
+        },
+        {
+          "input": "1\n3 -20.00 -15.50\n-15.49 0.00 4.00\n",
+          "note": "everything is too high"
+        },
+        {
+          "input": "1\n5 -3.75 -0.25\n-5 -4 -3 0 2\n",
+          "note": "whole readings below zero with bounds that have decimals"
+        },
+        {
+          "input": "1\n5 2.00 4.00\n1 2 3 4 5\n",
+          "note": "whole bounds and whole readings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "line"
+        ],
+        [
+          13,
+          40,
+          6,
+          "whole"
+        ],
+        [
+          14,
+          30,
+          8,
+          "same"
+        ],
+        [
+          15,
+          30,
+          10,
+          "outside"
+        ],
+        [
+          16,
+          60,
+          12,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "whole"
+        ],
+        [
+          32,
+          60,
+          800,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.02
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one reading in your mind. Which two questions decide what happens to it?",
+    "Count first, on the original readings: how many are below `lo`, how many above `hi`? Then make the new array.",
+    "Taking the larger of a reading and `lo`, and then the smaller of that and `hi`, does both repairs. Start from a float copy, or the decimals of the bounds are lost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Look at the readings one by one and decide for each whether it is raised, lowered or left alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compare the whole array with each bound to count, and limit a float version of it from below and from above in one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve fridge readings as dots over a shaded band. The slider moves the lower edge of the band and the choice makes it narrow or wide; dots outside the band move straight to its nearest edge.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lo","kind":"slider","label":{"en":"Lower edge","hi-Latn":"Nichla kinaara"},"values":["-1","1","2","3","5"],"start":2},{"id":"width","kind":"choice","label":{"en":"Width of the band","hi-Latn":"Patti ki chaudai"},"values":["3","6"],"start":1}],"marks":[{"type":"rects","boxes":[[0.3,-1,12.7,2]],"tone":"mute"},{"type":"dots","points":[[10,2]],"tone":"second"},{"type":"dots","points":[[7,-3],[1,4],[2,5],[3,3],[4,13],[5,4],[6,6],[8,5],[9,7],[11,10],[12,4]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,-1],[1,4,1,2],[2,5,2,2],[3,3,3,2],[4,13,4,2],[5,4,5,2],[6,6,6,2],[8,5,8,2],[9,7,9,2],[11,10,11,2],[12,4,12,2]],"tone":"mute"},{"type":"dots","points":[[7,-1],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[8,2],[9,2],[11,2],[12,2]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,-1,12.7,5]],"tone":"mute"},{"type":"dots","points":[[1,4],[2,5],[3,3],[5,4],[8,5],[10,2],[12,4]],"tone":"second"},{"type":"dots","points":[[7,-3],[4,13],[6,6],[9,7],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,-1],[4,13,4,5],[6,6,6,5],[9,7,9,5],[11,10,11,5]],"tone":"mute"},{"type":"dots","points":[[7,-1],[4,5],[6,5],[9,5],[11,5]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,1,12.7,4]],"tone":"mute"},{"type":"dots","points":[[1,4],[3,3],[5,4],[10,2],[12,4]],"tone":"second"},{"type":"dots","points":[[7,-3],[2,5],[4,13],[6,6],[8,5],[9,7],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,1],[2,5,2,4],[4,13,4,4],[6,6,6,4],[8,5,8,4],[9,7,9,4],[11,10,11,4]],"tone":"mute"},{"type":"dots","points":[[7,1],[2,4],[4,4],[6,4],[8,4],[9,4],[11,4]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,1,12.7,7]],"tone":"mute"},{"type":"dots","points":[[1,4],[2,5],[3,3],[5,4],[6,6],[8,5],[9,7],[10,2],[12,4]],"tone":"second"},{"type":"dots","points":[[7,-3],[4,13],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,1],[4,13,4,7],[11,10,11,7]],"tone":"mute"},{"type":"dots","points":[[7,1],[4,7],[11,7]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,2,12.7,5]],"tone":"mute"},{"type":"arrows","pairs":[[7,-3,7,2],[4,13,4,5],[6,6,6,5],[9,7,9,5],[11,10,11,5]],"tone":"mute"},{"type":"dots","points":[[7,2],[4,5],[6,5],[9,5],[11,5]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,2,12.7,8]],"tone":"mute"},{"type":"arrows","pairs":[[7,-3,7,2],[4,13,4,8],[11,10,11,8]],"tone":"mute"},{"type":"dots","points":[[7,2],[4,8],[11,8]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,3,12.7,6]],"tone":"mute"},{"type":"dots","points":[[1,4],[2,5],[3,3],[5,4],[6,6],[8,5],[12,4]],"tone":"second"},{"type":"dots","points":[[7,-3],[10,2],[4,13],[9,7],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,3],[10,2,10,3],[4,13,4,6],[9,7,9,6],[11,10,11,6]],"tone":"mute"},{"type":"dots","points":[[7,3],[10,3],[4,6],[9,6],[11,6]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,3,12.7,9]],"tone":"mute"},{"type":"dots","points":[[1,4],[2,5],[3,3],[5,4],[6,6],[8,5],[9,7],[12,4]],"tone":"second"},{"type":"dots","points":[[7,-3],[10,2],[4,13],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[7,-3,7,3],[10,2,10,3],[4,13,4,9],[11,10,11,9]],"tone":"mute"},{"type":"dots","points":[[7,3],[10,3],[4,9],[11,9]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,5,12.7,8]],"tone":"mute"},{"type":"dots","points":[[2,5],[6,6],[8,5],[9,7]],"tone":"second"},{"type":"dots","points":[[1,4],[3,3],[5,4],[7,-3],[10,2],[12,4],[4,13],[11,10]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[1,4,1,5],[3,3,3,5],[5,4,5,5],[7,-3,7,5],[10,2,10,5],[12,4,12,5],[4,13,4,8],[11,10,11,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[3,5],[5,5],[7,5],[10,5],[12,5],[4,8],[11,8]],"tone":"good","big":true},{"type":"rects","boxes":[[0.3,5,12.7,11]],"tone":"mute"},{"type":"dots","points":[[2,5],[6,6],[8,5],[9,7],[11,10]],"tone":"second"},{"type":"dots","points":[[1,4],[3,3],[5,4],[7,-3],[10,2],[12,4],[4,13]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[1,4,1,5],[3,3,3,5],[5,4,5,5],[7,-3,7,5],[10,2,10,5],[12,4,12,5],[4,13,4,11]],"tone":"mute"},{"type":"dots","points":[[1,5],[3,5],[5,5],[7,5],[10,5],[12,5],[4,11]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"The band runs from -1 to 2 degrees. Readings inside it: 1. Outside: 11 (crosses).","hi-Latn":"Patti -1 se 2 degree tak hai. Uske andar ki readings: 1. Bahar: 11 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[0,1,2],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"1","tone":"second"},{"label":"Outside","value":"11","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to -1. Lowered: 10, each to 2. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek -1 tak. Neeche aaye: 10, har ek 2 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[0,1,3,4],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from -1 to 5 degrees. Readings inside it: 7. Outside: 5 (crosses).","hi-Latn":"Patti -1 se 5 degree tak hai. Uske andar ki readings: 7. Bahar: 5 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[5,6,7],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"7","tone":"second"},{"label":"Outside","value":"5","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to -1. Lowered: 4, each to 5. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek -1 tak. Neeche aaye: 4, har ek 5 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[5,6,8,9],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 1 to 4 degrees. Readings inside it: 5. Outside: 7 (crosses).","hi-Latn":"Patti 1 se 4 degree tak hai. Uske andar ki readings: 5. Bahar: 7 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[10,11,12],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"5","tone":"second"},{"label":"Outside","value":"7","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to 1. Lowered: 6, each to 4. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek 1 tak. Neeche aaye: 6, har ek 4 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[10,11,13,14],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 1 to 7 degrees. Readings inside it: 9. Outside: 3 (crosses).","hi-Latn":"Patti 1 se 7 degree tak hai. Uske andar ki readings: 9. Bahar: 3 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[15,16,17],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"9","tone":"second"},{"label":"Outside","value":"3","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to 1. Lowered: 2, each to 7. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek 1 tak. Neeche aaye: 2, har ek 7 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[15,16,18,19],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 2 to 5 degrees. Readings inside it: 7. Outside: 5 (crosses).","hi-Latn":"Patti 2 se 5 degree tak hai. Uske andar ki readings: 7. Bahar: 5 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[20,6,7],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"7","tone":"second"},{"label":"Outside","value":"5","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to 2. Lowered: 4, each to 5. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek 2 tak. Neeche aaye: 4, har ek 5 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[20,6,21,22],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 2 to 8 degrees. Readings inside it: 9. Outside: 3 (crosses).","hi-Latn":"Patti 2 se 8 degree tak hai. Uske andar ki readings: 9. Bahar: 3 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[23,16,17],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"9","tone":"second"},{"label":"Outside","value":"3","tone":"bad"}]},{"caption":{"en":"Raised: 1, each to 2. Lowered: 2, each to 8. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 1, har ek 2 tak. Neeche aaye: 2, har ek 8 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[23,16,24,25],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"1","tone":"good"},{"label":"Lowered","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 3 to 6 degrees. Readings inside it: 7. Outside: 5 (crosses).","hi-Latn":"Patti 3 se 6 degree tak hai. Uske andar ki readings: 7. Bahar: 5 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[26,27,28],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"7","tone":"second"},{"label":"Outside","value":"5","tone":"bad"}]},{"caption":{"en":"Raised: 2, each to 3. Lowered: 3, each to 6. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 2, har ek 3 tak. Neeche aaye: 3, har ek 6 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[26,27,29,30],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"2","tone":"good"},{"label":"Lowered","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 3 to 9 degrees. Readings inside it: 8. Outside: 4 (crosses).","hi-Latn":"Patti 3 se 9 degree tak hai. Uske andar ki readings: 8. Bahar: 4 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[31,32,33],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"8","tone":"second"},{"label":"Outside","value":"4","tone":"bad"}]},{"caption":{"en":"Raised: 2, each to 3. Lowered: 2, each to 9. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 2, har ek 3 tak. Neeche aaye: 2, har ek 9 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[31,32,34,35],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"2","tone":"good"},{"label":"Lowered","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 5 to 8 degrees. Readings inside it: 4. Outside: 8 (crosses).","hi-Latn":"Patti 5 se 8 degree tak hai. Uske andar ki readings: 4. Bahar: 8 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[36,37,38],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"4","tone":"second"},{"label":"Outside","value":"8","tone":"bad"}]},{"caption":{"en":"Raised: 6, each to 5. Lowered: 2, each to 8. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 6, har ek 5 tak. Neeche aaye: 2, har ek 8 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[36,37,39,40],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"6","tone":"good"},{"label":"Lowered","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The band runs from 5 to 11 degrees. Readings inside it: 5. Outside: 7 (crosses).","hi-Latn":"Patti 5 se 11 degree tak hai. Uske andar ki readings: 5. Bahar: 7 (cross)."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[41,42,43],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Inside","value":"5","tone":"second"},{"label":"Outside","value":"7","tone":"bad"}]},{"caption":{"en":"Raised: 6, each to 5. Lowered: 1, each to 11. Dots inside, or exactly on an edge, do not move.","hi-Latn":"Uthe: 6, har ek 5 tak. Neeche aaye: 1, har ek 11 tak. Andar ke ya theek kinaare ke dots nahi hilte."},"panels":[{"type":"plot","x":[0,13],"y":[-4,14],"marks":[41,42,44,45],"xLabel":"reading number","yLabel":"degrees"}],"readouts":[{"label":"Raised","value":"6","tone":"good"},{"label":"Lowered","value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does clipping do to a value outside the range, and to one exactly on the edge?",
+    "back": "A value outside moves to the nearest edge; one on the edge stays. The length does not change. Use a float array, or a bound like 2.5 is cut to 2."
+  },
+  "related": [
+    "ml-meter-gaps-filled-by-average",
+    "ml-price-outside-middle-half"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fridge ki readings jo hadd mein rahein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `lo` aur `hi`; phir `n` readings.",
+      "output_format": "Har case ke liye do lines: uthayi gayi aur neeche laayi gayi readings ki ginti; phir naya array, 2 decimals ke saath.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-60 ≤ lo ≤ hi ≤ 60`\n- `-60 ≤ reading ≤ 60, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai.",
+        "ties": "`lo` ya `hi` ke barabar reading na badalti hai, na gini jaati hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Man mein ek reading lo. Kaunse do sawaal tay karte hain ki uska kya hoga?",
+        "Pehle asli readings par gino: kitni `lo` se neeche hain, kitni `hi` se upar? Phir naya array banao.",
+        "Reading aur `lo` mein se bada lo, phir us se aur `hi` se chhota lo: dono theek ho jaate hain. Float copy se shuru karo, nahi to hadd ke decimals kho jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Readings ko ek ek karke dekho aur har ek ke liye tay karo ki uthani hai, neeche laani hai ya chhodni hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti ke liye poore array ko dono hadd se compare karo, aur uske float roop ko ek hi kadam mein neeche aur upar se baandh do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 1.5 aur -3 uthkar 2 ho jaate hain aur 9.2 ghatkar 8; reading 8 kinaare par hai, isliye gini nahi jaati. Case 2 mein readings poore numbers hain, par hadd 2.5 aur 6.5 ke decimals bane rehte hain."
+            },
+            {
+              "explanation": "Hadd sirf ek value 5 hai, isliye 4.9 uthta hai, 5.1 neeche aata hai aur dono 5 waise hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Fridge ki barah readings ek rangeen patti ke upar dots mein. Slider patti ka nichla kinaara khiskata hai aur choice use patla ya chauda karti hai; patti ke bahar ke dots seedhe paas wale kinaare par aate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Clipping hadd ke bahar ki value ke saath kya karti hai, aur theek kinaare wali ke saath?",
+        "back": "Bahar ki value paas wale kinaare par aati hai; kinaare wali waisi hi rehti hai. Lambai nahi badalti. Float array lo, nahi to 2.5 jaisi hadd katkar 2 ho jaati hai."
+      }
+    }
+  }
+}

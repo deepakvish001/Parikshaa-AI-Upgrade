@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-share-in-both-piles",
+  "version": 1,
+  "title": "Every kind of student in the test pile",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "train-test-split",
+      "classes"
+    ],
+    "patterns": [
+      "stratified-split",
+      "largest-remainder",
+      "sort-within-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a stratified split with places shared by largest remainder.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Splitting data right",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `take`; then the `n` class numbers; then the `n` keys.",
+  "output_format": "For every case two lines: the test counts of the classes in rising order of the class number, then the `take` row numbers in rising order.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ take ≤ n - 1`\n- `0 ≤ class number, key ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "take",
+      "type": "int",
+      "min": 1,
+      "max": 49999
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The test pile always holds at least one record.",
+    "ties": "Equal fraction parts: the smaller class number. Equal keys in a class: the smaller row number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-each-class.py"
+      },
+      "expect": "WA",
+      "why": "Rounds every class on its own, so the counts need not add up to the size asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-free-places-to-big-classes.py"
+      },
+      "expect": "WA",
+      "why": "Gives the free places to the classes with the most records, not to those with the largest fraction part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-to-larger-class.py"
+      },
+      "expect": "WA",
+      "why": "Reverses a rising sort, so on equal fraction parts the larger class number goes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-keys-of-all.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest keys of the whole list, so a rare class can be missing from the test pile."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 3\n0 0 1 0 2 0 1\n5 1 8 9 0 2 3\n",
+          "expected": "2 1 0\n1 5 6\n",
+          "explanation": "The classes should get 12/7, 6/7 and 3/7 places. The whole parts are 1, 0, 0; the two free places go to class 1 (6/7) and class 0 (5/7). Class 0 gives rows 1 and 5, class 1 gives row 6."
+        },
+        {
+          "input": "2\n4 1\n9 9 5 5\n1 2 3 3\n4 2\n8 3 8 3\n4 4 1 1\n",
+          "expected": "1 0\n2\n1 1\n2 3\n",
+          "explanation": "In case 1 both classes should get 1/2, so the smaller class, 5, gets the place; its keys are equal, so row 2 goes first. In case 2 each class gets exactly 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n6 6\n9 4\n",
+          "note": "two records of one class"
+        },
+        {
+          "input": "1\n2 1\n1 0\n0 5\n",
+          "note": "two records of two classes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n1000000000 0 1000000000 0\n1000000000 0 0 1000000000\n",
+          "note": "largest class numbers and keys, all but one record taken"
+        },
+        {
+          "input": "1\n5 1\n4 3 2 1 0\n0 0 0 0 0\n",
+          "note": "one place for five classes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 4\n7 7 7 7 7 7\n3 1 3 1 3 1\n",
+          "note": "one class only"
+        },
+        {
+          "input": "1\n8 3\n0 0 1 1 2 2 3 3\n1 2 3 4 5 6 7 8\n",
+          "note": "rounding each class alone gives four places for three"
+        },
+        {
+          "input": "1\n10 3\n1 1 1 1 1 1 1 2 2 2\n9 8 7 6 5 4 3 2 1 0\n",
+          "note": "the free place goes to the small class"
+        },
+        {
+          "input": "1\n12 4\n0 0 0 0 0 0 0 0 0 5 5 5\n1 2 3 4 5 6 7 8 9 90 80 70\n",
+          "note": "a rare class with the largest keys"
+        },
+        {
+          "input": "1\n6 2\n30 10 60 20 50 40\n1 1 1 1 1 1\n",
+          "note": "every record is its own class"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          "near"
+        ],
+        [
+          12,
+          40,
+          12,
+          4,
+          "even"
+        ],
+        [
+          13,
+          40,
+          20,
+          5,
+          "rare"
+        ],
+        [
+          14,
+          30,
+          9,
+          1,
+          "alone"
+        ],
+        [
+          15,
+          30,
+          10,
+          2,
+          "near"
+        ],
+        [
+          16,
+          40,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          40,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          7,
+          "even"
+        ],
+        [
+          32,
+          1,
+          50000,
+          1,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work: first only the counts per class, then which rows fill them.",
+    "The whole part and the fraction part both come from `take * n_c` divided by `n`: the quotient and the remainder. Whole numbers keep ties exact.",
+    "Sort the rows by class and, inside a class, by key. Then each class is one block, and its first few rows are the ones you want."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · c)",
+      "space": "O(n)",
+      "summary": "For each class walk over the whole list to collect its rows, give the free places one by one by searching for the largest remainder, and sort each class on its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Get the class sizes in one step, share the places with quotient and remainder, sort the rows by class and key together, and keep the first rows of each block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bar charts with the share of three classes: in the full list and in the test pile. The slider changes the size of the test pile, and a switch draws it from all records at once or class by class.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"take","kind":"slider","label":{"en":"Test records","hi-Latn":"Test records"},"values":["5","6","8","10","12","14","16","18","20"],"start":2},{"id":"way","kind":"choice","label":{"en":"How it is drawn","hi-Latn":"Kaise nikaali"},"values":["at once","class by class"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Test pile of 5, drawn from all records at once: 4 finished, 1 left early, 0 moved. Widest gap 12.5 points.","hi-Latn":"5 ki test pile, saare records se ek saath: 4 finished, 1 left early, 0 moved. Sabse bada farq 12.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[80,20,0],"range":[0,100],"tones":["bad","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"12.5 points","tone":"bad"},{"label":"Moved, in test","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Test pile of 5, drawn class by class: 3 finished, 1 left early, 1 moved. Widest gap 10.0 points.","hi-Latn":"5 ki test pile, class ke hisaab se: 3 finished, 1 left early, 1 moved. Sabse bada farq 10.0 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[60,20,20],"range":[0,100],"tones":["main","main","bad"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"10.0 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 6, drawn from all records at once: 4 finished, 1 left early, 1 moved. Widest gap 6.7 points.","hi-Latn":"6 ki test pile, saare records se ek saath: 4 finished, 1 left early, 1 moved. Sabse bada farq 6.7 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[66.67,16.67,16.67],"range":[0,100],"tones":["main","main","bad"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"6.7 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 6, drawn class by class: 4 finished, 1 left early, 1 moved. Widest gap 6.7 points.","hi-Latn":"6 ki test pile, class ke hisaab se: 4 finished, 1 left early, 1 moved. Sabse bada farq 6.7 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[66.67,16.67,16.67],"range":[0,100],"tones":["main","main","bad"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"6.7 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 8, drawn from all records at once: 6 finished, 1 left early, 1 moved. Widest gap 10.0 points.","hi-Latn":"8 ki test pile, saare records se ek saath: 6 finished, 1 left early, 1 moved. Sabse bada farq 10.0 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[75,12.5,12.5],"range":[0,100],"tones":["main","bad","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"10.0 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 8, drawn class by class: 5 finished, 2 left early, 1 moved. Widest gap 5.0 points.","hi-Latn":"8 ki test pile, class ke hisaab se: 5 finished, 2 left early, 1 moved. Sabse bada farq 5.0 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[62.5,25,12.5],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"5.0 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 10, drawn from all records at once: 8 finished, 1 left early, 1 moved. Widest gap 12.5 points.","hi-Latn":"10 ki test pile, saare records se ek saath: 8 finished, 1 left early, 1 moved. Sabse bada farq 12.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[80,10,10],"range":[0,100],"tones":["bad","bad","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"12.5 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 10, drawn class by class: 7 finished, 2 left early, 1 moved. Widest gap 2.5 points.","hi-Latn":"10 ki test pile, class ke hisaab se: 7 finished, 2 left early, 1 moved. Sabse bada farq 2.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[70,20,10],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"2.5 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 12, drawn from all records at once: 9 finished, 2 left early, 1 moved. Widest gap 7.5 points.","hi-Latn":"12 ki test pile, saare records se ek saath: 9 finished, 2 left early, 1 moved. Sabse bada farq 7.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[75,16.67,8.333],"range":[0,100],"tones":["bad","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"7.5 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 12, drawn class by class: 8 finished, 3 left early, 1 moved. Widest gap 2.5 points.","hi-Latn":"12 ki test pile, class ke hisaab se: 8 finished, 3 left early, 1 moved. Sabse bada farq 2.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[66.67,25,8.333],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"2.5 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 14, drawn from all records at once: 9 finished, 4 left early, 1 moved. Widest gap 6.1 points.","hi-Latn":"14 ki test pile, saare records se ek saath: 9 finished, 4 left early, 1 moved. Sabse bada farq 6.1 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[64.29,28.57,7.143],"range":[0,100],"tones":["main","bad","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"6.1 points","tone":"bad"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 14, drawn class by class: 10 finished, 3 left early, 1 moved. Widest gap 3.9 points.","hi-Latn":"14 ki test pile, class ke hisaab se: 10 finished, 3 left early, 1 moved. Sabse bada farq 3.9 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[71.43,21.43,7.143],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"3.9 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 16, drawn from all records at once: 11 finished, 4 left early, 1 moved. Widest gap 3.8 points.","hi-Latn":"16 ki test pile, saare records se ek saath: 11 finished, 4 left early, 1 moved. Sabse bada farq 3.8 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[68.75,25,6.25],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"3.8 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 16, drawn class by class: 11 finished, 4 left early, 1 moved. Widest gap 3.8 points.","hi-Latn":"16 ki test pile, class ke hisaab se: 11 finished, 4 left early, 1 moved. Sabse bada farq 3.8 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[68.75,25,6.25],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"3.8 points","tone":"good"},{"label":"Moved, in test","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 18, drawn from all records at once: 12 finished, 4 left early, 2 moved. Widest gap 1.1 points.","hi-Latn":"18 ki test pile, saare records se ek saath: 12 finished, 4 left early, 2 moved. Sabse bada farq 1.1 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[66.67,22.22,11.11],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"1.1 points","tone":"good"},{"label":"Moved, in test","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 18, drawn class by class: 12 finished, 4 left early, 2 moved. Widest gap 1.1 points.","hi-Latn":"18 ki test pile, class ke hisaab se: 12 finished, 4 left early, 2 moved. Sabse bada farq 1.1 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[66.67,22.22,11.11],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"1.1 points","tone":"good"},{"label":"Moved, in test","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 20, drawn from all records at once: 13 finished, 4 left early, 3 moved. Widest gap 5.0 points.","hi-Latn":"20 ki test pile, saare records se ek saath: 13 finished, 4 left early, 3 moved. Sabse bada farq 5.0 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[65,20,15],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"5.0 points","tone":"good"},{"label":"Moved, in test","value":"3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Test pile of 20, drawn class by class: 14 finished, 4 left early, 2 moved. Widest gap 2.5 points.","hi-Latn":"20 ki test pile, class ke hisaab se: 14 finished, 4 left early, 2 moved. Sabse bada farq 2.5 points."},"panels":[{"type":"bars","names":["finished","left early","moved"],"values":[67.5,22.5,10],"range":[0,100],"tones":["mute","mute","mute"],"title":{"en":"Percent of the full list","hi-Latn":"Poori list ka percent"}},{"type":"bars","names":["finished","left early","moved"],"values":[70,20,10],"range":[0,100],"tones":["main","main","main"],"title":{"en":"Percent of the test pile","hi-Latn":"Test pile ka percent"}}],"readouts":[{"label":"Widest gap","value":"2.5 points","tone":"good"},{"label":"Moved, in test","value":"2","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you share the test places among classes so that they add up exactly?",
+    "back": "Give each class the whole part of `take * n_c / n`, then one more place to those with the largest remainders. Inside a class pick at random, by the smallest keys."
+  },
+  "related": [
+    "ml-shuffled-rows-last-for-test",
+    "ml-balanced-folds-of-whole-houses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Test pile mein har tarah ka student",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `take`; phir `n` class numbers; phir `n` keys.",
+      "output_format": "Har case ke liye do lines: classes ki test ginti, class number ke badhte kram mein, phir `take` row numbers badhte kram mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ take ≤ n - 1`\n- `0 ≤ class number, key ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Test pile mein kam se kam ek record hamesha hota hai.",
+        "ties": "Fraction barabar ho to chhota class number. Class mein keys barabar ho to chhota row number."
+      },
+      "hints": [
+        "Kaam ko baanto: pehle sirf har class ki ginti, phir kaunsi rows unhe bharengi.",
+        "Poora hissa aur fraction hissa dono `take * n_c` ko `n` se bhaag dene par milte hain: quotient aur remainder. Poore numbers se barabari theek pakdi jaati hai.",
+        "Rows ko class se aur class ke andar key se sort karo. Tab har class ek block hai, aur uski pehli kuch rows hi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class ke liye poori list par chal kar uski rows jama karo, bachi jagah ek ek karke sabse bada remainder dhoondh kar do, aur har class ko alag sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Class sizes ek step mein lo, quotient aur remainder se jagah baanto, rows ko class aur key se ek saath sort karo, aur har block ki pehli rows rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Classes ko 12/7, 6/7 aur 3/7 jagah milni chahiye. Poore hisse 1, 0, 0 hain; do bachi jagah class 1 (6/7) aur class 0 (5/7) ko jaati hain. Class 0 se rows 1 aur 5, class 1 se row 6."
+            },
+            {
+              "explanation": "Case 1 mein dono classes ko 1/2 milna chahiye, isliye chhoti class 5 ko jagah milti hai; uski keys barabar hain, isliye row 2 pehle. Case 2 mein har class ko theek 1 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do bar charts mein teen classes ka hissa: poori list mein aur test pile mein. Slider test pile ka size badalta hai, aur ek switch use saare records se ek saath ya class ke hisaab se nikaalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Test ki jagah classes mein kaise baantein ki jod theek utna hi aaye?",
+        "back": "Har class ko `take * n_c / n` ka poora hissa do, phir sabse bade remainder walon ko ek ek jagah aur. Class ke andar random chuno, sabse chhoti keys se."
+      }
+    }
+  }
+}

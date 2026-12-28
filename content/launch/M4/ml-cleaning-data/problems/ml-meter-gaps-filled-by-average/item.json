@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-meter-gaps-filled-by-average",
+  "version": 1,
+  "title": "Fill the gaps in the meter's diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "missing-values",
+      "cleaning"
+    ],
+    "patterns": [
+      "missing-values",
+      "mean-fill"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of replacing missing values by the mean of the present ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`; then the `n` readings, where `nan` is a missing one.",
+  "output_format": "For every case two lines: the number of gaps in the input array, counted after your call; then the returned array with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ reading ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place; if all are missing, every place becomes 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gaps-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by all the places, gaps too, so the average comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Works on the given array and not on a copy, so the caller's gaps are gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-a-gap.py"
+      },
+      "expect": "WA",
+      "why": "Treats a reading of 0 as missing too, though an hour with no use is a real hour."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n2.00 nan 5.00 nan\n2\nnan nan\n",
+          "expected": "2\n2.000000 3.500000 5.000000 3.500000\n2\n0.000000 0.000000\n",
+          "explanation": "In case 1 the present readings 2 and 5 have the average 3.5. In case 2 nothing is present, so every place becomes 0. The input still has its 2 gaps both times."
+        },
+        {
+          "input": "1\n5\n0.00 nan 1.50 4.50 nan\n",
+          "expected": "2\n0.000000 2.000000 1.500000 4.500000 2.000000\n",
+          "explanation": "The hour with 0 units is a real reading, so three readings are present: 6 / 3 = 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n7.25\n",
+          "note": "one present reading"
+        },
+        {
+          "input": "1\n1\nnan\n",
+          "note": "one lost reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000.00 nan 0.00 1000.00\n",
+          "note": "the largest and the smallest readings with a gap"
+        },
+        {
+          "input": "1\n3\n0.00 nan 0.00\n",
+          "note": "all present readings are 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5\nnan nan nan nan nan\n3\nnan nan nan\n",
+          "note": "every hour is lost"
+        },
+        {
+          "input": "1\n5\nnan 1.00 2.00 6.00 nan\n",
+          "note": "gaps at both ends"
+        },
+        {
+          "input": "1\n4\n3.10 0.20 9.99 4.00\n",
+          "note": "no gap at all"
+        },
+        {
+          "input": "1\n6\nnan nan nan 8.40 nan nan\n",
+          "note": "one reading among many gaps"
+        },
+        {
+          "input": "1\n5\n1.00 1.00 2.00 nan nan\n",
+          "note": "an average with a long fraction"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "zeros"
+        ],
+        [
+          13,
+          40,
+          5,
+          "mostgone"
+        ],
+        [
+          14,
+          30,
+          12,
+          "wide"
+        ],
+        [
+          15,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "mostgone"
+        ],
+        [
+          32,
+          60,
+          800,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you get if you simply take the mean of an array that has one `nan` in it?",
+    "An array of `True` and `False` can pick places from another array. Pick the present readings first and work only with them.",
+    "Copy the array, take the mean of the present readings, and write it into the places of the gaps. Before the mean, check that at least one reading is present."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk through the readings once to add and count the present ones, then walk again and write the average at each gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Mark the gaps with a True/False array, take the mean of the unmarked places and write it into a copy at the marked ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight hours of a meter as bars, three of them missing. The slider changes the 6 pm reading; the average line of the five present bars moves with it and the three gaps are filled up to that line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"evening","kind":"slider","label":{"en":"Units used at 6 pm","hi-Latn":"Shaam 6 baje ke units"},"values":["1","4","6","11","16"],"start":1}],"marks":[{"type":"rects","boxes":[[0.15,0,0.85,3],[2.15,0,2.85,5],[3.15,0,3.85,4],[4.15,0,4.85,1],[6.15,0,6.85,2]],"tone":"second"},{"type":"words","at":[0.5,-1.2],"text":{"en":"2 pm"},"tone":"mute"},{"type":"words","at":[1.5,-1.2],"text":{"en":"3 pm"},"tone":"mute"},{"type":"words","at":[2.5,-1.2],"text":{"en":"4 pm"},"tone":"mute"},{"type":"words","at":[3.5,-1.2],"text":{"en":"5 pm"},"tone":"mute"},{"type":"words","at":[4.5,-1.2],"text":{"en":"6 pm"},"tone":"mute"},{"type":"words","at":[5.5,-1.2],"text":{"en":"7 pm"},"tone":"mute"},{"type":"words","at":[6.5,-1.2],"text":{"en":"8 pm"},"tone":"mute"},{"type":"words","at":[7.5,-1.2],"text":{"en":"9 pm"},"tone":"mute"},{"type":"dots","points":[[1.5,0.5],[5.5,0.5],[7.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0,3,8,3]],"tone":"main"},{"type":"segments","pairs":[[0,1.875,8,1.875]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[1.15,0,1.85,3],[5.15,0,5.85,3],[7.15,0,7.85,3]],"tone":"good"},{"type":"rects","boxes":[[0.15,0,0.85,3],[2.15,0,2.85,5],[3.15,0,3.85,4],[4.15,0,4.85,4],[6.15,0,6.85,2]],"tone":"second"},{"type":"segments","pairs":[[0,3.6,8,3.6]],"tone":"main"},{"type":"segments","pairs":[[0,2.25,8,2.25]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[1.15,0,1.85,3.6],[5.15,0,5.85,3.6],[7.15,0,7.85,3.6]],"tone":"good"},{"type":"rects","boxes":[[0.15,0,0.85,3],[2.15,0,2.85,5],[3.15,0,3.85,4],[4.15,0,4.85,6],[6.15,0,6.85,2]],"tone":"second"},{"type":"segments","pairs":[[0,4,8,4]],"tone":"main"},{"type":"segments","pairs":[[0,2.5,8,2.5]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[1.15,0,1.85,4],[5.15,0,5.85,4],[7.15,0,7.85,4]],"tone":"good"},{"type":"rects","boxes":[[0.15,0,0.85,3],[2.15,0,2.85,5],[3.15,0,3.85,4],[4.15,0,4.85,11],[6.15,0,6.85,2]],"tone":"second"},{"type":"segments","pairs":[[0,5,8,5]],"tone":"main"},{"type":"segments","pairs":[[0,3.125,8,3.125]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[1.15,0,1.85,5],[5.15,0,5.85,5],[7.15,0,7.85,5]],"tone":"good"},{"type":"rects","boxes":[[0.15,0,0.85,3],[2.15,0,2.85,5],[3.15,0,3.85,4],[4.15,0,4.85,16],[6.15,0,6.85,2]],"tone":"second"},{"type":"segments","pairs":[[0,6,8,6]],"tone":"main"},{"type":"segments","pairs":[[0,3.75,8,3.75]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[1.15,0,1.85,6],[5.15,0,5.85,6],[7.15,0,7.85,6]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Three hours are lost (crosses). A lost hour is not an hour of 0 units: we simply do not know it.","hi-Latn":"Teen ghante kho gaye (cross). Khoya ghanta 0 unit wala ghanta nahi hai: humein bas pata nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[0,9,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"}]},{"caption":{"en":"The five present hours add up to 15 units: 15 / 5 = 3.0. That is the solid line.","hi-Latn":"Paanch maujood ghanton ka jod 15 units hai: 15 / 5 = 3.0. Yahi seedhi line hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[0,9,10,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"3.0","tone":"main"}]},{"caption":{"en":"Each gap is filled up to 3.0. Dividing by all 8 hours would give the dashed line, 1.88: too low.","hi-Latn":"Har gap 3.0 tak bhar gaya. Poore 8 ghanton se bhaag dete to dashed line milti, 1.88: bahut neeche."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[0,12,10,11,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"3.0","tone":"good"},{"label":"If / 8","value":"1.88","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Three hours are lost (crosses). A lost hour is not an hour of 0 units: we simply do not know it.","hi-Latn":"Teen ghante kho gaye (cross). Khoya ghanta 0 unit wala ghanta nahi hai: humein bas pata nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[13,9,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"}]},{"caption":{"en":"The five present hours add up to 18 units: 18 / 5 = 3.6. That is the solid line.","hi-Latn":"Paanch maujood ghanton ka jod 18 units hai: 18 / 5 = 3.6. Yahi seedhi line hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[13,9,14,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"3.6","tone":"main"}]},{"caption":{"en":"Each gap is filled up to 3.6. Dividing by all 8 hours would give the dashed line, 2.25: too low.","hi-Latn":"Har gap 3.6 tak bhar gaya. Poore 8 ghanton se bhaag dete to dashed line milti, 2.25: bahut neeche."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[13,16,14,15,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"3.6","tone":"good"},{"label":"If / 8","value":"2.25","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Three hours are lost (crosses). A lost hour is not an hour of 0 units: we simply do not know it.","hi-Latn":"Teen ghante kho gaye (cross). Khoya ghanta 0 unit wala ghanta nahi hai: humein bas pata nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[17,9,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"}]},{"caption":{"en":"The five present hours add up to 20 units: 20 / 5 = 4.0. That is the solid line.","hi-Latn":"Paanch maujood ghanton ka jod 20 units hai: 20 / 5 = 4.0. Yahi seedhi line hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[17,9,18,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"4.0","tone":"main"}]},{"caption":{"en":"Each gap is filled up to 4.0. Dividing by all 8 hours would give the dashed line, 2.50: too low.","hi-Latn":"Har gap 4.0 tak bhar gaya. Poore 8 ghanton se bhaag dete to dashed line milti, 2.50: bahut neeche."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[17,20,18,19,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"4.0","tone":"good"},{"label":"If / 8","value":"2.50","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Three hours are lost (crosses). A lost hour is not an hour of 0 units: we simply do not know it.","hi-Latn":"Teen ghante kho gaye (cross). Khoya ghanta 0 unit wala ghanta nahi hai: humein bas pata nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[21,9,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"}]},{"caption":{"en":"The five present hours add up to 25 units: 25 / 5 = 5.0. That is the solid line.","hi-Latn":"Paanch maujood ghanton ka jod 25 units hai: 25 / 5 = 5.0. Yahi seedhi line hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[21,9,22,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"5.0","tone":"main"}]},{"caption":{"en":"Each gap is filled up to 5.0. Dividing by all 8 hours would give the dashed line, 3.12: too low.","hi-Latn":"Har gap 5.0 tak bhar gaya. Poore 8 ghanton se bhaag dete to dashed line milti, 3.12: bahut neeche."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[21,24,22,23,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"5.0","tone":"good"},{"label":"If / 8","value":"3.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Three hours are lost (crosses). A lost hour is not an hour of 0 units: we simply do not know it.","hi-Latn":"Teen ghante kho gaye (cross). Khoya ghanta 0 unit wala ghanta nahi hai: humein bas pata nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[25,9,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"}]},{"caption":{"en":"The five present hours add up to 30 units: 30 / 5 = 6.0. That is the solid line.","hi-Latn":"Paanch maujood ghanton ka jod 30 units hai: 30 / 5 = 6.0. Yahi seedhi line hai."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[25,9,26,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"6.0","tone":"main"}]},{"caption":{"en":"Each gap is filled up to 6.0. Dividing by all 8 hours would give the dashed line, 3.75: too low.","hi-Latn":"Har gap 6.0 tak bhar gaya. Poore 8 ghanton se bhaag dete to dashed line milti, 3.75: bahut neeche."},"panels":[{"type":"plot","x":[0,8],"y":[-2,18],"marks":[25,28,26,27,1,2,3,4,5,6,7,8],"yLabel":"units"}],"readouts":[{"label":"Present","value":"5 of 8","tone":"second"},{"label":"Average","value":"6.0","tone":"good"},{"label":"If / 8","value":"3.75","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An array has missing values as `nan`. How do you fill them with the average, and what must you check first?",
+    "back": "Mark the gaps with `np.isnan`, take the mean of the unmarked places only, write it into a copy at the marked ones. First check that something is present: the mean of nothing is `nan`."
+  },
+  "related": [
+    "ml-fridge-readings-kept-inside",
+    "ml-hostel-columns-four-repairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter ki diary ke khaali khaane bharo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`; phir `n` readings, jisme `nan` missing reading hai.",
+      "output_format": "Har case ke liye do lines: input array ke gaps ki ginti, tumhare call ke baad gini hui; phir return kiya hua array, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ reading ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah hamesha hoti hai; sab missing hon to har jagah 0 aata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jis array mein ek `nan` ho, uska seedha mean lene par kya milta hai?",
+        "`True` aur `False` ka array doosre array se jagah chun sakta hai. Pehle maujood readings chuno aur sirf unhi par kaam karo.",
+        "Array ki copy lo, maujood readings ka mean nikalo, aur use gaps ki jagah likh do. Mean se pehle dekho ki kam se kam ek reading maujood hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar readings par chalkar maujood walon ko jodo aur gino, phir dobara chalkar har gap par average likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaps ko True/False array se mark karo, bina mark wali jagahon ka mean lo aur copy mein mark ki hui jagahon par likh do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein maujood readings 2 aur 5 ka average 3.5 hai. Case 2 mein kuch maujood nahi, isliye har jagah 0 aata hai. Input mein dono baar uske 2 gaps bane hue hain."
+            },
+            {
+              "explanation": "0 unit wala ghanta asli reading hai, isliye teen readings maujood hain: 6 / 3 = 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Meter ke aath ghante bars mein, unmein se teen missing. Slider shaam 6 baje ki reading badalta hai; paanch maujood bars ki average line uske saath chalti hai aur teeno gaps usi line tak bharte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Array mein missing values `nan` hain. Unhe average se kaise bharte hain, aur pehle kya dekhna zaroori hai?",
+        "back": "Gaps ko `np.isnan` se mark karo, sirf bina mark wali jagahon ka mean lo, use copy mein mark ki hui jagahon par likho. Pehle dekho ki kuch maujood hai: khaali ka mean `nan` hota hai."
+      }
+    }
+  }
+}

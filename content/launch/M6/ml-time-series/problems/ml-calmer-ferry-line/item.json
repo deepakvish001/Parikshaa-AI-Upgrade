@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-calmer-ferry-line",
+  "version": 1,
+  "title": "A calmer line for the ferry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "numpy",
+      "moving-average",
+      "exponential-smoothing"
+    ],
+    "patterns": [
+      "cumulative-sum",
+      "recurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic trailing mean and simple exponential smoothing, compared on one series.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `window` and `alpha`; then the `n` counts.",
+  "output_format": "For every case three lines: the even line, the fading line, and the two wobbles. All numbers have 6 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ window ≤ 30000`\n- `0 < alpha ≤ 1, at most 3 decimals`\n- `0 ≤ count ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day; with one day both wobbles are 0.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-divides-by-window.py"
+      },
+      "expect": "WA",
+      "why": "Divides the first short stretches by the full window, so the even line climbs up from almost 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fading-line-starts-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts the fading line at 0 and not at the first count, so its first days are far too low."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alpha-on-the-old-value.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the two shares, so alpha is kept from the old value and the rest is taken from the new count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wobble-without-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Averages the steps with their signs, so ups and downs cancel and a wild line looks calm."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 0.5\n10 20 60 20\n",
+          "expected": "10.000000 15.000000 40.000000 40.000000\n10.000000 15.000000 37.500000 28.750000\n10.000000 12.083333\n",
+          "explanation": "Even line: 10 alone, then the means of 10 and 20, 20 and 60, 60 and 20. Its steps are 5, 25, 0, mean 10. The fading line goes half of the way each day; its steps are 5, 22.5 and 8.75."
+        },
+        {
+          "input": "2\n3 9 0.200\n100 0 200\n1 1 1.000\n7\n",
+          "expected": "100.000000 50.000000 100.000000\n100.000000 80.000000 104.000000\n50.000000 22.000000\n7.000000\n7.000000\n0.000000 0.000000\n",
+          "explanation": "In case 1 the window is longer than the series, so each mean takes all days so far: 100, 50, 100. In case 2 there is one day, so no steps."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 0.300\n0\n",
+          "note": "one day with a count of 0"
+        },
+        {
+          "input": "1\n2 1 0.250\n8 4\n",
+          "note": "two days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 1.000\n100000 0 100000 0 50000\n",
+          "note": "alpha 1 and window 1: both lines are the counts"
+        },
+        {
+          "input": "1\n5 30000 0.001\n100000 0 0 0 100000\n",
+          "note": "the smallest alpha and the largest window"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 0.400\n12 12 12 12 12\n",
+          "note": "equal counts: both lines are flat"
+        },
+        {
+          "input": "1\n5 1 0.900\n10 90 10 90 10\n",
+          "note": "up and down by the same amount: steps with signs would cancel"
+        },
+        {
+          "input": "1\n6 3 0.500\n600 500 400 300 200 100\n",
+          "note": "a falling series"
+        },
+        {
+          "input": "1\n4 4 0.750\n4 8 0 8\n",
+          "note": "the window is exactly the length of the series"
+        },
+        {
+          "input": "1\n8 4 0.125\n0 0 0 0 0 0 0 800\n",
+          "note": "a long quiet stretch, then one busy day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          "slow"
+        ],
+        [
+          13,
+          30,
+          10,
+          "fast"
+        ],
+        [
+          14,
+          30,
+          12,
+          "jump"
+        ],
+        [
+          15,
+          30,
+          9,
+          "equal"
+        ],
+        [
+          16,
+          40,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          600,
+          "slow"
+        ],
+        [
+          32,
+          50,
+          600,
+          "jump"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write both lines by hand for the counts 10, 20, 60 with a window of 2 and alpha 0.5. What does each line remember of day 0?",
+    "For the even line keep running sums; the sum of a stretch is one subtraction. The stretch starts at day 0 when the window reaches back too far.",
+    "Divide by the number of days really inside the stretch, not always by `window`. The fading line needs only its own last value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For the even line add up the days of each window again; for the fading line write every value as a weighted sum of all days so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Running sums give each window's sum with one subtraction, divided by the days really inside; the fading line is one pass that keeps its last value; the wobble is the mean size of the differences."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Passenger counts of 24 days that jump to a new level on day 12, with two calmer lines over them. Moving alpha makes the fading line calm but late, or quick but shaky; bars show the wobble of each line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"slider","label":{"en":"Alpha","hi-Latn":"Alpha"},"values":["0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","1"],"start":2},{"id":"w","kind":"choice","label":{"en":"Window of the even line","hi-Latn":"Even line ki window"},"values":["2","4","7"],"start":1}],"marks":[{"type":"line","points":[[0,179],[1,179],[2,212],[3,159],[4,197],[5,159],[6,220],[7,204],[8,224],[9,191],[10,207],[11,195],[12,307],[13,323],[14,297],[15,314],[16,333],[17,321],[18,313],[19,359],[20,321],[21,309],[22,323],[23,311]],"tone":"mute"},{"type":"dots","points":[[0,179],[1,179],[2,212],[3,159],[4,197],[5,159],[6,220],[7,204],[8,224],[9,191],[10,207],[11,195],[12,307],[13,323],[14,297],[15,314],[16,333],[17,321],[18,313],[19,359],[20,321],[21,309],[22,323],[23,311]],"tone":"mute"},{"type":"line","points":[[0,179],[1,179],[2,195.5],[3,185.5],[4,178],[5,178],[6,189.5],[7,212],[8,214],[9,207.5],[10,199],[11,201],[12,251],[13,315],[14,310],[15,305.5],[16,323.5],[17,327],[18,317],[19,336],[20,340],[21,315],[22,316],[23,317]],"tone":"second","dashed":true},{"type":"line","points":[[0,179],[1,179],[2,182.3],[3,180],[4,181.7],[5,179.4],[6,183.5],[7,185.5],[8,189.4],[9,189.5],[10,191.3],[11,191.6],[12,203.2],[13,215.2],[14,223.3],[15,232.4],[16,242.5],[17,250.3],[18,256.6],[19,266.8],[20,272.3],[21,275.9],[22,280.6],[23,283.7]],"tone":"main"},{"type":"dots","points":[[13,215.2]],"tone":"main","big":true},{"type":"dots","points":[[13,315]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,179],[1,179],[2,190],[3,182.2],[4,186.8],[5,181.8],[6,183.8],[7,195],[8,201.8],[9,209.8],[10,206.5],[11,204.2],[12,225],[13,258],[14,280.5],[15,310.2],[16,316.8],[17,316.2],[18,320.2],[19,331.5],[20,328.5],[21,325.5],[22,328],[23,316]],"tone":"second","dashed":true},{"type":"dots","points":[[13,258]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,179],[1,179],[2,190],[3,182.2],[4,185.2],[5,180.8],[6,186.4],[7,190],[8,196.4],[9,193.4],[10,200.3],[11,200],[12,221.1],[13,235.9],[14,249.1],[15,262],[16,282.3],[17,298.6],[18,315.4],[19,322.9],[20,322.6],[21,324.3],[22,325.6],[23,322.4]],"tone":"second","dashed":true},{"type":"dots","points":[[13,235.9]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,179],[1,179],[2,185.6],[3,180.3],[4,183.6],[5,178.7],[6,187],[7,190.4],[8,197.1],[9,195.9],[10,198.1],[11,197.5],[12,219.4],[13,240.1],[14,251.5],[15,264],[16,277.8],[17,286.4],[18,291.7],[19,305.2],[20,308.4],[21,308.5],[22,311.4],[23,311.3]],"tone":"main"},{"type":"dots","points":[[13,240.1]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,188.9],[3,179.9],[4,185.1],[5,177.2],[6,190.1],[7,194.2],[8,203.2],[9,199.5],[10,201.8],[11,199.7],[12,231.9],[13,259.2],[14,270.6],[15,283.6],[16,298.4],[17,305.2],[18,307.5],[19,323],[20,322.4],[21,318.4],[22,319.8],[23,317.1]],"tone":"main"},{"type":"dots","points":[[13,259.2]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,192.2],[3,178.9],[4,186.2],[5,175.3],[6,193.2],[7,197.5],[8,208.1],[9,201.3],[10,203.6],[11,200.1],[12,242.9],[13,274.9],[14,283.8],[15,295.9],[16,310.7],[17,314.8],[18,314.1],[19,332.1],[20,327.6],[21,320.2],[22,321.3],[23,317.2]],"tone":"main"},{"type":"dots","points":[[13,274.9]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,195.5],[3,177.2],[4,187.1],[5,173.1],[6,196.5],[7,200.3],[8,212.1],[9,201.6],[10,204.3],[11,199.6],[12,253.3],[13,288.2],[14,292.6],[15,303.3],[16,318.1],[17,319.6],[18,316.3],[19,337.6],[20,329.3],[21,319.2],[22,321.1],[23,316]],"tone":"main"},{"type":"dots","points":[[13,288.2]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,198.8],[3,174.9],[4,188.2],[5,170.7],[6,200.3],[7,202.5],[8,215.4],[9,200.8],[10,204.5],[11,198.8],[12,263.7],[13,299.3],[14,297.9],[15,307.6],[16,322.8],[17,321.7],[18,316.5],[19,342],[20,329.4],[21,317.2],[22,320.7],[23,314.9]],"tone":"main"},{"type":"dots","points":[[13,299.3]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,202.1],[3,171.9],[4,189.5],[5,168.1],[6,204.4],[7,204.1],[8,218],[9,199.1],[10,204.6],[11,197.9],[12,274.3],[13,308.4],[14,300.4],[15,309.9],[16,326.1],[17,322.5],[18,315.9],[19,346.1],[20,328.5],[21,314.9],[22,320.6],[23,313.9]],"tone":"main"},{"type":"dots","points":[[13,308.4]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,205.4],[3,168.3],[4,191.3],[5,165.5],[6,209.1],[7,205],[8,220.2],[9,196.8],[10,205],[11,197],[12,285],[13,315.4],[14,300.7],[15,311.3],[16,328.7],[17,322.5],[18,314.9],[19,350.2],[20,326.8],[21,312.6],[22,320.9],[23,313]],"tone":"main"},{"type":"dots","points":[[13,315.4]],"tone":"main","big":true},{"type":"line","points":[[0,179],[1,179],[2,212],[3,159],[4,197],[5,159],[6,220],[7,204],[8,224],[9,191],[10,207],[11,195],[12,307],[13,323],[14,297],[15,314],[16,333],[17,321],[18,313],[19,359],[20,321],[21,309],[22,323],[23,311]],"tone":"main"},{"type":"dots","points":[[13,323]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Alpha 0.1: the fading line wobbles 5.0 a day. On day 13, one day after the jump, it says 215; the real count is 323.","hi-Latn":"Alpha 0.1: fading line roz 5.0 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 215 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,3,4,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,4.951],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"215","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.1: the fading line wobbles 5.0 a day. On day 13, one day after the jump, it says 215; the real count is 323.","hi-Latn":"Alpha 0.1: fading line roz 5.0 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 215 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,3,4,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,4.951],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"215","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.1: the fading line wobbles 5.0 a day. On day 13, one day after the jump, it says 215; the real count is 323.","hi-Latn":"Alpha 0.1: fading line roz 5.0 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 215 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,3,4,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,4.951],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"215","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.2: the fading line wobbles 6.8 a day. On day 13, one day after the jump, it says 240; the real count is 323.","hi-Latn":"Alpha 0.2: fading line roz 6.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 240 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,10,11,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,6.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"240","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.2: the fading line wobbles 6.8 a day. On day 13, one day after the jump, it says 240; the real count is 323.","hi-Latn":"Alpha 0.2: fading line roz 6.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 240 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,10,11,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,6.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"240","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.2: the fading line wobbles 6.8 a day. On day 13, one day after the jump, it says 240; the real count is 323.","hi-Latn":"Alpha 0.2: fading line roz 6.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 240 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,10,11,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,6.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"240","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.3: the fading line wobbles 8.6 a day. On day 13, one day after the jump, it says 259; the real count is 323.","hi-Latn":"Alpha 0.3: fading line roz 8.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 259 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,12,13,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,8.588],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"259","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.3: the fading line wobbles 8.6 a day. On day 13, one day after the jump, it says 259; the real count is 323.","hi-Latn":"Alpha 0.3: fading line roz 8.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 259 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,12,13,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,8.588],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"259","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.3: the fading line wobbles 8.6 a day. On day 13, one day after the jump, it says 259; the real count is 323.","hi-Latn":"Alpha 0.3: fading line roz 8.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 259 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,12,13,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,8.588],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"259","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.4: the fading line wobbles 10.5 a day. On day 13, one day after the jump, it says 275; the real count is 323.","hi-Latn":"Alpha 0.4: fading line roz 10.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 275 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,14,15,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,10.45],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"275","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.4: the fading line wobbles 10.5 a day. On day 13, one day after the jump, it says 275; the real count is 323.","hi-Latn":"Alpha 0.4: fading line roz 10.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 275 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,14,15,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,10.45],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"275","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.4: the fading line wobbles 10.5 a day. On day 13, one day after the jump, it says 275; the real count is 323.","hi-Latn":"Alpha 0.4: fading line roz 10.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 275 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,14,15,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,10.45],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"275","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.5: the fading line wobbles 12.4 a day. On day 13, one day after the jump, it says 288; the real count is 323.","hi-Latn":"Alpha 0.5: fading line roz 12.4 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 288 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,16,17,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,12.42],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"288","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.5: the fading line wobbles 12.4 a day. On day 13, one day after the jump, it says 288; the real count is 323.","hi-Latn":"Alpha 0.5: fading line roz 12.4 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 288 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,16,17,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,12.42],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"288","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.5: the fading line wobbles 12.4 a day. On day 13, one day after the jump, it says 288; the real count is 323.","hi-Latn":"Alpha 0.5: fading line roz 12.4 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 288 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,16,17,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,12.42],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"288","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.6: the fading line wobbles 14.6 a day. On day 13, one day after the jump, it says 299; the real count is 323.","hi-Latn":"Alpha 0.6: fading line roz 14.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 299 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,18,19,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,14.61],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"299","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.6: the fading line wobbles 14.6 a day. On day 13, one day after the jump, it says 299; the real count is 323.","hi-Latn":"Alpha 0.6: fading line roz 14.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 299 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,18,19,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,14.61],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"299","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.6: the fading line wobbles 14.6 a day. On day 13, one day after the jump, it says 299; the real count is 323.","hi-Latn":"Alpha 0.6: fading line roz 14.6 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 299 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,18,19,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,14.61],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"299","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.7: the fading line wobbles 17.5 a day. On day 13, one day after the jump, it says 308; the real count is 323.","hi-Latn":"Alpha 0.7: fading line roz 17.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 308 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,20,21,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,17.48],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"308","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.7: the fading line wobbles 17.5 a day. On day 13, one day after the jump, it says 308; the real count is 323.","hi-Latn":"Alpha 0.7: fading line roz 17.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 308 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,20,21,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,17.48],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"308","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.7: the fading line wobbles 17.5 a day. On day 13, one day after the jump, it says 308; the real count is 323.","hi-Latn":"Alpha 0.7: fading line roz 17.5 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 308 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,20,21,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,17.48],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"308","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.8: the fading line wobbles 20.8 a day. On day 13, one day after the jump, it says 315; the real count is 323.","hi-Latn":"Alpha 0.8: fading line roz 20.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 315 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,22,23,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,20.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"315","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.8: the fading line wobbles 20.8 a day. On day 13, one day after the jump, it says 315; the real count is 323.","hi-Latn":"Alpha 0.8: fading line roz 20.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 315 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,22,23,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,20.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"315","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 0.8: the fading line wobbles 20.8 a day. On day 13, one day after the jump, it says 315; the real count is 323.","hi-Latn":"Alpha 0.8: fading line roz 20.8 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 315 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,22,23,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,20.81],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"315","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 1.0: the fading line wobbles 28.3 a day. On day 13, one day after the jump, it says 323; the real count is 323.","hi-Latn":"Alpha 1.0: fading line roz 28.3 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 323 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,2,24,25,5],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,12.7,28.35],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"323","tone":"main"},{"label":"Even, day 13","value":"315","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 1.0: the fading line wobbles 28.3 a day. On day 13, one day after the jump, it says 323; the real count is 323.","hi-Latn":"Alpha 1.0: fading line roz 28.3 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 323 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,6,24,25,7],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,9.152,28.35],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"323","tone":"main"},{"label":"Even, day 13","value":"258","tone":"second"}]}]},{"frames":[{"caption":{"en":"Alpha 1.0: the fading line wobbles 28.3 a day. On day 13, one day after the jump, it says 323; the real count is 323.","hi-Latn":"Alpha 1.0: fading line roz 28.3 hilti hai. Din 13 par, uchhaal ke ek din baad, wo 323 kehti hai; asli ginti 323 hai."},"panels":[{"type":"plot","x":[0,23],"y":[140,380],"marks":[0,1,8,24,25,9],"xLabel":"day","yLabel":"passengers"},{"type":"bars","names":["raw","even","fading"],"values":[28.35,7.873,28.35],"range":[0,40],"tones":["mute","second","main"],"title":{"en":"Wobble","hi-Latn":"Wobble"}}],"readouts":[{"label":"Fading, day 13","value":"323","tone":"main"},{"label":"Even, day 13","value":"236","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between a trailing mean and exponential smoothing?",
+    "back": "The trailing mean weighs the last w days equally and forgets the rest. Exponential smoothing moves a part alpha towards each new value, so old days fade slowly. A small alpha is calm but late, a large one quick but shaky."
+  },
+  "related": [
+    "ml-tomorrow-power-from-past-days",
+    "ml-ferry-season-keeps-growing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ferry ki shaant line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `window` aur `alpha`; phir `n` counts.",
+      "output_format": "Har case ke liye teen lines: even line, fading line, aur dono wobble. Saare numbers 6 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ window ≤ 30000`\n- `0 < alpha ≤ 1, at most 3 decimals`\n- `0 ≤ count ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai; ek hi din ho to dono wobble 0 hain.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Counts 10, 20, 60 ke liye dono lines haath se likho, window 2 aur alpha 0.5. Har line ko din 0 ka kitna yaad hai?",
+        "Even line ke liye running sums rakho; kisi tukde ka sum ek ghataav hai. Window bahut peeche jaaye to tukda din 0 se shuru hota hai.",
+        "Tukde mein sach mein jitne din hain unse divide karo, hamesha `window` se nahi. Fading line ko sirf apni pichhli value chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Even line ke liye har window ke din phir se jodo; fading line ki har value ko ab tak ke saare dinon ke weighted sum se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running sums se har window ka sum ek ghataav mein milta hai, jise sach mein andar ke dinon se divide karte hain; fading line ek pass hai jo apni pichhli value rakhti hai; wobble kadmon ke size ka mean hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Even line: akela 10, phir 10 aur 20, 20 aur 60, 60 aur 20 ke mean. Uske kadam 5, 25, 0 hain, mean 10. Fading line har din aadha raasta chalti hai; uske kadam 5, 22.5 aur 8.75 hain."
+            },
+            {
+              "explanation": "Case 1 mein window series se lambi hai, isliye har mean ab tak ke saare din leta hai: 100, 50, 100. Case 2 mein ek hi din hai, isliye koi kadam nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 dinon ki passenger ginti jo din 12 par naye level par uchhalti hai, aur us par do shaant lines. Alpha badalne par fading line shaant par late hoti hai, ya tez par hilti hui; bars har line ka wobble dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Trailing mean aur exponential smoothing mein kya farq hai?",
+        "back": "Trailing mean pichhle w dinon ko barabar wazan deta hai aur baaki bhool jaata hai. Exponential smoothing har nayi value ki taraf alpha hissa chalta hai, isliye purane din dheere dheere halke hote hain. Chhota alpha shaant par late hai, bada alpha tez par hilta hua."
+      }
+    }
+  }
+}

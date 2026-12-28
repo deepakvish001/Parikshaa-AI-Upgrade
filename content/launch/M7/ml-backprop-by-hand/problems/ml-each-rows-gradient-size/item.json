@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-each-rows-gradient-size",
+  "version": 1,
+  "title": "No single row may shout",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "gradient-clipping",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "per-example-gradient-norm",
+      "outer-product-norm",
+      "gradient-clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of per-example gradient norms from a layer's input and delta (Goodfellow, 2015), used with clipping of each example's gradient.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `L` and `limit`, then a line with the `L + 1` sizes from `d` to `k`. Then come the `n` rows of `X`; for each layer the rows of its matrix and one line with its `b`; and one line with the `n` values of `y`.",
+  "output_format": "For every case: one line with the `n` sizes, then for each layer the rows of its `dW` and one line with its `db`, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ L ≤ 8`\n- every layer size, `d` and `k` among them, is from `1` to `100`\n- `0 ≤ y ≤ k - 1`\n- `0.01 ≤ limit ≤ 1000`\n- every number of `X`, `Ws` and `bs` is from `-100` to `100`\n- `X` and all matrices of `Ws`, over all cases together, hold at most `110000` numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "every layer size, d and k among them"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "note": "every number of X, W and b"
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row. A gradient of only zeros has the size 0 and stays as it is.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-out-the-bias.py"
+      },
+      "expect": "WA",
+      "why": "Measures only the weights; the gradients of the b's belong to the size too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortens-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds all rows first and shortens the total, so one loud row still drowns the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-limit-for-each-layer.py"
+      },
+      "expect": "WA",
+      "why": "Gives every layer its own limit instead of one limit for the gradient of all layers together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-quiet-rows-louder.py"
+      },
+      "expect": "WA",
+      "why": "Brings every row to the limit, so rows below it are stretched instead of left alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-out-every-gradient.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds the full table of every row for each layer, which needs gigabytes for a large batch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1.5\n2 2\n1 0\n4 1\n0 0\n0 0\n0 0\n0 1\n",
+          "expected": "1.000000 3.000000\n0.500000 -0.500000\n0.250000 -0.250000\n-0.250000 0.250000\n",
+          "explanation": "Both shares are 0.5. Row 1 has the gradient -0.5, 0.5 for the first weight row, 0, 0 for the second and -0.5, 0.5 for b: size 1. Row 2 has the size 3, so it is halved to 1.5. First cell: -0.5 + 2 · 0.5 = 0.5."
+        },
+        {
+          "input": "1\n2 2 10\n1 1 2\n2\n-1\n1\n0\n1 0\n0 2\n1 1\n",
+          "expected": "1.936492 0.168578\n1.000000\n0.500000\n1.000000 -1.000000\n0.619203 -0.619203\n",
+          "explanation": "Row 1 has two scores of 2, and its six gradients 1, 0.5, 1, -1, 0.5, -0.5 have squares that add up to 3.75. Row 2 leaves the hidden unit asleep, so only the last b gets something: 0.119203 and -0.119203. No row is above 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5\n1 2\n3\n1 -1\n0 0\n1\n",
+          "note": "one row, one layer"
+        },
+        {
+          "input": "1\n2 1 1\n2 1\n1 2\n3 4\n1\n1\n0\n0 0\n",
+          "note": "only one class: every gradient is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1000\n1 2\n100\n100\n100 -100\n100 -100\n0 1\n",
+          "note": "largest numbers: scores far apart, one row right and one wrong"
+        },
+        {
+          "input": "1\n3 2 0.01\n2 2 3\n1 0.5\n0.5 -1\n2 1\n1 0.5\n-0.5 1\n0.1 0.2\n1 0 -1\n0.5 1 0\n0 0 0\n0 1 2\n",
+          "note": "smallest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3\n2 2\n1 0\n4 1\n0 0\n0 0\n0 0\n0 1\n",
+          "note": "a size exactly at the limit stays as it is"
+        },
+        {
+          "input": "1\n2 1 0.5\n3 3\n0 0 0\n1 1 1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n2 2\n",
+          "note": "a row of zeros still moves b"
+        },
+        {
+          "input": "1\n2 2 100\n1 2 2\n1\n2\n1 -1\n-1 1\n1 -1\n-1 2\n0 0\n0 1\n",
+          "note": "hidden value of exactly 0 has slope 0"
+        },
+        {
+          "input": "1\n4 2 1\n2 2 2\n0.1 0.1\n0.2 -0.1\n50 60\n-0.1 0.2\n1 0.5\n0.5 1\n0.1 0.1\n1 -1\n-1 0.5\n0 0\n0 1 0 1\n",
+          "note": "one very loud row among quiet ones"
+        },
+        {
+          "input": "1\n2 3 0.7\n3 1 4 2\n1 2 -1\n0.5 0.5 3\n1\n1\n0.5\n0.2\n1 -1 0.5 2\n0 0.3 0 0\n1 0\n0 1\n-1 1\n0.5 -0.5\n0 0\n1 0\n",
+          "note": "narrow in the middle, three layers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          4,
+          "whole"
+        ],
+        [
+          13,
+          20,
+          6,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          5,
+          2,
+          4,
+          "far"
+        ],
+        [
+          15,
+          20,
+          12,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          6,
+          4,
+          4,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          4,
+          100,
+          "full"
+        ],
+        [
+          22,
+          1,
+          12000,
+          5,
+          80,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          900,
+          2,
+          100,
+          "flat"
+        ],
+        [
+          32,
+          40,
+          60,
+          6,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Take one row and one layer. The gradient of $W_l$ from this row is a table made from two short lists. Which two?",
+    "Every cell of that table is one number of the first list times one of the second. What is the sum of the squares of all cells, without making the table?",
+    "Go back once for the whole batch and keep the gradient at each $Z_l$. A row's squares are (sum of squares of its input + 1) times (sum of squares of its gradient at $Z_l$), added over the layers. Then multiply each row at $Z_l$ by its own factor and build the sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · P), P the number of all weights",
+      "space": "O(P)",
+      "summary": "Take the rows one at a time, write out the whole gradient of each with loops, measure it, shorten it if needed and add it to the total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · P), P the number of all weights, all in matrix products",
+      "space": "O(n · units + P)",
+      "summary": "One pass there and back for the whole batch gives every layer's input and gradient at Z; their row sums of squares give the sizes, and scaling the rows before the last products gives the clipped sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five rows as arrows from the middle, each the gradient of a small model with two weights, inside a circle that shows the limit. Row by row a long arrow is shortened to the circle, and bars show the sizes. The control changes the limit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Limit","hi-Latn":"Limit"},"values":["0.5","1.0","2.0","3.0"],"start":1}],"marks":[{"type":"line","points":[[0.5,0],[0.4957,0.06526],[0.483,0.1294],[0.4619,0.1913],[0.433,0.25],[0.3967,0.3044],[0.3536,0.3536],[0.3044,0.3967],[0.25,0.433],[0.1913,0.4619],[0.1294,0.483],[0.06526,0.4957],[3.062e-17,0.5],[-0.06526,0.4957],[-0.1294,0.483],[-0.1913,0.4619],[-0.25,0.433],[-0.3044,0.3967],[-0.3536,0.3536],[-0.3967,0.3044],[-0.433,0.25],[-0.4619,0.1913],[-0.483,0.1294],[-0.4957,0.06526],[-0.5,6.123e-17],[-0.4957,-0.06526],[-0.483,-0.1294],[-0.4619,-0.1913],[-0.433,-0.25],[-0.3967,-0.3044],[-0.3536,-0.3536],[-0.3044,-0.3967],[-0.25,-0.433],[-0.1913,-0.4619],[-0.1294,-0.483],[-0.06526,-0.4957],[-9.185e-17,-0.5],[0.06526,-0.4957],[0.1294,-0.483],[0.1913,-0.4619],[0.25,-0.433],[0.3044,-0.3967],[0.3536,-0.3536],[0.3967,-0.3044],[0.433,-0.25],[0.4619,-0.1913],[0.483,-0.1294],[0.4957,-0.06526],[0.5,-1.225e-16]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.2,-0.5]],"tone":"second"},{"type":"words","at":[1.45,-0.75],"text":{"en":"1"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.4,0.9]],"tone":"second"},{"type":"words","at":[-0.65,1.15],"text":{"en":"2"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,3.6,1.5]],"tone":"second"},{"type":"words","at":[3.85,1.75],"text":{"en":"3"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.6,-0.8]],"tone":"second"},{"type":"words","at":[-0.85,-1.05],"text":{"en":"4"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.5,2]],"tone":"second"},{"type":"words","at":[-1.75,2.25],"text":{"en":"5"},"tone":"mute"},{"type":"segments","pairs":[[0.4615,-0.1923,1.2,-0.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.4615,-0.1923]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.4615,-0.1923]],"tone":"good"},{"type":"segments","pairs":[[-0.2031,0.4569,-0.4,0.9]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.2031,0.4569]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.2031,0.4569]],"tone":"good"},{"type":"segments","pairs":[[0.4615,0.1923,3.6,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.4615,0.1923]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.4615,0.1923]],"tone":"good"},{"type":"segments","pairs":[[-0.3,-0.4,-0.6,-0.8]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.3,-0.4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3,-0.4]],"tone":"good"},{"type":"segments","pairs":[[-0.3,0.4,-1.5,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.3,0.4]],"tone":"main"},{"type":"line","points":[[1,0],[0.9914,0.1305],[0.9659,0.2588],[0.9239,0.3827],[0.866,0.5],[0.7934,0.6088],[0.7071,0.7071],[0.6088,0.7934],[0.5,0.866],[0.3827,0.9239],[0.2588,0.9659],[0.1305,0.9914],[6.123e-17,1],[-0.1305,0.9914],[-0.2588,0.9659],[-0.3827,0.9239],[-0.5,0.866],[-0.6088,0.7934],[-0.7071,0.7071],[-0.7934,0.6088],[-0.866,0.5],[-0.9239,0.3827],[-0.9659,0.2588],[-0.9914,0.1305],[-1,1.225e-16],[-0.9914,-0.1305],[-0.9659,-0.2588],[-0.9239,-0.3827],[-0.866,-0.5],[-0.7934,-0.6088],[-0.7071,-0.7071],[-0.6088,-0.7934],[-0.5,-0.866],[-0.3827,-0.9239],[-0.2588,-0.9659],[-0.1305,-0.9914],[-1.837e-16,-1],[0.1305,-0.9914],[0.2588,-0.9659],[0.3827,-0.9239],[0.5,-0.866],[0.6088,-0.7934],[0.7071,-0.7071],[0.7934,-0.6088],[0.866,-0.5],[0.9239,-0.3827],[0.9659,-0.2588],[0.9914,-0.1305],[1,-2.449e-16]],"tone":"third","dashed":true},{"type":"segments","pairs":[[0.9231,-0.3846,1.2,-0.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.9231,-0.3846]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9231,-0.3846]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.4,0.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4,0.9]],"tone":"good"},{"type":"segments","pairs":[[0.9231,0.3846,3.6,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.9231,0.3846]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9231,0.3846]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.6,-0.8]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6,-0.8]],"tone":"good"},{"type":"segments","pairs":[[-0.6,0.8,-1.5,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.6,0.8]],"tone":"main"},{"type":"line","points":[[2,0],[1.983,0.2611],[1.932,0.5176],[1.848,0.7654],[1.732,1],[1.587,1.218],[1.414,1.414],[1.218,1.587],[1,1.732],[0.7654,1.848],[0.5176,1.932],[0.2611,1.983],[1.225e-16,2],[-0.2611,1.983],[-0.5176,1.932],[-0.7654,1.848],[-1,1.732],[-1.218,1.587],[-1.414,1.414],[-1.587,1.218],[-1.732,1],[-1.848,0.7654],[-1.932,0.5176],[-1.983,0.2611],[-2,2.449e-16],[-1.983,-0.2611],[-1.932,-0.5176],[-1.848,-0.7654],[-1.732,-1],[-1.587,-1.218],[-1.414,-1.414],[-1.218,-1.587],[-1,-1.732],[-0.7654,-1.848],[-0.5176,-1.932],[-0.2611,-1.983],[-3.674e-16,-2],[0.2611,-1.983],[0.5176,-1.932],[0.7654,-1.848],[1,-1.732],[1.218,-1.587],[1.414,-1.414],[1.587,-1.218],[1.732,-1],[1.848,-0.7654],[1.932,-0.5176],[1.983,-0.2611],[2,-4.899e-16]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.2,-0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.2,-0.5]],"tone":"good"},{"type":"segments","pairs":[[1.846,0.7692,3.6,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.846,0.7692]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.846,0.7692]],"tone":"good"},{"type":"segments","pairs":[[-1.2,1.6,-1.5,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-1.2,1.6]],"tone":"main"},{"type":"line","points":[[3,0],[2.974,0.3916],[2.898,0.7765],[2.772,1.148],[2.598,1.5],[2.38,1.826],[2.121,2.121],[1.826,2.38],[1.5,2.598],[1.148,2.772],[0.7765,2.898],[0.3916,2.974],[1.837e-16,3],[-0.3916,2.974],[-0.7765,2.898],[-1.148,2.772],[-1.5,2.598],[-1.826,2.38],[-2.121,2.121],[-2.38,1.826],[-2.598,1.5],[-2.772,1.148],[-2.898,0.7765],[-2.974,0.3916],[-3,3.674e-16],[-2.974,-0.3916],[-2.898,-0.7765],[-2.772,-1.148],[-2.598,-1.5],[-2.38,-1.826],[-2.121,-2.121],[-1.826,-2.38],[-1.5,-2.598],[-1.148,-2.772],[-0.7765,-2.898],[-0.3916,-2.974],[-5.511e-16,-3],[0.3916,-2.974],[0.7765,-2.898],[1.148,-2.772],[1.5,-2.598],[1.826,-2.38],[2.121,-2.121],[2.38,-1.826],[2.598,-1.5],[2.772,-1.148],[2.898,-0.7765],[2.974,-0.3916],[3,-7.348e-16]],"tone":"third","dashed":true},{"type":"segments","pairs":[[2.769,1.154,3.6,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2.769,1.154]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.769,1.154]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.5,2]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Five rows, five gradients. The limit is 0.5, and 5 of them are longer.","hi-Latn":"Paanch rows, paanch gradients. Limit 0.5 hai, aur unmein se 5 usse lambe hain."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["second","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"}]},{"caption":{"en":"Row 1 has the size 1.30, above 0.5. It is shortened to 0.38 of its length, in the same direction.","hi-Latn":"Row 1 ka size 1.30 hai, 0.5 se zyada. Wo usi disha mein apni lambai ka 0.38 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,11,12,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.5,0.9849,3.9,1,2.5],"range":[0,4],"tones":["main","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"},{"label":"Sum so far","value":"(0.46, -0.19)","tone":"main"}]},{"caption":{"en":"Row 2 has the size 0.98, above 0.5. It is shortened to 0.51 of its length, in the same direction.","hi-Latn":"Row 2 ka size 0.98 hai, 0.5 se zyada. Wo usi disha mein apni lambai ka 0.51 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,11,13,2,14,15,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.5,0.5,3.9,1,2.5],"range":[0,4],"tones":["good","main","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"},{"label":"Sum so far","value":"(0.26, 0.26)","tone":"main"}]},{"caption":{"en":"Row 3 has the size 3.90, above 0.5. It is shortened to 0.13 of its length, in the same direction.","hi-Latn":"Row 3 ka size 3.90 hai, 0.5 se zyada. Wo usi disha mein apni lambai ka 0.13 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,11,13,2,14,16,4,17,18,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.5,0.5,0.5,1,2.5],"range":[0,4],"tones":["good","good","main","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"},{"label":"Sum so far","value":"(0.72, 0.46)","tone":"main"}]},{"caption":{"en":"Row 4 has the size 1.00, above 0.5. It is shortened to 0.50 of its length, in the same direction.","hi-Latn":"Row 4 ka size 1.00 hai, 0.5 se zyada. Wo usi disha mein apni lambai ka 0.50 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,11,13,2,14,16,4,17,19,6,20,21,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.5,0.5,0.5,0.5,2.5],"range":[0,4],"tones":["good","good","good","main","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"},{"label":"Sum so far","value":"(0.42, 0.06)","tone":"main"}]},{"caption":{"en":"Row 5 has the size 2.50, above 0.5. It is shortened to 0.20 of its length, in the same direction.","hi-Latn":"Row 5 ka size 2.50 hai, 0.5 se zyada. Wo usi disha mein apni lambai ka 0.20 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[0,11,13,2,14,16,4,17,19,6,20,22,8,23,24,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.5,0.5,0.5,0.5,0.5],"range":[0,4],"tones":["good","good","good","good","main"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"0.5","tone":"third"},{"label":"Sum so far","value":"(0.12, 0.46)","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five rows, five gradients. The limit is 1.0, and 3 of them are longer.","hi-Latn":"Paanch rows, paanch gradients. Limit 1.0 hai, aur unmein se 3 usse lambe hain."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,1,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["second","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"}]},{"caption":{"en":"Row 1 has the size 1.30, above 1.0. It is shortened to 0.77 of its length, in the same direction.","hi-Latn":"Row 1 ka size 1.30 hai, 1.0 se zyada. Wo usi disha mein apni lambai ka 0.77 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,26,27,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1,0.9849,3.9,1,2.5],"range":[0,4],"tones":["main","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"},{"label":"Sum so far","value":"(0.92, -0.38)","tone":"main"}]},{"caption":{"en":"Row 2 has the size 0.98, not above 1.0. It stays as it is.","hi-Latn":"Row 2 ka size 0.98 hai, 1.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,26,28,2,29,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1,0.9849,3.9,1,2.5],"range":[0,4],"tones":["good","main","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"},{"label":"Sum so far","value":"(0.52, 0.52)","tone":"main"}]},{"caption":{"en":"Row 3 has the size 3.90, above 1.0. It is shortened to 0.26 of its length, in the same direction.","hi-Latn":"Row 3 ka size 3.90 hai, 1.0 se zyada. Wo usi disha mein apni lambai ka 0.26 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,26,28,2,30,4,31,32,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1,0.9849,1,1,2.5],"range":[0,4],"tones":["good","good","main","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"},{"label":"Sum so far","value":"(1.45, 0.90)","tone":"main"}]},{"caption":{"en":"Row 4 has the size 1.00, not above 1.0. It stays as it is.","hi-Latn":"Row 4 ka size 1.00 hai, 1.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,26,28,2,30,4,31,33,6,34,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1,0.9849,1,1,2.5],"range":[0,4],"tones":["good","good","good","main","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"},{"label":"Sum so far","value":"(0.85, 0.10)","tone":"main"}]},{"caption":{"en":"Row 5 has the size 2.50, above 1.0. It is shortened to 0.40 of its length, in the same direction.","hi-Latn":"Row 5 ka size 2.50 hai, 1.0 se zyada. Wo usi disha mein apni lambai ka 0.40 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[25,26,28,2,30,4,31,33,6,35,8,36,37,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1,0.9849,1,1,1],"range":[0,4],"tones":["good","good","good","good","main"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"1.0","tone":"third"},{"label":"Sum so far","value":"(0.25, 0.90)","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five rows, five gradients. The limit is 2.0, and 2 of them are longer.","hi-Latn":"Paanch rows, paanch gradients. Limit 2.0 hai, aur unmein se 2 usse lambe hain."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,1,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["second","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"}]},{"caption":{"en":"Row 1 has the size 1.30, not above 2.0. It stays as it is.","hi-Latn":"Row 1 ka size 1.30 hai, 2.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,39,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["main","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"},{"label":"Sum so far","value":"(1.20, -0.50)","tone":"main"}]},{"caption":{"en":"Row 2 has the size 0.98, not above 2.0. It stays as it is.","hi-Latn":"Row 2 ka size 0.98 hai, 2.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,40,2,29,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["good","main","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"},{"label":"Sum so far","value":"(0.80, 0.40)","tone":"main"}]},{"caption":{"en":"Row 3 has the size 3.90, above 2.0. It is shortened to 0.51 of its length, in the same direction.","hi-Latn":"Row 3 ka size 3.90 hai, 2.0 se zyada. Wo usi disha mein apni lambai ka 0.51 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,40,2,30,4,41,42,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,2,1,2.5],"range":[0,4],"tones":["good","good","main","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"},{"label":"Sum so far","value":"(2.65, 1.17)","tone":"main"}]},{"caption":{"en":"Row 4 has the size 1.00, not above 2.0. It stays as it is.","hi-Latn":"Row 4 ka size 1.00 hai, 2.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,40,2,30,4,41,43,6,34,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,2,1,2.5],"range":[0,4],"tones":["good","good","good","main","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"},{"label":"Sum so far","value":"(2.05, 0.37)","tone":"main"}]},{"caption":{"en":"Row 5 has the size 2.50, above 2.0. It is shortened to 0.80 of its length, in the same direction.","hi-Latn":"Row 5 ka size 2.50 hai, 2.0 se zyada. Wo usi disha mein apni lambai ka 0.80 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[38,40,2,30,4,41,43,6,35,8,44,45,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,2,1,2],"range":[0,4],"tones":["good","good","good","good","main"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"2.0","tone":"third"},{"label":"Sum so far","value":"(0.85, 1.97)","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five rows, five gradients. The limit is 3.0, and 1 of them are longer.","hi-Latn":"Paanch rows, paanch gradients. Limit 3.0 hai, aur unmein se 1 usse lambe hain."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,1,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["second","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"}]},{"caption":{"en":"Row 1 has the size 1.30, not above 3.0. It stays as it is.","hi-Latn":"Row 1 ka size 1.30 hai, 3.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,39,2,3,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["main","second","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"},{"label":"Sum so far","value":"(1.20, -0.50)","tone":"main"}]},{"caption":{"en":"Row 2 has the size 0.98, not above 3.0. It stays as it is.","hi-Latn":"Row 2 ka size 0.98 hai, 3.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,40,2,29,4,5,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3.9,1,2.5],"range":[0,4],"tones":["good","main","second","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"},{"label":"Sum so far","value":"(0.80, 0.40)","tone":"main"}]},{"caption":{"en":"Row 3 has the size 3.90, above 3.0. It is shortened to 0.77 of its length, in the same direction.","hi-Latn":"Row 3 ka size 3.90 hai, 3.0 se zyada. Wo usi disha mein apni lambai ka 0.77 reh jaata hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,40,2,30,4,47,48,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3,1,2.5],"range":[0,4],"tones":["good","good","main","second","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"},{"label":"Sum so far","value":"(3.57, 1.55)","tone":"main"}]},{"caption":{"en":"Row 4 has the size 1.00, not above 3.0. It stays as it is.","hi-Latn":"Row 4 ka size 1.00 hai, 3.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,40,2,30,4,47,49,6,34,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3,1,2.5],"range":[0,4],"tones":["good","good","good","main","second"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"},{"label":"Sum so far","value":"(2.97, 0.75)","tone":"main"}]},{"caption":{"en":"Row 5 has the size 2.50, not above 3.0. It stays as it is.","hi-Latn":"Row 5 ka size 2.50 hai, 3.0 se zyada nahi. Wo waisa hi rehta hai."},"panels":[{"type":"plot","x":[-3.2,4.5],"y":[-3.2,3.5],"marks":[46,40,2,30,4,47,49,6,35,8,50,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Row gradients; the circle is the limit","hi-Latn":"Rows ke gradients; gola limit hai"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[1.3,0.9849,3,1,2.5],"range":[0,4],"tones":["good","good","good","good","main"],"title":{"en":"Size of each gradient","hi-Latn":"Har gradient ka size"}}],"readouts":[{"label":"Limit","value":"3.0","tone":"third"},{"label":"Sum so far","value":"(1.47, 2.75)","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the size of each row's own gradient without building it?",
+    "back": "In one layer a row's gradient is its input times its gradient at Z, cell by cell. The squares add up to (|input|² + 1) · |gradient at Z|², the 1 for b. Add over the layers, take the root."
+  },
+  "related": [
+    "ml-layer-hands-back-three",
+    "ml-uneven-batches-same-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Koi ek row shor na machaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `L` aur `limit` se shuru hota hai, phir ek line mein `d` se `k` tak `L + 1` sizes. Phir `X` ki `n` rows; har layer ke liye uski matrix ki rows aur ek line mein uska `b`; aur ek line mein `y` ki `n` values.",
+      "output_format": "Har case ke liye: ek line mein `n` sizes, phir har layer ke liye uske `dW` ki rows aur ek line mein uska `db`, sab 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ L ≤ 8`\n- har layer ka size, `d` aur `k` bhi, `1` se `100` tak hai\n- `0 ≤ y ≤ k - 1`\n- `0.01 ≤ limit ≤ 1000`\n- `X`, `Ws` aur `bs` ka har number `-100` se `100` tak hai\n- `X` aur `Ws` ki saari matrices mein, sab cases mila kar, zyada se zyada `110000` numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai. Sirf zeros wale gradient ka size 0 hai aur wo waisa hi rehta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek row aur ek layer lo. Is row se $W_l$ ka gradient do chhoti lists se bani table hai. Kaunsi do?",
+        "Us table ka har cell pehli list ka ek number times doosri ka ek number hai. Table banaye bina sab cells ke squares ka sum kya hai?",
+        "Poore batch ke liye ek baar peeche jao aur har $Z_l$ par gradient rakho. Ek row ke squares: (uske input ke squares ka sum + 1) times ($Z_l$ par uske gradient ke squares ka sum), layers par joda hua. Phir har row ko $Z_l$ par uske apne factor se multiply karo aur sums banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ko ek ek karke lo, har ek ka poora gradient loops se likho, use naapo, zaroorat ho to chhota karo aur total mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batch ka ek baar jaana aur aana har layer ka input aur Z par gradient deta hai; unki rows ke squares ke sums se sizes milte hain, aur aakhri products se pehle rows ko scale karne se limit wala sum."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono shares 0.5 hain. Row 1 ka gradient weights ki pehli row ke liye -0.5, 0.5, doosri ke liye 0, 0 aur b ke liye -0.5, 0.5 hai: size 1. Row 2 ka size 3 hai, isliye wo aadha hokar 1.5 reh jaata hai. Pehla cell: -0.5 + 2 · 0.5 = 0.5."
+            },
+            {
+              "explanation": "Row 1 ke dono scores 2 hain, aur uske chhe gradients 1, 0.5, 1, -1, 0.5, -0.5 ke squares ka sum 3.75 hai. Row 2 mein hidden unit soya rehta hai, isliye sirf aakhri b ko kuch milta hai: 0.119203 aur -0.119203. Koi row 10 se upar nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch rows beech se nikalte arrows hain, har ek do weights wale chhote model ka gradient, aur ek gola limit dikhata hai. Row by row lamba arrow gole tak chhota hota hai, aur bars sizes dikhate hain. Control limit badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ke apne gradient ka size, use banaye bina, kaise milta hai?",
+        "back": "Ek layer mein row ka gradient uske input times Z par uske gradient hai, cell by cell. Squares ka sum (|input|² + 1) · |Z par gradient|² hai, 1 b ke liye. Layers par jodo, root lo."
+      }
+    }
+  }
+}

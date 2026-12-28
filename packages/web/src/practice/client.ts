@@ -124,7 +124,10 @@ export interface Problem {
   readonly question: CandidateQuestion;
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
-  /** The editorial's dry runs and other visuals: only while the editorial is open. Absent from a server that predates them. */
+  /**
+   * Its `scene`, the interactive picture under the statement, always; the editorial's dry runs and other visuals only
+   * while the editorial is open. Absent from a server that predates them.
+   */
   readonly visuals?: readonly VisualSummary[];
   /** Its pictures: the statement's (and its MCQ figures), and the editorial's while that is open. Absent from a server that predates them. */
   readonly media?: readonly LearnMedia[];
@@ -252,8 +255,11 @@ const runClock = (problem: Problem): Problem => {
   return { ...problem, run: { ...problem.run, ahead: lastAhead } };
 };
 
-/** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
-export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
+/**
+ * What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid; `scene` the
+ * interactive picture under a problem's statement (key `scene`), which no marker names.
+ */
+export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table" | "scene";
 
 /**
  * A dry run or other visual as its page lists it (`[[visual:<key>]]` in the Markdown), without its doc: fetch that
@@ -291,7 +297,10 @@ export interface LearnMedia {
   readonly caption: string | null;
 }
 
-/** A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it). */
+/**
+ * A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it); a `scene`'s is
+ * `parikshaa.visual/scene@1` (`guardScene` of `@parikshaa/core/scene` reads it as a `SceneDoc`).
+ */
 export interface VisualDoc {
   readonly key: string;
   readonly kind: VisualKind;

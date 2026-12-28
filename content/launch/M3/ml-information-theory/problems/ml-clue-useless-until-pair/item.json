@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-clue-useless-until-pair",
+  "version": 1,
+  "title": "Two clues for the hidden card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mutual-information",
+      "information-theory",
+      "feature-selection"
+    ],
+    "patterns": [
+      "mutual-information",
+      "conditional-mutual-information",
+      "joint-histogram"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of mutual information and of features that only help together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m`; then come `n` lines, one for each round: the `m` clue values and, last, the hidden card.",
+  "output_format": "For every case one line: `a`, `b`, then `alone_a`, `alone_b`, `extra` and `together` with 9 decimals. `a` and `b` must be exact; the other numbers may differ by up to `0.000001`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ m ≤ 60`\n- `0 ≤ clue value, card ≤ 7`\n- `the sum of n · m over all cases ≤ 300000`\n- `the sum of m · m over all cases ≤ 4000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n times m over all cases is at most 300000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 60,
+      "note": "the sum of m times m over all cases is at most 4000"
+    },
+    {
+      "name": "clue",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    },
+    {
+      "name": "card",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one round and two clues; if the card is the same in every round, all four numbers are 0 and the answer is the pair 0, 1.",
+    "ties": "Pairs within 0.000000001 of the largest value are tied; the smallest a wins, then the smallest b.",
+    "floating": "The four numbers in bits are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-two-best-alone.py"
+      },
+      "expect": "WA",
+      "why": "Ranks the clues one by one and takes the top two, so it misses clues that only help together and takes two copies of the same clue."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-one-then-its-partner.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the best single clue first and then looks for its best partner; the best pair may not hold that clue."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-group-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain average over the values of clue a, so a value seen once weighs as much as one seen in most rounds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-bare-maximum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the bare largest float, so rounding noise in the last digit decides between pairs that are really tied."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 3\n0 0 0 0\n0 0 0 0\n0 1 1 1\n0 1 1 1\n1 0 1 1\n1 0 0 1\n1 1 0 0\n1 1 1 0\n",
+          "expected": "0 1 0.000000000 0.000000000 1.000000000 1.000000000\n",
+          "explanation": "The card is 1 exactly when clues 0 and 1 differ. Each of them alone tells 0 bits, both together 1 bit. Clue 2 is the best single clue (it agrees with the card in 6 of 8 rounds, 0.188722 bits), but no pair with it reaches 1."
+        },
+        {
+          "input": "1\n4 2\n0 0 0\n0 1 0\n1 0 1\n1 1 2\n",
+          "expected": "0 1 1.000000000 0.500000000 0.500000000 1.500000000\n",
+          "explanation": "The card has 1.5 bits. Clue 0 leaves 1 bit in half of the rounds: 1.5 - 0.5 = 1. Clue 1 leaves 1 bit in both halves: 0.5. Inside the group where clue 0 is 1, clue 1 settles the card: 1 bit in half of the rounds, extra 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n3 5 7\n",
+          "note": "one round"
+        },
+        {
+          "input": "1\n2 2\n0 4 1\n1 4 0\n",
+          "note": "two rounds, one clue tells all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2\n0 7 0\n1 6 1\n2 5 2\n3 4 3\n4 3 4\n5 2 5\n6 1 6\n7 0 7\n",
+          "note": "eight values, clue 0 is the card"
+        },
+        {
+          "input": "1\n4 3\n0 1 2 6\n1 2 0 6\n2 0 1 6\n3 3 3 6\n",
+          "note": "the card never changes: everything is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 3\n0 0 0 0\n0 0 1 0\n0 0 0 0\n0 0 1 1\n1 1 0 0\n1 1 1 1\n1 1 1 1\n1 1 1 1\n",
+          "note": "two copies of a good clue lose against a good clue and a weak one"
+        },
+        {
+          "input": "1\n4 3\n0 0 0 0\n0 1 1 1\n1 0 1 2\n1 1 0 3\n",
+          "note": "all pairs tie: three clues, any two settle the card"
+        },
+        {
+          "input": "1\n9 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n0 0 1\n0 1 1\n0 0 0\n1 0 0\n1 1 1\n",
+          "note": "groups of very different size"
+        },
+        {
+          "input": "1\n8 4\n0 0 0 0 0\n0 1 0 1 1\n1 0 1 0 1\n1 1 1 1 0\n1 0 0 0 0\n0 0 0 1 1\n1 1 1 0 1\n0 0 1 1 0\n",
+          "note": "the pair that works sits at the end"
+        },
+        {
+          "input": "1\n6 4\n0 0 0 0 0\n1 1 1 1 1\n2 2 2 2 2\n0 0 0 0 1\n1 1 1 1 2\n2 2 2 2 0\n",
+          "note": "the same rounds in three clues, every pair tied with a third as information"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          20,
+          4,
+          "secret"
+        ],
+        [
+          12,
+          30,
+          24,
+          5,
+          "copy"
+        ],
+        [
+          13,
+          30,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          30,
+          6,
+          "secret"
+        ],
+        [
+          15,
+          30,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          10,
+          3,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          15,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          9,
+          1500,
+          20,
+          "full"
+        ],
+        [
+          32,
+          30,
+          100,
+          10,
+          "copy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can two clues that each tell nothing still give the card away when you see both? Try a card that says whether two coins agree.",
+    "So no clue may be thrown out early: every pair needs its own table of counts. Give each pair of values one whole number, and count those numbers.",
+    "$I(X; Y)$ is the entropy of $X$ plus the entropy of $Y$ minus the entropy of both together, so it needs only counts. And what $a$ tells plus the extra of $b$ is what both tell."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2 n)",
+      "space": "O(n)",
+      "summary": "Take every pair, count its values in dictionaries and add up the formula; the extra is worked out group by group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m^2 n)",
+      "space": "O(n)",
+      "summary": "Turn the values of a pair and the card into one whole number, count with one array call per pair, and get every information from entropies of counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sixteen cards lie in four boxes: clue A picks the left or right half, clue B the lower or upper half. Circles are suns and crosses are moons. Each step turns over one clue or both, and bars show how many bits each view gives on average.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"deck","kind":"choice","label":{"en":"Kind of deck","hi-Latn":"Deck ki kism"},"values":["odd one","copies","team"],"start":0}],"marks":[{"type":"segments","pairs":[[1,0,1,2],[0,1,2,1]],"tone":"mute"},{"type":"dots","points":[[0.17,0.72],[0.39,0.72],[0.61,0.72],[0.83,0.72],[1.17,1.72],[1.39,1.72],[1.61,1.72],[1.83,1.72]],"tone":"second","big":true},{"type":"dots","points":[[0.17,1.72],[0.39,1.72],[0.61,1.72],[0.83,1.72],[1.17,0.72],[1.39,0.72],[1.61,0.72],[1.83,0.72]],"tone":"third","shape":"cross","big":true},{"type":"rects","boxes":[[0.02,0.02,0.98,0.98],[0.02,1.02,0.98,1.98]],"tone":"main"},{"type":"rects","boxes":[[1.02,0.02,1.98,0.98],[1.02,1.02,1.98,1.98]],"tone":"main"},{"type":"rects","boxes":[[0.02,0.02,0.98,0.98],[1.02,0.02,1.98,0.98]],"tone":"main"},{"type":"rects","boxes":[[0.02,1.02,0.98,1.98],[1.02,1.02,1.98,1.98]],"tone":"main"},{"type":"rects","boxes":[[0.02,0.02,0.98,0.98]],"tone":"main"},{"type":"rects","boxes":[[0.02,1.02,0.98,1.98]],"tone":"main"},{"type":"rects","boxes":[[1.02,0.02,1.98,0.98]],"tone":"main"},{"type":"rects","boxes":[[1.02,1.02,1.98,1.98]],"tone":"main"},{"type":"dots","points":[[0.17,0.72],[0.39,0.72],[0.61,0.72],[0.83,0.72],[0.17,0.3],[0.39,0.3],[1.17,1.72],[1.39,1.72]],"tone":"second","big":true},{"type":"dots","points":[[0.61,0.3],[0.83,0.3],[1.61,1.72],[1.83,1.72],[1.17,1.3],[1.39,1.3],[1.61,1.3],[1.83,1.3]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[0.17,0.72],[0.39,0.72],[0.61,0.72],[0.83,0.72],[0.17,1.72],[0.39,1.72],[0.61,1.72],[1.17,0.72],[1.39,0.72]],"tone":"second","big":true},{"type":"dots","points":[[0.83,1.72],[1.61,0.72],[1.83,0.72],[1.17,1.72],[1.39,1.72],[1.61,1.72],[1.83,1.72]],"tone":"third","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"No clue yet: 8 suns and 8 moons, so 1.00 bits are missing.","hi-Latn":"Abhi koi clue nahi: 8 sun aur 8 moon, yaani 1.00 bits baaki hain."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 0: 4 suns and 4 moons remain, 1.00 bits still missing.","hi-Latn":"Sirf clue A, aur wo 0 hai: 4 sun aur 4 moon bache, 1.00 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[3,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 1: 4 suns and 4 moons remain, 1.00 bits still missing. A alone gives 0.00.","hi-Latn":"Sirf clue A, aur wo 1 hai: 4 sun aur 4 moon bache, 1.00 bits ab bhi baaki. A akela 0.00 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[4,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 0: 4 suns and 4 moons remain, 1.00 bits still missing.","hi-Latn":"Sirf clue B, aur wo 0 hai: 4 sun aur 4 moon bache, 1.00 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[5,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 1: 4 suns and 4 moons remain, 1.00 bits still missing. B alone gives 0.00.","hi-Latn":"Sirf clue B, aur wo 1 hai: 4 sun aur 4 moon bache, 1.00 bits ab bhi baaki. B akela 0.00 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[6,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 0: 4 suns, 0 moons, 0.00 bits missing.","hi-Latn":"A 0 hai aur B 0: 4 sun, 0 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[7,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 1: 0 suns, 4 moons, 0.00 bits missing.","hi-Latn":"A 0 hai aur B 1: 0 sun, 4 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[8,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 0: 0 suns, 4 moons, 0.00 bits missing.","hi-Latn":"A 1 hai aur B 0: 0 sun, 4 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[9,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 1: 4 suns, 0 moons, 0.00 bits missing.","hi-Latn":"A 1 hai aur B 1: 4 sun, 0 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[10,0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Alone they give 0.00 and 0.00 bits. Seen together they give 1.00.","hi-Latn":"Akele wo 0.00 aur 0.00 bits dete hain. Saath dekhne par 1.00."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,1,2],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,1],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.000","tone":"second"},{"label":"B alone","value":"0.000","tone":"third"},{"label":"Both","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"No clue yet: 8 suns and 8 moons, so 1.00 bits are missing.","hi-Latn":"Abhi koi clue nahi: 8 sun aur 8 moon, yaani 1.00 bits baaki hain."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 0: 6 suns and 2 moons remain, 0.81 bits still missing.","hi-Latn":"Sirf clue A, aur wo 0 hai: 6 sun aur 2 moon bache, 0.81 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[3,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 1: 2 suns and 6 moons remain, 0.81 bits still missing. A alone gives 0.19.","hi-Latn":"Sirf clue A, aur wo 1 hai: 2 sun aur 6 moon bache, 0.81 bits ab bhi baaki. A akela 0.19 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[4,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 0: 6 suns and 2 moons remain, 0.81 bits still missing.","hi-Latn":"Sirf clue B, aur wo 0 hai: 6 sun aur 2 moon bache, 0.81 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[5,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 1: 2 suns and 6 moons remain, 0.81 bits still missing. B alone gives 0.19.","hi-Latn":"Sirf clue B, aur wo 1 hai: 2 sun aur 6 moon bache, 0.81 bits ab bhi baaki. B akela 0.19 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[6,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 0: 6 suns, 2 moons, 0.81 bits missing.","hi-Latn":"A 0 hai aur B 0: 6 sun, 2 moon, 0.81 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[7,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 1: this never happens, so it counts for nothing.","hi-Latn":"A 0 hai aur B 1: aisa kabhi nahi hota, isliye iska koi hisaab nahi."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[8,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 0: this never happens, so it counts for nothing.","hi-Latn":"A 1 hai aur B 0: aisa kabhi nahi hota, isliye iska koi hisaab nahi."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[9,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 1: 2 suns, 6 moons, 0.81 bits missing.","hi-Latn":"A 1 hai aur B 1: 2 sun, 6 moon, 0.81 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[10,0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Alone they give 0.19 and 0.19 bits. Seen together they give 0.19.","hi-Latn":"Akele wo 0.19 aur 0.19 bits dete hain. Saath dekhne par 0.19."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,11,12],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.1887,0.1887,0.1887],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.189","tone":"second"},{"label":"B alone","value":"0.189","tone":"third"},{"label":"Both","value":"0.189","tone":"good"}]}]},{"frames":[{"caption":{"en":"No clue yet: 9 suns and 7 moons, so 0.99 bits are missing.","hi-Latn":"Abhi koi clue nahi: 9 sun aur 7 moon, yaani 0.99 bits baaki hain."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 0: 7 suns and 1 moons remain, 0.54 bits still missing.","hi-Latn":"Sirf clue A, aur wo 0 hai: 7 sun aur 1 moon bache, 0.54 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[3,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"?","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue A, and it is 1: 2 suns and 6 moons remain, 0.81 bits still missing. A alone gives 0.31.","hi-Latn":"Sirf clue A, aur wo 1 hai: 2 sun aur 6 moon bache, 0.81 bits ab bhi baaki. A akela 0.31 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[4,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 0: 6 suns and 2 moons remain, 0.81 bits still missing.","hi-Latn":"Sirf clue B, aur wo 0 hai: 6 sun aur 2 moon bache, 0.81 bits ab bhi baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[5,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"?","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Only clue B, and it is 1: 3 suns and 5 moons remain, 0.95 bits still missing. B alone gives 0.11.","hi-Latn":"Sirf clue B, aur wo 1 hai: 3 sun aur 5 moon bache, 0.95 bits ab bhi baaki. B akela 0.11 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[6,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 0: 4 suns, 0 moons, 0.00 bits missing.","hi-Latn":"A 0 hai aur B 0: 4 sun, 0 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[7,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 0 and B is 1: 3 suns, 1 moons, 0.81 bits missing.","hi-Latn":"A 0 hai aur B 1: 3 sun, 1 moon, 0.81 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[8,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 0: 2 suns, 2 moons, 1.00 bits missing.","hi-Latn":"A 1 hai aur B 0: 2 sun, 2 moon, 1.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[9,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"A is 1 and B is 1: 0 suns, 4 moons, 0.00 bits missing.","hi-Latn":"A 1 hai aur B 1: 0 sun, 4 moon, 0.00 bits baaki."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[10,0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"?","tone":"good"}]},{"caption":{"en":"Alone they give 0.31 and 0.11 bits. Seen together they give 0.54.","hi-Latn":"Akele wo 0.31 aur 0.11 bits dete hain. Saath dekhne par 0.54."},"panels":[{"type":"plot","x":[0,2],"y":[0,2],"marks":[0,13,14],"xLabel":"clue A: 0 left, 1 right","yLabel":"clue B: 0 low, 1 up","title":{"en":"Circle: sun, cross: moon","hi-Latn":"Gola: sun, cross: moon"}},{"type":"bars","names":["A alone","B alone","A and B"],"values":[0.3113,0.1058,0.5359],"range":[0,1],"tones":["second","third","good"],"title":{"en":"Bits about the card, on average","hi-Latn":"Card ke baare mein bits, average"}}],"readouts":[{"label":"A alone","value":"0.311","tone":"second"},{"label":"B alone","value":"0.106","tone":"third"},{"label":"Both","value":"0.536","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Can two features that each carry 0 bits about the label carry a full bit together?",
+    "back": "Yes. The information of a pair is what the first tells plus what the second adds once the first is known, and that second part can be large even when the second tells nothing alone."
+  },
+  "related": [
+    "ml-weather-known-static-left",
+    "ml-kl-both-ways-from-scores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhupe card ke liye do clues",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m` wali line se shuru hota hai; phir `n` lines aati hain, har round ki ek: `m` clue values aur, sabse aakhir mein, chhupa card.",
+      "output_format": "Har case ke liye ek line: `a`, `b`, phir `alone_a`, `alone_b`, `extra` aur `together` 9 decimals ke saath. `a` aur `b` bilkul sahi hone chahiye; baaki numbers mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ m ≤ 60`\n- `0 ≤ clue value, card ≤ 7`\n- `the sum of n · m over all cases ≤ 300000`\n- `the sum of m · m over all cases ≤ 4000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek round aur do clues hamesha hain; agar har round mein card ek hi hai, to chaaron numbers 0 hain aur jawab joda 0, 1 hai.",
+        "ties": "Sabse badi value se 0.000000001 ke andar wale jode barabar hain; sabse chhota a jeetta hai, phir sabse chhota b.",
+        "floating": "Bits wale chaar numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kya do clues, jo akele kuch nahi batate, saath dekhne par card bata sakte hain? Aisa card socho jo batata hai ki do coins ek jaise gire ya nahi.",
+        "Isliye koi clue pehle se bahar mat karo: har jode ko apni counts ki table chahiye. Values ke har jode ko ek poora number do, aur un numbers ko gino.",
+        "$I(X; Y)$ hai $X$ ki entropy plus $Y$ ki entropy minus dono ki saath wali entropy, isliye sirf counts chahiye. Aur $a$ jo batata hai plus $b$ ka extra, wahi hai jo dono batate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har joda lo, dictionaries mein values gino aur formula jodo; extra ko group dar group nikala jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jode ki values aur card ko ek poore number mein badlo, har jode ke liye ek array call se gino, aur har information counts ki entropies se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card 1 tabhi hai jab clues 0 aur 1 alag hon. Akele dono 0 bits batate hain, saath mein 1 bit. Clue 2 akela sabse achha hai (8 mein se 6 rounds mein card se milta hai, 0.188722 bits), par uske saath koi joda 1 tak nahi pahunchta."
+            },
+            {
+              "explanation": "Card mein 1.5 bits hain. Clue 0 aadhe rounds mein 1 bit chhodta hai: 1.5 - 0.5 = 1. Clue 1 dono aadhon mein 1 bit chhodta hai: 0.5. Jis group mein clue 0 ki value 1 hai, wahan clue 1 card tay kar deta hai: aadhe rounds mein 1 bit, extra 0.5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Solah cards chaar khaanon mein hain: clue A baayan ya daayan aadha chunta hai, clue B neeche ya upar ka. Gole sun hain aur cross moon. Har kadam ek ya dono clues palatta hai, aur bars dikhate hain ki har nazar average mein kitne bits deti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kya do features, jo label ke baare mein akele 0 bits dete hain, saath mein poora ek bit de sakte hain?",
+        "back": "Haan. Jode ki information hai jo pehla batata hai plus jo doosra pehle ke baad jodta hai, aur ye doosra hissa bada ho sakta hai chahe doosra akela kuch na bataye."
+      }
+    }
+  }
+}

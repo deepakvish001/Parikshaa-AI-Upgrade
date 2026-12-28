@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-days-the-habit-changed",
+  "version": 1,
+  "title": "The days the reading habit changed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "change-point",
+      "segmentation"
+    ],
+    "patterns": [
+      "dynamic-programming",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic optimal partitioning of a series by squared cost and a penalty for each cut, with a shortest length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `price`, `stay`; then the `n` page counts.",
+  "output_format": "For every case two lines: the first days of the habits, then the total with 7 decimals. A difference up to `0.00001` in the total is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ stay ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `1 ≤ price ≤ 1000000, whole numbers`\n- `0 ≤ pages ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "stay",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day, and one habit of all days is always allowed.",
+    "ties": "Among totals within `0.000001` the last habit starts as early as possible, then the one before it, and so on.",
+    "floating": "The total is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-single-cut-again-and-again.py"
+      },
+      "expect": "WA",
+      "why": "Makes the best single cut, then cuts the two halves again; two cuts that only help together are never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-shortest-stay.py"
+      },
+      "expect": "WA",
+      "why": "Lets a habit be as short as one day, so a single odd day becomes a habit of its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-for-the-first-habit.py"
+      },
+      "expect": "WA",
+      "why": "Pays the price for every habit, also for the first one, which no cut has made."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-start-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of several equal starts, so equal plans are cut later and more often than the rule says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-start-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Uses the right running sums but tries the starts one by one in Python, which is 50 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 10 1\n2 2 2 8 8 9\n6 10 4\n2 2 2 8 8 9\n",
+          "expected": "0 3\n10.6666667\n0\n60.8333333\n",
+          "explanation": "In case 1 a cut before day 3 leaves the scatter 0 and 2/3 and costs 10; without a cut the scatter is 60.833333. In case 2 both habits would need 4 days, and 6 days have no room for that."
+        },
+        {
+          "input": "2\n5 4 1\n5 5 9 9 5\n2 8 1\n3 7\n",
+          "expected": "0 2 4\n8.0000000\n0\n8.0000000\n",
+          "explanation": "In case 1 two cuts leave no scatter and cost 8. In case 2 the scatter of 3 and 7 is 4 + 4 = 8, and one cut also costs 8: a tie. The plan without a cut wins, because its last habit starts on day 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 1\n12\n",
+          "note": "one day"
+        },
+        {
+          "input": "1\n2 3 1\n4 10\n",
+          "note": "two days, a cheap cut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1000000 1\n0 0 0 300 300 300\n",
+          "note": "the largest price and the largest jump"
+        },
+        {
+          "input": "1\n5 1 5\n0 300 0 300 0\n",
+          "note": "the shortest stay is the whole series"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1 1\n40 40 40 40 40 40 40 40\n",
+          "note": "all days equal: no cut"
+        },
+        {
+          "input": "1\n12 20 1\n10 10 10 10 10 16 16 10 10 10 10 10\n",
+          "note": "a bump in the middle: one cut alone does not pay, two do"
+        },
+        {
+          "input": "1\n9 30 2\n5 6 5 6 50 5 6 5 6\n",
+          "note": "one wild day, but a habit needs two days"
+        },
+        {
+          "input": "1\n4 16 1\n2 2 6 6\n",
+          "note": "a cut that saves exactly its price: no cut"
+        },
+        {
+          "input": "1\n8 2 1\n0 2 0 2 0 2 0 2\n",
+          "note": "many equal plans on a repeating pattern"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          9,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          10,
+          "bump"
+        ],
+        [
+          14,
+          40,
+          9,
+          "tie"
+        ],
+        [
+          15,
+          30,
+          10,
+          "bump"
+        ],
+        [
+          16,
+          30,
+          11,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          "noise"
+        ],
+        [
+          32,
+          50,
+          200,
+          "bump"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look only at the last habit of the best plan. If it starts on day $s$, what can you say about the plan for the days before $s$?",
+    "Let `best[e]` be the smallest total for the first `e` days. It is the smallest value of `best[s] + price + C(s, e)` over all allowed `s`; for `s = 0` no price is paid.",
+    "$C(s, e)$ is the sum of squares minus the squared sum divided by the length. With running sums of $x$ and $x^2$, one array operation gives it for all `s` at once. Remember which `s` won, and walk back from the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every way to put cuts between the days, drop the plans with a habit that is too short, add up the exact total with fractions and keep the best one by the tie rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "The best total of the first e days is the smallest of best[s] plus the price plus the cost of the days from s to e; running sums make all these costs one array expression, and the winning s of every e leads back to the plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Pages read on eighteen days, with a flat line for the mean of each habit. Moving the price of a cut from cheap to dear makes habits melt together; bars split the total into scatter and cuts. A second control sets the shortest habit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"slider","label":{"en":"Price of a cut","hi-Latn":"Cut ka price"},"values":["2","10","40","90","130","300","600","1000","1400","1600"],"start":2},{"id":"stay","kind":"choice","label":{"en":"Shortest habit","hi-Latn":"Sabse chhoti aadat"},"values":["1","3"],"start":0}],"marks":[{"type":"segments","pairs":[[0.5,0,0.5,50],[1.5,0,1.5,50],[2.5,0,2.5,50],[4.5,0,4.5,50],[5.5,0,5.5,50],[7.5,0,7.5,50],[9.5,0,9.5,50],[10.5,0,10.5,50],[12.5,0,12.5,50],[13.5,0,13.5,50],[14.5,0,14.5,50],[15.5,0,15.5,50]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,12,0,12],[1,15,1,15],[2,11,2,11],[3,13.5,3,14],[4,13.5,4,13],[5,30,5,30],[6,13,6,12],[7,13,7,14],[8,26,8,27],[9,26,9,25],[10,29,10,29],[11,27,11,26],[12,27,12,28],[13,41,13,41],[14,38,14,38],[15,42,15,42],[16,39.5,16,40],[17,39.5,17,39]],"tone":"second"},{"type":"dots","points":[[0,12],[1,15],[2,11],[3,14],[4,13],[5,30],[6,12],[7,14],[8,27],[9,25],[10,29],[11,26],[12,28],[13,41],[14,38],[15,42],[16,40],[17,39]],"tone":"second","big":true},{"type":"segments","pairs":[[-0.4,12,0.4,12],[0.6,15,1.4,15],[1.6,11,2.4,11],[2.6,13.5,4.4,13.5],[4.6,30,5.4,30],[5.6,13,7.4,13],[7.6,26,9.4,26],[9.6,29,10.4,29],[10.6,27,12.4,27],[12.6,41,13.4,41],[13.6,38,14.4,38],[14.6,42,15.4,42],[15.6,39.5,17.4,39.5]],"tone":"main"},{"type":"segments","pairs":[[4.5,0,4.5,50],[7.5,0,7.5,50],[12.5,0,12.5,50]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,13,0,12],[1,13,1,15],[2,13,2,11],[3,13,3,14],[4,13,4,13],[5,18.67,5,30],[6,18.67,6,12],[7,18.67,7,14],[8,27,8,27],[9,27,9,25],[10,27,10,29],[11,27,11,26],[12,27,12,28],[13,40,13,41],[14,40,14,38],[15,40,15,42],[16,40,16,40],[17,40,17,39]],"tone":"second"},{"type":"segments","pairs":[[-0.4,13,4.4,13],[4.6,18.67,7.4,18.67],[7.6,27,12.4,27],[12.6,40,17.4,40]],"tone":"main"},{"type":"segments","pairs":[[4.5,0,4.5,50],[5.5,0,5.5,50],[7.5,0,7.5,50],[12.5,0,12.5,50]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,13,0,12],[1,13,1,15],[2,13,2,11],[3,13,3,14],[4,13,4,13],[5,30,5,30],[6,13,6,12],[7,13,7,14],[8,27,8,27],[9,27,9,25],[10,27,10,29],[11,27,11,26],[12,27,12,28],[13,40,13,41],[14,40,14,38],[15,40,15,42],[16,40,16,40],[17,40,17,39]],"tone":"second"},{"type":"segments","pairs":[[-0.4,13,4.4,13],[4.6,30,5.4,30],[5.6,13,7.4,13],[7.6,27,12.4,27],[12.6,40,17.4,40]],"tone":"main"},{"type":"segments","pairs":[[7.5,0,7.5,50],[12.5,0,12.5,50]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,15.12,0,12],[1,15.12,1,15],[2,15.12,2,11],[3,15.12,3,14],[4,15.12,4,13],[5,15.12,5,30],[6,15.12,6,12],[7,15.12,7,14],[8,27,8,27],[9,27,9,25],[10,27,10,29],[11,27,11,26],[12,27,12,28],[13,40,13,41],[14,40,14,38],[15,40,15,42],[16,40,16,40],[17,40,17,39]],"tone":"second"},{"type":"segments","pairs":[[-0.4,15.12,7.4,15.12],[7.6,27,12.4,27],[12.6,40,17.4,40]],"tone":"main"},{"type":"segments","pairs":[[7.5,0,7.5,50]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,15.12,0,12],[1,15.12,1,15],[2,15.12,2,11],[3,15.12,3,14],[4,15.12,4,13],[5,15.12,5,30],[6,15.12,6,12],[7,15.12,7,14],[8,33.5,8,27],[9,33.5,9,25],[10,33.5,10,29],[11,33.5,11,26],[12,33.5,12,28],[13,33.5,13,41],[14,33.5,14,38],[15,33.5,15,42],[16,33.5,16,40],[17,33.5,17,39]],"tone":"second"},{"type":"segments","pairs":[[-0.4,15.12,7.4,15.12],[7.6,33.5,17.4,33.5]],"tone":"main"},{"type":"words","at":[8.5,46],"text":{"en":"no cut","hi-Latn":"koi cut nahi"},"tone":"bad"},{"type":"segments","pairs":[[0,25.33,0,12],[1,25.33,1,15],[2,25.33,2,11],[3,25.33,3,14],[4,25.33,4,13],[5,25.33,5,30],[6,25.33,6,12],[7,25.33,7,14],[8,25.33,8,27],[9,25.33,9,25],[10,25.33,10,29],[11,25.33,11,26],[12,25.33,12,28],[13,25.33,13,41],[14,25.33,14,38],[15,25.33,15,42],[16,25.33,16,40],[17,25.33,17,39]],"tone":"second"},{"type":"segments","pairs":[[-0.4,25.33,17.4,25.33]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Price 2, at least 1 day each: 13 habits, starting on days 0, 1, 2, 3, 5, 6, 8, 10, 11, 13, 14, 15, 16. Scatter 7.0 plus cuts 24 is 31.0.","hi-Latn":"Price 2, har aadat kam se kam 1 din: 13 aadatein, din 0, 1, 2, 3, 5, 6, 8, 10, 11, 13, 14, 15, 16 par shuru. Bikhraav 7.0 plus cuts 24 barabar 31.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[0,1,2,3],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[7,24,31],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"13","tone":"main"},{"label":"Total","value":"31.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 2, at least 3 days each: 4 habits, starting on days 0, 5, 8, 13. Scatter 224.7 plus cuts 6 is 230.7.","hi-Latn":"Price 2, har aadat kam se kam 3 din: 4 aadatein, din 0, 5, 8, 13 par shuru. Bikhraav 224.7 plus cuts 6 barabar 230.7."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[4,5,2,6],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[224.7,6,230.7],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"4","tone":"main"},{"label":"Total","value":"230.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 10, at least 1 day each: 5 habits, starting on days 0, 5, 6, 8, 13. Scatter 32.0 plus cuts 40 is 72.0.","hi-Latn":"Price 10, har aadat kam se kam 1 din: 5 aadatein, din 0, 5, 6, 8, 13 par shuru. Bikhraav 32.0 plus cuts 40 barabar 72.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[7,8,2,9],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[32,40,72],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"5","tone":"main"},{"label":"Total","value":"72.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 10, at least 3 days each: 4 habits, starting on days 0, 5, 8, 13. Scatter 224.7 plus cuts 30 is 254.7.","hi-Latn":"Price 10, har aadat kam se kam 3 din: 4 aadatein, din 0, 5, 8, 13 par shuru. Bikhraav 224.7 plus cuts 30 barabar 254.7."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[4,5,2,6],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[224.7,30,254.7],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"4","tone":"main"},{"label":"Total","value":"254.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 40, at least 1 day each: 5 habits, starting on days 0, 5, 6, 8, 13. Scatter 32.0 plus cuts 160 is 192.0.","hi-Latn":"Price 40, har aadat kam se kam 1 din: 5 aadatein, din 0, 5, 6, 8, 13 par shuru. Bikhraav 32.0 plus cuts 160 barabar 192.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[7,8,2,9],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[32,160,192],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"5","tone":"main"},{"label":"Total","value":"192.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 40, at least 3 days each: 4 habits, starting on days 0, 5, 8, 13. Scatter 224.7 plus cuts 120 is 344.7.","hi-Latn":"Price 40, har aadat kam se kam 3 din: 4 aadatein, din 0, 5, 8, 13 par shuru. Bikhraav 224.7 plus cuts 120 barabar 344.7."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[4,5,2,6],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[224.7,120,344.7],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"4","tone":"main"},{"label":"Total","value":"344.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 90, at least 1 day each: 5 habits, starting on days 0, 5, 6, 8, 13. Scatter 32.0 plus cuts 360 is 392.0.","hi-Latn":"Price 90, har aadat kam se kam 1 din: 5 aadatein, din 0, 5, 6, 8, 13 par shuru. Bikhraav 32.0 plus cuts 360 barabar 392.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[7,8,2,9],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[32,360,392],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"5","tone":"main"},{"label":"Total","value":"392.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 90, at least 3 days each: 3 habits, starting on days 0, 8, 13. Scatter 284.9 plus cuts 180 is 464.9.","hi-Latn":"Price 90, har aadat kam se kam 3 din: 3 aadatein, din 0, 8, 13 par shuru. Bikhraav 284.9 plus cuts 180 barabar 464.9."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[10,11,2,12],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[284.9,180,464.9],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"3","tone":"main"},{"label":"Total","value":"464.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 130, at least 1 day each: 3 habits, starting on days 0, 8, 13. Scatter 284.9 plus cuts 260 is 544.9.","hi-Latn":"Price 130, har aadat kam se kam 1 din: 3 aadatein, din 0, 8, 13 par shuru. Bikhraav 284.9 plus cuts 260 barabar 544.9."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[10,11,2,12],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[284.9,260,544.9],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"3","tone":"main"},{"label":"Total","value":"544.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 130, at least 3 days each: 3 habits, starting on days 0, 8, 13. Scatter 284.9 plus cuts 260 is 544.9.","hi-Latn":"Price 130, har aadat kam se kam 3 din: 3 aadatein, din 0, 8, 13 par shuru. Bikhraav 284.9 plus cuts 260 barabar 544.9."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[10,11,2,12],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[284.9,260,544.9],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"3","tone":"main"},{"label":"Total","value":"544.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 300, at least 1 day each: 3 habits, starting on days 0, 8, 13. Scatter 284.9 plus cuts 600 is 884.9.","hi-Latn":"Price 300, har aadat kam se kam 1 din: 3 aadatein, din 0, 8, 13 par shuru. Bikhraav 284.9 plus cuts 600 barabar 884.9."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[10,11,2,12],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[284.9,600,884.9],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"3","tone":"main"},{"label":"Total","value":"884.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 300, at least 3 days each: 3 habits, starting on days 0, 8, 13. Scatter 284.9 plus cuts 600 is 884.9.","hi-Latn":"Price 300, har aadat kam se kam 3 din: 3 aadatein, din 0, 8, 13 par shuru. Bikhraav 284.9 plus cuts 600 barabar 884.9."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[10,11,2,12],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[284.9,600,884.9],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"3","tone":"main"},{"label":"Total","value":"884.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 600, at least 1 day each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 600 is 1307.4.","hi-Latn":"Price 600, har aadat kam se kam 1 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 600 barabar 1307.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,600,1307],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"1307.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 600, at least 3 days each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 600 is 1307.4.","hi-Latn":"Price 600, har aadat kam se kam 3 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 600 barabar 1307.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,600,1307],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"1307.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1000, at least 1 day each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 1000 is 1707.4.","hi-Latn":"Price 1000, har aadat kam se kam 1 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 1000 barabar 1707.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,1000,1707],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"1707.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1000, at least 3 days each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 1000 is 1707.4.","hi-Latn":"Price 1000, har aadat kam se kam 3 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 1000 barabar 1707.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,1000,1707],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"1707.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1400, at least 1 day each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 1400 is 2107.4.","hi-Latn":"Price 1400, har aadat kam se kam 1 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 1400 barabar 2107.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,1400,2107],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"2107.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1400, at least 3 days each: 2 habits, starting on days 0, 8. Scatter 707.4 plus cuts 1400 is 2107.4.","hi-Latn":"Price 1400, har aadat kam se kam 3 din: 2 aadatein, din 0, 8 par shuru. Bikhraav 707.4 plus cuts 1400 barabar 2107.4."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[13,14,2,15],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[707.4,1400,2107],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"2","tone":"main"},{"label":"Total","value":"2107.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1600, at least 1 day each: 1 habit, starting on day 0. Scatter 2208.0 plus cuts 0 is 2208.0.","hi-Latn":"Price 1600, har aadat kam se kam 1 din: 1 aadat, din 0 par shuru. Bikhraav 2208.0 plus cuts 0 barabar 2208.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[16,17,2,18],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[2208,0,2208],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"1","tone":"main"},{"label":"Total","value":"2208.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 1600, at least 3 days each: 1 habit, starting on day 0. Scatter 2208.0 plus cuts 0 is 2208.0.","hi-Latn":"Price 1600, har aadat kam se kam 3 din: 1 aadat, din 0 par shuru. Bikhraav 2208.0 plus cuts 0 barabar 2208.0."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,50],"marks":[16,17,2,18],"xLabel":"day","yLabel":"pages"},{"type":"bars","names":["scatter","cuts","total"],"values":[2208,0,2208],"range":[0,2300],"tones":["second","bad","main"],"title":{"en":"Where the total comes from","hi-Latn":"Total kahan se aata hai"}}],"readouts":[{"label":"Habits","value":"1","tone":"main"},{"label":"Total","value":"2208.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the best cuts of a series for squared cost and a price for each cut?",
+    "back": "best[e] is the smallest of best[s] + price + cost(s, e) over all starts s of the last piece. Running sums of x and x squared give every cost in one step. Store the winning s and walk back. O(n^2), and exact."
+  },
+  "related": [
+    "ml-calmer-ferry-line",
+    "ml-honest-test-in-time",
+    "ml-demand-trend-and-weekday"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin dinon padhne ki aadat badli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `price`, `stay`; phir `n` page counts.",
+      "output_format": "Har case ke liye do lines: aadaton ke pehle din, phir total 7 decimals ke saath. Total mein `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ stay ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `1 ≤ price ≤ 1000000, whole numbers`\n- `0 ≤ pages ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek din hota hai, aur saare dinon ki ek aadat hamesha chalti hai.",
+        "ties": "`0.000001` ke andar ke totals mein aakhri aadat jitni ho sake utni pehle shuru ho, phir usse pehle wali, aur aage bhi aise hi.",
+        "floating": "Total 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sabse achhe plan ki sirf aakhri aadat dekho. Agar wo din $s$ par shuru hoti hai, to $s$ se pehle ke dinon ke plan ke baare mein kya keh sakte ho?",
+        "`best[e]` pehle `e` dinon ka sabse kam total ho. Ye saare allowed `s` par `best[s] + price + C(s, e)` ki sabse chhoti value hai; `s = 0` par price nahi lagta.",
+        "$C(s, e)$ squares ka sum minus sum ka square divided by lambai hai. $x$ aur $x^2$ ke running sums ho to ek array operation ise saare `s` ke liye ek saath deta hai. Yaad rakho kaunsa `s` jeeta, aur ant se peeche chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon ke beech cuts lagane ka har tareeka aazmao, jin plans mein koi aadat bahut chhoti hai unhe chhodo, fractions se poora total jodo aur tie rule se sabse achha rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle e dinon ka sabse achha total best[s] plus price plus s se e tak ke dinon ke kharch mein sabse chhota hai; running sums in saare kharchon ko ek array expression bana dete hain, aur har e ka jeetne wala s plan tak wapas le jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein din 3 se pehle ka cut bikhraav 0 aur 2/3 chhodta hai aur 10 ka hai; bina cut ke bikhraav 60.833333 hai. Case 2 mein dono aadaton ko 4 din chahiye, aur 6 dinon mein itni jagah nahi."
+            },
+            {
+              "explanation": "Case 1 mein do cuts ke baad bikhraav 0 hai aur kharch 8. Case 2 mein 3 aur 7 ka bikhraav 4 + 4 = 8 hai, aur ek cut bhi 8 ka hai: barabari. Bina cut wala plan jeetta hai, kyunki uski aakhri aadat din 0 par shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Atharah dinon ke pages, aur har aadat ke mean ki seedhi line. Cut ka price saste se mehnga karne par aadatein aapas mein mil jaati hain; bars total ko bikhraav aur cuts mein baantte hain. Doosra control sabse chhoti aadat tay karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Squared cost aur har cut ke price ke saath series ke sabse achhe cuts kaise milte hain?",
+        "back": "best[e] aakhri tukde ke saare starts s par best[s] + price + cost(s, e) mein sabse chhota hai. x aur x squared ke running sums har cost ek kadam mein dete hain. Jeetne wala s rakho aur peeche chalo. O(n^2), aur exact."
+      }
+    }
+  }
+}

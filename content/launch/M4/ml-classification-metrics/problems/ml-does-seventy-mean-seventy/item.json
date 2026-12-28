@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-does-seventy-mean-seventy",
+  "version": 1,
+  "title": "Does 70 percent sure mean 70 percent right?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "calibration",
+      "metrics"
+    ],
+    "patterns": [
+      "binning",
+      "grouped-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the expected and maximum calibration error of a classifier.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `bins`; then the `n` values of `chance`; then the `n` values of `sick`.",
+  "output_format": "For every case one line: the expected gap and the worst gap with 6 decimals, then the number of parts that promise too much. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ bins ≤ 1000`\n- `0 ≤ chance ≤ 10000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "bins",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "chance",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "sick",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one leaf, so at least one part is used.",
+    "ties": "A chance on a border belongs to the upper part; a part whose mean chance equals its share is not counted as promising too much.",
+    "floating": "The gaps are compared with a tolerance of 0.000001; the count is a whole number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-part-weighs-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain mean of the gaps, so a part with one leaf counts as much as a part with a thousand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-part-of-its-own-for-one.py"
+      },
+      "expect": "WA",
+      "why": "Lets a chance of exactly 1 fall into an extra part after the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-border-goes-down.py"
+      },
+      "expect": "WA",
+      "why": "Puts a chance that lies on a border into the lower part instead of the upper one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 5\n7000 1000 7600 1800\n1 0 0 0\n2 2\n3000 9000\n1 1\n",
+          "expected": "0.185000 0.230000 2\n0.400000 0.700000 0\n",
+          "explanation": "In case 1 part 3 holds 0.70 and 0.76: mean 0.73, share 0.5, gap 0.23. Part 0 has mean 0.14 and no sick leaf, gap 0.14. Both have two leaves, so the expected gap is 0.185. In case 2 the gaps are 0.7 and 0.1, and both parts promise too little."
+        },
+        {
+          "input": "1\n3 10\n9100 9900 9500\n1 1 0\n",
+          "expected": "0.283333 0.283333 1\n",
+          "explanation": "All three leaves lie in the last part: mean 0.95, share 2/3. With one part in use both gaps are the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one leaf, one part, no sickness"
+        },
+        {
+          "input": "1\n1 1\n10000\n0\n",
+          "note": "one leaf promised for sure and healthy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1000\n0 10000 9999 9990\n0 1 0 1\n",
+          "note": "many parts, few leaves"
+        },
+        {
+          "input": "1\n5 1\n0 2500 5000 7500 10000\n0 0 1 1 0\n",
+          "note": "one part takes everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n10000 7600 8000 100\n0 1 1 0\n",
+          "note": "the chance 1 shares the last part with others"
+        },
+        {
+          "input": "1\n6 5\n2000 4000 6000 8000 2100 1900\n0 1 0 1 1 0\n",
+          "note": "chances exactly on the borders"
+        },
+        {
+          "input": "1\n5 2\n7000 7000 7000 5000 9000\n1 1 1 0 0\n",
+          "note": "a part that is exactly right is not too much"
+        },
+        {
+          "input": "1\n4 1\n2500 2500 2500 2500\n0 0 1 0\n",
+          "note": "mean chance equal to the share"
+        },
+        {
+          "input": "2\n8 10\n9000 9100 9200 9300 9400 9500 9600 500\n1 1 1 1 1 1 1 1\n3 100\n2900 5700 5800\n1 0 1\n",
+          "note": "parts of very unlike size, borders that floats get wrong"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "border"
+        ],
+        [
+          13,
+          40,
+          6,
+          "ends"
+        ],
+        [
+          14,
+          30,
+          15,
+          "sure"
+        ],
+        [
+          15,
+          50,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          20,
+          "border"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          1500,
+          "border"
+        ],
+        [
+          32,
+          50,
+          1500,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one part alone. Which three totals over its leaves are enough to know its gap?",
+    "First find the part number of every leaf. Whole-number division keeps the borders exact, and only the chance of 1 needs special care.",
+    "Add up the leaves, the chances and the sick ones of all parts in one go with weighted counting. The gap times the size of a part is just the distance between two of these totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * bins)",
+      "space": "O(n)",
+      "summary": "Go through the parts one by one, collect the leaves that lie between its two borders and work out its gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + bins)",
+      "space": "O(n + bins)",
+      "summary": "Give every leaf its part number by whole-number division, then get the size, the sum of chances and the number of sick leaves of all parts with three weighted counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five columns show the share of sick leaves in each part, and a dot shows the chance the app promised there. The slanted line is a perfectly honest app. The slider makes the app more and more sure of itself, and the dots move away from the columns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sure","kind":"slider","label":{"en":"How sure the app sounds","hi-Latn":"App kitna pakka hai"},"values":["0.5","1","1.5","2","3"],"start":3}],"marks":[{"type":"line","points":[[0,0],[1,1]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.01,0,0.19,0.25]],"tone":"second"},{"type":"segments","pairs":[[0.1485,0.25,0.1485,0.1485]],"tone":"bad"},{"type":"dots","points":[[0.1485,0.1485]],"tone":"main","big":true},{"type":"rects","boxes":[[0.21,0,0.39,0.1429]],"tone":"second"},{"type":"segments","pairs":[[0.3159,0.1429,0.3159,0.3159]],"tone":"bad"},{"type":"dots","points":[[0.3159,0.3159]],"tone":"main","big":true},{"type":"rects","boxes":[[0.41,0,0.59,0.4583]],"tone":"second"},{"type":"segments","pairs":[[0.5,0.4583,0.5,0.5]],"tone":"bad"},{"type":"dots","points":[[0.5,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[0.61,0,0.79,0.7143]],"tone":"second"},{"type":"segments","pairs":[[0.6841,0.7143,0.6841,0.6841]],"tone":"bad"},{"type":"dots","points":[[0.6841,0.6841]],"tone":"main","big":true},{"type":"rects","boxes":[[0.81,0,0.99,1]],"tone":"second"},{"type":"segments","pairs":[[0.8515,1,0.8515,0.8515]],"tone":"bad"},{"type":"dots","points":[[0.8515,0.8515]],"tone":"main","big":true},{"type":"rects","boxes":[[0.01,0,0.19,0.1667]],"tone":"second"},{"type":"segments","pairs":[[0.1,0.1667,0.1,0.1]],"tone":"bad"},{"type":"dots","points":[[0.1,0.1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.21,0,0.39,0.25]],"tone":"second"},{"type":"segments","pairs":[[0.3,0.25,0.3,0.3]],"tone":"bad"},{"type":"dots","points":[[0.3,0.3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.41,0,0.59,0.4167]],"tone":"second"},{"type":"segments","pairs":[[0.5,0.4167,0.5,0.5]],"tone":"bad"},{"type":"rects","boxes":[[0.61,0,0.79,0.6667]],"tone":"second"},{"type":"segments","pairs":[[0.7,0.6667,0.7,0.7]],"tone":"bad"},{"type":"dots","points":[[0.7,0.7]],"tone":"main","big":true},{"type":"rects","boxes":[[0.81,0,0.99,0.8333]],"tone":"second"},{"type":"segments","pairs":[[0.9,0.8333,0.9,0.9]],"tone":"bad"},{"type":"dots","points":[[0.9,0.9]],"tone":"main","big":true},{"type":"rects","boxes":[[0.01,0,0.19,0.1765]],"tone":"second"},{"type":"segments","pairs":[[0.07482,0.1765,0.07482,0.07482]],"tone":"bad"},{"type":"dots","points":[[0.07482,0.07482]],"tone":"main","big":true},{"type":"rects","boxes":[[0.21,0,0.39,0.2222]],"tone":"second"},{"type":"segments","pairs":[[0.2963,0.2222,0.2963,0.2963]],"tone":"bad"},{"type":"dots","points":[[0.2963,0.2963]],"tone":"main","big":true},{"type":"rects","boxes":[[0.41,0,0.59,0.5]],"tone":"second"},{"type":"segments","pairs":[[0.5,0.5,0.5,0.5]],"tone":"bad"},{"type":"rects","boxes":[[0.61,0,0.79,0.5556]],"tone":"second"},{"type":"segments","pairs":[[0.7037,0.5556,0.7037,0.7037]],"tone":"bad"},{"type":"dots","points":[[0.7037,0.7037]],"tone":"main","big":true},{"type":"rects","boxes":[[0.81,0,0.99,0.8235]],"tone":"second"},{"type":"segments","pairs":[[0.9252,0.8235,0.9252,0.9252]],"tone":"bad"},{"type":"dots","points":[[0.9252,0.9252]],"tone":"main","big":true},{"type":"rects","boxes":[[0.01,0,0.19,0.2]],"tone":"second"},{"type":"segments","pairs":[[0.05911,0.2,0.05911,0.05911]],"tone":"bad"},{"type":"dots","points":[[0.05911,0.05911]],"tone":"main","big":true},{"type":"rects","boxes":[[0.21,0,0.39,0.2857]],"tone":"second"},{"type":"segments","pairs":[[0.2955,0.2857,0.2955,0.2955]],"tone":"bad"},{"type":"dots","points":[[0.2955,0.2955]],"tone":"main","big":true},{"type":"rects","boxes":[[0.41,0,0.59,0.3333]],"tone":"second"},{"type":"segments","pairs":[[0.5,0.3333,0.5,0.5]],"tone":"bad"},{"type":"segments","pairs":[[0.7045,0.7143,0.7045,0.7045]],"tone":"bad"},{"type":"dots","points":[[0.7045,0.7045]],"tone":"main","big":true},{"type":"rects","boxes":[[0.81,0,0.99,0.75]],"tone":"second"},{"type":"segments","pairs":[[0.9409,0.75,0.9409,0.9409]],"tone":"bad"},{"type":"dots","points":[[0.9409,0.9409]],"tone":"main","big":true},{"type":"rects","boxes":[[0.01,0,0.19,0.1739]],"tone":"second"},{"type":"segments","pairs":[[0.03919,0.1739,0.03919,0.03919]],"tone":"bad"},{"type":"dots","points":[[0.03919,0.03919]],"tone":"main","big":true},{"type":"rects","boxes":[[0.21,0,0.39,0.4]],"tone":"second"},{"type":"segments","pairs":[[0.2908,0.4,0.2908,0.2908]],"tone":"bad"},{"type":"dots","points":[[0.2908,0.2908]],"tone":"main","big":true},{"type":"rects","boxes":[[0.61,0,0.79,0.6]],"tone":"second"},{"type":"segments","pairs":[[0.7092,0.6,0.7092,0.7092]],"tone":"bad"},{"type":"dots","points":[[0.7092,0.7092]],"tone":"main","big":true},{"type":"rects","boxes":[[0.81,0,0.99,0.7391]],"tone":"second"},{"type":"segments","pairs":[[0.9608,0.7391,0.9608,0.9608]],"tone":"bad"},{"type":"dots","points":[[0.9608,0.9608]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Part 0: 4 leaves. The app said 0.15 on average, 0.25 of them were sick. Gap 0.10.","hi-Latn":"Hissa 0: 4 pattiyan. App ne ausatan 0.15 kaha, unmein se 0.25 beemar thi. Gap 0.10."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2,3],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.007","tone":"main"},{"label":"Worst gap so far","value":"0.102","tone":"bad"}]},{"caption":{"en":"Part 1: 14 leaves. The app said 0.32 on average, 0.14 of them were sick. Gap 0.17.","hi-Latn":"Hissa 1: 14 pattiyan. App ne ausatan 0.32 kaha, unmein se 0.14 beemar thi. Gap 0.17."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2,3,4,5,6],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.047","tone":"main"},{"label":"Worst gap so far","value":"0.173","tone":"bad"}]},{"caption":{"en":"Part 2: 24 leaves. The app said 0.50 on average, 0.46 of them were sick. Gap 0.04.","hi-Latn":"Hissa 2: 24 pattiyan. App ne ausatan 0.50 kaha, unmein se 0.46 beemar thi. Gap 0.04."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.064","tone":"main"},{"label":"Worst gap so far","value":"0.173","tone":"bad"}]},{"caption":{"en":"Part 3: 14 leaves. The app said 0.68 on average, 0.71 of them were sick. Gap 0.03.","hi-Latn":"Hissa 3: 14 pattiyan. App ne ausatan 0.68 kaha, unmein se 0.71 beemar thi. Gap 0.03."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.071","tone":"main"},{"label":"Worst gap so far","value":"0.173","tone":"bad"}]},{"caption":{"en":"Part 4: 4 leaves. The app said 0.85 on average, 1.00 of them were sick. Gap 0.15.","hi-Latn":"Hissa 4: 4 pattiyan. App ne ausatan 0.85 kaha, unmein se 1.00 beemar thi. Gap 0.15."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.081","tone":"main"},{"label":"Worst gap so far","value":"0.173","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Part 0: 12 leaves. The app said 0.10 on average, 0.17 of them were sick. Gap 0.07.","hi-Latn":"Hissa 0: 12 pattiyan. App ne ausatan 0.10 kaha, unmein se 0.17 beemar thi. Gap 0.07."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,16,17,18],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.013","tone":"main"},{"label":"Worst gap so far","value":"0.067","tone":"bad"}]},{"caption":{"en":"Part 1: 12 leaves. The app said 0.30 on average, 0.25 of them were sick. Gap 0.05.","hi-Latn":"Hissa 1: 12 pattiyan. App ne ausatan 0.30 kaha, unmein se 0.25 beemar thi. Gap 0.05."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,16,17,18,19,20,21],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.023","tone":"main"},{"label":"Worst gap so far","value":"0.067","tone":"bad"}]},{"caption":{"en":"Part 2: 12 leaves. The app said 0.50 on average, 0.42 of them were sick. Gap 0.08.","hi-Latn":"Hissa 2: 12 pattiyan. App ne ausatan 0.50 kaha, unmein se 0.42 beemar thi. Gap 0.08."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,16,17,18,19,20,21,22,23,9],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.040","tone":"main"},{"label":"Worst gap so far","value":"0.083","tone":"bad"}]},{"caption":{"en":"Part 3: 12 leaves. The app said 0.70 on average, 0.67 of them were sick. Gap 0.03.","hi-Latn":"Hissa 3: 12 pattiyan. App ne ausatan 0.70 kaha, unmein se 0.67 beemar thi. Gap 0.03."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,16,17,18,19,20,21,22,23,9,24,25,26],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.047","tone":"main"},{"label":"Worst gap so far","value":"0.083","tone":"bad"}]},{"caption":{"en":"Part 4: 12 leaves. The app said 0.90 on average, 0.83 of them were sick. Gap 0.07.","hi-Latn":"Hissa 4: 12 pattiyan. App ne ausatan 0.90 kaha, unmein se 0.83 beemar thi. Gap 0.07."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,16,17,18,19,20,21,22,23,9,24,25,26,27,28,29],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.060","tone":"main"},{"label":"Worst gap so far","value":"0.083","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Part 0: 17 leaves. The app said 0.07 on average, 0.18 of them were sick. Gap 0.10.","hi-Latn":"Hissa 0: 17 pattiyan. App ne ausatan 0.07 kaha, unmein se 0.18 beemar thi. Gap 0.10."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,30,31,32],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.029","tone":"main"},{"label":"Worst gap so far","value":"0.102","tone":"bad"}]},{"caption":{"en":"Part 1: 9 leaves. The app said 0.30 on average, 0.22 of them were sick. Gap 0.07.","hi-Latn":"Hissa 1: 9 pattiyan. App ne ausatan 0.30 kaha, unmein se 0.22 beemar thi. Gap 0.07."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,30,31,32,33,34,35],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.040","tone":"main"},{"label":"Worst gap so far","value":"0.102","tone":"bad"}]},{"caption":{"en":"Part 2: 8 leaves. The app said 0.50 on average, 0.50 of them were sick. Gap 0.00.","hi-Latn":"Hissa 2: 8 pattiyan. App ne ausatan 0.50 kaha, unmein se 0.50 beemar thi. Gap 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,30,31,32,33,34,35,36,37,9],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.040","tone":"main"},{"label":"Worst gap so far","value":"0.102","tone":"bad"}]},{"caption":{"en":"Part 3: 9 leaves. The app said 0.70 on average, 0.56 of them were sick. Gap 0.15.","hi-Latn":"Hissa 3: 9 pattiyan. App ne ausatan 0.70 kaha, unmein se 0.56 beemar thi. Gap 0.15."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,30,31,32,33,34,35,36,37,9,38,39,40],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.062","tone":"main"},{"label":"Worst gap so far","value":"0.148","tone":"bad"}]},{"caption":{"en":"Part 4: 17 leaves. The app said 0.93 on average, 0.82 of them were sick. Gap 0.10.","hi-Latn":"Hissa 4: 17 pattiyan. App ne ausatan 0.93 kaha, unmein se 0.82 beemar thi. Gap 0.10."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,30,31,32,33,34,35,36,37,9,38,39,40,41,42,43],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.091","tone":"main"},{"label":"Worst gap so far","value":"0.148","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Part 0: 20 leaves. The app said 0.06 on average, 0.20 of them were sick. Gap 0.14.","hi-Latn":"Hissa 0: 20 pattiyan. App ne ausatan 0.06 kaha, unmein se 0.20 beemar thi. Gap 0.14."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,44,45,46],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.047","tone":"main"},{"label":"Worst gap so far","value":"0.141","tone":"bad"}]},{"caption":{"en":"Part 1: 7 leaves. The app said 0.30 on average, 0.29 of them were sick. Gap 0.01.","hi-Latn":"Hissa 1: 7 pattiyan. App ne ausatan 0.30 kaha, unmein se 0.29 beemar thi. Gap 0.01."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,44,45,46,47,48,49],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.048","tone":"main"},{"label":"Worst gap so far","value":"0.141","tone":"bad"}]},{"caption":{"en":"Part 2: 6 leaves. The app said 0.50 on average, 0.33 of them were sick. Gap 0.17.","hi-Latn":"Hissa 2: 6 pattiyan. App ne ausatan 0.50 kaha, unmein se 0.33 beemar thi. Gap 0.17."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,44,45,46,47,48,49,50,51,9],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.065","tone":"main"},{"label":"Worst gap so far","value":"0.167","tone":"bad"}]},{"caption":{"en":"Part 3: 7 leaves. The app said 0.70 on average, 0.71 of them were sick. Gap 0.01.","hi-Latn":"Hissa 3: 7 pattiyan. App ne ausatan 0.70 kaha, unmein se 0.71 beemar thi. Gap 0.01."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,44,45,46,47,48,49,50,51,9,10,52,53],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.066","tone":"main"},{"label":"Worst gap so far","value":"0.167","tone":"bad"}]},{"caption":{"en":"Part 4: 20 leaves. The app said 0.94 on average, 0.75 of them were sick. Gap 0.19.","hi-Latn":"Hissa 4: 20 pattiyan. App ne ausatan 0.94 kaha, unmein se 0.75 beemar thi. Gap 0.19."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,44,45,46,47,48,49,50,51,9,10,52,53,54,55,56],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.130","tone":"main"},{"label":"Worst gap so far","value":"0.191","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Part 0: 23 leaves. The app said 0.04 on average, 0.17 of them were sick. Gap 0.13.","hi-Latn":"Hissa 0: 23 pattiyan. App ne ausatan 0.04 kaha, unmein se 0.17 beemar thi. Gap 0.13."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,57,58,59],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.052","tone":"main"},{"label":"Worst gap so far","value":"0.135","tone":"bad"}]},{"caption":{"en":"Part 1: 5 leaves. The app said 0.29 on average, 0.40 of them were sick. Gap 0.11.","hi-Latn":"Hissa 1: 5 pattiyan. App ne ausatan 0.29 kaha, unmein se 0.40 beemar thi. Gap 0.11."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,57,58,59,60,61,62],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.061","tone":"main"},{"label":"Worst gap so far","value":"0.135","tone":"bad"}]},{"caption":{"en":"Part 2: 4 leaves. The app said 0.50 on average, 0.50 of them were sick. Gap 0.00.","hi-Latn":"Hissa 2: 4 pattiyan. App ne ausatan 0.50 kaha, unmein se 0.50 beemar thi. Gap 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,57,58,59,60,61,62,36,37,9],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.061","tone":"main"},{"label":"Worst gap so far","value":"0.135","tone":"bad"}]},{"caption":{"en":"Part 3: 5 leaves. The app said 0.71 on average, 0.60 of them were sick. Gap 0.11.","hi-Latn":"Hissa 3: 5 pattiyan. App ne ausatan 0.71 kaha, unmein se 0.60 beemar thi. Gap 0.11."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,57,58,59,60,61,62,36,37,9,63,64,65],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.070","tone":"main"},{"label":"Worst gap so far","value":"0.135","tone":"bad"}]},{"caption":{"en":"Part 4: 23 leaves. The app said 0.96 on average, 0.74 of them were sick. Gap 0.22.","hi-Latn":"Hissa 4: 23 pattiyan. App ne ausatan 0.96 kaha, unmein se 0.74 beemar thi. Gap 0.22."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,57,58,59,60,61,62,36,37,9,63,64,65,66,67,68],"xLabel":"chance the app gave","yLabel":"share really sick"}],"readouts":[{"label":"Expected gap so far","value":"0.155","tone":"main"},{"label":"Worst gap so far","value":"0.222","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you measure whether a classifier's chances can be trusted?",
+    "back": "Cut the chances into equal parts. In each used part compare the mean chance with the share that came true. The mean gap weighted by the size of the part is the expected calibration error, the largest gap the maximum one."
+  },
+  "related": [
+    "ml-confident-and-wrong-price",
+    "ml-never-falling-probability-map",
+    "ml-crop-leaf-four-counts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "70 percent pakka matlab 70 percent sahi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `bins`; phir `chance` ki `n` values; phir `sick` ki `n` values.",
+      "output_format": "Har case ke liye ek line: expected gap aur worst gap 6 decimals ke saath, phir zyada waada karne wale hisson ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ bins ≤ 1000`\n- `0 ≤ chance ≤ 10000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patti hamesha hoti hai, isliye kam se kam ek hissa bhara hota hai.",
+        "ties": "Border par pada chance upar wale hisse mein jaata hai; jis hisse ka mean chance uske share ke barabar ho, wo zyada waade mein nahi gina jaata.",
+        "floating": "Gaps 0.000001 ki chhoot ke saath dekhe jaate hain; ginti poora number hai."
+      },
+      "hints": [
+        "Ek hisse ko akela lo. Uska gap jaanne ke liye uski pattiyon ke kaunse teen total kaafi hain?",
+        "Pehle har patti ka hissa number nikalo. Poore numbers wala division borders ko exact rakhta hai, sirf chance 1 ka alag dhyan rakhna hai.",
+        "Weighted ginti se saare hisson ki pattiyan, chance aur beemar ek saath jodo. Gap guna hisse ka size bas inmein se do totals ki doori hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hisson ko ek ek karke lo, dono borders ke beech ki pattiyan jama karo aur us hisse ka gap nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore numbers ke division se har patti ko hissa number do, phir teen weighted gintiyon se saare hisson ka size, chance ka sum aur beemar pattiyan nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein hisse 3 mein 0.70 aur 0.76 hain: mean 0.73, share 0.5, gap 0.23. Hisse 0 ka mean 0.14 hai aur koi patti beemar nahi, gap 0.14. Dono mein do pattiyan hain, isliye expected gap 0.185. Case 2 mein gaps 0.7 aur 0.1 hain, aur dono hisse kam waada karte hain."
+            },
+            {
+              "explanation": "Teeno pattiyan aakhri hisse mein hain: mean 0.95, share 2/3. Ek hi hissa bhara ho to dono gaps barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch columns har hisse mein beemar pattiyon ka share dikhate hain, aur ek dot wahan app ka waada kiya chance. Tirchi line ek poori tarah imaandaar app hai. Slider app ko aur aur pakka banata hai, aur dots columns se door jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Classifier ke chances par bharosa kiya ja sakta hai ya nahi, ye kaise naapte hain?",
+        "back": "Chances ko barabar hisson mein kaato. Har bhare hisse mein mean chance ko sach nikle share se milao. Hisse ke size se weighted mean gap expected calibration error hai, sabse bada gap maximum wala."
+      }
+    }
+  }
+}

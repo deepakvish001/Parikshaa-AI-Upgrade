@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-leak-detector-for-whole-table",
+  "version": 1,
+  "title": "Before the table goes to the model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-leakage",
+      "metrics",
+      "data-quality"
+    ],
+    "patterns": [
+      "rank-statistic",
+      "group-by",
+      "missing-values",
+      "duplicate-rows"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of screening each feature alone with a rank statistic before training.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `u`, `d` and `bar`. Then come `n` lines with the train rows, one line with the `n` values of `y`, and `u` lines with the test rows. An empty cell is written `nan`.",
+  "output_format": "For every case first a line with the number of shared rows, then `d` lines, one for each column: value strength, gap strength (both with 6 decimals) and code. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ u ≤ 20000, 1 ≤ d ≤ 30`\n- `(n + u) * d summed over all cases ≤ 120000`\n- `0.5 < bar ≤ 1`\n- `values are from -1000000000 to 1000000000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "bar",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "above 0.5"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "or nan"
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least 2 train rows and 1 test row. A group without rows gives the strength 0.5.",
+    "ties": "Equal numbers of the two groups count as one half. The codes are tried in the order 1, 2, 3.",
+    "floating": "Strengths are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-numbers-count-as-lost.py"
+      },
+      "expect": "WA",
+      "why": "Counts only strictly larger numbers, so columns with many equal values, and above all the gap columns, get a wrong strength."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sees-only-rising-columns.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the other direction, so a column that is small exactly where y is 1 looks harmless."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-gaps-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Fills the empty cells with 0 before the value check, which mixes what the values say with what the gaps say."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-different-numbers-are-an-id.py"
+      },
+      "expect": "WA",
+      "why": "Calls a column an ID when its numbers are all different, without looking for whole numbers, so an exact measurement is taken for an ID."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-never-equals-empty.py"
+      },
+      "expect": "WA",
+      "why": "Compares rows with nan inside, and nan is not equal to itself, so shared rows with an empty cell are missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 4 0.9\n5 nan 12 2\n1 7 15 2\n4 nan 11 3\n2 3 14 1\n1 9 13 3\n3 nan 16 nan\n1 0 1 0 0 1\n1 7 15 2\n5 nan 12 3\n",
+          "expected": "1\n1.000000 0.500000 1\n0.500000 1.000000 2\n0.666667 0.500000 3\n0.666667 0.666667 0\n",
+          "explanation": "Column 1 is larger in every row with y = 1. Column 2 is empty exactly there. Column 3 wins 3 of 9 pairs, so P = 1/3 and the strength is 2/3; it is an ID. Column 4 wins 4 of 6 pairs. The first test row equals train row 2; the second differs from train row 1 in column 4."
+        },
+        {
+          "input": "1\n4 3 3 0.8\n3 2.5 nan\n1 1.5 7\n1 3.5 nan\n2 4.5 7\n0 1 1 0\n3 2.5 nan\n1 3.5 7\n3 2.5 nan\n",
+          "expected": "2\n1.000000 0.500000 1\n0.750000 0.500000 0\n0.500000 0.500000 0\n",
+          "explanation": "Column 1 is smaller where y = 1, which gives it away just as well. Column 2 has four different numbers, but they are not whole, so it is no ID. Test rows 1 and 3 both equal train row 1, empty cell included."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n5\n5\n1 0\n5\n",
+          "note": "two rows, one of each group, one column"
+        },
+        {
+          "input": "1\n2 1 2 0.6\n1 nan\n2 nan\n1 1\nnan 1\n",
+          "note": "two rows of one group: no pairs at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 0.95\n1000000000 -1000000000\n999999999 0.001\n-999999999 -0.001\n-1000000000 1000000000\n0 1 0 1\n1000000000 -1000000000\n999999999 0.002\n",
+          "note": "largest and smallest values, and an ID of large numbers"
+        },
+        {
+          "input": "1\n4 1 3 0.75\n1 1 nan\n2 1 5\n3 2 nan\n4 1 5\n0 1 0 1\n9 9 9\n",
+          "note": "strengths exactly on the bar"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 2 0.6\nnan 7\nnan 7\nnan 7\nnan 7\nnan 7\n0 1 0 1 1\nnan 7\n7 nan\n",
+          "note": "an empty column and a constant column"
+        },
+        {
+          "input": "1\n6 1 1 0.75\nnan\n9\n8\n1\nnan\n2\n1 1 1 0 1 0\nnan\n",
+          "note": "values and gaps both reach the bar: the first code wins"
+        },
+        {
+          "input": "1\n6 3 2 0.9\n0 1\nnan 2\n0 3\nnan 4\n3 nan\nnan 6\n0 1 0 1 0 1\n0 nan\nnan 2\nnan nan\n",
+          "note": "empty cells next to real zeros"
+        },
+        {
+          "input": "1\n5 1 4 0.99\n-2 1.5 4 0\n-1 2 4 1\n0 3 5 2\n1 4 6 -3\n2 5 7 9\n0 1 0 0 1\n-2 1.5 4 1\n",
+          "note": "whole numbers written with decimals, negative numbers, a repeat"
+        },
+        {
+          "input": "1\n4 6 3 0.8\n1 2 3\n1 2 3\n1 2 nan\n4 nan nan\n0 1 1 0\n1 2 3\n1 2 3\n1 2 nan\n1 nan 3\n4 nan nan\nnan nan nan\n",
+          "note": "rows that agree in all columns but one, and rows shared many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          9,
+          6,
+          4,
+          "oneside"
+        ],
+        [
+          14,
+          40,
+          8,
+          10,
+          3,
+          "rows"
+        ],
+        [
+          15,
+          40,
+          20,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          14,
+          12,
+          2,
+          "rows"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          1000,
+          30,
+          "full"
+        ],
+        [
+          22,
+          6,
+          1500,
+          500,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          20000,
+          3,
+          "ties"
+        ],
+        [
+          32,
+          1,
+          15000,
+          5000,
+          6,
+          "tall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One small function for the strength of a list of numbers does both strengths. What do you need to know about the numbers: their sizes, or only their order?",
+    "Go through the different values from small to large. Every row with y = 1 at a value beats all rows with y = 0 at smaller values and half beats those at the same value. Counts per value and a running sum are enough.",
+    "For the gaps the list holds only 0 and 1, so the same function works. For the shared rows give every different row one number, over train and test together, after you replace `nan` by a number that never occurs. Then ask which test numbers appear in train."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d * n^2 + d * n * u)",
+      "space": "O(n)",
+      "summary": "Compare every row of one group with every row of the other for each column, and every test row with every train row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d * (n + u) log(n + u))",
+      "space": "O((n + u) * d)",
+      "summary": "Group each column by its different values and count both groups there; a running sum gives the share of won pairs. Sorting all rows once gives equal rows one number, which finds the shared ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A board of six columns from a table of ten card customers. Column by column the board fills with value strength, gap strength and a verdict, while the plot shows the values of both groups. The choice sets the bar.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bar","kind":"choice","label":{"en":"Bar","hi-Latn":"Bar"},"values":["0.7","0.85","0.95"],"start":1}],"marks":[{"type":"dots","points":[[31,0],[52,0],[28,0],[44,0],[57,0]],"tone":"second","big":true},{"type":"dots","points":[[45,1],[45,1],[61,1],[35,1],[48,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[0,0],[1,0],[0,0],[1,0],[2,0]],"tone":"second","big":true},{"type":"dots","points":[[6,1],[5,1],[8,1],[4,1],[7,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[10,0]],"tone":"second","big":true},{"type":"dots","points":[[12,1],[20,1],[9,1],[15,1],[18,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[6.36,0],[6.69,0],[7.02,0],[7.35,0]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[207,0],[210,0],[201,0],[204,0],[206,0]],"tone":"second","big":true},{"type":"dots","points":[[203,1],[208,1],[205,1],[209,1],[202,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[9,0],[7,0],[8,0],[6,0],[8,0]],"tone":"second","big":true},{"type":"dots","points":[[4,1],[5,1],[3,1],[7,1],[2,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[3.2,0],[4.1,0],[3.7,0],[2.5,0],[3.9,0]],"tone":"second","big":true},{"type":"dots","points":[[2.9,1],[3.4,1],[2.2,1],[4.4,1],[3.1,1]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"age: value strength 0.64, gap strength 0.50, bar 0.7. Nothing here reaches the bar.","hi-Latn":"age: value strength 0.64, gap strength 0.50, bar 0.7. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["","",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[16.12,64.96],"y":[-0.5,1.5],"marks":[0,1],"xLabel":"age","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"age"},{"label":"Caught","value":"0 of 1","tone":"good"}]},{"caption":{"en":"calls to him: value strength 1.00, gap strength 0.50, bar 0.7. The values give the answer away.","hi-Latn":"calls to him: value strength 1.00, gap strength 0.50, bar 0.7. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[-2.88,8.96],"y":[-0.5,1.5],"marks":[2,3],"xLabel":"calls to him","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"calls to him"},{"label":"Caught","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"card closed: value strength 0.80, gap strength 0.90, bar 0.7. The values give the answer away.","hi-Latn":"card closed: value strength 0.80, gap strength 0.90, bar 0.7. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","1 values"],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["bad","main","bad"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[5.04,21.32],"y":[-0.5,1.5],"marks":[4,5,6],"xLabel":"card closed","yLabel":"y","title":{"en":"Crosses at the left are empty","hi-Latn":"Baayein cross khaali khaane hain"}}],"readouts":[{"label":"Column","value":"card closed"},{"label":"Caught","value":"2 of 3","tone":"bad"}]},{"caption":{"en":"card no: value strength 0.52, gap strength 0.50, bar 0.7. Whole numbers, all different: it looks like an ID.","hi-Latn":"card no: value strength 0.52, gap strength 0.50, bar 0.7. Poore numbers, sab alag: ye ID jaisa hai."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","1 values"],["0.52","0.50","3 ID"],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["bad","main","bad"],["main","main","bad"],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[197.8,211.1],"y":[-0.5,1.5],"marks":[7,8],"xLabel":"card no","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"card no"},{"label":"Caught","value":"3 of 4","tone":"bad"}]},{"caption":{"en":"visits: value strength 0.94, gap strength 0.50, bar 0.7. The values give the answer away.","hi-Latn":"visits: value strength 0.94, gap strength 0.50, bar 0.7. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","1 values"],["0.52","0.50","3 ID"],["0.94","0.50","1 values"],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["bad","main","bad"],["main","main","bad"],["bad","main","bad"],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[-0.52,9.84],"y":[-0.5,1.5],"marks":[9,10],"xLabel":"visits","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"visits"},{"label":"Caught","value":"4 of 5","tone":"bad"}]},{"caption":{"en":"bag weight: value strength 0.64, gap strength 0.50, bar 0.7. Nothing here reaches the bar.","hi-Latn":"bag weight: value strength 0.64, gap strength 0.50, bar 0.7. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","1 values"],["0.52","0.50","3 ID"],["0.94","0.50","1 values"],["0.64","0.50","clean"]],"tones":[["main","main","good"],["bad","main","bad"],["bad","main","bad"],["main","main","bad"],["bad","main","bad"],["main","main","good"]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.7","hi-Latn":"Board, bar 0.7"}},{"type":"plot","x":[1.408,4.664],"y":[-0.5,1.5],"marks":[11,12],"xLabel":"bag weight","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"bag weight"},{"label":"Caught","value":"4 of 6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"age: value strength 0.64, gap strength 0.50, bar 0.85. Nothing here reaches the bar.","hi-Latn":"age: value strength 0.64, gap strength 0.50, bar 0.85. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["","",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[16.12,64.96],"y":[-0.5,1.5],"marks":[0,1],"xLabel":"age","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"age"},{"label":"Caught","value":"0 of 1","tone":"good"}]},{"caption":{"en":"calls to him: value strength 1.00, gap strength 0.50, bar 0.85. The values give the answer away.","hi-Latn":"calls to him: value strength 1.00, gap strength 0.50, bar 0.85. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[-2.88,8.96],"y":[-0.5,1.5],"marks":[2,3],"xLabel":"calls to him","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"calls to him"},{"label":"Caught","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"card closed: value strength 0.80, gap strength 0.90, bar 0.85. The empty cells give the answer away.","hi-Latn":"card closed: value strength 0.80, gap strength 0.90, bar 0.85. Khaali khaane hi jawab bata dete hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","2 gaps"],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","bad","bad"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[5.04,21.32],"y":[-0.5,1.5],"marks":[4,5,6],"xLabel":"card closed","yLabel":"y","title":{"en":"Crosses at the left are empty","hi-Latn":"Baayein cross khaali khaane hain"}}],"readouts":[{"label":"Column","value":"card closed"},{"label":"Caught","value":"2 of 3","tone":"bad"}]},{"caption":{"en":"card no: value strength 0.52, gap strength 0.50, bar 0.85. Whole numbers, all different: it looks like an ID.","hi-Latn":"card no: value strength 0.52, gap strength 0.50, bar 0.85. Poore numbers, sab alag: ye ID jaisa hai."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","2 gaps"],["0.52","0.50","3 ID"],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","bad","bad"],["main","main","bad"],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[197.8,211.1],"y":[-0.5,1.5],"marks":[7,8],"xLabel":"card no","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"card no"},{"label":"Caught","value":"3 of 4","tone":"bad"}]},{"caption":{"en":"visits: value strength 0.94, gap strength 0.50, bar 0.85. The values give the answer away.","hi-Latn":"visits: value strength 0.94, gap strength 0.50, bar 0.85. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","2 gaps"],["0.52","0.50","3 ID"],["0.94","0.50","1 values"],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","bad","bad"],["main","main","bad"],["bad","main","bad"],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[-0.52,9.84],"y":[-0.5,1.5],"marks":[9,10],"xLabel":"visits","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"visits"},{"label":"Caught","value":"4 of 5","tone":"bad"}]},{"caption":{"en":"bag weight: value strength 0.64, gap strength 0.50, bar 0.85. Nothing here reaches the bar.","hi-Latn":"bag weight: value strength 0.64, gap strength 0.50, bar 0.85. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","2 gaps"],["0.52","0.50","3 ID"],["0.94","0.50","1 values"],["0.64","0.50","clean"]],"tones":[["main","main","good"],["bad","main","bad"],["main","bad","bad"],["main","main","bad"],["bad","main","bad"],["main","main","good"]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.85","hi-Latn":"Board, bar 0.85"}},{"type":"plot","x":[1.408,4.664],"y":[-0.5,1.5],"marks":[11,12],"xLabel":"bag weight","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"bag weight"},{"label":"Caught","value":"4 of 6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"age: value strength 0.64, gap strength 0.50, bar 0.95. Nothing here reaches the bar.","hi-Latn":"age: value strength 0.64, gap strength 0.50, bar 0.95. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["","",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[16.12,64.96],"y":[-0.5,1.5],"marks":[0,1],"xLabel":"age","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"age"},{"label":"Caught","value":"0 of 1","tone":"good"}]},{"caption":{"en":"calls to him: value strength 1.00, gap strength 0.50, bar 0.95. The values give the answer away.","hi-Latn":"calls to him: value strength 1.00, gap strength 0.50, bar 0.95. Values hi jawab bata deti hain."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["","",""],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[-2.88,8.96],"y":[-0.5,1.5],"marks":[2,3],"xLabel":"calls to him","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"calls to him"},{"label":"Caught","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"card closed: value strength 0.80, gap strength 0.90, bar 0.95. Nothing here reaches the bar.","hi-Latn":"card closed: value strength 0.80, gap strength 0.90, bar 0.95. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","clean"],["","",""],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","main","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[5.04,21.32],"y":[-0.5,1.5],"marks":[4,5,6],"xLabel":"card closed","yLabel":"y","title":{"en":"Crosses at the left are empty","hi-Latn":"Baayein cross khaali khaane hain"}}],"readouts":[{"label":"Column","value":"card closed"},{"label":"Caught","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"card no: value strength 0.52, gap strength 0.50, bar 0.95. Whole numbers, all different: it looks like an ID.","hi-Latn":"card no: value strength 0.52, gap strength 0.50, bar 0.95. Poore numbers, sab alag: ye ID jaisa hai."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","clean"],["0.52","0.50","3 ID"],["","",""],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","main","good"],["main","main","bad"],[null,null,null],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[197.8,211.1],"y":[-0.5,1.5],"marks":[7,8],"xLabel":"card no","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"card no"},{"label":"Caught","value":"2 of 4","tone":"bad"}]},{"caption":{"en":"visits: value strength 0.94, gap strength 0.50, bar 0.95. Nothing here reaches the bar.","hi-Latn":"visits: value strength 0.94, gap strength 0.50, bar 0.95. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","clean"],["0.52","0.50","3 ID"],["0.94","0.50","clean"],["","",""]],"tones":[["main","main","good"],["bad","main","bad"],["main","main","good"],["main","main","bad"],["main","main","good"],[null,null,null]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[-0.52,9.84],"y":[-0.5,1.5],"marks":[9,10],"xLabel":"visits","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"visits"},{"label":"Caught","value":"2 of 5","tone":"bad"}]},{"caption":{"en":"bag weight: value strength 0.64, gap strength 0.50, bar 0.95. Nothing here reaches the bar.","hi-Latn":"bag weight: value strength 0.64, gap strength 0.50, bar 0.95. Yahan kuch bhi bar tak nahi pahunchta."},"panels":[{"type":"cells","rows":[["0.64","0.50","clean"],["1.00","0.50","1 values"],["0.80","0.90","clean"],["0.52","0.50","3 ID"],["0.94","0.50","clean"],["0.64","0.50","clean"]],"tones":[["main","main","good"],["bad","main","bad"],["main","main","good"],["main","main","bad"],["main","main","good"],["main","main","good"]],"rowNames":["age","calls to him","card closed","card no","visits","bag weight"],"colNames":["values","gaps","verdict"],"title":{"en":"The board, bar 0.95","hi-Latn":"Board, bar 0.95"}},{"type":"plot","x":[1.408,4.664],"y":[-0.5,1.5],"marks":[11,12],"xLabel":"bag weight","yLabel":"y","title":{"en":"Upper row: stopped coming","hi-Latn":"Upar wali row: aana band"}}],"readouts":[{"label":"Column","value":"bag weight"},{"label":"Caught","value":"2 of 6","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which quick checks on a table find most leaks before training?",
+    "back": "For each column alone: does the order of its values separate the labels, do its empty cells, is it an ID? For the split: how many test rows are also train rows? A strength near 1 is a question for the data's owner."
+  },
+  "related": [
+    "ml-column-that-knows-answer",
+    "ml-roll-number-carries-answer",
+    "ml-same-bill-in-both-piles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Table model ko dene se pehle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `u`, `d` aur `bar` hain. Phir `n` lines mein train rows, ek line mein `y` ki `n` values, aur `u` lines mein test rows. Khaali khaana `nan` likha hai.",
+      "output_format": "Har case ke liye pehle ek line mein shared rows ki ginti, phir `d` lines, har column ki ek: value strength, gap strength (dono 6 decimals ke saath) aur code. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ u ≤ 20000, 1 ≤ d ≤ 30`\n- `(n + u) * d summed over all cases ≤ 120000`\n- `0.5 < bar ≤ 1`\n- `values are from -1000000000 to 1000000000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 2 train rows aur 1 test row hamesha hoti hain. Jis group mein koi row nahi, uske liye strength 0.5 hai.",
+        "ties": "Dono groups ke barabar numbers aadha gine jaate hain. Codes 1, 2, 3 ke kram mein dekhe jaate hain.",
+        "floating": "Strengths 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Numbers ki list ki strength ka ek chhota function dono strengths nikal deta hai. Numbers ke baare mein kya jaanna zaroori hai: unka size, ya sirf unka kram?",
+        "Alag alag values par chhote se bade ki taraf chalo. Kisi value par y = 1 wali har row, chhoti values ki saari y = 0 rows ko harati hai aur usi value walon ko aadha. Har value ki ginti aur ek running sum kaafi hain.",
+        "Gaps ke liye list mein sirf 0 aur 1 hain, isliye wahi function chalta hai. Shared rows ke liye `nan` ki jagah aisa number rakho jo kabhi aata nahi, phir train aur test mila kar har alag row ko ek number do. Ab dekho ki test ke kaunse numbers train mein hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ke liye ek group ki har row ko doosre group ki har row se milao, aur har test row ko har train row se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ko uski alag alag values se group karo aur wahan dono groups gino; running sum se jeete hue pairs ka hissa milta hai. Saari rows ko ek baar sort karne se barabar rows ko ek number milta hai, aur usse shared rows milti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1, y = 1 wali har row mein bada hai. Column 2 theek wahin khaali hai. Column 3, 9 mein se 3 pairs jeetta hai, isliye P = 1/3 aur strength 2/3 hai; ye ID hai. Column 4, 6 mein se 4 pairs jeetta hai. Pehli test row train row 2 ke barabar hai; doosri train row 1 se column 4 mein alag hai."
+            },
+            {
+              "explanation": "Column 1 wahan chhota hai jahan y = 1 hai, aur ye bhi utna hi bata deta hai. Column 2 mein chaar alag numbers hain, par poore nahi, isliye ye ID nahi. Test rows 1 aur 3 dono train row 1 ke barabar hain, khaali khaane ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das card customers ki table ke chhe columns ka board. Ek ek column karke board mein value strength, gap strength aur faisla bharta hai, aur plot dono groups ki values dikhata hai. Choice se bar tay hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Training se pehle table par kaun si jaldi wali jaanch zyadatar leaks pakad leti hai?",
+        "back": "Har column ke liye akele: kya uski values ka kram labels ko alag karta hai, kya khaali khaane karte hain, kya wo ID hai? Split ke liye: kitni test rows train mein bhi hain? 1 ke paas ki strength data ke maalik se poochhne ka sawaal hai."
+      }
+    }
+  }
+}

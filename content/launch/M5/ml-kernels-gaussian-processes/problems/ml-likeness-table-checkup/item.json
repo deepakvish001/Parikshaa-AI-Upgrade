@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-likeness-table-checkup",
+  "version": 1,
+  "title": "Can this table be trusted?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kernel-matrix",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "kernel-matrix",
+      "eigenvalues"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea that a kernel matrix is symmetric with no negative eigenvalue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Kernels and Gaussian processes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `tol`; then `n` lines follow with the `n` values of one row each.",
+  "output_format": "For every case one line: the word and the number with 6 decimals. A difference up to `0.000001` in the number is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 250`\n- the sum of `n × n` over all cases is at most `62500`\n- `-1000 ≤ K[i][j] ≤ 1000`, at most 6 decimals\n- `0.001 ≤ tol ≤ 0.5`\n- the gap and `tol` are never within `0.0000001` of each other, and the same holds for the smallest eigenvalue and `-tol`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 250
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one station.",
+    "ties": "The check for symmetry comes first; a table that fails it is never called negative.",
+    "floating": "The number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-one-half.py"
+      },
+      "expect": "WA",
+      "why": "Gives the table to the symmetric routine as it is; that routine reads only the lower half, so small differences are not evened out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-determinant.py"
+      },
+      "expect": "WA",
+      "why": "Calls a table negative only when its determinant is, but two negative eigenvalues multiply to a positive number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-room-for-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Compares the eigenvalue with 0 and not with minus tol, so a good table that was rounded is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 0.001\n2.000000 1.000000\n1.000000 2.000000\n2 0.001\n1.000000 2.000000\n2.000000 1.000000\n",
+          "expected": "valid 1.000000\nnegative -1.000000\n",
+          "explanation": "Both tables are symmetric. The first has the eigenvalues 1 and 3. The second has -1 and 3: with w = (1, -1), wᵀKw = 1 - 2 - 2 + 1 = -2."
+        },
+        {
+          "input": "2\n2 0.100\n1.000000 0.500000\n0.200000 1.000000\n3 0.010\n4.000000 0.000000 0.000000\n0.000000 9.000000 0.000000\n0.000000 0.000000 6.000000\n",
+          "expected": "uneven 0.300000\nvalid 4.000000\n",
+          "explanation": "In case 1 the pair differs by 0.3, more than 0.1, so the check stops there. In case 2 the eigenvalues are the diagonal: 4, 9 and 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.001\n5.000000\n",
+          "note": "one station, a positive value"
+        },
+        {
+          "input": "1\n1 0.500\n-0.750000\n",
+          "note": "one station, a negative value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.500\n1000.000000 -1000.000000\n-1000.000000 1000.000000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "2\n2 0.100\n-0.050000 0.000000\n0.000000 1.000000\n2 0.010\n-0.050000 0.000000\n0.000000 1.000000\n",
+          "note": "a slightly negative value inside the tolerance, and one outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.010\n-1.000000 0.000000 0.000000\n0.000000 -2.000000 0.000000\n0.000000 0.000000 3.000000\n",
+          "note": "two negative eigenvalues: the determinant is positive"
+        },
+        {
+          "input": "1\n2 0.100\n1.000000 0.940000\n1.000000 1.000000\n",
+          "note": "small differences inside the tolerance change the eigenvalue"
+        },
+        {
+          "input": "1\n3 0.050\n1.000000 3.000000 0.000000\n2.000000 1.000000 0.000000\n0.000000 0.000000 1.000000\n",
+          "note": "uneven and negative at once: uneven comes first"
+        },
+        {
+          "input": "1\n3 0.001\n1.000000 1.000000 1.000000\n1.000000 1.000000 1.000000\n1.000000 1.000000 1.000000\n",
+          "note": "three equal stations: the table is good, the smallest eigenvalue is 0"
+        },
+        {
+          "input": "2\n3 0.001\n1.000000 1.000000 1.000000\n1.000000 2.000000 2.000000\n1.000000 2.000000 4.000000\n3 0.001\n-1.000000 -1.000000 -1.000000\n-1.000000 2.000000 2.000000\n-1.000000 2.000000 4.000000\n",
+          "note": "the smaller of two values as a rule: good above zero, bad with points below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "any"
+        ],
+        [
+          14,
+          40,
+          6,
+          "tanh"
+        ],
+        [
+          15,
+          40,
+          6,
+          "rbf"
+        ],
+        [
+          16,
+          40,
+          5,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          250,
+          "full-rbf"
+        ],
+        [
+          22,
+          10,
+          79,
+          "full-min"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          15,
+          60,
+          "full-two"
+        ],
+        [
+          32,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare the table with its transpose in one line. Which single number tells you how bad the worst pair is?",
+    "A table can have only positive entries and still fail. Try the 2 by 2 table with 1 on the diagonal and 2 beside it: which $w$ makes $w^\\top K w$ negative?",
+    "NumPy has a routine for the eigenvalues of symmetric tables that gives them in rising order. Read what it does with the other half of the table, and hand it the evened-out one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3) a sweep",
+      "space": "O(n^2)",
+      "summary": "Compare all pairs for the gap, then turn the evened-out table step by step until only its diagonal is left; the diagonal holds the eigenvalues."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Take the largest entry of the difference with the transpose, then the first eigenvalue of the evened-out table from the symmetric routine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table for three stations on the left and its three eigenvalues as bars on the right. The likeness between neighbours grows step by step while the likeness of the two outer stations stays fixed; the smallest bar sinks and may fall below zero.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"outer","kind":"choice","label":{"en":"Likeness of A and C","hi-Latn":"A aur C ki likeness"},"values":["0","0.5","0.9"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A-B and B-C are 0.0, A-C is 0.0. The smallest eigenvalue is 1.00: the table is usable.","hi-Latn":"A-B aur B-C 0.0 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 1.00 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.0","0.0"],["0.0","1.0","0.0"],["0.0","0.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[1,1,1],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.0","tone":"main"},{"label":"Smallest","value":"1.00","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.1, A-C is 0.0. The smallest eigenvalue is 0.86: the table is usable.","hi-Latn":"A-B aur B-C 0.1 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.86 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.1","0.0"],["0.1","1.0","0.1"],["0.0","0.1","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.8586,1,1.141],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.1","tone":"main"},{"label":"Smallest","value":"0.86","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.2, A-C is 0.0. The smallest eigenvalue is 0.72: the table is usable.","hi-Latn":"A-B aur B-C 0.2 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.72 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.2","0.0"],["0.2","1.0","0.2"],["0.0","0.2","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.7172,1,1.283],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.2","tone":"main"},{"label":"Smallest","value":"0.72","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.3, A-C is 0.0. The smallest eigenvalue is 0.58: the table is usable.","hi-Latn":"A-B aur B-C 0.3 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.58 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.3","0.0"],["0.3","1.0","0.3"],["0.0","0.3","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5757,1,1.424],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.3","tone":"main"},{"label":"Smallest","value":"0.58","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.4, A-C is 0.0. The smallest eigenvalue is 0.43: the table is usable.","hi-Latn":"A-B aur B-C 0.4 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.43 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.4","0.0"],["0.4","1.0","0.4"],["0.0","0.4","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.4343,1,1.566],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.4","tone":"main"},{"label":"Smallest","value":"0.43","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.5, A-C is 0.0. The smallest eigenvalue is 0.29: the table is usable.","hi-Latn":"A-B aur B-C 0.5 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.29 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.5","0.0"],["0.5","1.0","0.5"],["0.0","0.5","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.2929,1,1.707],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.5","tone":"main"},{"label":"Smallest","value":"0.29","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.6, A-C is 0.0. The smallest eigenvalue is 0.15: the table is usable.","hi-Latn":"A-B aur B-C 0.6 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.15 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.6","0.0"],["0.6","1.0","0.6"],["0.0","0.6","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1515,1,1.849],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.6","tone":"main"},{"label":"Smallest","value":"0.15","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.7, A-C is 0.0. The smallest eigenvalue is 0.01: the table is usable.","hi-Latn":"A-B aur B-C 0.7 hain, A-C 0.0 hai. Sabse chhoti eigenvalue 0.01 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.7","0.0"],["0.7","1.0","0.7"],["0.0","0.7","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.01005,1,1.99],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.7","tone":"main"},{"label":"Smallest","value":"0.01","tone":"good"}]},{"caption":{"en":"B is 0.8 like A and like C, but A-C is only 0.0. The smallest eigenvalue is -0.13: no vectors fit.","hi-Latn":"B, A aur C dono se 0.8 milta hai, par A-C sirf 0.0 hai. Sabse chhoti eigenvalue -0.13: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","0.8","0.0"],["0.8","1.0","0.8"],["0.0","0.8","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.1314,1,2.131],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.8","tone":"main"},{"label":"Smallest","value":"-0.13","tone":"bad"}]},{"caption":{"en":"B is 0.9 like A and like C, but A-C is only 0.0. The smallest eigenvalue is -0.27: no vectors fit.","hi-Latn":"B, A aur C dono se 0.9 milta hai, par A-C sirf 0.0 hai. Sabse chhoti eigenvalue -0.27: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","0.9","0.0"],["0.9","1.0","0.9"],["0.0","0.9","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.2728,1,2.273],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.9","tone":"main"},{"label":"Smallest","value":"-0.27","tone":"bad"}]},{"caption":{"en":"B is 1.0 like A and like C, but A-C is only 0.0. The smallest eigenvalue is -0.41: no vectors fit.","hi-Latn":"B, A aur C dono se 1.0 milta hai, par A-C sirf 0.0 hai. Sabse chhoti eigenvalue -0.41: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","1.0","0.0"],["1.0","1.0","1.0"],["0.0","1.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.4142,1,2.414],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"1.0","tone":"main"},{"label":"Smallest","value":"-0.41","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A-B and B-C are 0.0, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.0 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.0","0.5"],["0.0","1.0","0.0"],["0.5","0.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,1,1.5],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.0","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.1, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.1 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.1","0.5"],["0.1","1.0","0.1"],["0.5","0.1","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,0.9628,1.537],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.1","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.2, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.2 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.2","0.5"],["0.2","1.0","0.2"],["0.5","0.2","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,0.8725,1.627],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.2","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.3, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.3 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.3","0.5"],["0.3","1.0","0.3"],["0.5","0.3","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,0.7576,1.742],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.3","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.4, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.4 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.4","0.5"],["0.4","1.0","0.4"],["0.5","0.4","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,0.6315,1.868],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.4","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.5, A-C is 0.5. The smallest eigenvalue is 0.50: the table is usable.","hi-Latn":"A-B aur B-C 0.5 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.50 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.5","0.5"],["0.5","1.0","0.5"],["0.5","0.5","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.5,0.5,2],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.5","tone":"main"},{"label":"Smallest","value":"0.50","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.6, A-C is 0.5. The smallest eigenvalue is 0.37: the table is usable.","hi-Latn":"A-B aur B-C 0.6 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.37 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.6","0.5"],["0.6","1.0","0.6"],["0.5","0.6","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.3654,0.5,2.135],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.6","tone":"main"},{"label":"Smallest","value":"0.37","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.7, A-C is 0.5. The smallest eigenvalue is 0.23: the table is usable.","hi-Latn":"A-B aur B-C 0.7 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.23 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.7","0.5"],["0.7","1.0","0.7"],["0.5","0.7","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.229,0.5,2.271],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.7","tone":"main"},{"label":"Smallest","value":"0.23","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.8, A-C is 0.5. The smallest eigenvalue is 0.09: the table is usable.","hi-Latn":"A-B aur B-C 0.8 hain, A-C 0.5 hai. Sabse chhoti eigenvalue 0.09 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.8","0.5"],["0.8","1.0","0.8"],["0.5","0.8","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.09134,0.5,2.409],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.8","tone":"main"},{"label":"Smallest","value":"0.09","tone":"good"}]},{"caption":{"en":"B is 0.9 like A and like C, but A-C is only 0.5. The smallest eigenvalue is -0.05: no vectors fit.","hi-Latn":"B, A aur C dono se 0.9 milta hai, par A-C sirf 0.5 hai. Sabse chhoti eigenvalue -0.05: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","0.9","0.5"],["0.9","1.0","0.9"],["0.5","0.9","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.04711,0.5,2.547],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.9","tone":"main"},{"label":"Smallest","value":"-0.05","tone":"bad"}]},{"caption":{"en":"B is 1.0 like A and like C, but A-C is only 0.5. The smallest eigenvalue is -0.19: no vectors fit.","hi-Latn":"B, A aur C dono se 1.0 milta hai, par A-C sirf 0.5 hai. Sabse chhoti eigenvalue -0.19: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","1.0","0.5"],["1.0","1.0","1.0"],["0.5","1.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.1861,0.5,2.686],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"1.0","tone":"main"},{"label":"Smallest","value":"-0.19","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A-B and B-C are 0.0, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.0 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.0","0.9"],["0.0","1.0","0.0"],["0.9","0.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,1,1.9],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.0","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.1, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.1 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.1","0.9"],["0.1","1.0","0.1"],["0.9","0.1","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.9783,1.922],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.1","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.2, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.2 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.2","0.9"],["0.2","1.0","0.2"],["0.9","0.2","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.9185,1.982],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.2","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.3, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.3 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.3","0.9"],["0.3","1.0","0.3"],["0.9","0.3","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.8315,2.068],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.3","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.4, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.4 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.4","0.9"],["0.4","1.0","0.4"],["0.9","0.4","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.7272,2.173],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.4","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.5, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.5 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.5","0.9"],["0.5","1.0","0.5"],["0.9","0.5","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.6118,2.288],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.5","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.6, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.6 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.6","0.9"],["0.6","1.0","0.6"],["0.9","0.6","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.4895,2.41],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.6","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.7, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.7 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.7","0.9"],["0.7","1.0","0.7"],["0.9","0.7","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.3626,2.537],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.7","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.8, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.8 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.8","0.9"],["0.8","1.0","0.8"],["0.9","0.8","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.2324,2.668],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.8","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"A-B and B-C are 0.9, A-C is 0.9. The smallest eigenvalue is 0.10: the table is usable.","hi-Latn":"A-B aur B-C 0.9 hain, A-C 0.9 hai. Sabse chhoti eigenvalue 0.10 hai: table kaam ki hai."},"panels":[{"type":"cells","rows":[["1.0","0.9","0.9"],["0.9","1.0","0.9"],["0.9","0.9","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[0.1,0.1,2.8],"range":[-1,3],"tones":["good","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"0.9","tone":"main"},{"label":"Smallest","value":"0.10","tone":"good"}]},{"caption":{"en":"B is 1.0 like A and like C, but A-C is only 0.9. The smallest eigenvalue is -0.03: no vectors fit.","hi-Latn":"B, A aur C dono se 1.0 milta hai, par A-C sirf 0.9 hai. Sabse chhoti eigenvalue -0.03: koi vectors fit nahi hote."},"panels":[{"type":"cells","rows":[["1.0","1.0","0.9"],["1.0","1.0","1.0"],["0.9","1.0","1.0"]],"tones":[[null,"main","second"],["main",null,"main"],["second","main",null]],"rowNames":["A","B","C"],"colNames":["A","B","C"],"title":{"en":"Likeness table","hi-Latn":"Likeness table"}},{"type":"bars","names":["smallest","middle","largest"],"values":[-0.03408,0.1,2.934],"range":[-1,3],"tones":["bad","mute","mute"],"title":{"en":"Eigenvalues","hi-Latn":"Eigenvalues"}}],"readouts":[{"label":"Neighbours","value":"1.0","tone":"main"},{"label":"Smallest","value":"-0.03","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is a square table a kernel matrix, and how do you test it on a computer?",
+    "back": "When it is symmetric and has no negative eigenvalue. Test both with a tolerance, and take the eigenvalues of (K + Kᵀ)/2, since the symmetric routine reads only one half."
+  },
+  "related": [
+    "ml-weather-station-likeness",
+    "ml-sms-shared-pieces",
+    "ml-leaf-measure-products"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya is table par bharosa karein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `tol` wali line se shuru hota hai; phir `n` lines aati hain, har ek mein ek row ki `n` values.",
+      "output_format": "Har case ke liye ek line: word aur number, 6 decimals ke saath. Number mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 250`\n- saare cases mein `n × n` ka sum zyada se zyada `62500` hai\n- `-1000 ≤ K[i][j] ≤ 1000`, zyada se zyada 6 decimals\n- `0.001 ≤ tol ≤ 0.5`\n- gap aur `tol` ka farq kabhi `0.0000001` ke andar nahi hota: yahi baat sabse chhoti eigenvalue aur `-tol` ke liye bhi hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek station hamesha hota hai.",
+        "ties": "Symmetry ka check pehle aata hai; jo table usme fail ho, use negative kabhi nahi kehte.",
+        "floating": "Number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Table ko uske transpose se ek line mein compare karo. Kaunsa ek number batata hai ki sabse kharab joda kitna kharab hai?",
+        "Table ki saari entries positive hon tab bhi wo fail ho sakti hai. 2 by 2 table lo jiske diagonal par 1 aur baaki jagah 2 hai: kaunsa $w$ $w^\\top K w$ ko negative banata hai?",
+        "NumPy mein symmetric tables ki eigenvalues ka routine hai jo unhe badhte kram mein deta hai. Padho ki wo table ke doosre aadhe hisse ka kya karta hai, aur use barabar ki hui table do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gap ke liye saare jode compare karo, phir barabar ki hui table ko kadam kadam ghumao jab tak sirf diagonal bache; diagonal par eigenvalues hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Transpose ke saath farq ki sabse badi entry lo, phir symmetric routine se barabar ki hui table ki pehli eigenvalue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono tables symmetric hain. Pehli ki eigenvalues 1 aur 3 hain. Doosri ki -1 aur 3 hain: w = (1, -1) ke saath wᵀKw = 1 - 2 - 2 + 1 = -2."
+            },
+            {
+              "explanation": "Case 1 mein jode ka farq 0.3 hai, 0.1 se zyada, isliye check wahin ruk jaata hai. Case 2 mein eigenvalues diagonal hi hain: 4, 9 aur 6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein teen stations ki table aur right mein uski teen eigenvalues bars ki tarah. Padosiyon ki likeness har step mein badhti hai jabki kinaare ke do stations ki likeness fixed hai; sabse chhoti bar girti hai aur zero se neeche ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Square table kab kernel matrix hoti hai, aur computer par use kaise jaanchte hain?",
+        "back": "Jab wo symmetric ho aur uski koi eigenvalue negative na ho. Dono ko tolerance ke saath jaancho, aur (K + Kᵀ)/2 ki eigenvalues lo, kyunki symmetric routine sirf ek aadha padhta hai."
+      }
+    }
+  }
+}

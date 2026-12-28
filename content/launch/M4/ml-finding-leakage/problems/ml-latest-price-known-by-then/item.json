@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-latest-price-known-by-then",
+  "version": 1,
+  "title": "The price the counter knew that day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-leakage",
+      "time-series"
+    ],
+    "patterns": [
+      "as-of-join",
+      "prefix-maximum",
+      "searchsorted",
+      "lexsort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a point-in-time join on the moment a fact was recorded.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `q` and `default`. Then come `n` lines with `item`, `start`, `typed` and `price`, and `q` lines with the item and the day of a bill.",
+  "output_format": "For every case one line with `q` numbers: the price for each bill.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 20000`\n- `the sum of n and the sum of q over all cases are each ≤ 20000`\n- `1 ≤ item ≤ 99999`\n- `0 ≤ start ≤ typed ≤ 999999, 0 ≤ bill day ≤ 999999`\n- `0 ≤ price ≤ 9999, -1 ≤ default ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "default",
+      "type": "int",
+      "min": -1,
+      "max": 9999
+    },
+    {
+      "name": "item",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 999999
+    },
+    {
+      "name": "typed",
+      "type": "int",
+      "min": 0,
+      "max": 999999,
+      "note": "never before start"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 price row and 1 bill. A bill with no known row gets `default`.",
+    "ties": "The largest start, then the largest typed, then the last row of the table."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-day-it-became-true.py"
+      },
+      "expect": "WA",
+      "why": "Lets a bill see every price that was already true, although the clerk had not typed some of them yet: the leak itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-typed-row-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the row that was typed last, so an old price that was typed late replaces a newer one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-day-does-not-count.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the rows typed on the very day of the bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-borrows-the-neighbour-item.py"
+      },
+      "expect": "WA",
+      "why": "Does not check whose row the search has found, so a bill before the first price of its item gets the price of the item before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5 -1\n5 1 1 40\n5 4 9 52\n5 6 7 47\n5 0\n5 5\n5 8\n5 9\n6 9\n",
+          "expected": "-1 40 47 47 -1\n",
+          "explanation": "On day 5 only the price 40 is typed; 52 is true but unknown. On day 8 the price 47 is known. On day 9 the price 52 gets typed, but 47 has the later start, so 47 stays. Item 6 has no price at all."
+        },
+        {
+          "input": "2\n2 2 0\n30 2 6 15\n12 3 3 80\n30 4\n30 6\n3 1 9\n7 2 5 10\n7 2 5 11\n7 2 4 12\n7 5\n",
+          "expected": "0 15\n11\n",
+          "explanation": "In case 1 the price of item 30 is typed on day 6: unknown on day 4, known on day 6. In case 2 all three rows start on day 2; two were typed on day 5, and the last of these in the table says 11."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 -1\n1 0 0 25\n1 0\n",
+          "note": "one row, one bill on the same day"
+        },
+        {
+          "input": "1\n1 1 9999\n2 0 0 25\n3 5\n",
+          "note": "one row of another item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 -1\n99999 999999 999999 9999\n99998 0 999999 1\n99999 999999\n99999 999998\n99998 999999\n",
+          "note": "largest items, days and prices"
+        },
+        {
+          "input": "1\n1 6 0\n50 10 20 77\n50 9\n50 10\n50 19\n50 20\n50 21\n50 999999\n",
+          "note": "many bills at the same moment, before, on and after the typing day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 -1\n8 40 40 4\n8 30 41 3\n8 20 42 2\n8 10 43 1\n8 39\n8 40\n8 41\n8 42\n8 43\n",
+          "note": "old prices typed late never win over a newer one"
+        },
+        {
+          "input": "1\n3 4 -1\n10 1 1 100\n20 50 50 200\n30 1 1 300\n20 49\n20 50\n15 60\n31 60\n",
+          "note": "a bill before the first price of its item, with neighbour items on both sides"
+        },
+        {
+          "input": "1\n2 3 5\n4 3 9 90\n4 3 6 60\n4 5\n4 8\n4 9\n",
+          "note": "equal start: the later typed row wins only after it is typed"
+        },
+        {
+          "input": "1\n4 1 0\n6 1 1 11\n6 1 1 14\n6 1 1 12\n6 1 1 13\n6 1\n",
+          "note": "equal in everything: the last row of the table"
+        },
+        {
+          "input": "1\n2 2 7\n9 1 1 0\n9 5 5 3\n9 4\n9 0\n",
+          "note": "the price is 0, which is not the default"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          10,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          10,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          12,
+          12,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          9,
+          12,
+          4,
+          20,
+          "back"
+        ],
+        [
+          15,
+          40,
+          9,
+          12,
+          3,
+          6,
+          "quick"
+        ],
+        [
+          16,
+          40,
+          14,
+          14,
+          6,
+          40,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20000,
+          300,
+          900000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          2000,
+          40,
+          400000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          20000,
+          1,
+          900000,
+          "one"
+        ],
+        [
+          32,
+          1,
+          20000,
+          20000,
+          9000,
+          500000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one item and let the days pass. The rows appear one by one in the order of `typed`. What must you remember to know the best row at any moment?",
+    "Give every row one rank from the rules of step 2, so that a larger rank is a better row. After each row that appears, the best row is the largest rank so far.",
+    "Sort by item and then by `typed`. If the rank is raised by a big step for each new item, one running maximum over the whole table serves all items. A binary search finds the last row that a bill may see; check that it belongs to the bill's item."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(1)",
+      "summary": "For every bill read the whole price table and keep the best row that fits the item and was typed in time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Rank the rows by start, typed and place, sort them by item and typed, carry the best rank forward with a running maximum, and find for each bill the last row typed by its day with a binary search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five prices of one item. Each arrow starts on the day the price became true and ends on the day it was typed. The slider moves the day of a bill, and the picture shows which prices the counter knew by then and which one the bill gets.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"slider","label":{"en":"Day of the bill","hi-Latn":"Bill ka din"},"values":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"],"start":7}],"marks":[{"type":"segments","pairs":[[1,-0.4,1,5.6]],"tone":"main"},{"type":"arrows","pairs":[[1,5,2,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,5]],"tone":"mute","big":true},{"type":"words","at":[3.1,4.9],"text":{"en":"Rs 30","hi-Latn":"Rs 30"},"tone":"mute"},{"type":"arrows","pairs":[[4,4,5,4]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,4]],"tone":"mute","big":true},{"type":"words","at":[6.1,3.9],"text":{"en":"Rs 36","hi-Latn":"Rs 36"},"tone":"mute"},{"type":"arrows","pairs":[[6,3,13,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,3]],"tone":"mute","big":true},{"type":"words","at":[14.1,2.9],"text":{"en":"Rs 41","hi-Latn":"Rs 41"},"tone":"mute"},{"type":"arrows","pairs":[[8,2,10,2]],"tone":"mute","dashed":true},{"type":"dots","points":[[8,2]],"tone":"mute","big":true},{"type":"words","at":[11.1,1.9],"text":{"en":"Rs 33","hi-Latn":"Rs 33"},"tone":"mute"},{"type":"arrows","pairs":[[12,1,15,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[12,1]],"tone":"mute","big":true},{"type":"words","at":[16.1,0.9],"text":{"en":"Rs 45","hi-Latn":"Rs 45"},"tone":"mute"},{"type":"segments","pairs":[[2,-0.4,2,5.6]],"tone":"main"},{"type":"arrows","pairs":[[1,5,2,5]],"tone":"good"},{"type":"dots","points":[[1,5]],"tone":"good","big":true},{"type":"words","at":[3.1,4.9],"text":{"en":"Rs 30","hi-Latn":"Rs 30"},"tone":"good"},{"type":"segments","pairs":[[3,-0.4,3,5.6]],"tone":"main"},{"type":"segments","pairs":[[4,-0.4,4,5.6]],"tone":"main"},{"type":"segments","pairs":[[5,-0.4,5,5.6]],"tone":"main"},{"type":"arrows","pairs":[[1,5,2,5]],"tone":"second"},{"type":"dots","points":[[1,5]],"tone":"second","big":true},{"type":"words","at":[3.1,4.9],"text":{"en":"Rs 30","hi-Latn":"Rs 30"},"tone":"second"},{"type":"arrows","pairs":[[4,4,5,4]],"tone":"good"},{"type":"dots","points":[[4,4]],"tone":"good","big":true},{"type":"words","at":[6.1,3.9],"text":{"en":"Rs 36","hi-Latn":"Rs 36"},"tone":"good"},{"type":"segments","pairs":[[6,-0.4,6,5.6]],"tone":"main"},{"type":"segments","pairs":[[7,-0.4,7,5.6]],"tone":"main"},{"type":"segments","pairs":[[8,-0.4,8,5.6]],"tone":"main"},{"type":"segments","pairs":[[9,-0.4,9,5.6]],"tone":"main"},{"type":"segments","pairs":[[10,-0.4,10,5.6]],"tone":"main"},{"type":"arrows","pairs":[[4,4,5,4]],"tone":"second"},{"type":"dots","points":[[4,4]],"tone":"second","big":true},{"type":"words","at":[6.1,3.9],"text":{"en":"Rs 36","hi-Latn":"Rs 36"},"tone":"second"},{"type":"arrows","pairs":[[8,2,10,2]],"tone":"good"},{"type":"dots","points":[[8,2]],"tone":"good","big":true},{"type":"words","at":[11.1,1.9],"text":{"en":"Rs 33","hi-Latn":"Rs 33"},"tone":"good"},{"type":"segments","pairs":[[11,-0.4,11,5.6]],"tone":"main"},{"type":"segments","pairs":[[12,-0.4,12,5.6]],"tone":"main"},{"type":"segments","pairs":[[13,-0.4,13,5.6]],"tone":"main"},{"type":"arrows","pairs":[[6,3,13,3]],"tone":"second"},{"type":"dots","points":[[6,3]],"tone":"second","big":true},{"type":"words","at":[14.1,2.9],"text":{"en":"Rs 41","hi-Latn":"Rs 41"},"tone":"second"},{"type":"segments","pairs":[[14,-0.4,14,5.6]],"tone":"main"},{"type":"segments","pairs":[[15,-0.4,15,5.6]],"tone":"main"},{"type":"arrows","pairs":[[8,2,10,2]],"tone":"second"},{"type":"dots","points":[[8,2]],"tone":"second","big":true},{"type":"words","at":[11.1,1.9],"text":{"en":"Rs 33","hi-Latn":"Rs 33"},"tone":"second"},{"type":"arrows","pairs":[[12,1,15,1]],"tone":"good"},{"type":"dots","points":[[12,1]],"tone":"good","big":true},{"type":"words","at":[16.1,0.9],"text":{"en":"Rs 45","hi-Latn":"Rs 45"},"tone":"good"},{"type":"segments","pairs":[[16,-0.4,16,5.6]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Bill on day 1: no price has been typed yet, so the bill gets the default.","hi-Latn":"Din 1 ka bill: abhi koi daam likha nahi gaya, isliye bill ko default milta hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"1"},{"label":"Known then","value":"none","tone":"mute"},{"label":"True then","value":"Rs 30","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 2: 1 typed. The newest known price, Rs 30, is also the true one.","hi-Latn":"Din 2 ka bill: 1 likhe gaye. Sabse naya pata daam Rs 30 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[16,17,18,19,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"2"},{"label":"Known then","value":"Rs 30","tone":"good"},{"label":"True then","value":"Rs 30","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 3: 1 typed. The newest known price, Rs 30, is also the true one.","hi-Latn":"Din 3 ka bill: 1 likhe gaye. Sabse naya pata daam Rs 30 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[20,17,18,19,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"3"},{"label":"Known then","value":"Rs 30","tone":"good"},{"label":"True then","value":"Rs 30","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 4: the counter knew Rs 30. The price Rs 36 was already true, but it was typed only on day 5.","hi-Latn":"Din 4 ka bill: counter ko Rs 30 pata tha. Rs 36 sach ho chuka tha, par likha gaya din 5 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[21,17,18,19,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"4"},{"label":"Known then","value":"Rs 30","tone":"good"},{"label":"True then","value":"Rs 36","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 5: 2 typed. The newest known price, Rs 36, is also the true one.","hi-Latn":"Din 5 ka bill: 2 likhe gaye. Sabse naya pata daam Rs 36 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[22,23,24,25,26,27,28,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"5"},{"label":"Known then","value":"Rs 36","tone":"good"},{"label":"True then","value":"Rs 36","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 6: the counter knew Rs 36. The price Rs 41 was already true, but it was typed only on day 13.","hi-Latn":"Din 6 ka bill: counter ko Rs 36 pata tha. Rs 41 sach ho chuka tha, par likha gaya din 13 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[29,23,24,25,26,27,28,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"6"},{"label":"Known then","value":"Rs 36","tone":"good"},{"label":"True then","value":"Rs 41","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 7: the counter knew Rs 36. The price Rs 41 was already true, but it was typed only on day 13.","hi-Latn":"Din 7 ka bill: counter ko Rs 36 pata tha. Rs 41 sach ho chuka tha, par likha gaya din 13 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[30,23,24,25,26,27,28,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"7"},{"label":"Known then","value":"Rs 36","tone":"good"},{"label":"True then","value":"Rs 41","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 8: the counter knew Rs 36. The price Rs 33 was already true, but it was typed only on day 10.","hi-Latn":"Din 8 ka bill: counter ko Rs 36 pata tha. Rs 33 sach ho chuka tha, par likha gaya din 10 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[31,23,24,25,26,27,28,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"8"},{"label":"Known then","value":"Rs 36","tone":"good"},{"label":"True then","value":"Rs 33","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 9: the counter knew Rs 36. The price Rs 33 was already true, but it was typed only on day 10.","hi-Latn":"Din 9 ka bill: counter ko Rs 36 pata tha. Rs 33 sach ho chuka tha, par likha gaya din 10 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[32,23,24,25,26,27,28,7,8,9,10,11,12,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"9"},{"label":"Known then","value":"Rs 36","tone":"good"},{"label":"True then","value":"Rs 33","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 10: 3 typed. The newest known price, Rs 33, is also the true one.","hi-Latn":"Din 10 ka bill: 3 likhe gaye. Sabse naya pata daam Rs 33 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[33,23,24,25,34,35,36,7,8,9,37,38,39,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"10"},{"label":"Known then","value":"Rs 33","tone":"good"},{"label":"True then","value":"Rs 33","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 11: 3 typed. The newest known price, Rs 33, is also the true one.","hi-Latn":"Din 11 ka bill: 3 likhe gaye. Sabse naya pata daam Rs 33 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[40,23,24,25,34,35,36,7,8,9,37,38,39,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"11"},{"label":"Known then","value":"Rs 33","tone":"good"},{"label":"True then","value":"Rs 33","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 12: the counter knew Rs 33. The price Rs 45 was already true, but it was typed only on day 15.","hi-Latn":"Din 12 ka bill: counter ko Rs 33 pata tha. Rs 45 sach ho chuka tha, par likha gaya din 15 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[41,23,24,25,34,35,36,7,8,9,37,38,39,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"12"},{"label":"Known then","value":"Rs 33","tone":"good"},{"label":"True then","value":"Rs 45","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 13: the counter knew Rs 33. The price Rs 45 was already true, but it was typed only on day 15.","hi-Latn":"Din 13 ka bill: counter ko Rs 33 pata tha. Rs 45 sach ho chuka tha, par likha gaya din 15 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[42,23,24,25,34,35,36,43,44,45,37,38,39,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"13"},{"label":"Known then","value":"Rs 33","tone":"good"},{"label":"True then","value":"Rs 45","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 14: the counter knew Rs 33. The price Rs 45 was already true, but it was typed only on day 15.","hi-Latn":"Din 14 ka bill: counter ko Rs 33 pata tha. Rs 45 sach ho chuka tha, par likha gaya din 15 ko."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[46,23,24,25,34,35,36,43,44,45,37,38,39,13,14,15],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"14"},{"label":"Known then","value":"Rs 33","tone":"good"},{"label":"True then","value":"Rs 45","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 15: 5 typed. The newest known price, Rs 45, is also the true one.","hi-Latn":"Din 15 ka bill: 5 likhe gaye. Sabse naya pata daam Rs 45 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[47,23,24,25,34,35,36,43,44,45,48,49,50,51,52,53],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"15"},{"label":"Known then","value":"Rs 45","tone":"good"},{"label":"True then","value":"Rs 45","tone":"second"}]}]},{"frames":[{"caption":{"en":"Bill on day 16: 5 typed. The newest known price, Rs 45, is also the true one.","hi-Latn":"Din 16 ka bill: 5 likhe gaye. Sabse naya pata daam Rs 45 hi asli daam bhi hai."},"panels":[{"type":"plot","x":[0,18],"y":[-0.4,5.6],"marks":[54,23,24,25,34,35,36,43,44,45,48,49,50,51,52,53],"xLabel":"day","title":{"en":"Dot: true from. Arrow tip: typed","hi-Latn":"Gol: kab se sach. Nok: kab likha"}}],"readouts":[{"label":"Day","value":"16"},{"label":"Known then","value":"Rs 45","tone":"good"},{"label":"True then","value":"Rs 45","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fill an old row with a fact without letting the future in?",
+    "back": "Join on the moment the fact was recorded, not on the moment it became true. Among the facts recorded by then, take the newest. A running maximum in recorded order, plus a binary search, does it for all rows."
+  },
+  "related": [
+    "ml-average-with-tomorrow-inside",
+    "ml-column-that-knows-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Us din counter ko jo daam pata tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `q` aur `default` hain. Phir `n` lines mein `item`, `start`, `typed` aur `price`, aur `q` lines mein bill ka item aur din.",
+      "output_format": "Har case ke liye ek line mein `q` numbers: har bill ka daam.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 20000`\n- `the sum of n and the sum of q over all cases are each ≤ 20000`\n- `1 ≤ item ≤ 99999`\n- `0 ≤ start ≤ typed ≤ 999999, 0 ≤ bill day ≤ 999999`\n- `0 ≤ price ≤ 9999, -1 ≤ default ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 1 daam wali row aur 1 bill hamesha hota hai. Jis bill ke liye koi row pata nahi, use `default` milta hai.",
+        "ties": "Sabse bada start, phir sabse bada typed, phir table ki aakhri row."
+      },
+      "hints": [
+        "Ek item lo aur din guzarne do. Rows `typed` ke kram mein ek ek karke dikhti hain. Kisi bhi pal sabse achhi row jaanne ke liye kya yaad rakhna hoga?",
+        "Step 2 ke niyam se har row ko ek rank do, taaki badi rank matlab behtar row. Har nayi row ke baad sabse achhi row wahi hai jiski rank ab tak sabse badi hai.",
+        "Pehle item, phir `typed` se sort karo. Har naye item par rank ko ek bade kadam se upar utha do, to poori table par ek hi running maximum sab items ke liye chalta hai. Binary search se wo aakhri row milti hai jo bill dekh sakta hai; jaancho ki wo bill ke item ki hi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bill ke liye poori daam table padho aur sahi item ki, waqt par likhi gayi sabse achhi row rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ko start, typed aur jagah se rank do, item aur typed se sort karo, running maximum se sabse achhi rank aage le jao, aur har bill ke liye binary search se uske din tak likhi aakhri row dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 5 par sirf daam 40 likha hai; 52 sach hai par pata nahi. Din 8 par 47 pata hai. Din 9 par 52 likha jaata hai, par 47 ka start baad ka hai, isliye 47 hi rehta hai. Item 6 ka koi daam hai hi nahi."
+            },
+            {
+              "explanation": "Case 1 mein item 30 ka daam din 6 ko likha gaya: din 4 par pata nahi, din 6 par pata hai. Case 2 mein teeno rows din 2 se shuru hain; do din 5 ko likhi gayin, aur table mein unki aakhri row 11 kehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek item ke paanch daam. Har teer us din se shuru hota hai jab daam sach hua aur us din khatam hota hai jab wo likha gaya. Slider bill ka din badalta hai, aur dikhta hai ki counter ko tab tak kaunse daam pata the aur bill ko kaunsa milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Purani row mein koi fact kaise bharein ki future andar na aaye?",
+        "back": "Us pal se jodo jab fact likha gaya, us pal se nahi jab wo sach hua. Tab tak likhe facts mein se sabse naya lo. Likhne ke kram mein running maximum aur ek binary search se sab rows ho jaati hain."
+      }
+    }
+  }
+}

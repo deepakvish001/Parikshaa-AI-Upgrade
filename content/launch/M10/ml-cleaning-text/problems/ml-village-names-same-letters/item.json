@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-village-names-same-letters",
+  "version": 1,
+  "title": "One village, written two ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "unicode"
+    ],
+    "patterns": [
+      "normal-form",
+      "group-by-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, names and tests; the classic idea of comparing Unicode text by a normal form.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, the number of names. Then come `n` lines, one a name: its code points as 4-digit hexadecimal numbers. The program turns them into strings for you.",
+  "output_format": "For every case two lines: the number of different names; then the `n` numbers of the first same names.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, and the sum of `n` over all cases is at most `10000`\n- a name has `1` to `24` code points\n- code points used: `0020` to `007E`, `00A0` to `024F`, `0300` to `036F`, `0900` to `097F`, `2070` to `2079` without `2072` and `2073`, `2460` to `2473`, `FF01` to `FF5E`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 24,
+      "note": "given as hexadecimal code points"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one name, and a name has at least one code point.",
+    "case": "Capital and small letters are different."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-form-keeps-wide-digits.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the dictionary but keeps the canonical form, so a wide or circled digit is still another character."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-the-raw-name.py"
+      },
+      "expect": "WA",
+      "why": "Changes the form but still stores the name as it was typed, so a later twin is looked up under a key that was never written."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-throws-marks-away.py"
+      },
+      "expect": "WA",
+      "why": "Drops every nukta, vowel sign and accent, so two villages that differ only by a mark become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Sorts all code points to be safe from any order, so names made of the same letters in another order become one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n0917 095D\n0917 0922 093C\n0917 0922\n0917 095D\n",
+          "expected": "2\n1 1 3 1\n",
+          "explanation": "Names 1, 2 and 4 are the same: `095D` is another way to store `0922 093C`. Name 3 has no mark `093C`, so it is another village."
+        },
+        {
+          "input": "1\n5\n0928 093C 094D 0915\n0928 094D 093C 0915\n0915 0032\n0915 FF12\n0915 0968\n",
+          "expected": "3\n1 1 3 3 5\n",
+          "explanation": "The first two differ only in the order of the marks `093C` and `094D`. The wide digit `FF12` is the plain `0032`, but `0968` is a digit of another script and stays apart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0915\n",
+          "note": "one name"
+        },
+        {
+          "input": "1\n2\n0915 093E\n0915 093E\n",
+          "note": "two equal names"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n095C\n095C\n0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E 0915 093E\n",
+          "note": "a precomposed letter that comes twice, and the longest name"
+        },
+        {
+          "input": "1\n8\n0020\n007E\nFF01\nFF5E\n0021\n024F\n2473\n0032 0030\n",
+          "note": "the two ends of the blocks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n0917 2461\n0917 00B2\n0917 FF12\n0917 0032\n0917 0968\n0917 0033\n",
+          "note": "circled, raised, wide and plain digits, and a Devanagari one"
+        },
+        {
+          "input": "1\n3\n0915 093E 0902\n0915 0902 093E\n0915 093E 0902\n",
+          "note": "vowel sign and anusvara in another order is a real difference"
+        },
+        {
+          "input": "1\n4\n0930 093E 092E\n092E 093E 0930\n0931 093E 092E\n0930 093C 093E 092E\n",
+          "note": "the same letters in another order, and with a mark missing"
+        },
+        {
+          "input": "1\n6\n01D6\n00FC 0304\n0075 0308 0304\n0075 0304 0308\n01D5\n0075 0308\n",
+          "note": "accents in one, two and three pieces, capital letters apart"
+        },
+        {
+          "input": "2\n3\n0915 093C 0952 0951\n0915 0951 0952 093C\n0915 0952 0951 093C\n4\nFF21\n0041\n0061\nFF41\n",
+          "note": "three marks in a mixed order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          "near"
+        ],
+        [
+          14,
+          40,
+          14,
+          "near"
+        ],
+        [
+          15,
+          20,
+          20,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          5000,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          160,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one name through the broken program. What is looked up in the dictionary, and what is written into it?",
+    "Give every name one standard form, and use only that form, both for looking up and for storing.",
+    "Python's `unicodedata.normalize` knows four forms. Two of them keep wide digits apart from plain ones, two do not: look at the letter in the form's name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · m)",
+      "space": "O(n · m)",
+      "summary": "Take every name apart by hand into its smallest pieces, put the marks in order, and compare each name with all the names before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Turn each name into its compatibility normal form and use that form as the key of a dictionary that remembers the first place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two typed names as two rows of code points. Step by step both rows are taken apart, their marks are put in order and wide forms become plain. Green cells agree in both rows, red ones do not. A control picks the pair.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Pair of names","hi-Latn":"Naamon ki jodi"},"values":["nukta letter","mark order","wide digit","two villages"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"As typed. 4 places differ.","hi-Latn":"Jaisa type hua. 4 jagah farq hai."},"panels":[{"type":"cells","rows":[["092A","095C","093E","0935",null],["092A","0921","093C","093E","0935"]],"tones":[["good","bad","bad","bad",null],["good","bad","bad","bad","bad"]],"rowNames":["phone A","phone B"],"title":{"en":"As typed","hi-Latn":"Jaisa type hua"}}],"readouts":[{"label":"Places that differ","value":"4","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Letters and marks taken apart. The rows change. Both rows are the same now.","hi-Latn":"Letters aur marks alag kiye. Rows badal gayi. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["092A","0921","093C","093E","0935"],["092A","0921","093C","093E","0935"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["phone A","phone B"],"title":{"en":"Letters and marks taken apart","hi-Latn":"Letters aur marks alag kiye"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]},{"caption":{"en":"Marks put in a fixed order. Nothing changes here. Both rows are the same now.","hi-Latn":"Marks ek tay kram mein. Yahan kuch nahi badalta. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["092A","0921","093C","093E","0935"],["092A","0921","093C","093E","0935"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["phone A","phone B"],"title":{"en":"Marks put in a fixed order","hi-Latn":"Marks ek tay kram mein"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]},{"caption":{"en":"Wide forms made plain. Nothing changes here. Both rows are the same now.","hi-Latn":"Wide forms seedhe kiye. Yahan kuch nahi badalta. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["092A","0921","093C","093E","0935"],["092A","0921","093C","093E","0935"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["phone A","phone B"],"title":{"en":"Wide forms made plain","hi-Latn":"Wide forms seedhe kiye"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"As typed. 2 places differ.","hi-Latn":"Jaisa type hua. 2 jagah farq hai."},"panels":[{"type":"cells","rows":[["091C","093C","094D","092F",null],["091C","094D","093C","092F",null]],"tones":[["good","bad","bad","good",null],["good","bad","bad","good",null]],"rowNames":["phone A","phone B"],"title":{"en":"As typed","hi-Latn":"Jaisa type hua"}}],"readouts":[{"label":"Places that differ","value":"2","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Letters and marks taken apart. Nothing changes here. 2 places differ.","hi-Latn":"Letters aur marks alag kiye. Yahan kuch nahi badalta. 2 jagah farq hai."},"panels":[{"type":"cells","rows":[["091C","093C","094D","092F",null],["091C","094D","093C","092F",null]],"tones":[["good","bad","bad","good",null],["good","bad","bad","good",null]],"rowNames":["phone A","phone B"],"title":{"en":"Letters and marks taken apart","hi-Latn":"Letters aur marks alag kiye"}}],"readouts":[{"label":"Places that differ","value":"2","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Marks put in a fixed order. The rows change. Both rows are the same now.","hi-Latn":"Marks ek tay kram mein. Rows badal gayi. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["091C","093C","094D","092F",null],["091C","093C","094D","092F",null]],"tones":[["good","good","good","good",null],["good","good","good","good",null]],"rowNames":["phone A","phone B"],"title":{"en":"Marks put in a fixed order","hi-Latn":"Marks ek tay kram mein"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]},{"caption":{"en":"Wide forms made plain. Nothing changes here. Both rows are the same now.","hi-Latn":"Wide forms seedhe kiye. Yahan kuch nahi badalta. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["091C","093C","094D","092F",null],["091C","093C","094D","092F",null]],"tones":[["good","good","good","good",null],["good","good","good","good",null]],"rowNames":["phone A","phone B"],"title":{"en":"Wide forms made plain","hi-Latn":"Wide forms seedhe kiye"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"As typed. 1 place differs.","hi-Latn":"Jaisa type hua. 1 jagah farq hai."},"panels":[{"type":"cells","rows":[["0917","093E","FF17",null,null],["0917","093E","0037",null,null]],"tones":[["good","good","bad",null,null],["good","good","bad",null,null]],"rowNames":["phone A","phone B"],"title":{"en":"As typed","hi-Latn":"Jaisa type hua"}}],"readouts":[{"label":"Places that differ","value":"1","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Letters and marks taken apart. Nothing changes here. 1 place differs.","hi-Latn":"Letters aur marks alag kiye. Yahan kuch nahi badalta. 1 jagah farq hai."},"panels":[{"type":"cells","rows":[["0917","093E","FF17",null,null],["0917","093E","0037",null,null]],"tones":[["good","good","bad",null,null],["good","good","bad",null,null]],"rowNames":["phone A","phone B"],"title":{"en":"Letters and marks taken apart","hi-Latn":"Letters aur marks alag kiye"}}],"readouts":[{"label":"Places that differ","value":"1","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Marks put in a fixed order. Nothing changes here. 1 place differs.","hi-Latn":"Marks ek tay kram mein. Yahan kuch nahi badalta. 1 jagah farq hai."},"panels":[{"type":"cells","rows":[["0917","093E","FF17",null,null],["0917","093E","0037",null,null]],"tones":[["good","good","bad",null,null],["good","good","bad",null,null]],"rowNames":["phone A","phone B"],"title":{"en":"Marks put in a fixed order","hi-Latn":"Marks ek tay kram mein"}}],"readouts":[{"label":"Places that differ","value":"1","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Wide forms made plain. The rows change. Both rows are the same now.","hi-Latn":"Wide forms seedhe kiye. Rows badal gayi. Ab dono rows ek hain."},"panels":[{"type":"cells","rows":[["0917","093E","0037",null,null],["0917","093E","0037",null,null]],"tones":[["good","good","good",null,null],["good","good","good",null,null]],"rowNames":["phone A","phone B"],"title":{"en":"Wide forms made plain","hi-Latn":"Wide forms seedhe kiye"}}],"readouts":[{"label":"Places that differ","value":"0","tone":"good"},{"label":"Same name","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"As typed. 1 place differs.","hi-Latn":"Jaisa type hua. 1 jagah farq hai."},"panels":[{"type":"cells","rows":[["092A","0921","093E","0935",null],["092A","095C","093E","0935",null]],"tones":[["good","bad","good","good",null],["good","bad","good","good",null]],"rowNames":["phone A","phone B"],"title":{"en":"As typed","hi-Latn":"Jaisa type hua"}}],"readouts":[{"label":"Places that differ","value":"1","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Letters and marks taken apart. The rows change. 3 places differ.","hi-Latn":"Letters aur marks alag kiye. Rows badal gayi. 3 jagah farq hai."},"panels":[{"type":"cells","rows":[["092A","0921","093E","0935",null],["092A","0921","093C","093E","0935"]],"tones":[["good","good","bad","bad",null],["good","good","bad","bad","bad"]],"rowNames":["phone A","phone B"],"title":{"en":"Letters and marks taken apart","hi-Latn":"Letters aur marks alag kiye"}}],"readouts":[{"label":"Places that differ","value":"3","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Marks put in a fixed order. Nothing changes here. 3 places differ.","hi-Latn":"Marks ek tay kram mein. Yahan kuch nahi badalta. 3 jagah farq hai."},"panels":[{"type":"cells","rows":[["092A","0921","093E","0935",null],["092A","0921","093C","093E","0935"]],"tones":[["good","good","bad","bad",null],["good","good","bad","bad","bad"]],"rowNames":["phone A","phone B"],"title":{"en":"Marks put in a fixed order","hi-Latn":"Marks ek tay kram mein"}}],"readouts":[{"label":"Places that differ","value":"3","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]},{"caption":{"en":"Wide forms made plain. Nothing changes here. 3 places differ.","hi-Latn":"Wide forms seedhe kiye. Yahan kuch nahi badalta. 3 jagah farq hai."},"panels":[{"type":"cells","rows":[["092A","0921","093E","0935",null],["092A","0921","093C","093E","0935"]],"tones":[["good","good","bad","bad",null],["good","good","bad","bad","bad"]],"rowNames":["phone A","phone B"],"title":{"en":"Wide forms made plain","hi-Latn":"Wide forms seedhe kiye"}}],"readouts":[{"label":"Places that differ","value":"3","tone":"bad"},{"label":"Same name","value":"no","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two names look equal on the screen but `==` says no. What do you do?",
+    "back": "Give both one normal form with `unicodedata.normalize` and compare that. NFC and NFD settle marks; NFKC and NFKD also make wide, raised and circled forms plain. Store and look up the same form."
+  },
+  "related": [
+    "ml-devanagari-letters-on-board",
+    "ml-roman-hindi-one-spelling"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek gaon, do tarah se likha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` hai, naamon ki ginti. Phir `n` lines hain, har line mein ek naam: uske code points 4 digit ke hexadecimal numbers mein. Program unhe tumhare liye strings bana deta hai.",
+      "output_format": "Har case ke liye do lines: alag naamon ki ginti; phir pehle wahi naam ke `n` numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, aur sab cases ke `n` ka jod zyada se zyada `10000`\n- ek naam mein `1` se `24` code points hain\n- code points jo aate hain: `0020` se `007E`, `00A0` se `024F`, `0300` se `036F`, `0900` se `097F`, `2070` se `2079` bina `2072` aur `2073` ke, `2460` se `2473`, `FF01` se `FF5E`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naam hamesha hota hai, aur naam mein kam se kam ek code point.",
+        "case": "Capital aur small letters alag hain."
+      },
+      "hints": [
+        "Ek naam ko kharab program mein kadam kadam par dekho. Dictionary mein kya dhoonda jaata hai, aur usme kya likha jaata hai?",
+        "Har naam ka ek standard roop banao, aur dhoondne aur rakhne, dono ke liye sirf wahi roop use karo.",
+        "Python ka `unicodedata.normalize` chaar forms jaanta hai. Do forms wide digits ko seedhe digits se alag rakhte hain, do nahi rakhte: form ke naam ke letters dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naam ko haath se sabse chhote tukdon mein kholo, marks ko kram mein lagao, aur har naam ko pehle ke saare naamon se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naam ko uske compatibility normal form mein badlo aur usi form ko dictionary ki key banao, jo pehli jagah yaad rakhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naam 1, 2 aur 4 ek hi hain: `095D` asal mein `0922 093C` ko rakhne ka doosra tareeka hai. Naam 3 mein `093C` mark nahi hai, isliye wo doosra gaon hai."
+            },
+            {
+              "explanation": "Pehle do mein sirf `093C` aur `094D` marks ka kram alag hai. Wide digit `FF12` asal mein seedha `0032` hai, par `0968` doosri script ka digit hai aur alag rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do type kiye naam code points ki do rows mein. Step by step dono rows kholi jaati hain, marks kram mein aate hain aur wide forms seedhe ho jaate hain. Green cells dono rows mein ek hain, red alag. Control se jodi chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Do naam screen par ek dikhte hain par `==` mana karta hai. Kya karoge?",
+        "back": "`unicodedata.normalize` se dono ka ek normal form banao aur use milao. NFC aur NFD marks theek karte hain; NFKC aur NFKD wide, raised aur circled forms ko bhi seedha karte hain. Rakhne aur dhoondne ka form ek hi ho."
+      }
+    }
+  }
+}

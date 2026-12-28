@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hidden-weather-bird-song",
+  "version": 1,
+  "title": "Which bird sang all night?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hidden-markov-model",
+      "log-likelihood"
+    ],
+    "patterns": [
+      "forward-algorithm",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of scoring a sequence under several hidden Markov models.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Mixtures, EM and hidden Markov",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `K S M n`. Then for each species come `1 + S + S` lines: its `starts` row, the `S` rows of `trans` and the `S` rows of `emits`. The last line of the case holds the `n` sounds.",
+  "output_format": "For every case one line: the `K` log chances with 6 decimals (`impossible` in place of `-inf`), then the index of the best species. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ K ≤ 4`\n- `1 ≤ S, M ≤ 6`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`\n- `every row of chances adds up to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "sound",
+      "type": "int",
+      "min": -1,
+      "max": 5
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one minute and one species.",
+    "ties": "Log chances within 0.000001 of the largest are equal; the smallest index wins.",
+    "no_answer": "A log chance of -inf is printed as impossible; if all are, the index is -1.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-plain-chances.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals as plain floats, so after a few hundred minutes every total has become 0 and the night looks impossible."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescales-every-minute.py"
+      },
+      "expect": "WA",
+      "why": "Rescales the totals to add up to 1 each minute; a mood that falls 400 zeros behind becomes exactly 0 although a later sound needs it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-only-best-path.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest term in place of the sum, so it scores one list of moods and not all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-lost-minutes.py"
+      },
+      "expect": "WA",
+      "why": "Drops the minutes with no sound altogether, although the mood can change in them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 2 3\n0.5000 0.5000\n0.9000 0.1000\n0.2000 0.8000\n0.8000 0.2000\n0.3000 0.7000\n1.0000 0.0000\n0.5000 0.5000\n0.5000 0.5000\n0.6000 0.4000\n0.6000 0.4000\n0 -1 1\n1 1 2 2\n1.0000\n1.0000\n1.0000 0.0000\n0 1\n",
+          "expected": "-1.642478 -1.427116 1\nimpossible -1\n",
+          "explanation": "In case 1 the second minute was lost, so species 0 only mixes its moods there: its chance is 0.1935, and 0.24 for species 1. In case 2 the only mood never gives sound 1, so the night is impossible."
+        },
+        {
+          "input": "1\n3 2 3 4\n0.0000 1.0000\n0.7000 0.3000\n0.4000 0.6000\n0.5000 0.5000 0.0000\n0.1000 0.2000 0.7000\n0.0000 1.0000\n0.7000 0.3000\n0.4000 0.6000\n0.5000 0.5000 0.0000\n0.1000 0.2000 0.7000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.9000 0.1000 0.0000\n0.0000 0.1000 0.9000\n2 0 1 2\n",
+          "expected": "-4.034258 -4.034258 impossible 0\n",
+          "explanation": "Species 0 and 1 are the same, so they tie and the smaller index 0 wins. Species 2 starts in mood 0, which never gives sound 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1.0000\n1.0000\n1.0000\n0\n",
+          "note": "one species, one mood, one sound, one minute"
+        },
+        {
+          "input": "1\n2 2 1 1\n0.3000 0.7000\n0.5000 0.5000\n0.5000 0.5000\n1.0000\n1.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n1.0000\n1.0000\n-1\n",
+          "note": "one minute, and it was lost"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 12\n1.0000\n1.0000\n0.0001 0.9999\n0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "the smallest chance there is, many times"
+        },
+        {
+          "input": "1\n4 1 2 5\n1.0000\n1.0000\n0.5000 0.5000\n1.0000\n1.0000\n0.1000 0.9000\n1.0000\n1.0000\n0.0000 1.0000\n1.0000\n1.0000\n1.0000 0.0000\n-1 -1 -1 -1 -1\n",
+          "note": "four species and only lost minutes: all tie at log 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n1.0000 0.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n0.0000 1.0000\n0.0000 1.0000\n0.0000 1.0000\n1.0000 0.0000\n1.0000 0.0000\n0 1\n",
+          "note": "every species is impossible"
+        },
+        {
+          "input": "1\n2 1 2 3\n1.0000\n1.0000\n1.0000 0.0000\n1.0000\n1.0000\n0.0100 0.9900\n0 0 1\n",
+          "note": "the first species is impossible, the last one is not"
+        },
+        {
+          "input": "1\n1 2 2 3\n0.9000 0.1000\n0.1000 0.9000\n0.8000 0.2000\n0.9500 0.0500\n0.1500 0.8500\n0 1 0\n",
+          "note": "the matrix is not symmetric: rows are the mood before"
+        },
+        {
+          "input": "1\n1 3 2 3\n0.0000 0.2000 0.8000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n1.0000 0.0000 0.0000\n0.9000 0.1000\n0.4000 0.6000\n0.2000 0.8000\n-1 0 1\n",
+          "note": "a first minute without a sound still uses the start row"
+        },
+        {
+          "input": "1\n2 2 3 6\n0.5000 0.5000\n1.0000 0.0000\n0.0000 1.0000\n0.9000 0.1000 0.0000\n0.0001 0.4999 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.0100 0.4900 0.5000\n0.0200 0.4800 0.5000\n0 0 0 0 0 2\n",
+          "note": "one mood is needed only by the last sound"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          8,
+          "dense"
+        ],
+        [
+          14,
+          30,
+          8,
+          "lost"
+        ],
+        [
+          15,
+          30,
+          6,
+          "same"
+        ],
+        [
+          16,
+          20,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          1000,
+          "stick"
+        ],
+        [
+          32,
+          2,
+          9000,
+          "stick"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are `S` to the power `n` lists of moods, but two lists that end in the same mood have the same future. What one number per mood is enough to remember after each minute?",
+    "Keep, for each mood, the total chance of the sounds so far with this mood now. The next minute mixes these `S` numbers with `trans` and then multiplies by `emit`.",
+    "These totals get too small for a float, and one mood's total can be 400 zeros smaller than another's and still matter later. Keep the log of every total, and add numbers inside the log by taking the largest one out first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K n S^2) steps on whole numbers of up to 8n digits",
+      "space": "O(S) whole numbers of up to 8n digits",
+      "summary": "Turn every chance into a whole number of ten-thousandths and carry the exact totals as Python's unlimited whole numbers; take one log at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K n S^2)",
+      "space": "O(K S^2)",
+      "summary": "Carry the log of each mood's total from minute to minute for all species at once, adding inside the log with the largest term taken out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two rows of boxes, one for each mood, over eight minutes. Lines carry the totals from every mood to every mood of the next minute. Below, the log chance of two species falls minute by minute and one stays higher.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bird","kind":"choice","label":{"en":"Species shown above","hi-Latn":"Upar wali species"},"values":["koel","myna"],"start":0}],"marks":[{"type":"dots","points":[[1,-0.7985]],"tone":"second"},{"type":"dots","points":[[1,-1.05]],"tone":"third","shape":"square"},{"type":"words","at":[1.5,-0.4485],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[1.5,-1.4],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839]],"tone":"third","shape":"square"},{"type":"words","at":[2.5,-2.433],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[2.5,-1.489],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878]],"tone":"third","shape":"square"},{"type":"words","at":[3.5,-2.515],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[3.5,-3.228],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509]],"tone":"third","shape":"square"},{"type":"words","at":[4.5,-3.948],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[4.5,-4.859],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167]],"tone":"third","shape":"square"},{"type":"words","at":[5.5,-4.807],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[5.5,-6.517],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167]],"tone":"third","shape":"square"},{"type":"words","at":[6.5,-4.807],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[6.5,-6.517],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768]],"tone":"third","shape":"square"},{"type":"words","at":[7.5,-5.69],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[7.5,-8.118],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04],[8,-7.317]],"tone":"second"},{"type":"dots","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04],[8,-7.317]],"tone":"second"},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768],[8,-8.832]],"tone":"third","dashed":true},{"type":"dots","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768],[8,-8.832]],"tone":"third","shape":"square"},{"type":"words","at":[8.5,-6.967],"text":{"en":"koel","hi-Latn":"koel"},"tone":"second"},{"type":"words","at":[8.5,-9.182],"text":{"en":"myna","hi-Latn":"myna"},"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768]],"tone":"third"},{"type":"line","points":[[1,-0.7985],[2,-2.083],[3,-2.865],[4,-4.298],[5,-5.157],[6,-5.157],[7,-6.04],[8,-7.317]],"tone":"second","dashed":true},{"type":"line","points":[[1,-1.05],[2,-1.839],[3,-2.878],[4,-4.509],[5,-6.167],[6,-6.167],[7,-7.768],[8,-8.832]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Minute 1, sound 'trill'. For the koel the two totals add up to 4.50e-01, log -0.799.","hi-Latn":"Minute 1, awaaz 'trill'. koel ke liye dono totals ka sum 4.50e-01 hai, log -0.799."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"4.2e-01","tone":"main"},{"id":"0_1","x":0.23,"y":0.55,"text":"3.0e-02","tone":"main"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"third"},{"id":"1_0","x":0.45,"y":0.2,"text":"?","tone":"mute"},{"id":"1_1","x":0.45,"y":0.55,"text":"?","tone":"mute"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"?","tone":"mute"},{"id":"2_1","x":0.67,"y":0.55,"text":"?","tone":"mute"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[0,1,2,3],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-0.799","tone":"second"},{"label":"myna","value":"-1.050","tone":"third"}]},{"caption":{"en":"Minute 2, sound 'chirp'. For the koel the two totals add up to 1.25e-01, log -2.083.","hi-Latn":"Minute 2, awaaz 'chirp'. koel ke liye dono totals ka sum 1.25e-01 hai, log -2.083."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"4.2e-01","tone":"second"},{"id":"0_1","x":0.23,"y":0.55,"text":"3.0e-02","tone":"second"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.0e-01","tone":"main"},{"id":"1_1","x":0.45,"y":0.55,"text":"2.1e-02","tone":"main"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"third"},{"id":"2_0","x":0.67,"y":0.2,"text":"?","tone":"mute"},{"id":"2_1","x":0.67,"y":0.55,"text":"?","tone":"mute"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"main"},{"from":"0_0","to":"1_1","tone":"main"},{"from":"0_1","to":"1_0","tone":"main"},{"from":"0_1","to":"1_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[4,5,6,7,8,9],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-2.083","tone":"second"},{"label":"myna","value":"-1.839","tone":"third"}]},{"caption":{"en":"Minute 3, sound 'trill'. For the koel the two totals add up to 5.70e-02, log -2.865.","hi-Latn":"Minute 3, awaaz 'trill'. koel ke liye dono totals ka sum 5.70e-02 hai, log -2.865."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"4.2e-01","tone":"mute"},{"id":"0_1","x":0.23,"y":0.55,"text":"3.0e-02","tone":"mute"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.0e-01","tone":"second"},{"id":"1_1","x":0.45,"y":0.55,"text":"2.1e-02","tone":"second"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"5.3e-02","tone":"main"},{"id":"2_1","x":0.67,"y":0.55,"text":"3.5e-03","tone":"main"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"third"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"1_0","to":"2_0","tone":"main"},{"from":"1_0","to":"2_1","tone":"main"},{"from":"1_1","to":"2_0","tone":"main"},{"from":"1_1","to":"2_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[10,11,12,13,14,15],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-2.865","tone":"second"},{"label":"myna","value":"-2.878","tone":"third"}]},{"caption":{"en":"Minute 4, sound 'alarm'. For the koel the two totals add up to 1.36e-02, log -4.298.","hi-Latn":"Minute 4, awaaz 'alarm'. koel ke liye dono totals ka sum 1.36e-02 hai, log -4.298."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"4.2e-01","tone":"mute"},{"id":"0_1","x":0.23,"y":0.55,"text":"3.0e-02","tone":"mute"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.0e-01","tone":"mute"},{"id":"1_1","x":0.45,"y":0.55,"text":"2.1e-02","tone":"mute"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"5.3e-02","tone":"second"},{"id":"2_1","x":0.67,"y":0.55,"text":"3.5e-03","tone":"second"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"4.4e-03","tone":"main"},{"id":"3_1","x":0.89,"y":0.55,"text":"9.2e-03","tone":"main"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"2_0","to":"3_0","tone":"main"},{"from":"2_0","to":"3_1","tone":"main"},{"from":"2_1","to":"3_0","tone":"main"},{"from":"2_1","to":"3_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[16,17,18,19,20,21],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-4.298","tone":"second"},{"label":"myna","value":"-4.509","tone":"third"}]},{"caption":{"en":"Minute 5, sound 'alarm'. For the koel the two totals add up to 5.76e-03, log -5.157.","hi-Latn":"Minute 5, awaaz 'alarm'. koel ke liye dono totals ka sum 5.76e-03 hai, log -5.157."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"1_0","x":0.23,"y":0.2,"text":"1.0e-01","tone":"mute"},{"id":"1_1","x":0.23,"y":0.55,"text":"2.1e-02","tone":"mute"},{"id":"s1","x":0.23,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.45,"y":0.2,"text":"5.3e-02","tone":"mute"},{"id":"2_1","x":0.45,"y":0.55,"text":"3.5e-03","tone":"mute"},{"id":"s2","x":0.45,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.67,"y":0.2,"text":"4.4e-03","tone":"second"},{"id":"3_1","x":0.67,"y":0.55,"text":"9.2e-03","tone":"second"},{"id":"s3","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.89,"y":0.2,"text":"6.3e-04","tone":"main"},{"id":"4_1","x":0.89,"y":0.55,"text":"5.1e-03","tone":"main"},{"id":"s4","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_0","to":"3_1","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"3_0","to":"4_0","tone":"main"},{"from":"3_0","to":"4_1","tone":"main"},{"from":"3_1","to":"4_0","tone":"main"},{"from":"3_1","to":"4_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[22,23,24,25,26,27],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-5.157","tone":"second"},{"label":"myna","value":"-6.167","tone":"third"}]},{"caption":{"en":"Minute 6, no sound, only the mood may change. For the koel the two totals add up to 5.76e-03, log -5.157.","hi-Latn":"Minute 6, awaaz nahi, sirf mood badal sakta hai. koel ke liye dono totals ka sum 5.76e-03 hai, log -5.157."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"2_0","x":0.23,"y":0.2,"text":"5.3e-02","tone":"mute"},{"id":"2_1","x":0.23,"y":0.55,"text":"3.5e-03","tone":"mute"},{"id":"s2","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.45,"y":0.2,"text":"4.4e-03","tone":"mute"},{"id":"3_1","x":0.45,"y":0.55,"text":"9.2e-03","tone":"mute"},{"id":"s3","x":0.45,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.67,"y":0.2,"text":"6.3e-04","tone":"second"},{"id":"4_1","x":0.67,"y":0.55,"text":"5.1e-03","tone":"second"},{"id":"s4","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.89,"y":0.2,"text":"2.0e-03","tone":"main"},{"id":"5_1","x":0.89,"y":0.55,"text":"3.7e-03","tone":"main"},{"id":"s5","x":0.89,"y":0.88,"text":"lost","tone":"third"}],"edges":[{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_0","to":"3_1","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"4_0","to":"5_0","tone":"main"},{"from":"4_0","to":"5_1","tone":"main"},{"from":"4_1","to":"5_0","tone":"main"},{"from":"4_1","to":"5_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[28,29,30,31,32,33],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-5.157","tone":"second"},{"label":"myna","value":"-6.167","tone":"third"}]},{"caption":{"en":"Minute 7, sound 'alarm'. For the koel the two totals add up to 2.38e-03, log -6.040.","hi-Latn":"Minute 7, awaaz 'alarm'. koel ke liye dono totals ka sum 2.38e-03 hai, log -6.040."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"3_0","x":0.23,"y":0.2,"text":"4.4e-03","tone":"mute"},{"id":"3_1","x":0.23,"y":0.55,"text":"9.2e-03","tone":"mute"},{"id":"s3","x":0.23,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.45,"y":0.2,"text":"6.3e-04","tone":"mute"},{"id":"4_1","x":0.45,"y":0.55,"text":"5.1e-03","tone":"mute"},{"id":"s4","x":0.45,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.67,"y":0.2,"text":"2.0e-03","tone":"second"},{"id":"5_1","x":0.67,"y":0.55,"text":"3.7e-03","tone":"second"},{"id":"s5","x":0.67,"y":0.88,"text":"lost","tone":"mute"},{"id":"6_0","x":0.89,"y":0.2,"text":"2.7e-04","tone":"main"},{"id":"6_1","x":0.89,"y":0.55,"text":"2.1e-03","tone":"main"},{"id":"s6","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"4_0","to":"5_0","tone":"mute"},{"from":"4_0","to":"5_1","tone":"mute"},{"from":"4_1","to":"5_0","tone":"mute"},{"from":"4_1","to":"5_1","tone":"mute"},{"from":"5_0","to":"6_0","tone":"main"},{"from":"5_0","to":"6_1","tone":"main"},{"from":"5_1","to":"6_0","tone":"main"},{"from":"5_1","to":"6_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[34,35,36,37,38,39],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-6.040","tone":"second"},{"label":"myna","value":"-7.768","tone":"third"}]},{"caption":{"en":"Minute 8, sound 'trill'. For the koel the two totals add up to 6.64e-04, log -7.317.","hi-Latn":"Minute 8, awaaz 'trill'. koel ke liye dono totals ka sum 6.64e-04 hai, log -7.317."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"4_0","x":0.23,"y":0.2,"text":"6.3e-04","tone":"mute"},{"id":"4_1","x":0.23,"y":0.55,"text":"5.1e-03","tone":"mute"},{"id":"s4","x":0.23,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.45,"y":0.2,"text":"2.0e-03","tone":"mute"},{"id":"5_1","x":0.45,"y":0.55,"text":"3.7e-03","tone":"mute"},{"id":"s5","x":0.45,"y":0.88,"text":"lost","tone":"mute"},{"id":"6_0","x":0.67,"y":0.2,"text":"2.7e-04","tone":"second"},{"id":"6_1","x":0.67,"y":0.55,"text":"2.1e-03","tone":"second"},{"id":"s6","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"7_0","x":0.89,"y":0.2,"text":"5.1e-04","tone":"main"},{"id":"7_1","x":0.89,"y":0.55,"text":"1.5e-04","tone":"main"},{"id":"s7","x":0.89,"y":0.88,"text":"trill","tone":"third"}],"edges":[{"from":"4_0","to":"5_0","tone":"mute"},{"from":"4_0","to":"5_1","tone":"mute"},{"from":"4_1","to":"5_0","tone":"mute"},{"from":"4_1","to":"5_1","tone":"mute"},{"from":"5_0","to":"6_0","tone":"mute"},{"from":"5_0","to":"6_1","tone":"mute"},{"from":"5_1","to":"6_0","tone":"mute"},{"from":"5_1","to":"6_1","tone":"mute"},{"from":"6_0","to":"7_0","tone":"main"},{"from":"6_0","to":"7_1","tone":"main"},{"from":"6_1","to":"7_0","tone":"main"},{"from":"6_1","to":"7_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[40,41,42,43,44,45],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-7.317","tone":"second"},{"label":"myna","value":"-8.832","tone":"third"}]}]},{"frames":[{"caption":{"en":"Minute 1, sound 'trill'. For the myna the two totals add up to 3.50e-01, log -1.050.","hi-Latn":"Minute 1, awaaz 'trill'. myna ke liye dono totals ka sum 3.50e-01 hai, log -1.050."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"1.5e-01","tone":"main"},{"id":"0_1","x":0.23,"y":0.55,"text":"2.0e-01","tone":"main"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"third"},{"id":"1_0","x":0.45,"y":0.2,"text":"?","tone":"mute"},{"id":"1_1","x":0.45,"y":0.55,"text":"?","tone":"mute"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"?","tone":"mute"},{"id":"2_1","x":0.67,"y":0.55,"text":"?","tone":"mute"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[0,1,2,3],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-0.799","tone":"second"},{"label":"myna","value":"-1.050","tone":"third"}]},{"caption":{"en":"Minute 2, sound 'chirp'. For the myna the two totals add up to 1.59e-01, log -1.839.","hi-Latn":"Minute 2, awaaz 'chirp'. myna ke liye dono totals ka sum 1.59e-01 hai, log -1.839."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"1.5e-01","tone":"second"},{"id":"0_1","x":0.23,"y":0.55,"text":"2.0e-01","tone":"second"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.1e-01","tone":"main"},{"id":"1_1","x":0.45,"y":0.55,"text":"5.1e-02","tone":"main"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"third"},{"id":"2_0","x":0.67,"y":0.2,"text":"?","tone":"mute"},{"id":"2_1","x":0.67,"y":0.55,"text":"?","tone":"mute"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"main"},{"from":"0_0","to":"1_1","tone":"main"},{"from":"0_1","to":"1_0","tone":"main"},{"from":"0_1","to":"1_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[46,5,47,7,8,9],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-2.083","tone":"second"},{"label":"myna","value":"-1.839","tone":"third"}]},{"caption":{"en":"Minute 3, sound 'trill'. For the myna the two totals add up to 5.62e-02, log -2.878.","hi-Latn":"Minute 3, awaaz 'trill'. myna ke liye dono totals ka sum 5.62e-02 hai, log -2.878."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"1.5e-01","tone":"mute"},{"id":"0_1","x":0.23,"y":0.55,"text":"2.0e-01","tone":"mute"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.1e-01","tone":"second"},{"id":"1_1","x":0.45,"y":0.55,"text":"5.1e-02","tone":"second"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"2.2e-02","tone":"main"},{"id":"2_1","x":0.67,"y":0.55,"text":"3.4e-02","tone":"main"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"third"},{"id":"3_0","x":0.89,"y":0.2,"text":"?","tone":"mute"},{"id":"3_1","x":0.89,"y":0.55,"text":"?","tone":"mute"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"1_0","to":"2_0","tone":"main"},{"from":"1_0","to":"2_1","tone":"main"},{"from":"1_1","to":"2_0","tone":"main"},{"from":"1_1","to":"2_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[48,11,49,13,14,15],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-2.865","tone":"second"},{"label":"myna","value":"-2.878","tone":"third"}]},{"caption":{"en":"Minute 4, sound 'alarm'. For the myna the two totals add up to 1.10e-02, log -4.509.","hi-Latn":"Minute 4, awaaz 'alarm'. myna ke liye dono totals ka sum 1.10e-02 hai, log -4.509."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"0_0","x":0.23,"y":0.2,"text":"1.5e-01","tone":"mute"},{"id":"0_1","x":0.23,"y":0.55,"text":"2.0e-01","tone":"mute"},{"id":"s0","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"1_0","x":0.45,"y":0.2,"text":"1.1e-01","tone":"mute"},{"id":"1_1","x":0.45,"y":0.55,"text":"5.1e-02","tone":"mute"},{"id":"s1","x":0.45,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.67,"y":0.2,"text":"2.2e-02","tone":"second"},{"id":"2_1","x":0.67,"y":0.55,"text":"3.4e-02","tone":"second"},{"id":"s2","x":0.67,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.89,"y":0.2,"text":"2.9e-03","tone":"main"},{"id":"3_1","x":0.89,"y":0.55,"text":"8.1e-03","tone":"main"},{"id":"s3","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"2_0","to":"3_0","tone":"main"},{"from":"2_0","to":"3_1","tone":"main"},{"from":"2_1","to":"3_0","tone":"main"},{"from":"2_1","to":"3_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[50,17,51,19,20,21],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-4.298","tone":"second"},{"label":"myna","value":"-4.509","tone":"third"}]},{"caption":{"en":"Minute 5, sound 'alarm'. For the myna the two totals add up to 2.10e-03, log -6.167.","hi-Latn":"Minute 5, awaaz 'alarm'. myna ke liye dono totals ka sum 2.10e-03 hai, log -6.167."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"1_0","x":0.23,"y":0.2,"text":"1.1e-01","tone":"mute"},{"id":"1_1","x":0.23,"y":0.55,"text":"5.1e-02","tone":"mute"},{"id":"s1","x":0.23,"y":0.88,"text":"chirp","tone":"mute"},{"id":"2_0","x":0.45,"y":0.2,"text":"2.2e-02","tone":"mute"},{"id":"2_1","x":0.45,"y":0.55,"text":"3.4e-02","tone":"mute"},{"id":"s2","x":0.45,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.67,"y":0.2,"text":"2.9e-03","tone":"second"},{"id":"3_1","x":0.67,"y":0.55,"text":"8.1e-03","tone":"second"},{"id":"s3","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.89,"y":0.2,"text":"6.0e-04","tone":"main"},{"id":"4_1","x":0.89,"y":0.55,"text":"1.5e-03","tone":"main"},{"id":"s4","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_0","to":"3_1","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"3_0","to":"4_0","tone":"main"},{"from":"3_0","to":"4_1","tone":"main"},{"from":"3_1","to":"4_0","tone":"main"},{"from":"3_1","to":"4_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[52,23,53,25,26,27],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-5.157","tone":"second"},{"label":"myna","value":"-6.167","tone":"third"}]},{"caption":{"en":"Minute 6, no sound, only the mood may change. For the myna the two totals add up to 2.10e-03, log -6.167.","hi-Latn":"Minute 6, awaaz nahi, sirf mood badal sakta hai. myna ke liye dono totals ka sum 2.10e-03 hai, log -6.167."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"2_0","x":0.23,"y":0.2,"text":"2.2e-02","tone":"mute"},{"id":"2_1","x":0.23,"y":0.55,"text":"3.4e-02","tone":"mute"},{"id":"s2","x":0.23,"y":0.88,"text":"trill","tone":"mute"},{"id":"3_0","x":0.45,"y":0.2,"text":"2.9e-03","tone":"mute"},{"id":"3_1","x":0.45,"y":0.55,"text":"8.1e-03","tone":"mute"},{"id":"s3","x":0.45,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.67,"y":0.2,"text":"6.0e-04","tone":"second"},{"id":"4_1","x":0.67,"y":0.55,"text":"1.5e-03","tone":"second"},{"id":"s4","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.89,"y":0.2,"text":"1.1e-03","tone":"main"},{"id":"5_1","x":0.89,"y":0.55,"text":"9.6e-04","tone":"main"},{"id":"s5","x":0.89,"y":0.88,"text":"lost","tone":"third"}],"edges":[{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_0","to":"3_1","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_1","tone":"mute"},{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"4_0","to":"5_0","tone":"main"},{"from":"4_0","to":"5_1","tone":"main"},{"from":"4_1","to":"5_0","tone":"main"},{"from":"4_1","to":"5_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[54,29,55,31,32,33],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-5.157","tone":"second"},{"label":"myna","value":"-6.167","tone":"third"}]},{"caption":{"en":"Minute 7, sound 'alarm'. For the myna the two totals add up to 4.23e-04, log -7.768.","hi-Latn":"Minute 7, awaaz 'alarm'. myna ke liye dono totals ka sum 4.23e-04 hai, log -7.768."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"3_0","x":0.23,"y":0.2,"text":"2.9e-03","tone":"mute"},{"id":"3_1","x":0.23,"y":0.55,"text":"8.1e-03","tone":"mute"},{"id":"s3","x":0.23,"y":0.88,"text":"alarm","tone":"mute"},{"id":"4_0","x":0.45,"y":0.2,"text":"6.0e-04","tone":"mute"},{"id":"4_1","x":0.45,"y":0.55,"text":"1.5e-03","tone":"mute"},{"id":"s4","x":0.45,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.67,"y":0.2,"text":"1.1e-03","tone":"second"},{"id":"5_1","x":0.67,"y":0.55,"text":"9.6e-04","tone":"second"},{"id":"s5","x":0.67,"y":0.88,"text":"lost","tone":"mute"},{"id":"6_0","x":0.89,"y":0.2,"text":"1.0e-04","tone":"main"},{"id":"6_1","x":0.89,"y":0.55,"text":"3.2e-04","tone":"main"},{"id":"s6","x":0.89,"y":0.88,"text":"alarm","tone":"third"}],"edges":[{"from":"3_0","to":"4_0","tone":"mute"},{"from":"3_0","to":"4_1","tone":"mute"},{"from":"3_1","to":"4_0","tone":"mute"},{"from":"3_1","to":"4_1","tone":"mute"},{"from":"4_0","to":"5_0","tone":"mute"},{"from":"4_0","to":"5_1","tone":"mute"},{"from":"4_1","to":"5_0","tone":"mute"},{"from":"4_1","to":"5_1","tone":"mute"},{"from":"5_0","to":"6_0","tone":"main"},{"from":"5_0","to":"6_1","tone":"main"},{"from":"5_1","to":"6_0","tone":"main"},{"from":"5_1","to":"6_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[56,35,57,37,38,39],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-6.040","tone":"second"},{"label":"myna","value":"-7.768","tone":"third"}]},{"caption":{"en":"Minute 8, sound 'trill'. For the myna the two totals add up to 1.46e-04, log -8.832.","hi-Latn":"Minute 8, awaaz 'trill'. myna ke liye dono totals ka sum 1.46e-04 hai, log -8.832."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.05,"y":0.2,"text":"calm","tone":"mute"},{"id":"m1","x":0.05,"y":0.55,"text":"alert","tone":"mute"},{"id":"4_0","x":0.23,"y":0.2,"text":"6.0e-04","tone":"mute"},{"id":"4_1","x":0.23,"y":0.55,"text":"1.5e-03","tone":"mute"},{"id":"s4","x":0.23,"y":0.88,"text":"alarm","tone":"mute"},{"id":"5_0","x":0.45,"y":0.2,"text":"1.1e-03","tone":"mute"},{"id":"5_1","x":0.45,"y":0.55,"text":"9.6e-04","tone":"mute"},{"id":"s5","x":0.45,"y":0.88,"text":"lost","tone":"mute"},{"id":"6_0","x":0.67,"y":0.2,"text":"1.0e-04","tone":"second"},{"id":"6_1","x":0.67,"y":0.55,"text":"3.2e-04","tone":"second"},{"id":"s6","x":0.67,"y":0.88,"text":"alarm","tone":"mute"},{"id":"7_0","x":0.89,"y":0.2,"text":"7.0e-05","tone":"main"},{"id":"7_1","x":0.89,"y":0.55,"text":"7.6e-05","tone":"main"},{"id":"s7","x":0.89,"y":0.88,"text":"trill","tone":"third"}],"edges":[{"from":"4_0","to":"5_0","tone":"mute"},{"from":"4_0","to":"5_1","tone":"mute"},{"from":"4_1","to":"5_0","tone":"mute"},{"from":"4_1","to":"5_1","tone":"mute"},{"from":"5_0","to":"6_0","tone":"mute"},{"from":"5_0","to":"6_1","tone":"mute"},{"from":"5_1","to":"6_0","tone":"mute"},{"from":"5_1","to":"6_1","tone":"mute"},{"from":"6_0","to":"7_0","tone":"main"},{"from":"6_0","to":"7_1","tone":"main"},{"from":"6_1","to":"7_0","tone":"main"},{"from":"6_1","to":"7_1","tone":"main"}],"title":{"en":"Total chance so far, by mood now","hi-Latn":"Ab tak ka kul chance, abhi ke mood se"}},{"type":"plot","x":[0.5,9.5],"y":[-11,0.5],"marks":[58,41,59,43,44,45],"xLabel":"minute","yLabel":"log chance"}],"readouts":[{"label":"koel","value":"-7.317","tone":"second"},{"label":"myna","value":"-8.832","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the chance of a long sound list when the moods behind it are hidden?",
+    "back": "Keep one total per mood: the chance of the sounds so far with this mood now. Each step mixes the totals with the transition matrix, then multiplies by the emission. Hold them as logs, so nothing becomes 0."
+  },
+  "related": [
+    "ml-who-owns-this-call",
+    "ml-likeliest-path-of-shopper",
+    "ml-look-back-guess-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat bhar kaunsi chidiya gaayi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `K S M n` hai. Phir har species ke liye `1 + S + S` lines hain: uski `starts` row, `trans` ki `S` rows aur `emits` ki `S` rows. Case ki aakhri line mein `n` awaazein hain.",
+      "output_format": "Har case ke liye ek line: `K` log chances 6 decimals ke saath (`-inf` ki jagah `impossible`), phir sabse achhi species ka index. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ K ≤ 4`\n- `1 ≤ S, M ≤ 6`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`\n- `every row of chances adds up to 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek minute aur ek species hamesha hoti hai.",
+        "ties": "Sabse badi value se 0.000001 ke andar wale log chances barabar hain; sabse chhota index jeetta hai.",
+        "no_answer": "Log chance -inf ho to impossible print hota hai; sab aise hon to index -1 hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Moods ki lists `S` ki power `n` hain, par jo do lists ek hi mood par khatam hoti hain unka aage ka hisaab ek hi hai. Har minute ke baad har mood ke liye kaunsa ek number yaad rakhna kaafi hai?",
+        "Har mood ke liye ab tak ki awaazon ka kul chance rakho, jab abhi wahi mood ho. Agla minute in `S` numbers ko `trans` se milata hai aur phir `emit` se guna karta hai.",
+        "Ye totals float ke liye bahut chhote ho jaate hain, aur ek mood ka total doosre se 400 zero chhota hokar bhi baad mein kaam aa sakta hai. Har total ka log rakho, aur log ke andar jodne ke liye pehle sabse bada number bahar nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chance ko das-hazaarve hisson ke poore number mein badlo aur exact totals ko Python ke asimit whole numbers mein rakho; log sirf ant mein lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har mood ke total ka log minute dar minute aage le jao, sab species ke liye ek saath, aur log ke andar jodte waqt sabse bada term bahar nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein doosra minute kho gaya, isliye species 0 wahan sirf moods milati hai: uska chance 0.1935 hai, aur species 1 ka 0.24. Case 2 mein akela mood awaaz 1 kabhi nahi deta, isliye raat impossible hai."
+            },
+            {
+              "explanation": "Species 0 aur 1 ek jaisi hain, isliye barabar hain aur chhota index 0 jeetta hai. Species 2 mood 0 se shuru hoti hai, jo awaaz 2 kabhi nahi deta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dabbon ki do rows, har mood ki ek, aath minute tak. Lines har mood ka total agle minute ke har mood tak le jaati hain. Neeche do species ka log chance minute dar minute girta hai aur ek upar rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab peeche ke moods chhupe hon, to awaazon ki lambi list ka chance kaise nikalte hain?",
+        "back": "Har mood ka ek total rakho: ab tak ki awaazon ka chance, jab abhi yahi mood ho. Har step totals ko transition matrix se milata hai, phir emission se guna karta hai. Inhe log mein rakho, taaki kuch 0 na bane."
+      }
+    }
+  }
+}

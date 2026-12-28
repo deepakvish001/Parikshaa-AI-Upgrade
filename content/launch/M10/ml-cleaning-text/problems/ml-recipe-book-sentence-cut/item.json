@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-book-sentence-cut",
+  "version": 1,
+  "title": "Where a recipe sentence really ends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sentence-split",
+      "word-split"
+    ],
+    "patterns": [
+      "rule-based-splitting",
+      "text-scan"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the classic idea of cutting text into sentences and words by rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `k` and then the `k` short forms; then the text. In the input file a danda is written as the six characters `\\u0964`; the program turns it into the real character before it calls your function.",
+  "output_format": "For every case one line: the number of sentences and then the number of words of each.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 50, a short form has 1 to 10 letters a-z, all different`\n- `1 ≤ length of a text line`\n- `all text lines together have at most 300000 characters`\n- `a text holds a-z A-Z 0-9 , ; : ( ) - ' the end marks and single spaces, with no space at its ends`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "short_form",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 300000,
+      "note": "all texts together"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no sentence has a word, print a single 0.",
+    "case": "Capital and small letters are the same when a short form is looked up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-like-a-short-form.py"
+      },
+      "expect": "WA",
+      "why": "Only checks that the text before the dot ends with a short form, so a longer word such as `lagao` ending in a listed `ao` is taken for one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-after-the-dot.py"
+      },
+      "expect": "WA",
+      "why": "Calls a dot decimal when a digit follows it, although no digit stands before it, so `ruko.2 cup` stays one sentence."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-a-lone-dash.py"
+      },
+      "expect": "WA",
+      "why": "Counts every piece between spaces, also a dash or a quote with no letter or digit in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dots-in-a-run-forgiven.py"
+      },
+      "expect": "WA",
+      "why": "Tests the first dot of a run against the short forms, so `Rs...` does not end the sentence."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 rs tbsp\nPaneer Rs. 90.50 ka hai. Kya 2 tbsp. ghee kaafi hai? Haan\\u0964 Bas\n",
+          "expected": "4 5 6 1 1\n",
+          "explanation": "The dots in `Rs.`, `90.50` and `tbsp.` end nothing. The real ends are the dot after `hai`, the `?` and the danda; `Bas` is left over and is a sentence too."
+        },
+        {
+          "input": "2\n1 no\nStep no. 3: aata gundho!! ... Phir 10 min ruko.\n0\n?!\n",
+          "expected": "2 5 4\n0\n",
+          "explanation": "`!!` ends the first sentence, `...` then closes a sentence with no word, which is left out. The second text has no word at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n1 a\n.\n",
+          "note": "one dot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0\n.5 cup dahi 2.\n0\n7.7\n",
+          "note": "a dot at the very start and digits at the very end"
+        },
+        {
+          "input": "2\n0\n\\u0964\\u0964\n0\nAata lo\\u0964Paani lo\\u0964\n",
+          "note": "only dandas, and a danda without a space after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 rs no ao\nDoors. Kursno. Jaldi lagao. Rs. 5 no. 2\n",
+          "note": "words that only end like a short form"
+        },
+        {
+          "input": "1\n1 gm\nRuko.2 cup lo. Aata 500. Phir 5gm.2 baar\n",
+          "note": "a digit on one side of the dot only"
+        },
+        {
+          "input": "1\n2 rs tsp\nKitne Rs... bolo. Do tsp.! Bas tsp.\n",
+          "note": "a run after a short form always ends"
+        },
+        {
+          "input": "1\n0\nStep 1 - aata, - namak (thoda) ' . - . Phir: 'tel'\n",
+          "note": "pieces without a letter or a digit"
+        },
+        {
+          "input": "1\n2 dr rs\n(DR. Rao) ne RS.20 diye. x-rs. 5 Dr.Rao ka\n",
+          "note": "capital letters in a short form, brackets and quotes beside it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          12,
+          "raw"
+        ],
+        [
+          14,
+          60,
+          20,
+          "raw"
+        ],
+        [
+          15,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          30,
+          "raw"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          45000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          900,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          145000,
+          "letters"
+        ],
+        [
+          32,
+          1,
+          190000,
+          "dots"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First only decide, for every run of end marks, whether it ends a sentence. Leave the words for later.",
+    "For a dot you need its two neighbours, and then the letters to its left up to the first character that is not a letter.",
+    "Remember where the current sentence began. At each true end cut the text there and move the beginning past the whole run. After the walk one more piece is waiting."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "Walk one character at a time, build the current word by hand, and compare each dot's letters with every short form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Visit only the runs of end marks, judge each by its neighbours and the letters to its left, cut the text at the true ends and count the pieces that hold a letter or a digit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A short recipe text lies in a grid, one character a box. A cursor jumps from mark to mark; true ends cut the text into coloured sentences, other dots are passed by, and bars show the words of each sentence.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":["recipe","bill"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A dot between the digits 1 and 5: not an end.","hi-Latn":"Digits 1 aur 5 ke beech ka dot: end nahi."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"third","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[0,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"0","tone":"main"}]},{"caption":{"en":"The letters before the dot are lo, not in the list: an end. Sentence 1 has 5 words.","hi-Latn":"Dot se pehle ke letters lo hain, list mein nahi: end. Sentence 1 mein 5 words hain."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"good"},{"label":"Sentences","value":"1","tone":"main"}]},{"caption":{"en":"The letters before the dot are Dr, a short form: not an end.","hi-Latn":"Dot se pehle ke letters Dr hain, short form: end nahi."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good",null,null,null,"third","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"1","tone":"main"}]},{"caption":{"en":"2 marks side by side: always an end. Sentence 2 has 4 words.","hi-Latn":"2 marks saath saath: hamesha end. Sentence 2 mein 4 words hain."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["second","second","second","good","good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,4,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"!!","tone":"good"},{"label":"Sentences","value":"2","tone":"main"}]},{"caption":{"en":"The letters before the dot are tsp, a short form: not an end.","hi-Latn":"Dot se pehle ke letters tsp hain, short form: end nahi."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["second","second","second","good","good",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"third","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,4,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"2","tone":"main"}]},{"caption":{"en":"A single ?: always an end. Sentence 3 has 5 words.","hi-Latn":"Akela ?: hamesha end. Sentence 3 mein 5 words hain."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["second","second","second","good","good","main","main","main","main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main","main","main","good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,4,5,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"?","tone":"good"},{"label":"Sentences","value":"3","tone":"main"}]},{"caption":{"en":"The danda, code point 0964: always an end. Sentence 4 has 1 word.","hi-Latn":"Danda, code point 0964: hamesha end. Sentence 4 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["second","second","second","good","good","main","main","main","main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main","main","main","good","second","second","second","second","second"],["good","mute","mute","mute",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,4,5,1,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"0964","tone":"good"},{"label":"Sentences","value":"4","tone":"main"}]},{"caption":{"en":"The text is over, so the rest is a sentence too. Sentence 5 has 1 word.","hi-Latn":"Text khatam, isliye bacha hua bhi ek sentence hai. Sentence 5 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","o",null,"1",".","5",null,"k","g",null,"a","l","o","o",null,"l"],["o",".",null,"D","r",".",null,"R","a","o",":",null,"t","e","l",null],["k","a","m","!","!",null,"K","y","a",null,"m","i","r","c","h",null],["2",null,"t","s","p",".",null,"h","a","i","?",null,"H","a","a","n"],["0964","B","a","s",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["main","good","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["second","second","second","good","good","main","main","main","main","main","main","main","main","main","main","main"],["main","main","main","main","main","main","main","main","main","main","good","second","second","second","second","second"],["good","main","main","main",null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[5,4,5,1,1,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"none","tone":"good"},{"label":"Sentences","value":"5","tone":"main"}]}]},{"frames":[{"caption":{"en":"The letters before the dot are Rs, a short form: not an end.","hi-Latn":"Dot se pehle ke letters Rs hain, short form: end nahi."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,"third","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[0,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"0","tone":"main"}]},{"caption":{"en":"A dot between the digits 0 and 2: not an end.","hi-Latn":"Digits 0 aur 2 ke beech ka dot: end nahi."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,"third",null,null,null,"third","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[0,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"0","tone":"main"}]},{"caption":{"en":"The letters before the dot are ki, not in the list: an end. Sentence 1 has 4 words.","hi-Latn":"Dot se pehle ke letters ki hain, list mein nahi: end. Sentence 1 mein 4 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"good"},{"label":"Sentences","value":"1","tone":"main"}]},{"caption":{"en":"The letters before the dot are no, a short form: not an end.","hi-Latn":"Dot se pehle ke letters no hain, short form: end nahi."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good",null,null,null,null,null,null,null,null,"third","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,0,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"third"},{"label":"Sentences","value":"1","tone":"main"}]},{"caption":{"en":"The danda, code point 0964: always an end. Sentence 2 has 4 words.","hi-Latn":"Danda, code point 0964: hamesha end. Sentence 2 mein 4 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,4,0,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"0964","tone":"good"},{"label":"Sentences","value":"2","tone":"main"}]},{"caption":{"en":"The letters before the dot are Doors, not in the list: an end. Sentence 3 has 1 word.","hi-Latn":"Dot se pehle ke letters Doors hain, list mein nahi: end. Sentence 3 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["good","main","main","main","main","main","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,4,1,0,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":".","tone":"good"},{"label":"Sentences","value":"3","tone":"main"}]},{"caption":{"en":"A single ?: always an end. Sentence 4 has 1 word.","hi-Latn":"Akela ?: hamesha end. Sentence 4 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["good","main","main","main","main","main","good","second","second","second","second","second","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,4,1,1,0,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"?","tone":"good"},{"label":"Sentences","value":"4","tone":"main"}]},{"caption":{"en":"3 marks side by side: always an end. Sentence 5 has 1 word.","hi-Latn":"3 marks saath saath: hamesha end. Sentence 5 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["good","main","main","main","main","main","good","second","second","second","second","second","good","main","main","main"],["good","good","good","mute","mute","mute","mute","mute","mute",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,4,1,1,1,0],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"...","tone":"good"},{"label":"Sentences","value":"5","tone":"main"}]},{"caption":{"en":"The text is over, so the rest is a sentence too. Sentence 6 has 1 word.","hi-Latn":"Text khatam, isliye bacha hua bhi ek sentence hai. Sentence 6 mein 1 words hain."},"panels":[{"type":"cells","rows":[["D","a","l",null,"R","s",".",null,"8","0",".","2","5",null,"k","i"],[".",null,"G","h","e","e",null,"n","o",".",null,"1",null,"h","a","i"],["0964","D","o","o","r","s",".",null,"b","a","n","d","?",null,"R","s"],[".",".",".",null,"k","i","t","n","e",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","main","main","main","main","main","main","main","main","main"],["good","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],["good","main","main","main","main","main","good","second","second","second","second","second","good","main","main","main"],["good","good","good","second","second","second","second","second","second",null,null,null,null,null,null,null]],"title":{"en":"The text, one character a box","hi-Latn":"Text, har box mein ek character"}},{"type":"bars","names":["s1","s2","s3","s4","s5","s6"],"values":[4,4,1,1,1,1],"range":[0,7],"tones":["main","second","main","second","main","second"],"title":{"en":"Words in each sentence","hi-Latn":"Har sentence ke words"}}],"readouts":[{"label":"Mark","value":"none","tone":"good"},{"label":"Sentences","value":"6","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a dot not end a sentence?",
+    "back": "When it stands between two digits, as in 90.50, or when the whole letter stretch before it is a known short form, as in Rs. Marks side by side are judged as one run."
+  },
+  "related": [
+    "ml-chat-tidy-one-line",
+    "ml-chat-links-and-smileys",
+    "ml-reviews-to-equal-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe ka vaakya sach mein kahan khatam hota hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `k` aur phir `k` short forms; phir text. Input file mein danda chhe characters `\\u0964` se likha hai; program tumhare function ko bulane se pehle use asli character bana deta hai.",
+      "output_format": "Har case ke liye ek line: sentences ki ginti aur phir har ek ke words ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 50, a short form has 1 to 10 letters a-z, all different`\n- `1 ≤ length of a text line`\n- `all text lines together have at most 300000 characters`\n- `a text holds a-z A-Z 0-9 , ; : ( ) - ' the end marks and single spaces, with no space at its ends`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi sentence mein word nahi hai, to sirf 0 print karo.",
+        "case": "Short form dekhte waqt capital aur small letters barabar hain."
+      },
+      "hints": [
+        "Pehle sirf ye tay karo ki end marks ka har run sentence khatam karta hai ya nahi. Words baad mein dekhna.",
+        "Dot ke liye uske dono padosi chahiye, aur phir uske left ke letters, pehle aise character tak jo letter nahi hai.",
+        "Yaad rakho ki abhi ka sentence kahan shuru hua. Har sachche end par text ko wahan kaato aur shuruaat ko poore run ke paar le jao. Chalne ke baad ek tukda aur baaki hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek character chalo, abhi ka word haath se banao, aur har dot ke letters ko har short form se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf end marks ke runs par jao, har ek ko uske padosi aur left ke letters se parkho, sachche ends par text kaato aur letter ya digit wale tukde gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Rs.`, `90.50` aur `tbsp.` ke dots kuch khatam nahi karte. Asli ends hain `hai` ke baad ka dot, `?` aur danda; `Bas` bacha hua hai aur wo bhi sentence hai."
+            },
+            {
+              "explanation": "`!!` pehla sentence khatam karta hai, phir `...` bina word ka sentence band karta hai, jo chhod diya jaata hai. Doosre text mein ek bhi word nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota recipe text grid mein hai, har box mein ek character. Cursor mark se mark par koodta hai; sachche ends text ko rangeen sentences mein kaatte hain, baaki dots chhod diye jaate hain, aur bars har sentence ke words dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Dot kab sentence khatam nahi karta?",
+        "back": "Jab wo do digits ke beech ho, jaise 90.50, ya jab uske pehle ke letters ka poora tukda jaana hua short form ho, jaise Rs. Saath khade marks ek run maan kar dekhe jaate hain."
+      }
+    }
+  }
+}

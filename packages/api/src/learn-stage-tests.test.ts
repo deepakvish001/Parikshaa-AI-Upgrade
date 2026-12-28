@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, EMPTY_PROBLEM_EXTRAS, type CodeQuestion, type OrgId, type StageTestAttemptView, type StageTestList } from "@parikshaa/core";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
-import { LearnStageTestsStore, learnScoped, pgliteExecutor, PracticeStore, practiceLearner, PrepStore, readLearnerData, practiceStaff, type StageTestDraft } from "@parikshaa/store";
+import { LearnStageTestsStore, learnScoped, pgliteExecutor, PracticeStore, practiceLearner, PrepStore, readLearnerData, practiceStaff, VisualStore, type StageTestDraft } from "@parikshaa/store";
 import type { LearnLanes } from "./learn-lanes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -216,6 +216,16 @@ describe("an attempt", () => {
     expect(JSON.stringify(p)).not.toMatch(/HIDDEN|How reserved|A hint/);
     expect(await ok("GET", `${T}/attempts/${first}/problems/reserved-a1?textLang=hi-Latn`, token["Asha"]!)).toMatchObject({ title: "reserved-a1 hinglish me", textLanguage: "hi-Latn" });
     await refused(403, "editorial_locked", "GET", `${T}/attempts/${first}/problems/reserved-a1/visuals/walk`, token["Asha"]!);
+    // A scene comes with the statement, so it is there while the test runs; and nowhere outside the attempt.
+    const store = new VisualStore(pgliteExecutor(db));
+    const [{ id: problemId }] = (await asOwner(`SELECT id FROM practice_problems WHERE slug = 'reserved-a1'`)) as [{ id: string }];
+    const doc = { schema: "parikshaa.visual/scene@1" };
+    const scene = { key: "scene", kind: "scene", source: "authored", lockedWith: "statement", alt: { en: "The picture under it" }, size: { w: 640, h: 360 }, doc, hash: "c".repeat(64), bytes: 40, frames: 1 } as const;
+    await store.replaceFor(pgliteExecutor(db), org, { kind: "problem", id: problemId }, { slug: "reserved-a1", version: 1 }, [scene]);
+    expect((await ok("GET", `${T}/attempts/${first}/problems/reserved-a1`, token["Asha"]!)).visuals).toMatchObject([{ key: "scene", kind: "scene" }]);
+    expect(await ok("GET", `${T}/attempts/${first}/problems/reserved-a1/visuals/scene`, token["Asha"]!)).toMatchObject({ kind: "scene", doc });
+    await refused(404, "not_found", "GET", `${T}/attempts/${first}/problems/reserved-a1/visuals/scene`, token["Bala"]!);
+    await refused(404, "not_found", "GET", `${S}/problems/reserved-a1/visuals/scene`, token["Asha"]!);
   });
 
   it("opens its set to its own learner alone, and to nobody by another way", async () => {

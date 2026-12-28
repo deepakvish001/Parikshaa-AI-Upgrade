@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shared-day-uneven-births",
+  "version": 1,
+  "title": "Shared birthdays when some days are busier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "probability",
+      "counting"
+    ],
+    "patterns": [
+      "dp-over-values",
+      "scaled-recurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story, numbers and tests; the classic idea is the birthday count with days that are not equally likely.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `d` and `q`; then the `d` values of `births`; then the `q` values of `sizes`.",
+  "output_format": "For every case one line with `q` chances in the order of `sizes`, each with 9 decimals, separated by spaces. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40000`\n- `the sum of d over all cases ≤ 40000`\n- `1 ≤ q ≤ 50`\n- `1 ≤ size ≤ 1000`\n- `0 ≤ births[j] ≤ 100000, at least one is not 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "births",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day with births and at least one size.",
+    "no_answer": "A size larger than the number of days with births gives 1.",
+    "floating": "The chances are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-clash-chance.py"
+      },
+      "expect": "WA",
+      "why": "Finds the right chance that two children clash and then uses the formula for equal days with it, which is exact only for two children."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-days-equal.py"
+      },
+      "expect": "WA",
+      "why": "Gives every day with births the same chance and ignores how busy it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-factorial-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the order of the children until the end, where a tiny sum meets a factorial that is infinite in floats."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 4\n1 1 2\n2 3 1 4\n3 2\n5 0 5\n2 3\n",
+          "expected": "0.375000000 0.812500000 0.000000000 1.000000000\n0.500000000 1.000000000\n",
+          "explanation": "The chances are 0.25, 0.25 and 0.5. Two children share with 0.0625 + 0.0625 + 0.25 = 0.375. Three all differ in 6 orders of 0.03125 each, so they share with 0.8125. In case 2 only two days have births."
+        },
+        {
+          "input": "1\n4 2\n4 3 2 1\n2 3\n",
+          "expected": "0.300000000 0.700000000\n",
+          "explanation": "The chances are 0.4, 0.3, 0.2, 0.1. Two share with 0.16 + 0.09 + 0.04 + 0.01 = 0.3. The four sets of three days give 0.024 + 0.012 + 0.008 + 0.006 = 0.05, times 6 orders is 0.3, so three share with 0.7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n1\n",
+          "note": "one day, one child"
+        },
+        {
+          "input": "1\n1 3\n1\n2 1 1000\n",
+          "note": "one day, more children"
+        },
+        {
+          "input": "1\n2 3\n1 3\n3 2 1\n",
+          "note": "two days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n100000 1 100000\n1000 3 4 2\n",
+          "note": "the largest class on very few days"
+        },
+        {
+          "input": "1\n6 3\n0 0 9 0 0 0\n1 2 6\n",
+          "note": "all births on one day, the others empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 6\n2 2 2 2 2 2\n1 2 3 5 6 7\n",
+          "note": "equal days, as many children as days and one more"
+        },
+        {
+          "input": "1\n8 5\n1 1 1 90 1 1 1 1\n2 3 4 8 9\n",
+          "note": "one very busy day"
+        },
+        {
+          "input": "1\n9 5\n3 0 4 0 0 5 0 6 0\n2 3 4 5 9\n",
+          "note": "empty days between the busy ones"
+        },
+        {
+          "input": "1\n5 7\n9 1 4 4 2\n5 2 5 1 3 2 4\n",
+          "note": "sizes with repeats, not in order"
+        },
+        {
+          "input": "2\n4 3\n1 2 3 4\n2 3 4\n4 3\n25000 50000 75000 100000\n2 3 4\n",
+          "note": "the same shares with small and with large counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          9,
+          "gaps"
+        ],
+        [
+          13,
+          30,
+          8,
+          8,
+          "equal"
+        ],
+        [
+          14,
+          30,
+          9,
+          9,
+          "spike"
+        ],
+        [
+          15,
+          20,
+          11,
+          11,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          10,
+          12,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          10000,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          260,
+          "season"
+        ],
+        [
+          32,
+          8,
+          5000,
+          300,
+          "season"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With equal days, each new child had the same chance to stay clear whatever days were taken. Why is that no longer true here?",
+    "Go day by day instead of child by child. A day is used by nobody or by exactly one child of the class. Keep, for every group size `k`, what the days so far add up to.",
+    "Let `a[k]` be the chance that `k` children all have different days among the days seen so far. A new day with chance `p` can belong to any one of the `k` children: add `k * p * a[k - 1]`, using the old values. Every `a[k]` stays between 0 and 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^d * d) for each case",
+      "space": "O(d)",
+      "summary": "List every set of days that a class could use without sharing, with exact fractions, and count the orders of the children on it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d * largest size), one vector step a day",
+      "space": "O(largest size)",
+      "summary": "Go through the days and keep, for every group size, the chance that so many children have different days among those seen; one vector update a day answers all sizes at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of seven weekdays by seven weekdays shows the chance of each pair of birth days for two children, with the shared days on the diagonal. As births gather on a few days, the diagonal grows. The control sets the class size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Children in the class","hi-Latn":"Class mein bachche"},"values":["3","4","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Thursday has 14.3% of the births. The diagonal adds up to 14.3%: two children share a day. In a class of 3, some two share with chance 0.388.","hi-Latn":"Thursday par 14.3% janm hain. Diagonal ka jod 14.3% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.388 chance se share karte hain."},"panels":[{"type":"cells","rows":[[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[14.3,14.3,14.3,14.3,14.3,14.3,14.3],"range":[0,45],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.143","tone":"main"},{"label":"Class of 3","value":"0.388","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 18.0% of the births. The diagonal adds up to 14.5%: two children share a day. In a class of 3, some two share with chance 0.392.","hi-Latn":"Thursday par 18.0% janm hain. Diagonal ka jod 14.5% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.392 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.6,1.7,1.9,2.3,1.9,1.7,1.6],[1.7,1.7,1.9,2.4,2,1.8,1.7],[1.9,1.9,2.1,2.6,2.2,2,1.9],[2.3,2.4,2.6,3.2,2.7,2.5,2.3],[1.9,2,2.2,2.7,2.3,2.1,1.9],[1.7,1.8,2,2.5,2.1,1.9,1.7],[1.6,1.7,1.9,2.3,1.9,1.7,1.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[12.7,13.2,14.6,18,15.1,13.7,12.7],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.145","tone":"main"},{"label":"Class of 3","value":"0.392","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 21.6% of the births. The diagonal adds up to 15.1%: two children share a day. In a class of 3, some two share with chance 0.405.","hi-Latn":"Thursday par 21.6% janm hain. Diagonal ka jod 15.1% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.405 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.2,1.4,1.7,2.4,1.8,1.5,1.2],[1.4,1.5,1.8,2.6,1.9,1.6,1.4],[1.7,1.8,2.2,3.2,2.4,2,1.7],[2.4,2.6,3.2,4.7,3.4,2.8,2.4],[1.8,1.9,2.4,3.4,2.5,2.1,1.8],[1.5,1.6,2,2.8,2.1,1.7,1.5],[1.2,1.4,1.7,2.4,1.8,1.5,1.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[11.2,12.1,15,21.6,15.9,13.1,11.2],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.151","tone":"main"},{"label":"Class of 3","value":"0.405","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 25.3% of the births. The diagonal adds up to 16.2%: two children share a day. In a class of 3, some two share with chance 0.426.","hi-Latn":"Thursday par 25.3% janm hain. Diagonal ka jod 16.2% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.426 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.9,1.1,1.5,2.4,1.6,1.2,0.9],[1.1,1.2,1.7,2.8,1.8,1.4,1.1],[1.5,1.7,2.3,3.9,2.6,1.9,1.5],[2.4,2.8,3.9,6.4,4.2,3.2,2.4],[1.6,1.8,2.6,4.2,2.8,2.1,1.6],[1.2,1.4,1.9,3.2,2.1,1.5,1.2],[0.9,1.1,1.5,2.4,1.6,1.2,0.9]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[9.6,11,15.3,25.3,16.7,12.4,9.6],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.162","tone":"main"},{"label":"Class of 3","value":"0.426","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 29.0% of the births. The diagonal adds up to 17.6%: two children share a day. In a class of 3, some two share with chance 0.454.","hi-Latn":"Thursday par 29.0% janm hain. Diagonal ka jod 17.6% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.454 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.6,0.8,1.3,2.3,1.4,1,0.6],[0.8,1,1.6,2.9,1.7,1.2,0.8],[1.3,1.6,2.4,4.5,2.7,1.9,1.3],[2.3,2.9,4.5,8.4,5.1,3.4,2.3],[1.4,1.7,2.7,5.1,3.1,2.1,1.4],[1,1.2,1.9,3.4,2.1,1.4,1],[0.6,0.8,1.3,2.3,1.4,1,0.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[8,9.9,15.6,29,17.6,11.8,8],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.176","tone":"main"},{"label":"Class of 3","value":"0.454","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 32.7% of the births. The diagonal adds up to 19.5%: two children share a day. In a class of 3, some two share with chance 0.489.","hi-Latn":"Thursday par 32.7% janm hain. Diagonal ka jod 19.5% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.489 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.4,0.6,1,2.1,1.2,0.7,0.4],[0.6,0.8,1.4,2.9,1.6,1,0.6],[1,1.4,2.6,5.2,2.9,1.8,1],[2.1,2.9,5.2,10.7,6,3.7,2.1],[1.2,1.6,2.9,6,3.4,2.1,1.2],[0.7,1,1.8,3.7,2.1,1.3,0.7],[0.4,0.6,1,2.1,1.2,0.7,0.4]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[6.5,8.8,16,32.7,18.4,11.2,6.5],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.195","tone":"main"},{"label":"Class of 3","value":"0.489","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 36.3% of the births. The diagonal adds up to 21.7%: two children share a day. In a class of 3, some two share with chance 0.530.","hi-Latn":"Thursday par 36.3% janm hain. Diagonal ka jod 21.7% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.530 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.2,0.4,0.8,1.8,0.9,0.5,0.2],[0.4,0.6,1.3,2.8,1.5,0.8,0.4],[0.8,1.3,2.7,5.9,3.1,1.7,0.8],[1.8,2.8,5.9,13.2,7,3.9,1.8],[0.9,1.5,3.1,7,3.7,2,0.9],[0.5,0.8,1.7,3.9,2,1.1,0.5],[0.2,0.4,0.8,1.8,0.9,0.5,0.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[4.9,7.8,16.3,36.3,19.2,10.6,4.9],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.217","tone":"main"},{"label":"Class of 3","value":"0.530","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]},{"caption":{"en":"Thursday has 40.0% of the births. The diagonal adds up to 24.4%: two children share a day. In a class of 3, some two share with chance 0.577.","hi-Latn":"Thursday par 40.0% janm hain. Diagonal ka jod 24.4% hai: do bachchon ka din ek hai. 3 ki class mein koi do 0.577 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.1,0.2,0.6,1.3,0.7,0.3,0.1],[0.2,0.4,1.1,2.7,1.3,0.7,0.2],[0.6,1.1,2.8,6.7,3.3,1.7,0.6],[1.3,2.7,6.7,16,8,4,1.3],[0.7,1.3,3.3,8,4,2,0.7],[0.3,0.7,1.7,4,2,1,0.3],[0.1,0.2,0.6,1.3,0.7,0.3,0.1]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[3.3,6.7,16.7,40,20,10,3.3],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.244","tone":"main"},{"label":"Class of 3","value":"0.577","tone":"good"},{"label":"With equal days","value":"0.388","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Thursday has 14.3% of the births. The diagonal adds up to 14.3%: two children share a day. In a class of 4, some two share with chance 0.650.","hi-Latn":"Thursday par 14.3% janm hain. Diagonal ka jod 14.3% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.650 chance se share karte hain."},"panels":[{"type":"cells","rows":[[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[14.3,14.3,14.3,14.3,14.3,14.3,14.3],"range":[0,45],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.143","tone":"main"},{"label":"Class of 4","value":"0.650","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 18.0% of the births. The diagonal adds up to 14.5%: two children share a day. In a class of 4, some two share with chance 0.655.","hi-Latn":"Thursday par 18.0% janm hain. Diagonal ka jod 14.5% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.655 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.6,1.7,1.9,2.3,1.9,1.7,1.6],[1.7,1.7,1.9,2.4,2,1.8,1.7],[1.9,1.9,2.1,2.6,2.2,2,1.9],[2.3,2.4,2.6,3.2,2.7,2.5,2.3],[1.9,2,2.2,2.7,2.3,2.1,1.9],[1.7,1.8,2,2.5,2.1,1.9,1.7],[1.6,1.7,1.9,2.3,1.9,1.7,1.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[12.7,13.2,14.6,18,15.1,13.7,12.7],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.145","tone":"main"},{"label":"Class of 4","value":"0.655","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 21.6% of the births. The diagonal adds up to 15.1%: two children share a day. In a class of 4, some two share with chance 0.669.","hi-Latn":"Thursday par 21.6% janm hain. Diagonal ka jod 15.1% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.669 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.2,1.4,1.7,2.4,1.8,1.5,1.2],[1.4,1.5,1.8,2.6,1.9,1.6,1.4],[1.7,1.8,2.2,3.2,2.4,2,1.7],[2.4,2.6,3.2,4.7,3.4,2.8,2.4],[1.8,1.9,2.4,3.4,2.5,2.1,1.8],[1.5,1.6,2,2.8,2.1,1.7,1.5],[1.2,1.4,1.7,2.4,1.8,1.5,1.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[11.2,12.1,15,21.6,15.9,13.1,11.2],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.151","tone":"main"},{"label":"Class of 4","value":"0.669","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 25.3% of the births. The diagonal adds up to 16.2%: two children share a day. In a class of 4, some two share with chance 0.691.","hi-Latn":"Thursday par 25.3% janm hain. Diagonal ka jod 16.2% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.691 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.9,1.1,1.5,2.4,1.6,1.2,0.9],[1.1,1.2,1.7,2.8,1.8,1.4,1.1],[1.5,1.7,2.3,3.9,2.6,1.9,1.5],[2.4,2.8,3.9,6.4,4.2,3.2,2.4],[1.6,1.8,2.6,4.2,2.8,2.1,1.6],[1.2,1.4,1.9,3.2,2.1,1.5,1.2],[0.9,1.1,1.5,2.4,1.6,1.2,0.9]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[9.6,11,15.3,25.3,16.7,12.4,9.6],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.162","tone":"main"},{"label":"Class of 4","value":"0.691","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 29.0% of the births. The diagonal adds up to 17.6%: two children share a day. In a class of 4, some two share with chance 0.719.","hi-Latn":"Thursday par 29.0% janm hain. Diagonal ka jod 17.6% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.719 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.6,0.8,1.3,2.3,1.4,1,0.6],[0.8,1,1.6,2.9,1.7,1.2,0.8],[1.3,1.6,2.4,4.5,2.7,1.9,1.3],[2.3,2.9,4.5,8.4,5.1,3.4,2.3],[1.4,1.7,2.7,5.1,3.1,2.1,1.4],[1,1.2,1.9,3.4,2.1,1.4,1],[0.6,0.8,1.3,2.3,1.4,1,0.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[8,9.9,15.6,29,17.6,11.8,8],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.176","tone":"main"},{"label":"Class of 4","value":"0.719","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 32.7% of the births. The diagonal adds up to 19.5%: two children share a day. In a class of 4, some two share with chance 0.753.","hi-Latn":"Thursday par 32.7% janm hain. Diagonal ka jod 19.5% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.753 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.4,0.6,1,2.1,1.2,0.7,0.4],[0.6,0.8,1.4,2.9,1.6,1,0.6],[1,1.4,2.6,5.2,2.9,1.8,1],[2.1,2.9,5.2,10.7,6,3.7,2.1],[1.2,1.6,2.9,6,3.4,2.1,1.2],[0.7,1,1.8,3.7,2.1,1.3,0.7],[0.4,0.6,1,2.1,1.2,0.7,0.4]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[6.5,8.8,16,32.7,18.4,11.2,6.5],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.195","tone":"main"},{"label":"Class of 4","value":"0.753","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 36.3% of the births. The diagonal adds up to 21.7%: two children share a day. In a class of 4, some two share with chance 0.791.","hi-Latn":"Thursday par 36.3% janm hain. Diagonal ka jod 21.7% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.791 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.2,0.4,0.8,1.8,0.9,0.5,0.2],[0.4,0.6,1.3,2.8,1.5,0.8,0.4],[0.8,1.3,2.7,5.9,3.1,1.7,0.8],[1.8,2.8,5.9,13.2,7,3.9,1.8],[0.9,1.5,3.1,7,3.7,2,0.9],[0.5,0.8,1.7,3.9,2,1.1,0.5],[0.2,0.4,0.8,1.8,0.9,0.5,0.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[4.9,7.8,16.3,36.3,19.2,10.6,4.9],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.217","tone":"main"},{"label":"Class of 4","value":"0.791","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]},{"caption":{"en":"Thursday has 40.0% of the births. The diagonal adds up to 24.4%: two children share a day. In a class of 4, some two share with chance 0.832.","hi-Latn":"Thursday par 40.0% janm hain. Diagonal ka jod 24.4% hai: do bachchon ka din ek hai. 4 ki class mein koi do 0.832 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.1,0.2,0.6,1.3,0.7,0.3,0.1],[0.2,0.4,1.1,2.7,1.3,0.7,0.2],[0.6,1.1,2.8,6.7,3.3,1.7,0.6],[1.3,2.7,6.7,16,8,4,1.3],[0.7,1.3,3.3,8,4,2,0.7],[0.3,0.7,1.7,4,2,1,0.3],[0.1,0.2,0.6,1.3,0.7,0.3,0.1]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[3.3,6.7,16.7,40,20,10,3.3],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.244","tone":"main"},{"label":"Class of 4","value":"0.832","tone":"good"},{"label":"With equal days","value":"0.650","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Thursday has 14.3% of the births. The diagonal adds up to 14.3%: two children share a day. In a class of 5, some two share with chance 0.850.","hi-Latn":"Thursday par 14.3% janm hain. Diagonal ka jod 14.3% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.850 chance se share karte hain."},"panels":[{"type":"cells","rows":[[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2],[2,2,2,2,2,2,2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[14.3,14.3,14.3,14.3,14.3,14.3,14.3],"range":[0,45],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.143","tone":"main"},{"label":"Class of 5","value":"0.850","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 18.0% of the births. The diagonal adds up to 14.5%: two children share a day. In a class of 5, some two share with chance 0.853.","hi-Latn":"Thursday par 18.0% janm hain. Diagonal ka jod 14.5% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.853 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.6,1.7,1.9,2.3,1.9,1.7,1.6],[1.7,1.7,1.9,2.4,2,1.8,1.7],[1.9,1.9,2.1,2.6,2.2,2,1.9],[2.3,2.4,2.6,3.2,2.7,2.5,2.3],[1.9,2,2.2,2.7,2.3,2.1,1.9],[1.7,1.8,2,2.5,2.1,1.9,1.7],[1.6,1.7,1.9,2.3,1.9,1.7,1.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[12.7,13.2,14.6,18,15.1,13.7,12.7],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.145","tone":"main"},{"label":"Class of 5","value":"0.853","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 21.6% of the births. The diagonal adds up to 15.1%: two children share a day. In a class of 5, some two share with chance 0.863.","hi-Latn":"Thursday par 21.6% janm hain. Diagonal ka jod 15.1% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.863 chance se share karte hain."},"panels":[{"type":"cells","rows":[[1.2,1.4,1.7,2.4,1.8,1.5,1.2],[1.4,1.5,1.8,2.6,1.9,1.6,1.4],[1.7,1.8,2.2,3.2,2.4,2,1.7],[2.4,2.6,3.2,4.7,3.4,2.8,2.4],[1.8,1.9,2.4,3.4,2.5,2.1,1.8],[1.5,1.6,2,2.8,2.1,1.7,1.5],[1.2,1.4,1.7,2.4,1.8,1.5,1.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[11.2,12.1,15,21.6,15.9,13.1,11.2],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.151","tone":"main"},{"label":"Class of 5","value":"0.863","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 25.3% of the births. The diagonal adds up to 16.2%: two children share a day. In a class of 5, some two share with chance 0.877.","hi-Latn":"Thursday par 25.3% janm hain. Diagonal ka jod 16.2% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.877 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.9,1.1,1.5,2.4,1.6,1.2,0.9],[1.1,1.2,1.7,2.8,1.8,1.4,1.1],[1.5,1.7,2.3,3.9,2.6,1.9,1.5],[2.4,2.8,3.9,6.4,4.2,3.2,2.4],[1.6,1.8,2.6,4.2,2.8,2.1,1.6],[1.2,1.4,1.9,3.2,2.1,1.5,1.2],[0.9,1.1,1.5,2.4,1.6,1.2,0.9]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[9.6,11,15.3,25.3,16.7,12.4,9.6],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.162","tone":"main"},{"label":"Class of 5","value":"0.877","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 29.0% of the births. The diagonal adds up to 17.6%: two children share a day. In a class of 5, some two share with chance 0.895.","hi-Latn":"Thursday par 29.0% janm hain. Diagonal ka jod 17.6% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.895 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.6,0.8,1.3,2.3,1.4,1,0.6],[0.8,1,1.6,2.9,1.7,1.2,0.8],[1.3,1.6,2.4,4.5,2.7,1.9,1.3],[2.3,2.9,4.5,8.4,5.1,3.4,2.3],[1.4,1.7,2.7,5.1,3.1,2.1,1.4],[1,1.2,1.9,3.4,2.1,1.4,1],[0.6,0.8,1.3,2.3,1.4,1,0.6]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[8,9.9,15.6,29,17.6,11.8,8],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.176","tone":"main"},{"label":"Class of 5","value":"0.895","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 32.7% of the births. The diagonal adds up to 19.5%: two children share a day. In a class of 5, some two share with chance 0.915.","hi-Latn":"Thursday par 32.7% janm hain. Diagonal ka jod 19.5% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.915 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.4,0.6,1,2.1,1.2,0.7,0.4],[0.6,0.8,1.4,2.9,1.6,1,0.6],[1,1.4,2.6,5.2,2.9,1.8,1],[2.1,2.9,5.2,10.7,6,3.7,2.1],[1.2,1.6,2.9,6,3.4,2.1,1.2],[0.7,1,1.8,3.7,2.1,1.3,0.7],[0.4,0.6,1,2.1,1.2,0.7,0.4]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[6.5,8.8,16,32.7,18.4,11.2,6.5],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.195","tone":"main"},{"label":"Class of 5","value":"0.915","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 36.3% of the births. The diagonal adds up to 21.7%: two children share a day. In a class of 5, some two share with chance 0.935.","hi-Latn":"Thursday par 36.3% janm hain. Diagonal ka jod 21.7% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.935 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.2,0.4,0.8,1.8,0.9,0.5,0.2],[0.4,0.6,1.3,2.8,1.5,0.8,0.4],[0.8,1.3,2.7,5.9,3.1,1.7,0.8],[1.8,2.8,5.9,13.2,7,3.9,1.8],[0.9,1.5,3.1,7,3.7,2,0.9],[0.5,0.8,1.7,3.9,2,1.1,0.5],[0.2,0.4,0.8,1.8,0.9,0.5,0.2]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[4.9,7.8,16.3,36.3,19.2,10.6,4.9],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.217","tone":"main"},{"label":"Class of 5","value":"0.935","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]},{"caption":{"en":"Thursday has 40.0% of the births. The diagonal adds up to 24.4%: two children share a day. In a class of 5, some two share with chance 0.955.","hi-Latn":"Thursday par 40.0% janm hain. Diagonal ka jod 24.4% hai: do bachchon ka din ek hai. 5 ki class mein koi do 0.955 chance se share karte hain."},"panels":[{"type":"cells","rows":[[0.1,0.2,0.6,1.3,0.7,0.3,0.1],[0.2,0.4,1.1,2.7,1.3,0.7,0.2],[0.6,1.1,2.8,6.7,3.3,1.7,0.6],[1.3,2.7,6.7,16,8,4,1.3],[0.7,1.3,3.3,8,4,2,0.7],[0.3,0.7,1.7,4,2,1,0.3],[0.1,0.2,0.6,1.3,0.7,0.3,0.1]],"tones":[["main",null,null,null,null,null,null],[null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main"]],"rowNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"colNames":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"title":{"en":"Two children, percent","hi-Latn":"Do bachche, percent"}},{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[3.3,6.7,16.7,40,20,10,3.3],"range":[0,45],"tones":["mute","mute","third","third","third","mute","mute"],"title":{"en":"Births, percent","hi-Latn":"Janm, percent"}}],"readouts":[{"label":"Two children","value":"0.244","tone":"main"},{"label":"Class of 5","value":"0.955","tone":"good"},{"label":"With equal days","value":"0.850","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the chance that n people share no day when the days are not equally likely?",
+    "back": "Go over the days, not the people. Let a[k] be the chance that k people have different days among those seen. A day with chance p gives a[k] += k * p * a[k - 1], from old values. All a[k] stay between 0 and 1."
+  },
+  "related": [
+    "ml-same-jersey-number-match",
+    "ml-clinic-chairs-line-up",
+    "ml-squad-with-enough-bowlers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch dinon par zyada janm, to saajha birthday",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `d` aur `q`; phir `births` ki `d` values; phir `sizes` ki `q` values.",
+      "output_format": "Har case ke liye ek line jisme `sizes` ke order mein `q` chances hain, har ek 9 decimals ke saath, beech mein space. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40000`\n- `the sum of d over all cases ≤ 40000`\n- `1 ≤ q ≤ 50`\n- `1 ≤ size ≤ 1000`\n- `0 ≤ births[j] ≤ 100000, at least one is not 0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din mein janm hamesha hote hain aur kam se kam ek size hoti hai.",
+        "no_answer": "Janm wale dinon ki ginti se badi size ka jawab 1 hai.",
+        "floating": "Chances 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Barabar dinon mein har naye bachche ke bachne ka chance wahi tha, chahe kaunse bhi din liye gaye hon. Yahan ye sach kyun nahi raha?",
+        "Bachche ke hisaab se nahi, din ke hisaab se chalo. Ek din ko class mein ya koi nahi leta ya theek ek bachcha. Har group size `k` ke liye rakho ki ab tak ke dinon se kya jama hua.",
+        "Maan lo `a[k]` iska chance hai ki `k` bachchon ke din alag alag hain aur sab ab tak dekhe gaye dinon mein hain. Chance `p` wala naya din `k` bachchon mein se kisi ek ka ho sakta hai: purani values se `k * p * a[k - 1]` jodo. Har `a[k]` 0 aur 1 ke beech rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon ka har wo set likho jise class bina share kiye use kar sakti hai, exact fractions ke saath, aur us par bachchon ke orders gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dinon par chalo aur har group size ke liye rakho ki utne bachchon ke din dekhe gaye dinon mein alag alag hone ka chance kya hai; har din ek vector update se saari sizes ka jawab ek saath mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chances 0.25, 0.25 aur 0.5 hain. Do bachche 0.0625 + 0.0625 + 0.25 = 0.375 se share karte hain. Teen alag hone ke 6 orders hain, har ek 0.03125, isliye share 0.8125 hai. Case 2 mein sirf do dinon mein janm hain."
+            },
+            {
+              "explanation": "Chances 0.4, 0.3, 0.2, 0.1 hain. Do 0.16 + 0.09 + 0.04 + 0.01 = 0.3 se share karte hain. Teen dinon ke chaar sets 0.024 + 0.012 + 0.008 + 0.006 = 0.05 dete hain, 6 orders ke saath 0.3, isliye teen 0.7 se share karte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat weekdays guna saat weekdays ki table do bachchon ke janm dinon ki har jodi ka chance dikhati hai, saajhe din diagonal par hain. Janm jab kuch dinon par jamte hain, diagonal badhta hai. Control se class size badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Din barabar chance wale na hon, to n logon ke din alag hone ka chance kaise nikalte hain?",
+        "back": "Logon par nahi, dinon par chalo. a[k] iska chance hai ki k logon ke din dekhe gaye dinon mein alag hain. Chance p wala din a[k] += k * p * a[k - 1] deta hai, purani values se. Saare a[k] 0 aur 1 ke beech rehte hain."
+      }
+    }
+  }
+}

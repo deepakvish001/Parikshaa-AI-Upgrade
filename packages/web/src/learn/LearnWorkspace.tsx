@@ -328,6 +328,8 @@ const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.Problem
 const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
 const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
 
+/** The interactive picture under an ML problem's statement: a chunk of its own, for the problems that have one. */
+const ProblemScene = lazy(() => import("./problem-scene.tsx"));
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -732,6 +734,11 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
+      {problem.visuals?.some((v) => v.kind === "scene" && !v.takenDown) === true ? (
+        <Suspense fallback={<div className="lw-scene-wait" />}>
+          <ProblemScene problem={problem} />
+        </Suspense>
+      ) : null}
       {q.kind === "code" ? <CodeSections question={q} /> : null}
       {test === null ? (
         <Suspense fallback={null}>
@@ -909,7 +916,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
           <li key={entry.id} className="lw-hint lw-open">
             <b className="lw-hint-h">{fill(t(LW.hintN), { n: entry.hintLevel ?? 0 })}</b>
             <div className="ln-md" data-content>
-              <Markdown source={entry.answer} />
+              <RichText source={entry.answer} />
             </div>
           </li>
         ))}

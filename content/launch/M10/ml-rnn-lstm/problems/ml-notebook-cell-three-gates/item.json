@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-notebook-cell-three-gates",
+  "version": 1,
+  "title": "The three-gate cell that came out wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences"
+    ],
+    "patterns": [
+      "long-short-term-memory",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the classic idea is the long short-term memory cell of Hochreiter and Schmidhuber (1997) with a forget gate.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `T`, `d` and `k`; then `n * T` lines with the words, all of note 1 in time order, then all of note 2, and so on; `n` lines with the rows of `h0`; `n` lines with the rows of `c0`; `d` lines with the rows of `W`, `4 * k` numbers each; `k` lines with the rows of `U`, `4 * k` numbers each; and one line with the `4 * k` numbers of `b`.",
+  "output_format": "For every case `n` lines: the `k` numbers of the last hidden state and then the `k` numbers of the last cell state, all with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ T ≤ 100`\n- `1 ≤ d ≤ 20`\n- `1 ≤ k ≤ 32`\n- `n * T * d ≤ 100000`\n- `-20 ≤ every number ≤ 20, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note with at least one word.",
+    "floating": "Numbers are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-cut-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the order of the four parts but still shows the cell state without tanh."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-tanh-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the hidden state but still takes the output gate's numbers for the new content."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hidden-from-the-old-cell.py"
+      },
+      "expect": "WA",
+      "why": "Makes the hidden state from the cell state before this word was written into it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1.0\n0.0\n2.0\n0.0 0.0 1.0 0.0\n0.0 0.0 0.0 0.0\n0.0 0.0 0.0 0.0\n",
+          "expected": "0.440565 1.380797\n",
+          "explanation": "All gates are 0.5 and the new content is tanh(1) = 0.761594. The cell is 0.5 times 2 plus 0.5 times 0.761594 = 1.380797, and the hidden state is half of tanh(1.380797)."
+        },
+        {
+          "input": "1\n1 2 1 2\n1.0\n0.0\n0.0 0.0\n3.0 -1.0\n0.0 0.0 0.0 0.0 1.0 -1.0 0.0 0.0\n0.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0\n0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0\n20.0 20.0 20.0 -20.0 0.0 0.0 20.0 20.0\n",
+          "expected": "0.998920 -0.761594 3.761594 -1.000000\n",
+          "explanation": "The forget gate is fully open, so the first cell only gains: 3 + tanh(1) = 3.761594, and the silent second word adds nothing. The second input gate is shut, so its cell stays at -1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n0\n0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "1\n1 1 1 1\n1\n0.5\n-0.8\n0.1 0.7 1.3 -0.9\n0.4 -0.6 0.2 1.1\n0 0.1 0.2 0.3\n",
+          "note": "four different parts, one step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1\n20\n-20\n20\n20\n20 -20 20 20\n-20 20 20 20\n20 20 -20 20\n",
+          "note": "largest numbers everywhere"
+        },
+        {
+          "input": "1\n1 6 1 1\n1\n1\n1\n1\n1\n1\n0\n0\n0 0 20 0\n0 0 0 0\n20 20 0 20\n",
+          "note": "the cell counts up by one at every word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n0\n0\n0 1 -1 1\n0 0 0 0\n0 0 0 0\n",
+          "note": "one word: the output gate and the content differ"
+        },
+        {
+          "input": "1\n1 3 2 2\n1 0\n0 1\n-1 1\n0.3 -0.3\n1 -1\n0.5 0 1 0 1 0.5 0 1\n0 0.5 0 1 -1 1 1 0\n1 -1 0.5 0 0 2 1 -1\n0 1 -1 0.5 1 0 0 1\n0 0 0 0 0 0 0 0\n",
+          "note": "the hidden state feeds back through a matrix that is not square"
+        },
+        {
+          "input": "1\n1 1 1 2\n0.5\n0 0\n9 -9\n0 0 1 1 1 -1 1 1\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n",
+          "note": "forget gate shut: the old cell is lost"
+        },
+        {
+          "input": "1\n2 1 1 1\n1\n1\n0.2\n0.2\n5\n-5\n1 1 1 1\n1 1 1 1\n0 0 0 0\n",
+          "note": "two notes that differ only in their old cell"
+        },
+        {
+          "input": "1\n1 2 1 1\n1\n1\n0.4\n7\n2 2 2 0\n0 0 0 0\n0 0 0 -20\n",
+          "note": "output gate shut, cell large"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          4,
+          4,
+          3,
+          "keep"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          3,
+          3,
+          "short"
+        ],
+        [
+          14,
+          20,
+          1,
+          9,
+          2,
+          5,
+          "one"
+        ],
+        [
+          15,
+          20,
+          2,
+          7,
+          3,
+          2,
+          "loud"
+        ],
+        [
+          16,
+          20,
+          3,
+          5,
+          2,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          30,
+          6,
+          32,
+          "full"
+        ],
+        [
+          22,
+          1,
+          250,
+          100,
+          4,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          4,
+          6,
+          3,
+          5,
+          "keep"
+        ],
+        [
+          32,
+          6,
+          10,
+          12,
+          5,
+          8,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one word, one number a state, and weights you choose. Work the step out by hand and compare it with the program, line by line.",
+    "A gate is between 0 and 1. For a hidden number to pass 1, what must the gate be multiplied by? Compare that line with the last formula.",
+    "A cut into equal parts never complains about names. Read the four names on the left of the cut aloud and hold them against the order in the statement."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T k (d + k))",
+      "space": "O(k)",
+      "summary": "Follow one note at a time and work out every gate and both states number by number from the formulas."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n T k (d + k))",
+      "space": "O(n k)",
+      "summary": "Keep the one matrix product a step, name the four parts in the stated order, and pass the cell state through tanh before the output gate."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A cell state and a hidden state over ten words. Two words write into the cell, and the output gate opens only near the end. A table lists the gates of each word. The slider sets how much the forget gate keeps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"slider","label":{"en":"Forget gate","hi-Latn":"Forget gate"},"values":["0.3","0.9","1"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,10,0]],"tone":"mute"},{"type":"line","points":[[0,0],[1,0.01]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.01]],"tone":"main","big":true},{"type":"dots","points":[[1,0.0005]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719]],"tone":"second","dashed":true},{"type":"dots","points":[[2,0.9055]],"tone":"main","big":true},{"type":"dots","points":[[2,0.0719]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.2566]],"tone":"main","big":true},{"type":"dots","points":[[3,0.01256]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181]],"tone":"second","dashed":true},{"type":"dots","points":[[4,0.08199]],"tone":"main","big":true},{"type":"dots","points":[[4,0.008181]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316]],"tone":"second","dashed":true},{"type":"dots","points":[[5,0.7446]],"tone":"main","big":true},{"type":"dots","points":[[5,0.0316]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446],[6,0.2134]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316],[6,0.01051]],"tone":"second","dashed":true},{"type":"dots","points":[[6,0.2134]],"tone":"main","big":true},{"type":"dots","points":[[6,0.01051]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446],[6,0.2134],[7,0.07901]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316],[6,0.01051],[7,0.007885]],"tone":"second","dashed":true},{"type":"dots","points":[[7,0.07901]],"tone":"main","big":true},{"type":"dots","points":[[7,0.007885]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446],[6,0.2134],[7,0.07901],[8,0.0237]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316],[6,0.01051],[7,0.007885],[8,0.02133]],"tone":"second","dashed":true},{"type":"dots","points":[[8,0.0237]],"tone":"main","big":true},{"type":"dots","points":[[8,0.02133]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446],[6,0.2134],[7,0.07901],[8,0.0237],[9,0.002111]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316],[6,0.01051],[7,0.007885],[8,0.02133],[9,0.002006]],"tone":"second","dashed":true},{"type":"dots","points":[[9,0.002111]],"tone":"main","big":true},{"type":"dots","points":[[9,0.002006]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9055],[3,0.2566],[4,0.08199],[5,0.7446],[6,0.2134],[7,0.07901],[8,0.0237],[9,0.002111],[10,0.01063]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.0719],[3,0.01256],[4,0.008181],[5,0.0316],[6,0.01051],[7,0.007885],[8,0.02133],[9,0.002006],[10,0.00957]],"tone":"second","dashed":true},{"type":"dots","points":[[10,0.01063]],"tone":"main","big":true},{"type":"dots","points":[[10,0.00957]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219]],"tone":"second","dashed":true},{"type":"dots","points":[[2,0.9115]],"tone":"main","big":true},{"type":"dots","points":[[2,0.07219]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.8054]],"tone":"main","big":true},{"type":"dots","points":[[3,0.03335]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623]],"tone":"second","dashed":true},{"type":"dots","points":[[4,0.7298]],"tone":"main","big":true},{"type":"dots","points":[[4,0.0623]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401]],"tone":"second","dashed":true},{"type":"dots","points":[[5,1.377]],"tone":"main","big":true},{"type":"dots","points":[[5,0.04401]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377],[6,1.229]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401],[6,0.04212]],"tone":"second","dashed":true},{"type":"dots","points":[[6,1.229]],"tone":"main","big":true},{"type":"dots","points":[[6,0.04212]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377],[6,1.229],[7,1.121]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401],[6,0.04212],[7,0.0808]],"tone":"second","dashed":true},{"type":"dots","points":[[7,1.121]],"tone":"main","big":true},{"type":"dots","points":[[7,0.0808]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377],[6,1.229],[7,1.121],[8,1.009]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401],[6,0.04212],[7,0.0808],[8,0.6889]],"tone":"second","dashed":true},{"type":"dots","points":[[8,1.009]],"tone":"main","big":true},{"type":"dots","points":[[8,0.6889]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377],[6,1.229],[7,1.121],[8,1.009],[9,0.9032]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401],[6,0.04212],[7,0.0808],[8,0.6889],[9,0.682]],"tone":"second","dashed":true},{"type":"dots","points":[[9,0.9032]],"tone":"main","big":true},{"type":"dots","points":[[9,0.682]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9115],[3,0.8054],[4,0.7298],[5,1.377],[6,1.229],[7,1.121],[8,1.009],[9,0.9032],[10,0.8229]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07219],[3,0.03335],[4,0.0623],[5,0.04401],[6,0.04212],[7,0.0808],[8,0.6889],[9,0.682],[10,0.609]],"tone":"second","dashed":true},{"type":"dots","points":[[10,0.8229]],"tone":"main","big":true},{"type":"dots","points":[[10,0.609]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223]],"tone":"second","dashed":true},{"type":"dots","points":[[2,0.9125]],"tone":"main","big":true},{"type":"dots","points":[[2,0.07223]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575]],"tone":"second","dashed":true},{"type":"dots","points":[[3,0.8975]],"tone":"main","big":true},{"type":"dots","points":[[3,0.03575]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175]],"tone":"second","dashed":true},{"type":"dots","points":[[4,0.9025]],"tone":"main","big":true},{"type":"dots","points":[[4,0.07175]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625]],"tone":"second","dashed":true},{"type":"dots","points":[[5,1.623]],"tone":"main","big":true},{"type":"dots","points":[[5,0.04625]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623],[6,1.613]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625],[6,0.04618]],"tone":"second","dashed":true},{"type":"dots","points":[[6,1.613]],"tone":"main","big":true},{"type":"dots","points":[[6,0.04618]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623],[6,1.613],[7,1.627]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625],[6,0.04618],[7,0.09257]],"tone":"second","dashed":true},{"type":"dots","points":[[7,1.627]],"tone":"main","big":true},{"type":"dots","points":[[7,0.09257]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623],[6,1.613],[7,1.627],[8,1.627]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625],[6,0.04618],[7,0.09257],[8,0.8331]],"tone":"second","dashed":true},{"type":"dots","points":[[8,1.627]],"tone":"main","big":true},{"type":"dots","points":[[8,0.8331]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623],[6,1.613],[7,1.627],[8,1.627],[9,1.623]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625],[6,0.04618],[7,0.09257],[8,0.8331],[9,0.8787]],"tone":"second","dashed":true},{"type":"dots","points":[[9,1.623]],"tone":"main","big":true},{"type":"dots","points":[[9,0.8787]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.01],[2,0.9125],[3,0.8975],[4,0.9025],[5,1.623],[6,1.613],[7,1.627],[8,1.627],[9,1.623],[10,1.633]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.0005],[2,0.07223],[3,0.03575],[4,0.07175],[5,0.04625],[6,0.04618],[7,0.09257],[8,0.8331],[9,0.8787],[10,0.8338]],"tone":"second","dashed":true},{"type":"dots","points":[[10,1.633]],"tone":"main","big":true},{"type":"dots","points":[[10,0.8338]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Word 1: the cell keeps 0.30 of 0.00, takes in 0.01 and holds 0.01. The hidden state shows 0.00.","hi-Latn":"Word 1: cell 0.30 hissa rakhti hai 0.00 ka, 0.01 leti hai, ab 0.01 hai. Hidden state 0.00 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,1,2,3,4],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null],["0.20",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.01","tone":"main"},{"label":"Hidden","value":"0.00","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 2: the cell keeps 0.30 of 0.01, takes in 0.90 and holds 0.91. The hidden state shows 0.07.","hi-Latn":"Word 2: cell 0.30 hissa rakhti hai 0.01 ka, 0.90 leti hai, ab 0.91 hai. Hidden state 0.07 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,5,6,7,8],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30",null,null,null,null,null,null,null,null],["0.05","0.95",null,null,null,null,null,null,null,null],["0.20","0.95",null,null,null,null,null,null,null,null],["0.05","0.10",null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.91","tone":"main"},{"label":"Hidden","value":"0.07","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 3: the cell keeps 0.30 of 0.91, takes in -0.01 and holds 0.26. The hidden state shows 0.01.","hi-Latn":"Word 3: cell 0.30 hissa rakhti hai 0.91 ka, -0.01 leti hai, ab 0.26 hai. Hidden state 0.01 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,9,10,11,12],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30",null,null,null,null,null,null,null],["0.05","0.95","0.05",null,null,null,null,null,null,null],["0.20","0.95","-0.30",null,null,null,null,null,null,null],["0.05","0.10","0.05",null,null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.26","tone":"main"},{"label":"Hidden","value":"0.01","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 4: the cell keeps 0.30 of 0.26, takes in 0.01 and holds 0.08. The hidden state shows 0.01.","hi-Latn":"Word 4: cell 0.30 hissa rakhti hai 0.26 ka, 0.01 leti hai, ab 0.08 hai. Hidden state 0.01 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,13,14,15,16],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30",null,null,null,null,null,null],["0.05","0.95","0.05","0.05",null,null,null,null,null,null],["0.20","0.95","-0.30","0.10",null,null,null,null,null,null],["0.05","0.10","0.05","0.10",null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.08","tone":"main"},{"label":"Hidden","value":"0.01","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 5: the cell keeps 0.30 of 0.08, takes in 0.72 and holds 0.74. The hidden state shows 0.03.","hi-Latn":"Word 5: cell 0.30 hissa rakhti hai 0.08 ka, 0.72 leti hai, ab 0.74 hai. Hidden state 0.03 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,17,18,19,20],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30",null,null,null,null,null],["0.05","0.95","0.05","0.05","0.90",null,null,null,null,null],["0.20","0.95","-0.30","0.10","0.80",null,null,null,null,null],["0.05","0.10","0.05","0.10","0.05",null,null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.74","tone":"main"},{"label":"Hidden","value":"0.03","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 6: the cell keeps 0.30 of 0.74, takes in -0.01 and holds 0.21. The hidden state shows 0.01.","hi-Latn":"Word 6: cell 0.30 hissa rakhti hai 0.74 ka, -0.01 leti hai, ab 0.21 hai. Hidden state 0.01 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,21,22,23,24],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30","0.30",null,null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05",null,null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20",null,null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05",null,null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.21","tone":"main"},{"label":"Hidden","value":"0.01","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 7: the cell keeps 0.30 of 0.21, takes in 0.01 and holds 0.08. The hidden state shows 0.01.","hi-Latn":"Word 7: cell 0.30 hissa rakhti hai 0.21 ka, 0.01 leti hai, ab 0.08 hai. Hidden state 0.01 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,25,26,27,28],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30","0.30","0.30",null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05",null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30",null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10",null,null,null]],"tones":[[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.08","tone":"main"},{"label":"Hidden","value":"0.01","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 8: the cell keeps 0.30 of 0.08, takes in 0.00 and holds 0.02. The hidden state shows 0.02.","hi-Latn":"Word 8: cell 0.30 hissa rakhti hai 0.08 ka, 0.00 leti hai, ab 0.02 hai. Hidden state 0.02 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,29,30,31,32],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30",null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05",null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00",null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90",null,null]],"tones":[[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.02","tone":"main"},{"label":"Hidden","value":"0.02","tone":"second"},{"label":"Output gate","value":"0.90"}]},{"caption":{"en":"Word 9: the cell keeps 0.30 of 0.02, takes in -0.01 and holds 0.00. The hidden state shows 0.00.","hi-Latn":"Word 9: cell 0.30 hissa rakhti hai 0.02 ka, -0.01 leti hai, ab 0.00 hai. Hidden state 0.00 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,33,34,35,36],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30",null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05",null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10",null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95",null]],"tones":[[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.00","tone":"main"},{"label":"Hidden","value":"0.00","tone":"second"},{"label":"Output gate","value":"0.95"}]},{"caption":{"en":"Word 10: the cell keeps 0.30 of 0.00, takes in 0.01 and holds 0.01. The hidden state shows 0.01.","hi-Latn":"Word 10: cell 0.30 hissa rakhti hai 0.00 ka, 0.01 leti hai, ab 0.01 hai. Hidden state 0.01 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,37,38,39,40],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30","0.30"],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05","0.05"],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10","0.20"],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95","0.90"]],"tones":[[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.01","tone":"main"},{"label":"Hidden","value":"0.01","tone":"second"},{"label":"Output gate","value":"0.90"}]}]},{"frames":[{"caption":{"en":"Word 1: the cell keeps 0.90 of 0.00, takes in 0.01 and holds 0.01. The hidden state shows 0.00.","hi-Latn":"Word 1: cell 0.90 hissa rakhti hai 0.00 ka, 0.01 leti hai, ab 0.01 hai. Hidden state 0.00 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,1,2,3,4],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null],["0.20",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.01","tone":"main"},{"label":"Hidden","value":"0.00","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 2: the cell keeps 0.90 of 0.01, takes in 0.90 and holds 0.91. The hidden state shows 0.07.","hi-Latn":"Word 2: cell 0.90 hissa rakhti hai 0.01 ka, 0.90 leti hai, ab 0.91 hai. Hidden state 0.07 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,41,42,43,44],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90",null,null,null,null,null,null,null,null],["0.05","0.95",null,null,null,null,null,null,null,null],["0.20","0.95",null,null,null,null,null,null,null,null],["0.05","0.10",null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.91","tone":"main"},{"label":"Hidden","value":"0.07","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 3: the cell keeps 0.90 of 0.91, takes in -0.01 and holds 0.81. The hidden state shows 0.03.","hi-Latn":"Word 3: cell 0.90 hissa rakhti hai 0.91 ka, -0.01 leti hai, ab 0.81 hai. Hidden state 0.03 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,45,46,47,48],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90",null,null,null,null,null,null,null],["0.05","0.95","0.05",null,null,null,null,null,null,null],["0.20","0.95","-0.30",null,null,null,null,null,null,null],["0.05","0.10","0.05",null,null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.81","tone":"main"},{"label":"Hidden","value":"0.03","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 4: the cell keeps 0.90 of 0.81, takes in 0.01 and holds 0.73. The hidden state shows 0.06.","hi-Latn":"Word 4: cell 0.90 hissa rakhti hai 0.81 ka, 0.01 leti hai, ab 0.73 hai. Hidden state 0.06 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,49,50,51,52],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90",null,null,null,null,null,null],["0.05","0.95","0.05","0.05",null,null,null,null,null,null],["0.20","0.95","-0.30","0.10",null,null,null,null,null,null],["0.05","0.10","0.05","0.10",null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.73","tone":"main"},{"label":"Hidden","value":"0.06","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 5: the cell keeps 0.90 of 0.73, takes in 0.72 and holds 1.38. The hidden state shows 0.04.","hi-Latn":"Word 5: cell 0.90 hissa rakhti hai 0.73 ka, 0.72 leti hai, ab 1.38 hai. Hidden state 0.04 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,53,54,55,56],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90",null,null,null,null,null],["0.05","0.95","0.05","0.05","0.90",null,null,null,null,null],["0.20","0.95","-0.30","0.10","0.80",null,null,null,null,null],["0.05","0.10","0.05","0.10","0.05",null,null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.38","tone":"main"},{"label":"Hidden","value":"0.04","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 6: the cell keeps 0.90 of 1.38, takes in -0.01 and holds 1.23. The hidden state shows 0.04.","hi-Latn":"Word 6: cell 0.90 hissa rakhti hai 1.38 ka, -0.01 leti hai, ab 1.23 hai. Hidden state 0.04 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,57,58,59,60],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90","0.90",null,null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05",null,null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20",null,null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05",null,null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.23","tone":"main"},{"label":"Hidden","value":"0.04","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 7: the cell keeps 0.90 of 1.23, takes in 0.01 and holds 1.12. The hidden state shows 0.08.","hi-Latn":"Word 7: cell 0.90 hissa rakhti hai 1.23 ka, 0.01 leti hai, ab 1.12 hai. Hidden state 0.08 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,61,62,63,64],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90","0.90","0.90",null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05",null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30",null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10",null,null,null]],"tones":[[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.12","tone":"main"},{"label":"Hidden","value":"0.08","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 8: the cell keeps 0.90 of 1.12, takes in 0.00 and holds 1.01. The hidden state shows 0.69.","hi-Latn":"Word 8: cell 0.90 hissa rakhti hai 1.12 ka, 0.00 leti hai, ab 1.01 hai. Hidden state 0.69 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,65,66,67,68],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90",null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05",null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00",null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90",null,null]],"tones":[[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.01","tone":"main"},{"label":"Hidden","value":"0.69","tone":"second"},{"label":"Output gate","value":"0.90"}]},{"caption":{"en":"Word 9: the cell keeps 0.90 of 1.01, takes in -0.01 and holds 0.90. The hidden state shows 0.68.","hi-Latn":"Word 9: cell 0.90 hissa rakhti hai 1.01 ka, -0.01 leti hai, ab 0.90 hai. Hidden state 0.68 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,69,70,71,72],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90",null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05",null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10",null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95",null]],"tones":[[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.90","tone":"main"},{"label":"Hidden","value":"0.68","tone":"second"},{"label":"Output gate","value":"0.95"}]},{"caption":{"en":"Word 10: the cell keeps 0.90 of 0.90, takes in 0.01 and holds 0.82. The hidden state shows 0.61.","hi-Latn":"Word 10: cell 0.90 hissa rakhti hai 0.90 ka, 0.01 leti hai, ab 0.82 hai. Hidden state 0.61 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,73,74,75,76],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90","0.90"],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05","0.05"],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10","0.20"],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95","0.90"]],"tones":[[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.82","tone":"main"},{"label":"Hidden","value":"0.61","tone":"second"},{"label":"Output gate","value":"0.90"}]}]},{"frames":[{"caption":{"en":"Word 1: the cell keeps 1.00 of 0.00, takes in 0.01 and holds 0.01. The hidden state shows 0.00.","hi-Latn":"Word 1: cell 1.00 hissa rakhti hai 0.00 ka, 0.01 leti hai, ab 0.01 hai. Hidden state 0.00 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,1,2,3,4],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null],["0.20",null,null,null,null,null,null,null,null,null],["0.05",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.01","tone":"main"},{"label":"Hidden","value":"0.00","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 2: the cell keeps 1.00 of 0.01, takes in 0.90 and holds 0.91. The hidden state shows 0.07.","hi-Latn":"Word 2: cell 1.00 hissa rakhti hai 0.01 ka, 0.90 leti hai, ab 0.91 hai. Hidden state 0.07 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,77,78,79,80],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00",null,null,null,null,null,null,null,null],["0.05","0.95",null,null,null,null,null,null,null,null],["0.20","0.95",null,null,null,null,null,null,null,null],["0.05","0.10",null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.91","tone":"main"},{"label":"Hidden","value":"0.07","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 3: the cell keeps 1.00 of 0.91, takes in -0.01 and holds 0.90. The hidden state shows 0.04.","hi-Latn":"Word 3: cell 1.00 hissa rakhti hai 0.91 ka, -0.01 leti hai, ab 0.90 hai. Hidden state 0.04 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,81,82,83,84],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00",null,null,null,null,null,null,null],["0.05","0.95","0.05",null,null,null,null,null,null,null],["0.20","0.95","-0.30",null,null,null,null,null,null,null],["0.05","0.10","0.05",null,null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.90","tone":"main"},{"label":"Hidden","value":"0.04","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 4: the cell keeps 1.00 of 0.90, takes in 0.01 and holds 0.90. The hidden state shows 0.07.","hi-Latn":"Word 4: cell 1.00 hissa rakhti hai 0.90 ka, 0.01 leti hai, ab 0.90 hai. Hidden state 0.07 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,85,86,87,88],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00",null,null,null,null,null,null],["0.05","0.95","0.05","0.05",null,null,null,null,null,null],["0.20","0.95","-0.30","0.10",null,null,null,null,null,null],["0.05","0.10","0.05","0.10",null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"0.90","tone":"main"},{"label":"Hidden","value":"0.07","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 5: the cell keeps 1.00 of 0.90, takes in 0.72 and holds 1.62. The hidden state shows 0.05.","hi-Latn":"Word 5: cell 1.00 hissa rakhti hai 0.90 ka, 0.72 leti hai, ab 1.62 hai. Hidden state 0.05 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,89,90,91,92],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00",null,null,null,null,null],["0.05","0.95","0.05","0.05","0.90",null,null,null,null,null],["0.20","0.95","-0.30","0.10","0.80",null,null,null,null,null],["0.05","0.10","0.05","0.10","0.05",null,null,null,null,null]],"tones":[[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.62","tone":"main"},{"label":"Hidden","value":"0.05","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 6: the cell keeps 1.00 of 1.62, takes in -0.01 and holds 1.61. The hidden state shows 0.05.","hi-Latn":"Word 6: cell 1.00 hissa rakhti hai 1.62 ka, -0.01 leti hai, ab 1.61 hai. Hidden state 0.05 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,93,94,95,96],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00","1.00",null,null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05",null,null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20",null,null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05",null,null,null,null]],"tones":[[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.61","tone":"main"},{"label":"Hidden","value":"0.05","tone":"second"},{"label":"Output gate","value":"0.05"}]},{"caption":{"en":"Word 7: the cell keeps 1.00 of 1.61, takes in 0.01 and holds 1.63. The hidden state shows 0.09.","hi-Latn":"Word 7: cell 1.00 hissa rakhti hai 1.61 ka, 0.01 leti hai, ab 1.63 hai. Hidden state 0.09 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,97,98,99,100],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00","1.00","1.00",null,null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05",null,null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30",null,null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10",null,null,null]],"tones":[[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"main",null,null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.63","tone":"main"},{"label":"Hidden","value":"0.09","tone":"second"},{"label":"Output gate","value":"0.10"}]},{"caption":{"en":"Word 8: the cell keeps 1.00 of 1.63, takes in 0.00 and holds 1.63. The hidden state shows 0.83.","hi-Latn":"Word 8: cell 1.00 hissa rakhti hai 1.63 ka, 0.00 leti hai, ab 1.63 hai. Hidden state 0.83 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,101,102,103,104],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00",null,null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05",null,null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00",null,null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90",null,null]],"tones":[[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,"main",null,null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.63","tone":"main"},{"label":"Hidden","value":"0.83","tone":"second"},{"label":"Output gate","value":"0.90"}]},{"caption":{"en":"Word 9: the cell keeps 1.00 of 1.63, takes in -0.01 and holds 1.62. The hidden state shows 0.88.","hi-Latn":"Word 9: cell 1.00 hissa rakhti hai 1.63 ka, -0.01 leti hai, ab 1.62 hai. Hidden state 0.88 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,105,106,107,108],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00",null],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05",null],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10",null],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95",null]],"tones":[[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,"main",null]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.62","tone":"main"},{"label":"Hidden","value":"0.88","tone":"second"},{"label":"Output gate","value":"0.95"}]},{"caption":{"en":"Word 10: the cell keeps 1.00 of 1.62, takes in 0.01 and holds 1.63. The hidden state shows 0.83.","hi-Latn":"Word 10: cell 1.00 hissa rakhti hai 1.62 ka, 0.01 leti hai, ab 1.63 hai. Hidden state 0.83 dikhati hai."},"panels":[{"type":"plot","x":[0,10],"y":[-0.3,2],"marks":[0,109,110,111,112],"xLabel":"word","yLabel":"value","title":{"en":"Cell: full line. Hidden: dashed","hi-Latn":"Cell: poori line. Hidden: dashed"}},{"type":"cells","rows":[["1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00","1.00"],["0.05","0.95","0.05","0.05","0.90","0.05","0.05","0.05","0.05","0.05"],["0.20","0.95","-0.30","0.10","0.80","-0.20","0.30","0.00","-0.10","0.20"],["0.05","0.10","0.05","0.10","0.05","0.05","0.10","0.90","0.95","0.90"]],"tones":[[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["forget","input","content","output"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Gates and content, word by word","hi-Latn":"Har word ke gates aur content"}}],"readouts":[{"label":"Cell","value":"1.63","tone":"main"},{"label":"Hidden","value":"0.83","tone":"second"},{"label":"Output gate","value":"0.90"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the two states of an LSTM, and how is one made from the other?",
+    "back": "The cell state keeps and adds: forget gate times old cell plus input gate times new content. The hidden state shows it: output gate times tanh of the cell, so it stays between -1 and 1."
+  },
+  "related": [
+    "ml-two-gates-song-memory",
+    "ml-announcement-state-diary",
+    "ml-padding-must-not-speak"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen gates wali cell jo galat nikli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `T`, `d` aur `k` ki hai; phir `n * T` lines mein words, pehle note 1 ke saare time ke kram mein, phir note 2 ke, aur aage bhi aise hi; `n` lines mein `h0` ki rows; `n` lines mein `c0` ki rows; `d` lines mein `W` ki rows, har ek mein `4 * k` numbers; `k` lines mein `U` ki rows, har ek mein `4 * k` numbers; aur ek line mein `b` ke `4 * k` numbers.",
+      "output_format": "Har case ke liye `n` lines: aakhri hidden state ke `k` numbers aur phir aakhri cell state ke `k` numbers, sab 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ T ≤ 100`\n- `1 ≤ d ≤ 20`\n- `1 ≤ k ≤ 32`\n- `n * T * d ≤ 100000`\n- `-20 ≤ every number ≤ 20, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note hamesha hota hai, aur usme kam se kam ek word.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek word, state mein ek number, aur apni pasand ke weights lo. Ek step haath se nikalo aur program se line dar line milao.",
+        "Gate 0 aur 1 ke beech hota hai. Hidden number 1 se upar jaaye, iske liye gate kis cheez se guna hona chahiye? Us line ko aakhri formula se milao.",
+        "Barabar hisson mein kaatna naamon par kabhi shikayat nahi karta. Kaat ke left mein likhe chaaron naam zor se padho aur statement ke kram se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek note lo aur har gate aur dono states formulas se number dar number nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step ka ek hi matrix product rakho, chaar hisson ko bataye hue kram mein naam do, aur output gate se pehle cell state ko tanh se guzaaro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare gates 0.5 hain aur naya content tanh(1) = 0.761594 hai. Cell 0.5 guna 2 plus 0.5 guna 0.761594 = 1.380797 hai, aur hidden state tanh(1.380797) ka aadha hai."
+            },
+            {
+              "explanation": "Forget gate poora khula hai, isliye pehli cell sirf badhti hai: 3 + tanh(1) = 3.761594, aur chup doosra word kuch nahi jodta. Doosra input gate band hai, isliye uski cell -1 par rehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das words par ek cell state aur ek hidden state. Do words cell mein likhte hain, aur output gate sirf ant ke paas khulta hai. Table har word ke gates dikhati hai. Slider tay karta hai ki forget gate kitna rakhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "LSTM ki do states kaunsi hain, aur ek doosri se kaise banti hai?",
+        "back": "Cell state rakhti aur jodti hai: forget gate guna purani cell plus input gate guna naya content. Hidden state use dikhati hai: output gate guna cell ka tanh, isliye -1 aur 1 ke beech rehti hai."
+      }
+    }
+  }
+}

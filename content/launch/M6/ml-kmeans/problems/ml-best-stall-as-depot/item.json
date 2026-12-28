@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-stall-as-depot",
+  "version": 1,
+  "title": "Close one depot, open another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "optimisation"
+    ],
+    "patterns": [
+      "k-medoids",
+      "best-swap",
+      "second-nearest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the swap step of k-medoids (PAM), with the nearest and second nearest medoid remembered.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n k`, then `n` lines `x y`, then one line with the `k` depot indices.",
+  "output_format": "For every case one line with three whole numbers: position to close, stall to open, bill after the swap.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 3000, k ≤ 1000`\n- `the sum of n over all cases ≤ 3000`\n- `0 ≤ x, y ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "bill",
+      "type": "int64",
+      "min": 0,
+      "max": 6000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall and one depot.",
+    "ties": "The smallest bill, then the smallest position in the depot list, then the smallest stall index.",
+    "no_answer": "Print -1 -1 and the present bill when no swap makes it strictly smaller, also when every stall is a depot.",
+    "floating": "All answers are whole numbers and are compared exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-go-to-the-new-one.py"
+      },
+      "expect": "WA",
+      "why": "Sends every stall of the closed depot to the newly opened one, although another old depot may be nearer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-others-never-move.py"
+      },
+      "expect": "WA",
+      "why": "Lets only the stalls of the closed depot use the new one, and forgets that stalls of other depots may gain too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swaps-without-gain.py"
+      },
+      "expect": "WA",
+      "why": "Returns the best pair even when its bill is no smaller than the present one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-first-closes-second.py"
+      },
+      "expect": "WA",
+      "why": "Picks the best stall to open on its own and only then the best depot to close, but the best pair need not hold the best single opening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-by-stall-first.py"
+      },
+      "expect": "WA",
+      "why": "Breaks a tie by the smallest stall index before the smallest position."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 2\n0 0\n1 0\n2 0\n10 0\n11 0\n12 0\n0 1\n6 2\n0 0\n1 0\n2 0\n10 0\n11 0\n12 0\n1 4\n",
+          "expected": "0 4 4\n-1 -1 4\n",
+          "explanation": "Case 1: the bill is 0 + 0 + 1 + 9 + 10 + 11 = 31. Closing position 0 and opening stall 4 leaves depots at 1 and 11, bill 4. Closing position 1 instead gives 5 at best. In case 2 those depots are in place already and no swap goes below 4."
+        },
+        {
+          "input": "2\n4 1\n0 0\n0 2\n2 0\n2 2\n0\n4 2\n0 0\n4 0\n9 9\n9 9\n0 1\n",
+          "expected": "-1 -1 8\n0 2 4\n",
+          "explanation": "Case 1: every corner of the square gives the bill 8, so nothing gets strictly smaller. Case 2: the bill is 28. Closing either depot and opening stall 2 or 3 gives 4; the smallest position is 0 and the smallest stall is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n5 5\n0\n",
+          "note": "one stall, which is the depot"
+        },
+        {
+          "input": "1\n2 1\n0 0\n3 4\n1\n",
+          "note": "two stalls, one depot: the swap changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n0 0\n1000000 1000000\n1000000 1000000\n1000000 999999\n0\n",
+          "note": "largest distances"
+        },
+        {
+          "input": "1\n3 3\n1 1\n5 5\n9 9\n2 0 1\n",
+          "note": "every stall is a depot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n7 7\n7 7\n7 7\n7 7\n3 1\n",
+          "note": "all stalls at one place"
+        },
+        {
+          "input": "1\n5 2\n0 0\n0 0\n1 0\n50 50\n51 50\n1 0\n",
+          "note": "two depots at one place: closing either costs nothing"
+        },
+        {
+          "input": "1\n7 3\n0 0\n1 0\n3 0\n40 0\n100 0\n101 0\n102 0\n0 2 3\n",
+          "note": "the stalls of the closed depot go to another old depot"
+        },
+        {
+          "input": "1\n6 2\n0 0\n10 0\n11 0\n12 0\n30 0\n31 0\n0 4\n",
+          "note": "a stall of a depot that stays open also gains"
+        },
+        {
+          "input": "1\n6 3\n100 100\n0 0\n50 50\n51 50\n101 100\n0 1\n4 1 0\n",
+          "note": "the depot list is not sorted: position, not index"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          9,
+          4,
+          "small"
+        ],
+        [
+          13,
+          40,
+          9,
+          4,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          10,
+          1,
+          "one"
+        ],
+        [
+          15,
+          40,
+          10,
+          5,
+          "town"
+        ],
+        [
+          16,
+          40,
+          8,
+          8,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          1500,
+          40,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          1,
+          "far"
+        ],
+        [
+          32,
+          30,
+          100,
+          12,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Fix the depot that closes. For which stalls does closing it change anything? The other stalls behave the same whichever depot closes.",
+    "Remember two distances for each stall: to its nearest depot and to its second nearest. A stall that keeps its depot pays the smaller of the new distance and the first one; a stall that loses it pays the smaller of the new distance and the second one.",
+    "So the bill of a pair is a sum over all stalls that depends only on the opened stall, plus a correction summed over the stalls of the closed depot only. All corrections together need one pass over the `n` by `n` table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^2 n^2)",
+      "space": "O(k)",
+      "summary": "Try every pair of a closing depot and an opening stall, build the new set of depots and add up the whole bill again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 + n k)",
+      "space": "O(n^2)",
+      "summary": "With the nearest and second nearest depot distance of each stall, the bill of a swap is a column sum for the opened stall plus a correction summed over the stalls of the closed depot, so all k times n bills come from one pass over the distance table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight stalls on a street map, three of them depots P, Q and R. A table has one row for each depot to close and one column for each stall to open. Step by step one cell is filled with the bill of that swap, and the map shows who goes where.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"Depot to close","hi-Latn":"Band hone wala depot"},"values":["P","Q","R"],"start":0}],"marks":[{"type":"segments","pairs":[[3,1,1,1],[9,6,8,6],[8,6,8,8],[7,7,8,7],[8,7,8,8],[8,2,8,8],[6,1,1,1]],"tone":"second"},{"type":"dots","points":[[3,1],[9,6],[7,7],[8,2],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,3],[8,8]],"tone":"second","shape":"square","big":true},{"type":"words","at":[0.55,1.5],"text":{"en":"P"},"tone":"mute"},{"type":"words","at":[1.55,3.5],"text":{"en":"Q"},"tone":"mute"},{"type":"words","at":[2.55,1.5],"text":{"en":"2"},"tone":"mute"},{"type":"words","at":[7.55,8.5],"text":{"en":"R"},"tone":"mute"},{"type":"words","at":[8.55,6.5],"text":{"en":"4"},"tone":"mute"},{"type":"words","at":[6.55,7.5],"text":{"en":"5"},"tone":"mute"},{"type":"words","at":[7.55,2.5],"text":{"en":"6"},"tone":"mute"},{"type":"words","at":[5.55,1.5],"text":{"en":"7"},"tone":"mute"},{"type":"segments","pairs":[[9,6,8,6],[8,6,8,8],[7,7,8,7],[8,7,8,8],[8,2,8,8]],"tone":"second"},{"type":"segments","pairs":[[1,1,3,1],[6,1,3,1]],"tone":"good"},{"type":"dots","points":[[9,6],[7,7],[8,2],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[2,3],[8,8]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,1]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[1,1,2,1],[2,1,2,3],[3,1,2,1],[2,1,2,3],[7,7,8,7],[8,7,8,8],[6,1,2,1],[2,1,2,3]],"tone":"second"},{"type":"segments","pairs":[[8,2,9,2],[9,2,9,6]],"tone":"good"},{"type":"dots","points":[[3,1],[7,7],[8,2],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[9,6]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[1,1,2,1],[2,1,2,3],[3,1,2,1],[2,1,2,3],[9,6,8,6],[8,6,8,8],[8,2,8,8],[6,1,2,1],[2,1,2,3]],"tone":"second"},{"type":"dots","points":[[3,1],[9,6],[8,2],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[7,7]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[1,1,2,1],[2,1,2,3],[3,1,2,1],[2,1,2,3],[9,6,8,6],[8,6,8,8],[7,7,8,7],[8,7,8,8]],"tone":"second"},{"type":"segments","pairs":[[6,1,8,1],[8,1,8,2]],"tone":"good"},{"type":"dots","points":[[3,1],[9,6],[7,7],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[8,2]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[8,2,6,2],[6,2,6,1]],"tone":"good"},{"type":"dots","points":[[3,1],[9,6],[7,7],[8,2]],"tone":"mute","big":true},{"type":"dots","points":[[6,1]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[2,3,1,3],[1,3,1,1],[9,6,8,6],[8,6,8,8],[7,7,8,7],[8,7,8,8],[8,2,8,8]],"tone":"second"},{"type":"segments","pairs":[[6,1,3,1]],"tone":"good"},{"type":"dots","points":[[1,1],[8,8]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2,3,1,3],[1,3,1,1],[3,1,1,1],[7,7,8,7],[8,7,8,8],[6,1,1,1]],"tone":"second"},{"type":"segments","pairs":[[2,3,1,3],[1,3,1,1],[3,1,1,1],[9,6,8,6],[8,6,8,8],[8,2,8,8],[6,1,1,1]],"tone":"second"},{"type":"segments","pairs":[[2,3,1,3],[1,3,1,1],[3,1,1,1],[9,6,8,6],[8,6,8,8],[7,7,8,7],[8,7,8,8]],"tone":"second"},{"type":"segments","pairs":[[8,8,2,8],[2,8,2,3],[9,6,2,6],[2,6,2,3],[7,7,2,7],[2,7,2,3]],"tone":"second"},{"type":"segments","pairs":[[8,2,3,2],[3,2,3,1],[6,1,3,1]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,8]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3,1,1,1],[6,1,1,1]],"tone":"second"},{"type":"segments","pairs":[[8,8,9,8],[9,8,9,6],[7,7,9,7],[9,7,9,6],[8,2,9,2],[9,2,9,6]],"tone":"good"},{"type":"segments","pairs":[[8,8,7,8],[7,8,7,7],[9,6,7,6],[7,6,7,7],[8,2,7,2],[7,2,7,7]],"tone":"good"},{"type":"segments","pairs":[[3,1,1,1]],"tone":"second"},{"type":"segments","pairs":[[8,8,8,2],[9,6,8,6],[8,6,8,2],[7,7,8,7],[8,7,8,2],[6,1,8,1],[8,1,8,2]],"tone":"good"},{"type":"segments","pairs":[[8,8,6,8],[6,8,6,1],[9,6,6,6],[6,6,6,1],[7,7,6,7],[6,7,6,1],[8,2,6,2],[6,2,6,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Now the bill is 18. Each stall goes along the streets to its nearest depot.","hi-Latn":"Abhi bill 18 hai. Har stall sadkon se apne sabse paas wale depot tak jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"}]},{"caption":{"en":"Close P, open stall 2. Stalls that use the new depot: 3. The bill is 16, 2 less.","hi-Latn":"P band, stall 2 khula. Naya depot istemaal karne wale stalls: 3. Bill 16 hai, 2 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[11,12,13,14,15,16,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"16","tone":"good"}]},{"caption":{"en":"Close P, open stall 4. Stalls that use the new depot: 2. The bill is 19, 1 more.","hi-Latn":"P band, stall 4 khula. Naya depot istemaal karne wale stalls: 2. Bill 19 hai, 1 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[17,18,19,14,15,20,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"19","tone":"bad"}]},{"caption":{"en":"Close P, open stall 5. Stalls that use the new depot: 1. The bill is 21, 3 more.","hi-Latn":"P band, stall 5 khula. Naya depot istemaal karne wale stalls: 1. Bill 21 hai, 3 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[21,22,14,15,23,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"21","tone":"bad"}]},{"caption":{"en":"Close P, open stall 6. Stalls that use the new depot: 2. The bill is 14, 4 less.","hi-Latn":"P band, stall 6 khula. Naya depot istemaal karne wale stalls: 2. Bill 14 hai, 4 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[24,25,26,14,15,27,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"14","tone":"good"}]},{"caption":{"en":"Close P, open stall 7. Stalls that use the new depot: 2. The bill is 14, 4 less.","hi-Latn":"P band, stall 7 khula. Naya depot istemaal karne wale stalls: 2. Bill 14 hai, 4 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[24,28,29,14,15,30,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Now the bill is 18. Each stall goes along the streets to its nearest depot.","hi-Latn":"Abhi bill 18 hai. Har stall sadkon se apne sabse paas wale depot tak jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"}]},{"caption":{"en":"Close Q, open stall 2. Stalls that use the new depot: 2. The bill is 17, 1 less.","hi-Latn":"Q band, stall 2 khula. Naya depot istemaal karne wale stalls: 2. Bill 17 hai, 1 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[31,32,13,33,34,16,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["main",null,null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"17","tone":"good"}]},{"caption":{"en":"Close Q, open stall 4. Stalls that use the new depot: 2. The bill is 17, 1 less.","hi-Latn":"Q band, stall 4 khula. Naya depot istemaal karne wale stalls: 2. Bill 17 hai, 1 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[35,18,19,33,34,20,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","main",null,null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"17","tone":"good"}]},{"caption":{"en":"Close Q, open stall 5. Stalls that use the new depot: 1. The bill is 19, 1 more.","hi-Latn":"Q band, stall 5 khula. Naya depot istemaal karne wale stalls: 1. Bill 19 hai, 1 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[36,22,33,34,23,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,null,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good","main",null,null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"19","tone":"bad"}]},{"caption":{"en":"Close Q, open stall 6. Stalls that use the new depot: 2. The bill is 13, 5 less.","hi-Latn":"Q band, stall 6 khula. Naya depot istemaal karne wale stalls: 2. Bill 13 hai, 5 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[37,25,26,33,34,27,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,null],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"main",null],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"13","tone":"good"}]},{"caption":{"en":"Close Q, open stall 7. Stalls that use the new depot: 2. The bill is 13, 5 less.","hi-Latn":"Q band, stall 7 khula. Naya depot istemaal karne wale stalls: 2. Bill 13 hai, 5 kam."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[37,28,29,33,34,30,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","main"],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"13","tone":"good"}]}]},{"frames":[{"caption":{"en":"Now the bill is 18. Each stall goes along the streets to its nearest depot.","hi-Latn":"Abhi bill 18 hai. Har stall sadkon se apne sabse paas wale depot tak jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[null,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],[null,null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"}]},{"caption":{"en":"Close R, open stall 2. Stalls that use the new depot: 3. The bill is 39, 21 more.","hi-Latn":"R band, stall 2 khula. Naya depot istemaal karne wale stalls: 3. Bill 39 hai, 21 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[38,39,13,40,41,16,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[39,null,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],["main",null,null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"39","tone":"bad"}]},{"caption":{"en":"Close R, open stall 4. Stalls that use the new depot: 4. The bill is 18, no change.","hi-Latn":"R band, stall 4 khula. Naya depot istemaal karne wale stalls: 4. Bill 18 hai, koi farq nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[42,43,19,40,41,20,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[39,18,null,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],[null,"main",null,null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"18","tone":"bad"}]},{"caption":{"en":"Close R, open stall 5. Stalls that use the new depot: 4. The bill is 18, no change.","hi-Latn":"R band, stall 5 khula. Naya depot istemaal karne wale stalls: 4. Bill 18 hai, koi farq nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[42,44,22,40,41,23,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[39,18,18,null,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],[null,null,"main",null,null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"18","tone":"bad"}]},{"caption":{"en":"Close R, open stall 6. Stalls that use the new depot: 5. The bill is 22, 4 more.","hi-Latn":"R band, stall 6 khula. Naya depot istemaal karne wale stalls: 5. Bill 22 hai, 4 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[45,46,26,40,41,27,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[39,18,18,22,null]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],[null,null,null,"main",null]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"22","tone":"bad"}]},{"caption":{"en":"Close R, open stall 7. Stalls that use the new depot: 5. The bill is 29, 11 more.","hi-Latn":"R band, stall 7 khula. Naya depot istemaal karne wale stalls: 5. Bill 29 hai, 11 zyada."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[45,47,29,40,41,30,3,4,5,6,7,8,9,10],"xLabel":"street","yLabel":"lane","title":{"en":"Squares are open depots","hi-Latn":"Chaukor khule depots hain"}},{"type":"cells","rows":[[16,19,21,14,14],[17,17,19,13,13],[39,18,18,22,29]],"tones":[["good",null,null,"good","good"],["good","good",null,"good","good"],[null,null,null,null,"main"]],"rowNames":["close P","close Q","close R"],"colNames":["open 2","open 4","open 5","open 6","open 7"],"title":{"en":"Bill after each swap","hi-Latn":"Har swap ke baad bill"}}],"readouts":[{"label":"Bill now","value":"18","tone":"second"},{"label":"After the swap","value":"29","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the bill of every k-medoids swap without adding it up again for each pair?",
+    "back": "Keep each point's distances to its nearest and second nearest medoid. A point that keeps its medoid pays min(new, first), one that loses it min(new, second). Sum the first over all points and correct only for the points of the closed medoid."
+  },
+  "related": [
+    "ml-tea-stall-nearest-depot",
+    "ml-spread-out-first-depots",
+    "ml-skip-needless-distance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek depot band karo, doosra kholo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n k` ki line se shuru hota hai, phir `n` lines `x y`, phir ek line mein `k` depot indices.",
+      "output_format": "Har case ke liye ek line mein teen whole numbers: band hone wali position, khulne wala stall, swap ke baad ka bill.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 3000, k ≤ 1000`\n- `the sum of n over all cases ≤ 3000`\n- `0 ≤ x, y ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall aur ek depot hamesha hota hai.",
+        "ties": "Sabse chhota bill, phir depot list mein sabse chhoti position, phir sabse chhota stall index.",
+        "no_answer": "Koi swap bill ko strictly chhota na kare to -1 -1 aur abhi ka bill print karo, tab bhi jab har stall depot ho.",
+        "floating": "Saare jawab whole numbers hain aur exactly compare hote hain."
+      },
+      "hints": [
+        "Band hone wala depot tay karo. Use band karne se kin stalls par farq padta hai? Baaki stalls ke liye koi bhi depot band ho, baat wahi rehti hai.",
+        "Har stall ki do distances yaad rakho: sabse paas wale depot tak aur doosre sabse paas wale tak. Jis stall ka depot bachta hai wo nayi distance aur pehli mein se chhoti deta hai; jiska depot band hota hai wo nayi distance aur doosri mein se chhoti.",
+        "Isliye ek pair ka bill saare stalls par ek sum hai jo sirf khulne wale stall par nirbhar hai, plus ek correction jo sirf band depot ke stalls par joda jaata hai. Saari corrections ko milakar `n` by `n` table par ek hi pass chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Band hone wale depot aur khulne wale stall ka har pair aazmao, depots ka naya set banao aur poora bill dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stall ki nearest aur second nearest depot distance ke saath, swap ka bill khulne wale stall ka column sum plus band depot ke stalls par joda gaya correction hai, isliye saare k guna n bills distance table ke ek pass se mil jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: bill 0 + 0 + 1 + 9 + 10 + 11 = 31 hai. Position 0 band karke stall 4 kholne par depots 1 aur 11 par rehte hain, bill 4. Position 1 band karne par sabse achha 5 hai. Case 2 mein wahi depots pehle se hain aur koi swap 4 se neeche nahi jaata."
+            },
+            {
+              "explanation": "Case 1: square ka har kona bill 8 deta hai, isliye kuch bhi strictly chhota nahi hota. Case 2: bill 28 hai. Koi bhi depot band karke stall 2 ya 3 kholne par 4 milta hai; sabse chhoti position 0 hai aur sabse chhota stall 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sadkon ke map par aath stalls hain, unmein se teen depot P, Q aur R hain. Table mein band hone wale har depot ki ek row aur khulne wale har stall ka ek column hai. Har kadam par ek cell us swap ke bill se bharta hai, aur map dikhata hai kaun kahan jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "k-medoids ke har swap ka bill har pair ke liye dobara jode bina kaise milta hai?",
+        "back": "Har point ki nearest aur second nearest medoid distance rakho. Jiska medoid bachta hai wo min(new, first) deta hai, jiska band hota hai wo min(new, second). Pehle ko saare points par jodo aur sirf band medoid ke points ka correction karo."
+      }
+    }
+  }
+}

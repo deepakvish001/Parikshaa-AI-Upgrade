@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-judges-one-song",
+  "version": 1,
+  "title": "Do the two judges really agree?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics"
+    ],
+    "patterns": [
+      "count-table",
+      "chance-correction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of agreement beyond chance (Cohen's kappa).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `k`; then the `n` moods from the first judge; then the `n` moods from the second. The program around your function reads this and prints the results.",
+  "output_format": "For every case one line: $p_o$, $p_e$ and $\\kappa$, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`, and the sum of `n` over all cases is at most 100000\n- `1 ≤ k ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "mood",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line. If luck alone gives agreement 1, the third number is 1.",
+    "floating": "All three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-luck-is-one-over-k.py"
+      },
+      "expect": "WA",
+      "why": "Takes the agreement by luck as 1/k, as if both judges used every mood equally often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-habit-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Pools the two judges into one average habit and squares it, which is another measure and gives a larger luck part when their habits differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-rescale.py"
+      },
+      "expect": "WA",
+      "why": "Takes the luck away but does not divide by what is left, so full agreement does not give 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-when-all-is-luck.py"
+      },
+      "expect": "WA",
+      "why": "Returns 0 when both judges gave the same single mood to every line, and the rule says 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 3\n0 0 1 0 2\n0 1 1 0 0\n3 4\n2 2 2\n2 2 2\n",
+          "expected": "0.600000 0.440000 0.285714\n1.000000 1.000000 1.000000\n",
+          "explanation": "In case 1 the judges agree on 3 of 5 lines. Their counts are 3, 1, 1 and 3, 2, 0, so luck gives (9 + 2 + 0) / 25 = 0.44 and the rest is 0.16 / 0.56. In case 2 both always say mood 2, so luck is 1 and the rule gives 1."
+        },
+        {
+          "input": "1\n4 2\n0 0 0 1\n1 1 0 0\n",
+          "expected": "0.250000 0.500000 -0.500000\n",
+          "explanation": "They agree on 1 line of 4. The counts are 3, 1 and 2, 2, so luck gives (6 + 2) / 16 = 0.5. The judges do worse than luck: -0.25 / 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one line, same mood"
+        },
+        {
+          "input": "1\n1 2\n0\n1\n",
+          "note": "one line, two moods"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 50\n49 0 49 7\n49 0 7 7\n",
+          "note": "largest mood number, and many moods never used"
+        },
+        {
+          "input": "1\n6 1\n0 0 0 0 0 0\n0 0 0 0 0 0\n",
+          "note": "only one mood exists"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n0 0 0 0 0\n2 2 2 2 2\n",
+          "note": "each judge has one mood, but not the same one"
+        },
+        {
+          "input": "1\n6 4\n3 1 0 2 1 1\n3 1 0 2 1 1\n",
+          "note": "full agreement with several moods"
+        },
+        {
+          "input": "1\n6 3\n1 1 1 1 1 1\n1 0 2 1 1 0\n",
+          "note": "only one judge never changes: no better than luck"
+        },
+        {
+          "input": "1\n20 2\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n",
+          "note": "high agreement that is nearly all luck"
+        },
+        {
+          "input": "2\n5 5\n4 4 3 2 1\n1 2 3 2 1\n4 6\n0 1 0 1\n5 1 0 5\n",
+          "note": "the highest mood is used by one judge only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          8,
+          4,
+          "one"
+        ],
+        [
+          14,
+          50,
+          9,
+          3,
+          "against"
+        ],
+        [
+          15,
+          60,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          40,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          50,
+          "full"
+        ],
+        [
+          22,
+          20,
+          5000,
+          8,
+          "skew"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          2000,
+          4,
+          "skew"
+        ],
+        [
+          32,
+          60,
+          1500,
+          12,
+          "against"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two of the three numbers come straight from the arrays: compare them place by place for the seen agreement, and count the moods of each judge on their own.",
+    "Give both count arrays the same length `k`, so that place `c` means the same mood in both. Then multiply them place by place and add.",
+    "Test for luck equal to 1 with the whole-number counts, before any division: it happens only when the sum of products is exactly `n * n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Compare every line of the first judge with every line of the second: the part of equal pairs is the agreement by luck."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(k)",
+      "summary": "Count the moods of each judge into arrays of length k; the dot product of the two arrays over n squared is the agreement by luck."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve song lines are judged one by one. Each line adds one to a three by three table, first judge down and second judge across, while bars show the seen agreement, the agreement by luck and what is left beyond luck.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"second","kind":"choice","label":{"en":"Second judge","hi-Latn":"Doosra judge"},"values":["careful","always happy","contrary"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Line 1: happy and happy, so they agree. Seen 1.00, luck 1.00, beyond luck 1.00.","hi-Latn":"Line 1: happy aur happy, yaani sehmat. Dikhi 1.00, kismat 1.00, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[1,0,0],[0,0,0],[0,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,1,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"1","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 2: sad and sad, so they agree. Seen 1.00, luck 0.50, beyond luck 1.00.","hi-Latn":"Line 2: sad aur sad, yaani sehmat. Dikhi 1.00, kismat 0.50, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[1,0,0],[0,1,0],[0,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,0.5,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"2","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 3: happy and happy, so they agree. Seen 1.00, luck 0.56, beyond luck 1.00.","hi-Latn":"Line 3: happy aur happy, yaani sehmat. Dikhi 1.00, kismat 0.56, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[2,0,0],[0,1,0],[0,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,0.5556,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"3","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 4: calm and calm, so they agree. Seen 1.00, luck 0.38, beyond luck 1.00.","hi-Latn":"Line 4: calm aur calm, yaani sehmat. Dikhi 1.00, kismat 0.38, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[2,0,0],[0,1,0],[0,0,1]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,0.375,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"4","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 5: happy and happy, so they agree. Seen 1.00, luck 0.44, beyond luck 1.00.","hi-Latn":"Line 5: happy aur happy, yaani sehmat. Dikhi 1.00, kismat 0.44, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[3,0,0],[0,1,0],[0,0,1]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,0.44,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"5","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 6: happy and calm, so they differ. Seen 0.83, luck 0.42, beyond luck 0.71.","hi-Latn":"Line 6: happy aur calm, yaani alag. Dikhi 0.83, kismat 0.42, kismat se aage 0.71."},"panels":[{"type":"cells","rows":[[3,0,1],[0,1,0],[0,0,1]],"tones":[["good",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.8333,0.4167,0.7143],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"6","tone":"mute"},{"label":"Seen","value":"0.83","tone":"second"},{"label":"Beyond luck","value":"0.71","tone":"main"}]},{"caption":{"en":"Line 7: sad and sad, so they agree. Seen 0.86, luck 0.37, beyond luck 0.77.","hi-Latn":"Line 7: sad aur sad, yaani sehmat. Dikhi 0.86, kismat 0.37, kismat se aage 0.77."},"panels":[{"type":"cells","rows":[[3,0,1],[0,2,0],[0,0,1]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.8571,0.3673,0.7742],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"7","tone":"mute"},{"label":"Seen","value":"0.86","tone":"second"},{"label":"Beyond luck","value":"0.77","tone":"main"}]},{"caption":{"en":"Line 8: happy and happy, so they agree. Seen 0.88, luck 0.41, beyond luck 0.79.","hi-Latn":"Line 8: happy aur happy, yaani sehmat. Dikhi 0.88, kismat 0.41, kismat se aage 0.79."},"panels":[{"type":"cells","rows":[[4,0,1],[0,2,0],[0,0,1]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.875,0.4062,0.7895],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"8","tone":"mute"},{"label":"Seen","value":"0.88","tone":"second"},{"label":"Beyond luck","value":"0.79","tone":"main"}]},{"caption":{"en":"Line 9: calm and calm, so they agree. Seen 0.89, luck 0.37, beyond luck 0.82.","hi-Latn":"Line 9: calm aur calm, yaani sehmat. Dikhi 0.89, kismat 0.37, kismat se aage 0.82."},"panels":[{"type":"cells","rows":[[4,0,1],[0,2,0],[0,0,2]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.8889,0.3704,0.8235],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"9","tone":"mute"},{"label":"Seen","value":"0.89","tone":"second"},{"label":"Beyond luck","value":"0.82","tone":"main"}]},{"caption":{"en":"Line 10: happy and happy, so they agree. Seen 0.90, luck 0.40, beyond luck 0.83.","hi-Latn":"Line 10: happy aur happy, yaani sehmat. Dikhi 0.90, kismat 0.40, kismat se aage 0.83."},"panels":[{"type":"cells","rows":[[5,0,1],[0,2,0],[0,0,2]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.9,0.4,0.8333],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"10","tone":"mute"},{"label":"Seen","value":"0.90","tone":"second"},{"label":"Beyond luck","value":"0.83","tone":"main"}]},{"caption":{"en":"Line 11: sad and sad, so they agree. Seen 0.91, luck 0.37, beyond luck 0.86.","hi-Latn":"Line 11: sad aur sad, yaani sehmat. Dikhi 0.91, kismat 0.37, kismat se aage 0.86."},"panels":[{"type":"cells","rows":[[5,0,1],[0,3,0],[0,0,2]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.9091,0.3719,0.8553],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"11","tone":"mute"},{"label":"Seen","value":"0.91","tone":"second"},{"label":"Beyond luck","value":"0.86","tone":"main"}]},{"caption":{"en":"Line 12: happy and happy, so they agree. Seen 0.92, luck 0.40, beyond luck 0.86.","hi-Latn":"Line 12: happy aur happy, yaani sehmat. Dikhi 0.92, kismat 0.40, kismat se aage 0.86."},"panels":[{"type":"cells","rows":[[6,0,1],[0,3,0],[0,0,2]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.9167,0.3958,0.8621],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"12","tone":"mute"},{"label":"Seen","value":"0.92","tone":"second"},{"label":"Beyond luck","value":"0.86","tone":"main"}]}]},{"frames":[{"caption":{"en":"Line 1: happy and happy, so they agree. Seen 1.00, luck 1.00, beyond luck 1.00.","hi-Latn":"Line 1: happy aur happy, yaani sehmat. Dikhi 1.00, kismat 1.00, kismat se aage 1.00."},"panels":[{"type":"cells","rows":[[1,0,0],[0,0,0],[0,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[1,1,1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"1","tone":"mute"},{"label":"Seen","value":"1.00","tone":"second"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Line 2: sad and happy, so they differ. Seen 0.50, luck 0.50, beyond luck 0.00.","hi-Latn":"Line 2: sad aur happy, yaani alag. Dikhi 0.50, kismat 0.50, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[1,0,0],[1,0,0],[0,0,0]],"tones":[["good",null,null],["bad","good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5,0.5,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"2","tone":"mute"},{"label":"Seen","value":"0.50","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 3: happy and happy, so they agree. Seen 0.67, luck 0.67, beyond luck 0.00.","hi-Latn":"Line 3: happy aur happy, yaani sehmat. Dikhi 0.67, kismat 0.67, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[2,0,0],[1,0,0],[0,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.6667,0.6667,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"3","tone":"mute"},{"label":"Seen","value":"0.67","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 4: calm and happy, so they differ. Seen 0.50, luck 0.50, beyond luck 0.00.","hi-Latn":"Line 4: calm aur happy, yaani alag. Dikhi 0.50, kismat 0.50, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[2,0,0],[1,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],["bad",null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5,0.5,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"4","tone":"mute"},{"label":"Seen","value":"0.50","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 5: happy and happy, so they agree. Seen 0.60, luck 0.60, beyond luck 0.00.","hi-Latn":"Line 5: happy aur happy, yaani sehmat. Dikhi 0.60, kismat 0.60, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[3,0,0],[1,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.6,0.6,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"5","tone":"mute"},{"label":"Seen","value":"0.60","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 6: happy and happy, so they agree. Seen 0.67, luck 0.67, beyond luck 0.00.","hi-Latn":"Line 6: happy aur happy, yaani sehmat. Dikhi 0.67, kismat 0.67, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[4,0,0],[1,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.6667,0.6667,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"6","tone":"mute"},{"label":"Seen","value":"0.67","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 7: sad and happy, so they differ. Seen 0.57, luck 0.57, beyond luck 0.00.","hi-Latn":"Line 7: sad aur happy, yaani alag. Dikhi 0.57, kismat 0.57, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[4,0,0],[2,0,0],[1,0,0]],"tones":[["good",null,null],["bad","good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5714,0.5714,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"7","tone":"mute"},{"label":"Seen","value":"0.57","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 8: happy and happy, so they agree. Seen 0.62, luck 0.62, beyond luck 0.00.","hi-Latn":"Line 8: happy aur happy, yaani sehmat. Dikhi 0.62, kismat 0.62, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[5,0,0],[2,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.625,0.625,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"8","tone":"mute"},{"label":"Seen","value":"0.62","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 9: calm and happy, so they differ. Seen 0.56, luck 0.56, beyond luck 0.00.","hi-Latn":"Line 9: calm aur happy, yaani alag. Dikhi 0.56, kismat 0.56, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[5,0,0],[2,0,0],[2,0,0]],"tones":[["good",null,null],[null,"good",null],["bad",null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5556,0.5556,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"9","tone":"mute"},{"label":"Seen","value":"0.56","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 10: happy and happy, so they agree. Seen 0.60, luck 0.60, beyond luck 0.00.","hi-Latn":"Line 10: happy aur happy, yaani sehmat. Dikhi 0.60, kismat 0.60, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[6,0,0],[2,0,0],[2,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.6,0.6,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"10","tone":"mute"},{"label":"Seen","value":"0.60","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 11: sad and happy, so they differ. Seen 0.55, luck 0.55, beyond luck 0.00.","hi-Latn":"Line 11: sad aur happy, yaani alag. Dikhi 0.55, kismat 0.55, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[6,0,0],[3,0,0],[2,0,0]],"tones":[["good",null,null],["bad","good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5455,0.5455,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"11","tone":"mute"},{"label":"Seen","value":"0.55","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 12: happy and happy, so they agree. Seen 0.58, luck 0.58, beyond luck 0.00.","hi-Latn":"Line 12: happy aur happy, yaani sehmat. Dikhi 0.58, kismat 0.58, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[7,0,0],[3,0,0],[2,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.5833,0.5833,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"12","tone":"mute"},{"label":"Seen","value":"0.58","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Line 1: happy and sad, so they differ. Seen 0.00, luck 0.00, beyond luck 0.00.","hi-Latn":"Line 1: happy aur sad, yaani alag. Dikhi 0.00, kismat 0.00, kismat se aage 0.00."},"panels":[{"type":"cells","rows":[[0,1,0],[0,0,0],[0,0,0]],"tones":[["good","bad",null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0,0,0],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"1","tone":"mute"},{"label":"Seen","value":"0.00","tone":"second"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Line 2: sad and happy, so they differ. Seen 0.00, luck 0.50, beyond luck -1.00.","hi-Latn":"Line 2: sad aur happy, yaani alag. Dikhi 0.00, kismat 0.50, kismat se aage -1.00."},"panels":[{"type":"cells","rows":[[0,1,0],[1,0,0],[0,0,0]],"tones":[["good",null,null],["bad","good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0,0.5,-1],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"2","tone":"mute"},{"label":"Seen","value":"0.00","tone":"second"},{"label":"Beyond luck","value":"-1.00","tone":"main"}]},{"caption":{"en":"Line 3: happy and calm, so they differ. Seen 0.00, luck 0.33, beyond luck -0.50.","hi-Latn":"Line 3: happy aur calm, yaani alag. Dikhi 0.00, kismat 0.33, kismat se aage -0.50."},"panels":[{"type":"cells","rows":[[0,1,1],[1,0,0],[0,0,0]],"tones":[["good",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0,0.3333,-0.5],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"3","tone":"mute"},{"label":"Seen","value":"0.00","tone":"second"},{"label":"Beyond luck","value":"-0.50","tone":"main"}]},{"caption":{"en":"Line 4: calm and happy, so they differ. Seen 0.00, luck 0.38, beyond luck -0.60.","hi-Latn":"Line 4: calm aur happy, yaani alag. Dikhi 0.00, kismat 0.38, kismat se aage -0.60."},"panels":[{"type":"cells","rows":[[0,1,1],[1,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],["bad",null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0,0.375,-0.6],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"4","tone":"mute"},{"label":"Seen","value":"0.00","tone":"second"},{"label":"Beyond luck","value":"-0.60","tone":"main"}]},{"caption":{"en":"Line 5: happy and happy, so they agree. Seen 0.20, luck 0.44, beyond luck -0.43.","hi-Latn":"Line 5: happy aur happy, yaani sehmat. Dikhi 0.20, kismat 0.44, kismat se aage -0.43."},"panels":[{"type":"cells","rows":[[1,1,1],[1,0,0],[1,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.2,0.44,-0.4286],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"5","tone":"mute"},{"label":"Seen","value":"0.20","tone":"second"},{"label":"Beyond luck","value":"-0.43","tone":"main"}]},{"caption":{"en":"Line 6: happy and sad, so they differ. Seen 0.17, luck 0.42, beyond luck -0.43.","hi-Latn":"Line 6: happy aur sad, yaani alag. Dikhi 0.17, kismat 0.42, kismat se aage -0.43."},"panels":[{"type":"cells","rows":[[1,2,1],[1,0,0],[1,0,0]],"tones":[["good","bad",null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.1667,0.4167,-0.4286],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"6","tone":"mute"},{"label":"Seen","value":"0.17","tone":"second"},{"label":"Beyond luck","value":"-0.43","tone":"main"}]},{"caption":{"en":"Line 7: sad and calm, so they differ. Seen 0.14, luck 0.37, beyond luck -0.35.","hi-Latn":"Line 7: sad aur calm, yaani alag. Dikhi 0.14, kismat 0.37, kismat se aage -0.35."},"panels":[{"type":"cells","rows":[[1,2,1],[1,0,1],[1,0,0]],"tones":[["good",null,null],[null,"good","bad"],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.1429,0.3673,-0.3548],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"7","tone":"mute"},{"label":"Seen","value":"0.14","tone":"second"},{"label":"Beyond luck","value":"-0.35","tone":"main"}]},{"caption":{"en":"Line 8: happy and sad, so they differ. Seen 0.12, luck 0.36, beyond luck -0.37.","hi-Latn":"Line 8: happy aur sad, yaani alag. Dikhi 0.12, kismat 0.36, kismat se aage -0.37."},"panels":[{"type":"cells","rows":[[1,3,1],[1,0,1],[1,0,0]],"tones":[["good","bad",null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.125,0.3594,-0.3659],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"8","tone":"mute"},{"label":"Seen","value":"0.12","tone":"second"},{"label":"Beyond luck","value":"-0.37","tone":"main"}]},{"caption":{"en":"Line 9: calm and happy, so they differ. Seen 0.11, luck 0.37, beyond luck -0.41.","hi-Latn":"Line 9: calm aur happy, yaani alag. Dikhi 0.11, kismat 0.37, kismat se aage -0.41."},"panels":[{"type":"cells","rows":[[1,3,1],[1,0,1],[2,0,0]],"tones":[["good",null,null],[null,"good",null],["bad",null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.1111,0.3704,-0.4118],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"9","tone":"mute"},{"label":"Seen","value":"0.11","tone":"second"},{"label":"Beyond luck","value":"-0.41","tone":"main"}]},{"caption":{"en":"Line 10: happy and happy, so they agree. Seen 0.20, luck 0.40, beyond luck -0.33.","hi-Latn":"Line 10: happy aur happy, yaani sehmat. Dikhi 0.20, kismat 0.40, kismat se aage -0.33."},"panels":[{"type":"cells","rows":[[2,3,1],[1,0,1],[2,0,0]],"tones":[["good",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.2,0.4,-0.3333],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"10","tone":"mute"},{"label":"Seen","value":"0.20","tone":"second"},{"label":"Beyond luck","value":"-0.33","tone":"main"}]},{"caption":{"en":"Line 11: sad and happy, so they differ. Seen 0.18, luck 0.40, beyond luck -0.37.","hi-Latn":"Line 11: sad aur happy, yaani alag. Dikhi 0.18, kismat 0.40, kismat se aage -0.37."},"panels":[{"type":"cells","rows":[[2,3,1],[2,0,1],[2,0,0]],"tones":[["good",null,null],["bad","good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.1818,0.405,-0.375],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"11","tone":"mute"},{"label":"Seen","value":"0.18","tone":"second"},{"label":"Beyond luck","value":"-0.37","tone":"main"}]},{"caption":{"en":"Line 12: happy and calm, so they differ. Seen 0.17, luck 0.40, beyond luck -0.38.","hi-Latn":"Line 12: happy aur calm, yaani alag. Dikhi 0.17, kismat 0.40, kismat se aage -0.38."},"panels":[{"type":"cells","rows":[[2,3,2],[2,0,1],[2,0,0]],"tones":[["good",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["1st: happy","1st: sad","1st: calm"],"colNames":["happy","sad","calm"],"title":{"en":"Columns: second judge","hi-Latn":"Columns: doosra judge"}},{"type":"bars","names":["seen","by luck","beyond luck"],"values":[0.1667,0.3958,-0.3793],"range":[-1,1],"tones":["second","mute","main"]}],"readouts":[{"label":"Lines","value":"12","tone":"mute"},{"label":"Seen","value":"0.17","tone":"second"},{"label":"Beyond luck","value":"-0.38","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is the share of equal labels not enough to say that two raters agree?",
+    "back": "If both use one label most of the time, they agree often by luck. Kappa takes the luck part away, p_e = sum of the products of both raters' label shares, and divides by 1 - p_e. 1 is full agreement, 0 is luck."
+  },
+  "related": [
+    "ml-answer-match-two-ways",
+    "ml-announcement-heard-wrong",
+    "ml-label-spans-exact-credit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya dono judge sach mein sehmat hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `k`; phir pehle judge ke `n` moods; phir doosre judge ke `n` moods. Function ke aas paas ka program ye padhta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line: $p_o$, $p_e$ aur $\\kappa$, teeno 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`, aur saare cases ke `n` ka jod zyada se zyada 100000\n- `1 ≤ k ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai. Agar kismat se hi sehmati 1 ho, to teesra number 1 hai.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen mein se do numbers seedhe arrays se aate hain: dikhi sehmati ke liye unhe jagah se jagah milao, aur har judge ke moods alag alag gino.",
+        "Dono count arrays ki lambai `k` rakho, taaki jagah `c` dono mein ek hi mood ho. Phir jagah se jagah multiply karke jodo.",
+        "Kismat 1 hai ya nahi, ye divide se pehle poore numbers wali ginti se dekho: aisa tabhi hota hai jab products ka jod theek `n * n` ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle judge ki har line ko doosre judge ki har line se milao: barabar jodiyon ka hissa hi kismat wali sehmati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har judge ke moods lambai k ke arrays mein gino; dono arrays ka dot product n squared se divide karne par kismat wali sehmati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein judges 5 mein se 3 lines par sehmat hain. Unki gintiyan 3, 1, 1 aur 3, 2, 0 hain, isliye kismat (9 + 2 + 0) / 25 = 0.44 deti hai aur baaki 0.16 / 0.56 hai. Case 2 mein dono hamesha mood 2 bolte hain, isliye kismat 1 hai aur niyam 1 deta hai."
+            },
+            {
+              "explanation": "Wo 4 mein se 1 line par sehmat hain. Gintiyan 3, 1 aur 2, 2 hain, isliye kismat (6 + 2) / 16 = 0.5 deti hai. Judges kismat se bhi kharab hain: -0.25 / 0.5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah song lines ek ek karke judge hoti hain. Har line teen by teen table mein ek jodti hai, pehla judge neeche ki taraf aur doosra aage ki taraf, aur bars dikhate hain dikhi sehmati, kismat wali sehmati aur kismat se aage ka hissa."
+        }
+      ],
+      "revision_card": {
+        "front": "Do raters sehmat hain, ye kehne ke liye barabar labels ka hissa kaafi kyun nahi?",
+        "back": "Agar dono zyada tar ek hi label dein, to kismat se hi aksar sehmat honge. Kappa kismat ka hissa hatata hai, p_e = dono raters ke label shares ke products ka jod, aur 1 - p_e se divide karta hai. 1 poori sehmati hai, 0 kismat."
+      }
+    }
+  }
+}

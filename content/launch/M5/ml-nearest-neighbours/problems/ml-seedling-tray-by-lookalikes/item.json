@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-seedling-tray-by-lookalikes",
+  "version": 1,
+  "title": "Which tray does this seedling belong to?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "classification"
+    ],
+    "patterns": [
+      "k-nearest-neighbours",
+      "majority-vote"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own nursery story, numbers and tests; the classic idea of a vote among the k nearest examples.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d k`. Then come `n` lines, each with the `d` measurements of a known seedling and its tray. The last line of the case holds the `d` measurements of the lost seedling.",
+  "output_format": "For every case one line: the winning tray and its number of votes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 2`\n- `0 ≤ measurement ≤ 100000, whole numbers`\n- `0 ≤ tray ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "at most n"
+    },
+    {
+      "name": "measurement",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "tray",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one known seedling, and k is at least 1.",
+    "ties": "Equal distances: the smaller row index is nearer. Equal votes: the smallest tray number wins.",
+    "floating": "The answers are whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-breaks-vote-tie.py"
+      },
+      "expect": "WA",
+      "why": "On equal votes it takes the tray of the nearest seedling and not the smallest tray number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-without-squaring.py"
+      },
+      "expect": "WA",
+      "why": "Adds the signed differences without squaring, so a taller plant with a narrower leaf looks like a perfect match."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 2 3\n10 4 0\n12 5 0\n20 9 1\n22 8 1\n14 6 1\n13 6\n4 1 2\n10 3\n20 1\n30 2\n40 0\n25\n",
+          "expected": "0 2\n1 1\n",
+          "explanation": "In case 1 the squared distances are 13, 2, 58, 85 and 1, so rows 4, 1 and 0 vote: tray 1, tray 0, tray 0. In case 2 the rows 20 and 30 give one vote each to trays 1 and 2, and the smaller number wins."
+        },
+        {
+          "input": "1\n3 1 1\n8 2\n12 0\n8 1\n10\n",
+          "expected": "2 1\n",
+          "explanation": "All three are 2 mm away. Only one may vote, and row 0 has the smallest index: tray 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5 7\n9\n",
+          "note": "one known seedling, one measurement"
+        },
+        {
+          "input": "1\n1 2 1\n0 0 9\n0 0\n",
+          "note": "one known seedling, the same as the lost one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 4\n100000 100000 9\n0 0 9\n100000 0 3\n0 100000 3\n0 0\n",
+          "note": "the largest measurements and k equal to n"
+        },
+        {
+          "input": "1\n10 1 10\n9 9\n8 8\n7 7\n6 6\n5 5\n4 4\n3 3\n2 2\n1 1\n0 0\n9\n",
+          "note": "all ten trays, one vote each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n20 0 4\n11 11 5\n0 20 6\n10 10\n",
+          "note": "differences that cancel when they are not squared"
+        },
+        {
+          "input": "1\n5 1 3\n4 5\n6 1\n4 1\n6 5\n5 5\n5\n",
+          "note": "equal distances on both sides, k cuts the tie"
+        },
+        {
+          "input": "1\n4 1 4\n10 8\n11 2\n12 2\n13 8\n10\n",
+          "note": "a vote tie where the nearest has the larger tray"
+        },
+        {
+          "input": "1\n6 2 3\n3 3 6\n3 3 5\n3 3 4\n3 3 3\n3 3 2\n3 3 1\n1 1\n",
+          "note": "the same row many times with different trays"
+        },
+        {
+          "input": "1\n5 2 5\n50 50 0\n60 60 3\n40 40 3\n90 90 1\n10 10 0\n50 50\n",
+          "note": "more votes beat the nearest one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "votes"
+        ],
+        [
+          13,
+          40,
+          8,
+          "one"
+        ],
+        [
+          14,
+          40,
+          8,
+          "all"
+        ],
+        [
+          15,
+          60,
+          12,
+          "votes"
+        ],
+        [
+          16,
+          40,
+          15,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "votes"
+        ],
+        [
+          32,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`X - q` subtracts the lost seedling from every row at once. What must you do with the `d` numbers of each row next?",
+    "You only need the order of the distances, not the distances themselves. A number and its square root are in the same order, so whole numbers are enough.",
+    "Ask for the row indices in sorted order with a **stable** sort, which keeps equal ones in their old order. Take the first `k`, look up their trays and count each tray from 0 to 9."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k n)",
+      "space": "O(n)",
+      "summary": "Pick the nearest seedling that is not yet picked, k times, then count the votes of every tray."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Compute all squared distances at once, sort the row indices with a stable sort, count the trays of the first k and take the first largest count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve tagged seedlings as circles and squares on a plot of height and leaf width, and one lost seedling as a cross. Lines join it to its nearest seedlings one after another, and bars count the votes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Voters k","hi-Latn":"Vote dene wale k"},"values":["1","3","4","6"],"start":1}],"marks":[{"type":"segments","pairs":[[57,24,60,27]],"tone":"main"},{"type":"dots","points":[[30,12],[38,17],[45,11],[52,20],[35,24],[58,14]],"tone":"second","big":true},{"type":"dots","points":[[60,27],[68,33],[75,24],[82,30],[71,38],[55,33]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[57,24]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[57,24,60,27],[57,24,52,20]],"tone":"main"},{"type":"segments","pairs":[[57,24,60,27],[57,24,52,20],[57,24,55,33]],"tone":"main"},{"type":"segments","pairs":[[57,24,60,27],[57,24,52,20],[57,24,55,33],[57,24,58,14]],"tone":"main"},{"type":"segments","pairs":[[57,24,60,27],[57,24,52,20],[57,24,55,33],[57,24,58,14],[57,24,68,33]],"tone":"main"},{"type":"segments","pairs":[[57,24,60,27],[57,24,52,20],[57,24,55,33],[57,24,58,14],[57,24,68,33],[57,24,45,11]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Neighbour 1 is 4.2 mm away and votes for tray 1.","hi-Latn":"Padosi 1, 4.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[0,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[0,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"1 of 1","tone":"main"},{"label":"Farthest voter","value":"4.2 mm"}]},{"caption":{"en":"All 1 have voted: 0 to 1. Tray 1 wins.","hi-Latn":"Sab 1 vote de chuke: 0 aur 1. Tray 1 jeeti."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[0,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[0,1],"range":[0,6],"tones":["second","good"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"1 of 1","tone":"main"},{"label":"Farthest voter","value":"4.2 mm"}]}]},{"frames":[{"caption":{"en":"Neighbour 1 is 4.2 mm away and votes for tray 1.","hi-Latn":"Padosi 1, 4.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[0,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[0,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"1 of 3","tone":"main"},{"label":"Farthest voter","value":"4.2 mm"}]},{"caption":{"en":"Neighbour 2 is 6.4 mm away and votes for tray 0.","hi-Latn":"Padosi 2, 6.4 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[4,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"2 of 3","tone":"main"},{"label":"Farthest voter","value":"6.4 mm"}]},{"caption":{"en":"Neighbour 3 is 9.2 mm away and votes for tray 1.","hi-Latn":"Padosi 3, 9.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[5,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,2],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"3 of 3","tone":"main"},{"label":"Farthest voter","value":"9.2 mm"}]},{"caption":{"en":"All 3 have voted: 1 to 2. Tray 1 wins.","hi-Latn":"Sab 3 vote de chuke: 1 aur 2. Tray 1 jeeti."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[5,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,2],"range":[0,6],"tones":["second","good"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"3 of 3","tone":"main"},{"label":"Farthest voter","value":"9.2 mm"}]}]},{"frames":[{"caption":{"en":"Neighbour 1 is 4.2 mm away and votes for tray 1.","hi-Latn":"Padosi 1, 4.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[0,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[0,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"1 of 4","tone":"main"},{"label":"Farthest voter","value":"4.2 mm"}]},{"caption":{"en":"Neighbour 2 is 6.4 mm away and votes for tray 0.","hi-Latn":"Padosi 2, 6.4 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[4,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"2 of 4","tone":"main"},{"label":"Farthest voter","value":"6.4 mm"}]},{"caption":{"en":"Neighbour 3 is 9.2 mm away and votes for tray 1.","hi-Latn":"Padosi 3, 9.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[5,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,2],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"3 of 4","tone":"main"},{"label":"Farthest voter","value":"9.2 mm"}]},{"caption":{"en":"Neighbour 4 is 10.0 mm away and votes for tray 0.","hi-Latn":"Padosi 4, 10.0 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[6,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[2,2],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"4 of 4","tone":"main"},{"label":"Farthest voter","value":"10.0 mm"}]},{"caption":{"en":"All 4 have voted: 2 to 2. Equal, so the smaller number, tray 0, wins.","hi-Latn":"Sab 4 vote de chuke: 2 aur 2. Barabar, isliye chhota number, tray 0, jeeta."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[6,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[2,2],"range":[0,6],"tones":["good","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"4 of 4","tone":"main"},{"label":"Farthest voter","value":"10.0 mm"}]}]},{"frames":[{"caption":{"en":"Neighbour 1 is 4.2 mm away and votes for tray 1.","hi-Latn":"Padosi 1, 4.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[0,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[0,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"1 of 6","tone":"main"},{"label":"Farthest voter","value":"4.2 mm"}]},{"caption":{"en":"Neighbour 2 is 6.4 mm away and votes for tray 0.","hi-Latn":"Padosi 2, 6.4 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[4,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,1],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"2 of 6","tone":"main"},{"label":"Farthest voter","value":"6.4 mm"}]},{"caption":{"en":"Neighbour 3 is 9.2 mm away and votes for tray 1.","hi-Latn":"Padosi 3, 9.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[5,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[1,2],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"3 of 6","tone":"main"},{"label":"Farthest voter","value":"9.2 mm"}]},{"caption":{"en":"Neighbour 4 is 10.0 mm away and votes for tray 0.","hi-Latn":"Padosi 4, 10.0 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[6,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[2,2],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"4 of 6","tone":"main"},{"label":"Farthest voter","value":"10.0 mm"}]},{"caption":{"en":"Neighbour 5 is 14.2 mm away and votes for tray 1.","hi-Latn":"Padosi 5, 14.2 mm door hai aur tray 1 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[7,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[2,3],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"5 of 6","tone":"main"},{"label":"Farthest voter","value":"14.2 mm"}]},{"caption":{"en":"Neighbour 6 is 17.7 mm away and votes for tray 0.","hi-Latn":"Padosi 6, 17.7 mm door hai aur tray 0 ko vote deta hai."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[8,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[3,3],"range":[0,6],"tones":["second","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"6 of 6","tone":"main"},{"label":"Farthest voter","value":"17.7 mm"}]},{"caption":{"en":"All 6 have voted: 3 to 3. Equal, so the smaller number, tray 0, wins.","hi-Latn":"Sab 6 vote de chuke: 3 aur 3. Barabar, isliye chhota number, tray 0, jeeta."},"panels":[{"type":"plot","x":[25,90],"y":[5,42],"marks":[8,1,2,3],"xLabel":"height (mm)","yLabel":"leaf width (mm)"},{"type":"bars","names":["tray 0","tray 1"],"values":[3,3],"range":[0,6],"tones":["good","third"],"title":{"en":"Votes","hi-Latn":"Vote"}}],"readouts":[{"label":"Voters","value":"6 of 6","tone":"main"},{"label":"Farthest voter","value":"17.7 mm"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a vote among the k nearest examples pick a class?",
+    "back": "Measure the distance from the new row to every known row, take the k smallest, count their classes, and take the class with the most votes. Fix both tie rules first: equal distances and equal votes."
+  },
+  "related": [
+    "ml-sms-closer-votes-louder",
+    "ml-village-rain-from-stations"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye paudha kis tray ka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d k` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein jaane hue paudhe ke `d` naap aur uski tray. Case ki aakhri line mein khoye paudhe ke `d` naap hain.",
+      "output_format": "Har case ke liye ek line: jeetne wali tray aur uske votes ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 2`\n- `0 ≤ measurement ≤ 100000, whole numbers`\n- `0 ≤ tray ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jaana hua paudha hamesha hota hai, aur k kam se kam 1 hai.",
+        "ties": "Barabar distance: chhota row index pehle. Barabar votes: sabse chhota tray number jeetta hai.",
+        "floating": "Jawab poore numbers hain."
+      },
+      "hints": [
+        "`X - q` khoye paudhe ko har row se ek saath ghata deta hai. Uske baad har row ke `d` numbers ka kya karna hai?",
+        "Tumhe sirf distances ka kram chahiye, distances nahi. Number aur uska square root ek hi kram mein rehte hain, isliye poore numbers kaafi hain.",
+        "**Stable** sort se row indices sorted kram mein maango; wo barabar walon ka purana kram rakhta hai. Pehle `k` lo, unki tray dekho aur 0 se 9 tak har tray gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo paudha abhi chuna nahi gaya, unmein se sabse paas wala k baar chuno, phir har tray ke vote gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari squared distances ek saath nikaalo, row indices ko stable sort karo, pehle k ki trays gino aur pehli sabse badi ginti lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein squared distances 13, 2, 58, 85 aur 1 hain, isliye rows 4, 1 aur 0 vote dete hain: tray 1, tray 0, tray 0. Case 2 mein rows 20 aur 30 trays 1 aur 2 ko ek ek vote dete hain, aur chhota number jeetta hai."
+            },
+            {
+              "explanation": "Teeno 2 mm door hain. Sirf ek vote de sakta hai, aur row 0 ka index sabse chhota hai: tray 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Height aur patte ki chaudai ke plot par barah tag wale paudhe gol aur chaukor hain, aur khoya paudha cross hai. Lines use ek ek karke sabse paas ke paudhon se jodti hain, aur bars vote ginti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "k sabse paas ke examples ka vote class kaise chunta hai?",
+        "back": "Nayi row se har jaani hui row ki distance naapo, sabse chhoti k lo, unki classes gino, aur sabse zyada vote wali class lo. Dono tie rules pehle tay karo: barabar distance aur barabar vote."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-throw-back-bad-spins",
+  "version": 1,
+  "title": "The spinner that throws back bad spins",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "simulation",
+      "distributions"
+    ],
+    "patterns": [
+      "rejection-sampling",
+      "boolean-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is rejection sampling under a flat bound.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Simulation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`, `k`, `a`, `b` and `lid`; then the `k` numbers of `coef`, $c_0$ first; then the `n` numbers of `u`; then the `n` numbers of `v`.",
+  "output_format": "For every case one line: how many spins are kept, then `rate`, `total` and all kept places, with 9 decimals. For `None` the line is `bad lid`. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- The sum of `n` over all cases is at most `30000`\n- `1 ≤ k ≤ 5`\n- `-10 ≤ a < b ≤ 10`\n- `0 < lid ≤ 1000000`\n- `-100000 ≤ c ≤ 100000` for every coefficient\n- `0 ≤ u, v < 1`, at most 5 decimals\n- At every spin `w(x)` differs from `h` and from `lid` by at least `0.000001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "lid",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no spin is kept, `kept` is empty and `rate` and `total` are 0.",
+    "no_answer": "When the curve is above the lid at any spin, return None.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative. A height is never closer than 0.000001 to the curve, so rounding cannot change which spins are kept."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-kept-spins.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a low lid by comparing the random heights with it, and those are never above the lid, so a bad lid goes unseen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-from-the-wrong-end.py"
+      },
+      "expect": "WA",
+      "why": "Uses np.polyval, which wants the highest power first, while c_0 comes first here."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-box-height.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the rate by the width only, as if the lid were at height 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 0 2 5\n1 0 1\n0.1 0.5 0.9 0.6\n0.5 0.3 0.8 0.6\n",
+          "expected": "2 0.500000000 5.000000000 1.000000000 1.800000000\n",
+          "explanation": "The weight is 1 + x². The places 0.2, 1, 1.8, 1.2 have weights 1.04, 2, 4.24, 2.44 and the heights are 2.5, 1.5, 4, 3. The second and third spin are under the curve. The box has area 10, and half of it is 5."
+        },
+        {
+          "input": "2\n2 2 0 4 3\n0 1\n0.5 0.9\n0.1 0.9\n2 1 -1 1 4\n1\n0.5 0.25\n0.5 0.3\n",
+          "expected": "bad lid\n0 0.000000000 0.000000000\n",
+          "explanation": "In case 1 the second place is 3.6 with weight 3.6, above the lid 3, so the lid is bad. In case 2 the weight is 1 everywhere and the heights 2 and 1.2 are above it: nothing is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1 2\n1\n0.5\n0.25\n",
+          "note": "one spin, kept"
+        },
+        {
+          "input": "1\n1 1 0 1 2\n1\n0.5\n0.75\n",
+          "note": "one spin, thrown back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 -10 10 20000\n5 0 1 0 1\n0 0.99999 0.5 0.25\n0.4 0.6 0.0001 0.05\n",
+          "note": "the whole range, five coefficients"
+        },
+        {
+          "input": "1\n3 2 2 3 10\n1 2\n0 0 0.99999\n0 0.99999 0\n",
+          "note": "random numbers at 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0 5 4\n1 1\n0.1 0.2 0.8\n0.1 0.9 0.99999\n",
+          "note": "the bad place belongs to a spin that is thrown back in any case, and comes last"
+        },
+        {
+          "input": "1\n3 2 0 5 4\n1 1\n0.1 0.2 0.5\n0.1 0.9 0.5\n",
+          "note": "a low lid that no spin meets is not noticed"
+        },
+        {
+          "input": "1\n5 1 0 1 1000\n2\n0.1 0.3 0.5 0.7 0.9\n0.5 0.001 0.9 0.01 0.0019\n",
+          "note": "a very high lid: hardly anything is kept"
+        },
+        {
+          "input": "1\n4 1 -3 -1 2\n1\n0.5 0.5 0.5 0.5\n0.1 0.9 0.2 0.3\n",
+          "note": "equal places are kept separately"
+        },
+        {
+          "input": "2\n3 2 -2 2 5\n2 1\n0.001 0.999 0.5\n0.5 0.1 0.1\n3 3 0 3 2.5\n0 3 -1\n0.001 0.999 0.5\n0.5 0.1 0.8\n",
+          "note": "weight 0 at one end of the range"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          6,
+          "low"
+        ],
+        [
+          15,
+          30,
+          8,
+          "high"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          400,
+          "low"
+        ],
+        [
+          32,
+          60,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the random part first. Get two arrays: the place of every spin, and the weight at each of those places.",
+    "Every spin is a point in the box under the lid. Being under the curve is one comparison of two arrays, and its answer can pick the places out.",
+    "Check the lid before you pick anything. The share of points under the curve, times the area of the whole box, is the area under the curve."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(n)",
+      "summary": "Take the spins one at a time, add up the powers for the weight, and keep or throw back with an if."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n)",
+      "summary": "Work out all places and all weights as arrays, test the lid once, and use the comparison with the random heights as a mask on the places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A box with a two-hump weight curve in it. Points fall evenly in the box; those under the curve are kept, the rest are thrown back. Below, the bars of kept places grow into the shape of the curve.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lid","kind":"choice","label":{"en":"Lid height / peak","hi-Latn":"Lid height / peak"},"values":["1","1.7","3"],"start":0}],"marks":[{"type":"dots","points":[[3.751,3.167]],"tone":"good"},{"type":"rects","boxes":[[0,0,6,8.348]],"tone":"mute"},{"type":"line","points":[[0,1],[0.1,1.667],[0.2,2.236],[0.3,2.713],[0.4,3.109],[0.5,3.429],[0.6,3.683],[0.7,3.877],[0.8,4.019],[0.9,4.114],[1,4.17],[1.1,4.192],[1.2,4.186],[1.3,4.158],[1.4,4.113],[1.5,4.054],[1.6,3.988],[1.7,3.918],[1.8,3.847],[1.9,3.78],[2,3.72],[2.1,3.669],[2.2,3.631],[2.3,3.607],[2.4,3.599],[2.5,3.609],[2.6,3.639],[2.7,3.69],[2.8,3.761],[2.9,3.855],[3,3.97],[3.1,4.107],[3.2,4.265],[3.3,4.443],[3.4,4.64],[3.5,4.854],[3.6,5.085],[3.7,5.329],[3.8,5.585],[3.9,5.85],[4,6.12],[4.1,6.393],[4.2,6.664],[4.3,6.93],[4.4,7.187],[4.5,7.429],[4.6,7.653],[4.7,7.853],[4.8,8.023],[4.9,8.157],[5,8.25],[5.1,8.295],[5.2,8.285],[5.3,8.213],[5.4,8.072],[5.5,7.854],[5.6,7.552],[5.7,7.155],[5.8,6.658],[5.9,6.049],[6,5.32]],"tone":"main"},{"type":"rects","boxes":[[3.75,0,4.5,1]],"tone":"good"},{"type":"line","points":[[0,0.02449],[0.1,0.04084],[0.2,0.05476],[0.3,0.06645],[0.4,0.07613],[0.5,0.08399],[0.6,0.0902],[0.7,0.09496],[0.8,0.09842],[0.9,0.1008],[1,0.1021],[1.1,0.1027],[1.2,0.1025],[1.3,0.1018],[1.4,0.1007],[1.5,0.09929],[1.6,0.09767],[1.7,0.09595],[1.8,0.09422],[1.9,0.09258],[2,0.0911],[2.1,0.08986],[2.2,0.08892],[2.3,0.08833],[2.4,0.08814],[2.5,0.0884],[2.6,0.08913],[2.7,0.09036],[2.8,0.09212],[2.9,0.09441],[3,0.09723],[3.1,0.1006],[3.2,0.1044],[3.3,0.1088],[3.4,0.1136],[3.5,0.1189],[3.6,0.1245],[3.7,0.1305],[3.8,0.1368],[3.9,0.1433],[4,0.1499],[4.1,0.1566],[4.2,0.1632],[4.3,0.1697],[4.4,0.176],[4.5,0.1819],[4.6,0.1874],[4.7,0.1923],[4.8,0.1965],[4.9,0.1998],[5,0.202],[5.1,0.2031],[5.2,0.2029],[5.3,0.2011],[5.4,0.1977],[5.5,0.1924],[5.6,0.1849],[5.7,0.1752],[5.8,0.163],[5.9,0.1481],[6,0.1303]],"tone":"main","dashed":true},{"type":"dots","points":[[5.383,2.11]],"tone":"good"},{"type":"rects","boxes":[[3.75,0,4.5,0.5],[5.25,0,6,0.5]],"tone":"good"},{"type":"dots","points":[[4.654,3.811]],"tone":"good"},{"type":"dots","points":[[1.351,5.487]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[3.75,0,4.5,0.3333],[4.5,0,5.25,0.3333],[5.25,0,6,0.3333]],"tone":"good"},{"type":"dots","points":[[1.801,0.844],[5.241,3.177],[0.03159,1.116],[4.927,5.53]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.75,0.1429],[1.5,0,2.25,0.1429],[3.75,0,4.5,0.1429],[4.5,0,5.25,0.4286],[5.25,0,6,0.1429]],"tone":"good"},{"type":"dots","points":[[4.782,6.933],[2.808,3.146],[1.818,3.103],[1.529,1.795],[2.67,2.065],[3.027,2.754]],"tone":"good"},{"type":"dots","points":[[1.671,4.504]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.07692],[1.5,0,2.25,0.2308],[2.25,0,3,0.1538],[3,0,3.75,0.07692],[3.75,0,4.5,0.07692],[4.5,0,5.25,0.3077],[5.25,0,6,0.07692]],"tone":"good"},{"type":"dots","points":[[3.321,3.819],[5.973,0.6806],[4.756,6.284],[3.733,4.834],[5.934,2.502],[1.292,0.6474],[3.675,1.094],[0.2637,1.112],[0.2141,1.091],[3.089,0.6784],[5.503,2.248],[3.775,2.558]],"tone":"good"},{"type":"dots","points":[[0.9613,6.371],[2.797,7.567],[3.085,6.952]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.12],[0.75,0,1.5,0.04],[1.5,0,2.25,0.12],[2.25,0,3,0.08],[3,0,3.75,0.2],[3.75,0,4.5,0.08],[4.5,0,5.25,0.2],[5.25,0,6,0.16]],"tone":"good"},{"type":"dots","points":[[1.485,1.562],[4.152,3.134],[2.217,0.8081],[4.98,6.482],[5.282,3.095],[3.059,0.536],[5.083,4.331],[4.451,1.593],[0.549,2.223],[5.228,7.485],[2.168,1.05],[3.589,1.538],[4.898,7.84],[3.54,3.298]],"tone":"good"},{"type":"dots","points":[[2.981,5.175],[0.07076,3.63],[1.154,7.379],[1.204,5.934],[0.02241,6.072],[0.9268,6.893],[1.606,5.628],[3.838,6.323],[3.247,4.476],[3.047,6.247],[0.3555,6.675],[2.326,5.38],[1.938,6.019],[0.9012,8.321],[2.277,7.038],[5.872,6.487]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.1026],[0.75,0,1.5,0.05128],[1.5,0,2.25,0.1282],[2.25,0,3,0.05128],[3,0,3.75,0.2051],[3.75,0,4.5,0.1026],[4.5,0,5.25,0.2308],[5.25,0,6,0.1282]],"tone":"good"},{"type":"dots","points":[[3.828,1.54],[1.437,3.713],[2.415,3.157],[0.5802,3.504],[5.807,0.2783],[4.031,4.528],[1.803,3.235],[5.244,4.575],[3.973,6.024],[0.7897,3.184],[5.07,6.934],[5.424,3.234],[3.418,1.15],[5.567,1.235],[5.304,7.685],[3.849,1.03],[3.418,0.7664],[2.466,0.9747],[1.437,1.476],[5.257,3.725],[3.286,1.591],[4.508,1.813],[2.233,0.5644],[0.7374,0.2718]],"tone":"good"},{"type":"dots","points":[[3.63,5.353],[4.059,6.34],[0.9047,6.325],[2.642,6.021],[1.29,7.048],[5.67,7.676],[0.8728,6.348],[1.155,8.289],[3.314,5.949],[1.083,6.89],[2.258,8.247],[0.2283,4.8],[2.806,6.264],[1.933,7.634],[0.1512,6.421],[0.1821,3.952]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.09524],[0.75,0,1.5,0.07937],[1.5,0,2.25,0.1111],[2.25,0,3,0.06349],[3,0,3.75,0.1746],[3.75,0,4.5,0.127],[4.5,0,5.25,0.1905],[5.25,0,6,0.1587]],"tone":"good"},{"type":"dots","points":[[5.803,2.62],[3.947,2.606],[3.142,3.798],[5.237,0.474],[2.132,2.058],[3.115,3.29],[4.591,1.896],[5.455,1.043],[0.9064,0.2757],[5.601,4.202],[0.03107,1.028],[4.518,1.472],[4.863,7.183],[2.513,1.534],[4.892,5.592],[3.771,4.399],[4.758,2.362],[4.355,5.247],[1.191,3.302],[2.076,1.497],[5.689,1.138],[3.44,0.9449],[5.712,1.926],[5.882,1.735],[5.379,7.638],[4.457,0.3383],[3.484,2.633],[5.269,0.5543],[2.47,1.975],[5.537,3.882],[5.706,6.353],[4.836,7.093],[4.059,5.689],[4.303,6.141],[3.778,2.518],[5.829,1.399],[2.39,1.384]],"tone":"good"},{"type":"dots","points":[[2.569,6.008],[2.065,8.309],[3.542,7.419],[4.102,7.649],[0.8206,4.042],[0.08563,2.219],[3.078,4.309],[1.359,4.476],[2.179,6.602],[1.076,7.291],[2.04,8.178],[1.629,7.86],[2.667,8.097],[3.093,4.228],[3.127,4.152],[2.56,5.009],[0.4123,7.353],[2.58,6.352],[3.117,6.92],[1.506,5.908],[1.996,6.315],[1.217,7.676],[0.3042,4.981]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.07],[0.75,0,1.5,0.07],[1.5,0,2.25,0.09],[2.25,0,3,0.07],[3,0,3.75,0.15],[3.75,0,4.5,0.15],[4.5,0,5.25,0.19],[5.25,0,6,0.21]],"tone":"good"},{"type":"dots","points":[[1.277,2.75],[5.493,7.819],[5.041,1.295],[3.623,0.7643],[3.568,4.803],[1.84,2.353],[5.768,6.693],[3.769,5.373],[1.103,3.619],[4.584,6.971],[4.891,2.797],[4.38,5.59],[0.6792,1.745],[5.48,4.606],[4.812,6.421],[5.266,0.5452],[5.494,0.1288],[3.402,0.7076],[3.542,4.659],[4.067,0.3306],[5.63,4.598],[3.23,0.6191],[4.87,4.952],[3.948,1.855],[3.665,1.632],[3.446,1.652],[4.81,6.263],[5.76,5.905],[5.124,4.62],[4.785,5.358],[1.882,3.39],[5.177,4.661],[4.783,3.306],[4.601,3.176],[5.296,3.895],[3.442,4.205],[3.832,2.822],[0.5775,3.18],[4.943,3.734],[4.821,5.951],[1.963,0.2871],[4.332,3.254],[5.204,7.182],[5.358,4.838],[3.905,5.657],[3.382,3.511],[5.669,1.532]],"tone":"good"},{"type":"dots","points":[[0.6744,4.295],[2.875,8.059],[3.956,6.709],[2.795,5.867],[3.811,7.935],[0.3712,3.465],[2.469,5.778],[3.14,6.076],[0.2799,8],[0.1817,3.912],[0.1213,3.415],[1.517,6.014],[1.491,4.368],[1.125,6.101],[0.2339,4.698],[0.9961,7.781],[0.1265,3.78],[1.863,5.268],[1.148,7.335],[0.2381,3.792],[0.3043,6.737],[2.032,3.889],[1.908,5.179],[0.6763,6.836],[3.76,5.661],[0.7748,6.213],[1.184,6.307],[3.656,6.902],[3.967,7.052],[3.792,6.555],[0.9691,4.657],[0.1602,5.549],[1.288,4.872]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.06122],[0.75,0,1.5,0.06122],[1.5,0,2.25,0.08163],[2.25,0,3,0.04762],[3,0,3.75,0.1633],[3.75,0,4.5,0.1497],[4.5,0,5.25,0.2245],[5.25,0,6,0.2109]],"tone":"good"},{"type":"dots","points":[[3.751,5.37]],"tone":"good"},{"type":"rects","boxes":[[0,0,6,14.16]],"tone":"mute"},{"type":"dots","points":[[5.383,3.578]],"tone":"good"},{"type":"dots","points":[[4.654,6.463]],"tone":"good"},{"type":"dots","points":[[1.351,9.304]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[1.801,1.431],[5.241,5.388]],"tone":"good"},{"type":"dots","points":[[0.03159,1.893],[4.927,9.378]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[1.5,0,2.25,0.2],[3.75,0,4.5,0.2],[4.5,0,5.25,0.4],[5.25,0,6,0.2]],"tone":"good"},{"type":"dots","points":[[1.529,3.044],[2.67,3.502]],"tone":"good"},{"type":"dots","points":[[4.782,11.76],[2.808,5.335],[1.818,5.262],[1.671,7.638],[3.027,4.67]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[1.5,0,2.25,0.2857],[2.25,0,3,0.1429],[3.75,0,4.5,0.1429],[4.5,0,5.25,0.2857],[5.25,0,6,0.1429]],"tone":"good"},{"type":"dots","points":[[5.973,1.154],[5.934,4.243],[1.292,1.098],[3.675,1.856],[0.2637,1.886],[0.2141,1.85],[3.089,1.15],[5.503,3.812],[3.775,4.338]],"tone":"good"},{"type":"dots","points":[[3.321,6.476],[4.756,10.66],[3.733,8.197],[0.9613,10.8],[2.797,12.83],[3.085,11.79]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.125],[0.75,0,1.5,0.0625],[1.5,0,2.25,0.125],[2.25,0,3,0.0625],[3,0,3.75,0.125],[3.75,0,4.5,0.125],[4.5,0,5.25,0.125],[5.25,0,6,0.25]],"tone":"good"},{"type":"dots","points":[[1.485,2.649],[4.152,5.314],[2.217,1.37],[5.282,5.248],[3.059,0.909],[5.083,7.344],[4.451,2.702],[2.168,1.78],[3.589,2.609]],"tone":"good"},{"type":"dots","points":[[2.981,8.776],[0.07076,6.155],[1.154,12.51],[1.204,10.06],[0.02241,10.3],[4.98,10.99],[0.9268,11.69],[1.606,9.544],[3.838,10.72],[0.549,3.769],[3.247,7.59],[3.047,10.59],[5.228,12.69],[0.3555,11.32],[2.326,9.124],[1.938,10.21],[0.9012,14.11],[4.898,13.3],[2.277,11.93],[5.872,11],[3.54,5.592]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.08],[0.75,0,1.5,0.08],[1.5,0,2.25,0.16],[2.25,0,3,0.04],[3,0,3.75,0.16],[3.75,0,4.5,0.16],[4.5,0,5.25,0.12],[5.25,0,6,0.2]],"tone":"good"},{"type":"dots","points":[[3.828,2.611],[5.807,0.472],[5.244,7.758],[5.424,5.485],[3.418,1.951],[5.567,2.095],[3.849,1.747],[3.418,1.3],[2.466,1.653],[1.437,2.503],[5.257,6.318],[3.286,2.698],[4.508,3.075],[2.233,0.957],[0.7374,0.4609]],"tone":"good"},{"type":"dots","points":[[3.63,9.078],[4.059,10.75],[0.9047,10.73],[2.642,10.21],[1.437,6.297],[2.415,5.354],[0.5802,5.943],[1.29,11.95],[4.031,7.678],[1.803,5.486],[3.973,10.22],[0.7897,5.4],[5.07,11.76],[5.67,13.02],[0.8728,10.76],[1.155,14.06],[3.314,10.09],[1.083,11.68],[5.304,13.03],[2.258,13.98],[0.2283,8.139],[2.806,10.62],[1.933,12.95],[0.1512,10.89],[0.1821,6.702]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.075],[0.75,0,1.5,0.075],[1.5,0,2.25,0.125],[2.25,0,3,0.05],[3,0,3.75,0.175],[3.75,0,4.5,0.15],[4.5,0,5.25,0.125],[5.25,0,6,0.225]],"tone":"good"},{"type":"dots","points":[[5.803,4.442],[3.947,4.42],[5.237,0.8037],[2.132,3.491],[4.591,3.216],[5.455,1.768],[0.9064,0.4675],[5.601,7.126],[4.518,2.496],[2.513,2.601],[4.758,4.006],[2.076,2.539],[5.689,1.93],[3.44,1.602],[5.712,3.265],[5.882,2.942],[4.457,0.5737],[3.484,4.464],[5.269,0.94],[2.47,3.349],[5.537,6.584],[3.778,4.27],[5.829,2.373],[2.39,2.348]],"tone":"good"},{"type":"dots","points":[[2.569,10.19],[3.142,6.441],[2.065,14.09],[3.542,12.58],[4.102,12.97],[3.115,5.579],[0.03107,1.743],[4.863,12.18],[0.8206,6.855],[4.892,9.483],[0.08563,3.764],[3.771,7.46],[3.078,7.307],[4.355,8.898],[1.359,7.591],[1.191,5.6],[2.179,11.2],[1.076,12.36],[2.04,13.87],[1.629,13.33],[2.667,13.73],[3.093,7.17],[3.127,7.041],[5.379,12.95],[2.56,8.494],[0.4123,12.47],[2.58,10.77],[3.117,11.74],[5.706,10.77],[1.506,10.02],[4.836,12.03],[4.059,9.647],[4.303,10.41],[1.996,10.71],[1.217,13.02],[0.3042,8.446]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.04688],[0.75,0,1.5,0.0625],[1.5,0,2.25,0.1094],[2.25,0,3,0.07812],[3,0,3.75,0.1406],[3.75,0,4.5,0.1406],[4.5,0,5.25,0.1406],[5.25,0,6,0.2812]],"tone":"good"},{"type":"dots","points":[[5.041,2.196],[3.623,1.296],[4.891,4.744],[0.6792,2.959],[5.48,7.81],[5.266,0.9246],[5.494,0.2185],[3.402,1.2],[4.067,0.5607],[3.23,1.05],[3.948,3.146],[3.665,2.768],[3.446,2.801],[5.124,7.835],[5.177,7.904],[4.783,5.607],[4.601,5.386],[5.296,6.606],[3.832,4.785],[4.943,6.332],[1.963,0.4868],[4.332,5.518],[5.669,2.598]],"tone":"good"},{"type":"dots","points":[[1.277,4.664],[5.493,13.26],[0.6744,7.283],[2.875,13.67],[3.568,8.145],[3.956,11.38],[1.84,3.991],[5.768,11.35],[2.795,9.95],[3.769,9.112],[3.811,13.46],[1.103,6.137],[0.3712,5.876],[2.469,9.798],[4.584,11.82],[4.38,9.48],[4.812,10.89],[3.14,10.3],[0.2799,13.57],[0.1817,6.635],[0.1213,5.791],[1.517,10.2],[1.491,7.408],[1.125,10.35],[0.2339,7.967],[3.542,7.901],[0.9961,13.2],[0.1265,6.41],[1.863,8.934],[5.63,7.797],[4.87,8.398],[1.148,12.44],[0.2381,6.431],[4.81,10.62],[5.76,10.01],[0.3043,11.43],[2.032,6.594],[1.908,8.783],[0.6763,11.59],[3.76,9.599],[4.785,9.086],[1.882,5.749],[0.7748,10.54],[1.184,10.69],[3.442,7.13],[3.656,11.7],[0.5775,5.393],[3.967,11.96],[3.792,11.12],[4.821,10.09],[5.204,12.18],[5.358,8.204],[0.9691,7.897],[0.1602,9.41],[3.905,9.594],[1.288,8.262],[3.382,5.955]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.04598],[0.75,0,1.5,0.04598],[1.5,0,2.25,0.09195],[2.25,0,3,0.05747],[3,0,3.75,0.1609],[3.75,0,4.5,0.1494],[4.5,0,5.25,0.1839],[5.25,0,6,0.2644]],"tone":"good"},{"type":"dots","points":[[3.751,9.462]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,6,24.94]],"tone":"mute"},{"type":"rects","boxes":[[0,0,0.01,0.001]],"tone":"good"},{"type":"dots","points":[[5.383,6.305]],"tone":"good"},{"type":"rects","boxes":[[5.25,0,6,1]],"tone":"good"},{"type":"dots","points":[[4.654,11.39],[1.351,16.39]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[1.801,2.522]],"tone":"good"},{"type":"dots","points":[[5.241,9.493],[0.03159,3.336],[4.927,16.52]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[1.5,0,2.25,0.5],[5.25,0,6,0.5]],"tone":"good"},{"type":"dots","points":[[4.782,20.72],[2.808,9.4],[1.818,9.272],[1.671,13.46],[1.529,5.364],[2.67,6.171],[3.027,8.228]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[5.973,2.034],[1.292,1.934],[3.675,3.27],[3.089,2.027],[5.503,6.716]],"tone":"good"},{"type":"dots","points":[[3.321,11.41],[4.756,18.78],[3.733,14.44],[5.934,7.476],[0.9613,19.04],[0.2637,3.323],[0.2141,3.26],[2.797,22.61],[3.775,7.643],[3.085,20.77]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0.75,0,1.5,0.1429],[1.5,0,2.25,0.1429],[3,0,3.75,0.2857],[5.25,0,6,0.4286]],"tone":"good"},{"type":"dots","points":[[2.217,2.415],[3.059,1.602],[4.451,4.76],[2.168,3.136],[3.589,4.596]],"tone":"good"},{"type":"dots","points":[[2.981,15.46],[1.485,4.668],[0.07076,10.85],[1.154,22.05],[4.152,9.363],[1.204,17.73],[0.02241,18.14],[4.98,19.37],[0.9268,20.6],[1.606,16.82],[5.282,9.248],[5.083,12.94],[3.838,18.89],[0.549,6.641],[3.247,13.37],[3.047,18.67],[5.228,22.36],[0.3555,19.94],[2.326,16.08],[1.938,17.98],[0.9012,24.86],[4.898,23.43],[2.277,21.03],[5.872,19.38],[3.54,9.853]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0.75,0,1.5,0.08333],[1.5,0,2.25,0.25],[3,0,3.75,0.3333],[3.75,0,4.5,0.08333],[5.25,0,6,0.25]],"tone":"good"},{"type":"dots","points":[[3.828,4.601],[5.807,0.8316],[3.418,3.438],[5.567,3.691],[3.849,3.078],[3.418,2.29],[2.466,2.912],[4.508,5.418],[2.233,1.686],[0.7374,0.8121]],"tone":"good"},{"type":"dots","points":[[3.63,15.99],[4.059,18.94],[0.9047,18.9],[2.642,17.99],[1.437,11.1],[2.415,9.433],[0.5802,10.47],[1.29,21.06],[4.031,13.53],[1.803,9.666],[5.244,13.67],[3.973,18],[0.7897,9.515],[5.07,20.72],[5.67,22.94],[5.424,9.664],[0.8728,18.97],[1.155,24.77],[3.314,17.78],[1.083,20.59],[5.304,22.96],[2.258,24.64],[1.437,4.41],[0.2283,14.34],[5.257,11.13],[2.806,18.72],[3.286,4.753],[1.933,22.81],[0.1512,19.18],[0.1821,11.81]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.04545],[0.75,0,1.5,0.04545],[1.5,0,2.25,0.1818],[2.25,0,3,0.04545],[3,0,3.75,0.2727],[3.75,0,4.5,0.1364],[4.5,0,5.25,0.04545],[5.25,0,6,0.2273]],"tone":"good"},{"type":"dots","points":[[5.237,1.416],[4.591,5.667],[5.455,3.116],[0.9064,0.8237],[4.518,4.398],[4.758,7.058],[5.689,3.4],[3.44,2.823],[5.712,5.754],[5.882,5.184],[4.457,1.011],[5.269,1.656],[5.829,4.182]],"tone":"good"},{"type":"dots","points":[[5.803,7.828],[3.947,7.788],[2.569,17.95],[3.142,11.35],[2.065,24.83],[3.542,22.17],[4.102,22.86],[2.132,6.151],[3.115,9.831],[5.601,12.56],[0.03107,3.071],[4.863,21.46],[0.8206,12.08],[2.513,4.582],[4.892,16.71],[0.08563,6.632],[3.771,13.14],[3.078,12.88],[4.355,15.68],[1.359,13.38],[1.191,9.868],[2.179,19.73],[1.076,21.79],[2.076,4.474],[2.04,24.44],[1.629,23.49],[2.667,24.19],[3.093,12.63],[3.127,12.41],[5.379,22.82],[3.484,7.866],[2.56,14.97],[2.47,5.901],[5.537,11.6],[0.4123,21.97],[2.58,18.98],[3.117,20.68],[5.706,18.98],[1.506,17.65],[4.836,21.19],[4.059,17],[4.303,18.35],[3.778,7.524],[1.996,18.87],[2.39,4.137],[1.217,22.93],[0.3042,14.88]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.02857],[0.75,0,1.5,0.05714],[1.5,0,2.25,0.1143],[2.25,0,3,0.02857],[3,0,3.75,0.2],[3.75,0,4.5,0.1143],[4.5,0,5.25,0.1429],[5.25,0,6,0.3143]],"tone":"good"},{"type":"dots","points":[[5.041,3.87],[3.623,2.284],[5.266,1.629],[5.494,0.3849],[3.402,2.114],[4.067,0.9879],[3.23,1.85],[3.948,5.542],[3.665,4.878],[1.963,0.8578],[5.669,4.577]],"tone":"good"},{"type":"dots","points":[[1.277,8.217],[5.493,23.36],[0.6744,12.83],[2.875,24.08],[3.568,14.35],[3.956,20.05],[1.84,7.032],[5.768,20],[2.795,17.53],[3.769,16.06],[3.811,23.71],[1.103,10.81],[0.3712,10.35],[2.469,17.26],[4.584,20.83],[4.891,8.358],[4.38,16.7],[0.6792,5.214],[5.48,13.76],[4.812,19.19],[3.14,18.16],[0.2799,23.91],[0.1817,11.69],[0.1213,10.2],[1.517,17.97],[1.491,13.05],[1.125,18.23],[0.2339,14.04],[3.542,13.92],[0.9961,23.25],[0.1265,11.3],[1.863,15.74],[5.63,13.74],[4.87,14.8],[1.148,21.92],[3.446,4.935],[0.2381,11.33],[4.81,18.72],[5.76,17.64],[5.124,13.81],[0.3043,20.13],[2.032,11.62],[1.908,15.47],[0.6763,20.43],[3.76,16.91],[4.785,16.01],[1.882,10.13],[5.177,13.93],[4.783,9.88],[0.7748,18.57],[4.601,9.489],[5.296,11.64],[1.184,18.84],[3.442,12.56],[3.832,8.432],[3.656,20.62],[0.5775,9.503],[3.967,21.07],[3.792,19.59],[4.943,11.16],[4.821,17.78],[4.332,9.723],[5.204,21.46],[5.358,14.46],[0.9691,13.91],[0.1602,16.58],[3.905,16.9],[1.288,14.56],[3.382,10.49]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[0,0,0.75,0.02174],[0.75,0,1.5,0.04348],[1.5,0,2.25,0.1087],[2.25,0,3,0.02174],[3,0,3.75,0.2391],[3.75,0,4.5,0.1304],[4.5,0,5.25,0.1304],[5.25,0,6,0.3043]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"1 of 1 spins kept. The box has area 50.1, so the area under the curve is guessed as 50.1.","hi-Latn":"1 spins rakhe, 1 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 50.1 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[3,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Guessed area","value":"50.1","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"2 of 2 spins kept. The box has area 50.1, so the area under the curve is guessed as 50.1.","hi-Latn":"2 spins rakhe, 2 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 50.1 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[6,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Guessed area","value":"50.1","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"3 of 4 spins kept. The box has area 50.1, so the area under the curve is guessed as 37.6.","hi-Latn":"3 spins rakhe, 4 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 37.6 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[9,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.75","tone":"good"},{"label":"Guessed area","value":"37.6","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"7 of 8 spins kept. The box has area 50.1, so the area under the curve is guessed as 43.8.","hi-Latn":"7 spins rakhe, 8 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 43.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[11,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.88","tone":"good"},{"label":"Guessed area","value":"43.8","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"13 of 15 spins kept. The box has area 50.1, so the area under the curve is guessed as 43.4.","hi-Latn":"13 spins rakhe, 15 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 43.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[14,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.87","tone":"good"},{"label":"Guessed area","value":"43.4","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"25 of 30 spins kept. The box has area 50.1, so the area under the curve is guessed as 41.7.","hi-Latn":"25 spins rakhe, 30 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 41.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13,15,16],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[17,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.83","tone":"good"},{"label":"Guessed area","value":"41.7","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"39 of 60 spins kept. The box has area 50.1, so the area under the curve is guessed as 32.6.","hi-Latn":"39 spins rakhe, 60 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 32.6 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13,15,16,18,19],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[20,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.65","tone":"good"},{"label":"Guessed area","value":"32.6","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"63 of 100 spins kept. The box has area 50.1, so the area under the curve is guessed as 31.6.","hi-Latn":"63 spins rakhe, 100 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 31.6 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13,15,16,18,19,21,22],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[23,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.63","tone":"good"},{"label":"Guessed area","value":"31.6","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"100 of 160 spins kept. The box has area 50.1, so the area under the curve is guessed as 31.3.","hi-Latn":"100 spins rakhe, 160 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 31.3 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13,15,16,18,19,21,22,24,25],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[26,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.62","tone":"good"},{"label":"Guessed area","value":"31.3","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"147 of 240 spins kept. The box has area 50.1, so the area under the curve is guessed as 30.7.","hi-Latn":"147 spins rakhe, 240 mein se. Box ka area 50.1 hai, isliye curve ke neeche ka andaza 30.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[1,2,0,5,7,8,10,12,13,15,16,18,19,21,22,24,25,27,28],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[29,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.61","tone":"good"},{"label":"Guessed area","value":"30.7","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]}]},{"frames":[{"caption":{"en":"1 of 1 spins kept. The box has area 84.9, so the area under the curve is guessed as 84.9.","hi-Latn":"1 spins rakhe, 1 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 84.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[3,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Guessed area","value":"84.9","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"2 of 2 spins kept. The box has area 84.9, so the area under the curve is guessed as 84.9.","hi-Latn":"2 spins rakhe, 2 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 84.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[6,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Guessed area","value":"84.9","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"3 of 4 spins kept. The box has area 84.9, so the area under the curve is guessed as 63.7.","hi-Latn":"3 spins rakhe, 4 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 63.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[9,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.75","tone":"good"},{"label":"Guessed area","value":"63.7","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"5 of 8 spins kept. The box has area 84.9, so the area under the curve is guessed as 53.1.","hi-Latn":"5 spins rakhe, 8 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 53.1 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[37,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.62","tone":"good"},{"label":"Guessed area","value":"53.1","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"7 of 15 spins kept. The box has area 84.9, so the area under the curve is guessed as 39.6.","hi-Latn":"7 spins rakhe, 15 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 39.6 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[40,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.47","tone":"good"},{"label":"Guessed area","value":"39.6","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"16 of 30 spins kept. The box has area 84.9, so the area under the curve is guessed as 45.3.","hi-Latn":"16 spins rakhe, 30 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 45.3 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39,41,42],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[43,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.53","tone":"good"},{"label":"Guessed area","value":"45.3","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"25 of 60 spins kept. The box has area 84.9, so the area under the curve is guessed as 35.4.","hi-Latn":"25 spins rakhe, 60 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 35.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39,41,42,44,45],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[46,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.42","tone":"good"},{"label":"Guessed area","value":"35.4","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"40 of 100 spins kept. The box has area 84.9, so the area under the curve is guessed as 34.0.","hi-Latn":"40 spins rakhe, 100 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 34.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39,41,42,44,45,47,48],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[49,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.40","tone":"good"},{"label":"Guessed area","value":"34.0","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"64 of 160 spins kept. The box has area 84.9, so the area under the curve is guessed as 34.0.","hi-Latn":"64 spins rakhe, 160 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 34.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39,41,42,44,45,47,48,50,51],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[52,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.40","tone":"good"},{"label":"Guessed area","value":"34.0","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"87 of 240 spins kept. The box has area 84.9, so the area under the curve is guessed as 30.8.","hi-Latn":"87 spins rakhe, 240 mein se. Box ka area 84.9 hai, isliye curve ke neeche ka andaza 30.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[31,2,30,32,33,34,35,36,38,39,41,42,44,45,47,48,50,51,53,54],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[55,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.36","tone":"good"},{"label":"Guessed area","value":"30.8","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]}]},{"frames":[{"caption":{"en":"0 of 1 spins kept. The box has area 149.7, so the area under the curve is guessed as 0.0.","hi-Latn":"0 spins rakhe, 1 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 0.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[58,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.00","tone":"good"},{"label":"Guessed area","value":"0.0","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"1 of 2 spins kept. The box has area 149.7, so the area under the curve is guessed as 74.8.","hi-Latn":"1 spins rakhe, 2 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 74.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[60,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.50","tone":"good"},{"label":"Guessed area","value":"74.8","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"1 of 4 spins kept. The box has area 149.7, so the area under the curve is guessed as 37.4.","hi-Latn":"1 spins rakhe, 4 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 37.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[60,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.25","tone":"good"},{"label":"Guessed area","value":"37.4","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"2 of 8 spins kept. The box has area 149.7, so the area under the curve is guessed as 37.4.","hi-Latn":"2 spins rakhe, 8 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 37.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[64,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.25","tone":"good"},{"label":"Guessed area","value":"37.4","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"2 of 15 spins kept. The box has area 149.7, so the area under the curve is guessed as 20.0.","hi-Latn":"2 spins rakhe, 15 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 20.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[64,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.13","tone":"good"},{"label":"Guessed area","value":"20.0","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"7 of 30 spins kept. The box has area 149.7, so the area under the curve is guessed as 34.9.","hi-Latn":"7 spins rakhe, 30 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 34.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65,66,67],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[68,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.23","tone":"good"},{"label":"Guessed area","value":"34.9","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"12 of 60 spins kept. The box has area 149.7, so the area under the curve is guessed as 29.9.","hi-Latn":"12 spins rakhe, 60 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 29.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65,66,67,69,70],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[71,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.20","tone":"good"},{"label":"Guessed area","value":"29.9","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"22 of 100 spins kept. The box has area 149.7, so the area under the curve is guessed as 32.9.","hi-Latn":"22 spins rakhe, 100 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 32.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65,66,67,69,70,72,73],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[74,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.22","tone":"good"},{"label":"Guessed area","value":"32.9","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"35 of 160 spins kept. The box has area 149.7, so the area under the curve is guessed as 32.7.","hi-Latn":"35 spins rakhe, 160 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 32.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65,66,67,69,70,72,73,75,76],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[77,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.22","tone":"good"},{"label":"Guessed area","value":"32.7","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]},{"caption":{"en":"46 of 240 spins kept. The box has area 149.7, so the area under the curve is guessed as 28.7.","hi-Latn":"46 spins rakhe, 240 mein se. Box ka area 149.7 hai, isliye curve ke neeche ka andaza 28.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,25.72],"marks":[57,2,56,59,61,62,63,65,66,67,69,70,72,73,75,76,78,79],"xLabel":"place x","yLabel":"height","title":{"en":"Kept: circles. Thrown back: crosses","hi-Latn":"Rakhe: gol. Wapas: cross"}},{"type":"plot","x":[0,6],"y":[0,1],"marks":[80,4],"xLabel":"place x","yLabel":"share","title":{"en":"Share of kept spins; dashed: wanted","hi-Latn":"Rakhe spins ka hissa; dashed: chahiye"}}],"readouts":[{"label":"Rate","value":"0.19","tone":"good"},{"label":"Guessed area","value":"28.7","tone":"main"},{"label":"True area","value":"30.6","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You can only draw evenly from a range. How do you get values that follow a given weight curve w?",
+    "back": "Put a flat lid L over w. Draw a place x and a height from 0 to L; keep x if the height is under w(x). The kept share times the box area guesses the area under w. The lid must never be below w."
+  },
+  "related": [
+    "ml-random-darts-area-error",
+    "ml-borrowed-dice-reweighted"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharab spins wapas phenkne wala spinner",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `k`, `a`, `b` aur `lid`; phir `coef` ke `k` numbers, $c_0$ pehle; phir `u` ke `n` numbers; phir `v` ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: kitne spins rakhe gaye, phir `rate`, `total` aur saari rakhi hui jagah, 9 decimals ke saath. `None` ke liye line `bad lid` hai. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- Saare cases ka `n` milakar zyada se zyada `30000`\n- `1 ≤ k ≤ 5`\n- `-10 ≤ a < b ≤ 10`\n- `0 < lid ≤ 1000000`\n- `-100000 ≤ c ≤ 100000`, har coefficient ke liye\n- `0 ≤ u, v < 1`, zyada se zyada 5 decimals\n- Har spin par `w(x)` ka farq `h` se aur `lid` se kam se kam `0.000001` hai",
+      "statement_rules": {
+        "output_when_empty": "Jab koi spin na rakha jaaye, `kept` khaali hai aur `rate` aur `total` 0 hain.",
+        "no_answer": "Jab kisi bhi spin par curve lid se upar ho, None return karo.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedhi ya relative. Koi height curve ke 0.000001 se paas nahi hoti, isliye rounding se rakhe hue spins nahi badalte."
+      },
+      "hints": [
+        "Pehle random wali baat bhool jao. Do arrays banao: har spin ki jagah, aur un jagahon par weight.",
+        "Har spin lid ke neeche ke box mein ek point hai. Curve ke neeche hona do arrays ka ek comparison hai, aur uska jawab jagahon ko chun sakta hai.",
+        "Kuch bhi chunne se pehle lid jaancho. Curve ke neeche ke points ka hissa, guna poore box ka area, curve ke neeche ka area hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Spins ko ek ek karke lo, powers jod kar weight nikaalo, aur if se rakho ya wapas phenko."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari jagah aur saare weights arrays mein nikaalo, lid ek baar jaancho, aur random heights ke saath comparison ko jagahon par mask banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Weight 1 + x² hai. Jagah 0.2, 1, 1.8, 1.2 ke weights 1.04, 2, 4.24, 2.44 hain aur heights 2.5, 1.5, 4, 3. Doosra aur teesra spin curve ke neeche hai. Box ka area 10 hai, uska aadha 5."
+            },
+            {
+              "explanation": "Case 1 mein doosri jagah 3.6 hai aur weight 3.6, lid 3 se upar, isliye lid kharab hai. Case 2 mein weight har jagah 1 hai aur heights 2 aur 1.2 usse upar hain: kuch nahi rakha jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek box jisme do ubhaar wali weight curve hai. Points box mein barabar girte hain; curve ke neeche wale rakhe jaate hain, baaki wapas. Neeche, rakhi hui jagahon ke bars curve ki shakal lene lagte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum range se sirf barabar chance wali values nikaal sakte ho. Diye gaye weight curve w wali values kaise milengi?",
+        "back": "w ke upar seedha lid L rakho. Jagah x aur 0 se L tak ki height nikaalo; height w(x) se neeche ho to x rakho. Rakha hua hissa guna box ka area, w ke neeche ka area andazta hai. Lid kabhi w se neeche nahi hona chahiye."
+      }
+    }
+  }
+}

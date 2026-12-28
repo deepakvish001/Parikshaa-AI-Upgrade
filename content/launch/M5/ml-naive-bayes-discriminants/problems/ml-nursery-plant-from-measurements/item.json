@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-nursery-plant-from-measurements",
+  "version": 1,
+  "title": "Which plant lost its label?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "naive-bayes",
+      "probability"
+    ],
+    "patterns": [
+      "gaussian-naive-bayes",
+      "variance-floor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the Gaussian naive Bayes classifier.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n D K m floor`. Then come `n` lines, each with the kind and the `D` measurements of a known plant, and `m` lines with the `D` measurements of an unknown plant.",
+  "output_format": "For every unknown plant one line: the chosen kind and its score with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 10000, 1 ≤ D ≤ 8`\n- `1 ≤ K ≤ 6, K ≤ n`\n- `the sum of (n + m) · D over all cases ≤ 120000`\n- `0 ≤ measurement ≤ 50, at most 2 decimals`\n- `0.01 ≤ floor ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "measurement",
+      "type": "float",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every kind has at least one known plant and there is at least one unknown plant.",
+    "ties": "Scores within 0.000001 of the largest are equal; the smallest kind number is chosen.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-in-spreads-only.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the log of the variance, so a kind with a wide spread wins too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-one-less.py"
+      },
+      "expect": "WA",
+      "why": "Divides the squared distances by one less than the number of plants, which is not the variance asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-added.py"
+      },
+      "expect": "WA",
+      "why": "Adds the floor to every variance, but it should only replace a variance that is below it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 2 0.5\n0 2\n0 4\n1 8\n1 12\n5\n6\n",
+          "expected": "0 -3.61208571\n1 -4.30523289\n",
+          "explanation": "Kind 0 has mean 3 and variance 1, kind 1 has mean 10 and variance 4. Length 6 is nearer to 3 than to 10, but kind 1 spreads more, so 6 suits it better."
+        },
+        {
+          "input": "1\n4 2 2 2 0.25\n0 1 5\n1 3 5\n1 5 5\n1 4 5\n1 5\n2 5\n",
+          "expected": "0 -1.83787707\n0 -3.83787707\n",
+          "explanation": "Kind 0 has one plant, so both its variances are 0 and become 0.25. The second measurement of kind 1 never changes, so it gets 0.25 as well."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0 7.5\n7.5\n",
+          "note": "one plant, one kind"
+        },
+        {
+          "input": "1\n1 1 1 1 0.01\n0 0\n50\n",
+          "note": "one kind, the unknown plant is far away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 3 0.01\n0 0 0\n0 50 50\n1 25 25\n1 25 25\n25 25\n0 50\n24.5 25.5\n",
+          "note": "the lowest floor and the widest measurements"
+        },
+        {
+          "input": "1\n6 1 6 3 5\n5 0\n4 10\n3 20\n2 30\n1 40\n0 50\n0\n26\n44\n",
+          "note": "six kinds, one plant each, the highest floor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 1 0.5\n1 2\n1 4\n0 8\n0 10\n6\n",
+          "note": "an unknown plant exactly between two equal kinds: the smaller number"
+        },
+        {
+          "input": "1\n6 1 2 3 0.1\n0 9\n0 10\n0 11\n1 4\n1 10\n1 16\n10\n13\n2\n",
+          "note": "the same mean, only the spread is different"
+        },
+        {
+          "input": "1\n5 3 2 2 0.2\n0 1 7 3\n0 2 7 4\n1 5 7 3\n1 6 7 1\n1 7 7 2\n3 7 3\n4 7 2\n",
+          "note": "a measurement that is the same for all plants"
+        },
+        {
+          "input": "1\n7 1 2 2 1\n0 5\n0 6\n0 7\n0 5\n0 6\n0 7\n1 8\n7\n7.2\n",
+          "note": "a common kind and a rare kind"
+        },
+        {
+          "input": "1\n4 2 2 2 1\n0 10 10\n0 12 12.04\n1 14 14\n1 15.98 16\n12.5 13\n13 13\n",
+          "note": "variances just under and just over the floor"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          2,
+          5,
+          2,
+          "whole"
+        ],
+        [
+          13,
+          40,
+          12,
+          4,
+          4,
+          4,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          20,
+          8,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          5,
+          2,
+          3,
+          3,
+          "whole"
+        ],
+        [
+          16,
+          30,
+          30,
+          1,
+          6,
+          2,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          4,
+          10000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          6,
+          1500,
+          8,
+          900,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          100,
+          4,
+          40,
+          3,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          60,
+          8,
+          30,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Begin with one kind: choose its rows, then take the mean and the variance down each column. The result is one row of a `(K, D)` table.",
+    "A kind with one plant has variance 0 in every measurement. Apply `floor` before you divide or take a log.",
+    "To compare every unknown plant with every kind, give the arrays the shapes `(m, 1, D)` and `(1, K, D)`. The difference has shape `(m, K, D)`, and the sum goes over the last axis."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(nD + mKD)",
+      "space": "O(KD)",
+      "summary": "Find each mean and variance with loops, then add the terms of the score one measurement at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(nD + mKD)",
+      "space": "O(nD + mKD)",
+      "summary": "Fit two tables with shape (K, D), the means and the floored variances, and score all plants against all kinds at once by broadcasting."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bell curves over leaf length, one for tulsi and one for mint, fitted to the marked leaves. An unknown leaf moves from short to long, and bars show both scores. Choose how much the mint leaves spread.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"spread","kind":"choice","label":{"en":"Mint leaves","hi-Latn":"Pudina ki pattiyan"},"values":["narrow","wide"],"start":1}],"marks":[{"type":"line","points":[[0,1.121e-10],[0.2,1.132e-9],[0.4,1.009e-8],[0.6,7.936e-8],[0.8,5.509e-7],[1,0.000003375],[1.2,0.00001824],[1.4,0.00008703],[1.6,0.0003664],[1.8,0.001361],[2,0.004464],[2.2,0.01292],[2.4,0.03298],[2.6,0.07433],[2.8,0.1478],[3,0.2594],[3.2,0.4018],[3.4,0.5492],[3.6,0.6625],[3.8,0.7052],[4,0.6625],[4.2,0.5492],[4.4,0.4018],[4.6,0.2594],[4.8,0.1478],[5,0.07433],[5.2,0.03298],[5.4,0.01292],[5.6,0.004464],[5.8,0.001361],[6,0.0003664],[6.2,0.00008703],[6.4,0.00001824],[6.6,0.000003375],[6.8,5.509e-7],[7,7.936e-8],[7.2,1.009e-8],[7.4,1.132e-9],[7.6,1.121e-10],[7.8,9.794e-12],[8,7.553e-13],[8.2,5.14e-14],[8.4,3.087e-15],[8.6,1.636e-16],[8.8,7.651e-18],[9,3.158e-19],[9.2,1.15e-20],[9.4,3.697e-22],[9.6,1.049e-23],[9.8,2.626e-25],[10,5.801e-27],[10.2,1.131e-28],[10.4,1.946e-30],[10.6,2.955e-32],[10.8,3.96e-34],[11,4.683e-36],[11.2,4.887e-38],[11.4,4.5e-40],[11.6,3.658e-42],[11.8,2.624e-44],[12,1.661e-46]],"tone":"second"},{"type":"line","points":[[0,9.322e-42],[0.2,1.882e-39],[0.4,3.258e-37],[0.6,4.835e-35],[0.8,6.152e-33],[1,6.712e-31],[1.2,6.279e-29],[1.4,5.036e-27],[1.6,3.464e-25],[1.8,2.042e-23],[2,1.032e-21],[2.2,4.475e-20],[2.4,1.663e-18],[2.6,5.3e-17],[2.8,1.448e-15],[3,3.392e-14],[3.2,6.814e-13],[3.4,1.173e-11],[3.6,1.733e-10],[3.8,2.194e-9],[4,2.381e-8],[4.2,2.216e-7],[4.4,0.000001768],[4.6,0.0000121],[4.8,0.00007098],[5,0.000357],[5.2,0.00154],[5.4,0.005693],[5.6,0.01805],[5.8,0.04906],[6,0.1144],[6.2,0.2285],[6.4,0.3915],[6.6,0.5752],[6.8,0.7245],[7,0.7824],[7.2,0.7245],[7.4,0.5752],[7.6,0.3915],[7.8,0.2285],[8,0.1144],[8.2,0.04906],[8.4,0.01805],[8.6,0.005693],[8.8,0.00154],[9,0.000357],[9.2,0.00007098],[9.4,0.0000121],[9.6,0.000001768],[9.8,2.216e-7],[10,2.381e-8],[10.2,2.194e-9],[10.4,1.733e-10],[10.6,1.173e-11],[10.8,6.814e-13],[11,3.392e-14],[11.2,1.448e-15],[11.4,5.3e-17],[11.6,1.663e-18],[11.8,4.475e-20],[12,1.032e-21]],"tone":"third","dashed":true},{"type":"dots","points":[[3,0.02],[3.4,0.02],[3.8,0.02],[4.2,0.02],[4.6,0.02]],"tone":"second"},{"type":"dots","points":[[6.3,0.05],[6.6,0.05],[7,0.05],[7.4,0.05],[7.7,0.05]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[1,0,1,0.78]],"tone":"main"},{"type":"words","at":[3.8,0.86],"text":{"en":"tulsi","hi-Latn":"tulsi"},"tone":"second"},{"type":"words","at":[8.6,0.86],"text":{"en":"mint","hi-Latn":"pudina"},"tone":"third"},{"type":"segments","pairs":[[2,0,2,0.78]],"tone":"main"},{"type":"segments","pairs":[[3,0,3,0.78]],"tone":"main"},{"type":"segments","pairs":[[4,0,4,0.78]],"tone":"main"},{"type":"segments","pairs":[[5,0,5,0.78]],"tone":"main"},{"type":"segments","pairs":[[6,0,6,0.78]],"tone":"main"},{"type":"segments","pairs":[[7,0,7,0.78]],"tone":"main"},{"type":"segments","pairs":[[8,0,8,0.78]],"tone":"main"},{"type":"segments","pairs":[[9,0,9,0.78]],"tone":"main"},{"type":"segments","pairs":[[10,0,10,0.78]],"tone":"main"},{"type":"segments","pairs":[[11,0,11,0.78]],"tone":"main"},{"type":"line","points":[[0,0.002425],[0.2,0.003076],[0.4,0.003876],[0.6,0.004849],[0.8,0.006026],[1,0.007437],[1.2,0.009115],[1.4,0.01109],[1.6,0.01341],[1.8,0.0161],[2,0.0192],[2.2,0.02273],[2.4,0.02673],[2.6,0.03122],[2.8,0.03621],[3,0.0417],[3.2,0.04771],[3.4,0.0542],[3.6,0.06115],[3.8,0.06852],[4,0.07625],[4.2,0.08427],[4.4,0.09249],[4.6,0.1008],[4.8,0.1091],[5,0.1173],[5.2,0.1253],[5.4,0.1328],[5.6,0.1399],[5.8,0.1463],[6,0.152],[6.2,0.1568],[6.4,0.1606],[6.6,0.1634],[6.8,0.1651],[7,0.1657],[7.2,0.1651],[7.4,0.1634],[7.6,0.1606],[7.8,0.1568],[8,0.152],[8.2,0.1463],[8.4,0.1399],[8.6,0.1328],[8.8,0.1253],[9,0.1173],[9.2,0.1091],[9.4,0.1008],[9.6,0.09249],[9.8,0.08427],[10,0.07625],[10.2,0.06852],[10.4,0.06115],[10.6,0.0542],[10.8,0.04771],[11,0.0417],[11.2,0.03621],[11.4,0.03122],[11.6,0.02673],[11.8,0.02273],[12,0.0192]],"tone":"third","dashed":true},{"type":"dots","points":[[3.5,0.05],[5.5,0.05],[7,0.05],[8.5,0.05],[10.5,0.05]],"tone":"third","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Leaf 1 cm: tulsi scores -13.3, mint -70.2, so it is tulsi. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 1 cm: tulsi ka score -13.3, pudina ka -70.2, isliye ye tulsi hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,4,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-13.29,-60],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"1 cm","tone":"main"},{"label":"Tulsi","value":"-13.29","tone":"second"},{"label":"Mint","value":"-70.17","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 2 cm: tulsi scores -6.1, mint -49.0, so it is tulsi. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 2 cm: tulsi ka score -6.1, pudina ka -49.0, isliye ye tulsi hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,7,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-6.105,-49.02],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"2 cm","tone":"main"},{"label":"Tulsi","value":"-6.10","tone":"second"},{"label":"Mint","value":"-49.02","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 3 cm: tulsi scores -2.0, mint -31.7, so it is tulsi. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 3 cm: tulsi ka score -2.0, pudina ka -31.7, isliye ye tulsi hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,8,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-2.042,-31.71],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"3 cm","tone":"main"},{"label":"Tulsi","value":"-2.04","tone":"second"},{"label":"Mint","value":"-31.71","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 4 cm: tulsi scores -1.1, mint -18.2, so it is tulsi. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 4 cm: tulsi ka score -1.1, pudina ka -18.2, isliye ye tulsi hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,9,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-1.105,-18.25],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"4 cm","tone":"main"},{"label":"Tulsi","value":"-1.10","tone":"second"},{"label":"Mint","value":"-18.25","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 5 cm: tulsi scores -3.3, mint -8.6, so it is tulsi. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 5 cm: tulsi ka score -3.3, pudina ka -8.6, isliye ye tulsi hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,10,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-3.292,-8.631],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"5 cm","tone":"main"},{"label":"Tulsi","value":"-3.29","tone":"second"},{"label":"Mint","value":"-8.63","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 6 cm: tulsi scores -8.6, mint -2.9, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 6 cm: tulsi ka score -8.6, pudina ka -2.9, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,11,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-8.605,-2.862],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"6 cm","tone":"main"},{"label":"Tulsi","value":"-8.60","tone":"second"},{"label":"Mint","value":"-2.86","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 7 cm: tulsi scores -17.0, mint -0.9, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 7 cm: tulsi ka score -17.0, pudina ka -0.9, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,12,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-17.04,-0.9385],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"7 cm","tone":"main"},{"label":"Tulsi","value":"-17.04","tone":"second"},{"label":"Mint","value":"-0.94","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 8 cm: tulsi scores -28.6, mint -2.9, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 8 cm: tulsi ka score -28.6, pudina ka -2.9, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,13,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-28.6,-2.862],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"8 cm","tone":"main"},{"label":"Tulsi","value":"-28.60","tone":"second"},{"label":"Mint","value":"-2.86","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 9 cm: tulsi scores -43.3, mint -8.6, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 9 cm: tulsi ka score -43.3, pudina ka -8.6, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,14,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-43.29,-8.631],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"9 cm","tone":"main"},{"label":"Tulsi","value":"-43.29","tone":"second"},{"label":"Mint","value":"-8.63","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 10 cm: tulsi scores -61.1, mint -18.2, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 10 cm: tulsi ka score -61.1, pudina ka -18.2, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,15,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-60,-18.25],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"10 cm","tone":"main"},{"label":"Tulsi","value":"-61.10","tone":"second"},{"label":"Mint","value":"-18.25","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 11 cm: tulsi scores -82.0, mint -31.7, so it is mint. Mint leaves have variance 0.26, tulsi 0.32.","hi-Latn":"Patti 11 cm: tulsi ka score -82.0, pudina ka -31.7, isliye ye pudina hai. Variance: pudina 0.26, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,1,2,3,16,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-60,-31.71],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"11 cm","tone":"main"},{"label":"Tulsi","value":"-82.04","tone":"second"},{"label":"Mint","value":"-31.71","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]}]},{"frames":[{"caption":{"en":"Leaf 1 cm: tulsi scores -13.3, mint -5.6, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 1 cm: tulsi ka score -13.3, pudina ka -5.6, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,4,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-13.29,-5.594],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"1 cm","tone":"main"},{"label":"Tulsi","value":"-13.29","tone":"second"},{"label":"Mint","value":"-5.59","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 2 cm: tulsi scores -6.1, mint -4.6, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 2 cm: tulsi ka score -6.1, pudina ka -4.6, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,7,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-6.105,-4.646],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"2 cm","tone":"main"},{"label":"Tulsi","value":"-6.10","tone":"second"},{"label":"Mint","value":"-4.65","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 3 cm: tulsi scores -2.0, mint -3.9, so it is tulsi. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 3 cm: tulsi ka score -2.0, pudina ka -3.9, isliye ye tulsi hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,8,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-2.042,-3.87],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"3 cm","tone":"main"},{"label":"Tulsi","value":"-2.04","tone":"second"},{"label":"Mint","value":"-3.87","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 4 cm: tulsi scores -1.1, mint -3.3, so it is tulsi. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 4 cm: tulsi ka score -1.1, pudina ka -3.3, isliye ye tulsi hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,9,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-1.105,-3.267],"range":[-60,0],"tones":["good","third"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"4 cm","tone":"main"},{"label":"Tulsi","value":"-1.10","tone":"second"},{"label":"Mint","value":"-3.27","tone":"third"},{"label":"Chosen","value":"tulsi","tone":"good"}]},{"caption":{"en":"Leaf 5 cm: tulsi scores -3.3, mint -2.8, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 5 cm: tulsi ka score -3.3, pudina ka -2.8, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,10,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-3.292,-2.836],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"5 cm","tone":"main"},{"label":"Tulsi","value":"-3.29","tone":"second"},{"label":"Mint","value":"-2.84","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 6 cm: tulsi scores -8.6, mint -2.6, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 6 cm: tulsi ka score -8.6, pudina ka -2.6, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,11,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-8.605,-2.577],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"6 cm","tone":"main"},{"label":"Tulsi","value":"-8.60","tone":"second"},{"label":"Mint","value":"-2.58","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 7 cm: tulsi scores -17.0, mint -2.5, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 7 cm: tulsi ka score -17.0, pudina ka -2.5, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,12,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-17.04,-2.491],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"7 cm","tone":"main"},{"label":"Tulsi","value":"-17.04","tone":"second"},{"label":"Mint","value":"-2.49","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 8 cm: tulsi scores -28.6, mint -2.6, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 8 cm: tulsi ka score -28.6, pudina ka -2.6, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,13,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-28.6,-2.577],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"8 cm","tone":"main"},{"label":"Tulsi","value":"-28.60","tone":"second"},{"label":"Mint","value":"-2.58","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 9 cm: tulsi scores -43.3, mint -2.8, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 9 cm: tulsi ka score -43.3, pudina ka -2.8, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,14,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-43.29,-2.836],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"9 cm","tone":"main"},{"label":"Tulsi","value":"-43.29","tone":"second"},{"label":"Mint","value":"-2.84","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 10 cm: tulsi scores -61.1, mint -3.3, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 10 cm: tulsi ka score -61.1, pudina ka -3.3, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,15,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-60,-3.267],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"10 cm","tone":"main"},{"label":"Tulsi","value":"-61.10","tone":"second"},{"label":"Mint","value":"-3.27","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]},{"caption":{"en":"Leaf 11 cm: tulsi scores -82.0, mint -3.9, so it is mint. Mint leaves have variance 5.80, tulsi 0.32.","hi-Latn":"Patti 11 cm: tulsi ka score -82.0, pudina ka -3.9, isliye ye pudina hai. Variance: pudina 5.80, tulsi 0.32."},"panels":[{"type":"plot","x":[0,12],"y":[0,0.95],"marks":[0,17,2,18,16,5,6],"xLabel":"leaf length, cm","yLabel":"density"},{"type":"bars","names":["tulsi","mint"],"values":[-60,-3.87],"range":[-60,0],"tones":["second","good"],"title":{"en":"Scores, cut at -60","hi-Latn":"Scores, -60 par kate"}}],"readouts":[{"label":"Leaf","value":"11 cm","tone":"main"},{"label":"Tulsi","value":"-82.04","tone":"second"},{"label":"Mint","value":"-3.87","tone":"third"},{"label":"Chosen","value":"mint","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a Gaussian naive Bayes score need the log of the variance, not only the distance in spreads?",
+    "back": "The density of a wide class is low everywhere. The term log(2 pi v) charges for that. Without it the widest class wins far too often. A variance of 0 needs a floor first."
+  },
+  "related": [
+    "ml-absent-words-also-vote",
+    "ml-tiny-chances-fair-shares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis paudhe ka label kho gaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n D K m floor` hai. Phir `n` lines hain, har ek mein ek jaane hue paudhe ki kism aur `D` naap, aur phir `m` lines, har ek mein ek anjaan paudhe ke `D` naap.",
+      "output_format": "Har anjaan paudhe ke liye ek line: chuni hui kism aur uska score 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 10000, 1 ≤ D ≤ 8`\n- `1 ≤ K ≤ 6, K ≤ n`\n- `the sum of (n + m) · D over all cases ≤ 120000`\n- `0 ≤ measurement ≤ 50, at most 2 decimals`\n- `0.01 ≤ floor ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Har kism ka kam se kam ek jaana hua paudha hota hai aur kam se kam ek anjaan paudha.",
+        "ties": "Sabse bade score se 0.000001 ke andar wale scores barabar hain; sabse chhota kism number chuna jaata hai.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek kism se shuru karo: uski rows chuno, phir har column mein upar se neeche mean aur variance lo. Ye `(K, D)` table ki ek row hai.",
+        "Jis kism ka ek hi paudha hai uska har naap ka variance 0 hai. Divide karne ya log lene se pehle `floor` lagao.",
+        "Har anjaan paudhe ko har kism se milane ke liye arrays ko shape `(m, 1, D)` aur `(1, K, D)` do. Farq ki shape `(m, K, D)` hogi, aur sum aakhri axis par hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mean aur variance loops se nikalo, phir score ke terms ek ek naap karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shape (K, D) ki do tables fit karo, means aur floor lagi variances, aur broadcasting se saare paudhon ko saari kismon ke saamne ek saath score karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kism 0 ka mean 3 aur variance 1 hai, kism 1 ka mean 10 aur variance 4. Lambai 6, 10 ke mukable 3 ke zyada paas hai, par kism 1 zyada faili hai, isliye 6 usse behtar milti hai."
+            },
+            {
+              "explanation": "Kism 0 ka ek hi paudha hai, isliye uske dono variance 0 hain aur 0.25 ban jaate hain. Kism 1 ka doosra naap kabhi nahi badalta, isliye use bhi 0.25 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Patti ki lambai par do bell curves, ek tulsi ki aur ek pudina ki, nishaan wali pattiyon par fit ki hui. Ek anjaan patti chhoti se lambi hoti jaati hai aur bars dono scores dikhate hain. Chuno ki pudina ki pattiyan kitni faili hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Gaussian naive Bayes score mein variance ka log kyun chahiye, sirf spread mein naapi doori kyun nahi?",
+        "back": "Faili hui class ki density har jagah kam hoti hai. log(2 pi v) wala term uska daam leta hai. Iske bina sabse faili class bahut zyada jeetti hai. Variance 0 ho to pehle floor lagao."
+      }
+    }
+  }
+}
