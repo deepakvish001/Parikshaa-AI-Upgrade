@@ -1,0 +1,571 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-whole-city-timetable-on-2g",
+  "version": 1,
+  "title": "The whole city's timetable on 2G",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http-caching"
+    ],
+    "patterns": [
+      "compression",
+      "content-negotiation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own timetable, data, probe, rules, checks and editorial; gzip and content negotiation are those of Node and the HTTP standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Caching headers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two of the three questions are about the answer itself, and one is about the caller. Ask the two first: they also decide about `Vary`.",
+    "`type` may have more after the name, and a letter may take more than one byte. For the caller, Express has a method on the request that reads `Accept-Encoding` with its `q` values.",
+    "`node:zlib` turns a text into a Buffer of packed bytes. Give that Buffer to `res.send`: it counts the bytes it is given."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "smaller.js",
+        "content": {
+          "$file": "start/smaller.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "probe.js",
+        "content": {
+          "$file": "start/probe.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "notice.txt",
+        "content": {
+          "$file": "start/notice.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.txt",
+        "content": {
+          "$file": "start/rules.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "smaller.js",
+      "content": {
+        "$file": "reference/smaller.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "vary-only-when-packed",
+      "why": "Sends `Vary` only with the packed answer, so a cache gives the plain one to everybody.",
+      "files": [
+        {
+          "path": "smaller.js",
+          "content": {
+            "$file": "wrong/vary-only-when-packed/smaller.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-for-the-word-gzip",
+      "why": "Finds the word `gzip` in the header, also in `gzip;q=0`, which means no.",
+      "files": [
+        {
+          "path": "smaller.js",
+          "content": {
+            "$file": "wrong/looks-for-the-word-gzip/smaller.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-pictures",
+      "why": "Leaves out every `image/` type, and the SVG, which is a text, with them.",
+      "files": [
+        {
+          "path": "smaller.js",
+          "content": {
+            "$file": "wrong/no-pictures/smaller.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "piped-without-a-length",
+      "why": "Pipes the packed bytes out as they come, so the answer has no `Content-Length`.",
+      "files": [
+        {
+          "path": "smaller.js",
+          "content": {
+            "$file": "wrong/piped-without-a-length/smaller.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "packed-for-the-phone",
+      "hidden": false,
+      "title": {
+        "en": "The timetable goes out packed",
+        "hg": "Timetable pack hokar jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seen?path=/timetable&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200,
+          "say": {
+            "en": "The phone got no whole answer. `broken` in the answer of `/seen` says what went wrong.",
+            "hg": "Phone ko poora jawab nahi mila. `/seen` ke jawab me `broken` batata hai ki kya hua."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": "gzip",
+          "say": {
+            "en": "The caller asked for gzip, and this answer is a text of 1024 bytes or more, but it came without `Content-Encoding: gzip`, or broken. See the answer above.",
+            "hg": "Caller ne gzip maanga tha, aur ye jawab 1024 bytes ya usse bada text hai, par wo `Content-Encoding: gzip` ke bina aaya, ya toota hua. Upar jawab dekho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.type",
+          "is": "application/json; charset=utf-8"
+        },
+        {
+          "expect": "json",
+          "at": "$.bytesSent",
+          "max": 9000
+        },
+        {
+          "expect": "json",
+          "at": "$.bytesUnpacked",
+          "min": 30000
+        },
+        {
+          "expect": "json",
+          "at": "$.contentLength",
+          "type": "integer",
+          "say": {
+            "en": "The packed answer has no `Content-Length`.",
+            "hg": "Pack hue jawab me `Content-Length` nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.contentLength",
+          "max": 9000
+        },
+        {
+          "expect": "json",
+          "at": "$.vary",
+          "has": "accept-encoding"
+        }
+      ]
+    },
+    {
+      "id": "plain-for-an-old-phone",
+      "hidden": false,
+      "title": {
+        "en": "A caller who does not ask gets it plain",
+        "hg": "Jo nahi maangta use seedha milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetable"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-encoding",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 80
+        },
+        {
+          "expect": "json",
+          "at": "$[0].trips[0]",
+          "is": "06:00"
+        }
+      ]
+    },
+    {
+      "id": "small-stays-plain",
+      "hidden": false,
+      "title": {
+        "en": "A small answer is left alone",
+        "hg": "Chhota jawab waisa hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seen?path=/stops/KRC&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/notice&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        }
+      ]
+    },
+    {
+      "id": "pictures",
+      "hidden": false,
+      "title": {
+        "en": "The SVG is packed, the PNG is not",
+        "hg": "SVG pack hoti hai, PNG nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seen?path=/map.svg&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": "gzip",
+          "say": {
+            "en": "The caller asked for gzip, and this answer is a text of 1024 bytes or more, but it came without `Content-Encoding: gzip`, or broken. See the answer above.",
+            "hg": "Caller ne gzip maanga tha, aur ye jawab 1024 bytes ya usse bada text hai, par wo `Content-Encoding: gzip` ke bina aaya, ya toota hua. Upar jawab dekho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.type",
+          "is": "image/svg+xml"
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/photo.png&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null,
+          "say": {
+            "en": "A PNG is packed inside already. Packing it once more costs work and saves nothing.",
+            "hg": "PNG andar se pehle hi pack hoti hai. Dobara pack karne me kaam lagta hai, bachta kuch nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.type",
+          "is": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "not-with-gzip",
+      "hidden": true,
+      "title": {
+        "en": "A caller who says no to gzip, or knows another",
+        "hg": "Jo gzip ko mana kare, ya kuch aur jaane"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seen?path=/timetable&accept=gzip%3Bq%3D0"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null,
+          "say": {
+            "en": "The caller sent `Accept-Encoding: gzip;q=0`. That means: no gzip, please.",
+            "hg": "Caller ne `Accept-Encoding: gzip;q=0` bheja. Iska matlab hai: gzip mat bhejna."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/timetable&accept=br"
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/timetable&accept=br,%20gzip%3Bq%3D0.5"
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": "gzip",
+          "say": {
+            "en": "The caller asked for gzip, and this answer is a text of 1024 bytes or more, but it came without `Content-Encoding: gzip`, or broken. See the answer above.",
+            "hg": "Caller ne gzip maanga tha, aur ye jawab 1024 bytes ya usse bada text hai, par wo `Content-Encoding: gzip` ke bina aaya, ya toota hua. Upar jawab dekho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        }
+      ]
+    },
+    {
+      "id": "for-caches-between",
+      "hidden": true,
+      "title": {
+        "en": "The plain answer names Accept-Encoding too",
+        "hg": "Seedhe jawab me bhi Accept-Encoding ka naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetable"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "accept-encoding",
+          "say": {
+            "en": "The plain answer has no `Vary: Accept-Encoding`. A cache may now give it to phones that asked for gzip, and the packed one to those that did not.",
+            "hg": "Seedhe jawab me `Vary: Accept-Encoding` nahi hai. Ab cache ise gzip maangne wale phone ko de sakta hai, aur pack hua jawab use jisne maanga hi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/map.svg&accept=br"
+        },
+        {
+          "expect": "json",
+          "at": "$.vary",
+          "has": "accept-encoding",
+          "say": {
+            "en": "The map can be packed for some callers, so its plain answer needs `Vary: Accept-Encoding` as well.",
+            "hg": "Map kuch callers ke liye pack ho sakta hai, isliye uske seedhe jawab me bhi `Vary: Accept-Encoding` chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/map.svg&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.vary",
+          "has": "accept-encoding"
+        }
+      ]
+    },
+    {
+      "id": "the-limit-in-bytes",
+      "hidden": true,
+      "title": {
+        "en": "1023 bytes and 1024 bytes",
+        "hg": "1023 bytes aur 1024 bytes"
+      },
+      "files": {
+        "notice.txt": "Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. Day pass ₹60. ",
+        "rules.txt": "Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please. Ticket, please."
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seen?path=/rules&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.bytesUnpacked",
+          "is": 1023
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/seen?path=/notice&accept=gzip"
+        },
+        {
+          "expect": "json",
+          "at": "$.bytesUnpacked",
+          "is": 1024
+        },
+        {
+          "expect": "json",
+          "at": "$.encoding",
+          "is": "gzip",
+          "say": {
+            "en": "The caller asked for gzip, and this answer is a text of 1024 bytes or more, but it came without `Content-Encoding: gzip`, or broken. See the answer above.",
+            "hg": "Caller ne gzip maanga tha, aur ye jawab 1024 bytes ya usse bada text hai, par wo `Content-Encoding: gzip` ke bina aaya, ya toota hua. Upar jawab dekho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sameBody",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.type",
+          "is": "text/plain; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does the plain answer need `Vary: Accept-Encoding` too?",
+    "back": "A cache keeps whichever comes first. Without `Vary` it gives that one to all, packed or plain."
+  },
+  "related": [
+    "web-route-map-asked-again",
+    "web-fare-chart-and-my-balance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore sheher ka timetable 2G par",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen me se do sawaal jawab ke baare me hain, ek caller ke baare me. Pehle wahi do poochho: `Vary` bhi unhi se tay hota hai.",
+        "`type` me naam ke baad kuch aur bhi ho sakta hai, aur ek letter ek se zyada byte le sakta hai. Caller ke liye Express ki request par ek method hai jo `Accept-Encoding` ko uski `q` values ke saath padhta hai.",
+        "`node:zlib` text ko pack hue bytes ka Buffer bana deta hai. Wahi Buffer `res.send` ko do: use jo mile, usi ke bytes wo ginta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Bina pack wale jawab me bhi `Vary: Accept-Encoding` kyun?",
+        "back": "Cache jo pehle aaye wahi rakh leta hai. `Vary` na ho to wo sabko wahi deta hai, pack ho ya na ho."
+      }
+    }
+  }
+}

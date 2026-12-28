@@ -1,0 +1,749 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-two-clerks-one-route",
+  "version": 1,
+  "title": "Two clerks, one route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http-caching"
+    ],
+    "patterns": [
+      "conditional-request",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own depot register, store, rules, checks and editorial; the known idea of If-Match against a lost change is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Caching headers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The tag must follow from the route as it is stored now. Then the server can work it out at any time and needs no list of who opened what.",
+    "Go through the table from the top: is the route there, is there a tag, is it the present one, is the body right. A `412` carries what the clerk needs to go on.",
+    "Between your comparison and the end of `save` 25 ms pass, and other requests run in that time. Let the whole work, from `find` to `save`, begin only when the work before it has ended: keep the promise of the last one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-saves",
+      "why": "Compares the tag, then saves slowly: three saves at once all find the old route.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-then-saves/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-tag-is-fine",
+      "why": "Compares only when `If-Match` is there, so a save without it goes through.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-tag-is-fine/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "star-is-an-old-tag",
+      "why": "Treats `*` as a tag like any other.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/star-is-an-old-tag/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-tag-given-back",
+      "why": "Answers a save with the tag of the route as it was before.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-tag-given-back/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "open-then-save",
+      "hidden": false,
+      "title": {
+        "en": "Open a route, then save it",
+        "hg": "Route kholo, phir save karo"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/routes/23",
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 20,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "lacks": "W/",
+          "say": {
+            "en": "This tag begins with `W/`: it is the one Express makes by itself. The statement asks for a tag of yours that begins with a double quote.",
+            "hg": "Ye tag `W/` se shuru hota hai: ise Express khud banata hai. Statement me aapka apna tag maanga hai jo double quote se shuru ho."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "has": "\""
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/23",
+          "headers": {
+            "if-match": "{{tag}}"
+          },
+          "json": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "etag",
+          "has": "\""
+        },
+        {
+          "do": "request",
+          "path": "/routes/23"
+        },
+        {
+          "expect": "json",
+          "at": "$.fare",
+          "is": 25
+        }
+      ]
+    },
+    {
+      "id": "the-second-clerk",
+      "hidden": false,
+      "title": {
+        "en": "The second clerk is stopped, and told what is there now",
+        "hg": "Doosra clerk rukta hai, aur dekhta hai ki ab kya hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/routes/23",
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/23",
+          "headers": {
+            "if-match": "{{tag}}"
+          },
+          "json": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/23",
+          "headers": {
+            "if-match": "{{tag}}"
+          },
+          "json": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 20,
+            "lastBus": "22:45"
+          },
+          "save": {
+            "fresh": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 412,
+          "say": {
+            "en": "The second clerk saved with an old tag, and the first clerk's new fare is lost.",
+            "hg": "Doosre clerk ne purane tag se save kar diya, aur pehle clerk ka naya fare chala gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.now",
+          "is": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/routes/23"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:15"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/23",
+          "headers": {
+            "if-match": "{{fresh}}"
+          },
+          "json": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 25,
+            "lastBus": "22:45"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The `ETag` of the `412` is not the tag of the route as it is now.",
+            "hg": "`412` ka `ETag` route ke abhi wale roop ka tag nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.lastBus",
+          "is": "22:45"
+        }
+      ]
+    },
+    {
+      "id": "without-a-tag",
+      "hidden": false,
+      "title": {
+        "en": "A save without If-Match changes nothing",
+        "hg": "If-Match ke bina save kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/23",
+          "json": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 5,
+            "lastBus": "20:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 428
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/routes/23"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Charbagh to Gomti Nagar",
+            "fare": 20,
+            "lastBus": "22:15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-or-wrong",
+      "hidden": false,
+      "title": {
+        "en": "An unknown route, and a body that is no route",
+        "hg": "Unknown route, aur body jo route nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/99",
+          "headers": {
+            "if-match": "\"any\""
+          },
+          "json": {
+            "name": "Nowhere",
+            "fare": 10,
+            "lastBus": "10:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/routes/45",
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{tag}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{tag}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 16,
+            "lastBus": "21:40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "save-twice",
+      "hidden": true,
+      "title": {
+        "en": "The tag of a save is good for the next save",
+        "hg": "Save se mila tag agle save me chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/routes/45",
+          "save": {
+            "one": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{one}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 15,
+            "lastBus": "21:55"
+          },
+          "save": {
+            "two": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{two}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 15,
+            "lastBus": "22:05"
+          },
+          "save": {
+            "three": "header:etag"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The clerk saved with the tag that the last save gave, and was refused.",
+            "hg": "Clerk ne pichle save se mile tag ke saath save kiya, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{two}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 15,
+            "lastBus": "23:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 412
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "{{three}}"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 18,
+            "lastBus": "22:05"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Three clerks press Save at the same moment",
+        "hg": "Teen clerk ek hi pal me Save dabate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/routes/23",
+          "save": {
+            "tag": "header:etag"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/routes/23",
+              "headers": {
+                "if-match": "{{tag}}"
+              },
+              "json": {
+                "name": "Charbagh to Gomti Nagar",
+                "fare": 21,
+                "lastBus": "22:15"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/routes/23",
+              "headers": {
+                "if-match": "{{tag}}"
+              },
+              "json": {
+                "name": "Charbagh to Gomti Nagar",
+                "fare": 22,
+                "lastBus": "22:15"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/routes/23",
+              "headers": {
+                "if-match": "{{tag}}"
+              },
+              "json": {
+                "name": "Charbagh to Gomti Nagar",
+                "fare": 23,
+                "lastBus": "22:15"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "More than one save went through, or none did. Every clerk but one must hear that the route has changed.",
+            "hg": "Ek se zyada save ho gaye, ya ek bhi nahi. Ek clerk chhodkar sabko pata chalna chahiye ki route badal chuka hai."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 412,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/routes/23",
+          "save": {
+            "a": "header:etag"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/routes/45",
+          "save": {
+            "b": "header:etag"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/routes/23",
+              "headers": {
+                "if-match": "{{a}}"
+              },
+              "json": {
+                "name": "Charbagh to Gomti Nagar",
+                "fare": 30,
+                "lastBus": "22:15"
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/routes/45",
+              "headers": {
+                "if-match": "{{b}}"
+              },
+              "json": {
+                "name": "Alambagh to Aminabad",
+                "fare": 17,
+                "lastBus": "21:40"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "whatever-is-there",
+      "hidden": true,
+      "title": {
+        "en": "If-Match: * takes the route as it is",
+        "hg": "If-Match: * route ko jaisa hai waisa leta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "*"
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 19,
+            "lastBus": "21:40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.fare",
+          "is": 19
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/99",
+          "headers": {
+            "if-match": "*"
+          },
+          "json": {
+            "name": "Nowhere",
+            "fare": 10,
+            "lastBus": "10:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/routes/45",
+          "headers": {
+            "if-match": "\"*\""
+          },
+          "json": {
+            "name": "Alambagh to Aminabad",
+            "fare": 3,
+            "lastBus": "21:40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 412
+        },
+        {
+          "do": "request",
+          "path": "/routes/45"
+        },
+        {
+          "expect": "json",
+          "at": "$.fare",
+          "is": 19
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `If-Match` prevent?",
+    "back": "A lost change: a save goes through only if the thing is still as the caller last saw it. Else `412`."
+  },
+  "related": [
+    "web-route-map-asked-again",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do clerk, ek route",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Tag us route se nikalna chahiye jo abhi store me hai. Tab server use kabhi bhi nikaal sakta hai, aur kisne kya khola iski list nahi chahiye.",
+        "Table ko upar se neeche chalo: route hai, tag aaya hai, tag abhi wala hai, body sahi hai. `412` me wo sab jaata hai jo clerk ko aage badhne ke liye chahiye.",
+        "Aapke compare karne aur `save` khatam hone ke beech 25 ms jaate hain, aur itne me doosri requests chalti hain. `find` se `save` tak ka poora kaam tabhi shuru ho jab pichla kaam khatam ho: pichle wale ka promise rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`If-Match` kis cheez se bachata hai?",
+        "back": "Khoye hue badlaav se: save tabhi hota hai jab cheez waisi hi ho jaisi caller ne pichhli baar dekhi thi. Warna `412`."
+      }
+    }
+  }
+}
