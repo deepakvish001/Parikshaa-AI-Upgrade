@@ -9,6 +9,10 @@ import type { CodeQuestion } from "./domain.js";
  * `CODE_LANGUAGES`: an exam cannot offer it, and the code runner refuses it. The web judge (packages/webjudge) takes it.
  */
 export const WEB_LANGUAGE = "web";
+/** A web problem whose answer is a program for Node (part three): `setup.runtime` is `node`, its checks are server-checks.ts's. */
+export const SERVER_LANGUAGE = "server";
+/** The file such a program starts from. */
+export const SERVER_ENTRY = "server.js";
 
 /** Most a project may hold. A submission is stored whole, so the total stays well under the column's 256 KB. */
 export const WEB_LIMITS = { files: 12, fileBytes: 60_000, totalBytes: 180_000 } as const;
@@ -45,7 +49,9 @@ export interface WebStartFile {
 
 /** What a learner starts from. */
 export interface WebSetup {
-  /** The page that opens: always `index.html`. */
+  /** Where the files run: in a browser unless this says `node`. */
+  readonly runtime?: "node";
+  /** The page that opens, always `index.html`; or the program that starts, always `server.js`. */
   readonly entry: string;
   readonly files: readonly WebStartFile[];
   /** Whether files may be added, renamed and deleted. The entry, and a read-only file, never. */
@@ -105,7 +111,11 @@ export function webSetupProblems(setup: unknown): string[] {
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
   // One name for every project: the judge is given the files alone.
-  if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");
+  if (setup["runtime"] !== undefined && setup["runtime"] !== "node") out.push("runtime: node, or left out");
+  const entry = setup["runtime"] === "node" ? SERVER_ENTRY : "index.html";
+  if (setup["entry"] !== entry || !list.some((f) => f.path === entry)) out.push(`entry: ${entry}, a file of the list`);
+  // Its types and packages are not the browser compiler's yet.
+  if (setup["runtime"] === "node" && list.some((f) => ["jsx", "ts", "tsx"].includes(webFileKind(f.path)))) out.push("files: a Node program's scripts are .js");
   return out;
 }
 
@@ -118,8 +128,10 @@ export function readWebSetup(text: string | null | undefined): WebSetup | null {
   }
 }
 
-export const isWebQuestion = (question: { readonly kind: string; readonly language?: string }): boolean => question.kind === "code" && question.language === WEB_LANGUAGE;
-export const webSetupOf = (question: Pick<CodeQuestion, "starters">): WebSetup | null => readWebSetup(question.starters?.[WEB_LANGUAGE]);
+export const isServerQuestion = (question: { readonly kind: string; readonly language?: string }): boolean => question.kind === "code" && question.language === SERVER_LANGUAGE;
+/** Any of Code Studio's: a page's, or a Node program's. */
+export const isWebQuestion = (question: { readonly kind: string; readonly language?: string }): boolean => (question.kind === "code" && question.language === WEB_LANGUAGE) || isServerQuestion(question);
+export const webSetupOf = (question: Pick<CodeQuestion, "starters">): WebSetup | null => readWebSetup(question.starters?.[WEB_LANGUAGE] ?? question.starters?.[SERVER_LANGUAGE]);
 
 export const startFiles = (setup: WebSetup): WebFiles => Object.fromEntries(setup.files.map((f) => [f.path, f.content]));
 

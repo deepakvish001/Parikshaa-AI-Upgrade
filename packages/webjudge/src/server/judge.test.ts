@@ -7,7 +7,7 @@ import { encodeWebFiles, type ServerCheck, type ServerStep, type WebFiles } from
 import type { TestResult } from "@parikshaa/runner";
 import { judgeServer, type Shown } from "./judge.js";
 
-const slot = process.getuid?.() === 0 ? { uid: 60000 + (process.pid % 900), gid: 60000 + (process.pid % 900) } : null;
+const slot = process.getuid?.() === 0 ? { uid: 54000 + (process.pid % 900), gid: 54000 + (process.pid % 900) } : null;
 let workRoot = "";
 beforeAll(async () => {
   workRoot = await mkdtemp(join(tmpdir(), "webjudge-server-"));

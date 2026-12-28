@@ -3922,9 +3922,13 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "files"
         ],
         "properties": {
+          "runtime": {
+            "const": "node",
+            "description": "Left out, the files are a page. node: a Node program (entry server.js), its checks those of a server (docs/content/WEB-PROBLEM.md)."
+          },
           "entry": {
             "type": "string",
-            "description": "The page that opens: an .html file of files."
+            "description": "The page that opens: index.html. With runtime node, server.js."
           },
           "allow_new": {
             "type": "boolean",
@@ -4079,6 +4083,17 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             },
             "height": {
               "type": "integer"
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "runtime node only: what the program finds in process.env."
+            },
+            "cookies": {
+              "type": "boolean",
+              "description": "runtime node only: cookies come back with the next request."
             },
             "steps": {
               "type": "array",

@@ -1,4 +1,4 @@
-import type { StoredTests, TextLanguage, WebStep, WebWords } from "@parikshaa/core";
+import type { ServerStep, StoredTests, TextLanguage, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -208,7 +208,10 @@ export interface WebItemCheck {
   readonly title: WebWords;
   readonly width?: number;
   readonly height?: number;
-  readonly steps: readonly WebStep[];
+  /** With `runtime: node`, as `steps` are a server check's. */
+  readonly env?: Readonly<Record<string, string>>;
+  readonly cookies?: boolean;
+  readonly steps: readonly (WebStep | ServerStep)[];
 }
 
 /** A web problem (docs/content/WEB-PROBLEM.md): a site of a few files, and checks that are data (core web-checks.ts). */
@@ -216,7 +219,7 @@ export interface WebItem extends Common {
   readonly difficulty: Difficulty;
   readonly level: Level;
   readonly statement: string;
-  readonly setup: { readonly entry: string; readonly allow_new: boolean; readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[] };
+  readonly setup: { readonly runtime?: "node"; readonly entry: string; readonly allow_new: boolean; readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[] };
   /** Laid over the setup's files: a right answer. */
   readonly reference: readonly WebItemFile[];
   /** Each laid over the reference: a mistake a check catches. */

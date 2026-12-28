@@ -67,10 +67,6 @@ export interface ServerCheck {
 }
 
 export const SERVER_CHECK_LIMITS = { steps: 40, checks: 20, bytes: 20_000, waitMs: 2_000, together: 20 } as const;
-/** The language of a server problem, as `web` is a web problem's; the web judge takes it when its own switch is on. */
-export const SERVER_LANGUAGE = "server";
-/** The file a server problem starts. */
-export const SERVER_ENTRY = "server.js";
 
 // --- reading one -----------------------------------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, familyOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, familyOf, SERVER_LANGUAGE, serverCheckProblems, WEB_LANGUAGE, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
@@ -406,6 +406,7 @@ export function webVersions(item: Pick<WebItem, "setup" | "reference" | "wrong">
 
 /** A web item's setup as the question keeps it (core `WebSetup`). */
 export const webSetup = (item: Pick<WebItem, "setup">) => ({
+  ...(item.setup.runtime === undefined ? {} : { runtime: item.setup.runtime }),
   entry: item.setup.entry,
   allowNew: item.setup.allow_new,
   files: item.setup.files.map((f) => ({ path: f.path, content: f.content, ...(f.read_only === true ? { readOnly: true } : {}) })),
@@ -426,8 +427,6 @@ function web(item: WebItem, r: RuleReport) {
   for (const m of webSetupProblems(webSetup(item))) r.errors.push(`setup.${m}`);
   // Its address is its family: without the prefix it would stand among DSA Problems (core problem-families.ts).
   if (familyOf(item.slug) !== "web") r.errors.push("slug: a web problem's starts with web-");
-  // The web judge opens index.html.
-  if (item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
   const start = new Map(item.setup.files.map((f) => [f.path, f]));
   const files = webVersions(item);
   const layer = (at: string, list: WebItem["reference"], whole: WebFiles) => {
@@ -450,16 +449,19 @@ function web(item: WebItem, r: RuleReport) {
   if (shown < WEB_VISIBLE_CHECKS) r.errors.push(`checks: ${shown} shown (hidden false), at least ${WEB_VISIBLE_CHECKS}`);
   if (item.checks.length - shown < WEB_HIDDEN_CHECKS) r.errors.push(`checks: ${item.checks.length - shown} hidden, at least ${WEB_HIDDEN_CHECKS}`);
   for (const c of item.checks) {
-    const problems = webCheckProblems(webCheck(c));
+    const node = item.setup.runtime === "node";
+    const problems = node ? serverCheckProblems(webCheck(c)) : webCheckProblems(webCheck(c));
     for (const m of problems) r.errors.push(`checks ${c.id}: ${m}`);
-    if (problems.length > 0) continue;
+    if (problems.length > 0 || node) continue;
     for (const [i, s] of c.steps.entries()) if ("expect" in s && s.expect === "source" && files.reference[s.file] === undefined) r.errors.push(`checks ${c.id}: step ${i + 1}: there is no file ${s.file}`);
   }
   checkWebEditorial(item.editorial, r);
 }
 
 /** An item's check as the judge and the Studio read it (core `WebCheck`): what a test's input holds. */
-export const webCheck = ({ title, width, height, steps }: WebItem["checks"][number]) => ({ title, ...(width === undefined ? {} : { width }), ...(height === undefined ? {} : { height }), steps });
+export const webCheck = ({ id: _id, hidden: _hidden, ...check }: WebItem["checks"][number]) => check;
+/** The language its answers are judged in: a page's, or a Node program's. */
+export const webLanguage = (item: Pick<WebItem, "setup">): typeof WEB_LANGUAGE | typeof SERVER_LANGUAGE => (item.setup.runtime === "node" ? SERVER_LANGUAGE : WEB_LANGUAGE);
 
 function mcq(item: McqItem, r: RuleReport) {
   if (item.kind === "mcq") {

@@ -161,7 +161,7 @@ OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
   SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
-  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE STUDIO_PREVIEW_ORIGIN)
+  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE SERVER_JUDGE STUDIO_PREVIEW_ORIGIN)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
@@ -172,6 +172,9 @@ done
 
 # Code Studio's web judge (docs/learn/WEB-STUDIO.md): a second sandboxed container, off unless WEB_JUDGE=on.
 [[ "$WEB_JUDGE" == "" || "$WEB_JUDGE" == on || "$WEB_JUDGE" == off ]] || die "WEB_JUDGE is on or off, not $WEB_JUDGE."
+# Its Node and Express problems (part three there), off unless SERVER_JUDGE=on too.
+[[ "$SERVER_JUDGE" == "" || "$SERVER_JUDGE" == on || "$SERVER_JUDGE" == off ]] || die "SERVER_JUDGE is on or off, not $SERVER_JUDGE."
+[[ "$SERVER_JUDGE" != on || "$WEB_JUDGE" == on ]] || die "SERVER_JUDGE=on needs WEB_JUDGE=on: the web judge runs them."
 [[ "$STUDIO_PREVIEW_ORIGIN" =~ ^(https://[a-z0-9.-]+)?$ ]] || die "STUDIO_PREVIEW_ORIGIN should be https:// and a domain, with nothing after it, not $STUDIO_PREVIEW_ORIGIN."
 WEB_RUNNER_URL=""
 [[ "$WEB_JUDGE" != on ]] || WEB_RUNNER_URL="http://webjudge:4000"
