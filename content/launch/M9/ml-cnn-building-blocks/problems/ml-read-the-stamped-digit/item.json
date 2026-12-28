@@ -1,0 +1,489 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-read-the-stamped-digit",
+  "version": 1,
+  "title": "Which digit did the clerk stamp?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cnn",
+      "training",
+      "convolution"
+    ],
+    "patterns": [
+      "small-cnn",
+      "mini-batch-training",
+      "reach-the-bar"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, images, tests and bar; the classic idea is a small stack of convolution, pooling and dense layers trained on images of digits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `K H W n m`. Then come `n` lines: a digit, a space and the image as one word of `H · W` figures, row by row. Then come `m` lines with only the image.",
+  "output_format": "`m` lines with one digit each, in the order of the unseen scans. The answer is accepted when at least 80 percent of the digits agree with the judge's.",
+  "constraints": "- `2 ≤ K ≤ 5`\n- `8 ≤ H, W ≤ 12`\n- `20 ≤ n ≤ 500, every digit has at least 10 known scans`\n- `4 ≤ m ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 5
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 8,
+      "max": 12
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 8,
+      "max": 12
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 20,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 4,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least 4 unseen scans.",
+    "multiple_answers": "Any list of digits that reaches 80 percent is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-draws-a-line-through-pixels.py"
+      },
+      "expect": "WA",
+      "why": "Trains a straight-line classifier on raw pixels, which must learn every place of every digit on its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-from-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Starts all weights at zero, so ReLU is off everywhere, no gradient reaches the kernels and only the last bias learns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-uphill.py"
+      },
+      "expect": "WA",
+      "why": "Adds the step where it should be taken away, so the loss climbs instead of falling."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 8 8 20 4\n1 0000000000000000000000000009000000990000000900000009000000999000\n1 0000000000000900000099000000090000000900000099900000000000000000\n1 0009000000990000000900000009000000999000000000000000000000000000\n1 0900000099000000090000000900000099900000000000000000000000000000\n1 0000009000000990000000900000009000000999000000000000000000000000\n0 0009990000090900000909000009090000099900000000000000000000000000\n0 0000000000099900000909000009090000090900000999000000000000000000\n1 0000090000009900000009000000090000009990000000000000000000000000\n1 0000000000009000000990000000900000009000000999000000000000000000\n0 0000000000000000000000000000999000009090000090900000909000009990\n0 0000000000999000009090000090900000909000009990000000000000000000\n1 0000000000000090000009900000009000000090000009990000000000000000\n0 0000000000099900000909000009090000090900000999000000000000000000\n0 0000000000000000999000009090000090900000909000009990000000000000\n1 0000000000000000000000000000090000009900000009000000090000009990\n1 0090000009900000009000000090000009990000000000000000000000000000\n0 0000000000000000999000009090000090900000909000009990000000000000\n0 0000000000000000000009990000090900000909000009090000099900000000\n0 0000000000000000000000000000999000009090000090900000909000009990\n0 0000000000999000009090000090900000909000009990000000000000000000\n0000000000000000000000000000090000009900000009000000090000009990\n0000900000099000000090000000900000099900000000000000000000000000\n0000000000000000000000000009990000090900000909000009090000099900\n0000000000000000000099900000909000009090000090900000999000000000\n",
+          "expected": "1\n1\n0\n0\n",
+          "explanation": "Cut each image into rows of 8. The first unseen slip then shows a stroke with a foot, a 1, in the lower right part. The second is a 1 near the top. The last two are rings, the digit 0."
+        },
+        {
+          "input": "2 8 8 20 4\n0 3303001176613212927311025393111372520022975210323102113302132211\n1 3220222220222231321230332036101110791263222712131207131331778420\n0 3038157730220717016336350331390600330556311100011321121121230000\n1 3203131031312323213013327381033216520312115021231192030208863030\n0 3675113336261022051802020635332137990130310101130331130310121121\n1 0313002123030100330801023065210130392020201813312257930201031301\n0 7581002353520202718302006053312025930138230303333211011300333133\n1 2061210023316010310680302232900322109301221758131020303310030222\n0 2312110331132131677122005071322272820333907001037881120032230101\n1 0213200033920121152333203370011331512203096833303131221003013101\n0 3331201031120320707332335293222050532201507132238852320313030203\n1 0002132331202253131366833110226033021050202228871100001130221201\n0 0111133269701232819010127052323180802111976313312103019100302321\n1 2202210332212223202113030411280230319932033136322331392033316883\n1 1220213231001330130222710232196320112093011211832223155901322100\n0 1331320113313323138783123053732001829123329060230299503010301231\n0 0302316129762332263522313617130305292330296702222201022033021233\n1 0103230023252212116813012018031311370210318881120303312110232222\n0 1320121313102579302207060532252532101937112119981121301232300121\n1 1002310101913333247020220170020900712212399732212303332321303321\n2312003231322131303200001113389530332935200007283123092720130855\n3195820001618130106062113391510113755203021123221111202212100033\n3111303012212000322123013321163000235723010229211022281200306860\n0332958123026070103193830132907203338572203221230122020323212200\n",
+          "expected": "0\n0\n1\n0\n",
+          "explanation": "Now with noise. In the third unseen slip the dark figures 6, 57, 9, 8 and 686 lie under each other from row 3 on: a 1. The other three hide a ring."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          2,
+          2,
+          8,
+          8,
+          20,
+          4,
+          "clean"
+        ],
+        [
+          3,
+          2,
+          8,
+          8,
+          20,
+          4,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          5,
+          12,
+          12,
+          500,
+          400,
+          "plain"
+        ],
+        [
+          52,
+          5,
+          8,
+          8,
+          300,
+          100,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          4,
+          12,
+          12,
+          400,
+          60,
+          "clean"
+        ],
+        [
+          62,
+          4,
+          8,
+          12,
+          400,
+          100,
+          "plain"
+        ],
+        [
+          63,
+          4,
+          12,
+          8,
+          400,
+          100,
+          "plain"
+        ],
+        [
+          64,
+          3,
+          10,
+          9,
+          300,
+          100,
+          "pale"
+        ],
+        [
+          65,
+          4,
+          10,
+          10,
+          400,
+          50,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          9,
+          9,
+          200,
+          40,
+          "plain"
+        ],
+        [
+          12,
+          3,
+          9,
+          8,
+          200,
+          50,
+          "plain"
+        ],
+        [
+          13,
+          3,
+          8,
+          10,
+          200,
+          50,
+          "plain"
+        ],
+        [
+          14,
+          4,
+          9,
+          9,
+          300,
+          60,
+          "plain"
+        ],
+        [
+          15,
+          4,
+          10,
+          10,
+          300,
+          60,
+          "plain"
+        ],
+        [
+          16,
+          5,
+          9,
+          10,
+          400,
+          60,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          12,
+          12,
+          500,
+          400,
+          "plain"
+        ],
+        [
+          22,
+          4,
+          12,
+          11,
+          500,
+          400,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          11,
+          12,
+          500,
+          200,
+          "plain"
+        ],
+        [
+          32,
+          4,
+          12,
+          12,
+          500,
+          200,
+          "pale"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The same digit can lie in any corner. Which layer gives the same answer wherever a shape lies, and which step after it throws the place away?",
+    "Let the last pool cover the whole map that is left. Each channel then says only how strongly its shape was seen somewhere, and the dense layer turns these numbers into K scores.",
+    "Start with small random kernels, not zeros. For each batch, the gradient at the scores is softmax minus 1 at the true digit, divided by the batch size. Walk back through the layers and multiply by 0 wherever ReLU was off."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) H W)",
+      "space": "O(H W)",
+      "summary": "Do without learning kernels: cut out the darkest 5 by 3 patch of each scan and compare it with the average patch of each digit. It works only because we know the size of the stamp."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · batch · H W)",
+      "space": "O(batch · H W)",
+      "summary": "Train a small stack of two convolution layers, with a last pool over the whole map, on mini-batches of the known scans."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A clean scan with a stamped 7 that the slider moves from place to place. Below it two pairs of bars: how well a fixed picture of 7 and of 4 matches pixel by pixel, and the largest answer of a sliding stencil for 7 and for 4.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"place","kind":"slider","label":{"en":"Place of the stamp","hi-Latn":"Stamp ki jagah"},"values":["1","2","3","4","5","6","7","8","9","10","11","12"],"start":5}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The 7 is at row 0, column 0. The fixed 7 meets 1 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 0, column 0 par hai. Tiki hui tasveer 7 mein se 1 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["9","9","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[["main","main","main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[1,3,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"1","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 0, column 2. The fixed 7 meets 4 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 0, column 2 par hai. Tiki hui tasveer 7 mein se 4 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","9","9","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,"main","main","main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[4,4,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"4","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 0, column 4. The fixed 7 meets 0 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 0, column 4 par hai. Tiki hui tasveer 7 mein se 0 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","9","9","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,"main","main","main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[0,0,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"0","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 0, column 6. The fixed 7 meets 0 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 0, column 6 par hai. Tiki hui tasveer 7 mein se 0 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","9","9","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[0,0,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"0","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 1, column 0. The fixed 7 meets 1 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 1, column 0 par hai. Tiki hui tasveer 7 mein se 1 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["9","9","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[1,3,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"1","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 1, column 2. The fixed 7 meets 7 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 1, column 2 par hai. Tiki hui tasveer 7 mein se 7 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","9","9","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[7,6,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"7","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 1, column 4. The fixed 7 meets 1 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 1, column 4 par hai. Tiki hui tasveer 7 mein se 1 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","9","9","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[1,1,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"1","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 1, column 6. The fixed 7 meets 0 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 1, column 6 par hai. Tiki hui tasveer 7 mein se 0 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","9","9","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[0,0,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"0","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 3, column 0. The fixed 7 meets 0 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 3, column 0 par hai. Tiki hui tasveer 7 mein se 0 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["9","9","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"],["0","0","9","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[0,1,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"0","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 3, column 2. The fixed 7 meets 3 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 3, column 2 par hai. Tiki hui tasveer 7 mein se 3 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","9","9","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"],["0","0","0","0","9","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"main",null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[3,5,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"3","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 3, column 4. The fixed 7 meets 1 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 3, column 4 par hai. Tiki hui tasveer 7 mein se 1 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","9","9","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"],["0","0","0","0","0","0","9","0","0"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[1,1,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"1","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The 7 is at row 3, column 6. The fixed 7 meets 0 of its 7 ink pixels; the sliding stencil for 7 still answers 3.5.","hi-Latn":"7 row 3, column 6 par hai. Tiki hui tasveer 7 mein se 0 ink pixels se milti hai; 7 ka sarakta stencil ab bhi 3.5 kehta hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","0","0","0"],["0","0","0","0","0","0","9","9","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"],["0","0","0","0","0","0","0","0","9"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,"main"]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["fixed 7","fixed 4","sliding 7","sliding 4"],"values":[0,0,3.5,2.5],"range":[0,7],"tones":["second","mute","good","mute"],"title":{"en":"How strongly each one answers","hi-Latn":"Kaun kitne zor se jawab deta hai"}}],"readouts":[{"label":"Fixed 7","value":"0","tone":"second"},{"label":"Sliding 7","value":"3.5","tone":"good"},{"label":"Sliding 4","value":"2.5","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a small CNN read a digit that a straight-line classifier on raw pixels misses?",
+    "back": "Its kernels are shared by all places, and the last pool keeps only the strongest answer. A digit seen in one corner is then known in every corner."
+  },
+  "related": [
+    "ml-trace-the-photo-shape",
+    "ml-many-small-stencils",
+    "ml-where-did-the-network-look"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clerk ne kaunsa digit lagaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `K H W n m` hai. Phir `n` lines: ek digit, ek space aur image, `H · W` ankon ke ek shabd mein, row dar row. Phir `m` lines jinme sirf image hai.",
+      "output_format": "`m` lines, har ek mein ek digit, unseen scans ke kram mein. Jawab tab accept hota hai jab kam se kam 80 percent digits judge ke digits se milein.",
+      "constraints": "- `2 ≤ K ≤ 5`\n- `8 ≤ H, W ≤ 12`\n- `20 ≤ n ≤ 500, every digit has at least 10 known scans`\n- `4 ≤ m ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 4 unseen scans hamesha hote hain.",
+        "multiple_answers": "Digits ki koi bhi list jo 80 percent tak pahunche, accept hoti hai."
+      },
+      "hints": [
+        "Ek hi digit kisi bhi kone mein ho sakta hai. Kaunsi layer shape ke kahin bhi hone par wahi jawab deti hai, aur uske baad kaunsa step jagah ko bhula deta hai?",
+        "Aakhri pool ko bache hue poore map par lagao. Tab har channel sirf itna batata hai ki uska shape kahin kitne zor se dikha, aur dense layer in numbers se K scores banati hai.",
+        "Kernels ko chhote random numbers se shuru karo, zero se nahi. Har batch mein scores par gradient softmax minus sahi digit par 1 hai, batch size se divide kiya hua. Layers mein peeche chalo aur jahan ReLU band tha wahan 0 se multiply karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kernels seekhe bina: har scan ka sabse kaala 5 by 3 tukda kaato aur use har digit ke average tukde se milao. Ye sirf isliye chalta hai ki stamp ka size pata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do convolution layers ka chhota stack, jiska aakhri pool poore map par hai, known scans ke mini-batches par train karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har image ko 8 ki rows mein kaato. Tab pehla unseen slip neeche daayein hisse mein pair wali ek line dikhata hai, yaani 1. Doosra upar ke paas ka 1 hai. Aakhri do rings hain, digit 0."
+            },
+            {
+              "explanation": "Ab noise ke saath. Teesre unseen slip mein kaale ank 6, 57, 9, 8 aur 686 row 3 se ek ke neeche ek hain: ye 1 hai. Baaki teen mein ring chhupi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek saaf scan jisme 7 ka stamp hai, slider use jagah jagah le jaata hai. Neeche bars ke do jode: 7 aur 4 ki ek jagah tiki tasveer pixel dar pixel kitni milti hai, aur 7 aur 4 ke sarakte stencil ka sabse bada jawab."
+        }
+      ],
+      "revision_card": {
+        "front": "Chhota CNN wo digit kaise padh leta hai jo raw pixels ka seedhi line wala classifier chhod deta hai?",
+        "back": "Uske kernels har jagah ke liye wahi hote hain, aur aakhri pool sirf sabse zor ka jawab rakhta hai. Ek kone mein dekha digit phir har kone mein pehchana jaata hai."
+      }
+    }
+  }
+}

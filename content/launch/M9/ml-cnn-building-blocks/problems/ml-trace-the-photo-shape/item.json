@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-trace-the-photo-shape",
+  "version": 1,
+  "title": "Where does the mango photo get stuck?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cnn",
+      "shapes"
+    ],
+    "patterns": [
+      "shape-trace",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is to follow the shape of the data through the layers of a network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `C H W q`, then come `q` lines with one layer each, written as above.",
+  "output_format": "For every case one line for each layer that worked, with the new shape's numbers. Then one line: `all layers work`, or `layer j cannot work`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 40`\n- `1 ≤ C, c_in, c_out ≤ 1024, 1 ≤ H, W ≤ 2048`\n- `1 ≤ k, s ≤ 11, 0 ≤ p ≤ 5`\n- `1 ≤ n_in, n_out ≤ 10000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 1024
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 2048
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 2048
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "n_in",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    },
+    {
+      "name": "n_out",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer. When the first layer fails, only the last line is printed.",
+    "no_answer": "Name the first layer that cannot work; the layers after it are not looked at."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pads-only-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Adds the padding once, although it lies on both sides of the image."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dense-flattens-by-itself.py"
+      },
+      "expect": "WA",
+      "why": "Lets a dense layer read a photo with three axes when the count of numbers happens to be right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-the-result.py"
+      },
+      "expect": "WA",
+      "why": "Never checks the channels a convolution expects, only whether the window fits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 32 40 5\nconv 3 8 5 1 2\npool 2 2\nconv 8 4 3 2 0\nflatten\ndense 252 10\n3 9 9 3\nconv 3 6 3 1 0\npool 2 2\nconv 3 8 3 1 1\n",
+          "expected": "8 32 40\n8 16 20\n4 7 9\n252\n10\nall layers work\n6 7 7\n6 3 3\nlayer 3 cannot work\n",
+          "explanation": "Case 1: padding 2 keeps 32 by 40, the pool halves it, then (16 - 3) / 2 rounds down to 6, so 7 rows, and 9 columns. 4 · 7 · 9 = 252 fits the dense layer. Case 2: layer 3 expects 3 channels but gets 6."
+        },
+        {
+          "input": "2\n2 4 6 2\nconv 2 5 5 2 0\nflatten\n2 4 6 3\nflatten\ndense 48 3\npool 1 1\n",
+          "expected": "layer 1 cannot work\n48\n3\nlayer 3 cannot work\n",
+          "explanation": "A kernel of 5 does not fit into 4 rows, so case 1 stops at once. In case 2 the pool comes after the photo was made flat."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\nconv 1 1 1 1 0\n",
+          "note": "one pixel, one layer"
+        },
+        {
+          "input": "1\n1 1 1 1\nflatten\n",
+          "note": "a flatten alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1024 2048 2048 3\nconv 1024 1024 11 1 5\nflatten\ndense 4294967296 1\n",
+          "note": "a list longer than 32 bits can count"
+        },
+        {
+          "input": "2\n1 1 1 2\nconv 1 1024 11 11 5\npool 1 11\n1 1 1 2\nconv 1 1024 11 11 4\npool 1 11\n",
+          "note": "largest stride and padding on the smallest photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 5 9 1\npool 6 2\n2 9 5 1\nconv 2 2 8 3 1\n",
+          "note": "the window is one too large, strides 2 and 3"
+        },
+        {
+          "input": "1\n2 3 4 2\ndense 24 5\ndense 5 1\n",
+          "note": "a dense layer without a flatten, the count is right"
+        },
+        {
+          "input": "2\n1 2 2 2\nflatten\nflatten\n1 2 2 3\nflatten\ndense 4 1\nconv 1 1 1 1 0\n",
+          "note": "flatten twice, and a conv after a dense layer"
+        },
+        {
+          "input": "1\n1 4 4 4\nflatten\ndense 16 8\ndense 16 8\ndense 8 2\n",
+          "note": "a wrong length for the second dense layer"
+        },
+        {
+          "input": "2\n1 7 2 1\npool 3 1\n1 2 7 1\npool 3 1\n",
+          "note": "rows fit, columns do not, and the other way round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          9,
+          "tight"
+        ],
+        [
+          14,
+          50,
+          14,
+          "tight"
+        ],
+        [
+          15,
+          40,
+          10,
+          "flat"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          100,
+          "big"
+        ],
+        [
+          22,
+          60,
+          100,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          "tight"
+        ],
+        [
+          32,
+          60,
+          8,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one variable for the current shape. What does each kind of layer ask of it before it can start?",
+    "Test the needs in a safe order: first how many numbers the shape has, then the channels or the length, then whether the window fits.",
+    "Compare the padded side with `k` before you divide. After the division a side that is one too short can look like 0 or even 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q (H + W))",
+      "space": "O(1)",
+      "summary": "Push the window along each side place by place and count how often it fits, instead of using the rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Carry the current shape along; at every layer check its needs first and then work out the next shape with the rule."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A photo drawn as a square that shrinks from layer to layer, with its shape written above. The network was made for photos of side 28. With another side one of the later layers turns red, because it does not get what it needs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"choice","label":{"en":"Side of the photo","hi-Latn":"Photo ki side"},"values":["28","32","12"],"start":0}],"marks":[{"type":"rects","boxes":[[0.1325,0,0.8675,28]],"tone":"main"},{"type":"words","at":[0.5,30],"text":{"en":"1 x 28 x 28"},"tone":"main"},{"type":"rects","boxes":[[0.1325,0,0.8675,28]],"tone":"mute"},{"type":"words","at":[0.5,30],"text":{"en":"1 x 28 x 28"},"tone":"mute"},{"type":"rects","boxes":[[1.185,0,1.815,24]],"tone":"main"},{"type":"words","at":[1.5,28.6],"text":{"en":"6 x 24 x 24"},"tone":"main"},{"type":"rects","boxes":[[1.185,0,1.815,24]],"tone":"mute"},{"type":"words","at":[1.5,28.6],"text":{"en":"6 x 24 x 24"},"tone":"mute"},{"type":"rects","boxes":[[2.342,0,2.658,12]],"tone":"main"},{"type":"words","at":[2.5,14],"text":{"en":"6 x 12 x 12"},"tone":"main"},{"type":"rects","boxes":[[2.342,0,2.658,12]],"tone":"mute"},{"type":"words","at":[2.5,14],"text":{"en":"6 x 12 x 12"},"tone":"mute"},{"type":"rects","boxes":[[3.395,0,3.605,8]],"tone":"main"},{"type":"words","at":[3.5,12.6],"text":{"en":"12 x 8 x 8"},"tone":"main"},{"type":"rects","boxes":[[3.395,0,3.605,8]],"tone":"mute"},{"type":"words","at":[3.5,12.6],"text":{"en":"12 x 8 x 8"},"tone":"mute"},{"type":"rects","boxes":[[4.447,0,4.553,4]],"tone":"main"},{"type":"words","at":[4.5,6],"text":{"en":"12 x 4 x 4"},"tone":"main"},{"type":"rects","boxes":[[4.447,0,4.553,4]],"tone":"mute"},{"type":"words","at":[4.5,6],"text":{"en":"12 x 4 x 4"},"tone":"mute"},{"type":"rects","boxes":[[5.461,0,5.539,3]],"tone":"main"},{"type":"words","at":[5.5,7.6],"text":{"en":"192"},"tone":"main"},{"type":"rects","boxes":[[5.461,0,5.539,3]],"tone":"mute"},{"type":"words","at":[5.5,7.6],"text":{"en":"192"},"tone":"mute"},{"type":"rects","boxes":[[6.461,0,6.539,3]],"tone":"main"},{"type":"words","at":[6.5,5],"text":{"en":"10"},"tone":"main"},{"type":"rects","boxes":[[0.08,0,0.92,32]],"tone":"main"},{"type":"words","at":[0.5,34],"text":{"en":"1 x 32 x 32"},"tone":"main"},{"type":"rects","boxes":[[0.08,0,0.92,32]],"tone":"mute"},{"type":"words","at":[0.5,34],"text":{"en":"1 x 32 x 32"},"tone":"mute"},{"type":"rects","boxes":[[1.133,0,1.867,28]],"tone":"main"},{"type":"words","at":[1.5,32.6],"text":{"en":"6 x 28 x 28"},"tone":"main"},{"type":"rects","boxes":[[1.133,0,1.867,28]],"tone":"mute"},{"type":"words","at":[1.5,32.6],"text":{"en":"6 x 28 x 28"},"tone":"mute"},{"type":"rects","boxes":[[2.316,0,2.684,14]],"tone":"main"},{"type":"words","at":[2.5,16],"text":{"en":"6 x 14 x 14"},"tone":"main"},{"type":"rects","boxes":[[2.316,0,2.684,14]],"tone":"mute"},{"type":"words","at":[2.5,16],"text":{"en":"6 x 14 x 14"},"tone":"mute"},{"type":"rects","boxes":[[3.369,0,3.631,10]],"tone":"main"},{"type":"words","at":[3.5,14.6],"text":{"en":"12 x 10 x 10"},"tone":"main"},{"type":"rects","boxes":[[3.369,0,3.631,10]],"tone":"mute"},{"type":"words","at":[3.5,14.6],"text":{"en":"12 x 10 x 10"},"tone":"mute"},{"type":"rects","boxes":[[4.434,0,4.566,5]],"tone":"main"},{"type":"words","at":[4.5,7],"text":{"en":"12 x 5 x 5"},"tone":"main"},{"type":"rects","boxes":[[4.434,0,4.566,5]],"tone":"mute"},{"type":"words","at":[4.5,7],"text":{"en":"12 x 5 x 5"},"tone":"mute"},{"type":"words","at":[5.5,7.6],"text":{"en":"300"},"tone":"main"},{"type":"words","at":[5.5,7.6],"text":{"en":"300"},"tone":"mute"},{"type":"dots","points":[[6.5,4]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.3425,0,0.6575,12]],"tone":"main"},{"type":"words","at":[0.5,14],"text":{"en":"1 x 12 x 12"},"tone":"main"},{"type":"rects","boxes":[[0.3425,0,0.6575,12]],"tone":"mute"},{"type":"words","at":[0.5,14],"text":{"en":"1 x 12 x 12"},"tone":"mute"},{"type":"rects","boxes":[[1.395,0,1.605,8]],"tone":"main"},{"type":"words","at":[1.5,12.6],"text":{"en":"6 x 8 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.395,0,1.605,8]],"tone":"mute"},{"type":"words","at":[1.5,12.6],"text":{"en":"6 x 8 x 8"},"tone":"mute"},{"type":"rects","boxes":[[2.447,0,2.553,4]],"tone":"main"},{"type":"words","at":[2.5,6],"text":{"en":"6 x 4 x 4"},"tone":"main"},{"type":"rects","boxes":[[2.447,0,2.553,4]],"tone":"mute"},{"type":"words","at":[2.5,6],"text":{"en":"6 x 4 x 4"},"tone":"mute"},{"type":"dots","points":[[3.5,4]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"A photo of 28 by 28 pixels with 1 channel enters the network.","hi-Latn":"28 by 28 pixels ki photo 1 channel ke saath network mein jaati hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[0,1],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"0 of 6","tone":"mute"},{"label":"Shape","value":"1 x 28 x 28","tone":"main"}]},{"caption":{"en":"Layer 1, conv 1 to 6, k 5: side 28 becomes 24, and there are 6 channels.","hi-Latn":"Layer 1, conv 1 to 6, k 5: side 28 ab 24 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,4,5],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"1 of 6","tone":"mute"},{"label":"Shape","value":"6 x 24 x 24","tone":"main"}]},{"caption":{"en":"Layer 2, pool 2: side 24 becomes 12, and there are 6 channels.","hi-Latn":"Layer 2, pool 2: side 24 ab 12 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,6,7,8,9],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"2 of 6","tone":"mute"},{"label":"Shape","value":"6 x 12 x 12","tone":"main"}]},{"caption":{"en":"Layer 3, conv 6 to 12, k 5: side 12 becomes 8, and there are 12 channels.","hi-Latn":"Layer 3, conv 6 to 12, k 5: side 12 ab 8 hai, aur channels 12 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,6,7,10,11,12,13],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"3 of 6","tone":"mute"},{"label":"Shape","value":"12 x 8 x 8","tone":"main"}]},{"caption":{"en":"Layer 4, pool 2: side 8 becomes 4, and there are 12 channels.","hi-Latn":"Layer 4, pool 2: side 8 ab 4 hai, aur channels 12 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,6,7,10,11,14,15,16,17],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"4 of 6","tone":"mute"},{"label":"Shape","value":"12 x 4 x 4","tone":"main"}]},{"caption":{"en":"Layer 5, flatten: 12 times 4 times 4 gives one list of 192 numbers.","hi-Latn":"Layer 5, flatten: 12 guna 4 guna 4 se 192 numbers ki ek list banti hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,6,7,10,11,14,15,18,19,20,21],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"5 of 6","tone":"mute"},{"label":"Shape","value":"192","tone":"main"}]},{"caption":{"en":"Layer 6, dense: 192 numbers come in as needed, 10 go out.","hi-Latn":"Layer 6, dense: zaroorat ke 192 numbers aate hain, 10 bahar jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[2,3,6,7,10,11,14,15,18,19,22,23,24,25],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"6 of 6","tone":"mute"},{"label":"Shape","value":"10","tone":"main"}]}]},{"frames":[{"caption":{"en":"A photo of 32 by 32 pixels with 1 channel enters the network.","hi-Latn":"32 by 32 pixels ki photo 1 channel ke saath network mein jaati hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[26,27],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"0 of 6","tone":"mute"},{"label":"Shape","value":"1 x 32 x 32","tone":"main"}]},{"caption":{"en":"Layer 1, conv 1 to 6, k 5: side 32 becomes 28, and there are 6 channels.","hi-Latn":"Layer 1, conv 1 to 6, k 5: side 32 ab 28 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,30,31],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"1 of 6","tone":"mute"},{"label":"Shape","value":"6 x 28 x 28","tone":"main"}]},{"caption":{"en":"Layer 2, pool 2: side 28 becomes 14, and there are 6 channels.","hi-Latn":"Layer 2, pool 2: side 28 ab 14 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,32,33,34,35],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"2 of 6","tone":"mute"},{"label":"Shape","value":"6 x 14 x 14","tone":"main"}]},{"caption":{"en":"Layer 3, conv 6 to 12, k 5: side 14 becomes 10, and there are 12 channels.","hi-Latn":"Layer 3, conv 6 to 12, k 5: side 14 ab 10 hai, aur channels 12 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,32,33,36,37,38,39],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"3 of 6","tone":"mute"},{"label":"Shape","value":"12 x 10 x 10","tone":"main"}]},{"caption":{"en":"Layer 4, pool 2: side 10 becomes 5, and there are 12 channels.","hi-Latn":"Layer 4, pool 2: side 10 ab 5 hai, aur channels 12 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,32,33,36,37,40,41,42,43],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"4 of 6","tone":"mute"},{"label":"Shape","value":"12 x 5 x 5","tone":"main"}]},{"caption":{"en":"Layer 5, flatten: 12 times 5 times 5 gives one list of 300 numbers.","hi-Latn":"Layer 5, flatten: 12 guna 5 guna 5 se 300 numbers ki ek list banti hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,32,33,36,37,40,41,44,45,20,46],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"5 of 6","tone":"mute"},{"label":"Shape","value":"300","tone":"main"}]},{"caption":{"en":"Layer 6, dense: it needs 192 numbers but gets 300. The photo is stuck.","hi-Latn":"Layer 6, dense: ise 192 numbers chahiye par 300 milte hain. Photo atak gayi."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[28,29,32,33,36,37,40,41,44,45,22,47,48],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"6 of 6","tone":"mute"},{"label":"Shape","value":"stuck","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A photo of 12 by 12 pixels with 1 channel enters the network.","hi-Latn":"12 by 12 pixels ki photo 1 channel ke saath network mein jaati hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[49,50],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"0 of 6","tone":"mute"},{"label":"Shape","value":"1 x 12 x 12","tone":"main"}]},{"caption":{"en":"Layer 1, conv 1 to 6, k 5: side 12 becomes 8, and there are 6 channels.","hi-Latn":"Layer 1, conv 1 to 6, k 5: side 12 ab 8 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[51,52,53,54],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"1 of 6","tone":"mute"},{"label":"Shape","value":"6 x 8 x 8","tone":"main"}]},{"caption":{"en":"Layer 2, pool 2: side 8 becomes 4, and there are 6 channels.","hi-Latn":"Layer 2, pool 2: side 8 ab 4 hai, aur channels 6 hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[51,52,55,56,57,58],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"2 of 6","tone":"mute"},{"label":"Shape","value":"6 x 4 x 4","tone":"main"}]},{"caption":{"en":"Layer 3, conv 6 to 12, k 5: a window of 5 does not fit into 4 rows. The photo is stuck.","hi-Latn":"Layer 3, conv 6 to 12, k 5: 5 ki window 4 rows mein nahi aati. Photo atak gayi."},"panels":[{"type":"plot","x":[0,7],"y":[0,38],"marks":[51,52,55,56,59,60,61],"xLabel":"layer by layer","yLabel":"side"}],"readouts":[{"label":"Layer","value":"3 of 6","tone":"mute"},{"label":"Shape","value":"stuck","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must you check before a layer may use the current shape?",
+    "back": "The number of axes, then the channels (conv) or the length (dense), then whether the window fits: side + 2p ≥ k. Only then the new side is (side + 2p − k) // s + 1."
+  },
+  "related": [
+    "ml-bill-of-a-small-network",
+    "ml-read-the-stamped-digit",
+    "ml-many-small-stencils"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aam ki photo kahan atak jaati hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `C H W q` se shuru hota hai, phir `q` lines, har ek mein ek layer, upar likhe tareeke se.",
+      "output_format": "Har case mein har chali hui layer ke liye ek line, naye shape ke numbers ke saath. Phir ek line: `all layers work`, ya `layer j cannot work`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 40`\n- `1 ≤ C, c_in, c_out ≤ 1024, 1 ≤ H, W ≤ 2048`\n- `1 ≤ k, s ≤ 11, 0 ≤ p ≤ 5`\n- `1 ≤ n_in, n_out ≤ 10000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai. Pehli layer hi na chale to sirf aakhri line print hoti hai.",
+        "no_answer": "Pehli layer batao jo kaam nahi kar sakti; uske baad ki layers nahi dekhi jaatin."
+      },
+      "hints": [
+        "Abhi ke shape ke liye ek variable rakho. Har tarah ki layer shuru hone se pehle us se kya maangti hai?",
+        "Zarooraten surakshit kram mein jaancho: pehle shape mein kitne numbers hain, phir channels ya lambai, phir window aati hai ya nahi.",
+        "Divide karne se pehle padded side ko `k` se compare karo. Divide ke baad ek kam padne wali side 0 ya 1 jaisi dikh sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rule ki jagah window ko har side par ek ek jagah chalao aur gino ki wo kitni baar aati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abhi ka shape saath le kar chalo; har layer par pehle uski zarooraten jaancho aur phir rule se agla shape nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: padding 2 se 32 by 40 bana rehta hai, pool aadha karta hai, phir (16 - 3) / 2 neeche round hokar 6, isliye 7 rows, aur 9 columns. 4 · 7 · 9 = 252 dense layer mein baith jaata hai. Case 2: layer 3 ko 3 channels chahiye par 6 milte hain."
+            },
+            {
+              "explanation": "5 ka kernel 4 rows mein nahi aata, isliye case 1 turant ruk jaata hai. Case 2 mein pool tab aata hai jab photo seedhi list ban chuki hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Photo ek square ki tarah bani hai jo layer dar layer chhota hota hai, upar uska shape likha hai. Network 28 side ki photos ke liye bana tha. Doosri side ke saath aage ki koi layer laal ho jaati hai, kyunki use jo chahiye wo nahi milta."
+        }
+      ],
+      "revision_card": {
+        "front": "Layer abhi ke shape ko le, us se pehle kya jaanchna chahiye?",
+        "back": "Axes ki ginti, phir channels (conv) ya lambai (dense), phir window aati hai ya nahi: side + 2p ≥ k. Tabhi nayi side (side + 2p − k) // s + 1 hai."
+      }
+    }
+  }
+}
