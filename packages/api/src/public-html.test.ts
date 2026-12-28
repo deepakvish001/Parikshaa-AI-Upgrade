@@ -316,14 +316,19 @@ describe("the typefaces", () => {
     for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();
   });
 
-  it("are asked for early only where they are seen first: the words' on every page, the headline's on the landing page", () => {
+  it("are in the landing page itself, right from its first paint, and asked for early on every other page", () => {
     const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
-    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT, HEADLINE_FONT]);
+    const home = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(early(home)).toEqual([]);
+    for (const at of [TEXT_FONT, HEADLINE_FONT]) {
+      expect(home).toContain(`url("data:font/woff2;base64,${publicFont(at.split("/").at(-1)!)!.toString("base64")}")`);
+      expect(home).not.toContain(at);
+    }
     expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
   it("leave the landing page under 200 KB as it is sent", () => {
-    const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: full })).length + [TEXT_FONT, HEADLINE_FONT, CODE_FONT].reduce((sum, at) => sum + publicFont(at.split("/").at(-1)!)!.length, 0);
+    const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: full })).length + publicFont(CODE_FONT.split("/").at(-1)!)!.length;
     expect(sent).toBeLessThan(110_000);
   });
 });

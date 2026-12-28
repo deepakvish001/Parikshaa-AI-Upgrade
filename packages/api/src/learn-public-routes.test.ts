@@ -9,6 +9,7 @@ import { LearnPublic } from "./learn-public.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { landsHere } from "./learn-public-routes.js";
 import { PUBLIC_LIMIT, SCREEN_LIMIT } from "./learn-public-routes.js";
+import { PUBLIC_CSS } from "./public-style.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -213,8 +214,7 @@ describe("the landing page", () => {
   });
 
   it("serves its typefaces from one address, for good, and nothing else there", async () => {
-    const page = await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft: landing() });
-    const fonts = [...new Set([...(page.html as string).matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
+    const fonts = [...new Set([...PUBLIC_CSS.matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
     expect(fonts).toHaveLength(4);
     for (const path of fonts) {
       const res = await call("GET", null, path);

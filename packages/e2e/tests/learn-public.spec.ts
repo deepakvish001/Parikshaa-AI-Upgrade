@@ -371,6 +371,8 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   await phone.route((url) => url.pathname === at, async (route) => {
     const answer = await route.fetch();
     const body = (await answer.text())
+      // Ours are in the page itself: taken out, as before they were.
+      .replace(/@font-face\{font-family:"Instrument (?:Sans|Headline)"[^}]*\}/g, "")
       .replaceAll('"Instrument near Arial",', "")
       .replaceAll('"Headline near Arial",', "")
       .replace(/local\("Roboto"\)[^;]*/, 'url("/site/-/fonts/stand-in-400.woff2")')
@@ -446,8 +448,8 @@ async function dryRun(browser: Browser, request: APIRequestContext, headers: Rec
 /** The starter landing page's finish: Learn's own fonts, nothing that moves when they are late, and room for wider ones. */
 async function finish(browser: Browser, at: string): Promise<void> {
   const baseURL = test.info().project.use.baseURL!;
-  // The fonts and the scene take a second and a half: the words are there first, in the stand-in, and ours takes its place
-  // without a line breaking anew; the scene comes into the room kept for it.
+  // The home page carries its own faces: with every file late it is in them from the first paint, no line breaks anew, and
+  // the scene comes into the room kept for it.
   for (const width of [320, 356, 368, 390, 446, 768, 900, 1440]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
     const page = await context.newPage();
@@ -467,21 +469,27 @@ async function finish(browser: Browser, at: string): Promise<void> {
       }).observe({ type: "largest-contentful-paint", buffered: true });
     });
     await page.goto(at);
-    // Both files are here now, late as they are.
-    await expect.poll(() => page.evaluate(() => ["instrument-sans.", "headline."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
+    expect(await inInstrument(page), `${width}: in our own face`).toBe(true);
+    // The late files have come by now: whatever they could move, they have.
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    expect(await inInstrument(page), `${width}: ours takes the stand-in's place`).toBe(true);
     const seen = await page.evaluate(() => ({ ...(window as unknown as { shift: number; largest: number }), first: performance.getEntriesByName("first-contentful-paint")[0]!.startTime }));
     // Under a thousandth is the browser's rounding of glyph edges, not a move anyone sees.
     expect(seen.shift, `${width}: layout shift`).toBeLessThan(0.001);
     expect(seen.largest - seen.first, `${width}: the largest text is in the first paint`).toBeLessThan(50);
     await context.close();
   }
-  // The next visit has them from the cache.
-  const again = await browser.newContext({ baseURL });
-  const second = await again.newPage();
-  await visitAgain(second, at);
-  await again.close();
+  // Any other page asks for them, reads at once in the stand-in, and ends in ours on the first visit too.
+  const other = await browser.newContext({ baseURL });
+  const first = await other.newPage();
+  await first.route("**/site/-/fonts/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await first.goto(`${at}/pricing`, { waitUntil: "domcontentloaded" });
+  expect(await inInstrument(first), "the words are there before the font").toBe(false);
+  await expect.poll(() => inInstrument(first)).toBe(true);
+  await other.close();
   // No font of ours comes, and the machine's own is wide: nothing is cut off and nothing spills.
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
   const page = await context.newPage();

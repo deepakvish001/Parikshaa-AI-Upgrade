@@ -136,7 +136,7 @@ test("on a phone, on paper: Sahayak in More and a lesson's Ask Sahayak open the 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: day.now.title })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
   await page.getByRole("dialog", { name: "More" }).getByRole("button", { name: "Ask Sahayak Soon" }).click();
   const sheet = page.getByRole("dialog", { name: "Sahayak" });
   await card(sheet);

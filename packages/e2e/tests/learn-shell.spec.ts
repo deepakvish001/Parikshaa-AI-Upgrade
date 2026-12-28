@@ -75,7 +75,7 @@ for (const [name, viewport] of [
 
     // The Courses page, reached as a learner would: this address has no practice site behind it, and the page says so.
     if (phone) {
-      await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+      await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
       await page.getByRole("dialog", { name: "More" }).getByRole("link", { name: "Courses" }).click();
     } else await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();

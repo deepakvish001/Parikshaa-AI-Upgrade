@@ -908,6 +908,15 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     expect(await within(screen.getByRole("main")).findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
   });
 
+  it("on a phone, a launch site that shows the plan or the problems has the mock's five tabs", async () => {
+    media(phone);
+    serve((["aaj", "plan", "practice", "courses", "study-plans", "contests"] as const).map((id) => setting(id, "on")));
+    renderLearn(SITE, { launch: "switch" });
+    const tabs = within(screen.getByRole("navigation", { name: en(T.phoneNav) }));
+    await waitFor(() => expect(tabs.getAllByRole("link").map((l) => l.textContent)).toEqual(["Today", "My Prep", "Problems", "Courses", "Contests"]));
+    expect(tabs.queryByRole("button")).toBeNull();
+  });
+
   it("on a phone, the tabs follow them: a tab whose screen is off is left out, one marked Soon says so", async () => {
     media(phone);
     const tabs = () => within(screen.getByRole("navigation", { name: en(T.phoneNav) }));

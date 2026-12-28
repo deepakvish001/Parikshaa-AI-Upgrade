@@ -78,7 +78,6 @@ export const T = {
   tabToday: ["Today"],
   tabPlan: ["My Prep"],
   tabPractice: ["Problems"],
-  tabPlans: ["Plans"],
   tabContests: ["Contests"],
   tabCourses: ["Courses"],
   signedIn: ["Signed in"],

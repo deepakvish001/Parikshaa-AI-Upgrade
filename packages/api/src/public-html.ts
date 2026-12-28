@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { BlogCard, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core";
 import { DEMO_SAMPLES } from "./learn-public-defaults.js";
 import { languageOf, numbered } from "./public-code.js";
-import { HEADLINE_FONT, TEXT_FONT } from "./public-fonts.js";
+import { carried, TEXT_FONT } from "./public-fonts.js";
 import { contestBlock, coursesBlock, goalForm, heroDots, heroShapes, homeSection, movesBlock, numbersBlock, pauseButton, planBlock, roundsBlock, sahayakBlock, stagesBlock, subjectsBlock, type HomeLive } from "./public-home.js";
 import { icon, type IconName } from "./public-icons.js";
 import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-markdown.js";
@@ -75,6 +75,9 @@ interface Closing {
   readonly buttons: string;
 }
 
+/** The home page's stylesheet, its faces in it. */
+const HOME_CSS = carried(PUBLIC_CSS);
+
 function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null = null): string {
   const url = `${f.origin}${f.path}`;
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
@@ -87,7 +90,7 @@ function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null
 <meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(f.origin)}/icons/icon-512.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png">${(closing === null ? [TEXT_FONT] : [TEXT_FONT, HEADLINE_FONT]).map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join("")}<style>${PUBLIC_CSS}</style><script type="module" src="/home.js"></script>${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png">${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin><style>${PUBLIC_CSS}</style>` : `<style>${HOME_CSS}</style>`}<script type="module" src="/home.js"></script>${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
 <header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
