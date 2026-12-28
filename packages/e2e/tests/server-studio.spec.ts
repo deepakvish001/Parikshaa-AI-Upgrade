@@ -17,6 +17,8 @@ const filesOf = (item: Record<string, any>, wrong?: string): File[] => {
 };
 
 let web: WebSite;
+// Playwright gives a page the clipboard, which these write their code through, in Chromium alone; as web-studio.spec.ts.
+test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({ request }) => {
   test.setTimeout(240_000);
