@@ -127,15 +127,20 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 
    Log me har item `PASS` hona chahiye. `FAIL` ho to wajah theek karo, `main` me lao, phir dobara.
 4. **Asli import.** Wahi inputs, `publish` **on**, `stages` `M0`. Phir baaki, kram me, **ek run me kareeb 300 problems tak** (job 350 minute par
-   kat jaata hai, aur kati hui stage ka kuch publish nahi hota; S2 ke 334 items ne 3 ghante se zyada liye the): jaise `M1 M2 M3`, phir `M4 M5 M6`.
+   kat jaata hai, aur kati hui stage ka kuch publish nahi hota): jaise `M1 M2 M3`, phir `M4 M5 M6`.
    Ek run khatam hone par hi agla. Sirf wahi folder do jo `main` par hain. Dobara chalana surakshit hai: jo pehle se hai wo `SKIP`.
    **Dhyan:** Courses screen on hai, isliye `publish` on hote hi us stage ka course Courses me aur problems search me dikhne lagte hain, neeche ke
    switch se pehle bhi. Pehle khud dekhna ho to `publish` off rakho aur console → Content → Content me drafts dekho.
+   **Kitna samay (100 ML items):** pehle `concurrency` `4` par kareeb 15 minute, ab kareeb 9; `settings` (ek-ek karke) par kareeb 30, ab kareeb 18.
+   Saare 1,163: `4` par 3 ghante se kam, ab 2 ghante se kam. Ye andaza hai: 26 Dec ke NUMPY import (50 items, 6.5 minute, `4` par) se, har item ke program
+   runs ke hisaab se badhaya; tezi gVisor me yahan naapi gayi (NumPy 1.7 guna, seedha Python 2.4 guna), VM par nahi. Isliye **raat me `concurrency` `4`**, jab
+   koi learner submit nahi kar raha (`4` runner ke dono slot le leta hai). Tezi tabhi milti hai jab nayi API aur runner deploy ho chuke hon (kadam 2).
 5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
    *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
 6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Iske bina Submit judge nahi hota:
-   1. VM par ek baar: `cd ~/parikshaa && sudo WEB_JUDGE=on ./scripts/setup-server.sh` (agle deploy yaad rakhte hain). Container apni jaanch khud karta hai;
-      ye step asli VM par abhi tak kisi ne nahi chalaya.
+   1. Actions → *Staging admin* (branch `main`), `site` `demo`: pehle `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi);
+      phir `web-judge-on` **bina tick** (image banti hai, API kuch second ke liye restart hoti hai). Hara tabhi jab judge ne ek page sach me jaancha ho.
+      Import chalte waqt nahi. Asli VM par abhi tak kisi ne nahi chalaya.
    2. *Content import (VM)*: kadam 3 ke inputs, `stages` `W0 W1 W2 W3`; pehle `publish` off, phir on.
    3. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
       nahi dikhta (list, search, seedha link: 404), aur page kehta hai ki abhi problems nahi hain.
@@ -147,7 +152,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 | Kya | Kaise | Asar |
 |---|---|---|
 | Page chhupana | Site settings → Learn settings → Screens → ML Problems (ya Web Problems) → Off, Save | link aur page turant gayab; data waisa hi. Problem ka seedha link, Courses aur search phir bhi khulte hain |
-| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: `sudo WEB_JUDGE=off ./scripts/setup-server.sh` | har web problem turant gayab, seedhe link se bhi |
+| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: *Staging admin* → `web-judge-off`, dry_run bina tick | har web problem turant gayab, seedhe link se bhi |
 | Course chhupana | Console → Content → Catalog → us course par Unpublish | Courses se gaya |
 | Ek problem hatana | Console → Content → Problems → us problem par "Shown to learners" hatao, Save | list, search aur seedhe link se gaya; learner ke submissions rehte hain |
 | Pura stage | upar ke dono, har problem par: **ek saath hatane ka koi button ya command nahi hai** | isliye kadam 3 aur chhote run |
