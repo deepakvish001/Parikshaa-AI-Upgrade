@@ -8,4 +8,4 @@ Ab team purani rides se training rows banati hai. Driver `a` ki minute `q` wali 
 
 **`known_then(driver, measured, delay, value, ask_driver, ask_time, alive, fallback)` likho.** Pehle chaar lambai `n` ke arrays hain, har jagah ek record, kisi khaas kram mein nahi. `ask_driver` aur `ask_time` ki lambai `m` hai. Lambai `m` ke do arrays return karo: values, aur istemaal hue records ki umar `q - measured`, jahan fallback laga wahan `-1`. Inputs ko mat badalna.
 
-15,000 records aur 15,000 rides ho to har ride ko har record se compare karna bahut dheema hai.
+15,000 records aur 15,000 rides ho to har ride ko har record se compare karne wale seedhe loops bahut dheeme hain.
