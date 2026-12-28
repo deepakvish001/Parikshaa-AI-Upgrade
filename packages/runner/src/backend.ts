@@ -1,7 +1,7 @@
 import { HttpCodeRunner, RunnerUnavailable, type CodeRunner } from "./client.js";
 import type { RunRequest, RunResult } from "./execute.js";
 import { FallbackCodeRunner, Judge0CodeRunner } from "./judge0.js";
-import { WEB } from "./languages.js";
+import { SERVER, WEB } from "./languages.js";
 
 /** Every program to the code runner, every web project to the web judge; whichever is not set up says so. */
 export class WebRoutedRunner implements CodeRunner {
@@ -14,8 +14,9 @@ export class WebRoutedRunner implements CodeRunner {
   }
 
   run(request: RunRequest): Promise<RunResult> {
-    const runner = request.language === WEB ? this.#web : this.#code;
-    if (runner === undefined) return Promise.reject(new RunnerUnavailable(request.language === WEB ? "No web judge is configured (WEB_RUNNER_URL)" : "No code runner is configured"));
+    const web = request.language === WEB || request.language === SERVER;
+    const runner = web ? this.#web : this.#code;
+    if (runner === undefined) return Promise.reject(new RunnerUnavailable(web ? "No web judge is configured (WEB_RUNNER_URL)" : "No code runner is configured"));
     return runner.run(request);
   }
 }

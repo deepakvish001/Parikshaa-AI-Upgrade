@@ -55,6 +55,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
   const studio = window.parent;
   const post = studio.postMessage.bind(studio);
   const later = window.setTimeout.bind(window);
+  const frames = window.requestAnimationFrame.bind(window);
   const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
   const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
   const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? (setup.kit.includes(url) ? "react" : url));
@@ -206,7 +207,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
-    if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
+    if (method === "dialog") form.closest("dialog")?.close(by?.getAttribute("value") ?? undefined);
     else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
@@ -306,8 +307,13 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       // A picture's or a sheet's address as the file says it, not as this frame loads it.
       const say = () => tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
       // After what a deed brings about here (a form sent, a link followed, both a moment later): or the next deed would be asked of a page already left.
-      if (ask.op.op === "act") later(say, 0);
-      else say();
+      // And after a frame: no hand is faster, and what the browser itself has queued (a dialog's `close`) comes first.
+      if (ask.op.op === "act") {
+        let done = false;
+        const once = () => done || ((done = true), say());
+        frames(() => later(once, 0));
+        later(once, 100);
+      } else say();
     }
   });
   window.addEventListener("load", () => tell({ kind: "loaded" }));

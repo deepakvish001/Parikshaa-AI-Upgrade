@@ -1,4 +1,5 @@
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { execFile, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { chmod, chown, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Readable, Writable } from "node:stream";
@@ -45,12 +46,16 @@ export type End = { readonly code: number } | { readonly memory: true };
 export interface Box {
   /** Starts the program and waits until it takes a connection: `up`, how it ended, or `silent` when it does neither in time. */
   start(env?: Readonly<Record<string, string>>): Promise<"up" | "silent" | End>;
+  /** Runs the program to its end, with what it writes to standard output alone; `null` when it had to be ended. */
+  run(args: readonly string[], stdin: string, env?: Readonly<Record<string, string>>): Promise<{ readonly end: End | null; readonly output: string }>;
+  /** A file of the project as it is now, read with the program's own rights and no more. Null when there is none to read. */
+  file(path: string): Promise<string | null>;
   /** Ends the program and everything it left running; its files stay. */
   stop(): Promise<void>;
   /** Several at once when more than one. */
   ask(requests: readonly SentRequest[], ms?: number): Promise<readonly Answer[]>;
-  /** What the program has printed since it first started, cut at `LOG_MOST`. */
-  log(): string;
+  /** What the program has printed since it first started, both outputs as they came, cut at `LOG_MOST`. */
+  log(): Promise<string>;
   /** How the program running now has ended; null while it runs. */
   ended(): End | null;
   close(): Promise<void>;
@@ -62,9 +67,11 @@ export class BoxBroken extends Error {
 }
 
 export const START_MS = 10_000;
+export const RUN_MS = 10_000;
 export const ANSWER_MS = 5_000;
 export const ANSWER_MOST = 1024 * 1024;
 export const LOG_MOST = 256 * 1024;
+const FILE_MOST = 256 * 1024;
 const MEMORY_MB = 256;
 /** Of all its threads and children together. */
 const PROGRAM = { files: 256, processes: 64, fileBytes: 16 * 1024 * 1024, cpuSeconds: 20 } as const;
@@ -111,19 +118,37 @@ export async function openBox(options: BoxOptions): Promise<Box> {
     // Nothing of the judge's own environment, its token least of all.
     env: { PATH: conf.env.PATH, LANG: conf.env.LANG },
     detached: true,
-    stdio: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe"],
   });
   const pipes = child.stdio as readonly unknown[];
-  const [log, asks, answers] = [pipes[3] as Readable, pipes[4] as Writable, pipes[5] as Readable];
+  const [asks, answers] = [pipes[4] as Writable, pipes[5] as Readable];
   let said = "";
   child.stderr!.on("data", (chunk: Buffer) => (said = (said + chunk.toString("utf8")).slice(-4000)));
-  const parts: Buffer[] = [];
-  let size = 0;
-  // Read to its end whatever its length: a program that talks too much must not stand still for it.
-  log.on("data", (chunk: Buffer) => {
-    if (size < LOG_MOST) parts.push(chunk.subarray(0, LOG_MOST - size));
-    size += chunk.length;
-  });
+  const both = new Printed();
+  const output = new Printed();
+  let marks: { readonly word: Buffer; readonly seen: () => void } | null = null;
+  for (const [from, to] of [[pipes[3] as Readable, [both, output]], [pipes[6] as Readable, [both]]] as const) {
+    let held = Buffer.alloc(0);
+    // Read to its end whatever its length: a program that talks too much must not stand still for it.
+    from.on("data", (chunk: Buffer) => {
+      let text = held.length === 0 ? chunk : Buffer.concat([held, chunk]);
+      held = Buffer.alloc(0);
+      if (marks !== null) {
+        const at = text.indexOf(marks.word);
+        if (at >= 0) {
+          for (const each of to) each.add(text.subarray(0, at));
+          text = text.subarray(at + marks.word.length);
+          marks.seen();
+        } else {
+          // Its beginning may stand at the end of this piece.
+          const keep = Math.min(text.length, marks.word.length - 1);
+          held = Buffer.from(text.subarray(text.length - keep));
+          text = text.subarray(0, text.length - keep);
+        }
+      }
+      for (const each of to) each.add(text);
+    });
+  }
 
   let gone: BoxBroken | null = null;
   const waiting = new Set<(broken: BoxBroken) => void>();
@@ -180,6 +205,14 @@ export async function openBox(options: BoxOptions): Promise<Box> {
       asks.write(`${JSON.stringify(to)}\n`);
     });
 
+  /** Waits until all that was printed before now has been read. */
+  const settled = () =>
+    within<void>(10_000, "the log", (done) => {
+      const word = `\n${randomUUID()}${randomUUID()}\n`;
+      let left = 2;
+      marks = { word: Buffer.from(word), seen: () => --left === 0 && ((marks = null), done()) };
+      child.stdin!.write(`${JSON.stringify({ do: "mark", word })}\n`);
+    });
   const stop = async () => {
     const { clean } = await order<{ clean?: unknown }>({ do: "stop" }, "stopped", 30_000);
     if (clean !== true) throw new BoxBroken("The program could not be ended");
@@ -187,7 +220,7 @@ export async function openBox(options: BoxOptions): Promise<Box> {
   return {
     async start(env = {}) {
       end = null;
-      await order({ do: "start", env: { ...env, PORT: String(port) } }, "started", 20_000);
+      await order({ do: "start", args: [], stdin: "", env: { ...env, PORT: String(port) } }, "started", 20_000);
       const until = Date.now() + START_MS;
       // A little at a time: a program that ends at once is told at once.
       while (end === null && Date.now() < until) if ((await call({ do: "wait", port, ms: 250 }, 20_000))["up"] === true) return "up";
@@ -201,7 +234,32 @@ export async function openBox(options: BoxOptions): Promise<Box> {
       );
       return (said["answers"] as Record<string, unknown>[]).map((a): Answer => ("error" in a ? { error: a["error"] as "late" } : { status: Number(a["status"]), headers: a["headers"] as [string, string][], body: Buffer.from(String(a["body"]), "base64"), ms: Number(a["ms"]) }));
     },
-    log: () => Buffer.concat(parts).toString("utf8"),
+    async run(args, stdin, env = {}) {
+      end = null;
+      await settled();
+      output.clear();
+      const over = new Promise<void>((resolve) => {
+        const hear = () => end !== null && (heard.splice(heard.indexOf(hear), 1), resolve());
+        heard.push(hear);
+      });
+      await order({ do: "start", args, stdin, env }, "started", 20_000);
+      let late: NodeJS.Timeout | undefined;
+      await Promise.race([over, new Promise((resolve) => (late = setTimeout(resolve, RUN_MS)))]);
+      clearTimeout(late);
+      const how = end as End | null;
+      await stop();
+      await settled();
+      return { end: how, output: output.text() };
+    },
+    file: (path) =>
+      new Promise((resolve) => {
+        const [cmd, ...rest] = wrap(["head", "-c", String(FILE_MOST), "--", `./${path}`], slot, undefined);
+        execFile(cmd!, rest, { cwd: home, env: { PATH: conf.env.PATH }, timeout: 5_000, killSignal: "SIGKILL", maxBuffer: FILE_MOST * 2 }, (error, text) => resolve(error === null ? text : null));
+      }),
+    async log() {
+      await settled();
+      return both.text();
+    },
     ended: () => end,
     async close() {
       if (gone === null) child.stdin!.end();
@@ -228,6 +286,23 @@ export async function openBox(options: BoxOptions): Promise<Box> {
       await rm(dir, { recursive: true, force: true, maxRetries: 3 });
     },
   };
+}
+
+/** What was printed, as far as it is kept. */
+class Printed {
+  #parts: Buffer[] = [];
+  #size = 0;
+  add(chunk: Buffer): void {
+    if (this.#size < LOG_MOST && chunk.length > 0) this.#parts.push(Buffer.from(chunk.subarray(0, LOG_MOST - this.#size)));
+    this.#size += chunk.length;
+  }
+  clear(): void {
+    this.#parts = [];
+    this.#size = 0;
+  }
+  text(): string {
+    return Buffer.concat(this.#parts).toString("utf8");
+  }
 }
 
 /** Each line of a stream as JSON. The two that are read so are written by our own programs; a line past `most` ends it. */

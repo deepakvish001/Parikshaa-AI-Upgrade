@@ -162,7 +162,7 @@ for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 7
       title: { en: "Follows the width", hg: "Chaudai ke saath" },
       width: 1100,
       height: 700,
-      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "30 frames" }],
+      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "8 frames" }],
     };
     await page.route((url) => url.pathname === `/api/practice/${web.site}/problems/${FORM}`, async (route) => {
       const response = await route.fetch();
@@ -177,7 +177,7 @@ for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 7
       page,
       `<!doctype html><html lang="en"><head><title>x</title></head><body><p id="w"></p><p id="f"></p><script>
 const q = matchMedia("(max-width: 600px)"); const say = () => { w.textContent = q.matches ? "narrow" : "wide"; }; say(); q.addEventListener("change", say);
-let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 30) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 8) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 </script></body></html>`,
     );
     await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -200,6 +200,9 @@ test("Run does as the judge where a script's hand is not a real one: double clic
     step("a link to a page of the project", { do: "click", on: { css: "#two" } }, text("h1", "Two"), { expect: "count", on: { css: "form" }, is: 0 }),
     step("what a page keeps, and the end of its address, go with a link", { do: "click", on: { css: "#keep" } }, { do: "click", on: { css: "#two" } }, text("#kept2", "a/b//"), { do: "click", on: { css: "#back" } }, text("#kept2", "a/b/?q=1/#day=3")),
     step("a link to a place on the same page stays", { do: "click", on: { css: "#here" } }, text("#kept2", "///#n,changed"), { expect: "stays" }),
+    step("Tab goes on from where the focus was: not a stop itself, hidden, taken away", { do: "click", on: { css: "#aim" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#go" } }, { do: "press", key: "Enter" }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#after" } }),
+    step("a click is for what stands there", { do: "click", on: { css: "#still" } }, text("#hit", "SECTION"), { do: "click", on: { css: "#icon" } }, text("#hit", "B")),
+    step("Escape twice in a row closes a dialog that says no, and with no answer", { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#yes" } }, { do: "click", on: { css: "#ask" } }, { do: "press", key: "Escape" }, { expect: "count", on: { css: "dialog[open]" }, is: 1 }, { do: "press", key: "Escape" }, { expect: "count", on: { css: "dialog[open]" }, is: 0 }, text("#said2", "yes|"), { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#yes" } }, { do: "click", on: { css: "#ask" } }, { do: "click", on: { css: "#none" } }, text("#said2", "yes||yes|yes")),
     step("a link out leaves the page", { do: "click", on: { css: "#out" } }, { do: "wait", ms: 400 }, { expect: "count", on: { css: "form" }, is: 0 }),
     step(
       "keys do in a control what they do by themselves",
@@ -217,7 +220,10 @@ test("Run does as the judge where a script's hand is not a real one: double clic
   const files = {
     "index.html": `<!doctype html><html lang="en"><head><title>x</title><style>button { outline: none } button:focus-visible { outline: 3px solid } #shy { opacity: 0 } #shy:focus { opacity: 1 }</style></head><body>
 <form><button id="order">Order</button></form><p id="n">0</p><input type="radio" name="r" id="r1"><input type="radio" name="r" id="r2" checked>
-<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a><a id="shy" href="#n">Shy</a><button id="keep" tabindex="-1" onclick="localStorage.a='a';sessionStorage.b='b'">Keep</button><a id="here" tabindex="-1" href="index.html#n">Here</a><p id="kept2"></p><script>const say = () => (kept2.textContent = [localStorage.a ?? "", sessionStorage.getItem("b") ?? "", location.search, location.hash].join("/")); say(); addEventListener("hashchange", () => (kept2.textContent = say() + ",changed"));</script>
+<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a><a id="shy" href="#n">Shy</a><button id="keep" tabindex="-1" onclick="localStorage.a='a';sessionStorage.b='b'">Keep</button><a id="here" tabindex="-1" href="index.html#n">Here</a><section id="box"><button id="aim" tabindex="-1">Aim</button><button id="go" tabindex="-1" onclick="this.remove()">Go</button><button id="after" tabindex="-1">After</button><button id="still" inert tabindex="-1">Still</button><button id="icon" tabindex="-1"><b style="display:block">I</b></button></section><p id="hit"></p>
+<button id="ask" tabindex="-1" onclick="dlg.showModal()">Ask</button><dialog id="dlg"><form method="dialog"><button id="yes" value="yes">Yes</button><button id="none">None</button></form></dialog><p id="said2"></p>
+<script>aim.onclick = () => { go.tabIndex = after.tabIndex = 0; go.before(aim); }; box.addEventListener("click", (e) => (hit.textContent = e.target.tagName)); const all = []; dlg.addEventListener("cancel", (e) => e.preventDefault()); dlg.addEventListener("close", () => { all.push(dlg.returnValue); said2.textContent = all.join("|"); });</script>
+<p id="kept2"></p><script>const say = () => (kept2.textContent = [localStorage.a ?? "", sessionStorage.getItem("b") ?? "", location.search, location.hash].join("/")); say(); addEventListener("hashchange", () => (kept2.textContent = say() + ",changed"));</script>
 <input id="slide" type="range" min="0" max="10" value="5" tabindex="-1"><p id="said"></p><select id="pick" tabindex="-1"><option>a</option><option disabled>b</option><option>c</option></select>
 <input id="word" maxlength="5" tabindex="-1"><input id="num" type="number" value="7" tabindex="-1"><form id="f"><input id="code" minlength="4" tabindex="-1"></form><button form="f" tabindex="-1">Go</button><p id="sent"></p>
 <form><input id="one" tabindex="-1"><input tabindex="-1"></form>
