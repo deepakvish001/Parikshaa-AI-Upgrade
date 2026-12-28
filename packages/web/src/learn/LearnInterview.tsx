@@ -1,4 +1,4 @@
-import { CalendarCheck, Clock, Code, RotateCcw, Search, Target, Timer } from "lucide-react";
+import { CalendarCheck, Clock, Code, RotateCcw, Search, Sparkles, Target, Timer } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Empty, Ring, Seg } from "@parikshaa/brand/kit";
 import type { StageTestRow } from "@parikshaa/core/browser";
@@ -7,7 +7,7 @@ import { Box, RowLink, toneClass, TONES } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useSettings, waitingForNetwork } from "./data.tsx";
 import { companiesOf, type CompanyMocks } from "./LearnStudyPlans.tsx";
-import { art, PageHead } from "./page-head.tsx";
+import { art, PageHead, Way } from "./page-head.tsx";
 import { useLeft } from "./run-clock.tsx";
 import { screenOn } from "./screen-on.ts";
 import type { Tone } from "./screens.ts";
@@ -39,6 +39,8 @@ const IV = {
   long: "Long online tests",
   longLine: "{n} minutes, steady and careful",
   kinds: "Companies",
+  both: "Two kinds of rounds: without AI and with it",
+  bothLine: "See what each one looks for, and practise both.",
   search: "Search companies",
   none: "No company has this name.",
   note: "Company names show the style of the round only. The problems are ours, and none of these companies has endorsed them.",
@@ -170,6 +172,7 @@ function Starts({ companies }: { readonly companies: readonly CompanyMocks[] }) 
 
 function All({ companies }: { readonly companies: readonly CompanyMocks[] }) {
   const id = useId();
+  const config = useSettings();
   const [typed, setTyped] = useState("");
   const [kind, setKind] = useState<Kind>("all");
   const wanted = typed.trim().toLowerCase();
@@ -199,6 +202,11 @@ function All({ companies }: { readonly companies: readonly CompanyMocks[] }) {
           />
         )}
       </PageHead>
+      {screenOn(config, "ai-track") ? (
+        <Way to="ai-track/rounds" tone="violet" icon={<Sparkles aria-hidden="true" />} sub={IV.bothLine}>
+          {IV.both}
+        </Way>
+      ) : null}
       {wanted === "" && kind === "all" ? <Starts companies={companies} /> : null}
       <p className="ln-sr" aria-live="polite">
         {wanted === "" ? "" : shown.length === 0 ? IV.none : `${shown.length} shown`}

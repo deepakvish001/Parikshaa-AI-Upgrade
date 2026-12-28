@@ -1,7 +1,8 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, Seg, Skel } from "@parikshaa/brand/kit";
-import { DEFAULT_PATTERNS, FAMILY_SCREEN, familyOf, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { DEFAULT_PATTERNS, FAMILY_SCREEN, familyOf, patternsOfTags, readableTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { sqlTopicOf, topicsToRead } from "@parikshaa/core/topics";
 import type { CompanyCard, CoursePart, Difficulty, ProblemList, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblemSet, useTracks, waitingForNetwork } from "./data.tsx";
@@ -508,7 +509,8 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const [sort, setSort] = useState<Sort>("order");
   const [at0, setPage] = useState(0);
   const [size, setSize] = useState<PageSize>(DEFAULT_PAGE);
-  const { view, topic: asked, company, pattern, level, lang } = sql ? { ...params, view: "all" as const, lang: undefined } : params;
+  // An address from before the SQL topics had names says a tag (`?topic=left-join`): the topic it belongs to.
+  const { view, topic: asked, company, pattern, level, lang } = sql ? { ...params, topic: params.topic === null ? null : (sqlTopicOf(params.topic) ?? params.topic), view: "all" as const, lang: undefined } : params;
 
   // Back and forward (and a search result for this page) carry other params: read them again.
   useEffect(() => {

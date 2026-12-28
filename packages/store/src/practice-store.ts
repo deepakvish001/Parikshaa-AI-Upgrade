@@ -998,7 +998,7 @@ export class PracticeStore {
     return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters, titled));
   }
 
-  /** The code a learner has open on a problem, as last kept with their account (0123); null for none. */
+  /** The code a learner has open on a problem, as last kept with their account (0124); null for none. */
   async codeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string): Promise<{ readonly source: string; readonly updatedAt: string } | null> {
     const [row] = await scoped(this.#sql, scope, (tx) =>
       tx.query<{ source: string; updated_at: string | Date }>(`SELECT source, updated_at FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`, [scope.orgId, scope.learnerId ?? null, problemId]),

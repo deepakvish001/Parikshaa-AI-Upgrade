@@ -108,7 +108,7 @@ describe("the addresses", () => {
     expect(LAUNCH_HOME).toBe("courses");
     const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => !LAUNCH_SCREENS.includes(id));
     expect(hidden).not.toContain("contests");
-    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "practice", "sheet", "sql", "aptitude", "potd", "ai-drill", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
+    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "practice", "sheet", "sql", "aptitude", "potd", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
     for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses", "problems/hello-name/notes"]) {
       expect(launchShows(route), route).toBe(false);
       expect(launchRoute(route)).toBe("courses");

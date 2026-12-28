@@ -125,6 +125,8 @@ export class PracticeError extends Error {
       | "slug_taken"
       | "not_practicable"
       | "language_not_offered"
+      /** A step before it is still to be done (Work with AI). */
+      | "not_yet"
       | "too_many_runs"
       | "contest_not_started"
       | "email_not_verified"
