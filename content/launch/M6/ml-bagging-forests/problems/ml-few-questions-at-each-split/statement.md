@@ -10,6 +10,6 @@ Only the features it looked at may cut. A cut puts a scooter left when `x <= thr
 
 $$\text{fall} = V - \frac{n_L}{n} V_L - \frac{n_R}{n} V_R$$
 
-$V$, $V_L$ and $V_R$ are the variances of the costs in the node, on the left and on the right (squared distances divided by the count, `ddof = 0`), and $n_L$, $n_R$ are the counts on the two sides.
+$V$, $V_{L}$ and $V_{R}$ are the variances of the costs in the node, on the left and on the right (squared distances divided by the count, `ddof = 0`), and $n_L$, $n_R$ are the counts on the two sides.
 
 **Write `best_of_few(X, y, order, m)`.** Return the feature, the threshold, the fall, and how many entries of `order` were **turned over**, the passed ones too. Falls that are less than `1e-9` below the largest count as equal to it; among them take the smallest feature number, then the smallest threshold. A best fall of 0 is still a cut. If all features are constant, return `-1`, `0.0`, `0.0` and `p`. Do not change the inputs.

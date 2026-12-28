@@ -10,6 +10,6 @@ Sirf dekhe hue features hi kaat sakte hain. Cut mein scooter left jaata hai jab 
 
 $$\text{fall} = V - \frac{n_L}{n} V_L - \frac{n_R}{n} V_R$$
 
-$V$, $V_L$ aur $V_R$ node mein, left mein aur right mein kharch ke variance hain (squared doori ka jod, ginti se divide, `ddof = 0`), aur $n_L$, $n_R$ dono taraf ki ginti hai.
+$V$, $V_{L}$ aur $V_{R}$ node mein, left mein aur right mein kharch ke variance hain (squared doori ka jod, ginti se divide, `ddof = 0`), aur $n_L$, $n_R$ dono taraf ki ginti hai.
 
 **`best_of_few(X, y, order, m)` likho.** Feature, threshold, fall, aur `order` ki kitni entries **palti gayi** return karo, chhodi hui bhi ginkar. Jo fall sabse bade se `1e-9` se kam neeche hon, wo uske barabar maane jaate hain; unmein sabse chhota feature number lo, phir sabse chhota threshold. Sabse achha fall 0 ho tab bhi wo cut hai. Agar saare features constant hon to `-1`, `0.0`, `0.0` aur `p` return karo. Inputs ko mat badalna.
