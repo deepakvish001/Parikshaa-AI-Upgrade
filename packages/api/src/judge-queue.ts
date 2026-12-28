@@ -70,12 +70,20 @@ export interface JudgeOptions {
   readonly waitMs?: number;
   /** The content upload's gates. */
   readonly content?: ContentLaneOptions;
+  /** Web projects at once, as many as the web judge does. */
+  readonly webConcurrency?: number;
 }
 
 /** Contest programs started in a row, while practice waits, before one of practice's. */
 export const CONTEST_SHARE = 4;
 
 export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 45_000 } as const;
+
+/**
+ * The web judge's own queue: it does one submission at a time unless WEB_JUDGE_SLOTS says more, and each takes seconds.
+ * In the code runner's queue those that wait would hold the slots of every other learner's program.
+ */
+export const WEB_JUDGE_DEFAULTS = { concurrency: 1, maxWaiting: 40, waitMs: JUDGE_DEFAULTS.waitMs } as const;
 
 /**
  * The content lane's: two items' programs at once on a runner of its own, one
@@ -101,7 +109,7 @@ export function wholeNumberSetting(env: Readonly<Record<string, string | undefin
 
 /**
  * The queue's settings from the API's environment (main.ts): JUDGE_CONCURRENCY,
- * JUDGE_QUEUE_MAX and JUDGE_WAIT_MS for the learners, CONTENT_GATE_CONCURRENCY
+ * JUDGE_QUEUE_MAX and JUDGE_WAIT_MS for the learners, WEB_JUDGE_SLOTS for the web judge's own queue, CONTENT_GATE_CONCURRENCY
  * for the content lane (PLAN P16; LEARN-LAUNCH-PLAN §4e). Each left unset
  * keeps its default. Where content gates run is not here: see
  * `contentRunnerFromEnv` (D26: the own runner image, never Judge0).
@@ -111,10 +119,12 @@ export function judgeSettingsFromEnv(env: Readonly<Record<string, string | undef
   const maxWaiting = wholeNumberSetting(env, "JUDGE_QUEUE_MAX", 0);
   const waitMs = wholeNumberSetting(env, "JUDGE_WAIT_MS", 1);
   const content = wholeNumberSetting(env, "CONTENT_GATE_CONCURRENCY", 1);
+  const webConcurrency = wholeNumberSetting(env, "WEB_JUDGE_SLOTS", 1);
   return {
     ...(concurrency === undefined ? {} : { concurrency }),
     ...(maxWaiting === undefined ? {} : { maxWaiting }),
     ...(waitMs === undefined ? {} : { waitMs }),
+    ...(webConcurrency === undefined ? {} : { webConcurrency }),
     content: content === undefined ? {} : { concurrency: content },
   };
 }

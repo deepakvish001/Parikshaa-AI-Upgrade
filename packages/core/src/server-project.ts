@@ -1,3 +1,4 @@
+import { nextSettingsOf, type NextSettings } from "./next-project.js";
 import type { WebFiles, WebSetup } from "./web-project.js";
 
 /**
@@ -10,8 +11,9 @@ export type ServerRuns = "server" | "program";
 export const SERVER_PACKAGES = ["express", "zod", "jsonwebtoken", "cookie-parser", "mongodb"] as const;
 export type ServerPackage = (typeof SERVER_PACKAGES)[number];
 
-/** Documents by collection, in MongoDB's extended JSON (`{"$oid": …}`, `{"$date": …}`). */
-export type ServerSeed = Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>;
+type SeedDocuments = readonly Readonly<Record<string, unknown>>[];
+/** Documents by collection, in MongoDB's extended JSON (`{"$oid": …}`, `{"$date": …}`); or with the collection's indexes and validator. */
+export type ServerSeed = Readonly<Record<string, SeedDocuments | { readonly docs?: SeedDocuments; readonly indexes?: SeedDocuments; readonly validator?: Readonly<Record<string, unknown>> }>>;
 
 /** What of a setup is about running it. */
 export interface ServerRun {
@@ -28,8 +30,13 @@ export const SERVER_LIMITS = { env: 20, envValue: 500, seedBytes: 100_000, colle
 /** Names the judge sets itself, and those that would change Node or the loader under it. */
 const OWN_ENV = /^(?:PORT|MONGO_URL|HOME|PATH|TMPDIR|LANG|TZ|NODE_OPTIONS|NODE_PATH|LD_.*)$/;
 const START = /^node(?: --?[a-z][a-z0-9-]*(?:=[\w./-]+)?)*(?: [\w./-]+)+$/;
-/** What a server problem's files may end in. TypeScript is not run yet. */
-const ENDINGS = /\.(?:js|json|txt|html|css|svg)$/;
+/** Most a project with a server side may hold: more files than a page's, for its routes, layers and pages. */
+export const SERVER_FILES = 24;
+const NAME = "[a-z0-9][a-z0-9_-]{0,40}";
+/** Up to three folders (`src/routes/orders.js`), then a plain name; and the few files that have a name of their own. TypeScript is not run yet. */
+const PATH = new RegExp(`^(?:(?:${NAME}|\\.github)/){0,3}(?:${NAME}(?:\\.[a-z0-9_-]{1,20}){0,2}\\.(?:js|json|txt|html|css|svg|csv|md|yml|yaml)|Dockerfile|README\\.md|\\.dockerignore|\\.gitignore|\\.env\\.example)$`);
+/** `node_modules` is ours: it holds the packages the problem gives. */
+export const isServerPath = (path: string): boolean => path.length <= 80 && PATH.test(path) && !path.startsWith("node_modules/");
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -52,8 +59,14 @@ export function seedProblems(seed: unknown): string[] {
   let documents = 0;
   for (const [name, list] of Object.entries(seed)) {
     if (!/^[a-zA-Z][\w-]{0,60}$/.test(name)) out.push(`seed.${name.slice(0, 60)}: not a collection's name`);
-    if (!Array.isArray(list) || !list.every(isRecord)) out.push(`seed.${name.slice(0, 60)}: a list of documents`);
-    else documents += list.length;
+    const at = `seed.${name.slice(0, 60)}`;
+    const whole: Record<string, unknown> = isRecord(list) ? list : { docs: list };
+    const { docs = [], indexes = [], validator = {}, ...rest } = whole;
+    if (!Array.isArray(docs) || !docs.every(isRecord)) out.push(`${at}: a list of documents, or {docs, indexes, validator}`);
+    else documents += docs.length;
+    if (!Array.isArray(indexes) || !indexes.every((i) => isRecord(i) && isRecord(i["key"]))) out.push(`${at}.indexes: a list of {key, unique…}`);
+    if (!isRecord(validator)) out.push(`${at}.validator: an object`);
+    if (Object.keys(rest).length > 0) out.push(`${at}: only docs, indexes and validator`);
   }
   if (documents > SERVER_LIMITS.documents) out.push(`seed: over ${SERVER_LIMITS.documents} documents`);
   if (JSON.stringify(seed).length > SERVER_LIMITS.seedBytes) out.push(`seed: over ${SERVER_LIMITS.seedBytes / 1000} KB`);
@@ -75,7 +88,6 @@ export function serverRunProblems(run: unknown, entry: unknown, paths: readonly 
     out.push(...seedProblems(run["seed"]));
     if (Array.isArray(packages) && !packages.includes("mongodb")) out.push("seed: a database needs the package mongodb");
   }
-  for (const p of paths) if (!ENDINGS.test(p)) out.push(`${p}: a server problem's files end in .js, .json, .txt, .html, .css or .svg`);
   return out;
 }
 
@@ -85,8 +97,11 @@ export const serverRunOf = (setup: WebSetup): ServerRun | null =>
     ? null
     : { runs: setup.runs, start: setup.start!, packages: setup.packages!, ...(setup.env === undefined ? {} : { env: setup.env }), ...(setup.seed === undefined ? {} : { seed: setup.seed }) };
 
+/** How any project runs: a server's or a program's run, a Next.js site's settings, null for a page. */
+export const runOf = (setup: WebSetup): ServerRun | NextSettings | null => (setup.runs === "next" ? nextSettingsOf(setup) : serverRunOf(setup));
+
 /** What the judge is sent for a project: its files, and for one with a server side how it runs (the problem's word, never the learner's). */
-export const encodeProject = (files: WebFiles, run: ServerRun | { readonly runs: "next" } | null): string => JSON.stringify(run === null ? { files } : { files, run });
+export const encodeProject = (files: WebFiles, run: ServerRun | NextSettings | null): string => JSON.stringify(run === null ? { files } : { files, run });
 
 /** The running part of what the judge was sent; null for a page's project. */
 export function decodeRun(source: string): ServerRun | null {
