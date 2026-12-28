@@ -4,7 +4,7 @@ A trained image model is going onto a cheap phone. Around one of its convolution
 
 $$y = \text{gain}_c \cdot \frac{x - \text{mean}_c}{\sqrt{\text{var}_c + eps}} + \text{shift}_c$$
 
-**The convolution** has $C_{in}$ input channels, $C_{out}$ output channels and $G$ groups. $G$ divides both. The input channels are cut in order into $G$ equal blocks, and so are the output channels; an output channel of block $g$ sees only the input channels of block $g$. So `weight` has shape $(C_{out},\ C_{in} / G,\ H, W)$, and for a window $x$ of shape $(C_{in}, H, W)$, with $q = C_{in} / G$ and $g$ the block of output channel $o$:
+**The convolution** has $C_{in}$ input channels, $C_{out}$ output channels and $G$ groups. $G$ divides both. The input channels are cut in order into $G$ equal blocks, and so are the output channels; an output channel of block $g$ sees only the input channels of block $g$. So `weight` has shape $(C_{out}, C_{in} / G, H, W)$, and for a window $x$ of shape $(C_{in}, H, W)$, with $q = C_{in} / G$ and $g$ the block of output channel $o$:
 
 $$\text{out}_o = \text{bias}_o + \sum_{j=0}^{q-1} \sum_{a, b} \text{weight}_{o,j,a,b} \cdot x_{g q + j,\ a,\ b}$$
 

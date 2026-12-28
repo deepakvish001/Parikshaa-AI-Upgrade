@@ -10,6 +10,6 @@ Saare $s_l$ aur $b_l$ aise chuno ki batch `X` ke liye **har** $Y_l$ ke har colum
 
 Jis unit ke $Z_l$ wale column ka standard deviation `0.000001` se kam ho, wo **constant** maana jaata hai. Koi scale uski madad nahi kar sakta: uska scale `1` hai, aur uska shift $Y_l$ ke us column ko zero bana deta hai.
 
-Phir knobs wahin rehte hain aur ek doosra batch, `fresh`, network se guzarta hai. $Y_L$ ko dekho, yaani max se pehle aakhri layer ka output.
+Phir knobs wahin rehte hain aur ek doosra batch, `fresh`, network se guzarta hai. $Y_{L}$ ko dekho, yaani max se pehle aakhri layer ka output.
 
-**`set_the_volume(X, weights, fresh)` likho.** `weights` `L` float arrays ki list hai. Teen cheezein return karo: ek list jisme har layer ke liye 1-D arrays ka ek pair `(s, b)` ho; `fresh` ke liye $Y_L$ ki saari entries ka mean; aur unka standard deviation (divisor: entries ki ginti). Inputs ko mat badalna.
+**`set_the_volume(X, weights, fresh)` likho.** `weights` `L` float arrays ki list hai. Teen cheezein return karo: ek list jisme har layer ke liye 1-D arrays ka ek pair `(s, b)` ho; `fresh` ke liye $Y_{L}$ ki saari entries ka mean; aur unka standard deviation (divisor: entries ki ginti). Inputs ko mat badalna.

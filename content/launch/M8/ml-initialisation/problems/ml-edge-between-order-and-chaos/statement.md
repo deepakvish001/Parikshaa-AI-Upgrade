@@ -8,7 +8,7 @@ In a very wide network this can be worked out without any random numbers. Let $Z
 
 $$q_{l+1} = w \cdot \mathbb{E}\left[\tanh(\sqrt{q_l}\, Z)^2\right] + b, \qquad q_0 = 1$$
 
-and settles at a level $q^*$, the limit after endlessly many layers. It can be 0.
+and settles at a level $q^{*}$, the limit after endlessly many layers. It can be 0.
 
 **The slope.** At that level each layer multiplies the square of a tiny gap by
 

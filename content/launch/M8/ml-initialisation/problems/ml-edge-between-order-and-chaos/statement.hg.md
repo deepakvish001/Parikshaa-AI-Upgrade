@@ -8,7 +8,7 @@ Bahut chaudi network mein ye bina random numbers ke nikala ja sakta hai. Maano $
 
 $$q_{l+1} = w \cdot \mathbb{E}\left[\tanh(\sqrt{q_l}\, Z)^2\right] + b, \qquad q_0 = 1$$
 
-aur ek level $q^*$ par tik jaata hai, yaani anginat layers ke baad ki limit. Wo 0 bhi ho sakta hai.
+aur ek level $q^{*}$ par tik jaata hai, yaani anginat layers ke baad ki limit. Wo 0 bhi ho sakta hai.
 
 **Slope.** Us level par har layer ek nanhe gap ke square ko isse multiply karti hai:
 

@@ -4,7 +4,7 @@ Ek trained image model ek saste phone par jaa raha hai. Uske ek convolution ke a
 
 $$y = \text{gain}_c \cdot \frac{x - \text{mean}_c}{\sqrt{\text{var}_c + eps}} + \text{shift}_c$$
 
-**Convolution** mein $C_{in}$ input channels, $C_{out}$ output channels aur $G$ groups hain. $G$ dono ko divide karta hai. Input channels kram se $G$ barabar blocks mein kaate jaate hain, aur output channels bhi; block $g$ ka output channel sirf block $g$ ke input channels dekhta hai. Isliye `weight` ka shape $(C_{out},\ C_{in} / G,\ H, W)$ hai, aur shape $(C_{in}, H, W)$ ki window $x$ ke liye, jahan $q = C_{in} / G$ aur $g$ output channel $o$ ka block hai:
+**Convolution** mein $C_{in}$ input channels, $C_{out}$ output channels aur $G$ groups hain. $G$ dono ko divide karta hai. Input channels kram se $G$ barabar blocks mein kaate jaate hain, aur output channels bhi; block $g$ ka output channel sirf block $g$ ke input channels dekhta hai. Isliye `weight` ka shape $(C_{out}, C_{in} / G, H, W)$ hai, aur shape $(C_{in}, H, W)$ ki window $x$ ke liye, jahan $q = C_{in} / G$ aur $g$ output channel $o$ ka block hai:
 
 $$\text{out}_o = \text{bias}_o + \sum_{j=0}^{q-1} \sum_{a, b} \text{weight}_{o,j,a,b} \cdot x_{g q + j,\ a,\ b}$$
 

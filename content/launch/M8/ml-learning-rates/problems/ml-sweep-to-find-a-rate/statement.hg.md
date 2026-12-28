@@ -4,7 +4,7 @@ Tumhe record milta hai: $n$ values wala `losses`, pehla rate `lo` aur aakhri rat
 
 **1. Rates.** Step $0$ par `lo` tha, step $n-1$ par `hi`. $x_i$ step $i$ ke rate ka base 10 wala logarithm hai.
 
-**2. Smooth karo.** Losses mein noise hai. Smooth loss $s_i$ steps $0$ se $i$ tak ke losses ka weighted mean hai. Step $j$ ke loss ka weight $\text{beta}^{\,i-j}$ hai, aur weighted losses ke sum ko **in weights ke sum** se divide karte hain. `beta` $= 0$ ho to ye loss hi hai.
+**2. Smooth karo.** Losses mein noise hai. Smooth loss $s_i$ steps $0$ se $i$ tak ke losses ka weighted mean hai. Step $j$ ke loss ka weight $\text{beta}^{\,i-j}$ hai, aur weighted losses ke sum ko **in weights ke sum** se divide karte hain. $\text{beta} = 0$ ho to ye loss hi hai.
 
 **3. Kaato.** Step 1 se aage chalo. Pehla step $i$ jisme $s_i > \text{factor} \cdot \min(s_0, \ldots, s_{i-1})$ ho, wahan run toota. Wo step aur uske baad ke sab hata do. Bache hue steps ki ginti `kept` hai (run kabhi na toota ho to $n$).
 

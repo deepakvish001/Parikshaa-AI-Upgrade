@@ -4,7 +4,7 @@ Ab tak ka `best` loss rakho (pehle check se pehle infinity), ek counter `wait` a
 
 1. Agar $\text{loss} < \text{best} \cdot (1 - \text{gain})$, to ye asli sudhaar hai: ye `best` ban jaata hai, aur `wait` 0 ho jaata hai. Warna `best` waisa hi rehta hai aur `wait` 1 badhta hai.
 2. Agar `resting` 0 se zyada hai, to wo 1 ghatta hai aur `wait` 0 ho jaata hai.
-3. Agar `wait` ab `patience` se **zyada** hai, to rate kaato: wo $\text{rate} \cdot \text{factor}$ aur `smallest` mein se bada ban jaata hai. Phir `resting` `rest` ban jaata hai aur `wait` 0. Ye tab bhi hota hai jab rate pehle se `smallest` par ho.
+3. Agar `wait` ab `patience` se **zyada** hai, to rate kaato: wo `rate · factor` aur `smallest` mein se bada ban jaata hai. Phir `resting` `rest` ban jaata hai aur `wait` 0. Ye tab bhi hota hai jab rate pehle se `smallest` par ho.
 
 Loss `nan` bhi ho sakta hai, jab training thodi der ke liye toot gayi ho. Wo kabhi sudhaar nahi hai.
 

@@ -1,6 +1,6 @@
 A model counts birds at a lake from sound. The lab now moves it to a second lake. Training goes in **phases**, and in each phase some layers are marked **frozen**: they must keep what they know while the others learn.
 
-The network has $L$ layers with weight matrices $W_1, \dots, W_L$ and no biases. With $H_0 = X$, every layer but the last gives $H_l = \max(H_{l-1} W_l, 0)$, number by number; the last gives $H_L = H_{L-1} W_L$, which has one column, the guesses. The slope of $\max(z, 0)$ is 1 for $z > 0$ and 0 otherwise. The loss is the mean squared error over the $n$ rows:
+The network has $L$ layers with weight matrices $W_1, \dots, W_L$ and no biases. With $H_0 = X$, every layer but the last gives $H_l = \max(H_{l-1} W_l, 0)$, number by number; the last gives $H_{L} = H_{L-1} W_{L}$, which has one column, the guesses. The slope of $\max(z, 0)$ is 1 for $z > 0$ and 0 otherwise. The loss is the mean squared error over the $n$ rows:
 
 $$\text{loss} = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
 

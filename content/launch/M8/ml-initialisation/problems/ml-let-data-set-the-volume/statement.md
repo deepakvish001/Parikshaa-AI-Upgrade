@@ -10,6 +10,6 @@ Choose all $s_l$ and $b_l$ so that, for the batch `X`, every column of **every**
 
 A unit whose column of $Z_l$ has a standard deviation under `0.000001` counts as **constant**. No scale can help it: its scale is `1`, and its shift makes its column of $Y_l$ zero.
 
-Then the knobs stay where they are and another batch, `fresh`, goes through the network. Look at $Y_L$, the output of the last layer before the max.
+Then the knobs stay where they are and another batch, `fresh`, goes through the network. Look at $Y_{L}$, the output of the last layer before the max.
 
-**Write `set_the_volume(X, weights, fresh)`.** `weights` is a list of `L` float arrays. Return three things: a list with one pair `(s, b)` of 1-D arrays for each layer; the mean of all entries of $Y_L$ for `fresh`; and their standard deviation (divisor: the number of entries). Do not change the inputs.
+**Write `set_the_volume(X, weights, fresh)`.** `weights` is a list of `L` float arrays. Return three things: a list with one pair `(s, b)` of 1-D arrays for each layer; the mean of all entries of $Y_{L}$ for `fresh`; and their standard deviation (divisor: the number of entries). Do not change the inputs.

@@ -4,7 +4,7 @@ Keep the `best` loss so far (infinity before the first check), a counter `wait` 
 
 1. If $\text{loss} < \text{best} \cdot (1 - \text{gain})$, the loss is a real improvement: it becomes `best`, and `wait` becomes 0. If not, `best` stays as it is and `wait` grows by 1.
 2. If `resting` is more than 0, it falls by 1 and `wait` becomes 0.
-3. If `wait` is now **more than** `patience`, the rate is cut: it becomes the larger of $\text{rate} \cdot \text{factor}$ and `smallest`. Then `resting` becomes `rest` and `wait` becomes 0. This happens also when the rate is already at `smallest`.
+3. If `wait` is now **more than** `patience`, the rate is cut: it becomes the larger of `rate · factor` and `smallest`. Then `resting` becomes `rest` and `wait` becomes 0. This happens also when the rate is already at `smallest`.
 
 A loss can be `nan`, when training broke for a moment. It is never an improvement.
 

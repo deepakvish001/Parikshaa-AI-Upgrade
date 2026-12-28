@@ -4,7 +4,7 @@ You get the record: `losses` with $n$ values, the first rate `lo` and the last r
 
 **1. The rates.** Step $0$ used `lo`, step $n-1$ used `hi`. Let $x_i$ be the logarithm to base 10 of the rate of step $i$.
 
-**2. Smooth.** The losses are noisy. The smooth loss $s_i$ is a weighted mean of the losses of steps $0$ to $i$. The loss of step $j$ has the weight $\text{beta}^{\,i-j}$, and the sum of the weighted losses is divided by the **sum of these weights**. With `beta` $= 0$ it is the loss itself.
+**2. Smooth.** The losses are noisy. The smooth loss $s_i$ is a weighted mean of the losses of steps $0$ to $i$. The loss of step $j$ has the weight $\text{beta}^{\,i-j}$, and the sum of the weighted losses is divided by the **sum of these weights**. With $\text{beta} = 0$ it is the loss itself.
 
 **3. Cut.** Go from step 1 on. The first step $i$ with $s_i > \text{factor} \cdot \min(s_0, \ldots, s_{i-1})$ is where the run broke. That step and all after it are thrown away. Let `kept` be the number of steps left ($n$ if the run never broke).
 
