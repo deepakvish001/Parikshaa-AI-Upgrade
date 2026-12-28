@@ -68,7 +68,7 @@ given the code. First two lines `alt_en:` and `alt_hg:` (what it shows and what 
 - Each caption says what happened in this step with its numbers, in both languages, 180 letters at most, simple words. `readouts` hold 1 to 4 live values.
 - Tones have meanings, the same through the scene: `MAIN` the thing being computed, `SECOND` and `THIRD` what it is compared with, `GOOD` right or best, `BAD`
   wrong or loss, `MUTE` the background. Never colour alone: the caption or a label says it too.
-- Short numbers in cells (`"%.2f" % v`), at most 12 rows and 16 columns, labels that do not overlap, axes with names.
+- Short numbers in cells (`"%.2f" % v`), at most 12 rows and 16 columns, labels that do not overlap, axes with names. Rows of a photo go down: `plot(..., y_down=True)` puts row 0 at the top.
 - Never gives away the answer's code or the trick a hint is meant to give.
 
 ## Before a problem is done

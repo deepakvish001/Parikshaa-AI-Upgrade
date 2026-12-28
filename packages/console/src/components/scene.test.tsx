@@ -169,6 +169,32 @@ describe("Scene", () => {
     }
   });
 
+  it("draws row 0 at the top where y grows downwards, and as before without the flag", async () => {
+    const panel = { type: "plot", x: [0, 4], y: [0, 4], xLabel: "column", yLabel: "row", marks: [0, 1] } as const;
+    const doc = (yDown?: boolean) => ({ ...F.net, marks: [{ type: "dots", points: [[1, 0], [1, 4]], tone: "main" }, { type: "area", points: [[0, 2], [4, 2]], tone: "second" }], scenes: [{ frames: [1, 2].map((i) => ({ caption: { en: `Step ${i}` }, panels: [{ ...panel, ...(yDown === undefined ? {} : { yDown }) }] })) }] });
+    const read = () => ({ dots: [...document.querySelectorAll(".sc-dots circle")].map((c) => Number(c.getAttribute("cy"))), area: document.querySelector(".sc-area")!.getAttribute("d")!.match(/[\d.]+(?=[LZ])/g)!.map(Number) });
+    const up = render(<Scene doc={doc()} alt="Alt" />);
+    const plain = read();
+    expect(plain.dots[0]).toBeGreaterThan(plain.dots[1]!);
+    up.unmount();
+    render(<Scene doc={doc(true)} alt="Alt" />);
+    const down = read();
+    expect(down.dots).toEqual([...plain.dots].reverse());
+    // The area is between the line and y's smallest value, now over it.
+    expect(down.area.at(-1)).toBe(down.dots[0]);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Show as a table" }));
+    expect(screen.getByRole("columnheader", { name: "(column, row from the top down)" })).toBeInTheDocument();
+  });
+
+  it("a column without a name that is empty in some frames keeps its boxes in all; one empty in every frame has none", async () => {
+    const frame = (c: string) => ({ caption: { en: "Step" }, panels: [{ type: "cells", rows: [["a", c, ""], ["b", c, ""]] }] });
+    const { container } = render(<Scene doc={{ ...F.net, scenes: [{ frames: [frame(""), frame("7")] }] }} alt="Alt" />);
+    const gaps = () => [...container.querySelectorAll("tr:first-child .sc-cell")].map((c) => c.classList.contains("sc-gap"));
+    expect(gaps()).toEqual([false, false, true]);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Step forward" }));
+    expect(gaps()).toEqual([false, false, true]);
+  });
+
   it("puts its controls where the page says, and nowhere while that is not there", () => {
     const slot = document.createElement("div");
     const { rerender } = render(<Scene doc={F.plot} alt="Alt" place={() => null} />);

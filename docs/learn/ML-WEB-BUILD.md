@@ -99,7 +99,7 @@ Branch `claude/web-<lane ka akshar>`. Sessions (28 Dec, 13:52 UTC se): A `sessio
 QA 1 `session_01MiRzQ4nGgNFZo7kZEn1iGm` M0 M3 M4 · QA 2 `session_01MiRzQ78qzGPBnpXk4ZGHDo` M5b M6b M6c M7a M10 · QA 3 `session_01MiRzQ8HvDeXNra2PF4uQzf` M9 ·
 QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31dD9vFW` M5a M6a M7b · QA 6 `session_01MiRzQ66ULKoiC5E6FH1gqK` M12 ·
 QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
-**Quality jaanch poori aur judi (28 Dec, 14:25 UTC):** M1, M2, M5 se M12, M13a (805 sawaal). M8 QA 7 ka hai
+**Quality jaanch poori aur judi (28 Dec, 14:25 UTC):** M0 se M13 (1,027 sawaal). M8 QA 7 ka hai
 (ek slug M7 se takrata tha). M12 me QA 6 ka version chalta hai. Naya tool `scripts/ml-qa/controls.mjs`: phone par kate slider ke naam; baaki stages par chalana hai.
 Web ke folder: W0 HTML, W1 CSS, W2 DOM, W3 components, W4 TypeScript, W5 React (Lane S), W10 "How the internet works" (`session_01MiRzQ7sHtZ2vP8cmgeQjxN`, `claude/web-net`). **Pehle import se theek pehle** sab ek baar naye number lenge, internet sabse pehle.
 Import se pehle slug pakka: "bug dhoondo" ka slug bug ka naam na le (badalna baad me nahi hota).
@@ -112,7 +112,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 1. **Merge.** PR #210 ka CI hara, phir `main` me merge. Import sirf `main` se chalta hai.
 2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0121, 0122, 0123, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
    hare hone tak ruko**; deploy chal raha ho to import khud mana karta hai. Is waqt learner ko kuch naya nahi dikhta siwa "DSA Problems" naam ke.
-3. **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
+3. **Import tabhi jab lane V ka code (tags se trick hatana, PR ka doosra hissa) staging par ho.** **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
 
    | Input | Value |
    |---|---|
@@ -152,6 +152,17 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 | Ek problem hatana | Console → Content → Problems → us problem par "Shown to learners" hatao, Save | list, search aur seedhe link se gaya; learner ke submissions rehte hain |
 | Pura stage | upar ke dono, har problem par: **ek saath hatane ka koi button ya command nahi hai** | isliye kadam 3 aur chhote run |
 | Code | revert PR → apne aap deploy | migrations wapas nahi jaate (sirf jodte hain, purani API ke saath chalte hain); [STAGING.md](../STAGING.md) ka "Rollback ka niyam" padho |
+
+## Seekhne wale tak kya nahi jaata (lane V, 28 Dec)
+
+- **Raaz:** `packages/api/src/learner-secrets.test.ts` OpenAPI se har learner GET route padhta hai aur unhe asli ML aur web problems par chalata hai
+  (bina login, hal se pehle, hal ke baad), phir Run aur Submit: checker, gen, validator, brute, wrong solutions, hidden tests kahin nahi. Judge me
+  `packages/runner/src/execute.test.ts` ("what a question keeps from the program it judges"): program ko checker ya expected output kisi file ya process me nahi milta.
+- **Patterns:** `ml-` aur `web-` problem ke `tags` me publish hi nahi hote (`problemTags`, content-publish.ts); staff ke liye item aur `extras` me hain. DSA pehle jaisa.
+  Ye publish ke waqt hota hai: pehle API deploy, phir `M*`/`W*` ka import. Jo item usse pehle live hua ho, us par naya version chahiye.
+- **5 purane problems** (tolerance 0.000002, version +1; poora gate paas): merge aur deploy ke baad *Content import (VM)*, `stages: S9 S12 CLASSICS`, `gates: produce`,
+  `publish: on`. Baaki items ka version aur hash wahi hai, isliye skip honge. S9: `kth-best-training-stretch-average` v3, `kth-fastest-stretch-of-a-long-run` v3;
+  S12: `jeeps-within-walkie-talkie-range` v2; CLASSICS: `classic-travel-card-average-times` v2, `classic-extra-toppers-best-average-pass` v2.
 
 ## Coordinator ka agla kaam
 

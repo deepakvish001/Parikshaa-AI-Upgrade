@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   buildAuthored,
+  familyOf,
   guardVisualDoc,
   isTextLanguage,
   questionId,
@@ -139,6 +140,16 @@ const FENCE: Record<string, string> = { c: "c", cpp: "cpp", java: "java", python
  * and extra labels. Learn's aptitude screen groups choice questions by the first two (section, then topic).
  */
 const tagsOf = (tags: Tags, first: readonly string[] = []) => [...new Set([...first, ...tags.topics, ...(tags.patterns ?? []), ...(tags.extra ?? [])])];
+/**
+ * A code problem's tags. An ML or web problem's leave out its patterns: they name the trick, and for a find-the-bug
+ * problem the bug, and a row's tags are in every list, search, filter and page. Staff keep them, in the item and in the
+ * row's extras, which no learner route serves. A DSA problem's tags name its patterns on purpose, as they always did.
+ */
+const problemTags = (item: { readonly slug: string; readonly tags: Tags }): string[] => {
+  if (familyOf(item.slug) === "dsa") return tagsOf(item.tags);
+  const named = new Set((item.tags.patterns ?? []).map((t) => t.toLowerCase()));
+  return tagsOf({ ...item.tags, patterns: [] }).filter((t) => !named.has(t.toLowerCase()));
+};
 
 const fenced = (lang: string, src: string) => {
   const ticks = src.includes("```") ? "````" : "```";
@@ -632,7 +643,7 @@ function dsa(original: DsaItem, built: Built, format: TextFormat, drawn: Readonl
     title: item.title,
     question,
     difficulty: item.difficulty,
-    tags: tagsOf(item.tags),
+    tags: problemTags(item),
     editorial: editorialText(item.editorial, references, item.visuals ?? [], format, drawn),
     hint: item.hints[0] ?? "",
     level: item.level,
@@ -661,7 +672,7 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
     title: item.title,
     question,
     difficulty: item.difficulty,
-    tags: tagsOf(item.tags),
+    tags: problemTags(item),
     editorial: editorialText(item.editorial, code, [], format, NONE_DRAWN),
     hint: item.hints[0] ?? "",
     level: item.level,
@@ -692,7 +703,7 @@ function web(item: WebItem, built: Built, format: TextFormat): ProblemProjection
     title: item.title,
     question,
     difficulty: item.difficulty,
-    tags: tagsOf(item.tags),
+    tags: problemTags(item),
     editorial: editorialText(editorial, code, [], format, NONE_DRAWN),
     hint: item.hints[0] ?? "",
     level: item.level,
