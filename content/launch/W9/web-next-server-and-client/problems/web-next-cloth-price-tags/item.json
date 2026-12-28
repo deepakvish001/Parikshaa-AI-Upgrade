@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-cloth-price-tags",
+  "version": 1,
+  "title": "The price tags that broke the page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react"
+    ],
+    "patterns": [
+      "server-and-client-components",
+      "serializable-props"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Server and client components",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "components/price-tags.tsx",
+        "content": {
+          "$file": "start/components/price-tags.tsx"
+        }
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/cloths.ts",
+        "content": {
+          "$file": "start/lib/cloths.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/price.ts",
+        "content": {
+          "$file": "start/lib/price.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    },
+    {
+      "path": "components/price-tags.tsx",
+      "content": {
+        "$file": "reference/components/price-tags.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "client-page",
+      "why": "Makes the whole page a client component, which may not import the server-only data: no build.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/client-page/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "offers-lost",
+      "why": "Turns the Set into a list with Object.keys, which gives an empty one, so no cloth is on offer.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/offers-lost/app/page.tsx"
+          }
+        },
+        {
+          "path": "components/price-tags.tsx",
+          "content": {
+            "$file": "wrong/offers-lost/components/price-tags.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-rounding",
+      "why": "Works the price out again in the component and rounds half a rupee down.",
+      "files": [
+        {
+          "path": "components/price-tags.tsx",
+          "content": {
+            "$file": "wrong/own-rounding/components/price-tags.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-label",
+      "why": "The server makes only the label for a metre, so Per saree changes nothing.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/one-label/app/page.tsx"
+          }
+        },
+        {
+          "path": "components/price-tags.tsx",
+          "content": {
+            "$file": "wrong/one-label/components/price-tags.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "page-works",
+      "hidden": false,
+      "title": {
+        "en": "The page opens with prices for a metre",
+        "hg": "Page ek metre ke prices ke saath khulta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The server still answers with an error in place of the page. Does the page still hand a function to the list?",
+            "hg": "Server ab bhi page ki jagah error deta hai. Kya page ab bhi list ko function de raha hai?"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 4
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Mangalagiri cotton"
+          },
+          "has": "₹480 a metre"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Karvati tussar"
+          },
+          "has": "₹2,150 a metre"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "per-saree",
+      "hidden": false,
+      "title": {
+        "en": "Per saree shows the price of 5.5 metres",
+        "hg": "Per saree 5.5 metre ka price dikhata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Per saree"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Mangalagiri cotton"
+          },
+          "has": "₹2,640 a saree"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Karvati tussar"
+          },
+          "has": "₹11,825 a saree"
+        }
+      ]
+    },
+    {
+      "id": "offers",
+      "hidden": false,
+      "title": {
+        "en": "The cloths on offer keep their mark",
+        "hg": "Offer wale kapdon par mark bana hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Pochampally ikat"
+          },
+          "has": "On offer"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Mangalagiri cotton"
+          },
+          "lacks": "On offer"
+        }
+      ]
+    },
+    {
+      "id": "half-and-lakh",
+      "hidden": true,
+      "title": {
+        "en": "Half a rupee goes up, and a lakh is written the Indian way",
+        "hg": "Aadha rupee upar jaata hai, aur lakh Indian tareeke se likha hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Per saree"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Pochampally ikat"
+          },
+          "has": "₹4,648 a saree"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Banarasi brocade"
+          },
+          "has": "₹1,07,250 a saree"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Per metre goes back, and the marks stay",
+        "hg": "Per metre wapas laata hai, aur marks bane rehte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Per saree"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Banarasi brocade"
+          },
+          "has": "On offer"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Karvati tussar"
+          },
+          "lacks": "On offer"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Per metre"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Per metre"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Banarasi brocade"
+          },
+          "has": "₹19,500 a metre"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Mangalagiri cotton"
+          },
+          "has": "₹480 a metre"
+        }
+      ]
+    },
+    {
+      "id": "server-draws",
+      "hidden": true,
+      "title": {
+        "en": "The prices are in the HTML the server sends",
+        "hg": "Prices server ke bheje HTML me hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "19,500"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The page hands over three things: cloths, offers and label. Which of them is not data?",
+    "Does the list have to get the function from the page? A component can also reach code by itself.",
+    "Import priceLabel in components/price-tags.tsx and take the label prop away in both files. Leave cloths and offers alone."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A server component hands a list, a `Set` and a function to a client component. Which one fails?",
+    "back": "The function. Props are packed and sent: data can travel, code cannot. The client file imports the function, or the server hands over its result."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Price tags jinse page toot gaya",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page teen cheezein deta hai: cloths, offers aur label. Inme se kaunsi data nahi hai?",
+        "Kya list ko function page se hi milna zaroori hai? Component khud bhi code tak pahunch sakta hai.",
+        "components/price-tags.tsx me priceLabel import karo aur dono files se label prop hata do. cloths aur offers ko mat chhedo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Server component ek client component ko list, `Set` aur function deta hai. Kaunsa fail hota hai?",
+        "back": "Function. Props pack karke bheje jaate hain: data jaa sakta hai, code nahi. Client file function ko import kare, ya server uska result de."
+      }
+    }
+  }
+}
