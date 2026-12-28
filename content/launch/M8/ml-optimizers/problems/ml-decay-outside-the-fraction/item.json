@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-decay-outside-the-fraction",
+  "version": 1,
+  "title": "Two places to shrink a weight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "regularisation"
+    ],
+    "patterns": [
+      "decoupled-decay",
+      "running-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own side-by-side question, numbers and tests; the classic idea is AdamW, decoupled weight decay (Loshchilov and Hutter, 2019).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `d`, `R` and `rep`; a line with `lr`, `beta1`, `beta2`, `eps` and `lam`; a line with the `d` weights; then `R` rows of `d` gradients. The program repeats these `R` rows `rep` times, one block after the other, to make `grads` with `T = R · rep` rows.",
+  "output_format": "For every case four lines of `d` numbers with 7 decimals: `final` for inside, `final` for outside, `pull` for inside, `pull` for outside. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 2000, 1 ≤ R ≤ 50, 1 ≤ T ≤ 2500`\n- The sum of `d · R` over all cases is at most `50000`\n- The sum of `d · T` over all cases is at most `5000000`\n- `0 < lr ≤ 1, 0 ≤ beta1 ≤ 0.99, 0.5 ≤ beta2 ≤ 0.9999`\n- `0.0001 ≤ eps ≤ 1, 0 ≤ lam ≤ 1`\n- Every weight and gradient is from `-1000` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "rep",
+      "type": "int",
+      "min": 1,
+      "max": 2500
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta1",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "beta2",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.5 to 0.9999"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "grads",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one weight and one step.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-after-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Takes the step first and then shrinks the weight that has already moved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-rate.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks the outside run by lam alone and leaves out the learning rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-see-only-the-gradient.py"
+      },
+      "expect": "WA",
+      "why": "Puts the shrinking of the inside run into the average m but not into the squares."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starting-weights-forever.py"
+      },
+      "expect": "WA",
+      "why": "Uses the starting weights for the inside pull in every step, not the weights as they are now."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.1 0.9 0.99 1 0.5\n2\n3\n",
+          "expected": "1.9200000\n1.8250000\n0.0050000\n0.1000000\n",
+          "explanation": "After one step the corrected averages are h and its square. None: 2 - 0.1 · 3/4 = 1.925. Inside: h = 4, so 2 - 0.1 · 4/5 = 1.92. Outside: 2 - 0.1 · 0.5 · 2 - 0.075 = 1.825."
+        },
+        {
+          "input": "1\n2 2 1\n0.5 0 0.5 1 1\n0 4\n1 0\n-1 0\n",
+          "expected": "0.0376732 3.2201003\n0.1250000 1.0000000\n-0.0376732 0.7798997\n-0.1250000 3.0000000\n",
+          "explanation": "Weight 2 has no gradient at all: outside halves it twice, 4, 2, 1. Weight 1 starts at 0, so the two places differ only from step 2 on, when it stands at -0.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.5 0.9 0.999 0.01 0.1\n-3\n2\n",
+          "note": "one weight, one step, a negative weight"
+        },
+        {
+          "input": "1\n1 2 1\n1 0.5 0.5 0.1 0.2\n4\n1\n-3\n",
+          "note": "two steps of one weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n1 0.9 0.99 0.0001 1\n1000 -1000\n1000 -1000\n-1000 500\n",
+          "note": "the largest rate and strength: outside wipes the weight out in every step"
+        },
+        {
+          "input": "1\n2 1 30\n0.1 0.99 0.9999 0.001 0.5\n3 -3\n0.5 0.001\n",
+          "note": "the slowest averages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 4\n0.1 0.9 0.99 0.001 0\n1 -2 3\n1 0 -1\n2 0 5\n",
+          "note": "strength zero: both runs are the run without shrinking"
+        },
+        {
+          "input": "1\n3 1 6\n0.2 0.9 0.99 0.01 0.3\n5 0 -0.1\n0 0 0\n",
+          "note": "no gradient at all"
+        },
+        {
+          "input": "1\n2 3 2\n0.1 0.8 0.9 0.01 1\n0 0\n1000 -1\n900 1\n-1000 2\n",
+          "note": "a weight at zero with a loud gradient"
+        },
+        {
+          "input": "1\n4 2 10\n0.05 0.9 0.99 0.001 0.1\n2 2 2 2\n0.01 1 100 1000\n-0.02 0.5 -50 900\n",
+          "note": "the same weight with a quiet and a loud gradient"
+        },
+        {
+          "input": "1\n1 3 2\n0.1 0.9 0.99 0.1 0.5\n4\n-2\n-2\n1\n",
+          "note": "the pull is exactly against the gradient at first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          4,
+          4,
+          "spread"
+        ],
+        [
+          13,
+          30,
+          4,
+          5,
+          3,
+          "rare"
+        ],
+        [
+          14,
+          30,
+          3,
+          3,
+          5,
+          "loud"
+        ],
+        [
+          15,
+          30,
+          3,
+          3,
+          5,
+          "off"
+        ],
+        [
+          16,
+          40,
+          5,
+          4,
+          5,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          50,
+          50,
+          "full"
+        ],
+        [
+          22,
+          5,
+          200,
+          50,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          25,
+          100,
+          "full"
+        ],
+        [
+          32,
+          60,
+          20,
+          10,
+          20,
+          "spread"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the three runs have the same averages in every step, and which one needs its own?",
+    "Write one step as a small helper, or keep the runs as rows of one array, so that the formula of the step stands in the program once.",
+    "In the run called outside, work out the new weight from the old one in a single line: old weight times `1 - lr * lam`, minus the step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · d)",
+      "space": "O(d)",
+      "summary": "Play each of the three runs on its own for one weight at a time, with plain numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · d)",
+      "space": "O(d)",
+      "summary": "Keep the three runs as rows of one array with two columns of strengths, one for inside and one for outside, and write the step once for all of them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine weights that all start at 2 but get gradients of very different sizes, from quiet to loud. Two lines show how much of each weight the shrinking has taken away, one for each place. Play runs the steps, the control sets the strength.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Strength of shrinking","hi-Latn":"Chhota karne ki taakat"},"values":["0.02","0.1","0.3"],"start":1}],"marks":[{"type":"segments","pairs":[[-2.2,0,2.2,0]],"tone":"mute"},{"type":"line","points":[[-2,0.1783],[-1.5,0.04221],[-1,0.007022],[-0.5,0.0008824],[0,0.00009597],[0.5,0.000009869],[1,9.958e-7],[1.5,9.987e-8],[2,9.996e-9]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,0.1783],[-1.5,0.04221],[-1,0.007022],[-0.5,0.0008824],[0,0.00009597],[0.5,0.000009869],[1,9.958e-7],[1.5,9.987e-8],[2,9.996e-9]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.1],[-1.5,0.1],[-1,0.1],[-0.5,0.1],[0,0.1],[0.5,0.1],[1,0.1],[1.5,0.1],[2,0.1]],"tone":"main"},{"type":"dots","points":[[-2,0.1],[-1.5,0.1],[-1,0.1],[-0.5,0.1],[0,0.1],[0.5,0.1],[1,0.1],[1.5,0.1],[2,0.1]],"tone":"main"},{"type":"line","points":[[-2,2.626],[-1.5,1.995],[-1,0.9235],[-0.5,0.3104],[0,0.09872],[0.5,0.03122],[1,0.009873],[1.5,0.003122],[2,0.0009872]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,2.626],[-1.5,1.995],[-1,0.9235],[-0.5,0.3104],[0,0.09872],[0.5,0.03122],[1,0.009873],[1.5,0.003122],[2,0.0009872]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.1976],[-1.5,0.1975],[-1,0.1974],[-0.5,0.1974],[0,0.1974],[0.5,0.1974],[1,0.1974],[1.5,0.1974],[2,0.1974]],"tone":"main"},{"type":"dots","points":[[-2,0.1976],[-1.5,0.1975],[-1,0.1974],[-0.5,0.1974],[0,0.1974],[0.5,0.1974],[1,0.1974],[1.5,0.1974],[2,0.1974]],"tone":"main"},{"type":"line","points":[[-2,5.838],[-1.5,4.517],[-1,1.892],[-0.5,0.5959],[0,0.1857],[0.5,0.05836],[1,0.01842],[1.5,0.00582],[2,0.00184]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,5.838],[-1.5,4.517],[-1,1.892],[-0.5,0.5959],[0,0.1857],[0.5,0.05836],[1,0.01842],[1.5,0.00582],[2,0.00184]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.2953],[-1.5,0.295],[-1,0.2949],[-0.5,0.2948],[0,0.2948],[0.5,0.2948],[1,0.2948],[1.5,0.2948],[2,0.2948]],"tone":"main"},{"type":"dots","points":[[-2,0.2953],[-1.5,0.295],[-1,0.2949],[-0.5,0.2948],[0,0.2948],[0.5,0.2948],[1,0.2948],[1.5,0.2948],[2,0.2948]],"tone":"main"},{"type":"line","points":[[-2,8.181],[-1.5,6.404],[-1,2.79],[-0.5,0.9025],[0,0.2838],[0.5,0.08945],[1,0.02825],[1.5,0.008931],[2,0.002824]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,8.181],[-1.5,6.404],[-1,2.79],[-0.5,0.9025],[0,0.2838],[0.5,0.08945],[1,0.02825],[1.5,0.008931],[2,0.002824]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.3937],[-1.5,0.3934],[-1,0.3932],[-0.5,0.3932],[0,0.3932],[0.5,0.3932],[1,0.3932],[1.5,0.3932],[2,0.3932]],"tone":"main"},{"type":"dots","points":[[-2,0.3937],[-1.5,0.3934],[-1,0.3932],[-0.5,0.3932],[0,0.3932],[0.5,0.3932],[1,0.3932],[1.5,0.3932],[2,0.3932]],"tone":"main"},{"type":"line","points":[[-2,10.01],[-1.5,7.883],[-1,3.554],[-0.5,1.182],[0,0.3756],[0.5,0.1188],[1,0.03757],[1.5,0.01188],[2,0.003757]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,10.01],[-1.5,7.883],[-1,3.554],[-0.5,1.182],[0,0.3756],[0.5,0.1188],[1,0.03757],[1.5,0.01188],[2,0.003757]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.4921],[-1.5,0.4916],[-1,0.4915],[-0.5,0.4914],[0,0.4914],[0.5,0.4914],[1,0.4914],[1.5,0.4914],[2,0.4914]],"tone":"main"},{"type":"dots","points":[[-2,0.4921],[-1.5,0.4916],[-1,0.4915],[-0.5,0.4914],[0,0.4914],[0.5,0.4914],[1,0.4914],[1.5,0.4914],[2,0.4914]],"tone":"main"},{"type":"line","points":[[-2,12.37],[-1.5,9.767],[-1,4.448],[-0.5,1.488],[0,0.4736],[0.5,0.1499],[1,0.0474],[1.5,0.01499],[2,0.00474]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,12.37],[-1.5,9.767],[-1,4.448],[-0.5,1.488],[0,0.4736],[0.5,0.1499],[1,0.0474],[1.5,0.01499],[2,0.00474]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.5898],[-1.5,0.5892],[-1,0.589],[-0.5,0.5889],[0,0.5889],[0.5,0.5889],[1,0.5889],[1.5,0.5889],[2,0.5889]],"tone":"main"},{"type":"dots","points":[[-2,0.5898],[-1.5,0.5892],[-1,0.589],[-0.5,0.5889],[0,0.5889],[0.5,0.5889],[1,0.5889],[1.5,0.5889],[2,0.5889]],"tone":"main"},{"type":"line","points":[[-2,14.33],[-1.5,11.34],[-1,5.247],[-0.5,1.777],[0,0.568],[0.5,0.18],[1,0.05696],[1.5,0.01801],[2,0.005697]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,14.33],[-1.5,11.34],[-1,5.247],[-0.5,1.777],[0,0.568],[0.5,0.18],[1,0.05696],[1.5,0.01801],[2,0.005697]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.6874],[-1.5,0.6867],[-1,0.6865],[-0.5,0.6864],[0,0.6864],[0.5,0.6864],[1,0.6864],[1.5,0.6864],[2,0.6864]],"tone":"main"},{"type":"dots","points":[[-2,0.6874],[-1.5,0.6867],[-1,0.6865],[-0.5,0.6864],[0,0.6864],[0.5,0.6864],[1,0.6864],[1.5,0.6864],[2,0.6864]],"tone":"main"},{"type":"line","points":[[-2,16.69],[-1.5,13.21],[-1,6.133],[-0.5,2.081],[0,0.6657],[0.5,0.211],[1,0.06677],[1.5,0.02112],[2,0.006679]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,16.69],[-1.5,13.21],[-1,6.133],[-0.5,2.081],[0,0.6657],[0.5,0.211],[1,0.06677],[1.5,0.02112],[2,0.006679]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.7846],[-1.5,0.7837],[-1,0.7834],[-0.5,0.7833],[0,0.7833],[0.5,0.7833],[1,0.7833],[1.5,0.7833],[2,0.7833]],"tone":"main"},{"type":"dots","points":[[-2,0.7846],[-1.5,0.7837],[-1,0.7834],[-0.5,0.7833],[0,0.7833],[0.5,0.7833],[1,0.7833],[1.5,0.7833],[2,0.7833]],"tone":"main"},{"type":"line","points":[[-2,19.36],[-1.5,15.28],[-1,7.057],[-0.5,2.386],[0,0.762],[0.5,0.2414],[1,0.07638],[1.5,0.02416],[2,0.007639]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,19.36],[-1.5,15.28],[-1,7.057],[-0.5,2.386],[0,0.762],[0.5,0.2414],[1,0.07638],[1.5,0.02416],[2,0.007639]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.8817],[-1.5,0.8807],[-1,0.8804],[-0.5,0.8802],[0,0.8802],[0.5,0.8802],[1,0.8802],[1.5,0.8802],[2,0.8802]],"tone":"main"},{"type":"dots","points":[[-2,0.8817],[-1.5,0.8807],[-1,0.8804],[-0.5,0.8802],[0,0.8802],[0.5,0.8802],[1,0.8802],[1.5,0.8802],[2,0.8802]],"tone":"main"},{"type":"line","points":[[-2,0.2154],[-1.5,0.06589],[-1,0.01645],[-0.5,0.003047],[0,0.0004159],[0.5,0.000047],[1,0.000004901],[1.5,4.968e-7],[2,4.99e-8]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,0.2154],[-1.5,0.06589],[-1,0.01645],[-0.5,0.003047],[0,0.0004159],[0.5,0.000047],[1,0.000004901],[1.5,4.968e-7],[2,4.99e-8]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.5],[-1.5,0.5],[-1,0.5],[-0.5,0.5],[0,0.5],[0.5,0.5],[1,0.5],[1.5,0.5],[2,0.5]],"tone":"main"},{"type":"dots","points":[[-2,0.5],[-1.5,0.5],[-1,0.5],[-0.5,0.5],[0,0.5],[0.5,0.5],[1,0.5],[1.5,0.5],[2,0.5]],"tone":"main"},{"type":"line","points":[[-2,2.81],[-1.5,2.624],[-1,2.3],[-0.5,1.339],[0,0.486],[0.5,0.156],[1,0.04937],[1.5,0.01561],[2,0.004936]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,2.81],[-1.5,2.624],[-1,2.3],[-0.5,1.339],[0,0.486],[0.5,0.156],[1,0.04937],[1.5,0.01561],[2,0.004936]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,0.9861],[-1.5,0.9854],[-1,0.9851],[-0.5,0.985],[0,0.985],[0.5,0.985],[1,0.985],[1.5,0.985],[2,0.985]],"tone":"main"},{"type":"dots","points":[[-2,0.9861],[-1.5,0.9854],[-1,0.9851],[-0.5,0.985],[0,0.985],[0.5,0.985],[1,0.985],[1.5,0.985],[2,0.985]],"tone":"main"},{"type":"line","points":[[-2,6.193],[-1.5,6.016],[-1,5.338],[-0.5,2.886],[0,0.9512],[0.5,0.2951],[1,0.09244],[1.5,0.02914],[2,0.009205]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,6.193],[-1.5,6.016],[-1,5.338],[-0.5,2.886],[0,0.9512],[0.5,0.2951],[1,0.09244],[1.5,0.02914],[2,0.009205]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,1.47],[-1.5,1.469],[-1,1.468],[-0.5,1.468],[0,1.468],[0.5,1.468],[1,1.468],[1.5,1.468],[2,1.468]],"tone":"main"},{"type":"dots","points":[[-2,1.47],[-1.5,1.469],[-1,1.468],[-0.5,1.468],[0,1.468],[0.5,1.468],[1,1.468],[1.5,1.468],[2,1.468]],"tone":"main"},{"type":"line","points":[[-2,8.657],[-1.5,8.451],[-1,7.533],[-0.5,4.186],[0,1.431],[0.5,0.45],[1,0.1416],[1.5,0.04469],[2,0.01412]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,8.657],[-1.5,8.451],[-1,7.533],[-0.5,4.186],[0,1.431],[0.5,0.45],[1,0.1416],[1.5,0.04469],[2,0.01412]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,1.957],[-1.5,1.955],[-1,1.954],[-0.5,1.954],[0,1.954],[0.5,1.954],[1,1.954],[1.5,1.954],[2,1.954]],"tone":"main"},{"type":"dots","points":[[-2,1.957],[-1.5,1.955],[-1,1.954],[-0.5,1.954],[0,1.954],[0.5,1.954],[1,1.954],[1.5,1.954],[2,1.954]],"tone":"main"},{"type":"line","points":[[-2,10.57],[-1.5,10.31],[-1,9.221],[-0.5,5.248],[0,1.858],[0.5,0.5939],[1,0.1879],[1.5,0.05941],[2,0.01878]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,10.57],[-1.5,10.31],[-1,9.221],[-0.5,5.248],[0,1.858],[0.5,0.5939],[1,0.1879],[1.5,0.05941],[2,0.01878]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,2.441],[-1.5,2.439],[-1,2.438],[-0.5,2.438],[0,2.437],[0.5,2.437],[1,2.437],[1.5,2.437],[2,2.437]],"tone":"main"},{"type":"dots","points":[[-2,2.441],[-1.5,2.439],[-1,2.438],[-0.5,2.438],[0,2.437],[0.5,2.437],[1,2.437],[1.5,2.437],[2,2.437]],"tone":"main"},{"type":"line","points":[[-2,13.07],[-1.5,12.78],[-1,11.42],[-0.5,6.542],[0,2.336],[0.5,0.7486],[1,0.237],[1.5,0.07495],[2,0.0237]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,13.07],[-1.5,12.78],[-1,11.42],[-0.5,6.542],[0,2.336],[0.5,0.7486],[1,0.237],[1.5,0.07495],[2,0.0237]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,2.92],[-1.5,2.917],[-1,2.916],[-0.5,2.915],[0,2.915],[0.5,2.915],[1,2.915],[1.5,2.915],[2,2.915]],"tone":"main"},{"type":"dots","points":[[-2,2.92],[-1.5,2.917],[-1,2.916],[-0.5,2.915],[0,2.915],[0.5,2.915],[1,2.915],[1.5,2.915],[2,2.915]],"tone":"main"},{"type":"line","points":[[-2,15.13],[-1.5,14.8],[-1,13.24],[-0.5,7.663],[0,2.78],[0.5,0.8968],[1,0.2846],[1.5,0.09005],[2,0.02848]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,15.13],[-1.5,14.8],[-1,13.24],[-0.5,7.663],[0,2.78],[0.5,0.8968],[1,0.2846],[1.5,0.09005],[2,0.02848]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,3.396],[-1.5,3.393],[-1,3.391],[-0.5,3.391],[0,3.391],[0.5,3.391],[1,3.391],[1.5,3.391],[2,3.391]],"tone":"main"},{"type":"dots","points":[[-2,3.396],[-1.5,3.393],[-1,3.391],[-0.5,3.391],[0,3.391],[0.5,3.391],[1,3.391],[1.5,3.391],[2,3.391]],"tone":"main"},{"type":"line","points":[[-2,17.64],[-1.5,17.27],[-1,15.43],[-0.5,8.943],[0,3.255],[0.5,1.051],[1,0.3336],[1.5,0.1056],[2,0.03339]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,17.64],[-1.5,17.27],[-1,15.43],[-0.5,8.943],[0,3.255],[0.5,1.051],[1,0.3336],[1.5,0.1056],[2,0.03339]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,3.868],[-1.5,3.864],[-1,3.863],[-0.5,3.862],[0,3.862],[0.5,3.862],[1,3.862],[1.5,3.862],[2,3.862]],"tone":"main"},{"type":"dots","points":[[-2,3.868],[-1.5,3.864],[-1,3.863],[-0.5,3.862],[0,3.862],[0.5,3.862],[1,3.862],[1.5,3.862],[2,3.862]],"tone":"main"},{"type":"line","points":[[-2,20.48],[-1.5,20.08],[-1,17.9],[-0.5,10.31],[0,3.736],[0.5,1.204],[1,0.3817],[1.5,0.1208],[2,0.03819]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,20.48],[-1.5,20.08],[-1,17.9],[-0.5,10.31],[0,3.736],[0.5,1.204],[1,0.3817],[1.5,0.1208],[2,0.03819]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,4.338],[-1.5,4.334],[-1,4.332],[-0.5,4.331],[0,4.331],[0.5,4.331],[1,4.331],[1.5,4.331],[2,4.331]],"tone":"main"},{"type":"dots","points":[[-2,4.338],[-1.5,4.334],[-1,4.332],[-0.5,4.331],[0,4.331],[0.5,4.331],[1,4.331],[1.5,4.331],[2,4.331]],"tone":"main"},{"type":"line","points":[[-2,0.2232],[-1.5,0.07268],[-1,0.02119],[-0.5,0.005155],[0,0.000936],[0.5,0.000126],[1,0.00001415],[1.5,0.000001472],[2,1.491e-7]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,0.2232],[-1.5,0.07268],[-1,0.02119],[-0.5,0.005155],[0,0.000936],[0.5,0.000126],[1,0.00001415],[1.5,0.000001472],[2,1.491e-7]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,1.5],[-1.5,1.5],[-1,1.5],[-0.5,1.5],[0,1.5],[0.5,1.5],[1,1.5],[1.5,1.5],[2,1.5]],"tone":"main"},{"type":"dots","points":[[-2,1.5],[-1.5,1.5],[-1,1.5],[-0.5,1.5],[0,1.5],[0.5,1.5],[1,1.5],[1.5,1.5],[2,1.5]],"tone":"main"},{"type":"line","points":[[-2,2.834],[-1.5,2.683],[-1,2.586],[-0.5,2.268],[0,1.288],[0.5,0.4619],[1,0.148],[1.5,0.04684],[2,0.01481]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,2.834],[-1.5,2.683],[-1,2.586],[-0.5,2.268],[0,1.288],[0.5,0.4619],[1,0.148],[1.5,0.04684],[2,0.01481]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,2.943],[-1.5,2.941],[-1,2.94],[-0.5,2.94],[0,2.94],[0.5,2.94],[1,2.94],[1.5,2.94],[2,2.94]],"tone":"main"},{"type":"dots","points":[[-2,2.943],[-1.5,2.941],[-1,2.94],[-0.5,2.94],[0,2.94],[0.5,2.94],[1,2.94],[1.5,2.94],[2,2.94]],"tone":"main"},{"type":"line","points":[[-2,6.235],[-1.5,6.134],[-1,6.001],[-0.5,5.28],[0,2.763],[0.5,0.9019],[1,0.2798],[1.5,0.08768],[2,0.02764]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,6.235],[-1.5,6.134],[-1,6.001],[-0.5,5.28],[0,2.763],[0.5,0.9019],[1,0.2798],[1.5,0.08768],[2,0.02764]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,4.367],[-1.5,4.363],[-1,4.361],[-0.5,4.361],[0,4.36],[0.5,4.36],[1,4.36],[1.5,4.36],[2,4.36]],"tone":"main"},{"type":"dots","points":[[-2,4.367],[-1.5,4.363],[-1,4.361],[-0.5,4.361],[0,4.36],[0.5,4.36],[1,4.36],[1.5,4.36],[2,4.36]],"tone":"main"},{"type":"line","points":[[-2,8.71],[-1.5,8.605],[-1,8.441],[-0.5,7.456],[0,4.016],[0.5,1.358],[1,0.4268],[1.5,0.1343],[2,0.0424]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,8.71],[-1.5,8.605],[-1,8.441],[-0.5,7.456],[0,4.016],[0.5,1.358],[1,0.4268],[1.5,0.1343],[2,0.0424]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,5.783],[-1.5,5.777],[-1,5.775],[-0.5,5.775],[0,5.775],[0.5,5.775],[1,5.775],[1.5,5.775],[2,5.775]],"tone":"main"},{"type":"dots","points":[[-2,5.783],[-1.5,5.777],[-1,5.775],[-0.5,5.775],[0,5.775],[0.5,5.775],[1,5.775],[1.5,5.775],[2,5.775]],"tone":"main"},{"type":"line","points":[[-2,10.63],[-1.5,10.49],[-1,10.3],[-0.5,9.129],[0,5.045],[0.5,1.766],[1,0.5635],[1.5,0.1783],[2,0.05636]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,10.63],[-1.5,10.49],[-1,10.3],[-0.5,9.129],[0,5.045],[0.5,1.766],[1,0.5635],[1.5,0.1783],[2,0.05636]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,7.177],[-1.5,7.171],[-1,7.168],[-0.5,7.168],[0,7.167],[0.5,7.167],[1,7.167],[1.5,7.167],[2,7.167]],"tone":"main"},{"type":"dots","points":[[-2,7.177],[-1.5,7.171],[-1,7.168],[-0.5,7.168],[0,7.167],[0.5,7.167],[1,7.167],[1.5,7.167],[2,7.167]],"tone":"main"},{"type":"line","points":[[-2,13.14],[-1.5,13],[-1,12.77],[-0.5,11.31],[0,6.292],[0.5,2.221],[1,0.7104],[1.5,0.2249],[2,0.07111]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,13.14],[-1.5,13],[-1,12.77],[-0.5,11.31],[0,6.292],[0.5,2.221],[1,0.7104],[1.5,0.2249],[2,0.07111]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,8.542],[-1.5,8.534],[-1,8.531],[-0.5,8.53],[0,8.53],[0.5,8.53],[1,8.53],[1.5,8.53],[2,8.53]],"tone":"main"},{"type":"dots","points":[[-2,8.542],[-1.5,8.534],[-1,8.531],[-0.5,8.53],[0,8.53],[0.5,8.53],[1,8.53],[1.5,8.53],[2,8.53]],"tone":"main"},{"type":"line","points":[[-2,15.21],[-1.5,15.04],[-1,14.78],[-0.5,13.11],[0,7.377],[0.5,2.644],[1,0.8512],[1.5,0.27],[2,0.08543]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,15.21],[-1.5,15.04],[-1,14.78],[-0.5,13.11],[0,7.377],[0.5,2.644],[1,0.8512],[1.5,0.27],[2,0.08543]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,9.888],[-1.5,9.878],[-1,9.874],[-0.5,9.873],[0,9.873],[0.5,9.873],[1,9.873],[1.5,9.873],[2,9.873]],"tone":"main"},{"type":"dots","points":[[-2,9.888],[-1.5,9.878],[-1,9.874],[-0.5,9.873],[0,9.873],[0.5,9.873],[1,9.873],[1.5,9.873],[2,9.873]],"tone":"main"},{"type":"line","points":[[-2,17.73],[-1.5,17.56],[-1,17.26],[-0.5,15.28],[0,8.611],[0.5,3.096],[1,0.9976],[1.5,0.3165],[2,0.1002]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,17.73],[-1.5,17.56],[-1,17.26],[-0.5,15.28],[0,8.611],[0.5,3.096],[1,0.9976],[1.5,0.3165],[2,0.1002]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,11.21],[-1.5,11.19],[-1,11.19],[-0.5,11.19],[0,11.19],[0.5,11.19],[1,11.19],[1.5,11.19],[2,11.19]],"tone":"main"},{"type":"dots","points":[[-2,11.21],[-1.5,11.19],[-1,11.19],[-0.5,11.19],[0,11.19],[0.5,11.19],[1,11.19],[1.5,11.19],[2,11.19]],"tone":"main"},{"type":"line","points":[[-2,20.6],[-1.5,20.44],[-1,20.09],[-0.5,17.73],[0,9.929],[0.5,3.553],[1,1.142],[1.5,0.3621],[2,0.1146]],"tone":"bad","dashed":true},{"type":"dots","points":[[-2,20.6],[-1.5,20.44],[-1,20.09],[-0.5,17.73],[0,9.929],[0.5,3.553],[1,1.142],[1.5,0.3621],[2,0.1146]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2,12.51],[-1.5,12.49],[-1,12.49],[-0.5,12.49],[0,12.49],[0.5,12.49],[1,12.49],[1.5,12.49],[2,12.49]],"tone":"main"},{"type":"dots","points":[[-2,12.51],[-1.5,12.49],[-1,12.49],[-0.5,12.49],[0,12.49],[0.5,12.49],[1,12.49],[1.5,12.49],[2,12.49]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 1: inside takes 0.2% of the quietest weight and 0.00% of the loudest; outside 0.1% and 0.1%.","hi-Latn":"Step 1: inside sabse dheeme weight ka 0.2% aur sabse tez ka 0.00% leta hai; outside 0.1% aur 0.1%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,1,2,3,4],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.1%","tone":"main"}]},{"caption":{"en":"Step 2: inside takes 2.6% of the quietest weight and 0.00% of the loudest; outside 0.2% and 0.2%.","hi-Latn":"Step 2: inside sabse dheeme weight ka 2.6% aur sabse tez ka 0.00% leta hai; outside 0.2% aur 0.2%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,5,6,7,8],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.2%","tone":"main"}]},{"caption":{"en":"Step 3: inside takes 5.8% of the quietest weight and 0.00% of the loudest; outside 0.3% and 0.3%.","hi-Latn":"Step 3: inside sabse dheeme weight ka 5.8% aur sabse tez ka 0.00% leta hai; outside 0.3% aur 0.3%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,9,10,11,12],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.3%","tone":"main"}]},{"caption":{"en":"Step 4: inside takes 8.2% of the quietest weight and 0.00% of the loudest; outside 0.4% and 0.4%.","hi-Latn":"Step 4: inside sabse dheeme weight ka 8.2% aur sabse tez ka 0.00% leta hai; outside 0.4% aur 0.4%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,13,14,15,16],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.4%","tone":"main"}]},{"caption":{"en":"Step 5: inside takes 10.0% of the quietest weight and 0.00% of the loudest; outside 0.5% and 0.5%.","hi-Latn":"Step 5: inside sabse dheeme weight ka 10.0% aur sabse tez ka 0.00% leta hai; outside 0.5% aur 0.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,17,18,19,20],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.5%","tone":"main"}]},{"caption":{"en":"Step 6: inside takes 12.4% of the quietest weight and 0.00% of the loudest; outside 0.6% and 0.6%.","hi-Latn":"Step 6: inside sabse dheeme weight ka 12.4% aur sabse tez ka 0.00% leta hai; outside 0.6% aur 0.6%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,21,22,23,24],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.6%","tone":"main"}]},{"caption":{"en":"Step 7: inside takes 14.3% of the quietest weight and 0.01% of the loudest; outside 0.7% and 0.7%.","hi-Latn":"Step 7: inside sabse dheeme weight ka 14.3% aur sabse tez ka 0.01% leta hai; outside 0.7% aur 0.7%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,25,26,27,28],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"0.7%","tone":"main"}]},{"caption":{"en":"Step 8: inside takes 16.7% of the quietest weight and 0.01% of the loudest; outside 0.8% and 0.8%.","hi-Latn":"Step 8: inside sabse dheeme weight ka 16.7% aur sabse tez ka 0.01% leta hai; outside 0.8% aur 0.8%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,29,30,31,32],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"0.8%","tone":"main"}]},{"caption":{"en":"Step 9: inside takes 19.4% of the quietest weight and 0.01% of the loudest; outside 0.9% and 0.9%.","hi-Latn":"Step 9: inside sabse dheeme weight ka 19.4% aur sabse tez ka 0.01% leta hai; outside 0.9% aur 0.9%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,22.26],"marks":[0,33,34,35,36],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"0.9%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: inside takes 0.2% of the quietest weight and 0.00% of the loudest; outside 0.5% and 0.5%.","hi-Latn":"Step 1: inside sabse dheeme weight ka 0.2% aur sabse tez ka 0.00% leta hai; outside 0.5% aur 0.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,37,38,39,40],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"0.5%","tone":"main"}]},{"caption":{"en":"Step 2: inside takes 2.8% of the quietest weight and 0.00% of the loudest; outside 1.0% and 1.0%.","hi-Latn":"Step 2: inside sabse dheeme weight ka 2.8% aur sabse tez ka 0.00% leta hai; outside 1.0% aur 1.0%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,41,42,43,44],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"1.0%","tone":"main"}]},{"caption":{"en":"Step 3: inside takes 6.2% of the quietest weight and 0.01% of the loudest; outside 1.5% and 1.5%.","hi-Latn":"Step 3: inside sabse dheeme weight ka 6.2% aur sabse tez ka 0.01% leta hai; outside 1.5% aur 1.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,45,46,47,48],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"1.5%","tone":"main"}]},{"caption":{"en":"Step 4: inside takes 8.7% of the quietest weight and 0.01% of the loudest; outside 2.0% and 2.0%.","hi-Latn":"Step 4: inside sabse dheeme weight ka 8.7% aur sabse tez ka 0.01% leta hai; outside 2.0% aur 2.0%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,49,50,51,52],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"2.0%","tone":"main"}]},{"caption":{"en":"Step 5: inside takes 10.6% of the quietest weight and 0.02% of the loudest; outside 2.4% and 2.4%.","hi-Latn":"Step 5: inside sabse dheeme weight ka 10.6% aur sabse tez ka 0.02% leta hai; outside 2.4% aur 2.4%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,53,54,55,56],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.02%","tone":"bad"},{"label":"Loudest, outside","value":"2.4%","tone":"main"}]},{"caption":{"en":"Step 6: inside takes 13.1% of the quietest weight and 0.02% of the loudest; outside 2.9% and 2.9%.","hi-Latn":"Step 6: inside sabse dheeme weight ka 13.1% aur sabse tez ka 0.02% leta hai; outside 2.9% aur 2.9%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,57,58,59,60],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.02%","tone":"bad"},{"label":"Loudest, outside","value":"2.9%","tone":"main"}]},{"caption":{"en":"Step 7: inside takes 15.1% of the quietest weight and 0.03% of the loudest; outside 3.4% and 3.4%.","hi-Latn":"Step 7: inside sabse dheeme weight ka 15.1% aur sabse tez ka 0.03% leta hai; outside 3.4% aur 3.4%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,61,62,63,64],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.03%","tone":"bad"},{"label":"Loudest, outside","value":"3.4%","tone":"main"}]},{"caption":{"en":"Step 8: inside takes 17.6% of the quietest weight and 0.03% of the loudest; outside 3.9% and 3.9%.","hi-Latn":"Step 8: inside sabse dheeme weight ka 17.6% aur sabse tez ka 0.03% leta hai; outside 3.9% aur 3.9%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,65,66,67,68],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.03%","tone":"bad"},{"label":"Loudest, outside","value":"3.9%","tone":"main"}]},{"caption":{"en":"Step 9: inside takes 20.5% of the quietest weight and 0.04% of the loudest; outside 4.3% and 4.3%.","hi-Latn":"Step 9: inside sabse dheeme weight ka 20.5% aur sabse tez ka 0.04% leta hai; outside 4.3% aur 4.3%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.56],"marks":[0,69,70,71,72],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.04%","tone":"bad"},{"label":"Loudest, outside","value":"4.3%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: inside takes 0.2% of the quietest weight and 0.00% of the loudest; outside 1.5% and 1.5%.","hi-Latn":"Step 1: inside sabse dheeme weight ka 0.2% aur sabse tez ka 0.00% leta hai; outside 1.5% aur 1.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,73,74,75,76],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.00%","tone":"bad"},{"label":"Loudest, outside","value":"1.5%","tone":"main"}]},{"caption":{"en":"Step 2: inside takes 2.8% of the quietest weight and 0.01% of the loudest; outside 2.9% and 2.9%.","hi-Latn":"Step 2: inside sabse dheeme weight ka 2.8% aur sabse tez ka 0.01% leta hai; outside 2.9% aur 2.9%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,77,78,79,80],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.01%","tone":"bad"},{"label":"Loudest, outside","value":"2.9%","tone":"main"}]},{"caption":{"en":"Step 3: inside takes 6.2% of the quietest weight and 0.03% of the loudest; outside 4.4% and 4.4%.","hi-Latn":"Step 3: inside sabse dheeme weight ka 6.2% aur sabse tez ka 0.03% leta hai; outside 4.4% aur 4.4%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,81,82,83,84],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.03%","tone":"bad"},{"label":"Loudest, outside","value":"4.4%","tone":"main"}]},{"caption":{"en":"Step 4: inside takes 8.7% of the quietest weight and 0.04% of the loudest; outside 5.8% and 5.8%.","hi-Latn":"Step 4: inside sabse dheeme weight ka 8.7% aur sabse tez ka 0.04% leta hai; outside 5.8% aur 5.8%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,85,86,87,88],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.04%","tone":"bad"},{"label":"Loudest, outside","value":"5.8%","tone":"main"}]},{"caption":{"en":"Step 5: inside takes 10.6% of the quietest weight and 0.06% of the loudest; outside 7.2% and 7.2%.","hi-Latn":"Step 5: inside sabse dheeme weight ka 10.6% aur sabse tez ka 0.06% leta hai; outside 7.2% aur 7.2%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,89,90,91,92],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.06%","tone":"bad"},{"label":"Loudest, outside","value":"7.2%","tone":"main"}]},{"caption":{"en":"Step 6: inside takes 13.1% of the quietest weight and 0.07% of the loudest; outside 8.5% and 8.5%.","hi-Latn":"Step 6: inside sabse dheeme weight ka 13.1% aur sabse tez ka 0.07% leta hai; outside 8.5% aur 8.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,93,94,95,96],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.07%","tone":"bad"},{"label":"Loudest, outside","value":"8.5%","tone":"main"}]},{"caption":{"en":"Step 7: inside takes 15.2% of the quietest weight and 0.09% of the loudest; outside 9.9% and 9.9%.","hi-Latn":"Step 7: inside sabse dheeme weight ka 15.2% aur sabse tez ka 0.09% leta hai; outside 9.9% aur 9.9%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,97,98,99,100],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.09%","tone":"bad"},{"label":"Loudest, outside","value":"9.9%","tone":"main"}]},{"caption":{"en":"Step 8: inside takes 17.7% of the quietest weight and 0.10% of the loudest; outside 11.2% and 11.2%.","hi-Latn":"Step 8: inside sabse dheeme weight ka 17.7% aur sabse tez ka 0.10% leta hai; outside 11.2% aur 11.2%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,101,102,103,104],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.10%","tone":"bad"},{"label":"Loudest, outside","value":"11.2%","tone":"main"}]},{"caption":{"en":"Step 9: inside takes 20.6% of the quietest weight and 0.11% of the loudest; outside 12.5% and 12.5%.","hi-Latn":"Step 9: inside sabse dheeme weight ka 20.6% aur sabse tez ka 0.11% leta hai; outside 12.5% aur 12.5%."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[0,23.69],"marks":[0,105,106,107,108],"xLabel":"gradient size, power of 10","yLabel":"% of weight taken","title":{"en":"Squares: inside. Circles: outside","hi-Latn":"Chaukor: inside. Gol: outside"}}],"readouts":[{"label":"Loudest, inside","value":"0.11%","tone":"bad"},{"label":"Loudest, outside","value":"12.5%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between Adam with an L2 term and AdamW?",
+    "back": "The L2 term enters the averages and is divided by the root, so weights with large gradients are hardly shrunk. AdamW shrinks each weight by $\\eta \\lambda w$ outside the fraction, the same share for all."
+  },
+  "related": [
+    "ml-first-steps-too-small",
+    "ml-steps-without-a-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weight ko chhota karne ki do jagah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `d`, `R` aur `rep`; ek line mein `lr`, `beta1`, `beta2`, `eps` aur `lam`; ek line mein `d` weights; phir `d` gradients wali `R` rows. Program in `R` rows ko `rep` baar, ek block ke baad doosra, dohra kar `T = R · rep` rows wala `grads` banata hai.",
+      "output_format": "Har case ke liye `d` numbers ki chaar lines, 7 decimals ke saath: inside ka `final`, outside ka `final`, inside ka `pull`, outside ka `pull`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 2000, 1 ≤ R ≤ 50, 1 ≤ T ≤ 2500`\n- Saare cases ka `d · R` milakar zyada se zyada `50000`\n- Saare cases ka `d · T` milakar zyada se zyada `5000000`\n- `0 < lr ≤ 1, 0 ≤ beta1 ≤ 0.99, 0.5 ≤ beta2 ≤ 0.9999`\n- `0.0001 ≤ eps ≤ 1, 0 ≤ lam ≤ 1`\n- Har weight aur gradient `-1000` se `1000` tak hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek weight aur ek step hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen mein se kaunse runs ke averages har step mein ek jaise hain, aur kise apne chahiye?",
+        "Ek step ko chhote helper ki tarah likho, ya runs ko ek array ki rows ki tarah rakho, taaki step ka formula program mein ek hi baar ho.",
+        "Outside wale run mein naya weight purane se ek hi line mein nikalo: purana weight guna `1 - lr * lam`, minus step."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno runs ko alag alag, ek ek weight ke liye, saade numbers se chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno runs ko ek array ki rows ki tarah rakho, inside aur outside ki taakat ke do columns ke saath, aur step sabke liye ek hi baar likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek step ke baad corrected averages h aur uska square hain. None: 2 - 0.1 · 3/4 = 1.925. Inside: h = 4, isliye 2 - 0.1 · 4/5 = 1.92. Outside: 2 - 0.1 · 0.5 · 2 - 0.075 = 1.825."
+            },
+            {
+              "explanation": "Weight 2 ka koi gradient nahi hai: outside use do baar aadha karta hai, 4, 2, 1. Weight 1 0 se shuru hota hai, isliye dono jagah ka farq step 2 se hi aata hai, jab wo -0.25 par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau weights, sab 2 se shuru, par unke gradients ka size bahut alag hai, dheeme se tez tak. Do lines dikhati hain ki chhota karne se har weight ka kitna hissa gaya, har jagah ke liye ek. Play steps chalata hai, control taakat badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "L2 term wale Adam aur AdamW mein kya farq hai?",
+        "back": "L2 term averages mein jaata hai aur root se divide hota hai, isliye bade gradients wale weights mushkil se chhote hote hain. AdamW har weight ko fraction ke bahar $\\eta \\lambda w$ se ghatata hai, sabka ek jaisa hissa."
+      }
+    }
+  }
+}

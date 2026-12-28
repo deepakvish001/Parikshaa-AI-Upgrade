@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-groups-one-trainer",
+  "version": 1,
+  "title": "Two groups, one trainer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "parameter-groups"
+    ],
+    "patterns": [
+      "first-match-rule",
+      "per-group-settings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea of parameter groups with their own rate and weight decay in one optimizer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `p`, `T` and `r`: the arrays, the steps and the rules. Then `r` lines, one rule each: `kind value rate decay beta`. Then one line with the `T` factors. Then for every array: a line with its name, its number of axes and its shape; a line with its weights, row by row; and `T` lines with its gradients, one line a step.",
+  "output_format": "For every array one line: its group number, then its final weights, row by row, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ p ≤ 12, 1 ≤ T ≤ 40, 1 ≤ r ≤ 6`\n- `1 to 4 axes, the sum of all weights and gradients ≤ 60000`\n- `0 ≤ rate ≤ 1, 0 ≤ decay ≤ 1, 0 ≤ beta < 1, 0 ≤ factor ≤ 1`\n- `-100 ≤ weight, gradient ≤ 100, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one array, one step and one rule.",
+    "ties": "When several rules match, the first in the list wins.",
+    "no_answer": "An array that matches no rule has group -1 and keeps its weights.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-rule-wins.py"
+      },
+      "expect": "WA",
+      "why": "Walks through all the rules and keeps the last match, so a later wide rule takes arrays from an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decay-inside-the-memory.py"
+      },
+      "expect": "WA",
+      "why": "Adds the decay to the gradient before the memory, so old decay keeps pushing in later steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-column-is-a-vector.py"
+      },
+      "expect": "WA",
+      "why": "Does not count axes of length 1, so a matrix with one row or one column is taken for a 1-D array."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-rule-means-the-last-group.py"
+      },
+      "expect": "WA",
+      "why": "Trains an array that no rule matches with the last rule's settings instead of leaving it frozen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\ndim 1 0.1 0 0.5\nstart head 0.5 0.1 0\n1 0.5\nhead.weight 2 1 2\n1 2\n1 0\n0 2\nhead.bias 1 1\n1\n1\n1\nstem.weight 2 2 1\n4 5\n1 1\n1 1\n",
+          "expected": "1 0.438750 1.352500\n0 0.825000\n-1 4.000000 5.000000\n",
+          "explanation": "`head.bias` fits both rules and the first one wins: it goes 1, 0.9, then 0.9 - 0.05 · 1.5 = 0.825. `head.weight` has 2 axes, so rule 1 takes it: its first weight goes 1 - 0.5 · 1.1 = 0.45, then 0.45 - 0.25 · 0.045 = 0.43875. No rule fits `stem.weight`."
+        },
+        {
+          "input": "1\n1 1 1\nend weight 0.2 0.5 0.9\n1\nout.weight 1 2\n10 -10\n3 3\n",
+          "expected": "0 8.400000 -9.600000\n",
+          "explanation": "One step with factor 1: 10 - 0.2 · (3 + 5) = 8.4 and -10 - 0.2 · (3 - 5) = -9.6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\ndim 1 1 0 0\n1\na.bias 1 1\n0\n2.5\n",
+          "note": "one weight, one step"
+        },
+        {
+          "input": "1\n1 1 1\ndim 2 1 1 0.5\n1\na.bias 1 1\n7.25\n3\n",
+          "note": "one weight that no rule matches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1\ndim 4 1 1 0.99\n1 1\na.kernel 4 1 2 1 2\n100 -100 50 -50\n100 -100 1 2\n-100 100 3 4\n",
+          "note": "four axes, the largest rate and decay"
+        },
+        {
+          "input": "1\n2 2 2\nend bias 0 1 0.5\nstart a 0.3 0 0\n0 1\na.bias 1 2\n3 4\n5 6\n7 8\na.w 1 2\n3 4\n5 6\n7 8\n",
+          "note": "rate 0 keeps the weights but still gives a group"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\ndim 1 0.5 0 0\ndim 2 0.1 0.5 0.9\n1 1\na.w 2 1 3\n1 2 3\n1 1 1\n2 2 2\nb.w 2 3 1\n1 2 3\n1 1 1\n2 2 2\nc.w 1 3\n1 2 3\n1 1 1\n2 2 2\n",
+          "note": "one row and one column are still matrices"
+        },
+        {
+          "input": "1\n1 3 3\nstart net 0.1 0.2 0.5\nend bias 0.4 0 0\ndim 1 0.9 0.9 0.9\n1 0.5 0.25\nnet.bias 1 2\n5 -5\n1 2\n3 4\n5 6\n",
+          "note": "every rule matches: the first wins"
+        },
+        {
+          "input": "1\n1 6 1\ndim 1 0.3 0.8 0.9\n1 1 1 1 1 1\na.scale 1 2\n50 -20\n0 1\n0 1\n0 1\n0 1\n0 1\n0 1\n",
+          "note": "a long decay with memory: decay must stay out of the memory"
+        },
+        {
+          "input": "1\n2 1 2\nstart head 0.5 0 0\nend head 0.25 0 0\n1\nmy.head.bias 1 1\n1\n1\nmy.head 1 1\n1\n1\n",
+          "note": "the text sits in the middle of the name, not at its start or end"
+        },
+        {
+          "input": "1\n2 1 2\nstart block1. 0.5 0 0\nstart block1 0.25 0 0\n1\nblock10.w 1 1\n1\n1\nblock1.w 1 1\n1\n1\n",
+          "note": "a name that starts with a longer number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          "frozen"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "dim"
+        ],
+        [
+          14,
+          30,
+          8,
+          6,
+          "same"
+        ],
+        [
+          15,
+          40,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          5,
+          8,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          40,
+          "big"
+        ],
+        [
+          22,
+          1,
+          12,
+          38,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          12,
+          12,
+          "same"
+        ],
+        [
+          32,
+          40,
+          12,
+          12,
+          "dim"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An array's name and shape never change during training. When is the best moment to decide its group?",
+    "Settle all groups first. After that each array only needs its own copy of the weights, its own memory of zeros, and three settings.",
+    "Stop looking at the first rule that matches. In a step, update the memory with the bare gradient, then make a new weight array from the old one, with the decay term added outside the memory."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r p + T N)",
+      "space": "O(N)",
+      "summary": "Keep every array as a flat list of numbers, find its rule by reading the list from the top, and update one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r p + T N)",
+      "space": "O(N)",
+      "summary": "Decide each array's group once, before the first step; then every step is two array operations with that group's rate, decay and beta."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six arrays of a small model on the left and three groups on the right. One array after another is tested against the rules from the top, and an arrow takes it to its group or to the frozen box. The buttons change the order of the rules.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the rules","hi-Latn":"Rules ka kram"},"values":["small first","top first"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Six arrays wait. Each will be tested against the rules from the top.","hi-Latn":"Chhe arrays intezaar mein hain. Har ek ko upar se rules par parkha jaayega."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[]},{"type":"cells","rows":[["dim 1","0.10","0.00","-"],["start top","0.50","0.01","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"0 of 6"}]},{"caption":{"en":"embed.table (axes: 2). No rule fits it, so it is frozen.","hi-Latn":"embed.table (axes: 2). Koi rule fit nahi hota, isliye ye frozen hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"main"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"bad"}],"edges":[{"from":"p0","to":"g-1","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","no"],["start top","0.50","0.01","no"],["end kernel","0.10","0.01","no"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"1 of 6"},{"label":"Group","value":"-1","tone":"bad"}]},{"caption":{"en":"mid.kernel (axes: 2). Rule 2 fits first: rate 0.10, decay 0.01.","hi-Latn":"mid.kernel (axes: 2). Rule 2 sabse pehle fit hota hai: rate 0.10, decay 0.01."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"main"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"good"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","no"],["start top","0.50","0.01","no"],["end kernel","0.10","0.01","yes"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"2 of 6"},{"label":"Group","value":"2","tone":"good"}]},{"caption":{"en":"mid.bias (axes: 1). Rule 0 fits first: rate 0.10, decay 0.00.","hi-Latn":"mid.bias (axes: 1). Rule 0 sabse pehle fit hota hai: rate 0.10, decay 0.00."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"main"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"good"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g0","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","yes"],["start top","0.50","0.01","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"3 of 6"},{"label":"Group","value":"0","tone":"good"}]},{"caption":{"en":"mid.scale (axes: 1). Rule 0 fits first: rate 0.10, decay 0.00.","hi-Latn":"mid.scale (axes: 1). Rule 0 sabse pehle fit hota hai: rate 0.10, decay 0.00."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"main"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"good"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g0","tone":"mute"},{"from":"p3","to":"g0","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","yes"],["start top","0.50","0.01","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"4 of 6"},{"label":"Group","value":"0","tone":"good"}]},{"caption":{"en":"top.kernel (axes: 2). Rule 1 fits first: rate 0.50, decay 0.01.","hi-Latn":"top.kernel (axes: 2). Rule 1 sabse pehle fit hota hai: rate 0.50, decay 0.01."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"main"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"good"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g0","tone":"mute"},{"from":"p3","to":"g0","tone":"mute"},{"from":"p4","to":"g1","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","no"],["start top","0.50","0.01","yes"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"5 of 6"},{"label":"Group","value":"1","tone":"good"}]},{"caption":{"en":"top.bias (axes: 1). Rule 0 fits first: rate 0.10, decay 0.00.","hi-Latn":"top.bias (axes: 1). Rule 0 sabse pehle fit hota hai: rate 0.10, decay 0.00."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"main"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"good"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g0","tone":"mute"},{"from":"p3","to":"g0","tone":"mute"},{"from":"p4","to":"g1","tone":"mute"},{"from":"p5","to":"g0","tone":"main"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","yes"],["start top","0.50","0.01","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"6 of 6"},{"label":"Group","value":"0","tone":"good"}]},{"caption":{"en":"All are placed: groups 0, 1, 2 hold 3, 1, 1 arrays and 1 is frozen.","hi-Latn":"Sab baith gaye: group 0, 1, 2 mein 3, 1, 1 arrays hain aur 1 frozen hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g0","tone":"mute"},{"from":"p3","to":"g0","tone":"mute"},{"from":"p4","to":"g1","tone":"mute"},{"from":"p5","to":"g0","tone":"mute"}]},{"type":"cells","rows":[["dim 1","0.10","0.00","-"],["start top","0.50","0.01","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"6 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six arrays wait. Each will be tested against the rules from the top.","hi-Latn":"Chhe arrays intezaar mein hain. Har ek ko upar se rules par parkha jaayega."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[]},{"type":"cells","rows":[["start top","0.50","0.01","-"],["dim 1","0.10","0.00","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"0 of 6"}]},{"caption":{"en":"embed.table (axes: 2). No rule fits it, so it is frozen.","hi-Latn":"embed.table (axes: 2). Koi rule fit nahi hota, isliye ye frozen hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"main"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"bad"}],"edges":[{"from":"p0","to":"g-1","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","no"],["dim 1","0.10","0.00","no"],["end kernel","0.10","0.01","no"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"1 of 6"},{"label":"Group","value":"-1","tone":"bad"}]},{"caption":{"en":"mid.kernel (axes: 2). Rule 2 fits first: rate 0.10, decay 0.01.","hi-Latn":"mid.kernel (axes: 2). Rule 2 sabse pehle fit hota hai: rate 0.10, decay 0.01."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"main"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"good"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","no"],["dim 1","0.10","0.00","no"],["end kernel","0.10","0.01","yes"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"2 of 6"},{"label":"Group","value":"2","tone":"good"}]},{"caption":{"en":"mid.bias (axes: 1). Rule 1 fits first: rate 0.10, decay 0.00.","hi-Latn":"mid.bias (axes: 1). Rule 1 sabse pehle fit hota hai: rate 0.10, decay 0.00."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"main"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"good"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g1","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","no"],["dim 1","0.10","0.00","yes"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"3 of 6"},{"label":"Group","value":"1","tone":"good"}]},{"caption":{"en":"mid.scale (axes: 1). Rule 1 fits first: rate 0.10, decay 0.00.","hi-Latn":"mid.scale (axes: 1). Rule 1 sabse pehle fit hota hai: rate 0.10, decay 0.00."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"main"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"good"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g1","tone":"mute"},{"from":"p3","to":"g1","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","no"],["dim 1","0.10","0.00","yes"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"4 of 6"},{"label":"Group","value":"1","tone":"good"}]},{"caption":{"en":"top.kernel (axes: 2). Rule 0 fits first: rate 0.50, decay 0.01.","hi-Latn":"top.kernel (axes: 2). Rule 0 sabse pehle fit hota hai: rate 0.50, decay 0.01."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"main"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"good"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g1","tone":"mute"},{"from":"p3","to":"g1","tone":"mute"},{"from":"p4","to":"g0","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","yes"],["dim 1","0.10","0.00","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"5 of 6"},{"label":"Group","value":"0","tone":"good"}]},{"caption":{"en":"top.bias (axes: 1). Rule 0 fits first: rate 0.50, decay 0.01.","hi-Latn":"top.bias (axes: 1). Rule 0 sabse pehle fit hota hai: rate 0.50, decay 0.01."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"main"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"good"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g1","tone":"mute"},{"from":"p3","to":"g1","tone":"mute"},{"from":"p4","to":"g0","tone":"mute"},{"from":"p5","to":"g0","tone":"main"}]},{"type":"cells","rows":[["start top","0.50","0.01","yes"],["dim 1","0.10","0.00","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"6 of 6"},{"label":"Group","value":"0","tone":"good"}]},{"caption":{"en":"All are placed: groups 0, 1, 2 hold 2, 2, 1 arrays and 1 is frozen.","hi-Latn":"Sab baith gaye: group 0, 1, 2 mein 2, 2, 1 arrays hain aur 1 frozen hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.2,"y":0.05,"text":"embed.table","tone":"mute"},{"id":"p1","x":0.2,"y":0.23,"text":"mid.kernel","tone":"mute"},{"id":"p2","x":0.2,"y":0.41,"text":"mid.bias","tone":"mute"},{"id":"p3","x":0.2,"y":0.59,"text":"mid.scale","tone":"mute"},{"id":"p4","x":0.2,"y":0.77,"text":"top.kernel","tone":"mute"},{"id":"p5","x":0.2,"y":0.95,"text":"top.bias","tone":"mute"},{"id":"g0","x":0.85,"y":0.1,"text":"group 0","tone":"second"},{"id":"g1","x":0.85,"y":0.37,"text":"group 1","tone":"second"},{"id":"g2","x":0.85,"y":0.64,"text":"group 2","tone":"second"},{"id":"g-1","x":0.85,"y":0.91,"text":"frozen","tone":"second"}],"edges":[{"from":"p0","to":"g-1","tone":"mute"},{"from":"p1","to":"g2","tone":"mute"},{"from":"p2","to":"g1","tone":"mute"},{"from":"p3","to":"g1","tone":"mute"},{"from":"p4","to":"g0","tone":"mute"},{"from":"p5","to":"g0","tone":"mute"}]},{"type":"cells","rows":[["start top","0.50","0.01","-"],["dim 1","0.10","0.00","-"],["end kernel","0.10","0.01","-"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["rule 0","rule 1","rule 2"],"colNames":["matches","rate","decay","test"]}],"readouts":[{"label":"Placed","value":"6 of 6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does one optimizer treat bias arrays and the last layer differently?",
+    "back": "With parameter groups. Rules on name and number of axes are tried in order, the first match gives the group, and each step uses that group's rate and decay. Frozen arrays belong to no group."
+  },
+  "related": [
+    "ml-cycle-downhill-with-speed",
+    "ml-decay-outside-the-fraction",
+    "ml-what-was-lost-on-resume"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do group, ek trainer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `p`, `T` aur `r` se shuru hota hai: arrays, steps aur rules. Phir `r` lines, har ek mein ek rule: `kind value rate decay beta`. Phir ek line mein `T` factors. Phir har array ke liye: ek line mein uska naam, axes ki ginti aur shape; ek line mein uske weights, row by row; aur `T` lines mein uske gradients, har step ki ek line.",
+      "output_format": "Har array ke liye ek line: uska group number, phir uske aakhri weights, row by row, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ p ≤ 12, 1 ≤ T ≤ 40, 1 ≤ r ≤ 6`\n- `1 to 4 axes, the sum of all weights and gradients ≤ 60000`\n- `0 ≤ rate ≤ 1, 0 ≤ decay ≤ 1, 0 ≤ beta < 1, 0 ≤ factor ≤ 1`\n- `-100 ≤ weight, gradient ≤ 100, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek array, ek step aur ek rule hamesha hota hai.",
+        "ties": "Kai rules match karein to list mein pehla jeetta hai.",
+        "no_answer": "Jis array se koi rule match na kare uska group -1 hai aur uske weights wahi rehte hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Training ke dauraan array ka naam aur shape kabhi nahi badalta. Uska group kab tay karna sabse achha hai?",
+        "Pehle saare groups tay karo. Uske baad har array ko bas weights ki apni copy, zeros ki apni memory aur teen settings chahiye.",
+        "Pehle match karne wale rule par ruk jao. Step mein memory ko sirf gradient se badlo, phir purane weight array se naya banao, aur decay wala hissa memory ke bahar jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har array ko numbers ki seedhi list rakho, rules ko upar se padh kar uska rule dhoondo, aur ek ek number ko update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har array ka group pehle step se pehle ek hi baar tay karo; phir har step us group ke rate, decay aur beta ke saath do array operations hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`head.bias` dono rules se match karta hai aur pehla jeetta hai: wo 1, 0.9, phir 0.9 - 0.05 · 1.5 = 0.825 hota hai. `head.weight` mein 2 axes hain, isliye use rule 1 leta hai: uska pehla weight 1 - 0.5 · 1.1 = 0.45, phir 0.45 - 0.25 · 0.045 = 0.43875. `stem.weight` se koi rule match nahi karta."
+            },
+            {
+              "explanation": "Factor 1 ke saath ek step: 10 - 0.2 · (3 + 5) = 8.4 aur -10 - 0.2 · (3 - 5) = -9.6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein taraf chhote model ke chhe arrays aur daayein taraf teen groups. Ek ek karke har array upar se rules par parkha jaata hai, aur teer use uske group ya frozen dabbe tak le jaata hai. Buttons rules ka kram badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi optimizer bias arrays aur aakhri layer ke saath alag vyavhaar kaise karta hai?",
+        "back": "Parameter groups se. Naam aur axes ki ginti ke rules kram se aazmaye jaate hain, pehla match group deta hai, aur har step us group ka rate aur decay leta hai. Frozen arrays kisi group mein nahi hote."
+      }
+    }
+  }
+}

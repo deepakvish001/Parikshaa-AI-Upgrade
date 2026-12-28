@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-what-was-lost-on-resume",
+  "version": 1,
+  "title": "What was lost on resume?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "checkpoints",
+      "debugging"
+    ],
+    "patterns": [
+      "replay-every-hypothesis",
+      "state-tracking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own task, numbers and tests; the classic fault of saving a model without the full state of its optimizer (Adam).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `k s d lr b1 b2 eps`. Then come `k + s` lines with `d` gradients each, one line with the `d` weights of `w_stop`, and `s` lines with the `d` logged weights each.",
+  "output_format": "For every case one line: the code and the hop, the hop with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ k ≤ 15000, 1 ≤ s ≤ 5, 1 ≤ d ≤ 2000`\n- `the sum of (k + s) · d over all cases ≤ 60000`\n- `-100 ≤ gradient, weight ≤ 100`\n- `0.001 ≤ lr ≤ 1, 0 < b1, b2 < 1, 0.00000001 ≤ eps ≤ 0.001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b1",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b2",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "grad",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step before the stop, one after it and one weight.",
+    "ties": "Exactly one code fits the log, so there are none.",
+    "floating": "The hop is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guesses-from-the-first-step.py"
+      },
+      "expect": "WA",
+      "why": "Decides by the length of the first step alone: longer means v, shorter means m. A lost counter can make the step shorter or longer too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counter-one-behind.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the counter at k instead of k + 1 after the restart, and at 0 it would divide by zero, so it starts there at 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-lost-keeps-the-counter.py"
+      },
+      "expect": "WA",
+      "why": "Takes \"all lost\" as both averages only and lets the counter go on from k."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-one-weight.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the first weight with the log. When its gradient is always 0, every code fits it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 1 0.1 0.5 0.75 0.00000001\n2\n2\n1\n1\n0.965241\n2 1 1 0.1 0.5 0.75 0.00000001\n2\n2\n1\n1\n0.782758\n",
+          "expected": "1 0.400000\n2 2.500000\n",
+          "explanation": "Before the stop m = 1.5 and v = 1.75. A healthy step 3 has m = 1.25, v = 1.5625 and length 0.086897. In case 1 the weight moved only 0.034759: m started from 0 and is 0.5, so the hop is 0.5 / 1.25. In case 2 v is 0.25 instead of 1.5625, and its root is 2.5 times smaller."
+        },
+        {
+          "input": "1\n2 2 2 0.1 0.5 0.75 0.00000001\n2 1\n2 -1\n1 1\n1 3\n1 1\n0.900000 0.900000\n0.800000 0.801146\n",
+          "expected": "4 1.459601\n",
+          "explanation": "Both weights moved by exactly 0.1 in the first step after the stop. That is what a first step from an empty state looks like, and the second logged row fits it too. A healthy step moves them by 0.086897 and 0.042857."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0.5 0.75 0.00000001\n2\n1\n1\n0.911808\n",
+          "note": "one step before, nothing lost"
+        },
+        {
+          "input": "1\n1 1 1 0.1 0.5 0.9 0.00000001\n2\n1\n1\n0.900000\n",
+          "note": "one step before, all lost"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1 0.9 0.999 0.001\n3 -4\n1 2\n0 0\n-1.170199 0.357834\n",
+          "note": "one step before the stop, two weights, the counter lost"
+        },
+        {
+          "input": "1\n3 5 1 1 0.9 0.99 0.00000001\n2\n3\n2.5\n1\n2\n3\n1\n2\n0\n-4.120164\n-6.158876\n-7.622108\n-8.988721\n-10.284960\n",
+          "note": "the largest rate, five logged steps, v lost"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2 2 0.1 0.9 0.99 0.001\n0 1\n0 2\n0 1.5\n0 3\n0 1\n0 2\n5 5\n5.000000 4.829345\n5.000000 4.693800\n4 2 2 0.1 0.9 0.99 0.001\n0 1\n0 2\n0 1.5\n0 3\n0 1\n0 2\n5 5\n5.000000 4.986879\n5.000000 4.954058\n",
+          "note": "the first weight never has a gradient"
+        },
+        {
+          "input": "2\n5 2 1 0.1 0.9 0.9 0.00000001\n2\n2\n2\n2\n2\n-3\n-3\n1\n1.028443\n1.073728\n5 2 1 0.1 0.9 0.9 0.00000001\n2\n2\n2\n2\n2\n-3\n-3\n1\n1.100000\n1.200000\n",
+          "note": "the gradient turns round at the stop"
+        },
+        {
+          "input": "2\n6 1 1 0.1 0.9 0.999 0.00000001\n1\n2\n3\n1\n2\n3\n2\n1\n0.810080\n6 1 1 0.1 0.8 0.7 0.00000001\n1\n2\n3\n1\n2\n3\n2\n1\n0.788574\n",
+          "note": "the counter lost: a shorter step in case 1, a longer one in case 2"
+        },
+        {
+          "input": "1\n4 3 2 0.01 0.9 0.999 0.00000001\n90 0.02\n80 0.03\n95 -0.01\n70 0.02\n85 0.05\n60 0.01\n99 0.02\n-7 0\n-7.009900 -0.007898\n-7.019614 -0.015415\n-7.029467 -0.023164\n",
+          "note": "nothing lost, both weights very different in size"
+        },
+        {
+          "input": "1\n5 2 2 0.03 0.8 0.95 0.001\n4 1\n0 0\n0 0\n0 0\n0 0\n2 -1\n1 -3\n0.5 0.25\n0.470015 0.279970\n0.442413 0.307995\n",
+          "note": "all lost, the last steps before the stop had no gradient"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          8,
+          4,
+          "late"
+        ],
+        [
+          14,
+          30,
+          8,
+          4,
+          "dead"
+        ],
+        [
+          15,
+          40,
+          20,
+          1,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          30,
+          6,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          14990,
+          4,
+          "big"
+        ],
+        [
+          22,
+          1,
+          25,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          10,
+          "dead"
+        ],
+        [
+          32,
+          40,
+          40,
+          10,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You know the gradients of the first k steps. What can you work out about the state just before the stop, without knowing the old weights?",
+    "There are only five stories. What would the log look like in each of them?",
+    "Build m and v once from the first k rows. For each code blank the right parts, go on from `w_stop` through the last s rows, and measure the largest gap to the log. Mind that the counter goes on from k, or from 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((k + s) d)",
+      "space": "O((k + s) d)",
+      "summary": "For every code play the whole run again from step 1 with plain numbers, weight by weight, and blank the lost parts after step k."
+    },
+    {
+      "name": "optimal",
+      "time": "O((k + s) d)",
+      "space": "O(d)",
+      "summary": "Build m and v once from the first k gradients, then replay only the logged steps for each of the five codes and keep the one closest to the log."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A run of 12 steps that stops after step 9. A table shows what the trainer remembers of one weight, and bars show how long each step is. The buttons choose what the saved file forgets, and the bars after the stop change.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lost","kind":"choice","label":{"en":"Lost at the stop","hi-Latn":"Rukne par khoya"},"values":["nothing","m","v","counter","all"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 8 with gradient 2.6: the step is 0.095 long. The state is whole.","hi-Latn":"Step 8, gradient 2.6: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.105","0.325","8"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gradient","value":"2.6"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"Step 9 with gradient 1.9: the step is 0.095 long. The state is whole.","hi-Latn":"Step 9, gradient 1.9: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"1.9"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"The run stops after step 9 and is loaded again. Lost: nothing. The state is now 1.184, 0.357, 9.","hi-Latn":"Run step 9 ke baad rukta hai aur phir load hota hai. Khoya: nothing. State ab 1.184, 0.357, 9 hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"-"},{"label":"Step length","value":"-"}]},{"caption":{"en":"Step 10 with gradient 1.2 is 0.093 long. Without a loss it would be 0.093.","hi-Latn":"Step 10, gradient 1.2: 0.093 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.186","0.368","10"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.09277,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gradient","value":"1.2"},{"label":"Step length","value":"0.093"}]},{"caption":{"en":"Step 11 with gradient 2.1 is 0.094 long. Without a loss it would be 0.094.","hi-Latn":"Step 11, gradient 2.1: 0.094 lamba. Nuksaan na hota to 0.094 hota."},"panels":[{"type":"cells","rows":[["1.277","0.409","11"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.09277,0.09419,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gradient","value":"2.1"},{"label":"Step length","value":"0.094"}]},{"caption":{"en":"Step 12 with gradient 1.5 is 0.093 long. Without a loss it would be 0.093.","hi-Latn":"Step 12, gradient 1.5: 0.093 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.300","0.427","12"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.09277,0.09419,0.0934],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","good","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gradient","value":"1.5"},{"label":"Step length","value":"0.093"}]}]},{"frames":[{"caption":{"en":"Step 8 with gradient 2.6: the step is 0.095 long. The state is whole.","hi-Latn":"Step 8, gradient 2.6: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.105","0.325","8"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gradient","value":"2.6"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"Step 9 with gradient 1.9: the step is 0.095 long. The state is whole.","hi-Latn":"Step 9, gradient 1.9: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"1.9"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"The run stops after step 9 and is loaded again. Lost: m. The state is now 0.000, 0.357, 9.","hi-Latn":"Run step 9 ke baad rukta hai aur phir load hota hai. Khoya: m. State ab 0.000, 0.357, 9 hai."},"panels":[{"type":"cells","rows":[["0.000","0.357","9"]],"tones":[["bad","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"-"},{"label":"Step length","value":"-"}]},{"caption":{"en":"Step 10 with gradient 1.2 is 0.009 long. Without a loss it would be 0.093.","hi-Latn":"Step 10, gradient 1.2: 0.009 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["0.120","0.368","10"]],"tones":[["bad","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.009388,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gradient","value":"1.2"},{"label":"Step length","value":"0.009"}]},{"caption":{"en":"Step 11 with gradient 2.1 is 0.023 long. Without a loss it would be 0.094.","hi-Latn":"Step 11, gradient 2.1: 0.023 lamba. Nuksaan na hota to 0.094 hota."},"panels":[{"type":"cells","rows":[["0.318","0.409","11"]],"tones":[["bad","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.009388,0.02345,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gradient","value":"2.1"},{"label":"Step length","value":"0.023"}]},{"caption":{"en":"Step 12 with gradient 1.5 is 0.031 long. Without a loss it would be 0.093.","hi-Latn":"Step 12, gradient 1.5: 0.031 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["0.436","0.427","12"]],"tones":[["bad","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.009388,0.02345,0.03135],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gradient","value":"1.5"},{"label":"Step length","value":"0.031"}]}]},{"frames":[{"caption":{"en":"Step 8 with gradient 2.6: the step is 0.095 long. The state is whole.","hi-Latn":"Step 8, gradient 2.6: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.105","0.325","8"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gradient","value":"2.6"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"Step 9 with gradient 1.9: the step is 0.095 long. The state is whole.","hi-Latn":"Step 9, gradient 1.9: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"1.9"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"The run stops after step 9 and is loaded again. Lost: v. The state is now 1.184, 0.000, 9.","hi-Latn":"Run step 9 ke baad rukta hai aur phir load hota hai. Khoya: v. State ab 1.184, 0.000, 9 hai."},"panels":[{"type":"cells","rows":[["1.184","0.000","9"]],"tones":[["second","bad","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"-"},{"label":"Step length","value":"-"}]},{"caption":{"en":"Step 10 with gradient 1.2 is 0.469 long. Without a loss it would be 0.093.","hi-Latn":"Step 10, gradient 1.2: 0.469 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.186","0.014","10"]],"tones":[["second","bad","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.4691,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gradient","value":"1.2"},{"label":"Step length","value":"0.469"}]},{"caption":{"en":"Step 11 with gradient 2.1 is 0.249 long. Without a loss it would be 0.094.","hi-Latn":"Step 11, gradient 2.1: 0.249 lamba. Nuksaan na hota to 0.094 hota."},"panels":[{"type":"cells","rows":[["1.277","0.058","11"]],"tones":[["second","bad","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.4691,0.2493,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gradient","value":"2.1"},{"label":"Step length","value":"0.249"}]},{"caption":{"en":"Step 12 with gradient 1.5 is 0.215 long. Without a loss it would be 0.093.","hi-Latn":"Step 12, gradient 1.5: 0.215 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.300","0.080","12"]],"tones":[["second","bad","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.4691,0.2493,0.2155],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gradient","value":"1.5"},{"label":"Step length","value":"0.215"}]}]},{"frames":[{"caption":{"en":"Step 8 with gradient 2.6: the step is 0.095 long. The state is whole.","hi-Latn":"Step 8, gradient 2.6: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.105","0.325","8"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gradient","value":"2.6"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"Step 9 with gradient 1.9: the step is 0.095 long. The state is whole.","hi-Latn":"Step 9, gradient 1.9: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"1.9"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"The run stops after step 9 and is loaded again. Lost: counter. The state is now 1.184, 0.357, 0.","hi-Latn":"Run step 9 ke baad rukta hai aur phir load hota hai. Khoya: counter. State ab 1.184, 0.357, 0 hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","0"]],"tones":[["second","second","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"-"},{"label":"Step length","value":"-"}]},{"caption":{"en":"Step 10 with gradient 1.2 is 0.195 long. Without a loss it would be 0.093.","hi-Latn":"Step 10, gradient 1.2: 0.195 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.186","0.368","1"]],"tones":[["second","second","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1954,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gradient","value":"1.2"},{"label":"Step length","value":"0.195"}]},{"caption":{"en":"Step 11 with gradient 2.1 is 0.148 long. Without a loss it would be 0.094.","hi-Latn":"Step 11, gradient 2.1: 0.148 lamba. Nuksaan na hota to 0.094 hota."},"panels":[{"type":"cells","rows":[["1.277","0.409","2"]],"tones":[["second","second","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1954,0.1483,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gradient","value":"2.1"},{"label":"Step length","value":"0.148"}]},{"caption":{"en":"Step 12 with gradient 1.5 is 0.126 long. Without a loss it would be 0.093.","hi-Latn":"Step 12, gradient 1.5: 0.126 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["1.300","0.427","3"]],"tones":[["second","second","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1954,0.1483,0.1264],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gradient","value":"1.5"},{"label":"Step length","value":"0.126"}]}]},{"frames":[{"caption":{"en":"Step 8 with gradient 2.6: the step is 0.095 long. The state is whole.","hi-Latn":"Step 8, gradient 2.6: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.105","0.325","8"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gradient","value":"2.6"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"Step 9 with gradient 1.9: the step is 0.095 long. The state is whole.","hi-Latn":"Step 9, gradient 1.9: step 0.095 lamba hai. State poori hai."},"panels":[{"type":"cells","rows":[["1.184","0.357","9"]],"tones":[["second","second","second"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"1.9"},{"label":"Step length","value":"0.095"}]},{"caption":{"en":"The run stops after step 9 and is loaded again. Lost: all. The state is now 0.000, 0.000, 0.","hi-Latn":"Run step 9 ke baad rukta hai aur phir load hota hai. Khoya: all. State ab 0.000, 0.000, 0 hai."},"panels":[{"type":"cells","rows":[["0.000","0.000","0"]],"tones":[["bad","bad","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gradient","value":"-"},{"label":"Step length","value":"-"}]},{"caption":{"en":"Step 10 with gradient 1.2 is 0.100 long. Without a loss it would be 0.093.","hi-Latn":"Step 10, gradient 1.2: 0.100 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["0.120","0.014","1"]],"tones":[["bad","bad","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1,0,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gradient","value":"1.2"},{"label":"Step length","value":"0.100"}]},{"caption":{"en":"Step 11 with gradient 2.1 is 0.098 long. Without a loss it would be 0.094.","hi-Latn":"Step 11, gradient 2.1: 0.098 lamba. Nuksaan na hota to 0.094 hota."},"panels":[{"type":"cells","rows":[["0.318","0.058","2"]],"tones":[["bad","bad","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1,0.09774,0],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gradient","value":"2.1"},{"label":"Step length","value":"0.098"}]},{"caption":{"en":"Step 12 with gradient 1.5 is 0.098 long. Without a loss it would be 0.093.","hi-Latn":"Step 12, gradient 1.5: 0.098 lamba. Nuksaan na hota to 0.093 hota."},"panels":[{"type":"cells","rows":[["0.436","0.080","3"]],"tones":[["bad","bad","bad"]],"rowNames":["state"],"colNames":["m","v","counter"],"title":{"en":"What the trainer remembers","hi-Latn":"Trainer ko kya yaad hai"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.09967,0.09447,0.09617,0.09526,0.09657,0.09203,0.09462,0.09509,0.1,0.09774,0.09791],"range":[0,0.5161],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","good","good"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gradient","value":"1.5"},{"label":"Step length","value":"0.098"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which three things must be saved besides the weights to resume Adam, and how does each loss show?",
+    "back": "Both averages and the step counter. A lost m makes the first step short, a lost v makes it far too long, a lost counter corrects full averages as if they were young."
+  },
+  "related": [
+    "ml-first-steps-too-small",
+    "ml-two-groups-one-trainer",
+    "ml-rare-loud-gradient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dobara shuru karne par kya kho gaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `k s d lr b1 b2 eps` hai. Phir `k + s` lines aati hain, har ek mein `d` gradients, ek line mein `w_stop` ke `d` weights, aur `s` lines, har ek mein `d` logged weights.",
+      "output_format": "Har case ke liye ek line: code aur hop, hop 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ k ≤ 15000, 1 ≤ s ≤ 5, 1 ≤ d ≤ 2000`\n- `the sum of (k + s) · d over all cases ≤ 60000`\n- `-100 ≤ gradient, weight ≤ 100`\n- `0.001 ≤ lr ≤ 1, 0 < b1, b2 < 1, 0.00000001 ≤ eps ≤ 0.001`",
+      "statement_rules": {
+        "output_when_empty": "Rukne se pehle kam se kam ek step, baad mein ek step aur ek weight hamesha hota hai.",
+        "ties": "Theek ek hi code log se milta hai, isliye barabari nahi hoti.",
+        "floating": "Hop 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle k steps ke gradients tumhe pata hain. Purane weights jaane bina rukne se theek pehle ki state ke baare mein kya nikal sakte ho?",
+        "Sirf paanch kahaniyan mumkin hain. Har ek mein log kaisa dikhta?",
+        "Pehli k rows se m aur v ek baar banao. Har code ke liye sahi hisse khaali karo, `w_stop` se aakhri s rows par aage chalo, aur log se sabse bada farq napo. Dhyan do ki counter k se aage badhta hai, ya 0 se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har code ke liye poora run step 1 se saade numbers ke saath, weight dar weight, dobara chalao aur step k ke baad khoye hisse khaali karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle k gradients se m aur v ek baar banao, phir paanchon codes ke liye sirf logged steps dobara chalao aur log ke sabse paas wala rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rukne se pehle m = 1.5 aur v = 1.75 hai. Bina nuksaan wale step 3 mein m = 1.25, v = 1.5625 aur lambai 0.086897 hai. Case 1 mein weight sirf 0.034759 chala: m 0 se shuru hua aur 0.5 hai, isliye hop 0.5 / 1.25 hai. Case 2 mein v 1.5625 ki jagah 0.25 hai, aur uska root 2.5 guna chhota hai."
+            },
+            {
+              "explanation": "Rukne ke baad pehle step mein dono weights theek 0.1 chale. Khaali state se pehla step aisa hi dikhta hai, aur log ki doosri row bhi isse milti hai. Bina nuksaan wala step unhe 0.086897 aur 0.042857 chalata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "12 steps ka run jo step 9 ke baad rukta hai. Table dikhata hai ki trainer ek weight ke baare mein kya yaad rakhta hai, aur bars batate hain ki har step kitna lamba hai. Buttons chunte hain ki saved file kya bhoolti hai, aur rukne ke baad ke bars badal jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Adam ko dobara shuru karne ke liye weights ke alawa kaunsi teen cheezein save karni hain, aur har nuksaan kaise dikhta hai?",
+        "back": "Dono averages aur step counter. m kho jaaye to pehla step chhota, v kho jaaye to bahut lamba, aur counter kho jaaye to bhare hue averages par nayi shuruaat wala correction lagta hai."
+      }
+    }
+  }
+}

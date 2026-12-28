@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rare-loud-gradient",
+  "version": 1,
+  "title": "The rare loud gradient",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "convergence"
+    ],
+    "patterns": [
+      "running-maximum",
+      "vectorised-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own settings, numbers and tests; the classic counterexample to Adam's convergence and the AMSGrad repair (Reddi, Kale and Kumar, 2018).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `R steps lo hi lr b1 b2 eps`, where `R` is the number of runs. Then `R` lines follow, one a run: `loud quiet period phase start`.",
+  "output_format": "For every run one line with four numbers of 6 decimals: last plain, last careful, regret plain, regret careful. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ R ≤ 5000, 1 ≤ steps ≤ 2000`\n- `the sum of R · steps over all cases ≤ 10000000`\n- `0 ≤ loud, quiet ≤ 100, 1 ≤ period ≤ 1000, 0 ≤ phase < period`\n- `-10 ≤ lo < hi ≤ 10, lo ≤ start ≤ hi`\n- `0 < lr ≤ 1, 0 ≤ b1, b2 < 1, 0.00000001 ≤ eps ≤ 0.1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "loud",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "quiet",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "period",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run and one step.",
+    "ties": "When the gradients of a run add up to 0, every fixed point has the sum 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-goes-back-into-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Writes the kept maximum back into v, so the average itself never fades and even the plain walker's rate is held down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-step-before.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the average of the step before only, so the rate creeps up again one step later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-after-the-move.py"
+      },
+      "expect": "WA",
+      "why": "Measures the loss at the point after the step, which already knows this step's gradient."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Lets the walkers leave the range and puts them back only after the last step, so they come back too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-run-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Plays each run in a Python loop of its own, ten million steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 -1 1 0.5 0 0.25 0.00000001\n4 1 3 2 0\n1 3 1 0 0.5\n",
+          "expected": "0.261058 0.147681 4.304943 4.304943\n-1.000000 -1.000000 2.828902 2.828902\n",
+          "explanation": "Run 1 has gradients -1, 4, -1, so v is 0.75, 12.1875, 3.796875. After two steps both walkers are at 0.0045. The last plain step is 0.5 / 1.9486 = 0.2566, but the careful rate stays 0.5 / 3.4911, a step of 0.1432. Run 2 has the gradient 1 at every step."
+        },
+        {
+          "input": "1\n1 180 -1 1 0.1 0 0.2 0.001\n12 1 6 0 0\n",
+          "expected": "0.888307 -1.000000 425.159446 136.184566\n",
+          "explanation": "In every 6 steps one gradient is 12 and five are -1, so the total pushes x down and -1 is the best point. The plain walker still ends near 1. The careful one reaches -1 and has a much smaller regret."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1 0.1 0.9 0.99 0.00000001\n5 1 1 0 0.5\n",
+          "note": "one run, one step"
+        },
+        {
+          "input": "1\n1 1 -2 2 0.3 0.5 0.5 0.1\n9 2 4 3 1.5\n",
+          "note": "one quiet step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 -1 1 1 0.9 0.9 0.00000001\n0 0 3 1 0.25\n0 0 1 0 -1\n",
+          "note": "all gradients are zero"
+        },
+        {
+          "input": "1\n2 30 -10 10 1 0 0.5 0.001\n100 0.5 1000 999 -10\n100 0.5 1000 1 10\n",
+          "note": "a period longer than the run: the loud one never comes, and a loud one at the first step only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 12 -1 1 0.2 0 0.2 0.001\n3 1 4 0 0.5\n",
+          "note": "the gradients add up to 0 over the run"
+        },
+        {
+          "input": "1\n2 14 -1 1 0.3 0.9 0.5 0.001\n8 1 7 0 0\n8 1 7 1 0\n",
+          "note": "phase 0 and phase 1 of the same run"
+        },
+        {
+          "input": "1\n2 25 9 9.5 1 0 0.2 0.001\n9 2 5 3 9.25\n5 2 5 3 9\n",
+          "note": "a narrow range far from 0: the walkers hit both ends"
+        },
+        {
+          "input": "1\n2 20 -3 3 0.1 0 0 0.01\n9 1 6 2 0\n4 1 6 2 0\n",
+          "note": "b2 = 0: the average forgets everything at once"
+        },
+        {
+          "input": "1\n3 50 -2 5 0.4 0.9 0.99 0.1\n20 1 10 4 5\n12 1 10 4 0\n8 1 10 9 -2\n",
+          "note": "with memory in m and a slow v"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          25,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          6,
+          25,
+          "wall"
+        ],
+        [
+          15,
+          20,
+          8,
+          60,
+          "truth"
+        ],
+        [
+          16,
+          30,
+          8,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          500,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          2000,
+          "truth"
+        ],
+        [
+          32,
+          40,
+          100,
+          400,
+          "wall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What single number must the careful walker carry from step to step, besides the two averages, so that it never has to look back?",
+    "The averages do not depend on where the walkers stand, so both share them. The steps must go one after the other because of the range, but the runs do not depend on each other.",
+    "Loop over the steps and hold each quantity as an array over the runs. The best fixed point needs only the sum of the gradients: the sum of losses is a straight line in x, so an end of the range is best."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R T)",
+      "space": "O(1)",
+      "summary": "Play every run by itself, one step at a time, with plain numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R T)",
+      "space": "O(R)",
+      "summary": "Loop over the steps only and update all runs at once; the careful walker keeps the largest v seen so far, which is the same as the smallest rate so far."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two walkers on a strip from -1 to 1 over 49 steps. Vertical marks show when a loud gradient comes. One walker drifts to the wrong end, the other to the right one, and bars show the regret of each. The buttons change how often the loud gradient comes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"every","kind":"choice","label":{"en":"Loud once in","hi-Latn":"Bada kitne steps mein"},"values":["4","6"],"start":0}],"marks":[{"type":"segments","pairs":[[0,-1,0,1]],"tone":"mute"},{"type":"segments","pairs":[[0,-1,49,-1],[0,1,49,1]],"tone":"mute"},{"type":"dots","points":[[0,0.2]],"tone":"bad"},{"type":"dots","points":[[0,0.2]],"tone":"main"},{"type":"dots","points":[[0,0.2]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0,0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69]],"tone":"main"},{"type":"dots","points":[[7,0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[7,0.69]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38]],"tone":"main"},{"type":"dots","points":[[14,0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[14,0.38]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1],[16,-1,16,1],[20,-1,20,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95],[15,1],[16,0.78],[17,0.84],[18,0.95],[19,1],[20,0.78],[21,0.84]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38],[15,0.41],[16,0.19],[17,0.22],[18,0.24],[19,0.27],[20,0.05],[21,0.08]],"tone":"main"},{"type":"dots","points":[[21,0.84]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[21,0.08]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1],[16,-1,16,1],[20,-1,20,1],[24,-1,24,1],[28,-1,28,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95],[15,1],[16,0.78],[17,0.84],[18,0.95],[19,1],[20,0.78],[21,0.84],[22,0.95],[23,1],[24,0.78],[25,0.84],[26,0.95],[27,1],[28,0.78]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38],[15,0.41],[16,0.19],[17,0.22],[18,0.24],[19,0.27],[20,0.05],[21,0.08],[22,0.1],[23,0.13],[24,-0.09],[25,-0.06],[26,-0.04],[27,-0.01],[28,-0.23]],"tone":"main"},{"type":"dots","points":[[28,0.78]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[28,-0.23]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1],[16,-1,16,1],[20,-1,20,1],[24,-1,24,1],[28,-1,28,1],[32,-1,32,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95],[15,1],[16,0.78],[17,0.84],[18,0.95],[19,1],[20,0.78],[21,0.84],[22,0.95],[23,1],[24,0.78],[25,0.84],[26,0.95],[27,1],[28,0.78],[29,0.84],[30,0.95],[31,1],[32,0.78],[33,0.84],[34,0.95],[35,1]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38],[15,0.41],[16,0.19],[17,0.22],[18,0.24],[19,0.27],[20,0.05],[21,0.08],[22,0.1],[23,0.13],[24,-0.09],[25,-0.06],[26,-0.04],[27,-0.01],[28,-0.23],[29,-0.2],[30,-0.18],[31,-0.15],[32,-0.37],[33,-0.34],[34,-0.31],[35,-0.29]],"tone":"main"},{"type":"dots","points":[[35,1]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[35,-0.29]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1],[16,-1,16,1],[20,-1,20,1],[24,-1,24,1],[28,-1,28,1],[32,-1,32,1],[36,-1,36,1],[40,-1,40,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95],[15,1],[16,0.78],[17,0.84],[18,0.95],[19,1],[20,0.78],[21,0.84],[22,0.95],[23,1],[24,0.78],[25,0.84],[26,0.95],[27,1],[28,0.78],[29,0.84],[30,0.95],[31,1],[32,0.78],[33,0.84],[34,0.95],[35,1],[36,0.78],[37,0.84],[38,0.95],[39,1],[40,0.78],[41,0.84],[42,0.95]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38],[15,0.41],[16,0.19],[17,0.22],[18,0.24],[19,0.27],[20,0.05],[21,0.08],[22,0.1],[23,0.13],[24,-0.09],[25,-0.06],[26,-0.04],[27,-0.01],[28,-0.23],[29,-0.2],[30,-0.18],[31,-0.15],[32,-0.37],[33,-0.34],[34,-0.31],[35,-0.29],[36,-0.51],[37,-0.48],[38,-0.45],[39,-0.43],[40,-0.65],[41,-0.62],[42,-0.59]],"tone":"main"},{"type":"dots","points":[[42,0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[42,-0.59]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-1,4,1],[8,-1,8,1],[12,-1,12,1],[16,-1,16,1],[20,-1,20,1],[24,-1,24,1],[28,-1,28,1],[32,-1,32,1],[36,-1,36,1],[40,-1,40,1],[44,-1,44,1],[48,-1,48,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.67],[6,0.78],[7,0.95],[8,0.73],[9,0.79],[10,0.9],[11,1],[12,0.78],[13,0.84],[14,0.95],[15,1],[16,0.78],[17,0.84],[18,0.95],[19,1],[20,0.78],[21,0.84],[22,0.95],[23,1],[24,0.78],[25,0.84],[26,0.95],[27,1],[28,0.78],[29,0.84],[30,0.95],[31,1],[32,0.78],[33,0.84],[34,0.95],[35,1],[36,0.78],[37,0.84],[38,0.95],[39,1],[40,0.78],[41,0.84],[42,0.95],[43,1],[44,0.78],[45,0.84],[46,0.95],[47,1],[48,0.78],[49,0.84]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,0.61],[5,0.63],[6,0.66],[7,0.69],[8,0.47],[9,0.49],[10,0.52],[11,0.55],[12,0.33],[13,0.35],[14,0.38],[15,0.41],[16,0.19],[17,0.22],[18,0.24],[19,0.27],[20,0.05],[21,0.08],[22,0.1],[23,0.13],[24,-0.09],[25,-0.06],[26,-0.04],[27,-0.01],[28,-0.23],[29,-0.2],[30,-0.18],[31,-0.15],[32,-0.37],[33,-0.34],[34,-0.31],[35,-0.29],[36,-0.51],[37,-0.48],[38,-0.45],[39,-0.43],[40,-0.65],[41,-0.62],[42,-0.59],[43,-0.57],[44,-0.79],[45,-0.76],[46,-0.73],[47,-0.7],[48,-0.93],[49,-0.9]],"tone":"main"},{"type":"dots","points":[[49,0.84]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[49,-0.9]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8]],"tone":"main"},{"type":"dots","points":[[7,0.82]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[7,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68]],"tone":"main"},{"type":"dots","points":[[14,0.9]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[14,0.68]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1],[18,-1,18,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9],[15,1],[16,1],[17,1],[18,0.78],[19,0.82],[20,0.9],[21,1]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68],[15,0.7],[16,0.72],[17,0.74],[18,0.52],[19,0.53],[20,0.55],[21,0.57]],"tone":"main"},{"type":"dots","points":[[21,1]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[21,0.57]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1],[18,-1,18,1],[24,-1,24,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9],[15,1],[16,1],[17,1],[18,0.78],[19,0.82],[20,0.9],[21,1],[22,1],[23,1],[24,0.78],[25,0.82],[26,0.9],[27,1],[28,1]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68],[15,0.7],[16,0.72],[17,0.74],[18,0.52],[19,0.53],[20,0.55],[21,0.57],[22,0.59],[23,0.61],[24,0.39],[25,0.4],[26,0.42],[27,0.44],[28,0.46]],"tone":"main"},{"type":"dots","points":[[28,1]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[28,0.46]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1],[18,-1,18,1],[24,-1,24,1],[30,-1,30,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9],[15,1],[16,1],[17,1],[18,0.78],[19,0.82],[20,0.9],[21,1],[22,1],[23,1],[24,0.78],[25,0.82],[26,0.9],[27,1],[28,1],[29,1],[30,0.78],[31,0.82],[32,0.9],[33,1],[34,1],[35,1]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68],[15,0.7],[16,0.72],[17,0.74],[18,0.52],[19,0.53],[20,0.55],[21,0.57],[22,0.59],[23,0.61],[24,0.39],[25,0.4],[26,0.42],[27,0.44],[28,0.46],[29,0.48],[30,0.26],[31,0.27],[32,0.29],[33,0.31],[34,0.33],[35,0.35]],"tone":"main"},{"type":"dots","points":[[35,0.35]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1],[18,-1,18,1],[24,-1,24,1],[30,-1,30,1],[36,-1,36,1],[42,-1,42,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9],[15,1],[16,1],[17,1],[18,0.78],[19,0.82],[20,0.9],[21,1],[22,1],[23,1],[24,0.78],[25,0.82],[26,0.9],[27,1],[28,1],[29,1],[30,0.78],[31,0.82],[32,0.9],[33,1],[34,1],[35,1],[36,0.78],[37,0.82],[38,0.9],[39,1],[40,1],[41,1],[42,0.78]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68],[15,0.7],[16,0.72],[17,0.74],[18,0.52],[19,0.53],[20,0.55],[21,0.57],[22,0.59],[23,0.61],[24,0.39],[25,0.4],[26,0.42],[27,0.44],[28,0.46],[29,0.48],[30,0.26],[31,0.27],[32,0.29],[33,0.31],[34,0.33],[35,0.35],[36,0.12],[37,0.14],[38,0.16],[39,0.18],[40,0.2],[41,0.22],[42,-0.01]],"tone":"main"},{"type":"dots","points":[[42,0.78]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[42,-0.01]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-1,6,1],[12,-1,12,1],[18,-1,18,1],[24,-1,24,1],[30,-1,30,1],[36,-1,36,1],[42,-1,42,1],[48,-1,48,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.82],[8,0.9],[9,1],[10,1],[11,1],[12,0.78],[13,0.82],[14,0.9],[15,1],[16,1],[17,1],[18,0.78],[19,0.82],[20,0.9],[21,1],[22,1],[23,1],[24,0.78],[25,0.82],[26,0.9],[27,1],[28,1],[29,1],[30,0.78],[31,0.82],[32,0.9],[33,1],[34,1],[35,1],[36,0.78],[37,0.82],[38,0.9],[39,1],[40,1],[41,1],[42,0.78],[43,0.82],[44,0.9],[45,1],[46,1],[47,1],[48,0.78],[49,0.82]],"tone":"bad"},{"type":"line","points":[[0,0.2],[1,0.42],[2,0.63],[3,0.83],[4,1],[5,1],[6,0.78],[7,0.8],[8,0.81],[9,0.83],[10,0.85],[11,0.87],[12,0.65],[13,0.66],[14,0.68],[15,0.7],[16,0.72],[17,0.74],[18,0.52],[19,0.53],[20,0.55],[21,0.57],[22,0.59],[23,0.61],[24,0.39],[25,0.4],[26,0.42],[27,0.44],[28,0.46],[29,0.48],[30,0.26],[31,0.27],[32,0.29],[33,0.31],[34,0.33],[35,0.35],[36,0.12],[37,0.14],[38,0.16],[39,0.18],[40,0.2],[41,0.22],[42,-0.01],[43,0.01],[44,0.03],[45,0.05],[46,0.07],[47,0.09],[48,-0.14],[49,-0.12]],"tone":"main"},{"type":"dots","points":[[49,0.82]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[49,-0.12]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Both start at 0.2. A loud gradient of 8.0 comes every 4 steps, else it is -1.","hi-Latn":"Dono 0.2 se shuru karte hain. Har 4 step par 8.0 ka bada gradient aata hai, warna -1."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[0,1,2,3,4,5],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[0,0],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Sum of gradients","value":"0.0"},{"label":"Plain x","value":"0.20","tone":"bad"},{"label":"Careful x","value":"0.20","tone":"main"}]},{"caption":{"en":"After 7 steps (loud: 1), plain is at 0.95 and careful at 0.69. The best end so far is -1.","hi-Latn":"7 steps ke baad, bade gradients: 1, plain 0.95 par aur careful 0.69 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[6,1,7,8,9,10],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[5.326,5.477],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Sum of gradients","value":"2.0"},{"label":"Plain x","value":"0.95","tone":"bad"},{"label":"Careful x","value":"0.69","tone":"main"}]},{"caption":{"en":"After 14 steps (loud: 3), plain is at 0.95 and careful at 0.38. The best end so far is -1.","hi-Latn":"14 steps ke baad, bade gradients: 3, plain 0.95 par aur careful 0.38 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[11,1,12,13,14,15],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[27.89,24.22],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"14"},{"label":"Sum of gradients","value":"13.0"},{"label":"Plain x","value":"0.95","tone":"bad"},{"label":"Careful x","value":"0.38","tone":"main"}]},{"caption":{"en":"After 21 steps (loud: 5), plain is at 0.84 and careful at 0.08. The best end so far is -1.","hi-Latn":"21 steps ke baad, bade gradients: 5, plain 0.84 par aur careful 0.08 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[16,1,17,18,19,20],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[50.6,39.6],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"21"},{"label":"Sum of gradients","value":"24.0"},{"label":"Plain x","value":"0.84","tone":"bad"},{"label":"Careful x","value":"0.08","tone":"main"}]},{"caption":{"en":"After 28 steps (loud: 7), plain is at 0.78 and careful at -0.23. The best end so far is -1.","hi-Latn":"28 steps ke baad, bade gradients: 7, plain 0.78 par aur careful -0.23 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[21,1,22,23,24,25],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[73.24,51.6],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"28"},{"label":"Sum of gradients","value":"35.0"},{"label":"Plain x","value":"0.78","tone":"bad"},{"label":"Careful x","value":"-0.23","tone":"main"}]},{"caption":{"en":"After 35 steps (loud: 8), plain is at 1.00 and careful at -0.29. The best end so far is -1.","hi-Latn":"35 steps ke baad, bade gradients: 8, plain 1.00 par aur careful -0.29 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[26,1,27,28,29,30],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[78.11,54.06],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"35"},{"label":"Sum of gradients","value":"37.0"},{"label":"Plain x","value":"1.00","tone":"bad"},{"label":"Careful x","value":"-0.29","tone":"main"}]},{"caption":{"en":"After 42 steps (loud: 10), plain is at 0.95 and careful at -0.59. The best end so far is -1.","hi-Latn":"42 steps ke baad, bade gradients: 10, plain 0.95 par aur careful -0.59 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[31,1,32,33,34,35],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[100.9,62.07],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"42"},{"label":"Sum of gradients","value":"48.0"},{"label":"Plain x","value":"0.95","tone":"bad"},{"label":"Careful x","value":"-0.59","tone":"main"}]},{"caption":{"en":"After 49 steps (loud: 12), plain is at 0.84 and careful at -0.90. The best end so far is -1.","hi-Latn":"49 steps ke baad, bade gradients: 12, plain 0.84 par aur careful -0.90 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[36,1,37,38,39,40],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[123.6,66.71],"range":[0,138],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"49"},{"label":"Sum of gradients","value":"59.0"},{"label":"Plain x","value":"0.84","tone":"bad"},{"label":"Careful x","value":"-0.90","tone":"main"}]}]},{"frames":[{"caption":{"en":"Both start at 0.2. A loud gradient of 12.0 comes every 6 steps, else it is -1.","hi-Latn":"Dono 0.2 se shuru karte hain. Har 6 step par 12.0 ka bada gradient aata hai, warna -1."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[0,1,2,3,4,5],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[0,0],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Sum of gradients","value":"0.0"},{"label":"Plain x","value":"0.20","tone":"bad"},{"label":"Careful x","value":"0.20","tone":"main"}]},{"caption":{"en":"After 7 steps (loud: 1), plain is at 0.82 and careful at 0.80. The best end so far is -1.","hi-Latn":"7 steps ke baad, bade gradients: 1, plain 0.82 par aur careful 0.80 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[41,1,42,43,44,45],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[14.14,14.14],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Sum of gradients","value":"6.0"},{"label":"Plain x","value":"0.82","tone":"bad"},{"label":"Careful x","value":"0.80","tone":"main"}]},{"caption":{"en":"After 14 steps (loud: 2), plain is at 0.90 and careful at 0.68. The best end so far is -1.","hi-Latn":"14 steps ke baad, bade gradients: 2, plain 0.90 par aur careful 0.68 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[46,1,47,48,49,50],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[26.83,25.98],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"14"},{"label":"Sum of gradients","value":"12.0"},{"label":"Plain x","value":"0.90","tone":"bad"},{"label":"Careful x","value":"0.68","tone":"main"}]},{"caption":{"en":"After 21 steps (loud: 3), plain is at 1.00 and careful at 0.57. The best end so far is -1.","hi-Latn":"21 steps ke baad, bade gradients: 3, plain 1.00 par aur careful 0.57 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[51,1,52,53,54,55],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[39.43,37.14],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"21"},{"label":"Sum of gradients","value":"18.0"},{"label":"Plain x","value":"1.00","tone":"bad"},{"label":"Careful x","value":"0.57","tone":"main"}]},{"caption":{"en":"After 28 steps (loud: 4), plain is at 1.00 and careful at 0.46. The best end so far is -1.","hi-Latn":"28 steps ke baad, bade gradients: 4, plain 1.00 par aur careful 0.46 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[56,1,57,58,59,60],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[51.93,47.63],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"28"},{"label":"Sum of gradients","value":"24.0"},{"label":"Plain x","value":"1.00","tone":"bad"},{"label":"Careful x","value":"0.46","tone":"main"}]},{"caption":{"en":"After 35 steps (loud: 5), plain is at 1.00 and careful at 0.35. The best end so far is -1.","hi-Latn":"35 steps ke baad, bade gradients: 5, plain 1.00 par aur careful 0.35 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[61,1,62,63,29,64],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[64.44,57.45],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"35"},{"label":"Sum of gradients","value":"30.0"},{"label":"Plain x","value":"1.00","tone":"bad"},{"label":"Careful x","value":"0.35","tone":"main"}]},{"caption":{"en":"After 42 steps (loud: 7), plain is at 0.78 and careful at -0.01. The best end so far is -1.","hi-Latn":"42 steps ke baad, bade gradients: 7, plain 0.78 par aur careful -0.01 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[65,1,66,67,68,69],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[102.9,82.44],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"42"},{"label":"Sum of gradients","value":"49.0"},{"label":"Plain x","value":"0.78","tone":"bad"},{"label":"Careful x","value":"-0.01","tone":"main"}]},{"caption":{"en":"After 49 steps (loud: 8), plain is at 0.82 and careful at -0.12. The best end so far is -1.","hi-Latn":"49 steps ke baad, bade gradients: 8, plain 0.82 par aur careful -0.12 par hai. Ab tak sabse achha sira -1 hai."},"panels":[{"type":"plot","x":[0,49],"y":[-1.15,1.15],"marks":[70,1,71,72,73,74],"xLabel":"step","yLabel":"x","title":{"en":"Square: plain. Circle: careful","hi-Latn":"Chaukor: plain. Gol: careful"}},{"type":"bars","names":["plain","careful"],"values":[115.7,89.47],"range":[0,129.2],"tones":["bad","main"],"title":{"en":"Regret so far","hi-Latn":"Ab tak ka regret"}}],"readouts":[{"label":"Step","value":"49"},{"label":"Sum of gradients","value":"55.0"},{"label":"Plain x","value":"0.82","tone":"bad"},{"label":"Careful x","value":"-0.12","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can Adam walk to the wrong end when a rare large gradient is the right one, and what repairs it?",
+    "back": "Its average of squares forgets the large gradient, so the many small ones get a larger rate. Keep the largest average seen so far (AMSGrad): the rate never rises again."
+  },
+  "related": [
+    "ml-first-steps-too-small",
+    "ml-forget-the-old-steep-road",
+    "ml-what-was-lost-on-resume"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kabhi kabhi aane wala bada gradient",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `R steps lo hi lr b1 b2 eps` hai, jisme `R` runs ki ginti hai. Phir `R` lines aati hain, har run ki ek: `loud quiet period phase start`.",
+      "output_format": "Har run ke liye ek line mein 6 decimals ke chaar numbers: plain ka aakhri, careful ka aakhri, plain ka regret, careful ka regret. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ R ≤ 5000, 1 ≤ steps ≤ 2000`\n- `the sum of R · steps over all cases ≤ 10000000`\n- `0 ≤ loud, quiet ≤ 100, 1 ≤ period ≤ 1000, 0 ≤ phase < period`\n- `-10 ≤ lo < hi ≤ 10, lo ≤ start ≤ hi`\n- `0 < lr ≤ 1, 0 ≤ b1, b2 < 1, 0.00000001 ≤ eps ≤ 0.1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek run aur ek step hamesha hota hai.",
+        "ties": "Kisi run ke gradients ka sum 0 ho to har fixed point ka sum 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do averages ke alawa careful walker ko step se step tak kaunsa ek number saath rakhna hoga, taaki use kabhi peeche na dekhna pade?",
+        "Averages is par nirbhar nahi ki walkers kahan khade hain, isliye dono unhe baant lete hain. Range ki wajah se steps ek ke baad ek hi honge, par runs ek doosre par nirbhar nahi.",
+        "Steps par loop chalao aur har cheez ko runs par ek array rakho. Sabse achhe fixed point ke liye sirf gradients ka sum chahiye: losses ka sum x mein seedhi line hai, isliye range ka ek sira sabse achha hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run ko alag se, ek ek step karke, saade numbers ke saath chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf steps par loop chalao aur saare runs ek saath update karo; careful walker ab tak ka sabse bada v rakhta hai, jo ab tak ke sabse chhote rate ke barabar hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 1 ke gradients -1, 4, -1 hain, isliye v 0.75, 12.1875, 3.796875 hai. Do steps ke baad dono walkers 0.0045 par hain. Aakhri plain step 0.5 / 1.9486 = 0.2566 hai, par careful rate 0.5 / 3.4911 par hi rehta hai, yaani 0.1432 ka step. Run 2 mein har step par gradient 1 hai."
+            },
+            {
+              "explanation": "Har 6 steps mein ek gradient 12 hai aur paanch -1 hain, isliye kul dhakka x ko neeche le jaata hai aur -1 sabse achha point hai. Plain walker phir bhi 1 ke paas khatam hota hai. Careful -1 tak pahunchta hai aur uska regret bahut kam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "-1 se 1 tak ki patti par 49 steps mein do walkers. Khadi lines batati hain ki bada gradient kab aata hai. Ek walker galat sire ki taraf jaata hai, doosra sahi sire ki taraf, aur bars dono ka regret dikhate hain. Buttons badalte hain ki bada gradient kitni baar aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab kabhi kabhi aane wala bada gradient sahi ho, tab Adam galat sire par kyun jaata hai, aur ilaaj kya hai?",
+        "back": "Uska squares ka average bade gradient ko bhool jaata hai, isliye chhote gradients ko bada rate milta hai. Ab tak ka sabse bada average rakho (AMSGrad): rate phir kabhi nahi badhta."
+      }
+    }
+  }
+}
