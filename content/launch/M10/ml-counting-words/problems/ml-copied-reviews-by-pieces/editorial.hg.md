@@ -33,7 +33,7 @@ cold lassi
 
 ### Brute force
 
-Har piece ko seedhe loops se hash karo. 100,000 pieces aur 64 rules par ye 6.4 million dheeme steps hain, aur pairs ka kaam alag.
+Har piece ko seedhe loops se hash karo. 400,000 pieces aur 128 rules par ye lagbhag 51 million dheeme steps hain, aur pairs ka kaam alag.
 
 ### Optimal
 

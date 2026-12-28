@@ -1,17 +1,12 @@
 Model ke weights pata hote hain, par layer se guzarne wali values har input ke saath badalti hain. Unka ruler tay karne se pehle hum kuch **calibration batches** chala kar dekhte hain. Ek ajeeb value ruler ko bigaad sakti hai, isliye hum `lo` se `hi` tak ki range chunne ke teen tareeke compare karte hain:
 
 1. **all-time**: `lo` saare batches ki sabse chhoti value hai, `hi` sabse badi.
-2. **moving average**: pehle batch ki sabse chhoti aur sabse badi value se shuru karo. Uske baad har batch ke liye, kram se, uski apni sabse chhoti aur sabse badi value milao:
-
-$$lo = m \cdot lo + (1 - m) \cdot \min(batch)$$
-
-$$hi = m \cdot hi + (1 - m) \cdot \max(batch)$$
-
+2. **moving average**: pehle batch ki sabse chhoti aur sabse badi value se shuru karo. Uske baad har batch ke liye, kram se, uski apni sabse chhoti aur sabse badi value milao: $\mathrm{lo} = m \cdot \mathrm{lo} + (1 - m) \cdot \min(\mathrm{batch})$ aur $\mathrm{hi} = m \cdot \mathrm{hi} + (1 - m) \cdot \max(\mathrm{batch})$.
 3. **percentile**: saare batches ki values ek saath rakho aur sort karo. `lo` `p`-th percentile hai aur `hi` `(100 - p)`-th. $N$ values ko 0 se number do, to $q$-th percentile jagah $(N - 1) \cdot q / 100$ par hota hai; do jagahon ke beech wo unki values ko jodne wali seedhi line par hota hai (`np.percentile` ka default).
 
 Ant mein teeno ranges ko itna **badhao ki 0 andar ho**: `lo` ban jaata hai `lo` aur 0 mein se chhota, `hi` ban jaata hai `hi` aur 0 mein se bada. `b` bits ke liye scale hai
 
-$$scale = \frac{hi - lo}{2^b - 1}$$
+$$\mathrm{scale} = \frac{\mathrm{hi} - \mathrm{lo}}{2^b - 1}$$
 
 ya 1, agar `lo` aur `hi` dono 0 hain. Phir `unseen` ko dekho, yaani baad mein aayi values. Value **cut off** hai agar wo badhai hui range ke `lo - 1e-9` se neeche ya `hi + 1e-9` se upar hai.
 

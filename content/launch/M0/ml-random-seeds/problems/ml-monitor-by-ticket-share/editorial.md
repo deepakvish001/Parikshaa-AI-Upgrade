@@ -33,7 +33,7 @@ Tickets 2, 0, 3, 3 end at 2, 2, 5, 8. For `u` = 0.25 the place is 2. The first e
 
 ### Brute force
 
-Write out one entry for each ticket and read the entry at the place. With 40,000 children and up to 10,000 tickets each, that list could have 400 million entries.
+Write out one entry for each ticket and read the entry at the place. With 40,000 children and up to 10,000 tickets each, that list could have 400 million entries. Adding up from the first child again for every day needs no list, but 40,000 days times 40,000 children is far too many steps.
 
 ### Optimal
 

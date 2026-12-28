@@ -6,6 +6,6 @@ Ek shed se doosre tak `x` MB ka parcel bhejne mein `a + x / B` ms lagte hain: be
 
 **Circle tareeka.** Sheds ek circle mein khade hain aur har table `S / k` MB ke `k` barabar tukdon mein kati hai. Har round mein har shed ek tukda agle shed ko bhejta hai. Pehle `k - 1` rounds mein aane wala tukda joda jaata hai; uske baad ke `k - 1` rounds mein use sirf jagah par rakha jaata hai.
 
-**`belt_times(k, a, B, c, sizes)` likho.** `sizes` `S` ki values ka 1-D float array hai. Har size ke liye knock-out tareeke ka time, har size ke liye circle tareeke ka time, dono arrays mein, aur **switch size** return karo: sabse chhota `S ≥ 0` jis par dono tareeke barabar time lete hain. `k = 1` par kuch nahi bhejna, isliye dono times aur switch size 0 hain. `S = 0` wali table bhi apne parcel bhejta hai, aur har ek ka `a` tab bhi lagta hai.
+**`belt_times(k, a, B, c, sizes)` likho.** `sizes` `S` ki values ka 1-D float array hai. Har size ke liye knock-out tareeke ka time, har size ke liye circle tareeke ka time, dono arrays mein, aur **switch size** return karo: sabse chhota `S ≥ 0` jis par dono tareeke barabar time lete hain. `k = 1` par kuch nahi bhejna, isliye dono times aur switch size 0 hain. `S = 0` wali table bhi apne parcel bhejti hai, aur har ek ka `a` tab bhi lagta hai.
 
 Pehle kaagaz par nikaalo. `k` bada ho sakta hai, aur sizes bahut saare.

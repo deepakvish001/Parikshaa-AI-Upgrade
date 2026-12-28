@@ -22,6 +22,8 @@ for _ in range(t):
         b = 1
     if kind == "full":
         b, n, d, k = 2, 2000, 20, 2000
+    if kind == "oneclass":
+        b, n, d, k = 1, 2000, 40, 2000
     if kind == "many":
         b, n, d, k = 100, 40, 20, 40
     if kind == "bigsquare":

@@ -25,6 +25,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { toleranceFor } from "./content-tolerance.mjs";
+import { readWords, withWords } from "./scene-words.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CARDS = join(ROOT, "docs", "content", "briefs", "CHAPTER-CARDS-S6-S12.md");
@@ -515,13 +516,14 @@ function runPython(source, input, where) {
 const { guardScene } = await import("../packages/core/dist/scene.js").catch(() => ({ guardScene: () => bad("viz: run `npm run build` once first") }));
 /** Where the scene goes in item.json: on one line, or its thousands of numbers would each have their own. */
 const SCENE_PLACE = "@@scene@@";
+const SCENE_WORDS = readWords();
 const SCENE_KIT = readFileSync(join(ROOT, "docs", "content", "tools", "scene_kit.py"), "utf8");
 
 /**
  * The interactive picture under the statement: `=== viz` is Python on top of the scene kit, run here and checked by the
  * guard the page uses (packages/core/src/scene.ts). Its first lines are `alt_en:` and `alt_hg:`, what it shows in words.
  */
-function sceneOf(body, library) {
+function sceneOf(body, library, slug) {
   const m = /^alt_en: (.+)\nalt_hg: (.+)\n([\s\S]+)$/.exec(body) ?? bad('viz: the first two lines are "alt_en: ..." and "alt_hg: ...", then the program');
   for (const alt of [m[1], m[2]]) if (alt.trim().length < 40) bad("viz: an alt says in a sentence or two what the picture shows and what moves (40 letters or more)");
   if (/\brandom\b/.test(m[3]) && !/seed|default_rng\(\d/.test(m[3])) bad("viz: random numbers need a fixed seed");
@@ -533,6 +535,8 @@ function sceneOf(body, library) {
   } catch {
     bad("viz: call scene(...) once and print nothing else");
   }
+  // The short names in Hinglish too (scene-words.mjs): one the dictionary lacks stays English, and its own list names it.
+  doc = guardScene(doc).ok ? withWords(doc, SCENE_WORDS, slug).doc : doc;
   const checked = guardScene(doc);
   if (!checked.ok) bad(`viz: ${checked.error}`);
   return { json: JSON.stringify(doc), en: m[1].trim(), hg: m[2].trim() };
@@ -724,7 +728,7 @@ export function make(text, place, { runSamples = true } = {}) {
   const steps = one("dry", place.language !== undefined);
   const visual = steps === null ? null : dryRun(steps, `${meta.slug.slice(0, 30).replace(/-+$/, "")}-run`);
   const drawn = one("viz", place.of?.family !== "ml");
-  const picture = drawn === null ? null : sceneOf(drawn, place.library);
+  const picture = drawn === null ? null : sceneOf(drawn, place.library, meta.slug);
   const visuals = [...(visual === null ? [] : [visual.en]), ...(picture === null ? [] : [{ id: "scene", kind: "scene", alt: picture.en, data: SCENE_PLACE }])];
   const visualsHg = [...(visual === null ? [] : [visual.hg]), ...(picture === null ? [] : [{ id: "scene", alt: picture.hg }])];
   const cost = { time: optimal.time, space: optimal.space };

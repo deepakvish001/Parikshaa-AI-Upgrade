@@ -6,7 +6,7 @@ $$z_t = F z_{t-1} + w_t, \quad y_t = \text{level}_t + e_t$$
 
 So the new level is the old level plus the trend, and the trend stays. The small shocks in $w_t$ have mean 0 and are independent: the one on the level has variance `shake`, the one on the trend has variance `bend`. The reading $y_t$ has an error $e_t$ with mean 0 and variance `noise`. All errors are normal.
 
-What we believe is a mean $\mu$ (2 numbers: $\mu_0$ for the level, $\mu_1$ for the trend) and a covariance table $P$ (2 by 2). **Before the reading of day 0**, $\mu = (\text{level0}, \text{trend0})$ and $P$ has `spread` twice on its diagonal and 0 elsewhere. Each step below replaces both; a prime marks the new value, which the next step then uses.
+What we believe is a mean $\mu$ (2 numbers: $\mu_0$ for the level, $\mu_1$ for the trend) and a covariance table $P$ (2 by 2). **Before the reading of day 0**, $\mu = (\text{level0}, \text{trend0})$ and $P$ has `spread` in both places on its diagonal and 0 elsewhere. Each step below replaces both; a prime marks the new value, which the next step then uses.
 
 **1. Move**, on every day but day 0, also when the counter is broken. $Q$ has `shake` and `bend` on its diagonal and 0 elsewhere:
 

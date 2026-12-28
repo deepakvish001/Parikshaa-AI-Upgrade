@@ -12,4 +12,4 @@ $$\sum_{m=1}^{n} \text{score}_{\text{head}(m),\, m}$$
 
 **Write `best_tree(score)`.** Return the largest total of an allowed tree and the list of the heads of words `1` to `n`. If several trees share the largest total, any one of them is accepted. Do not change `score`.
 
-`n` can be 300, so three nested Python loops over spans and cuts are risky. The program around your function reads the cases and prints the results.
+`n` can be 500, so three nested Python loops over spans and cuts are too slow. The program around your function reads the cases and prints the results.

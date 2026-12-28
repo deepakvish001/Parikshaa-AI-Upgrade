@@ -32,7 +32,7 @@ Round 1 mein 8 jawab aur 6 points hain: 0.75. Round 2 mein 2 jawab aur 1 point: 
 
 ### Brute force
 
-Jodi dar jodi chalo, har faisle ka vijeta nikalo aur gino. Logic wahi hai, par 240,000 faisle ek ek karke Python mein dheeme hain.
+Jodi dar jodi chalo, har faisle ka vijeta nikalo aur gino. Logic wahi hai, par 240,000 faisle ek ek karke kuch array steps se kahin zyada time lete hain.
 
 ### Optimal
 

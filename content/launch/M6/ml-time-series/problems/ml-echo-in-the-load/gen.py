@@ -13,7 +13,7 @@ for _ in range(t):
     if kind == "full":
         p, s = 24, 200
     if kind == "deep":
-        p, s = 500, 200
+        p, s = 1000, 200
     if kind == "order":
         p = min(m - 1, 6)
     if kind == "equal":

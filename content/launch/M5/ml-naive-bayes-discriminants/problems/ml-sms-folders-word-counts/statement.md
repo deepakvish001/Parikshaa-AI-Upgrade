@@ -12,6 +12,6 @@ $$s_c = \log \frac{n_c}{n} + \sum_{w} \log p_{c,w}$$
 
 A folder without any training SMS can never be chosen. If no word is left, only the folder shares decide.
 
-**Write `sort_texts(texts, labels, K, alpha, new)`.** `texts` and `new` are lists of strings and `labels` holds the folder numbers, `0` to `K - 1`. Return three things for each new SMS: the chosen folder, its score (natural logs), and how many of its words were skipped. Scores within `0.000000001` of the largest count as equal, and then the **smallest** folder number wins.
+**Write `sort_texts(texts, labels, K, alpha, new)`.** `texts` and `new` are lists of strings and `labels` holds the folder numbers, `0` to `K - 1`. Return three things for each new SMS: the chosen folder, its score (natural logs), and how many of its words were skipped, repeats included. Scores within `0.000000001` of the largest count as equal, and then the **smallest** folder number wins.
 
 The program around your function reads the cases and prints the results.

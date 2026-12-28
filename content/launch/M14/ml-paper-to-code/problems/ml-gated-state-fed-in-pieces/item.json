@@ -1,0 +1,484 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-gated-state-fed-in-pieces",
+  "version": 1,
+  "title": "A block that decides how much to forget",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sequence-models",
+      "state-space"
+    ],
+    "patterns": [
+      "selective-scan",
+      "streaming-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, weights and tests, about the block of Mamba (Albert Gu and Tri Dao, \"Mamba: Linear-Time Sequence Modeling with Selective State Spaces\", 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `D E N K Q P` (`P` is the number of pieces) and a line with the `P` lengths. Then come the weights, row by row: `Win` (`D` rows of `2E`), `F` (`E` rows of `K`), `f` (one row of `E`), `Wx` (`E` rows of `Q + 2N`), `Wd` (`Q` rows of `E`), `w` (one row of `E`), `G` (`E` rows of `N`), `s` (one row of `E`), `Wout` (`E` rows of `D`). Last come the rows of `X`, `D` numbers each, for all pieces in order.",
+  "output_format": "For every piece one line: the mean step, the size of the memory, then the `D` numbers of the output row. All numbers have 8 decimals. A difference up to `0.000001` is accepted (relative for values above 1).",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ D ≤ 16`, `1 ≤ E ≤ 256`, `1 ≤ N ≤ 32`\n- `1 ≤ K ≤ 8`, `1 ≤ Q ≤ 8`, `1 ≤ P ≤ 300`\n- every piece has at least `1` row, and `L`, all rows of a case together, is at most `3000`\n- the sum of `E · N · L` over all cases is at most `25000000`\n- every weight and input is from `-20` to `20`, with at most `4` decimals; entries of `G` are at most `5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one piece, and every piece has at least one row.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, relative for values above 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-tail.py"
+      },
+      "expect": "WA",
+      "why": "Hands on the memory but starts every piece's look back with zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-round-kernel.py"
+      },
+      "expect": "WA",
+      "why": "Lets the first weight meet the current value, as a textbook convolution would."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-hold-for-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Uses the exact zero-order hold for the input too, although the text takes the simplified form."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-sigmoid-gate.py"
+      },
+      "expect": "WA",
+      "why": "Gates with a sigmoid, so the gate branch can close the output but never turn its sign or scale it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cell-by-cell.py"
+      },
+      "expect": "TLE",
+      "why": "Right, but it updates every memory cell of every channel in plain loops."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 2\n1 1\n1 1\n1\n0\n0 1 1\n1\n0\n0\n0\n1\n1\n1\n",
+          "expected": "0.69314718 0.37045019 0.19798586\n0.69314718 0.55567528 0.29697879\n",
+          "explanation": "Every value inside is silu(1) = 0.731059. The step is softplus(0) = 0.693147, so half of the memory stays each time. The first write is 0.693147 · 0.731059 · 0.731059 = 0.370450, and the second memory is 0.185225 + 0.370450 = 0.555675. The output is that times 0.731059 twice, for C and for the gate."
+        },
+        {
+          "input": "1\n2 2 2 3 1 3\n2 1 2\n1 0.5 -1 0.5\n0 1 0.5 1\n0.5 0 1\n-0.5 0.25 1\n0 0.1\n0.5 1 0 1 0.5\n-0.5 0 1 0.5 1\n1 -1\n0 -1\n0 0.7\n0 0.7\n1 0.5\n1 0\n0.5 1\n1 0\n0 1\n1 1\n-1 0.5\n2 -1\n",
+          "expected": "0.50023576 0.51223340 0.39350895 0.66177424\n0.49745482 1.86963130 0.98237863 4.05478686\n0.64849884 8.27709757 -3.73437828 0.00000000\n",
+          "explanation": "Five rows in pieces of 2, 1 and 2. With K = 3 the second piece, a single row, needs both rows of the first piece."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n1\n2 -1\n0.5\n0.3\n1 -1 2\n0.5\n-0.5\n0\n1\n1\n1.5\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n1 1 2 4 1 1\n2\n1 1\n9 9 0.5 1\n0\n1 1 0 0 1\n1\n0\n0 1\n0\n2\n1\n-1\n",
+          "note": "the window is longer than the sequence"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 1 2\n2 1\n10 2\n5 5\n0\n20 1 1\n20\n0\n5\n1\n1\n2\n1\n3\n",
+          "note": "largest numbers: the plain formula of softplus overflows"
+        },
+        {
+          "input": "1\n1 1 1 8 1 10\n1 1 1 1 1 1 1 1 1 1\n1 1\n1 2 3 -4 5 -6 7 0.5\n0.1\n0.1 0.5 0.5\n1\n-1\n-2\n0.5\n1\n1\n0.5\n-1\n2\n0.3\n0\n-0.7\n1\n1\n-2\n",
+          "note": "pieces of one row and a window of eight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 1 2\n1 2\n1 2 3 4\n4 3 2 1\n1 1\n1 1\n0.5 -0.5\n1 1 1\n1 2 3\n1 1\n0 0\n0\n1\n1 1\n1 0\n0 1\n0 0\n0 0\n0 0\n",
+          "note": "all inputs are zero: only the biases speak"
+        },
+        {
+          "input": "1\n1 2 2 2 1 2\n3 2\n1 -1 1 1\n1 1\n0.5 1\n0 0\n0.1 1 0 0 1\n0.1 0 1 1 0\n1 1\n-15 -20\n0 1\n1 0\n0 0\n1\n1\n1\n2\n-1\n0.5\n1\n",
+          "note": "very short steps: the memory keeps all and writes little"
+        },
+        {
+          "input": "1\n1 1 2 1 1 2\n2 2\n1 1\n1\n0\n1 1 -1 0.5 1\n2\n20\n2 5\n0.5\n1\n1\n2\n-1\n0.5\n",
+          "note": "very long steps: the memory keeps nothing"
+        },
+        {
+          "input": "1\n2 1 2 1 2 3\n1 1 2\n1 1\n-1 2\n2\n-0.5\n1 0.5 1 -1 0.5 1\n1\n-1\n0\n0 1\n1\n1 -1\n1 0\n0 1\n1 1\n-1 2\n",
+          "note": "a window of one has no tail"
+        },
+        {
+          "input": "1\n1 1 1 2 1 1\n3\n-20 1\n20 20\n-20\n1 1 1\n1\n0\n0\n1\n1\n20\n-0.1\n1\n",
+          "note": "a far negative main branch: silu is almost 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          4,
+          5,
+          4,
+          5,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          3,
+          5,
+          4,
+          6,
+          10,
+          "ones"
+        ],
+        [
+          13,
+          12,
+          4,
+          4,
+          5,
+          4,
+          14,
+          "short"
+        ],
+        [
+          14,
+          12,
+          4,
+          4,
+          5,
+          4,
+          14,
+          "long"
+        ],
+        [
+          15,
+          10,
+          3,
+          6,
+          3,
+          5,
+          14,
+          "wide"
+        ],
+        [
+          16,
+          6,
+          4,
+          6,
+          5,
+          8,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8,
+          256,
+          32,
+          4,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          16,
+          128,
+          16,
+          8,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8,
+          250,
+          32,
+          4,
+          3000,
+          "full"
+        ],
+        [
+          32,
+          1,
+          4,
+          64,
+          16,
+          8,
+          1800,
+          "crumbs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the whole sequence work as one piece. Then cut it in two and compare: which values from before the cut does the second piece still need?",
+    "Two things cross a cut: the memory, and the last few rows of the main branch before `silu`. A piece can be shorter than `K - 1`, so the new tail may still hold rows of an older piece.",
+    "Put the tail in front of the new rows, take all windows of length `K`, and keep the last `K - 1` rows of that longer table. Work out steps, `B` and `C` for all rows at once; only the update of `h` needs a loop over time, on whole `(E, N)` arrays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L E (D + K + Q + N))",
+      "space": "O(L D + E N)",
+      "summary": "Ignore the pieces: walk over the whole sequence row by row, channel by channel and memory cell by memory cell, and print where a piece ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L E (D + K + Q + N))",
+      "space": "O(L (D + E K) + E N)",
+      "summary": "Everything but the memory is worked out for all rows of a piece at once; the memory is one loop over time with whole arrays, and the tail and the memory go on to the next piece."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The parts of one step: the last three inputs run into a mixed value, that value sets a step size, and the old memory becomes the new one, with the kept part written on the arrow. A plot shows how much of each earlier write is still there. A control makes the steps shorter or longer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"steps","kind":"choice","label":{"en":"Step sizes","hi-Latn":"Step sizes"},"values":[{"en":"short","hi-Latn":"chhote"},{"en":"middle","hi-Latn":"beech"},{"en":"long","hi-Latn":"lambe"}],"start":1}],"marks":[{"type":"dots","points":[[1,0.1451]],"tone":"main","big":true},{"type":"line","points":[[1,0.1451],[2,0.1338]],"tone":"mute"},{"type":"dots","points":[[2,0.001657]],"tone":"main","big":true},{"type":"line","points":[[1,0.1451],[2,0.1338],[3,0.1202]],"tone":"mute"},{"type":"line","points":[[2,0.001657],[3,0.001489]],"tone":"mute"},{"type":"dots","points":[[3,0.02267]],"tone":"main","big":true},{"type":"line","points":[[1,0.1451],[2,0.1338],[3,0.1202],[4,0.07449]],"tone":"mute"},{"type":"line","points":[[2,0.001657],[3,0.001489],[4,0.0009226]],"tone":"mute"},{"type":"line","points":[[3,0.02267],[4,0.01404]],"tone":"mute"},{"type":"dots","points":[[4,0.6426]],"tone":"main","big":true},{"type":"line","points":[[1,0.1451],[2,0.1338],[3,0.1202],[4,0.07449],[5,0.06587]],"tone":"mute"},{"type":"line","points":[[2,0.001657],[3,0.001489],[4,0.0009226],[5,0.0008158]],"tone":"mute"},{"type":"line","points":[[3,0.02267],[4,0.01404],[5,0.01242]],"tone":"mute"},{"type":"line","points":[[4,0.6426],[5,0.5682]],"tone":"mute"},{"type":"dots","points":[[5,0.03829]],"tone":"main","big":true},{"type":"line","points":[[1,0.1451],[2,0.1338],[3,0.1202],[4,0.07449],[5,0.06587],[6,0.05522]],"tone":"mute"},{"type":"line","points":[[2,0.001657],[3,0.001489],[4,0.0009226],[5,0.0008158],[6,0.0006839]],"tone":"mute"},{"type":"line","points":[[3,0.02267],[4,0.01404],[5,0.01242],[6,0.01041]],"tone":"mute"},{"type":"line","points":[[4,0.6426],[5,0.5682],[6,0.4763]],"tone":"mute"},{"type":"line","points":[[5,0.03829],[6,0.0321]],"tone":"mute"},{"type":"dots","points":[[6,0.1004]],"tone":"main","big":true},{"type":"dots","points":[[1,0.4957]],"tone":"main","big":true},{"type":"line","points":[[1,0.4957],[2,0.3594]],"tone":"mute"},{"type":"dots","points":[[2,0.00656]],"tone":"main","big":true},{"type":"line","points":[[1,0.4957],[2,0.3594],[3,0.2387]],"tone":"mute"},{"type":"line","points":[[2,0.00656],[3,0.004357]],"tone":"mute"},{"type":"dots","points":[[3,0.08678]],"tone":"main","big":true},{"type":"line","points":[[1,0.4957],[2,0.3594],[3,0.2387],[4,0.0636]],"tone":"mute"},{"type":"line","points":[[2,0.00656],[3,0.004357],[4,0.001161]],"tone":"mute"},{"type":"line","points":[[3,0.08678],[4,0.02312]],"tone":"mute"},{"type":"dots","points":[[4,1.775]],"tone":"main","big":true},{"type":"line","points":[[1,0.4957],[2,0.3594],[3,0.2387],[4,0.0636],[5,0.04008]],"tone":"mute"},{"type":"line","points":[[2,0.00656],[3,0.004357],[4,0.001161],[5,0.0007317]],"tone":"mute"},{"type":"line","points":[[3,0.08678],[4,0.02312],[5,0.01457]],"tone":"mute"},{"type":"line","points":[[4,1.775],[5,1.118]],"tone":"mute"},{"type":"dots","points":[[5,0.1437]],"tone":"main","big":true},{"type":"line","points":[[1,0.4957],[2,0.3594],[3,0.2387],[4,0.0636],[5,0.04008],[6,0.0215]],"tone":"mute"},{"type":"line","points":[[2,0.00656],[3,0.004357],[4,0.001161],[5,0.0007317],[6,0.0003925]],"tone":"mute"},{"type":"line","points":[[3,0.08678],[4,0.02312],[5,0.01457],[6,0.007817]],"tone":"mute"},{"type":"line","points":[[4,1.775],[5,1.118],[6,0.6]],"tone":"mute"},{"type":"line","points":[[5,0.1437],[6,0.07708]],"tone":"mute"},{"type":"dots","points":[[6,0.3545]],"tone":"main","big":true},{"type":"dots","points":[[1,1.38]],"tone":"main","big":true},{"type":"line","points":[[1,1.38],[2,0.419]],"tone":"mute"},{"type":"dots","points":[[2,0.02432]],"tone":"main","big":true},{"type":"line","points":[[1,1.38],[2,0.419],[3,0.1032]],"tone":"mute"},{"type":"line","points":[[2,0.02432],[3,0.005992]],"tone":"mute"},{"type":"dots","points":[[3,0.2971]],"tone":"main","big":true},{"type":"line","points":[[1,1.38],[2,0.419],[3,0.1032],[4,0.005847]],"tone":"mute"},{"type":"line","points":[[2,0.02432],[3,0.005992],[4,0.0003394]],"tone":"mute"},{"type":"line","points":[[3,0.2971],[4,0.01683]],"tone":"mute"},{"type":"dots","points":[[4,3.852]],"tone":"main","big":true},{"type":"line","points":[[1,1.38],[2,0.419],[3,0.1032],[4,0.005847],[5,0.001285]],"tone":"mute"},{"type":"line","points":[[2,0.02432],[3,0.005992],[4,0.0003394],[5,0.0000746]],"tone":"mute"},{"type":"line","points":[[3,0.2971],[4,0.01683],[5,0.003699]],"tone":"mute"},{"type":"line","points":[[4,3.852],[5,0.8467]],"tone":"mute"},{"type":"dots","points":[[5,0.4715]],"tone":"main","big":true},{"type":"line","points":[[1,1.38],[2,0.419],[3,0.1032],[4,0.005847],[5,0.001285],[6,0.0002064]],"tone":"mute"},{"type":"line","points":[[2,0.02432],[3,0.005992],[4,0.0003394],[5,0.0000746],[6,0.00001198]],"tone":"mute"},{"type":"line","points":[[3,0.2971],[4,0.01683],[5,0.003699],[6,0.0005939]],"tone":"mute"},{"type":"line","points":[[4,3.852],[5,0.8467],[6,0.136]],"tone":"mute"},{"type":"line","points":[[5,0.4715],[6,0.07572]],"tone":"mute"},{"type":"dots","points":[[6,1.041]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Position 1: the memory was empty. The step is 0.21 and 0.15 is written.","hi-Latn":"Position 1: memory khaali thi. Step 0.21 hai aur 0.15 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a2","x":0.7,"y":0.1,"text":"1.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.69","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.21","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.00","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.15","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.81","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[0],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.21","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.15","tone":"second"},{"label":"Memory","value":"0.15","tone":"main"}]},{"caption":{"en":"Position 2: the step is 0.08, so 0.92 of the old memory 0.15 stays, and 0.00 is written.","hi-Latn":"Position 2: step 0.08 hai, isliye purani memory 0.15 ka 0.92 hissa rehta hai, aur 0.00 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"1.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.4","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.02","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.08","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.15","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.14","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.92","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[1,2],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.08","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.00","tone":"second"},{"label":"Memory","value":"0.14","tone":"main"}]},{"caption":{"en":"Position 3: the step is 0.11, so 0.90 of the old memory 0.14 stays, and 0.02 is written.","hi-Latn":"Position 3: step 0.11 hai, isliye purani memory 0.14 ka 0.90 hissa rehta hai, aur 0.02 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"1.2","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.3","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.21","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.11","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.14","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.14","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.90","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[3,4,5],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.11","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.02","tone":"second"},{"label":"Memory","value":"0.14","tone":"main"}]},{"caption":{"en":"Position 4: the step is 0.48, so 0.62 of the old memory 0.14 stays, and 0.64 is written.","hi-Latn":"Position 4: step 0.48 hai, isliye purani memory 0.14 ka 0.62 hissa rehta hai, aur 0.64 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"0.3","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"2.0","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 1.34","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.48","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.14","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.73","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.62","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[6,7,8,9],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.48","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.64","tone":"second"},{"label":"Memory","value":"0.73","tone":"main"}]},{"caption":{"en":"Position 5: the step is 0.12, so 0.88 of the old memory 0.73 stays, and 0.04 is written.","hi-Latn":"Position 5: step 0.12 hai, isliye purani memory 0.73 ka 0.88 hissa rehta hai, aur 0.04 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.3","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"2.0","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.31","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.12","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.73","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.69","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.88","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[10,11,12,13,14],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.12","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.04","tone":"second"},{"label":"Memory","value":"0.69","tone":"main"}]},{"caption":{"en":"Position 6: the step is 0.18, so 0.84 of the old memory 0.69 stays, and 0.10 is written.","hi-Latn":"Position 6: step 0.18 hai, isliye purani memory 0.69 ka 0.84 hissa rehta hai, aur 0.10 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"2.0","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.6","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.57","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.18","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.69","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.68","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.84","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[15,16,17,18,19,20],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.18","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.10","tone":"second"},{"label":"Memory","value":"0.68","tone":"main"}]}]},{"frames":[{"caption":{"en":"Position 1: the memory was empty. The step is 0.71 and 0.50 is written.","hi-Latn":"Position 1: memory khaali thi. Step 0.71 hai aur 0.50 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a2","x":0.7,"y":0.1,"text":"1.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.69","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.71","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.00","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.50","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.49","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[21],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.71","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.50","tone":"second"},{"label":"Memory","value":"0.50","tone":"main"}]},{"caption":{"en":"Position 2: the step is 0.32, so 0.72 of the old memory 0.50 stays, and 0.01 is written.","hi-Latn":"Position 2: step 0.32 hai, isliye purani memory 0.50 ka 0.72 hissa rehta hai, aur 0.01 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"1.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.4","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.02","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.32","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.50","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.37","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.72","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[22,23],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.32","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.01","tone":"second"},{"label":"Memory","value":"0.37","tone":"main"}]},{"caption":{"en":"Position 3: the step is 0.41, so 0.66 of the old memory 0.37 stays, and 0.09 is written.","hi-Latn":"Position 3: step 0.41 hai, isliye purani memory 0.37 ka 0.66 hissa rehta hai, aur 0.09 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"1.2","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.3","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.21","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.41","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.37","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.33","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.66","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[24,25,26],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.41","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.09","tone":"second"},{"label":"Memory","value":"0.33","tone":"main"}]},{"caption":{"en":"Position 4: the step is 1.32, so 0.27 of the old memory 0.33 stays, and 1.77 is written.","hi-Latn":"Position 4: step 1.32 hai, isliye purani memory 0.33 ka 0.27 hissa rehta hai, aur 1.77 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"0.3","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"2.0","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 1.34","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.32","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.33","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.86","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.27","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[27,28,29,30],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.32","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"1.77","tone":"second"},{"label":"Memory","value":"1.86","tone":"main"}]},{"caption":{"en":"Position 5: the step is 0.46, so 0.63 of the old memory 1.86 stays, and 0.14 is written.","hi-Latn":"Position 5: step 0.46 hai, isliye purani memory 1.86 ka 0.63 hissa rehta hai, aur 0.14 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.3","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"2.0","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.31","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.46","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 1.86","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.32","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.63","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[31,32,33,34,35],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.46","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.14","tone":"second"},{"label":"Memory","value":"1.32","tone":"main"}]},{"caption":{"en":"Position 6: the step is 0.62, so 0.54 of the old memory 1.32 stays, and 0.35 is written.","hi-Latn":"Position 6: step 0.62 hai, isliye purani memory 1.32 ka 0.54 hissa rehta hai, aur 0.35 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"2.0","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.6","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.57","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 0.62","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 1.32","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.06","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.54","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,2],"marks":[36,37,38,39,40,41],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"0.62","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.35","tone":"second"},{"label":"Memory","value":"1.06","tone":"main"}]}]},{"frames":[{"caption":{"en":"Position 1: the memory was empty. The step is 1.99 and 1.38 is written.","hi-Latn":"Position 1: memory khaali thi. Step 1.99 hai aur 1.38 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a2","x":0.7,"y":0.1,"text":"1.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.69","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.99","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.00","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.38","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.14","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[42],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.99","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"1.38","tone":"second"},{"label":"Memory","value":"1.38","tone":"main"}]},{"caption":{"en":"Position 2: the step is 1.19, so 0.30 of the old memory 1.38 stays, and 0.02 is written.","hi-Latn":"Position 2: step 1.19 hai, isliye purani memory 1.38 ka 0.30 hissa rehta hai, aur 0.02 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.0","tone":"mute"},{"id":"a1","x":0.4,"y":0.1,"text":"1.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.4","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.02","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.19","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 1.38","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.44","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.30","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[43,44],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.19","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.02","tone":"second"},{"label":"Memory","value":"0.44","tone":"main"}]},{"caption":{"en":"Position 3: the step is 1.40, so 0.25 of the old memory 0.44 stays, and 0.30 is written.","hi-Latn":"Position 3: step 1.40 hai, isliye purani memory 0.44 ka 0.25 hissa rehta hai, aur 0.30 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"1.2","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.3","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.21","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.40","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.44","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 0.41","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.25","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[45,46,47],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.40","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.30","tone":"second"},{"label":"Memory","value":"0.41","tone":"main"}]},{"caption":{"en":"Position 4: the step is 2.87, so 0.06 of the old memory 0.41 stays, and 3.85 is written.","hi-Latn":"Position 4: step 2.87 hai, isliye purani memory 0.41 ka 0.06 hissa rehta hai, aur 3.85 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"-0.4","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"0.3","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"2.0","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 1.34","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 2.87","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 0.41","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 3.88","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.06","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[48,49,50,51],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"2.87","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"3.85","tone":"second"},{"label":"Memory","value":"3.88","tone":"main"}]},{"caption":{"en":"Position 5: the step is 1.52, so 0.22 of the old memory 3.88 stays, and 0.47 is written.","hi-Latn":"Position 5: step 1.52 hai, isliye purani memory 3.88 ka 0.22 hissa rehta hai, aur 0.47 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"0.3","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"2.0","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"-0.2","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.31","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.52","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 3.88","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.32","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.22","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[52,53,54,55,56],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.52","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"0.47","tone":"second"},{"label":"Memory","value":"1.32","tone":"main"}]},{"caption":{"en":"Position 6: the step is 1.83, so 0.16 of the old memory 1.32 stays, and 1.04 is written.","hi-Latn":"Position 6: step 1.83 hai, isliye purani memory 1.32 ka 0.16 hissa rehta hai, aur 1.04 likha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.1,"y":0.1,"text":"2.0","tone":"second"},{"id":"a1","x":0.4,"y":0.1,"text":"-0.2","tone":"second"},{"id":"a2","x":0.7,"y":0.1,"text":"0.6","tone":"second"},{"id":"x","x":0.4,"y":0.46,"text":"mix 0.57","tone":"second"},{"id":"d","x":0.9,"y":0.46,"text":"step 1.83","tone":"third"},{"id":"old","x":0.1,"y":0.9,"text":"old 1.32","tone":"mute"},{"id":"new","x":0.9,"y":0.9,"text":"new 1.25","tone":"main"}],"edges":[{"from":"a0","to":"x","tone":"second"},{"from":"a1","to":"x","tone":"second"},{"from":"a2","to":"x","tone":"second"},{"from":"x","to":"d","tone":"third"},{"from":"d","to":"new","tone":"third"},{"from":"x","to":"new","tone":"second"},{"from":"old","to":"new","text":"keeps 0.16","tone":"main"}],"title":{"en":"One step of the memory","hi-Latn":"Memory ka ek step"}},{"type":"plot","x":[0.5,6.5],"y":[-0.3,4.3],"marks":[57,58,59,60,61,62],"xLabel":"position","yLabel":{"en":"amount left","hi-Latn":"kitna bacha"},"title":{"en":"What is left of each write","hi-Latn":"Har likhawat ka kitna baaki"}}],"readouts":[{"label":"Step","value":"1.83","tone":"third"},{"label":{"en":"Written","hi-Latn":"Likha"},"value":"1.04","tone":"second"},{"label":"Memory","value":"1.25","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must a selective state-space block hand on when a sequence comes in pieces?",
+    "back": "The memory of every channel, and the last K - 1 rows of the main branch before the activation, for the short causal convolution. A piece shorter than that keeps older rows in the tail."
+  },
+  "related": [
+    "ml-linear-attention-moving-window",
+    "ml-memory-kept-for-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek block jo khud tay kare kitna bhoolna hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `D E N K Q P` hai (`P` tukdon ki ginti) aur doosri mein `P` lambaiyan. Phir weights, row by row: `Win` (`D` rows, har ek `2E`), `F` (`E` rows, har ek `K`), `f` (`E` ki ek row), `Wx` (`E` rows, har ek `Q + 2N`), `Wd` (`Q` rows, har ek `E`), `w` (`E` ki ek row), `G` (`E` rows, har ek `N`), `s` (`E` ki ek row), `Wout` (`E` rows, har ek `D`). Aakhir mein `X` ki rows, har ek mein `D` numbers, saare tukdon ke liye kram se.",
+      "output_format": "Har tukde ke liye ek line: mean step, memory ka size, phir output row ke `D` numbers. Saare numbers 8 decimals ke saath. `0.000001` tak ka farq chalega (1 se badi values ke liye relative).",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ D ≤ 16`, `1 ≤ E ≤ 256`, `1 ≤ N ≤ 32`\n- `1 ≤ K ≤ 8`, `1 ≤ Q ≤ 8`, `1 ≤ P ≤ 300`\n- har tukde mein kam se kam `1` row, aur `L`, yaani ek case ki saari rows, zyada se zyada `3000`\n- saare cases mein `E · N · L` ka jod zyada se zyada `25000000`\n- har weight aur input `-20` se `20` tak, zyada se zyada `4` decimals ke saath; `G` ki entries zyada se zyada `5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tukda hamesha hota hai, aur har tukde mein kam se kam ek row.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, 1 se badi values ke liye relative."
+      },
+      "hints": [
+        "Pehle poori sequence ko ek hi tukde ki tarah chalao. Phir use do mein kaato aur milao: kat se pehle ki kaunsi values doosre tukde ko abhi bhi chahiye?",
+        "Kat ke paar do cheezein jaati hain: memory, aur `silu` se pehle ki main branch ki aakhri kuch rows. Tukda `K - 1` se chhota ho sakta hai, isliye nayi tail mein purane tukde ki rows bhi reh sakti hain.",
+        "Tail ko nayi rows ke aage lagao, `K` lambai ki saari windows lo, aur us lambi table ki aakhri `K - 1` rows rakho. Steps, `B` aur `C` saari rows ke liye ek saath nikalo; sirf `h` ka update time par loop maangta hai, poore `(E, N)` arrays par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tukdon ko bhool jao: poori sequence par row by row, channel by channel aur memory cell by cell chalo, aur jahan tukda khatam ho wahan print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Memory ke siwa sab kuch tukde ki saari rows ke liye ek saath nikalta hai; memory time par ek loop hai poore arrays ke saath, aur tail aur memory agle tukde ko milti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Andar ki har value silu(1) = 0.731059 hai. Step softplus(0) = 0.693147 hai, isliye har baar aadhi memory rehti hai. Pehli likhawat 0.693147 · 0.731059 · 0.731059 = 0.370450 hai, aur doosri memory 0.185225 + 0.370450 = 0.555675. Output wahi guna 0.731059 do baar hai, ek C ke liye aur ek gate ke liye."
+            },
+            {
+              "explanation": "Paanch rows 2, 1 aur 2 ke tukdon mein. K = 3 hai, isliye doosre tukde ki akeli row ko pehle tukde ki dono rows chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek step ke hisse: aakhri teen inputs ek mixed value mein milte hain, wo value step size tay karti hai, aur purani memory nayi ban jaati hai, bacha hua hissa arrow par likha hai. Ek plot dikhata hai ki har purani likhawat ka kitna abhi baaki hai. Control se steps chhote ya lambe hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sequence tukdon mein aaye to selective state-space block ko aage kya dena hota hai?",
+        "back": "Har channel ki memory, aur activation se pehle ki main branch ki aakhri K - 1 rows, chhoti causal convolution ke liye. Isse chhota tukda ho to tail mein purani rows bhi rehti hain."
+      }
+    }
+  }
+}

@@ -99,6 +99,10 @@ Branch `claude/web-<lane ka akshar>`. Sessions (28 Dec, 13:52 UTC se): A `sessio
 QA 1 `session_01MiRzQ4nGgNFZo7kZEn1iGm` M0 M3 M4 · QA 2 `session_01MiRzQ78qzGPBnpXk4ZGHDo` M5b M6b M6c M7a M10 · QA 3 `session_01MiRzQ8HvDeXNra2PF4uQzf` M9 ·
 QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31dD9vFW` M5a M6a M7b · QA 6 `session_01MiRzQ66ULKoiC5E6FH1gqK` M12 ·
 QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
+**Quality jaanch poori aur judi (28 Dec, 14:25 UTC):** M0 se M13 (1,027 sawaal). M8 QA 7 ka hai
+(ek slug M7 se takrata tha). M12 me QA 6 ka version chalta hai. Naya tool `scripts/ml-qa/controls.mjs`: phone par kate slider ke naam; baaki stages par chalana hai.
+Web ke folder: W0 HTML, W1 CSS, W2 DOM, W3 components, W4 TypeScript, W5 React (Lane S), W10 "How the internet works" (`session_01MiRzQ7sHtZ2vP8cmgeQjxN`, `claude/web-net`). **Pehle import se theek pehle** sab ek baar naye number lenge, internet sabse pehle.
+Import se pehle slug pakka: "bug dhoondo" ka slug bug ka naam na le (badalna baad me nahi hota).
 Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, tolerance lane ki asli se milao, poora gate.
 
 ## Staging par live karna: poore kadam
@@ -108,7 +112,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 1. **Merge.** PR #210 ka CI hara, phir `main` me merge. Import sirf `main` se chalta hai.
 2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0121, 0122, 0123, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
    hare hone tak ruko**; deploy chal raha ho to import khud mana karta hai. Is waqt learner ko kuch naya nahi dikhta siwa "DSA Problems" naam ke.
-3. **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
+3. **Import tabhi jab lane V ka code (tags se trick hatana, PR ka doosra hissa) staging par ho.** **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
 
    | Input | Value |
    |---|---|
@@ -123,15 +127,20 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 
    Log me har item `PASS` hona chahiye. `FAIL` ho to wajah theek karo, `main` me lao, phir dobara.
 4. **Asli import.** Wahi inputs, `publish` **on**, `stages` `M0`. Phir baaki, kram me, **ek run me kareeb 300 problems tak** (job 350 minute par
-   kat jaata hai, aur kati hui stage ka kuch publish nahi hota; S2 ke 334 items ne 3 ghante se zyada liye the): jaise `M1 M2 M3`, phir `M4 M5 M6`.
+   kat jaata hai, aur kati hui stage ka kuch publish nahi hota): jaise `M1 M2 M3`, phir `M4 M5 M6`.
    Ek run khatam hone par hi agla. Sirf wahi folder do jo `main` par hain. Dobara chalana surakshit hai: jo pehle se hai wo `SKIP`.
    **Dhyan:** Courses screen on hai, isliye `publish` on hote hi us stage ka course Courses me aur problems search me dikhne lagte hain, neeche ke
    switch se pehle bhi. Pehle khud dekhna ho to `publish` off rakho aur console → Content → Content me drafts dekho.
+   **Kitna samay (100 ML items):** pehle `concurrency` `4` par kareeb 15 minute, ab kareeb 9; `settings` (ek-ek karke) par kareeb 30, ab kareeb 18.
+   Saare 1,163: `4` par 3 ghante se kam, ab 2 ghante se kam. Ye andaza hai: 26 Dec ke NUMPY import (50 items, 6.5 minute, `4` par) se, har item ke program
+   runs ke hisaab se badhaya; tezi gVisor me yahan naapi gayi (NumPy 1.7 guna, seedha Python 2.4 guna), VM par nahi. Isliye **raat me `concurrency` `4`**, jab
+   koi learner submit nahi kar raha (`4` runner ke dono slot le leta hai). Tezi tabhi milti hai jab nayi API aur runner deploy ho chuke hon (kadam 2).
 5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
    *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
 6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Iske bina Submit judge nahi hota:
-   1. VM par ek baar: `cd ~/parikshaa && sudo WEB_JUDGE=on ./scripts/setup-server.sh` (agle deploy yaad rakhte hain). Container apni jaanch khud karta hai;
-      ye step asli VM par abhi tak kisi ne nahi chalaya.
+   1. Actions → *Staging admin* (branch `main`), `site` `demo`: pehle `web-judge-status`; phir `web-judge-on` **dry_run ticked** (jagah hai ya nahi);
+      phir `web-judge-on` **bina tick** (image banti hai, API kuch second ke liye restart hoti hai). Hara tabhi jab judge ne ek page sach me jaancha ho.
+      Import chalte waqt nahi. Asli VM par abhi tak kisi ne nahi chalaya.
    2. *Content import (VM)*: kadam 3 ke inputs, `stages` `W0 W1 W2 W3`; pehle `publish` off, phir on.
    3. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
       nahi dikhta (list, search, seedha link: 404), aur page kehta hai ki abhi problems nahi hain.
@@ -143,15 +152,37 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 | Kya | Kaise | Asar |
 |---|---|---|
 | Page chhupana | Site settings → Learn settings → Screens → ML Problems (ya Web Problems) → Off, Save | link aur page turant gayab; data waisa hi. Problem ka seedha link, Courses aur search phir bhi khulte hain |
-| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: `sudo WEB_JUDGE=off ./scripts/setup-server.sh` | har web problem turant gayab, seedhe link se bhi |
+| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: *Staging admin* → `web-judge-off`, dry_run bina tick | har web problem turant gayab, seedhe link se bhi |
 | Course chhupana | Console → Content → Catalog → us course par Unpublish | Courses se gaya |
 | Ek problem hatana | Console → Content → Problems → us problem par "Shown to learners" hatao, Save | list, search aur seedhe link se gaya; learner ke submissions rehte hain |
 | Pura stage | upar ke dono, har problem par: **ek saath hatane ka koi button ya command nahi hai** | isliye kadam 3 aur chhote run |
 | Code | revert PR → apne aap deploy | migrations wapas nahi jaate (sirf jodte hain, purani API ke saath chalte hain); [STAGING.md](../STAGING.md) ka "Rollback ka niyam" padho |
+
+## Seekhne wale tak kya nahi jaata (lane V, 28 Dec)
+
+- **Raaz:** `packages/api/src/learner-secrets.test.ts` OpenAPI se har learner GET route padhta hai aur unhe asli ML aur web problems par chalata hai
+  (bina login, hal se pehle, hal ke baad), phir Run aur Submit: checker, gen, validator, brute, wrong solutions, hidden tests kahin nahi. Judge me
+  `packages/runner/src/execute.test.ts` ("what a question keeps from the program it judges"): program ko checker ya expected output kisi file ya process me nahi milta.
+- **Patterns:** `ml-` aur `web-` problem ke `tags` me publish hi nahi hote (`problemTags`, content-publish.ts); staff ke liye item aur `extras` me hain. DSA pehle jaisa.
+  Ye publish ke waqt hota hai: pehle API deploy, phir `M*`/`W*` ka import. Jo item usse pehle live hua ho, us par naya version chahiye.
+- **5 purane problems** (tolerance 0.000002, version +1; poora gate paas): merge aur deploy ke baad *Content import (VM)*, `stages: S9 S12 CLASSICS`, `gates: produce`,
+  `publish: on`. Baaki items ka version aur hash wahi hai, isliye skip honge. S9: `kth-best-training-stretch-average` v3, `kth-fastest-stretch-of-a-long-run` v3;
+  S12: `jeeps-within-walkie-talkie-range` v2; CLASSICS: `classic-travel-card-average-times` v2, `classic-extra-toppers-best-average-pass` v2.
+
+## React, TypeScript aur internet ki sessions (28 Dec, 14:48 UTC se)
+
+Base `claude/web-lane-studio` (cards W4, W5 usi par). TS A `session_01MiRzQ6eoHLCmEthzfDnR8Q` · TS B `session_01MiRzQ8Wnd69Ph1RghytFR7` · TS C `session_01MiRzQ4pQfXKVYsjb1mVzAe` ·
+React A `session_01MiRzQ6keGCf5Mw7vGjoYLa` · B `session_01MiRzQ8PUamHsXgBNEkNVco` · C `session_01MiRzQ5nFy5NZE5hm1kyJk6` · D `session_01MiRzQ5e7a39344FTyqVoKo` ·
+E `session_01MiRzQ91VYBe55RcTHut1EQ` · F `session_01MiRzQ6P9CKmFdFufEWoULi` · G `session_01MiRzQ7QYZXxxtMxxE5Gzq1` · H `session_01MiRzQ7rSHwoHJdKkFFz2ke`.
+Branch `claude/web-ts-a`…`c`, `claude/web-react-a`…`h`. Internet: `claude/web-net` (W10).
 
 ## Coordinator ka agla kaam
 
 1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
 2. Sab jude: `content-launch-dupes`, har stage ki ginti card se, kuch sawaal haath se dekhna, `--no-run` gate, `npm run check`, clients, budget, e2e.
 3. PR → CI hara → staging deploy → "Content import (VM)" `M0`…`M14` → live dekhna. Production alag faisla hai.
-4. Web ke baaki problems (kareeb 900) Studio part 1 ke chalne ke baad, alag lanes me.
+4. Web ke baaki problems (kul 900) alag lanes me: Internet 40, HTML 60, CSS 90, DOM aur components 80, TypeScript 60, React 140, Node 60, Express 100, MongoDB 80,
+   Next.js 80, login/testing/deploy 70, full-stack bug dhoondo 40; upar se 12 project.
+
+**Owner ki manzoori (28 Dec 2026, 14:31 UTC):** "GitHub hara hote hi merge karke staging par live karo". Yani PR #210 hari hote hi merge, staging deploy, import aur staging par switch.
+Production alag faisla hai.

@@ -33,7 +33,7 @@ Take `bins = 2` and the chances 0.2, 0.6, 0.8 with sick 0, 1, 0. Part 0 has mean
 
 ### Brute force
 
-For every part, look at all leaves again. With 100,000 leaves and 1,000 parts that is 100 million checks.
+For every part, look at all leaves again. With 100,000 leaves and 2,000 parts that is 200 million checks.
 
 ### Optimal
 

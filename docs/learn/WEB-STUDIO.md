@@ -49,7 +49,22 @@ learner may write a page that satisfies a check without solving the problem in s
 **Measured (28 Dec 2026):** a small project with 8 checks takes 2 to 3 s and at most 175 MB (PSS) without gVisor; under gVisor (`runsc` 20260727, busy 4-CPU
 machine) about 8 s, 0.7 to 0.8 s a check. On a 2-CPU VM one browser at a time (`WEB_JUDGE_SLOTS=1`) is right.
 
-**To turn it on:** `sudo WEB_JUDGE=on ./scripts/setup-server.sh` (kept for later deploys; `off` removes it), then Learn settings → `webStudio`. The container checks
+**To turn it on, on staging:** Actions → *Staging admin*, from `main`, once the API is deployed. No shell on the machine is needed (`scripts/web-judge-vm.sh`):
+
+1. `web-judge-status`: the setting, whether it is up, its self-test, and the memory, CPU and disk left. Changes nothing.
+2. `web-judge-on` with the dry run ticked: whether there is room (1.5 GB of memory and 4 GB of disk free; else it refuses).
+3. `web-judge-on` with it unticked: builds the image and starts it; the API restarts for some seconds. It fails unless the judge answers the API.
+4. Learn settings → Features → Web problems (`webStudio`).
+
+Back: turn the feature off, then `web-judge-off`. The setting is kept by later deploys. By hand, or on another machine: `sudo WEB_JUDGE=on ./scripts/setup-server.sh`.
+
+**Beside the code runner on staging's 2 CPUs:** by their limits, the runner may take both CPUs and 4 GB, the web judge one CPU and 1 GB. Memory: 5 GB for
+the two, and the API and the system beside them, so a machine with 8 GB holds them and one with 4 GB does not; `web-judge-status` says what this one has. CPU is
+the tight part: one web submission is about 8 s of a whole CPU, and the runner's time limits are by the clock, so a slow C++ or Python program that is
+submitted at the same moment gets less of the machine and can run over its limit. Fine for a review with a few people; for a class, a machine with 4 CPUs. Never
+turn it on, or judge web problems, while a content import runs.
+
+The container checks
 its sandbox and judges one page at start, and does not serve if either fails.
 
 **Not verified here:** building the image (this session cannot reach Debian's mirror; CI's `docker` job builds it), and the whole container under Docker with `runsc`.

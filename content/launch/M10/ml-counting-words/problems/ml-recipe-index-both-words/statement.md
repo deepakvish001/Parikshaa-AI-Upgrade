@@ -1,4 +1,4 @@
-A recipe site gets questions like "with jeera and haldi, but no garlic". Reading every recipe for every question is too slow, so the site keeps one list per word: the numbers of the recipes that hold the word, rising, **each recipe once** even if the word stands in it many times.
+A recipe site gets questions like "with jeera and haldi, but no garlic". On a big site, reading every recipe for every question wastes a lot of work, so the site keeps one list per word: the numbers of the recipes that hold the word, rising, **each recipe once** even if the word stands in it many times.
 
 A question has some **needed** words and at most one **banned** word. It is answered like this:
 

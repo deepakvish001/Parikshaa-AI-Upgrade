@@ -2,7 +2,7 @@ A school is planning its bus stops. All roads in the town run either left-right 
 
 $$\text{walk} = |x_{home} - x_{stop}| + |y_{home} - y_{stop}|$$
 
-The bars $|\ |$ mean "drop the minus sign". From $(1, 5)$ to $(4, 3)$ the walk is $3 + 2 = 5$ km.
+The bars $|x|$ mean "drop the minus sign". From $(1, 5)$ to $(4, 3)$ the walk is $3 + 2 = 5$ km.
 
 The school wants this for **every home with every stop**. Such a table, with one row for each item of one list and one column for each item of another, is called a **pairwise table**.
 

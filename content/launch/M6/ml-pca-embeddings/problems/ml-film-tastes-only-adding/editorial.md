@@ -33,7 +33,7 @@ V = 6, W = 1, H = 2, eps = 0. H is multiplied by 6 / 2 = 3 and becomes 6. Now W 
 
 ### Brute force
 
-Plain loops over members, films and tastes. A table of 300 by 200 with 8 tastes and 60 rounds needs over 100 million steps, too slow in Python.
+Plain loops over members, films and tastes. A table of 500 by 400 with 8 tastes and 60 rounds needs over 300 million steps, too slow in Python.
 
 ### Optimal
 

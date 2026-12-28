@@ -24,6 +24,28 @@ describe("guardScene", () => {
     for (const panel of panels) expect(error(doc({ scenes: [{ frames: [{ ...frame(1), panels: [panel] }, frame(2)] }] }))).toBeNull();
   });
 
+  it("takes a plot whose y grows downwards, and only yes or no for it", () => {
+    const down = (yDown: unknown) => doc({ scenes: [{ frames: [{ ...frame(1), panels: [{ ...frame(1).panels[0], yDown }] }, frame(2)] }] });
+    expect(error(down(true))).toBeNull();
+    expect(error(down("yes"))).toMatch(/yDown must be true or false/);
+  });
+
+  it("takes the options of a panel and names in both languages, and refuses what is not one", () => {
+    const name = { en: "score", "hi-Latn": "ank" };
+    const one = (panel: object, more: object = {}) => doc({ scenes: [{ frames: [{ ...frame(1), panels: [panel], ...more }, frame(2)] }] });
+    const plot = frame(1).panels[0]!;
+    const bars = { type: "bars", names: ["a", "b"], values: [1, null], range: [0, 2], shown: ["one", ""], plain: true };
+    const net = { type: "net", nodes: [{ id: "a", x: 0, y: 0, text: "a", tone: "mute" }], edges: [], arrows: false };
+    expect(error(one({ ...plot, xLabel: name, yLabel: "y", hideNumbers: "xy", plain: true }, { readouts: [{ label: name, value: "1" }] }))).toBeNull();
+    expect(error(one(bars))).toBeNull();
+    expect(error(one(net))).toBeNull();
+    expect(error(doc({ controls: [{ id: "x", kind: "choice", label: { en: "x" }, values: [name, "b"], start: 0 }], scenes: [{ frames: [frame(1), frame(2)] }, { frames: [frame(1)] }] }))).toBeNull();
+    expect(error(one({ ...plot, hideNumbers: "z" }))).toMatch(/hideNumbers must be one of/);
+    expect(error(one({ ...plot, xLabel: { "hi-Latn": "ank" } }))).toMatch(/xLabel\.en/);
+    expect(error(one({ ...bars, shown: ["one"] }))).toMatch(/shown must be a list of 2/);
+    expect(error(one({ ...net, arrows: "no" }))).toMatch(/arrows must be true or false/);
+  });
+
   it("refuses what the page could not draw or should not trust", () => {
     expect(error(doc({ scenes: [{ frames: [frame(1)] }] }))).toMatch(/nothing to move/);
     expect(error(doc({ script: "alert(1)" }))).toMatch(/scene\.script is not known/);

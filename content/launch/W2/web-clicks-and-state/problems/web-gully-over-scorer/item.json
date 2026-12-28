@@ -1,0 +1,1283 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gully-over-scorer",
+  "version": 1,
+  "title": "One over in the gully",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "arrays"
+    ],
+    "patterns": [
+      "derive-from-history",
+      "undo"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the common idea of undo by keeping the list of actions is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Clicks and state",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "After an undo everything must be as before: also the strike and the wicket. What would you have to know to be able to go back any number of times?",
+    "Remember the list of the balls and nothing else. The score, the count and the batter on strike can be worked out from it.",
+    "Write a function that starts at zero, goes through the list ball by ball, and then writes the board and sets disabled to true or false. A click adds to the list, Undo removes the last one, and both call that function."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "undo-forgets-the-strike",
+      "why": "Undo takes back runs, wicket and count by subtracting, but the wrong batter stays on strike.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/undo-forgets-the-strike/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-only-once",
+      "why": "Remembers only the state before the last ball, so a second undo does nothing.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/undo-only-once/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-is-a-ball",
+      "why": "Counts a wide as one of the six balls.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/wide-is-a-ball/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-for-good",
+      "why": "Disables the buttons after six balls but never enables them again after an undo.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/closed-for-good/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs-and-strike",
+      "hidden": false,
+      "title": {
+        "en": "Runs add up and the batters change places",
+        "hg": "Runs judte hain aur batters jagah badalte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 4
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "4 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "5 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 2
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 3
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "10 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "4 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "4",
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The button `Undo` must not be `disabled` now.",
+            "hg": "Button `Undo` ab `disabled` nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide",
+      "hidden": false,
+      "title": {
+        "en": "A wide gives a run but is not counted",
+        "hg": "Wide se run milta hai par ball nahi ginti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "1 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "0 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 5
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "8 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "Wide",
+            "6",
+            "Wide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "hidden": false,
+      "title": {
+        "en": "A new batter comes after Out",
+        "hg": "Out ke baad naya batter aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 4
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "5 for 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "3 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Meena is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "6 for 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "4 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "hidden": false,
+      "title": {
+        "en": "Undo takes the last ball back",
+        "hg": "Undo aakhri ball wapas leta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 2
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "3 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "2 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undo-to-the-start",
+      "hidden": true,
+      "title": {
+        "en": "Undo works back to the start",
+        "hg": "Undo shuruaat tak chalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 3
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "4 for 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "3 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Tara is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "4 for 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Meena is on strike"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "3 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#log li"
+          },
+          "are": [
+            "3"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "0 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "0 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#log li"
+          },
+          "is": 0,
+          "say": {
+            "en": "`#log` must hold no `li` when there is no ball.",
+            "hg": "Koi ball na ho to `#log` me koi `li` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The button `Undo` must be `disabled` now.",
+            "hg": "Button `Undo` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "0 for 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Meena is on strike"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The button `Undo` must not be `disabled` now.",
+            "hg": "Button `Undo` ab `disabled` nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "over-complete",
+      "hidden": true,
+      "title": {
+        "en": "Six counted balls close the over",
+        "hg": "Chhe gini hui balls par over band"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 5
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "7 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "5 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          },
+          "say": {
+            "en": "The button `1` must not be `disabled` now.",
+            "hg": "Button `1` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "8 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "6 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          },
+          "say": {
+            "en": "The button `0` must be `disabled` now.",
+            "hg": "Button `0` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          },
+          "say": {
+            "en": "The button `1` must be `disabled` now.",
+            "hg": "Button `1` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 2
+          },
+          "say": {
+            "en": "The button `2` must be `disabled` now.",
+            "hg": "Button `2` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 3
+          },
+          "say": {
+            "en": "The button `3` must be `disabled` now.",
+            "hg": "Button `3` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 4
+          },
+          "say": {
+            "en": "The button `4` must be `disabled` now.",
+            "hg": "Button `4` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 5
+          },
+          "say": {
+            "en": "The button `6` must be `disabled` now.",
+            "hg": "Button `6` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          },
+          "say": {
+            "en": "The button `Wide` must be `disabled` now.",
+            "hg": "Button `Wide` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          },
+          "say": {
+            "en": "The button `Out` must be `disabled` now.",
+            "hg": "Button `Out` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#undo"
+          },
+          "say": {
+            "en": "The button `Undo` must not be `disabled` now.",
+            "hg": "Button `Undo` ab `disabled` nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-opens-again",
+      "hidden": true,
+      "title": {
+        "en": "Undo opens a closed over again",
+        "hg": "Undo band over ko phir kholta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "0 for 6"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "6 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Zoya is on strike"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 4
+          },
+          "say": {
+            "en": "The button `4` must be `disabled` now.",
+            "hg": "Button `4` ab `disabled` hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "0 for 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "5 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Sunny is on strike"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          },
+          "say": {
+            "en": "The button `0` must not be `disabled` now.",
+            "hg": "Button `0` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          },
+          "say": {
+            "en": "The button `1` must not be `disabled` now.",
+            "hg": "Button `1` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 2
+          },
+          "say": {
+            "en": "The button `2` must not be `disabled` now.",
+            "hg": "Button `2` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 3
+          },
+          "say": {
+            "en": "The button `3` must not be `disabled` now.",
+            "hg": "Button `3` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 4
+          },
+          "say": {
+            "en": "The button `4` must not be `disabled` now.",
+            "hg": "Button `4` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 5
+          },
+          "say": {
+            "en": "The button `6` must not be `disabled` now.",
+            "hg": "Button `6` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 6
+          },
+          "say": {
+            "en": "The button `Wide` must not be `disabled` now.",
+            "hg": "Button `Wide` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": ".ball",
+            "nth": 7
+          },
+          "say": {
+            "en": "The button `Out` must not be `disabled` now.",
+            "hg": "Button `Out` ab `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".ball",
+            "nth": 3
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "3 for 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "6 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": ".ball",
+            "nth": 0
+          },
+          "say": {
+            "en": "The button `0` must be `disabled` now.",
+            "hg": "Button `0` ab `disabled` hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "It works without a mouse",
+        "hg": "Mouse ke bina bhi chalta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": ".ball",
+            "nth": 1
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "3 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "3 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Imran is on strike"
+        },
+        {
+          "do": "focus",
+          "on": {
+            "css": "#undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "is": "2 for 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2 of 6 balls"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#strike"
+          },
+          "is": "Ravi is on strike"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you build an undo that works any number of times and forgets nothing?",
+    "back": "Keep the list of what happened, not the result. Work the result out from the list each time. Undo removes the last entry and draws again."
+  },
+  "related": [
+    "web-pandal-duty-slot",
+    "web-metro-next-station"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gully ka ek over",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Undo ke baad sab kuch pehle jaisa hona chahiye: strike aur wicket bhi. Kitni bhi baar peeche jaane ke liye tumhe kya pata hona chahiye?",
+        "Balls ki list yaad rakho aur kuch nahi. Score, count aur strike wala batter usi se nikal aate hain.",
+        "Ek function likho jo zero se shuru kare, list me ek-ek ball chale, phir board likhe aur disabled ko true ya false kare. Click list me jodta hai, Undo aakhri wali hatata hai, aur dono us function ko bulate hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Aisa undo kaise banaoge jo kitni bhi baar chale aur kuch na bhoole?",
+        "back": "Jo hua uski list rakho, nateeja nahi. Nateeja har baar list se nikaalo. Undo aakhri entry hatata hai aur dobara draw karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-each-query-token-picks-once",
+  "version": 1,
+  "title": "Search that keeps every token",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1930,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "late-interaction",
+      "segmented-maximum",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, numbers and tests, with a table encoder in place of the language model; the published idea is \"ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT\" (Omar Khattab and Matei Zaharia, 2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line `V d M docs queries nq k marks`: the sizes, the numbers of documents and queries, and the number of punctuation tokens;\n- a line with the `marks` punctuation tokens (an empty line if there are none);\n- `V` lines of `d` numbers: `E`; `M` lines of `d` numbers: `P`;\n- one line for each document, then one for each query: its number of tokens, then the tokens.",
+  "output_format": "For every case first a line with the number of stored vectors. Then two lines for every query: the number of results and the document numbers, best first; then their scores with 8 decimals (an empty line if there are none). A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 1000`, `2 ≤ d ≤ 16`, `1 ≤ nq ≤ 32`, `nq ≤ M ≤ 64`\n- `1 ≤ docs ≤ 5000`, `1 ≤ queries ≤ 40`, `1 ≤ k ≤ 20`\n- A text has `1` to `M` tokens; all documents of the input together have at most `100000`.\n- Numbers in `E` and `P` lie between `-5` and `5`; every sum of a row of `E` and a row of `P` has length at least `0.01`.\n- Two scores of one query are either equal by the formula, apart from rounding far below `1e-10`, or differ by more than `1e-8`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 16
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "docs",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "queries",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "nq",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A query with no document to return prints 0 and then an empty line.",
+    "ties": "With equal scores the smaller document number comes first. Scores that differ only by rounding count as equal.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filler-tokens-do-not-count.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the [MASK] tokens at the end of a short query, as padding is usually left out, but here they take part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-punctuation-before-encoding.py"
+      },
+      "expect": "WA",
+      "why": "Removes the punctuation tokens first, so every later token slides to another place and gets another vector."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-document-tokens-pick-too.py"
+      },
+      "expect": "WA",
+      "why": "Lets every document token pick its best query token and adds those up, which is the sum in the wrong direction and favours long documents."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-product-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Goes through all token pairs with plain Python loops, billions of steps for the largest input."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 3 1 2 3 1\n1\n0 1\n0 2\n3 4\n1 0\n0 0\n0 0\n1 2\n2 3 1\n1 1\n1 3\n",
+          "expected": "2\n2 0 1\n1.40000000 1.00000000\n",
+          "explanation": "The query is filled up to tokens 3 and 0, with vectors (1, 0) and (0, 1). Document 0 stores (0.6, 0.8): score 0.6 + 0.8 = 1.4. Document 1 stores only (1, 0), its token 1 is punctuation: score 1 + 0 = 1. Document 2 stores nothing, so only two results come back."
+        },
+        {
+          "input": "1\n3 2 3 4 1 1 3 1\n1\n1 1\n0 1\n1 0\n0 0\n0 1\n0 2\n3 2 1 2\n2 1 2\n1 2\n3 1 1 2\n2 2 2\n",
+          "expected": "5\n3 0 2 1\n1.00000000 1.00000000 0.70710678\n",
+          "explanation": "The query is cut to its first token, the vector (1, 0). Token 2 is (1, 0) at place 0, (0.7071, 0.7071) at place 1 and (0.4472, 0.8944) at place 2. Documents 0 and 2 both reach 1, so the smaller number comes first; document 1 has token 2 at place 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1 1 1 1 0\n\n1 1\n2 0\n0 0\n1 1\n1 1\n",
+          "note": "one document with one token, no punctuation"
+        },
+        {
+          "input": "1\n3 2 2 2 1 2 5 2\n1 2\n1 0\n0 1\n1 1\n0 0\n1 0\n1 1\n2 2 1\n1 1\n",
+          "note": "every document is only punctuation: nothing is found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 3 2 2 3 20 1\n3\n1 0 0\n0 1 0\n0 0 1\n1 1 1\n0.1 0 0\n0 0.1 0\n0 0 0.1\n3 1 3 2\n2 2 3\n3 3 2 1\n1 1\n",
+          "note": "k is larger than the number of documents, longest query"
+        },
+        {
+          "input": "1\n4 2 1 3 1 1 2 0\n\n5 5\n5 0\n0.02 0.01\n-3 4\n0 0\n1 1\n1 2\n1 3\n1 2\n",
+          "note": "rows of very different length must become unit vectors"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 2 1 1 2 0\n\n1 1\n1 0\n-1 0.1\n-1 -1\n0 0\n1 2\n1 3\n1 1\n",
+          "note": "all scores are negative"
+        },
+        {
+          "input": "1\n3 2 2 5 1 2 3 0\n\n0 1\n1 1\n1 -1\n0 0\n0.5 0\n2 1 2\n1 2\n2 1 2\n2 1 2\n1 2\n2 1 2\n",
+          "note": "equal documents in every place: smaller numbers first"
+        },
+        {
+          "input": "1\n4 2 3 3 1 1 3 1\n2\n1 0\n1 0.2\n1 1\n0 1\n0 0\n0 1\n0 3\n1 1\n2 2 1\n3 2 2 1\n1 1\n",
+          "note": "punctuation first pushes the next token to another place"
+        },
+        {
+          "input": "1\n4 2 2 2 1 2 2 1\n3\n1 1\n1 0\n0 1\n-1 0.5\n0 0\n0.2 0\n1 1\n1 2\n2 1 3\n",
+          "note": "a punctuation token inside the query still counts"
+        },
+        {
+          "input": "1\n4 2 2 4 2 2 4 1\n1\n0 1\n1 1\n1 0\n2 1\n0 0\n0 0.5\n1 1\n1 2\n2 3 1\n2 1 1\n1 2\n2 3 1\n",
+          "note": "the first and the last document store nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          "twin"
+        ],
+        [
+          14,
+          40,
+          "marks"
+        ],
+        [
+          15,
+          40,
+          "twin"
+        ],
+        [
+          16,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "full"
+        ],
+        [
+          32,
+          1,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is a token's place counted, and when does punctuation go away? The order of these two steps changes the vectors.",
+    "Put the stored vectors of all documents into one big table. One matrix product then gives every match between a query's tokens and every stored token.",
+    "In that product the tokens of one document stand side by side. Take the maximum over each document's block at once, add up over the query tokens, round the sums a little so that equal scores stay equal, and sort."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(queries · nq · tokens · d)",
+      "space": "O(tokens · d)",
+      "summary": "For every query token and every document, go through all stored vectors and keep the best product."
+    },
+    {
+      "name": "optimal",
+      "time": "O(queries · nq · tokens · d), in whole-matrix steps",
+      "space": "O(tokens · (d + nq))",
+      "summary": "Store all document vectors in one table with the start of each document; for a query take one matrix product, the maximum of each block of rows, and the sum over the query tokens."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of matches between the four tokens of a query and the tokens of one document. Row after row the best match is marked, and bars beside it show the best values; the last picture compares three documents.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"doc","kind":"choice","label":{"en":"Document","hi-Latn":"Document"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Two query words and two [MASK] tokens meet the four tokens of document A. Every cell is a product of two unit vectors.","hi-Latn":"Do query words aur do [MASK] tokens document A ke chaar tokens se milte hain. Har cell do unit vectors ka product hai."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34","0.64"],["0.16","0.67","0.98","0.57"],["0.81","0.89","0.75","0.95"],["0.66","0.85","0.80","0.90"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Tokens","value":"4","tone":"second"}]},{"caption":{"en":"The punctuation mark had its place in the text, but its vector is not stored.","hi-Latn":"Punctuation mark ki text mein apni place thi, par uska vector store nahi hota."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":{"en":"Stored","hi-Latn":"Store hua"},"value":"3","tone":"second"}]},{"caption":{"en":"Token q0, cheap, fits best with \"low\": 0.97. The sum is now 0.97.","hi-Latn":"Token q0, cheap, ka sabse achha mel \"low\" hai: 0.97. Sum ab 0.97 hai."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[["good","main","main","mute"],[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9663,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.97","tone":"good"},{"label":"Sum","value":"0.97","tone":"main"}]},{"caption":{"en":"Token q1, bus, fits best with \"bus\": 0.98. The sum is now 1.94.","hi-Latn":"Token q1, bus, ka sabse achha mel \"bus\" hai: 0.98. Sum ab 1.94 hai."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[["good",null,null,"mute"],["main","main","good","mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9663,0.9772,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.98","tone":"good"},{"label":"Sum","value":"1.94","tone":"main"}]},{"caption":{"en":"Token q2, [MASK], fits best with \"fare\": 0.89. The sum is now 2.83.","hi-Latn":"Token q2, [MASK], ka sabse achha mel \"fare\" hai: 0.89. Sum ab 2.83 hai."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[["good",null,null,"mute"],[null,null,"good","mute"],["main","good","main","mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9663,0.9772,0.8881,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.89","tone":"good"},{"label":"Sum","value":"2.83","tone":"main"}]},{"caption":{"en":"Token q3, [MASK], fits best with \"fare\": 0.85. The sum is now 3.68.","hi-Latn":"Token q3, [MASK], ka sabse achha mel \"fare\" hai: 0.85. Sum ab 3.68 hai."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[["good",null,null,"mute"],[null,null,"good","mute"],[null,"good",null,"mute"],["main","good","main","mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9663,0.9772,0.8881,0.8481],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.85","tone":"good"},{"label":"Sum","value":"3.68","tone":"main"}]},{"caption":{"en":"Document A scores 3.68. Among the three, document A is the best with 3.68.","hi-Latn":"Document A ka score 3.68 hai. Teeno mein document A sabse achha hai, 3.68 ke saath."},"panels":[{"type":"cells","rows":[["0.97","0.88","0.34",""],["0.16","0.67","0.98",""],["0.81","0.89","0.75",""],["0.66","0.85","0.80",""]],"tones":[["good",null,null,"mute"],[null,null,"good","mute"],[null,"good",null,"mute"],["main","good","main","mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["low","fare","bus","."],"title":{"en":"Query token against document A","hi-Latn":"Query token aur document A"}},{"type":"bars","names":["doc A","doc B","doc C"],"values":[3.68,3.407,2.816],"range":[0,4],"tones":["good","mute","mute"],"title":{"en":"Score of each document","hi-Latn":"Har document ka score"}}],"readouts":[{"label":"Score","value":"3.68","tone":"main"},{"label":"Best","value":"doc A","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two query words and two [MASK] tokens meet the four tokens of document B. Every cell is a product of two unit vectors.","hi-Latn":"Do query words aur do [MASK] tokens document B ke chaar tokens se milte hain. Har cell do unit vectors ka product hai."},"panels":[{"type":"cells","rows":[["0.05","0.58","0.99","0.08"],["0.37","0.66","0.15","0.86"],["0.53","0.95","0.74","0.65"],["0.66","0.93","0.56","0.82"]],"tones":[[null,"bad",null,null],[null,"bad",null,null],[null,"bad",null,null],[null,"bad",null,null]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Tokens","value":"4","tone":"second"}]},{"caption":{"en":"The punctuation mark had its place in the text, but its vector is not stored.","hi-Latn":"Punctuation mark ki text mein apni place thi, par uska vector store nahi hota."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":{"en":"Stored","hi-Latn":"Store hua"},"value":"3","tone":"second"}]},{"caption":{"en":"Token q0, cheap, fits best with \"cheap\": 0.99. The sum is now 0.99.","hi-Latn":"Token q0, cheap, ka sabse achha mel \"cheap\" hai: 0.99. Sum ab 0.99 hai."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[["main","mute","good","main"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9922,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.99","tone":"good"},{"label":"Sum","value":"0.99","tone":"main"}]},{"caption":{"en":"Token q1, bus, fits best with \"train\": 0.86. The sum is now 1.85.","hi-Latn":"Token q1, bus, ka sabse achha mel \"train\" hai: 0.86. Sum ab 1.85 hai."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[[null,"mute","good",null],["main","mute","main","good"],[null,"mute",null,null],[null,"mute",null,null]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9922,0.8593,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.86","tone":"good"},{"label":"Sum","value":"1.85","tone":"main"}]},{"caption":{"en":"Token q2, [MASK], fits best with \"cheap\": 0.74. The sum is now 2.59.","hi-Latn":"Token q2, [MASK], ka sabse achha mel \"cheap\" hai: 0.74. Sum ab 2.59 hai."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[[null,"mute","good",null],[null,"mute",null,"good"],["main","mute","good","main"],[null,"mute",null,null]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9922,0.8593,0.7379,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.74","tone":"good"},{"label":"Sum","value":"2.59","tone":"main"}]},{"caption":{"en":"Token q3, [MASK], fits best with \"train\": 0.82. The sum is now 3.41.","hi-Latn":"Token q3, [MASK], ka sabse achha mel \"train\" hai: 0.82. Sum ab 3.41 hai."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[[null,"mute","good",null],[null,"mute",null,"good"],[null,"mute","good",null],["main","mute","main","good"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.9922,0.8593,0.7379,0.8172],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.82","tone":"good"},{"label":"Sum","value":"3.41","tone":"main"}]},{"caption":{"en":"Document B scores 3.41. Among the three, document A is the best with 3.68.","hi-Latn":"Document B ka score 3.41 hai. Teeno mein document A sabse achha hai, 3.68 ke saath."},"panels":[{"type":"cells","rows":[["0.05","","0.99","0.08"],["0.37","","0.15","0.86"],["0.53","","0.74","0.65"],["0.66","","0.56","0.82"]],"tones":[[null,"mute","good",null],[null,"mute",null,"good"],[null,"mute","good",null],["main","mute","main","good"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["fast",",","cheap","train"],"title":{"en":"Query token against document B","hi-Latn":"Query token aur document B"}},{"type":"bars","names":["doc A","doc B","doc C"],"values":[3.68,3.407,2.816],"range":[0,4],"tones":["good","main","mute"],"title":{"en":"Score of each document","hi-Latn":"Har document ka score"}}],"readouts":[{"label":"Score","value":"3.41","tone":"main"},{"label":"Best","value":"doc A","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two query words and two [MASK] tokens meet the four tokens of document C. Every cell is a product of two unit vectors.","hi-Latn":"Do query words aur do [MASK] tokens document C ke chaar tokens se milte hain. Har cell do unit vectors ka product hai."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37","0.64"],["0.99","0.80","-0.03","0.57"],["0.65","0.70","0.44","0.95"],["0.75","0.64","0.19","0.90"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Tokens","value":"4","tone":"second"}]},{"caption":{"en":"The punctuation mark had its place in the text, but its vector is not stored.","hi-Latn":"Punctuation mark ki text mein apni place thi, par uska vector store nahi hota."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":{"en":"Stored","hi-Latn":"Store hua"},"value":"3","tone":"second"}]},{"caption":{"en":"Token q0, cheap, fits best with \"map\": 0.37. The sum is now 0.37.","hi-Latn":"Token q0, cheap, ka sabse achha mel \"map\" hai: 0.37. Sum ab 0.37 hai."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[["main","main","good","mute"],[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.3713,0,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.37","tone":"good"},{"label":"Sum","value":"0.37","tone":"main"}]},{"caption":{"en":"Token q1, bus, fits best with \"bus\": 0.99. The sum is now 1.36.","hi-Latn":"Token q1, bus, ka sabse achha mel \"bus\" hai: 0.99. Sum ab 1.36 hai."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[[null,null,"good","mute"],["good","main","main","mute"],[null,null,null,"mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.3713,0.9937,0,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.99","tone":"good"},{"label":"Sum","value":"1.36","tone":"main"}]},{"caption":{"en":"Token q2, [MASK], fits best with \"stop\": 0.70. The sum is now 2.07.","hi-Latn":"Token q2, [MASK], ka sabse achha mel \"stop\" hai: 0.70. Sum ab 2.07 hai."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[[null,null,"good","mute"],["good",null,null,"mute"],["main","good","main","mute"],[null,null,null,"mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.3713,0.9937,0.7018,0],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.70","tone":"good"},{"label":"Sum","value":"2.07","tone":"main"}]},{"caption":{"en":"Token q3, [MASK], fits best with \"bus\": 0.75. The sum is now 2.82.","hi-Latn":"Token q3, [MASK], ka sabse achha mel \"bus\" hai: 0.75. Sum ab 2.82 hai."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[[null,null,"good","mute"],["good",null,null,"mute"],[null,"good",null,"mute"],["good","main","main","mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["q0","q1","q2","q3"],"values":[0.3713,0.9937,0.7018,0.7495],"range":[0,1],"tones":["good","good","good","good"],"title":{"en":"Best match of each query token","hi-Latn":"Har query token ka sabse achha mel"}}],"readouts":[{"label":"Best","value":"0.75","tone":"good"},{"label":"Sum","value":"2.82","tone":"main"}]},{"caption":{"en":"Document C scores 2.82. Among the three, document A is the best with 3.68.","hi-Latn":"Document C ka score 2.82 hai. Teeno mein document A sabse achha hai, 3.68 ke saath."},"panels":[{"type":"cells","rows":[["0.19","0.29","0.37",""],["0.99","0.80","-0.03",""],["0.65","0.70","0.44",""],["0.75","0.64","0.19",""]],"tones":[[null,null,"good","mute"],["good",null,null,"mute"],[null,"good",null,"mute"],["good","main","main","mute"]],"rowNames":["q0 cheap","q1 bus","q2 [MASK]","q3 [MASK]"],"colNames":["bus","stop","map","."],"title":{"en":"Query token against document C","hi-Latn":"Query token aur document C"}},{"type":"bars","names":["doc A","doc B","doc C"],"values":[3.68,3.407,2.816],"range":[0,4],"tones":["good","mute","main"],"title":{"en":"Score of each document","hi-Latn":"Har document ka score"}}],"readouts":[{"label":"Score","value":"2.82","tone":"main"},{"label":"Best","value":"doc A","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does late interaction score a document, and how do you compute it for thousands of documents at once?",
+    "back": "Every query token takes its best product with a stored document token, and these maxima are added. Keep all document vectors in one table, take one matrix product, then the maximum of each document's block of rows and the sum over query tokens."
+  },
+  "related": [
+    "ml-saree-search-few-shelves",
+    "ml-recipe-search-by-angle",
+    "ml-closest-note-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aisi search jo har token ko yaad rakhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- line `V d M docs queries nq k marks`: sizes, documents aur queries ki ginti, aur punctuation tokens ki ginti;\n- `marks` punctuation tokens ki ek line (ek bhi na ho to khaali line);\n- `d` numbers ki `V` lines: `E`; `d` numbers ki `M` lines: `P`;\n- har document ki ek line, phir har query ki ek line: tokens ki ginti, phir tokens.",
+      "output_format": "Har case ke liye pehle stored vectors ki ginti ki ek line. Phir har query ke liye do lines: nateejon ki ginti aur document numbers, sabse achha pehle; phir unke scores 8 decimals ke saath (koi na ho to khaali line). `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 1000`, `2 ≤ d ≤ 16`, `1 ≤ nq ≤ 32`, `nq ≤ M ≤ 64`\n- `1 ≤ docs ≤ 5000`, `1 ≤ queries ≤ 40`, `1 ≤ k ≤ 20`\n- Ek text mein `1` se `M` tokens; input ke saare documents mein milakar zyada se zyada `100000`.\n- `E` aur `P` ke numbers `-5` aur `5` ke beech; `E` ki ek row aur `P` ki ek row ke har sum ki lambai kam se kam `0.01`.\n- Ek query ke do scores ya to formula se barabar hain, sirf `1e-10` se bahut kam ki rounding chhod kar, ya unmein `1e-8` se zyada farq hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis query ke liye koi document na ho wahan 0 aur phir khaali line print hoti hai.",
+        "ties": "Score barabar ho to chhota document number pehle. Jin scores mein sirf rounding ka farq hai wo barabar ginte hain.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Token ki place kab gini jaati hai, aur punctuation kab hatti hai? In do kadmon ka kram vectors ko badal deta hai.",
+        "Saare documents ke stored vectors ek badi table mein rakho. Phir ek matrix product query ke tokens aur har stored token ka mel ek saath de deta hai.",
+        "Us product mein ek document ke tokens saath khade hain. Har document ke block ka maximum ek saath lo, query tokens par jodo, sums ko thoda round karo taaki barabar scores barabar rahen, aur sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query token aur har document ke liye saare stored vectors dekho aur sabse achha product rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare document vectors ek table mein rakho aur har document ki shuruaat yaad rakho; query ke liye ek matrix product, rows ke har block ka maximum, aur query tokens par sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Query tokens 3 aur 0 tak bhari jaati hai, vectors (1, 0) aur (0, 1). Document 0 mein (0.6, 0.8) hai: score 0.6 + 0.8 = 1.4. Document 1 mein sirf (1, 0) hai, uska token 1 punctuation hai: score 1 + 0 = 1. Document 2 mein kuch store nahi hota, isliye sirf do nateeje aate hain."
+            },
+            {
+              "explanation": "Query apne pehle token tak kat jaati hai, vector (1, 0). Token 2 place 0 par (1, 0), place 1 par (0.7071, 0.7071) aur place 2 par (0.4472, 0.8944) hai. Documents 0 aur 2 dono 1 tak pahunchte hain, isliye chhota number pehle; document 1 mein token 2 place 1 par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Query ke chaar tokens aur ek document ke tokens ke mel ki table. Ek ek row mein sabse achha mel mark hota hai, aur saath ke bars sabse achhi values dikhate hain; aakhri picture teen documents ki tulna karti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Late interaction document ko score kaise deta hai, aur hazaaron documents ke liye ek saath kaise nikalte hain?",
+        "back": "Har query token kisi stored document token ke saath apna sabse achha product leta hai, aur ye maxima jud jaate hain. Saare document vectors ek table mein rakho, ek matrix product lo, phir har document ki rows ke block ka maximum aur query tokens par sum."
+      }
+    }
+  }
+}

@@ -37,7 +37,7 @@ Rows 3, 1 aur 1 ka sum (3, 3) hai, aur 3 se divide karne par (1, 1) milta hai. `
 
 ### Brute force
 
-Har vector number by number banao aur har jodi ko loops mein milao. 300 pooche gaye naam, 300 jaane hue aur 32 numbers par sirf milane mein lagbhag 2.9 million products hain, plain Python mein dheema.
+Har vector number by number banao aur har jodi ko loops mein milao. 300 pooche gaye naam, 300 jaane hue aur 32 numbers par sirf milane mein lagbhag 2.9 million products hain, sab ek ek karke.
 
 ### Optimal
 

@@ -33,7 +33,13 @@ for _ in range(t):
             return " ".join("%.3f" % rng.uniform(-100, 100) for _ in range(cols))
         return " ".join("%.4f" % rng.gauss(0, 0.3 if kind in ("full", "ones") else 1) for _ in range(cols))
 
-    out += [row(b) for _ in range(a)] + [row(c) for _ in range(b)] + [row(c)]
+    def bias(cols):
+        # one digit further than any product, so that no hidden score is 0 up to rounding
+        if kind in ("whole",):
+            return row(cols)
+        return " ".join("%.9f" % (float(v) + (0.000000003 if v[0] == "-" else -0.000000003)) for v in row(cols).split())
+
+    out += [row(b) for _ in range(a)] + [row(c) for _ in range(b)] + [bias(c)]
     out += [row(e) for _ in range(c)] + [row(e)]
     y = []
     for s in sizes:

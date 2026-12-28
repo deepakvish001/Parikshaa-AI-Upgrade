@@ -1,0 +1,775 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-mela-stall-booking",
+  "version": 1,
+  "title": "Stall booking at the village mela",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "html",
+      "forms"
+    ],
+    "patterns": [
+      "number-and-date-limits"
+    ],
+    "extra": [
+      "validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of limits written on number and date fields is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w0",
+      "module": "Rules of a form without a script",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The browser can refuse an empty field, a number outside its limits and a wrong date by itself. Each rule is an attribute of the `<input>`.",
+    "Change `type` first: a number field and a date field both understand `min` and `max`. The sizes of a number are given by `step`, and its steps are counted from `min`.",
+    "Front in feet needs `type=\"number\"` with `min=\"6\"`, `max=\"22\"`, `step=\"4\"` and `required`. A date limit is written year first with two digits each, like `2027-01-12`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        }
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "index.html",
+      "content": {
+        "$file": "reference/index.html"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "steps-from-one",
+      "why": "The front has min 1 with step 4, so the allowed sizes are 1, 5, 9 and so on, and 10 feet is refused.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/steps-from-one/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "date-without-zeros",
+      "why": "The last day is written 2027-1-18. The browser cannot read it and drops the limit without an error.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/date-without-zeros/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-can-be-empty",
+      "why": "The day has min and max but no required, and an empty date passes both limits.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/day-can-be-empty/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "helpers-forced",
+      "why": "Helpers is required too, so a person who comes alone cannot book.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/helpers-forced/index.html"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-booking",
+      "hidden": false,
+      "title": {
+        "en": "A right booking reaches the office",
+        "hg": "Sahi booking office tak pahunchti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Stall name"
+          },
+          "text": "Bangle Corner",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "10",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-13",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book the stall"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Bangle Corner: 10 feet from 2027-01-13. Helpers: 2."
+        }
+      ]
+    },
+    {
+      "id": "empty-form",
+      "hidden": false,
+      "title": {
+        "en": "An empty form is held back",
+        "hg": "Khaali form ruk jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book the stall"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Stall name"
+          },
+          "say": {
+            "en": "With an empty form, the browser should stop at Stall name.",
+            "hg": "Khaali form me browser ko Stall name par rukna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "No booking yet",
+          "say": {
+            "en": "This booking should not reach the office.",
+            "hg": "Ye booking office tak nahi pahunchni chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-size",
+      "hidden": false,
+      "title": {
+        "en": "A front of 8 feet is held back",
+        "hg": "8 feet ka front ruk jaata hai"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Front in feet"
+          },
+          "name": "type",
+          "is": "number"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Stall name"
+          },
+          "text": "Bangle Corner",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "8",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-13",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book the stall"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "No booking yet",
+          "say": {
+            "en": "This booking should not reach the office.",
+            "hg": "Ye booking office tak nahi pahunchni chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "8 feet should be refused, but the browser accepts it.",
+            "hg": "8 feet rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "6",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "6 feet is a right value, but the browser refuses it.",
+            "hg": "6 feet sahi value hai, par browser use rok raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mela-days",
+      "hidden": false,
+      "title": {
+        "en": "The day before the mela is held back",
+        "hg": "Mela se pehle ka din ruk jaata hai"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "label": "First day"
+          },
+          "name": "type",
+          "is": "date"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-12",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"day\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "12 January is a right value, but the browser refuses it.",
+            "hg": "12 January sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-11",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"day\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "11 January should be refused, but the browser accepts it.",
+            "hg": "11 January rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "size-edges",
+      "hidden": true,
+      "title": {
+        "en": "The smallest and the largest front",
+        "hg": "Sabse chhota aur sabse bada front"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "6",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "6 feet is a right value, but the browser refuses it.",
+            "hg": "6 feet sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "14",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "14 feet is a right value, but the browser refuses it.",
+            "hg": "14 feet sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "18",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "18 feet is a right value, but the browser refuses it.",
+            "hg": "18 feet sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "22",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "22 feet is a right value, but the browser refuses it.",
+            "hg": "22 feet sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "2 feet should be refused, but the browser accepts it.",
+            "hg": "2 feet rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "26",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "26 feet should be refused, but the browser accepts it.",
+            "hg": "26 feet rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "20",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"feet\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "20 feet should be refused, but the browser accepts it.",
+            "hg": "20 feet rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-day",
+      "hidden": true,
+      "title": {
+        "en": "The last day and the day after it",
+        "hg": "Aakhri din aur uske baad ka din"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-18",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"day\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "18 January is a right value, but the browser refuses it.",
+            "hg": "18 January sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-19",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"day\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "19 January should be refused, but the browser accepts it.",
+            "hg": "19 January rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "alone",
+      "hidden": true,
+      "title": {
+        "en": "Someone who comes alone, and one who forgets the day",
+        "hg": "Jo akela aaya, aur jo din bhool gaya"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Stall name"
+          },
+          "text": "Chaat Ghar",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Front in feet"
+          },
+          "text": "22",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book the stall"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "No booking yet",
+          "say": {
+            "en": "This booking should not reach the office.",
+            "hg": "Ye booking office tak nahi pahunchni chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "First day"
+          },
+          "text": "2027-01-18",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book the stall"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#receipt"
+          },
+          "is": "Chaat Ghar: 22 feet from 2027-01-18. Helpers: none."
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "hidden": true,
+      "title": {
+        "en": "One to four helpers",
+        "hg": "Ek se chaar helpers"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "An empty Helpers field is a right value, but the browser refuses it.",
+            "hg": "An empty Helpers field sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "1 is a right value, but the browser refuses it.",
+            "hg": "1 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "4",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "4 is a right value, but the browser refuses it.",
+            "hg": "4 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "5 should be refused, but the browser accepts it.",
+            "hg": "5 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "0 should be refused, but the browser accepts it.",
+            "hg": "0 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpers"
+          },
+          "text": "2.5",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"helpers\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "2.5 should be refused, but the browser accepts it.",
+            "hg": "2.5 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "From where are the steps of a number field counted?",
+    "back": "From `min` (from 0 when there is none). `min=\"6\" step=\"4\"` allows 6, 10, 14 …"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon ke mele me stall ki booking",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Browser khaali field, seema se bahar ka number aur galat date khud rok sakta hai. Har rule `<input>` ka ek attribute hai.",
+        "Pehle `type` badlo: number field aur date field dono `min` aur `max` samajhte hain. Number ke sizes `step` se bante hain, aur steps ki ginti `min` se shuru hoti hai.",
+        "Front in feet ko `type=\"number\"` ke saath `min=\"6\"`, `max=\"22\"`, `step=\"4\"` aur `required` chahiye. Date ki seema me year pehle aata hai aur month, day do digits me, jaise `2027-01-12`."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Number field ke steps kahan se gine jaate hain?",
+        "back": "`min` se (wo na ho to 0 se). `min=\"6\" step=\"4\"` me 6, 10, 14 … chalte hain."
+      }
+    }
+  }
+}

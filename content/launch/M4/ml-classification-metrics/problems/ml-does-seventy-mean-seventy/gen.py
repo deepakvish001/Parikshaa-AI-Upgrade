@@ -7,8 +7,10 @@ rng = random.Random(A[0])
 seed, t, n, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
-    m = n if kind == "full" else rng.randint(1, n)
-    if kind == "full":
+    m = n if kind in ("full", "wide") else rng.randint(1, n)
+    if kind == "wide":
+        bins = 2000
+    elif kind == "full":
         bins = rng.choice([10, 15, 100, 1000])
     elif kind == "border":
         bins = rng.choice([1, 2, 4, 5, 8, 10])
@@ -26,7 +28,7 @@ for _ in range(t):
             c = rng.randint(0, 10000)
         chance.append(c)
         p = c / 10000
-        if kind in ("full", "sure"):
+        if kind in ("full", "wide", "sure"):
             p = 0.5 + (p - 0.5) * 0.6
         sick.append(1 if rng.random() < p else 0)
     out += ["%d %d" % (m, bins), " ".join(map(str, chance)), " ".join(map(str, sick))]

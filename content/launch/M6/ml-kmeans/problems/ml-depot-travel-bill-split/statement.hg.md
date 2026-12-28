@@ -4,7 +4,7 @@ Maano $x_i$ stall $i$ ki row hai, $S_j$ depot $j$ ke stalls, $c_j$ $S_j$ ki rows
 
 $$W_j = \sum_{i \in S_j} \|x_i - c_j\|^2 \qquad W = \sum_{j} W_j \qquad T = \sum_{i} \|x_i - m\|^2$$
 
-$W_j$ ek depot ka bill hai, $W$ poora bill, aur $T$ wo bill jo tab aata jab beech ka ek hi depot sabko doodh deta. Depots ne cost ka jitna hissa hataya wo hai
+$W_j$ ek depot ka bill hai, $W$ poora bill, aur $T$ wo bill jo tab aata jab beech ka ek hi depot saare stalls ka kaam dekhta. Depots ne cost ka jitna hissa hataya wo hai
 
 $$R = 1 - \frac{W}{T}$$
 

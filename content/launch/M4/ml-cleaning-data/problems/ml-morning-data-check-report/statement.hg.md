@@ -19,4 +19,4 @@ Poori table ke liye `repeated` nikalo: kitni rows har column mein kisi **pehle w
 
 **`check_report(table, low, high, most)` likho.** `low` aur `high` lambai $c$ ke 1-D arrays hain aur `most` whole number hai. `report` return karo, $c$ rows aur 4 columns `missing`, `distinct`, `outside`, `verdict` ka integer array, aur phir `repeated`. `table` ko mat badalna.
 
-Tables lambi hain. Program case ki rows ko `copies` baar ek ke neeche ek likhta hai, yaani $N = n \cdot \text{copies}$, aur lambi table par aapka function **ek hi baar** bulata hai. Values ko ek ek karke padhna, jaise `table[i, j]`, bahut dheema hai; columns par loop theek hai.
+Tables lambi hain. Program case ki rows ko `copies` baar ek ke neeche ek likhta hai, yaani $N = n \cdot \text{copies}$, aur lambi table par aapka function **ek hi baar** bulata hai. Values ko ek ek karke padhna, jaise `table[i, j]`, dheema hai aur time khatam ho sakta hai; columns par loop theek hai.

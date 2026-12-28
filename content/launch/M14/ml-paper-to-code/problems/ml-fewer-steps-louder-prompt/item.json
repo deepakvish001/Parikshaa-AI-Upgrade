@@ -1,0 +1,496 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fewer-steps-louder-prompt",
+  "version": 1,
+  "title": "A louder prompt without burnt pixels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2160,
+  "tags": {
+    "topics": [
+      "numpy",
+      "generative",
+      "diffusion",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "ddim-sampling",
+      "classifier-free-guidance",
+      "dynamic-thresholding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The parts are DDIM sampling (Jiaming Song and others, 2020), classifier-free guidance (Jonathan Ho and Tim Salimans, 2022) and dynamic thresholding from the Imagen paper (Chitwan Saharia and others, 2022), told in our own words with our own numbers and tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the line `B D N S w eta q`, then a line with the `S` levels and a line with the `B` classes asked for. Then come `N` lines, each with the class of a bank picture and its `D` pixels, `B` lines with the first `x`, and `(S - 1) · B` lines with the noise, step after step.",
+  "output_format": "For every case `S` lines with the `B` values of `τ`, then `B` lines with the `D` pixels of the final images. All numbers have 8 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 40`, `1 ≤ D ≤ 200`, `1 ≤ N ≤ 40` and `1 ≤ S ≤ 30`\n- the sum of `D · (B · S + N)` over all cases is at most `60000`\n- the levels rise strictly and are from `0.001` to `0.99`\n- `0 ≤ w ≤ 10`, `0 ≤ eta ≤ 1` and `0 ≤ q ≤ 1`\n- bank pixels are from `-1` to `1`, the first `x` and the noise from `-5` to `5`\n- classes are whole numbers from `0` to `9`, and every class asked for has at least one picture in the bank",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "eta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "level",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "pixel",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one image, one pixel and one step.",
+    "ties": "The quantile does not depend on the order of equal values.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-noise.py"
+      },
+      "expect": "WA",
+      "why": "Squeezes the clean image but steps on with the guided noise that belonged to the image before the squeeze."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-threshold-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Takes one quantile over the whole batch, so a loud image also darkens its neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stretches-quiet-images.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the floor of 1, so an image that is already in range is stretched to fill it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guidance-from-the-prompt-side.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the conditional guess and adds w times the difference, which is one unit of guidance too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fresh-noise-on-top.py"
+      },
+      "expect": "WA",
+      "why": "Adds the fresh noise without taking its share off the old one, so the image has more noise than its level says."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2 4 0 0.5\n0.5 0.8\n1\n0 -1 -0.5\n1 1 0.5\n0 0\n0 0\n",
+          "expected": "3.00000000\n1.00000000\n1.00000000 0.51441426\n",
+          "explanation": "At x = (0, 0) both bank pictures are equally likely, so the free clean guess is (0, 0) and the conditional one is (1, 0.5). Guidance 4 makes it (4, 2). The 0.5-quantile of 2 and 4 is 3, so τ = 3 and the image becomes (3, 2) / 3 = (1, 0.6667). At level 0.5 the noise that fits is (-1, -0.6667). The next x is √0.8 · (1, 0.6667) + √0.2 · (-1, -0.6667) = (0.4472, 0.2981). Now the asked picture is far more likely, the raw guess is smaller, and τ is 1."
+        },
+        {
+          "input": "1\n2 3 3 3 3 1 0.9\n0.1 0.4 0.8\n0 1\n0 1 1 -1\n1 -1 0.5 0\n1 0 -1 1\n0.5 -1 0.2\n-0.3 0.8 1.1\n0.1 0.2 -0.3\n1 -1 0.5\n0 0.4 0.4\n-0.6 0.2 0\n",
+          "expected": "3.47460300 1.25616828\n1.66194860 1.00000000\n1.00023196 1.00000000\n1.00000000 0.99983289 -0.99989723\n-0.00122121 -0.99816822 0.99877882\n",
+          "explanation": "Two images with different classes and full fresh noise. Each image has its own τ in every step."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 3 0 0.5\n0.5\n0\n0 0.7\n2\n",
+          "note": "one pixel, one step, one picture"
+        },
+        {
+          "input": "1\n1 3 1 2 5 1 0.9\n0.2 0.7\n2\n2 0.5 -1 0.25\n1 2 3\n0.5 -0.5 1\n",
+          "note": "one picture of three pixels, two steps with fresh noise: the end is the picture"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2 10 1 1\n0.001 0.99\n1 0\n0 1 1\n1 -1 0.3\n1 -0.2 -1\n5 -5\n-5 5\n1 1\n-1 -1\n",
+          "note": "lowest and highest level, guidance 10"
+        },
+        {
+          "input": "2\n1 2 2 2 0 0 0.9\n0.3 0.6\n0\n0 1 1\n1 -1 0\n0.2 0.1\n0 0\n1 2 2 2 1 0 0.9\n0.3 0.6\n0\n0 1 1\n1 -1 0\n0.2 0.1\n0 0\n",
+          "note": "guidance 0 forgets the prompt, guidance 1 is the plain conditional guess"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 3 2 6 0 0.8\n0.2 0.6\n0 1\n0 0.1 0.1 -0.1 0\n1 1 -1 1 -1\n2 0.2 0.1 -0.2 0.1\n0.1 0.1 0 0\n-1 1 -1 1\n0 0 0 0\n0 0 0 0\n",
+          "note": "a quiet image beside a loud one"
+        },
+        {
+          "input": "2\n1 4 2 2 4 0 0\n0.3 0.6\n0\n0 1 0.5 -0.25 0.1\n1 -1 0.4 0.3 -0.2\n0.1 0.2 0.3 0.4\n0 0 0 0\n1 4 2 2 4 0 1\n0.3 0.6\n0\n0 1 0.5 -0.25 0.1\n1 -1 0.4 0.3 -0.2\n0.1 0.2 0.3 0.4\n0 0 0 0\n",
+          "note": "the smallest and the largest quantile"
+        },
+        {
+          "input": "1\n1 3 2 2 3 0.5 0.9\n0.2 0.7\n0\n0 0 0 0\n0 0 0 0\n1 -1 2\n1 1 1\n",
+          "note": "a black picture: all pixels 0"
+        },
+        {
+          "input": "1\n3 2 3 1 5 1 0.75\n0.05\n0 1 2\n0 1 -1\n1 -1 1\n2 0.5 0.5\n0.1 0\n0 0.1\n1 1\n",
+          "note": "one step only: the answer is the squeezed guess"
+        },
+        {
+          "input": "1\n3 1 3 3 4 0.3 0.4\n0.1 0.3 0.6\n0 0 1\n0 0.9\n1 -0.9\n1 0.1\n0\n1\n-1\n0.5\n0.5\n0.5\n-0.2\n0\n0.2\n",
+          "note": "one pixel for each image"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix",
+          3,
+          5,
+          5,
+          5
+        ],
+        [
+          12,
+          12,
+          "mix",
+          4,
+          6,
+          6,
+          4
+        ],
+        [
+          13,
+          12,
+          "loud",
+          3,
+          8,
+          5,
+          5
+        ],
+        [
+          14,
+          12,
+          "calm",
+          3,
+          6,
+          5,
+          4
+        ],
+        [
+          15,
+          12,
+          "fresh",
+          3,
+          5,
+          6,
+          6
+        ],
+        [
+          16,
+          12,
+          "mid",
+          4,
+          7,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "big",
+          10,
+          180,
+          20,
+          30
+        ],
+        [
+          22,
+          1,
+          "many",
+          40,
+          45,
+          40,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "loud",
+          6,
+          12,
+          10,
+          8
+        ],
+        [
+          32,
+          20,
+          "fresh",
+          6,
+          12,
+          10,
+          8
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try one step by hand with a single picture in the bank. What should the clean guess be, whatever the noise is?",
+    "Three things must agree at all times: the noisy image, the clean guess and the noise. When you change one of them, ask which of the others has to follow.",
+    "Take the quantile along the pixels of one image and keep that axis, so the threshold divides its own row only. After the squeeze, get the noise back from x and the new clean image, and take the share of the fresh noise out of the square under the root."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S · B · D · (N + log D))",
+      "space": "O(B · D · S)",
+      "summary": "Make every image alone, pixel by pixel, with the bank as a plain list and the quantile from a sorted list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S · B · D · (N + log D))",
+      "space": "O(B · (D + N))",
+      "summary": "Run all images together; each step makes two calls of the network, one mixed noise, one quantile a row, and rebuilds the noise from the squeezed image before it moves on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Pictures of two pixels as points on a plane: three of the class asked for and three others. A noisy point walks to a clean one in eight steps. A cross marks the raw guess of the clean picture, a square the guess after it is squeezed into the box from -1 to 1.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"choice","label":{"en":"Guidance","hi-Latn":"Guidance"},"values":["1","3","6"],"start":1}],"marks":[{"type":"rects","boxes":[[-1,-1,1,1]],"tone":"mute"},{"type":"dots","points":[[-0.6,0.5],[-0.3,-0.7],[0.5,-0.6]],"tone":"mute","big":true},{"type":"dots","points":[[0.7,0.3],[0.4,0.8],[0.8,0.7]],"tone":"good","big":true},{"type":"arrows","pairs":[[-1.3,0.5,-1.207,0.5542]],"tone":"main"},{"type":"dots","points":[[0.6265,0.6062]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6265,0.6062]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.207,0.5542]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542]],"tone":"main"},{"type":"arrows","pairs":[[-1.207,0.5542,-1.067,0.6156]],"tone":"main"},{"type":"dots","points":[[0.6211,0.6111]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6211,0.6111]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.067,0.6156]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156]],"tone":"main"},{"type":"arrows","pairs":[[-1.067,0.6156,-0.8759,0.6753]],"tone":"main"},{"type":"dots","points":[[0.6136,0.6181]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6136,0.6181]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.8759,0.6753]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156],[-0.8759,0.6753]],"tone":"main"},{"type":"arrows","pairs":[[-0.8759,0.6753,-0.6277,0.7241]],"tone":"main"},{"type":"dots","points":[[0.6032,0.6278]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6032,0.6278]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.6277,0.7241]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156],[-0.8759,0.6753],[-0.6277,0.7241]],"tone":"main"},{"type":"arrows","pairs":[[-0.6277,0.7241,-0.3414,0.7518]],"tone":"main"},{"type":"dots","points":[[0.5878,0.6424]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5878,0.6424]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.3414,0.7518]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156],[-0.8759,0.6753],[-0.6277,0.7241],[-0.3414,0.7518]],"tone":"main"},{"type":"arrows","pairs":[[-0.3414,0.7518,-0.04135,0.7565]],"tone":"main"},{"type":"dots","points":[[0.563,0.6661]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.563,0.6661]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.04135,0.7565]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156],[-0.8759,0.6753],[-0.6277,0.7241],[-0.3414,0.7518],[-0.04135,0.7565]],"tone":"main"},{"type":"arrows","pairs":[[-0.04135,0.7565,0.2256,0.7518]],"tone":"main"},{"type":"dots","points":[[0.5162,0.7106]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5162,0.7106]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.2256,0.7518]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.207,0.5542],[-1.067,0.6156],[-0.8759,0.6753],[-0.6277,0.7241],[-0.3414,0.7518],[-0.04135,0.7565],[0.2256,0.7518]],"tone":"main"},{"type":"arrows","pairs":[[0.2256,0.7518,0.4272,0.7854]],"tone":"main"},{"type":"dots","points":[[0.4272,0.7854]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.4272,0.7854]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.4272,0.7854]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.474,1.462,1,0.9926]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.3,0.5,-1.167,0.5953]],"tone":"main"},{"type":"dots","points":[[1.474,1.462]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.9926]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.167,0.5953]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953]],"tone":"main"},{"type":"arrows","pairs":[[1.518,1.438,1,0.9524]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.167,0.5953,-0.9761,0.7027]],"tone":"main"},{"type":"dots","points":[[1.518,1.438]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.9524]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.9761,0.7027]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027]],"tone":"main"},{"type":"arrows","pairs":[[1.557,1.379,1,0.8963]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.9761,0.7027,-0.7244,0.8041]],"tone":"main"},{"type":"dots","points":[[1.557,1.379]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.8963]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.7244,0.8041]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027],[-0.7244,0.8041]],"tone":"main"},{"type":"arrows","pairs":[[1.57,1.269,1,0.8237]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.7244,0.8041,-0.409,0.879]],"tone":"main"},{"type":"dots","points":[[1.57,1.269]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.8237]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.409,0.879]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027],[-0.7244,0.8041],[-0.409,0.879]],"tone":"main"},{"type":"arrows","pairs":[[1.506,1.088,1,0.743]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.409,0.879,-0.05519,0.9026]],"tone":"main"},{"type":"dots","points":[[1.506,1.088]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.743]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.05519,0.9026]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027],[-0.7244,0.8041],[-0.409,0.879],[-0.05519,0.9026]],"tone":"main"},{"type":"arrows","pairs":[[1.221,0.8658,1,0.7304]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.05519,0.9026,0.3107,0.8841]],"tone":"main"},{"type":"dots","points":[[1.221,0.8658]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.7304]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3107,0.8841]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027],[-0.7244,0.8041],[-0.409,0.879],[-0.05519,0.9026],[0.3107,0.8841]],"tone":"main"},{"type":"arrows","pairs":[[0.3107,0.8841,0.4829,0.8237]],"tone":"main"},{"type":"dots","points":[[0.6543,0.7162]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.6543,0.7162]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.4829,0.8237]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5953],[-0.9761,0.7027],[-0.7244,0.8041],[-0.409,0.879],[-0.05519,0.9026],[0.3107,0.8841],[0.4829,0.8237]],"tone":"main"},{"type":"arrows","pairs":[[0.4829,0.8237,0.5155,0.7578]],"tone":"main"},{"type":"dots","points":[[0.5155,0.7578]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5155,0.7578]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5155,0.7578]],"tone":"main","big":true},{"type":"arrows","pairs":[[2.746,2.746,0.9999,1]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.3,0.5,-1.167,0.5961]],"tone":"main"},{"type":"dots","points":[[2.746,2.746]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.9999,1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.167,0.5961]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961]],"tone":"main"},{"type":"arrows","pairs":[[2.862,2.677,1,0.9414]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.167,0.5961,-0.9761,0.7019]],"tone":"main"},{"type":"dots","points":[[2.862,2.677]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.9414]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.9761,0.7019]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019]],"tone":"main"},{"type":"arrows","pairs":[[2.971,2.521,1,0.8615]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.9761,0.7019,-0.7244,0.7973]],"tone":"main"},{"type":"dots","points":[[2.971,2.521]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.8615]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.7244,0.7973]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019],[-0.7244,0.7973]],"tone":"main"},{"type":"arrows","pairs":[[3.021,2.233,1,0.759]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.7244,0.7973,-0.409,0.8589]],"tone":"main"},{"type":"dots","points":[[3.021,2.233]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.759]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.409,0.8589]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019],[-0.7244,0.7973],[-0.409,0.8589]],"tone":"main"},{"type":"arrows","pairs":[[2.884,1.771,1,0.6389]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.409,0.8589,-0.05519,0.8583]],"tone":"main"},{"type":"dots","points":[[2.884,1.771]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.6389]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-0.05519,0.8583]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019],[-0.7244,0.7973],[-0.409,0.8589],[-0.05519,0.8583]],"tone":"main"},{"type":"arrows","pairs":[[2.214,1.194,1,0.5655]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-0.05519,0.8583,0.3107,0.7957]],"tone":"main"},{"type":"dots","points":[[2.214,1.194]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.5655]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3107,0.7957]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019],[-0.7244,0.7973],[-0.409,0.8589],[-0.05519,0.8583],[0.3107,0.7957]],"tone":"main"},{"type":"arrows","pairs":[[0.3107,0.7957,0.5632,0.7867]],"tone":"main"},{"type":"dots","points":[[0.8213,0.7391]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.8213,0.7391]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5632,0.7867]],"tone":"main","big":true},{"type":"line","points":[[-1.3,0.5],[-1.167,0.5961],[-0.9761,0.7019],[-0.7244,0.7973],[-0.409,0.8589],[-0.05519,0.8583],[0.3107,0.7957],[0.5632,0.7867]],"tone":"main"},{"type":"arrows","pairs":[[0.5632,0.7867,0.5795,0.7319]],"tone":"main"},{"type":"dots","points":[[0.5795,0.7319]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5795,0.7319]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5795,0.7319]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Green dots: the class asked for. Step 1: the raw guess (0.63, 0.61) is inside the box and stays as it is.","hi-Latn":"Hare bindu: maangi gayi class. Step 1: kachcha andaaza (0.63, 0.61) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,3,4,5,6],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"6%","tone":"main"}]},{"caption":{"en":"Step 2: the raw guess (0.62, 0.61) is inside the box and stays as it is.","hi-Latn":"Step 2: kachcha andaaza (0.62, 0.61) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,7,8,9,10,11],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"14%","tone":"main"}]},{"caption":{"en":"Step 3: the raw guess (0.61, 0.62) is inside the box and stays as it is.","hi-Latn":"Step 3: kachcha andaaza (0.61, 0.62) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,12,13,14,15,16],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"27%","tone":"main"}]},{"caption":{"en":"Step 4: the raw guess (0.60, 0.63) is inside the box and stays as it is.","hi-Latn":"Step 4: kachcha andaaza (0.60, 0.63) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,17,18,19,20,21],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"45%","tone":"main"}]},{"caption":{"en":"Step 5: the raw guess (0.59, 0.64) is inside the box and stays as it is.","hi-Latn":"Step 5: kachcha andaaza (0.59, 0.64) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,22,23,24,25,26],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"65%","tone":"main"}]},{"caption":{"en":"Step 6: the raw guess (0.56, 0.67) is inside the box and stays as it is.","hi-Latn":"Step 6: kachcha andaaza (0.56, 0.67) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,27,28,29,30,31],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"83%","tone":"main"}]},{"caption":{"en":"Step 7: the raw guess (0.52, 0.71) is inside the box and stays as it is.","hi-Latn":"Step 7: kachcha andaaza (0.52, 0.71) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,32,33,34,35,36],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"95%","tone":"main"}]},{"caption":{"en":"Step 8: the raw guess (0.43, 0.79) is inside the box and stays as it is.","hi-Latn":"Step 8: kachcha andaaza (0.43, 0.79) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,37,38,39,40,41],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"100%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Green dots: the class asked for. Step 1: the raw guess (1.47, 1.46) leaves the box. Cut at 1.47 and divided by it: (1.00, 0.99).","hi-Latn":"Hare bindu: maangi gayi class. Step 1: kachcha andaaza (1.47, 1.46) box se bahar hai. 1.47 par kaato, usi se divide karo: (1.00, 0.99)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,42,43,44,45,46],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.47","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"6%","tone":"main"}]},{"caption":{"en":"Step 2: the raw guess (1.52, 1.44) leaves the box. Cut at 1.51 and divided by it: (1.00, 0.95).","hi-Latn":"Step 2: kachcha andaaza (1.52, 1.44) box se bahar hai. 1.51 par kaato, usi se divide karo: (1.00, 0.95)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,47,48,49,50,51,52],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.51","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"14%","tone":"main"}]},{"caption":{"en":"Step 3: the raw guess (1.56, 1.38) leaves the box. Cut at 1.54 and divided by it: (1.00, 0.90).","hi-Latn":"Step 3: kachcha andaaza (1.56, 1.38) box se bahar hai. 1.54 par kaato, usi se divide karo: (1.00, 0.90)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,53,54,55,56,57,58],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.54","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"27%","tone":"main"}]},{"caption":{"en":"Step 4: the raw guess (1.57, 1.27) leaves the box. Cut at 1.54 and divided by it: (1.00, 0.82).","hi-Latn":"Step 4: kachcha andaaza (1.57, 1.27) box se bahar hai. 1.54 par kaato, usi se divide karo: (1.00, 0.82)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,59,60,61,62,63,64],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.54","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"45%","tone":"main"}]},{"caption":{"en":"Step 5: the raw guess (1.51, 1.09) leaves the box. Cut at 1.46 and divided by it: (1.00, 0.74).","hi-Latn":"Step 5: kachcha andaaza (1.51, 1.09) box se bahar hai. 1.46 par kaato, usi se divide karo: (1.00, 0.74)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,65,66,67,68,69,70],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.46","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"65%","tone":"main"}]},{"caption":{"en":"Step 6: the raw guess (1.22, 0.87) leaves the box. Cut at 1.19 and divided by it: (1.00, 0.73).","hi-Latn":"Step 6: kachcha andaaza (1.22, 0.87) box se bahar hai. 1.19 par kaato, usi se divide karo: (1.00, 0.73)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,71,72,73,74,75,76],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.19","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"83%","tone":"main"}]},{"caption":{"en":"Step 7: the raw guess (0.65, 0.72) is inside the box and stays as it is.","hi-Latn":"Step 7: kachcha andaaza (0.65, 0.72) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,77,78,79,80,81],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"95%","tone":"main"}]},{"caption":{"en":"Step 8: the raw guess (0.52, 0.76) is inside the box and stays as it is.","hi-Latn":"Step 8: kachcha andaaza (0.52, 0.76) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,82,83,84,85,86],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"100%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Green dots: the class asked for. Step 1: the raw guess (2.75, 2.75) leaves the box. Cut at 2.75 and divided by it: (1.00, 1.00).","hi-Latn":"Hare bindu: maangi gayi class. Step 1: kachcha andaaza (2.75, 2.75) box se bahar hai. 2.75 par kaato, usi se divide karo: (1.00, 1.00)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,87,88,89,90,91],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.75","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"6%","tone":"main"}]},{"caption":{"en":"Step 2: the raw guess (2.86, 2.68) leaves the box. Cut at 2.84 and divided by it: (1.00, 0.94).","hi-Latn":"Step 2: kachcha andaaza (2.86, 2.68) box se bahar hai. 2.84 par kaato, usi se divide karo: (1.00, 0.94)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,92,93,94,95,96,97],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.84","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"14%","tone":"main"}]},{"caption":{"en":"Step 3: the raw guess (2.97, 2.52) leaves the box. Cut at 2.93 and divided by it: (1.00, 0.86).","hi-Latn":"Step 3: kachcha andaaza (2.97, 2.52) box se bahar hai. 2.93 par kaato, usi se divide karo: (1.00, 0.86)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,98,99,100,101,102,103],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.93","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"27%","tone":"main"}]},{"caption":{"en":"Step 4: the raw guess (3.02, 2.23) leaves the box. Cut at 2.94 and divided by it: (1.00, 0.76).","hi-Latn":"Step 4: kachcha andaaza (3.02, 2.23) box se bahar hai. 2.94 par kaato, usi se divide karo: (1.00, 0.76)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,104,105,106,107,108,109],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.94","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"45%","tone":"main"}]},{"caption":{"en":"Step 5: the raw guess (2.88, 1.77) leaves the box. Cut at 2.77 and divided by it: (1.00, 0.64).","hi-Latn":"Step 5: kachcha andaaza (2.88, 1.77) box se bahar hai. 2.77 par kaato, usi se divide karo: (1.00, 0.64)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,110,111,112,113,114,115],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.77","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"65%","tone":"main"}]},{"caption":{"en":"Step 6: the raw guess (2.21, 1.19) leaves the box. Cut at 2.11 and divided by it: (1.00, 0.57).","hi-Latn":"Step 6: kachcha andaaza (2.21, 1.19) box se bahar hai. 2.11 par kaato, usi se divide karo: (1.00, 0.57)."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,116,117,118,119,120,121],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"2.11","tone":"bad"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"83%","tone":"main"}]},{"caption":{"en":"Step 7: the raw guess (0.82, 0.74) is inside the box and stays as it is.","hi-Latn":"Step 7: kachcha andaaza (0.82, 0.74) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,122,123,124,125,126],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"95%","tone":"main"}]},{"caption":{"en":"Step 8: the raw guess (0.58, 0.73) is inside the box and stays as it is.","hi-Latn":"Step 8: kachcha andaaza (0.58, 0.73) box ke andar hai aur waisa hi rehta hai."},"panels":[{"type":"plot","x":[-2,5],"y":[-1.5,4],"marks":[0,1,2,127,128,129,130,131],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Cross: raw guess, square: squeezed","hi-Latn":"Cross: kachcha andaaza, square: dabaya"}}],"readouts":[{"label":"Threshold","value":"1.00","tone":"good"},{"label":{"en":"Picture left","hi-Latn":"Bachi picture"},"value":"100%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a guided DDIM step with dynamic thresholding, what must be worked out again after the clean image is squeezed?",
+    "back": "The noise. Take it from the noisy x and the squeezed image, (x - √a · x0) / √(1 - a), then step. The threshold is a quantile of |x0| per image, never below 1, and the image is clipped and divided by it."
+  },
+  "related": [
+    "ml-few-steps-same-photo",
+    "ml-push-the-arrow-again",
+    "ml-learn-arrow-from-noise"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zor ka prompt, bina jale pixels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `B D N S w eta q` se shuru hota hai, phir ek line mein `S` levels aur ek line mein maangi gayi `B` classes. Phir `N` lines aati hain, har ek mein bank ki ek picture ki class aur uske `D` pixels, phir `B` lines mein pehla `x`, aur `(S - 1) · B` lines mein noise, ek step ke baad doosra.",
+      "output_format": "Har case ke liye `S` lines mein `τ` ki `B` values, phir `B` lines mein aakhri images ke `D` pixels. Sab numbers 8 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 40`, `1 ≤ D ≤ 200`, `1 ≤ N ≤ 40` aur `1 ≤ S ≤ 30`\n- saare cases mein `D · (B · S + N)` ka jod zyada se zyada `60000`\n- levels har baar badhte hain aur `0.001` se `0.99` tak hain\n- `0 ≤ w ≤ 10`, `0 ≤ eta ≤ 1` aur `0 ≤ q ≤ 1`\n- bank ke pixels `-1` se `1` tak hain, pehla `x` aur noise `-5` se `5` tak\n- classes `0` se `9` tak ke poore numbers hain, aur maangi gayi har class ki kam se kam ek picture bank mein hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek image, ek pixel aur ek step hamesha hota hai.",
+        "ties": "Barabar values ke order se quantile par koi farq nahi padta.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Bank mein ek hi picture lekar ek step haath se karo. Noise kuch bhi ho, clean andaaza kya hona chahiye?",
+        "Teen cheezon ko hamesha aapas mein milna chahiye: noisy image, clean andaaza aur noise. Ek badlo to socho ki baaki mein se kise saath badalna hoga.",
+        "Quantile ek image ke pixels par lo aur wo axis bacha kar rakho, taaki threshold sirf apni row ko divide kare. Dabane ke baad x aur nayi clean image se noise wapas nikalo, aur naye noise ka hissa root ke andar ke square se ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har image ko akele, pixel by pixel banao, bank ko seedhi list rakhkar aur quantile sorted list se lekar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari images saath chalao; har step mein network ke do calls, ek mila hua noise, har row ka ek quantile, aur aage badhne se pehle dabi hui image se noise dobara banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x = (0, 0) par bank ki dono pictures barabar sambhav hain, isliye free clean andaaza (0, 0) hai aur conditional (1, 0.5). Guidance 4 use (4, 2) bana deta hai. 2 aur 4 ka 0.5-quantile 3 hai, isliye τ = 3 aur image (3, 2) / 3 = (1, 0.6667) banti hai. Level 0.5 par us ke saath baithne wala noise (-1, -0.6667) hai. Agla x √0.8 · (1, 0.6667) + √0.2 · (-1, -0.6667) = (0.4472, 0.2981) hai. Ab maangi gayi picture kahin zyada sambhav hai, kachcha andaaza chhota hai, aur τ 1 hai."
+            },
+            {
+              "explanation": "Alag classes ki do images, poore naye noise ke saath. Har step mein har image ka apna τ hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pixels ki pictures ek plane par points hain: teen maangi gayi class ki aur teen doosri. Ek noisy point aath steps mein saaf point tak chalta hai. Cross clean picture ka kachcha andaaza hai, aur square -1 se 1 ke box mein dabaya hua andaaza."
+        }
+      ],
+      "revision_card": {
+        "front": "Dynamic thresholding wale guided DDIM step mein clean image dabane ke baad kya dobara nikalna padta hai?",
+        "back": "Noise. Use noisy x aur dabi hui image se lo, (x - √a · x0) / √(1 - a), phir step karo. Threshold har image ke |x0| ka quantile hai, 1 se kam kabhi nahi, aur image us par clip hokar usi se divide hoti hai."
+      }
+    }
+  }
+}

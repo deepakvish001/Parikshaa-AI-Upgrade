@@ -8,7 +8,7 @@ Yahan $n_k$ box $k$ ke seekhe hue messages ki ginti hai, $n$ saare seekhe hue me
 
 Editor ka program bina error ke chalta hai, par team do baatein batati hai:
 
-- lambe messages zyada tar sahi box mein jaate hain, par bahut chhote messages aksar aise box mein chale jaate hain jisme thode hi words hain;
+- bahut saare messages aise box mein chale jaate hain jisme thode hi words hain, chahe unke words kisi doosre box mein zyada aam hon;
 - ek box ke saare words ke chances $p_{kj}$ jodne par **1 se zyada** aata hai.
 
 **`sort_messages(counts, box, K, alpha, new)` ki galti dhoondho aur theek karo.** `counts` ka shape `(n, V)` hai, `new` ka shape `(m, V)`; dono mein whole numbers hain. Length `m` ke do 1-D arrays return karo: sabse bade score wala box, aur wo score. Jin boxes ka score sabse bade score se `1e-9` ke andar hai, wo barabar maane jaate hain: **sabse chhota** box number lo.

@@ -37,7 +37,7 @@ a = (1, 2) aur b = (3, 1) lo. Squared lengths 5 aur 10 hain aur dot product 5, i
 
 ### Brute force
 
-Saare jodon aur readings par chalo. 6 million jode aur 8 readings par ye Python mein 48 million steps hain, bahut dheema.
+Saare jodon aur readings par chalo. 7.5 million jode aur 8 readings par ye Python mein 60 million steps hain, bahut dheema.
 
 ### Optimal
 

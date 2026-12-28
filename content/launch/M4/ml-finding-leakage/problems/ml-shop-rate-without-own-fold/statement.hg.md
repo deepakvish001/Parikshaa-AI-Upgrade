@@ -13,6 +13,6 @@ $$r_i = \frac{S + m \cdot \mu}{C + m}$$
 
 Agar dukaan $s$ ki fold $f$ ke bahar koi row nahi hai, to $r_i = \mu$, tab bhi jab `m` 0 ho.
 
-**`fold_rates(shop, back, fold, m)` likho.** Pehle teen barabar lambai ke 1-D integer arrays hain. Har row ka rate ek 1-D float array mein return karo, rows ke kram mein. Kam se kam do alag folds hote hain, par kuch fold numbers ki koi row nahi bhi ho sakti. Inputs ko mat badalna.
+**`fold_rates(shop, back, fold, m)` likho.** Pehle teen barabar lambai ke 1-D integer arrays hain. Har row ka rate ek 1-D float array mein return karo, rows ke kram mein. Kam se kam do alag folds hote hain, par kuch fold numbers ki koi row nahi bhi ho sakti. 50000 rows ho sakti hain, isliye har row ke liye sab rows dobara dekhna bahut dheema hai. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -29,7 +29,7 @@ Loads 2, 4, 6, 4, 4, order 1. Mean 4 hai aur dooriyan -2, 0, 2, 0, 0, jinke squa
 
 ### Brute force
 
-Seedhe loops 500 tak khisakon mein har ek ke liye `n` products jodte hain. 100,000 loads par ye lagbhag 50 million products hain, plain Python ke liye bahut dheema.
+Seedhe loops 1000 tak khisakon mein har ek ke liye `n` products jodte hain. 100,000 loads par ye lagbhag 100 million products hain, plain Python ke liye bahut dheema.
 
 ### Optimal
 

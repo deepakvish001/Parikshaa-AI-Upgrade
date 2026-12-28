@@ -7,7 +7,7 @@ rng = random.Random(A[0])
 seed, t, L, most, q, kind = A[0], A[1], A[2], A[3], A[4], A[5]
 out = [str(t)]
 for _ in range(t):
-    full = kind in ("full", "fullbelt")
+    full = kind in ("full", "fullbelt", "wide")
     n = L if full else rng.randint(1, L)
     k = most if full else rng.randint(1, most)
     top = 1000 if full else rng.choice([4, 12, 40])
@@ -27,7 +27,7 @@ for _ in range(t):
     if kind == "tight":
         limit = rng.randint(max(memory) - (1 if rng.random() < 0.1 else 0), max(memory) * 2)
     elif full:
-        limit = sum(memory) // 20
+        limit = sum(memory) // (20 if kind != "wide" else 1)
     elif rng.random() < 0.3:
         limit = rng.randint(max(memory), sum(memory))
     limit = max(1, limit)

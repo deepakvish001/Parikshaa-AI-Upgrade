@@ -13,4 +13,4 @@ Dono marks mein se koi bhi bada ho sakta hai; chance kabhi negative nahi hota. M
 
 Kuch marks mean se bahut door hain, jahan `1e-150` jaise chance aam hain. Aise jawab ke bhi **pehle chhah digits** sahi hone chahiye: uske liye `0` nahi chalega.
 
-Tum `math.erf` aur `math.erfc` use kar sakte ho, jo ek baar mein ek number lete hain. Mean 0 aur sd 1 wali bell ke liye, $a \ge 0$ ho to value ke $-a$ se $a$ tak hone ka chance `math.erf(a / math.sqrt(2))` hai, aur `math.erfc(y)` matlab $1 - $ `math.erf(y)`, jo 0 tak round hue bina nikala jaata hai.
+Tum `math.erf` aur `math.erfc` use kar sakte ho, jo ek baar mein ek number lete hain. Mean 0 aur sd 1 wali bell ke liye, $a \ge 0$ ho to value ke $-a$ se $a$ tak hone ka chance `math.erf(a / math.sqrt(2))` hai, aur `math.erfc(y)` matlab $1 - \text{erf}(y)$, jo 0 tak round hue bina nikala jaata hai.

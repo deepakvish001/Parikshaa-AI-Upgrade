@@ -1,4 +1,4 @@
-Ek phone SMS ko folders mein baantta hai. Har SMS ke liye wo sirf ye likhta hai ki ek tay list ke kaunse words maujood hain: `1` matlab maujood, `0` matlab gair-maujood. Jo word **nahi hai**, wo bhi kuch batata hai: "win" ke bina wala offer thoda kam offer lagta hai.
+Ek phone SMS ko folders mein baantta hai. Har SMS ke liye wo sirf ye likhta hai ki ek tay list ke kaunse words maujood hain: `1` matlab maujood, `0` matlab gair-maujood. Jo word **nahi hai**, wo bhi kuch batata hai: jis SMS mein "win" nahi hai, uske offer hone ka chance thoda kam hai.
 
 Maan lo $n_c$ folder $c$ ke training SMS ki ginti hai, $n$ saare training SMS ki ginti, aur $m_{c,w}$ folder $c$ ke un SMS ki ginti jinmein word $w$ hai. Pehle ye chance nikalo ki folder $c$ ke SMS mein word $w$ hoga. Yahan $\alpha$ ek chhota number hai jo har chance ko 0 aur 1 se door rakhta hai:
 

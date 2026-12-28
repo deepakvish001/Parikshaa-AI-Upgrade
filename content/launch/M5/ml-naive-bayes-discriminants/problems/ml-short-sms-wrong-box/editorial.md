@@ -1,6 +1,6 @@
 ## Problem
 
-**Repair the word chances of a message sorter so that short messages go to the right box.**
+**Repair the word chances of a message sorter so that messages go to the right box.**
 
 ```text
 Input       Output

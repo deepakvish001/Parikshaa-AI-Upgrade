@@ -20,6 +20,8 @@ $$P_{ij} = \frac{p_{j|i} + p_{i|j}}{2n}$$
 
 $$G_i = 4 \sum_{j} (P_{ij} - Q_{ij}) \, w_{ij} \, (y_i - y_j)$$
 
+The force on a film points **against** its row of $G$. Return $G$ itself, not the force.
+
 **Write `pull_and_push(X, Y, perplexity)`.** Return the `n` widths, the array `G` of shape `(n, 2)`, and the mismatch
 
 $$\text{loss} = \sum_{i \ne j} P_{ij} \ln \frac{P_{ij}}{Q_{ij}}$$

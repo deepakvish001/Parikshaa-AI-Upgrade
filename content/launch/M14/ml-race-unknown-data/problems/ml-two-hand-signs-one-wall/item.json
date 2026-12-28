@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-hand-signs-one-wall",
+  "version": 1,
+  "title": "Two hand signs on one wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "classification",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "signal-unmixing",
+      "least-squares",
+      "projection",
+      "template-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, picture maker and tests; the classic idea of explaining a mixed signal as a weighted sum of known parts by least squares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with six whole numbers `seed kind side k per q`: two receipt numbers, the side of the wall in cells, the number of signs, the photos of each single sign, the photos to be read. Then come `k * per` lines, each a sign number and `side * side` brightness values, and `q` lines with `side * side` values only. All brightness values have 2 decimals.",
+  "output_format": "For every photo to be read one line with its two different sign numbers, separated by a space.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `7 ≤ side ≤ 14`\n- `2 ≤ k ≤ 14`\n- `1 ≤ per ≤ 4`\n- `1 ≤ q ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "side",
+      "type": "int",
+      "min": 7,
+      "max": 14,
+      "note": "cells"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 14,
+      "note": "signs"
+    },
+    {
+      "name": "per",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "photos of each single sign"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "photos to be read"
+    },
+    {
+      "name": "brightness",
+      "type": "float",
+      "min": -20,
+      "max": 20,
+      "note": "2 decimals"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo to be read.",
+    "multiple_answers": "Any answers that reach the score of 0.85 over the whole file are accepted; the two signs of a photo may come in any order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-the-two-most-alike.py"
+      },
+      "expect": "WA",
+      "why": "Takes the two signs that look most like the photo one at a time; a sign that only shares strokes with the strong one pushes the weak one out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expects-players-in-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Fits the best pair but only with both signs exactly in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-out-only-the-mean-light.py"
+      },
+      "expect": "WA",
+      "why": "Removes an even light but not a tilted one, so the bright side of the wall is read as fingers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-single-signs.py"
+      },
+      "expect": "WA",
+      "why": "Names the two single signs whose average photo is nearest to the raw photo."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6019 0 7 3 1 2\n2 -0.03 -0.00 0.05 0.05 0.05 0.08 0.08 -0.04 0.00 0.09 0.42 0.42 0.19 0.12 0.06 0.17 0.37 1.28 0.91 0.48 0.21 0.02 0.36 1.25 1.26 1.31 0.58 0.14 -0.01 0.07 0.41 1.29 0.86 0.55 0.18 0.01 0.05 0.20 0.44 0.45 0.23 0.16 0.08 0.04 0.06 0.12 0.13 0.21 0.23\n0 0.14 0.23 0.21 0.27 0.22 0.24 0.27 0.17 0.16 0.30 0.69 0.66 0.31 0.21 0.18 0.28 0.69 1.85 1.31 0.68 0.22 0.16 0.68 1.84 1.89 1.85 0.87 0.31 0.14 0.28 1.07 1.84 1.34 0.53 0.25 0.17 0.20 0.65 0.90 0.67 0.34 0.18 0.12 0.15 0.17 0.25 0.20 0.22 0.22\n1 -0.04 -0.01 0.05 0.06 0.04 0.06 0.11 -0.02 0.07 0.23 0.57 0.28 0.04 0.04 -0.02 0.35 0.74 1.10 0.31 0.14 0.00 0.01 0.38 1.13 1.10 1.11 0.31 0.02 -0.05 0.30 0.72 1.15 0.34 0.09 0.08 -0.03 0.06 0.36 0.26 0.07 0.04 -0.02 0.03 0.01 -0.01 0.03 -0.02 0.04 -0.04\n0.18 0.16 0.20 0.21 0.13 0.10 0.12 0.18 0.28 0.59 1.32 0.74 0.19 0.08 0.21 0.97 1.73 2.98 1.27 0.52 0.15 0.26 1.14 2.89 2.95 2.86 1.08 0.20 0.28 0.79 1.94 2.98 1.32 0.57 0.19 0.26 0.38 1.08 1.16 0.64 0.25 0.18 0.27 0.28 0.32 0.26 0.28 0.28 0.24\n0.31 0.29 0.29 0.30 0.25 0.17 0.16 0.28 0.30 0.58 1.23 0.93 0.32 0.18 0.28 0.72 1.37 3.12 1.74 0.84 0.21 0.27 1.12 3.15 3.08 3.00 1.17 0.17 0.26 0.56 1.34 3.02 1.76 0.90 0.14 0.17 0.24 0.58 0.93 0.76 0.18 0.08 0.19 0.12 0.17 0.19 0.11 0.11 0.08\n",
+          "expected": "0 1\n1 2\n",
+          "explanation": "Three signs on a wall of 7 by 7 cells, one photo each, then two photos with two signs. Both pairs are named right, so the score is 1."
+        },
+        {
+          "input": "1\n6135 0 7 4 1 3\n3 0.24 0.19 0.20 0.16 0.09 0.16 0.12 0.19 0.23 0.51 0.66 0.22 0.09 0.08 0.18 0.27 0.57 1.37 0.66 0.43 0.12 0.15 0.52 1.35 1.31 1.32 0.46 0.04 0.12 0.24 0.42 1.35 0.77 0.33 0.03 0.11 0.09 0.17 0.57 0.35 0.05 -0.03 0.07 0.05 0.02 0.00 -0.04 -0.04 -0.02\n2 0.11 0.12 0.07 0.03 -0.01 -0.04 0.01 0.11 0.13 0.19 0.44 0.34 0.15 -0.04 0.20 0.26 0.48 1.44 0.97 0.48 0.04 0.21 0.58 1.47 1.42 1.45 0.67 0.13 0.25 0.61 1.06 1.53 0.48 0.39 0.10 0.28 0.33 0.52 0.72 0.43 0.14 0.15 0.35 0.28 0.27 0.30 0.24 0.19 0.18\n1 -0.04 -0.04 -0.05 -0.11 -0.05 -0.03 0.00 -0.03 0.05 0.09 0.43 0.10 0.01 -0.01 0.00 0.42 0.51 1.61 0.51 0.18 0.03 0.05 0.70 1.59 1.60 1.60 0.51 0.05 0.11 0.18 0.53 1.63 0.81 0.25 0.10 0.12 0.12 0.29 0.83 0.59 0.13 0.11 0.11 0.13 0.16 0.21 0.18 0.17 0.15\n0 0.18 0.15 0.18 0.21 0.18 0.21 0.20 0.21 0.27 0.47 0.65 0.30 0.21 0.14 0.21 0.57 1.04 1.53 0.55 0.30 0.15 0.22 0.75 1.54 1.49 1.54 0.47 0.15 0.21 0.48 1.10 1.49 0.56 0.26 0.15 0.13 0.25 0.44 0.70 0.36 0.14 0.09 0.17 0.12 0.14 0.12 0.15 0.10 0.10\n0.08 0.06 0.09 0.12 0.11 -0.01 0.00 0.09 0.04 0.51 0.84 0.38 0.10 -0.01 0.13 0.33 0.78 2.37 1.34 0.85 0.17 0.22 0.76 2.32 2.33 2.32 1.08 0.16 0.22 0.52 1.10 2.38 1.28 0.71 0.18 0.23 0.25 0.53 1.13 0.67 0.21 0.20 0.27 0.26 0.27 0.29 0.28 0.18 0.23\n-0.09 -0.10 0.04 0.06 0.03 0.06 0.09 -0.07 0.04 0.57 0.97 0.22 0.11 0.06 -0.05 0.38 0.89 2.88 1.23 0.71 0.12 0.03 0.90 2.88 2.93 2.91 0.99 0.18 0.02 0.25 0.81 2.89 1.72 0.67 0.18 0.03 -0.01 0.35 1.38 0.93 0.26 0.16 0.02 0.02 0.06 0.17 0.24 0.16 0.16\n0.13 0.19 0.07 0.07 0.04 -0.01 -0.06 0.11 0.13 0.27 0.81 0.57 0.10 -0.06 0.17 0.48 0.87 2.70 1.43 0.55 -0.07 0.18 0.93 2.72 2.70 2.66 0.98 -0.01 0.10 0.69 1.40 2.69 0.91 0.36 -0.03 0.06 0.13 0.45 1.12 0.58 0.03 -0.11 0.07 0.08 0.05 0.05 0.06 -0.08 -0.14\n",
+          "expected": "2 3\n1 3\n1 2\n",
+          "explanation": "Four signs, so six different pairs are possible. All three photos are read right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          2,
+          0,
+          10,
+          3,
+          2,
+          8
+        ],
+        [
+          72,
+          1,
+          0,
+          10,
+          4,
+          3,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          73,
+          2,
+          0,
+          10,
+          2,
+          1,
+          1,
+          "/",
+          1,
+          0,
+          10,
+          4,
+          2,
+          20
+        ],
+        [
+          74,
+          1,
+          0,
+          14,
+          6,
+          3,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          75,
+          2,
+          1,
+          10,
+          5,
+          3,
+          25
+        ],
+        [
+          76,
+          2,
+          2,
+          10,
+          6,
+          3,
+          25
+        ],
+        [
+          77,
+          2,
+          3,
+          10,
+          6,
+          3,
+          25
+        ],
+        [
+          78,
+          3,
+          1,
+          11,
+          5,
+          1,
+          20
+        ],
+        [
+          79,
+          1,
+          1,
+          10,
+          4,
+          3,
+          20,
+          "/",
+          1,
+          2,
+          12,
+          6,
+          3,
+          20,
+          "/",
+          1,
+          3,
+          14,
+          8,
+          3,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          1,
+          10,
+          5,
+          3,
+          20
+        ],
+        [
+          12,
+          3,
+          2,
+          10,
+          5,
+          3,
+          20
+        ],
+        [
+          13,
+          3,
+          3,
+          10,
+          5,
+          3,
+          20
+        ],
+        [
+          14,
+          3,
+          "mix",
+          10,
+          6,
+          3,
+          20
+        ],
+        [
+          15,
+          4,
+          "mix",
+          12,
+          5,
+          3,
+          15
+        ],
+        [
+          16,
+          5,
+          "mix",
+          10,
+          4,
+          2,
+          15
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          "mix",
+          14,
+          14,
+          3,
+          80
+        ],
+        [
+          22,
+          5,
+          "mix",
+          12,
+          12,
+          3,
+          80
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          3,
+          12,
+          12,
+          3,
+          80
+        ],
+        [
+          32,
+          4,
+          2,
+          14,
+          14,
+          3,
+          80
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A photo is a sum of a few simple things. Write down which things those are, and which of their strengths you do not know.",
+    "The light of the ground is a flat, tilted sheet: a constant plus a part that grows to the right plus a part that grows downwards. Take the best such sheet out of every photo and every template. Then make moved copies of each sign.",
+    "For two unit templates with overlap `c`, and matches `u` and `v` with the photo, the best mix of both explains `(u*u + v*v - 2*c*u*v) / (1 - c*c)` of the photo's energy. Take the pair of different signs that explains the most. Strengths below zero make no sense."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k * 9 * side^2) steps of plain Python",
+      "space": "O(k * 9 * side^2)",
+      "summary": "Remove the tilted light, find the moved sign that fits best, take it out of the photo, and find the best other sign in what is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (9k)^2 + (9k)^2 * side^2)",
+      "space": "O((9k)^2)",
+      "summary": "Project the tilted light out of everything, make nine moved copies of each sign, and for every photo compare all pairs of copies by how much of the photo their best mix explains."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A wall of 9 by 9 cells with two hand signs shining at once, and bars that say how much each of four signs looks like the photo. As the second torch grows weaker, a sign that is not there climbs into the first two bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"second","kind":"choice","label":{"en":"Second sign","hi-Latn":"Doosra ishaara"},"values":["C","D"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Torch C has strength 1.00. The two most alike signs are A and C: right.","hi-Latn":"Torch C ki taakat 1.00 hai. Sabse milte do ishaare A aur C hain: sahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","2.0","0.0","0.0","0.0","0.0"],["1.0","1.0","1.0","2.0","2.0","2.0","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","2.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["main","main","main","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8273,0.7001,0.8273,0.4458],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"1.00","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and C","tone":"good"}]},{"caption":{"en":"Torch C has strength 0.92. The two most alike signs are A and C: right.","hi-Latn":"Torch C ki taakat 0.92 hai. Sabse milte do ishaare A aur C hain: sahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.9","0.0","0.0","0.0","0.0"],["0.9","0.9","0.9","1.9","1.9","1.9","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.9","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.9","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.9","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.9","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8429,0.7105,0.8111,0.4456],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.92","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and C","tone":"good"}]},{"caption":{"en":"Torch C has strength 0.84. The two most alike signs are A and C: right.","hi-Latn":"Torch C ki taakat 0.84 hai. Sabse milte do ishaare A aur C hain: sahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.8","0.8","0.8","1.8","1.8","1.8","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.859,0.721,0.7927,0.4451],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.84","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and C","tone":"good"}]},{"caption":{"en":"Torch C has strength 0.76. The two most alike signs are A and C: right.","hi-Latn":"Torch C ki taakat 0.76 hai. Sabse milte do ishaare A aur C hain: sahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.8","0.8","0.8","1.8","1.8","1.8","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.8","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8756,0.7317,0.772,0.4439],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.76","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and C","tone":"good"}]},{"caption":{"en":"Torch C has strength 0.68. The two most alike signs are A and C: right.","hi-Latn":"Torch C ki taakat 0.68 hai. Sabse milte do ishaare A aur C hain: sahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.7","0.0","0.0","0.0","0.0"],["0.7","0.7","0.7","1.7","1.7","1.7","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.7","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.7","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.7","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.7","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8925,0.7424,0.7484,0.4421],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.68","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and C","tone":"good"}]},{"caption":{"en":"Torch C has strength 0.60. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.60 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.6","0.0","0.0","0.0","0.0"],["0.6","0.6","0.6","1.6","1.6","1.6","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.6","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.6","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.6","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.6","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9096,0.7529,0.7216,0.4395],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.60","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch C has strength 0.52. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.52 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.5","0.0","0.0","0.0","0.0"],["0.5","0.5","0.5","1.5","1.5","1.5","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.5","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.5","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.5","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.5","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9267,0.7631,0.6911,0.4359],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.52","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch C has strength 0.44. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.44 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.4","0.4","0.4","1.4","1.4","1.4","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9433,0.7726,0.6564,0.4311],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.44","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch C has strength 0.36. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.36 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.4","0.4","0.4","1.4","1.4","1.4","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.4","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.959,0.7809,0.617,0.4247],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.36","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch C has strength 0.28. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.28 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.3","0.0","0.0","0.0","0.0"],["0.3","0.3","0.3","1.3","1.3","1.3","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.3","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.3","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.3","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.3","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9733,0.7877,0.5724,0.4165],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.28","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch C has strength 0.20. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch C ki taakat 0.20 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.2","0.0","0.0","0.0","0.0"],["0.2","0.2","0.2","1.2","1.2","1.2","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.2","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.2","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.2","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.2","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["second","second","second","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"],["mute","mute","mute","mute","second","mute","mute","mute","mute"]],"title":{"en":"The wall: A and C shine","hi-Latn":"Deewar: A aur C chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9853,0.7923,0.522,0.4061],"range":[0,1],"tones":["good","bad","good","bad"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.20","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Torch D has strength 1.00. The two most alike signs are A and D: right.","hi-Latn":"Torch D ki taakat 1.00 hai. Sabse milte do ishaare A aur D hain: sahi."},"panels":[{"type":"cells","rows":[["1.0","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","1.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","1.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","2.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","2.0","2.0","2.0","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","2.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","1.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","1.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","1.0"]],"tones":[["main","mute","mute","mute","main","mute","mute","mute","mute"],["mute","main","mute","mute","main","mute","mute","mute","mute"],["mute","mute","main","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8273,0.7001,0.4458,0.8273],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"1.00","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and D","tone":"good"}]},{"caption":{"en":"Torch D has strength 0.92. The two most alike signs are A and D: right.","hi-Latn":"Torch D ki taakat 0.92 hai. Sabse milte do ishaare A aur D hain: sahi."},"panels":[{"type":"cells","rows":[["0.9","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.9","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.9","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.9","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.9","1.9","1.9","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.9","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.9","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.9","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.9"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8429,0.7105,0.4456,0.8111],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.92","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and D","tone":"good"}]},{"caption":{"en":"Torch D has strength 0.84. The two most alike signs are A and D: right.","hi-Latn":"Torch D ki taakat 0.84 hai. Sabse milte do ishaare A aur D hain: sahi."},"panels":[{"type":"cells","rows":[["0.8","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.8","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.8","1.8","1.8","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.8","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.8","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.8"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.859,0.721,0.4451,0.7927],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.84","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and D","tone":"good"}]},{"caption":{"en":"Torch D has strength 0.76. The two most alike signs are A and D: right.","hi-Latn":"Torch D ki taakat 0.76 hai. Sabse milte do ishaare A aur D hain: sahi."},"panels":[{"type":"cells","rows":[["0.8","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.8","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.8","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.8","1.8","1.8","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.8","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.8","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.8","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.8"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8756,0.7317,0.4439,0.772],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.76","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and D","tone":"good"}]},{"caption":{"en":"Torch D has strength 0.68. The two most alike signs are A and D: right.","hi-Latn":"Torch D ki taakat 0.68 hai. Sabse milte do ishaare A aur D hain: sahi."},"panels":[{"type":"cells","rows":[["0.7","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.7","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.7","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.7","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.7","1.7","1.7","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.7","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.7","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.7","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.7"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.8925,0.7424,0.4421,0.7484],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.68","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and D","tone":"good"}]},{"caption":{"en":"Torch D has strength 0.60. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.60 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.6","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.6","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.6","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.6","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.6","1.6","1.6","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.6","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.6","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.6","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.6"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9096,0.7529,0.4395,0.7216],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.60","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch D has strength 0.52. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.52 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.5","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.5","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.5","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.5","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.5","1.5","1.5","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.5","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.5","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.5","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.5"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9267,0.7631,0.4359,0.6911],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.52","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch D has strength 0.44. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.44 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.4","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.4","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.4","1.4","1.4","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.4","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.4","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.4"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9433,0.7726,0.4311,0.6564],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.44","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch D has strength 0.36. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.36 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.4","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.4","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.4","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.4","1.4","1.4","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.4","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.4","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.4","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.4"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.959,0.7809,0.4247,0.617],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.36","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch D has strength 0.28. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.28 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.3","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.3","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.3","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.3","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.3","1.3","1.3","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.3","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.3","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.3","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.3"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9733,0.7877,0.4165,0.5724],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.28","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]},{"caption":{"en":"Torch D has strength 0.20. The two most alike signs are A and B: one of them is not on the wall.","hi-Latn":"Torch D ki taakat 0.20 hai. Sabse milte do ishaare A aur B hain: ek deewar par hai hi nahi."},"panels":[{"type":"cells","rows":[["0.2","0.0","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.2","0.0","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.2","0.0","1.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","1.2","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","1.2","1.2","1.2","1.0","1.0","1.0"],["0.0","0.0","0.0","0.0","1.2","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.2","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.2","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.0","0.2"]],"tones":[["second","mute","mute","mute","main","mute","mute","mute","mute"],["mute","second","mute","mute","main","mute","mute","mute","mute"],["mute","mute","second","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","main","main","main"],["mute","mute","mute","mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"title":{"en":"The wall: A and D shine","hi-Latn":"Deewar: A aur D chamakte hain"}},{"type":"bars","names":["A","B","C","D"],"values":[0.9853,0.7923,0.4061,0.522],"range":[0,1],"tones":["good","bad","bad","good"],"title":{"en":"How alike each single sign looks","hi-Latn":"Har akela ishaara kitna milta hai"}}],"readouts":[{"label":{"en":"Weaker torch","hi-Latn":"Kamzor torch"},"value":"0.20","tone":"second"},{"label":{"en":"Two most alike","hi-Latn":"Sabse milte do"},"value":"A and B","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A signal is the sum of two known shapes with unknown strengths. How do you name both?",
+    "back": "Remove what neither shape explains, then judge pairs, not single shapes: for each pair solve the small least-squares fit and keep the pair that explains the most."
+  },
+  "related": [
+    "ml-temple-bell-any-pace",
+    "ml-lamps-back-to-ghat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek deewar par do haath ke ishaare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case chhah whole numbers `seed kind side k per q` se shuru hota hai: do raseed numbers, deewar ka side cells mein, ishaaron ki ginti, har akele ishaare ki photos, aur kitni photos padhni hain. Phir `k * per` lines, har ek mein ishaara number aur `side * side` brightness values, aur phir `q` lines jinmein sirf `side * side` values hain. Saari brightness values mein 2 decimals hain.",
+      "output_format": "Padhi jaane wali har photo ke liye ek line jisme uske do alag ishaara numbers hon, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `7 ≤ side ≤ 14`\n- `2 ≤ k ≤ 14`\n- `1 ≤ per ≤ 4`\n- `1 ≤ q ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha padhni hoti hai.",
+        "multiple_answers": "Jo bhi jawab poori file par 0.85 ka score paa lein, wo accept hote hain; ek photo ke do ishaare kisi bhi kram mein ho sakte hain."
+      },
+      "hints": [
+        "Photo kuch seedhi cheezon ka sum hai. Likho ki wo cheezein kaunsi hain, aur unmein se kiski taakat tumhe pata nahi.",
+        "Maidan ki roshni ek seedhi, jhuki hui chaadar hai: ek constant, ek hissa jo daayein badhta hai aur ek jo neeche badhta hai. Har photo aur har template se aisi sabse sahi chaadar nikaal do. Phir har ishaare ki khiski hui copies banao.",
+        "Do unit templates ka overlap `c` ho aur photo ke saath unka match `u` aur `v` ho, to dono ka sabse achha mix photo ki energy ka `(u*u + v*v - 2*c*u*v) / (1 - c*c)` samjhata hai. Alag ishaaron ki wo jodi lo jo sabse zyada samjhaye. Zero se kam taakat ka koi matlab nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jhuki hui roshni hatao, sabse achha baithne wala khiska hua ishaara dhoondo, use photo se nikaalo, aur jo bacha usme sabse achha doosra ishaara dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabmein se jhuki hui roshni project karke nikaalo, har ishaare ki nau khiski copies banao, aur har photo ke liye copies ki saari jodiyan is se compare karo ki unka sabse achha mix photo ka kitna hissa samjhata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "7 by 7 cells ki deewar par teen ishaare, har ek ki ek photo, phir do photos jinmein do do ishaare hain. Dono jodiyan sahi hain, isliye score 1 hai."
+            },
+            {
+              "explanation": "Chaar ishaare hain, isliye chhah alag jodiyan ho sakti hain. Teeno photos sahi padhi gayi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "9 by 9 cells ki deewar jis par do ishaare ek saath chamakte hain, aur bars jo batate hain ki chaar ishaaron mein se har ek photo se kitna milta hai. Doosri torch kamzor hoti hai to ek aisa ishaara pehle do mein aa jaata hai jo wahan hai hi nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek signal do jaani hui shapes ka sum hai, unki taakat pata nahi. Dono ka naam kaise batayein?",
+        "back": "Jo kisi shape ka nahi hai use hatao, phir akeli shape nahi, jodi ko parkho: har jodi ka chhota least-squares fit nikaalo aur jo sabse zyada samjhaye wo rakho."
+      }
+    }
+  }
+}

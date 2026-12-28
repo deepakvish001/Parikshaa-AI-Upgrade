@@ -33,7 +33,7 @@ With `k` = 2, "mast" gives ma, as, st and "masta" gives ma, as, st, ta. Three pi
 
 ### Brute force
 
-Hash every piece with plain loops. With 100,000 pieces and 64 rules that is 6.4 million slow steps, and the pairs come on top.
+Hash every piece with plain loops. With 400,000 pieces and 128 rules that is about 51 million slow steps, and the pairs come on top.
 
 ### Optimal
 

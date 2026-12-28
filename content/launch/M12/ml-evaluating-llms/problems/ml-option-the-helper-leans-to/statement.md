@@ -10,4 +10,4 @@ The total is the log-probability of the whole option, so each extra token pulls 
 
 **Write `pick_options(logp, lengths, right)`.** `right[i]` is the number of the right option of question `i`; options are numbered from 0. Return four things: the picks by total, the picks by average (two integer arrays of length `q`), and the share of right picks for each way. A pick is the option with the **largest** score; if several are equal, the one with the smallest number. Do not change the inputs.
 
-Every log-probability is a multiple of 0.25, so equal scores are exactly equal.
+Every log-probability is a multiple of 0.25, so equal scores are exactly equal if you add the tokens first and divide only once, at the end.

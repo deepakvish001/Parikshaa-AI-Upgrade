@@ -8,6 +8,6 @@ $$start_i \le u \cdot T < end_i$$
 
 So a place exactly on a border belongs to the stretch that **begins** there. A child with 0 tickets has no stretch and is never the monitor.
 
-**Write `pick_monitors(tickets, u)`.** `tickets` is a 1-D array of whole numbers and `u` a 1-D float array, one number for each day. Return a 1-D array with the index of the monitor of each day, counting children from 0. Tickets are not used up: every day uses the same row.
+**Write `pick_monitors(tickets, u)`.** `tickets` is a 1-D array of whole numbers and `u` a 1-D float array, one number for each day. Return a 1-D array with the index of the monitor of each day, counting children from 0. Tickets are not used up: every day uses the same row. The largest tests have 40,000 children and 40,000 days, and going through all the children again for every day is too slow for them.
 
 The program around your function reads the cases and prints the results.

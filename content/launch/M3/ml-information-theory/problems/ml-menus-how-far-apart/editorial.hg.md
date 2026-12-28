@@ -31,11 +31,11 @@ Shares hain 0.5, 0.5, 0 aur 0, 0.5, 0.5. Beech wala menu 0.25, 0.5, 0.25 hai, en
 
 ### Brute force
 
-Teen loops: row, row, dish. Sabse bade size par ye plain Python mein 15 million steps hain, jisme kai seconds lagte hain.
+Teen loops: row, row, dish. Sabse bade size par ye plain Python mein 63 million steps hain. Har jode ko ek hi baar karo tab bhi limit se bahut zyada time lagta hai.
 
 ### Optimal
 
-$\log_2 (p_i / m_i)$ ko $\log_2 p_i - \log_2 m_i$ likho. $m$ wale hisse jodkar $m$ ki entropy bante hain, aur baaki har menu ki apni entropy ka aadha hai, minus ke saath. Apni entropies har row ke liye ek baar chahiye. Phir ek row ko poori table se mix karo aur dish wale axis par entropies lo. Logarithm ke andar 0 ki jagah 1 rakho, taaki khaali dish 0 jode.
+$\log_2 (p_i / m_i)$ ko $\log_2 p_i - \log_2 m_i$ likho. $m$ wale hisse jodkar $m$ ki entropy bante hain, aur baaki har menu ki apni entropy ka aadha hai, minus ke saath. Apni entropies har row ke liye ek baar chahiye. Phir ek row ko usse aage ki saari rows se ek hi step mein mix karo aur dish wale axis par entropies lo; jawab ka doosra aadha wahi numbers hain, ulte lage hue. Logarithm ke andar 0 ki jagah 1 rakho, taaki khaali dish 0 jode.
 
 ## Code likho
 

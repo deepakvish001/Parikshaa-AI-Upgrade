@@ -20,6 +20,8 @@ $$P_{ij} = \frac{p_{j|i} + p_{i|j}}{2n}$$
 
 $$G_i = 4 \sum_{j} (P_{ij} - Q_{ij}) \, w_{ij} \, (y_i - y_j)$$
 
+Film par zor uski $G$ wali row ke **ulte** taraf lagta hai. $G$ hi return karo, zor nahi.
+
 **`pull_and_push(X, Y, perplexity)` likho.** `n` widths, shape `(n, 2)` ka array `G`, aur ye mismatch return karo
 
 $$\text{loss} = \sum_{i \ne j} P_{ij} \ln \frac{P_{ij}}{Q_{ij}}$$

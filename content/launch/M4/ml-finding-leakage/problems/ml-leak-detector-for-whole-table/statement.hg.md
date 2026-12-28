@@ -6,7 +6,7 @@ $$\max(P,\ 1 - P)$$
 
 aur agar do groups mein se ek khaali ho to ye `0.5` hai.
 
-Har column ke liye nikalo
+`train` ke har column ke liye nikalo
 
 - **value strength**: un rows se jahan column khaali nahi hai;
 - **gap strength**: saari rows se, number 1 jahan khaana khaali hai aur 0 jahan nahi hai;
@@ -16,6 +16,6 @@ Jo strength `bar` se zyada se zyada $10^{-9}$ kam ho, use bar tak pahuncha hua m
 
 Aakhir mein **shared rows** gino: wo test rows jo har column mein kisi train row ke barabar hain, jahan khaali khaana khaali khaane ke barabar hai. Do barabar test rows do gini jaati hain.
 
-**`leak_report(train, y, test, bar)` likho.** `train` ka shape `(n, d)` hai, `y` ki lambai `n`, `test` ka shape `(u, d)`. Chaar cheezein return karo: `d` value strengths, `d` gap strengths, `d` codes aur shared rows ki ginti. Inputs ko mat badalna.
+**`leak_report(train, y, test, bar)` likho.** `train` ka shape `(n, d)` hai, `y` ki lambai `n`, `test` ka shape `(u, d)`. Chaar cheezein return karo: `d` value strengths, `d` gap strengths, `d` codes aur shared rows ki ginti. 20000 train rows ho sakti hain, isliye har jode ko ek ek karke milana bahut dheema hai. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

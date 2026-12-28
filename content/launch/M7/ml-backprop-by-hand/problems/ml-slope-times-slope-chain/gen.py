@@ -28,6 +28,7 @@ def make(m):
     whole = kind == "zero"
     x = float(rng.randint(-3, 3)) if whole else round(rng.uniform(-4, 4), 2)
     v, d, steps = x, 1.0, []
+    clear = True  # a 0 that a relu made of a number well below 0, not one left over by rounding
     for _ in range(m):
         for _try in range(60):
             if whole:
@@ -47,7 +48,7 @@ def make(m):
                     c = 1.5
             if name not in ("add", "times"):
                 c = 0.0
-            if abs(c) > 1000:
+            if abs(c) > 1000 or (name == "relu" and not whole and abs(v) < 1e-6 and not clear):
                 continue
             u, s = go(v, name, c)
             if abs(u) > LIM or abs(d * s) > 300000:
@@ -58,6 +59,7 @@ def make(m):
         else:
             name, c = "add", 1.0
             u, s = go(v, name, c)
+        clear = (name == "relu" and v < 0) or (clear and v == 0 and name in ("relu", "times", "square"))
         v, d = u, d * s
         steps.append((name, c))
     return x, steps

@@ -18,7 +18,7 @@ The first guess fills tokens 1 and 2 completely. From then on only token 0 can b
 - Later guesses count only if all the earlier ones were refused.
 - The honest answer always has the chances $p$; what changes is how much of it comes from guesses.
 
-> **Note:** The hasty way looks harmless because one guess is correct there too. The error appears only from the second guess on.
+> **Note:** The hasty way looks harmless because its first test is the right one. But after a refusal it draws from $p$, not from what is missing, so even one guess leaves an error, and more guesses add to it.
 
 ## Coming Up With The Solution
 

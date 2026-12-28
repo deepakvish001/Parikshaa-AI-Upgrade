@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, bins = ints(2, 1, 100000)
-    need(bins <= 1000, "at most 1000 parts")
+    need(bins <= 2000, "at most 2000 parts")
     total += n
     ints(n, 0, 10000)
     ints(n, 0, 1)

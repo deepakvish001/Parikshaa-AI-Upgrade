@@ -8,7 +8,7 @@ seed, t, size, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
     m = size if kind == "full" else rng.randint(1, size)
-    n = size * 2 // 3 if kind == "full" else rng.randint(1, size)
+    n = size * 4 // 5 if kind == "full" else rng.randint(1, size)
     k = 8 if kind == "full" else rng.randint(1, 4)
     steps = 60 if kind == "full" else rng.randint(0, 12)
     eps = rng.choice(["1", "0.25", "0.01"]) if kind == "bigeps" else "0.000000001"

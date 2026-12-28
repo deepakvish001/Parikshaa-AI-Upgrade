@@ -11,4 +11,4 @@ At a blank the state **stays exactly as it was**.
 - `last`: the state of each line after its last place;
 - `mean`: the average of the states at the **real** places of the line only.
 
-A line with no real place gets zeros in both. Do not change the inputs. A loop over places is fine; a loop over lines is too slow.
+A line with no real place gets zeros in both. Do not change the inputs. A loop over places is fine, but working number by number in plain Python is too slow.

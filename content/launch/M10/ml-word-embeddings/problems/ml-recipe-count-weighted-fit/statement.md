@@ -16,6 +16,6 @@ The starter holds a teammate's program for this. It runs without errors, but the
 
 - very common pairs, far above `top`, rule the whole fit;
 - the first step already gives a slightly wrong `U` and `c`, while `W` and `b` are right when no count is above `top`;
-- later steps are too large, as if only the latest one were remembered.
+- from the second step on, the numbers move further in each step than they should.
 
 **Repair `fit_counts(X, W, b, U, c, top, power, rate, steps)`** (or write it afresh). It returns the list of `steps + 1` losses (before the first step and after each one) and the final `W`, `b`, `U`, `c`. Do not change the inputs.
