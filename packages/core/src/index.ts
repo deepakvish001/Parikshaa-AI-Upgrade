@@ -22,6 +22,7 @@ export * from "./integrity.js";
 export * from "./learn-config.js";
 export * from "./sql-topics.js";
 export * from "./topics.js";
+export * from "./ai-work.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./learn-plans.js";

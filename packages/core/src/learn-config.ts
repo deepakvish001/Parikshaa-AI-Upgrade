@@ -54,7 +54,6 @@ export const LEARN_SCREEN_IDS = [
   "sql",
   "aptitude",
   "potd",
-  "ai-drill",
   "contests",
   "leaderboard",
   "companies",

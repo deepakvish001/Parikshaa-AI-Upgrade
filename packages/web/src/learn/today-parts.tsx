@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Play, Zap } from "lucide-react";
+import { Bug, CalendarDays, Play, Zap } from "lucide-react";
 import type { LearnConfig } from "@parikshaa/core/browser";
 import type { ContestSummary, PotdDay, ProctoredContestCard } from "../practice/client.ts";
 import { Bar, Box } from "./box.tsx";
@@ -54,6 +54,8 @@ export const TD = {
   register: "Register",
   details: "Details",
   extra: "A small extra",
+  drill: "Find the AI's mistake",
+  drillBody: "One wrong line, 5 minutes",
   potd: "Problem of the day",
   solved: "Solved today",
   quick: "Aptitude",
@@ -271,6 +273,7 @@ export function SmallExtra({ config, potd }: { readonly config: LearnConfig; rea
             ),
           } as const,
         ]),
+    ...(screenOn(config, "ai-track") ? [{ to: "ai-track/drill", icon: <Bug />, tone: "violet", title: TD.drill, body: TD.drillBody } as const] : []),
     ...(["aptitude", "core-cs"] as const)
       .filter((id) => screenOn(config, id))
       .map((id) => {

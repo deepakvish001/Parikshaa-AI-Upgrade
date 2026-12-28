@@ -59,6 +59,9 @@ const StudyPlans = page("study-plans", () => import("./LearnStudyPlans.tsx"), (m
 // ---- The mock's own pages ----
 const Projects = page("build", () => import("./LearnProjects.tsx"), (m) => m.Projects);
 const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) => m.Interview);
+// ---- Work with AI ----
+const AiLab = page("ai-track", () => import("./LearnAiLab.tsx"), (m) => m.AiLab);
+const AiWork = page("ai-track", () => import("./LearnAiWork.tsx"), (m) => m.AiWork);
 // ---- end lanes ----
 knowChunks(chunks);
 
@@ -100,6 +103,8 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   // ---- The mock's own pages ----
   build: (sub) => <Projects sub={sub} />,
   interview: (sub) => <Interview sub={sub} />,
+  // ---- Work with AI ----
+  "ai-track": (sub) => (sub?.startsWith("labs/") === true ? <AiLab key={sub} id={sub.slice("labs/".length)} /> : <AiWork sub={sub} />),
   // ---- end lanes ----
 };
 
