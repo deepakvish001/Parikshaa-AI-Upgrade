@@ -16,7 +16,7 @@ for _ in range(t):
     tol = rng.choice([0.001, 0.01, 0.05, 0.2])
     x = [round(rng.uniform(0, 5), 1) for _ in range(m)]
     if rule == "minus":
-        x = [v - 2.5 for v in x]
+        x = [v - 2.53 for v in x]
     a, b = rng.uniform(0.1, 1), rng.uniform(-1, 1)
     deep = -rng.uniform(1, 3)
     K = [[0.0] * m for _ in range(m)]
