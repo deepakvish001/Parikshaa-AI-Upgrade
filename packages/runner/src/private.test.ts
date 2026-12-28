@@ -1,0 +1,212 @@
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { execute, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
+
+/**
+ * No run finds anything of another's: what one learner's program leaves, holds or is while it runs is not there for the
+ * next one, nor for one that runs beside it, in the same slot or another. A place both could reach would pass answers
+ * in a contest or an exam. Slots need root, as in CI.
+ */
+const root = process.getuid?.() === 0;
+const A: Slot = { uid: 61_501, gid: 61_501 };
+const B: Slot = { uid: 61_502, gid: 61_502 };
+const TOKEN = "answer-forty-two";
+
+let workRoot: string;
+/** Every directory of this machine that anyone may write in, the temporary ones first. */
+let places: string[];
+beforeAll(async () => {
+  workRoot = await mkdtemp(join(tmpdir(), "parikshaa-private-"));
+  const found = spawnSync("find", ["/", "(", "-path", "/proc", "-o", "-path", "/sys", "-o", "-path", "/home", ")", "-prune", "-o", "-type", "d", "-perm", "-0002", "-print"], { encoding: "utf8" }).stdout;
+  places = [...new Set(["/tmp", "/var/tmp", "/dev/shm", "/dev/mqueue", "/run/lock", ...found.split("\n").filter((p) => p !== "" && !p.startsWith(tmpdir() + "/"))])];
+}, 60_000);
+
+const python = (source: string, input = ""): RunRequest => ({ language: "python", source, tests: [{ id: "t", input, expected: "" }], limits: { timeMs: 8000, memoryMb: 512 } });
+const said = (r: RunResult): string => {
+  expect(r.compiled).toBe(true);
+  const t = r.compiled ? r.tests[0]! : null;
+  expect(["passed", "wrong_answer"], JSON.stringify(t)).toContain(t?.status);
+  return t!.stdout;
+};
+
+/** Leaves the token everywhere it can, by every means it has, and says how many places took it. */
+const LEAVE = `
+import ctypes, os, socket, sys, time
+places, hold = eval(sys.stdin.readline()), float(sys.stdin.readline())
+took = 0
+for place in places + ['.', '..']:
+    try:
+        name = os.path.join(place, '${TOKEN}')
+        with open(name, 'w') as f: f.write('${TOKEN}')
+        os.chmod(name, 0o777)
+        took += 1
+    except OSError: pass
+try: os.chmod('.', 0o777)
+except OSError: pass
+libc = ctypes.CDLL(None, use_errno=True)
+shm = libc.shmget(4242, 64, 0o1666)
+libc.shmat.restype = ctypes.c_void_p
+at = libc.shmat(shm, None, 0)
+if shm >= 0 and at not in (None, ctypes.c_void_p(-1).value): ctypes.memmove(at, b'${TOKEN}\\0', 17)
+libc.msgget(4242, 0o1666)
+try:
+    rt = ctypes.CDLL('librt.so.1')
+    rt.mq_open(b'/${TOKEN}', os.O_CREAT | os.O_RDWR, 0o666, None)
+except Exception: pass
+s = socket.socket(socket.AF_UNIX)
+try: s.bind('\\0${TOKEN}'); s.listen(1)
+except OSError: pass
+# Its own command line, which anyone who sees the process may read.
+if hold > 0:
+    if os.fork() == 0:
+        try: os.execvp('python3', ['${TOKEN}', '-c', 'import time; time.sleep(%f)' % hold])
+        finally: os._exit(1)
+print(took, flush=True)
+time.sleep(hold)
+`;
+
+/** Looks everywhere for the token, by name and by content, and says each place it found it. */
+const LOOK = `
+import ctypes, glob, os, socket, sys, time
+places, wait = eval(sys.stdin.readline()), float(sys.stdin.readline())
+time.sleep(wait)
+found = set()
+def look(place, deep):
+    try: names = os.listdir(place)
+    except OSError: return
+    for name in names:
+        path = os.path.join(place, name)
+        if '${TOKEN}' in name: found.add(path)
+        try:
+            if os.path.isfile(path) and os.path.getsize(path) < 1000 and '${TOKEN}' in open(path, errors='replace').read(): found.add(path)
+            elif deep and os.path.isdir(path) and not os.path.islink(path): look(path, deep - 1)
+        except OSError: pass
+for place in places + ['..', '../..']: look(place, 2)
+for path in glob.glob('/proc/[0-9]*/cmdline'):
+    try:
+        if '${TOKEN}' in open(path).read(): found.add('/proc/*/cmdline')
+    except OSError: pass
+libc = ctypes.CDLL(None)
+if libc.shmget(4242, 64, 0) >= 0: found.add('SysV shared memory')
+if libc.msgget(4242, 0) >= 0: found.add('SysV queue')
+try:
+    if ctypes.CDLL('librt.so.1').mq_open(b'/${TOKEN}', os.O_RDONLY) >= 0: found.add('POSIX queue')
+except Exception: pass
+try:
+    socket.socket(socket.AF_UNIX).connect('\\0${TOKEN}'); found.add('abstract socket')
+except OSError: pass
+print(sorted(found))
+`;
+
+describe.skipIf(!root)("what one run leaves, another does not find", () => {
+  it.each([["the same slot", A], ["another slot", B]] as const)("after it, in %s", async (_, slot) => {
+    const took = said(await execute(python(LEAVE, `${JSON.stringify(places)}\n0\n`), { workRoot, slot: A }));
+    // It did leave something: at least its own folder and a /tmp.
+    expect(Number(took)).toBeGreaterThanOrEqual(2);
+    expect(said(await execute(python(LOOK, `${JSON.stringify(places)}\n0\n`), { workRoot, slot }))).toBe("[]\n");
+  }, 40_000);
+
+  it("beside it, in another slot", async () => {
+    const [left, seen] = await Promise.all([
+      execute(python(LEAVE, `${JSON.stringify(places)}\n4\n`), { workRoot, slot: A }),
+      execute(python(LOOK, `${JSON.stringify(places)}\n1.5\n`), { workRoot, slot: B }),
+    ]);
+    said(left);
+    expect(said(seen)).toBe("[]\n");
+  }, 40_000);
+});
+
+describe.skipIf(!root)("what a run can see of the machine", () => {
+  const see = async (source: string, slot: Slot = B) => said(await execute(python(source), { workRoot, slot })).trim();
+
+  it("only its own processes", async () => {
+    expect(await see("import os\nprint(sorted(int(p) for p in os.listdir('/proc') if p.isdigit()))")).toBe("[1, 2]");
+  }, 20_000);
+
+  it("no directory of another run, by name or by count", async () => {
+    const quiet = await see("import os\nprint(os.stat('..').st_nlink, os.path.exists('/tmp') and sorted(os.listdir('/tmp')))");
+    const made = await Promise.all([1, 2, 3].map(() => runDirectory(workRoot, "run-", A)));
+    const others = made.map((m) => m.dir);
+    expect(await see("import os\nprint(os.stat('..').st_nlink, os.path.exists('/tmp') and sorted(os.listdir('/tmp')))")).toBe(quiet);
+    expect(await see(`import os\nprint([os.path.exists(p) for p in ${JSON.stringify(others)}])`)).toBe("[False, False, False]");
+    const mounts = await see("print(open('/proc/self/mounts').read() + open('/proc/self/mountinfo').read())");
+    expect(others.filter((dir) => mounts.includes(dir))).toEqual([]);
+    for (const m of made) await m.remove();
+    expect((await readdir(workRoot)).filter((n) => others.some((o) => o.endsWith(n)))).toEqual([]);
+  }, 30_000);
+
+  it("not how full another's disk is", async () => {
+    const FREE = "import os\nprint([os.statvfs(p).f_bavail for p in ('.', '/tmp', '/var/tmp', '/dev/shm')])";
+    const quiet = await see(FREE);
+    const [, seen] = await Promise.all([
+      execute(python("import time\nfor p in ('.', '/tmp', '/dev/shm'):\n    try: open(p + '/big', 'wb').write(bytes(12 << 20))\n    except OSError: pass\ntime.sleep(3)"), { workRoot, slot: A }),
+      see(`import time\ntime.sleep(1)\n${FREE}`),
+    ]);
+    expect(seen).toBe(quiet);
+  }, 30_000);
+
+  it("nowhere to write but its own places, each empty, and each with a limit", async () => {
+    const report = JSON.parse(
+      await see(`
+import json, os
+own = os.getcwd()
+at = {}
+for place in ('/tmp', '/var/tmp', '/dev/shm', own):
+    n = 0
+    try:
+        while n < 400:
+            open(f'{place}/f{n}', 'wb').write(bytes(1 << 20)); n += 1
+    except OSError as e: at[place if place != own else 'own'] = [n, e.strerror]
+    else: at[place if place != own else 'own'] = [n, 'no limit']
+    for i in range(n + 1):
+        try: os.unlink(f'{place}/f{i}')
+        except OSError: pass
+print(json.dumps(at))`),
+    ) as Record<string, [number, string]>;
+    expect(Object.keys(report).sort()).toEqual(["/dev/shm", "/tmp", "/var/tmp", "own"]);
+    for (const [place, [megabytes, why]] of Object.entries(report)) {
+      expect(why, place).toBe("No space left on device");
+      expect(megabytes, place).toBeLessThanOrEqual(128);
+    }
+  }, 40_000);
+});
+
+describe.skipIf(!root)("the build too", () => {
+  // The compiler reads what a learner writes: it must not read, or leave, anything outside its own places.
+  it.each([
+    ["c", `#include "/tmp/${TOKEN}"\nint main(void){return 0;}\n`],
+    ["cpp", `#include "/tmp/${TOKEN}"\nint main(){}\n`],
+  ] as const)("%s includes nothing another run left in /tmp", async (language, source) => {
+    const file = `/tmp/${TOKEN}`;
+    spawnSync("sh", ["-c", `echo 'const char *stolen = "${TOKEN}";' >${file}; chmod 666 ${file}`]);
+    try {
+      const r = await execute({ language, source, tests: [{ id: "t", input: "", expected: "" }] }, { workRoot, slot: A });
+      expect(r.compiled).toBe(false);
+      expect(r.compiled ? "" : r.compileOutput).toContain("No such file");
+    } finally {
+      spawnSync("rm", ["-f", file]);
+    }
+  }, 30_000);
+
+  it("every language builds and runs, and leaves nothing on the machine", async () => {
+    const before = await readdir("/tmp");
+    const sum: Record<string, string> = {
+      c: '#include <stdio.h>\nint main(void){long a,b;scanf("%ld %ld",&a,&b);printf("%ld\\n",a+b);}\n',
+      cpp: "#include <iostream>\nint main(){long a,b;std::cin>>a>>b;std::cout<<a+b;}\n",
+      java: "import java.util.*;\npublic class Main{public static void main(String[] x){Scanner s=new Scanner(System.in);System.out.println(s.nextLong()+s.nextLong());}}\n",
+      python: "print(sum(map(int, input().split())))",
+      javascript: "console.log(require('fs').readFileSync(0,'utf8').trim().split(' ').map(Number).reduce((a,b)=>a+b));",
+      bash: "read -r a b; t=$(mktemp); echo $((a+b)) >$t; cat $t",
+    };
+    for (const [language, source] of Object.entries(sum)) {
+      const r = await execute({ language: language as RunRequest["language"], source, tests: [{ id: "t", input: "2 3\n", expected: "5" }] }, { workRoot, slot: A });
+      expect(r.compiled && r.tests[0]?.status, `${language}: ${JSON.stringify(r)}`).toBe("passed");
+    }
+    // The JVM's own folder in /tmp among them (hsperfdata_…).
+    expect((await readdir("/tmp")).filter((n) => !before.includes(n) && !n.startsWith("parikshaa-"))).toEqual([]);
+    expect(await readdir(workRoot)).toEqual([]);
+  }, 90_000);
+});

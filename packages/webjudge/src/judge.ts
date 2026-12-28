@@ -1,7 +1,5 @@
-import { chmod, chown, mkdtemp, rm } from "node:fs/promises";
-import { join } from "node:path";
 import { decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
-import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
+import { runDirectory, StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { openPage } from "./page.js";
@@ -31,25 +29,23 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
     const files = decodeWebFiles(request.source);
     const entry = files === null ? undefined : entryOf(files);
     if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, json, svg and txt files." };
-    if (options.slot !== null) await chmod(options.workRoot, 0o711);
 
     const tests: TestResult[] = [];
     const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
     let browser: Browser | null = null;
-    let dir: string | null = null;
+    let own: Awaited<ReturnType<typeof runDirectory>> | null = null;
     const end = async () => {
       const last = browser;
       browser = null;
       await last?.stop();
       await sweep(options.slot);
-      if (dir !== null) await rm(dir, { recursive: true, force: true, maxRetries: 3 });
-      dir = null;
+      await own?.remove();
+      own = null;
     };
     const start = async (): Promise<Browser> => {
       if (browser !== null) return browser;
-      dir = await mkdtemp(join(options.workRoot, "web-"));
-      if (options.slot !== null) await chown(dir, options.slot.uid, options.slot.gid);
-      return (browser = await startBrowser({ dir, slot: options.slot, path: chromium }));
+      own = await runDirectory(options.workRoot, "web-", options.slot);
+      return (browser = await startBrowser({ dir: own.dir, slot: options.slot, path: chromium }));
     };
 
     try {

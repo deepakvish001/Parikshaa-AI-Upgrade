@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
-import { chmod, chown, mkdtemp, open, rm, writeFile, type FileHandle } from "node:fs/promises";
+import { chmod, chown, mkdtemp, open, rm, rmdir, writeFile, type FileHandle } from "node:fs/promises";
 import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
@@ -15,8 +15,12 @@ import { SPECS, WEB, type Language } from "./languages.js";
  * outermost first, in:
  *
  *   unshare   a fresh network namespace (no interfaces but a dead loopback),
- *             and fresh IPC, UTS and PID namespaces. `--kill-child` ties the
- *             candidate's process tree to the wrapper's lifetime.
+ *             and fresh mount, IPC, UTS and PID namespaces. `--kill-child` ties
+ *             the candidate's process tree to the wrapper's lifetime.
+ *   room      in the new mount namespace, an empty place of the run's own over
+ *             each one that every run could otherwise write in (/tmp, /var/tmp,
+ *             /dev/shm, …), its own directory put back at its path, and a /proc
+ *             of its own processes (ROOM, below). Gone with the run.
  *   prlimit   CPU seconds, process count, file size, open files and — where the
  *             language allows it — address space.
  *   setpriv   drop from root to this slot's own unprivileged uid, with no
@@ -310,6 +314,14 @@ export const clampLimits = (limits: Partial<Limits> | undefined): Limits => ({
 export const truncate = (text: string, cap = REPORT_CAP): string =>
   text.length <= cap ? text : `${text.slice(0, cap)}\n… (${text.length - cap} more characters)`;
 
+/** The run could not be given places of its own (ROOM), so its program was not started: the runner's fault, never the program's. */
+export class NoRoom extends Error {
+  constructor(said: string) {
+    super(`The run was not started: ${said}`);
+    this.name = "NoRoom";
+  }
+}
+
 interface Outcome {
   /** The program's exit code; null when a signal ended it. */
   readonly exitCode: number | null;
@@ -558,6 +570,101 @@ const NO_NAMESPACES = [
   "_filter()",
 ].join("\n");
 
+/** The exit code of a run that ROOM refused. */
+const NO_ROOM = 125;
+
+/**
+ * A run's own places (28 Dec 2026). Until then every run shared the container's /tmp and /dev/shm: a file one learner's
+ * program wrote there could be read by the next one's, in any slot, and the C preprocessor included it; and /proc named
+ * every other run's command line.
+ *
+ * First inside the run's new mount namespace, still as root, before anything of the candidate's: an empty tmpfs over
+ * each place everyone may write in, with a size and a number of files it cannot pass (each one's megabytes are the
+ * arguments); the run's directory, which stood under one of them, put back at the same path; the message queues' mount
+ * shut; everything else that is mounted for writing, for reading alone; and a /proc that has only the run's own processes. The mounts are this namespace's alone and end with it, so
+ * there is nothing to clean, and nothing for a run beside this one to see. exec stays: a compiled program runs from its
+ * directory, and may from /tmp.
+ *
+ * Whatever cannot be done ends the run here, before its program starts (NO_ROOM): no private place, no run. What is in
+ * the lists and not on the machine is passed over. That nothing else can be written in is the start-up test's to see
+ * (selftest.ts), in the very container the runs will have.
+ */
+const ROOM = [
+  "import ctypes, os, sys",
+  "def room(tmp, small):",
+  "    NOSUID, NODEV, NOEXEC, RDONLY, BIND = 2, 4, 8, 1, 4096",
+  "    libc = ctypes.CDLL(None, use_errno=True)",
+  "    def mount(source, target, kind, flags, data=None):",
+  "        if libc.mount(source.encode(), target.encode(), kind.encode(), ctypes.c_ulong(flags), data and data.encode()) != 0:",
+  "            raise OSError(ctypes.get_errno(), 'could not mount %s on %s: %s' % (kind or 'the run\\'s directory', target, os.strerror(ctypes.get_errno())))",
+  "    here = os.getcwd()",
+  "    shared = [('/tmp', tmp), ('/var/tmp', small), ('/dev/shm', small), ('/run/lock', 1), ('/run/shm', 1)]",
+  "    # Other runs' directories go from this namespace's list of mounts too: covered, they would still be named there.",
+  "    with open('/proc/self/mounts') as f:",
+  "        stood = [(line.split(' ')[1], line.split(' ')[3].split(',')) for line in f]",
+  "    for at, _ in reversed(stood):",
+  "        if not (here + '/').startswith(at + '/') and any(at.startswith(place + '/') for place, _ in shared) and libc.umount2(at.encode(), 2) != 0:",
+  "            raise OSError(ctypes.get_errno(), 'could not let go of %s: %s' % (at, os.strerror(ctypes.get_errno())))",
+  "    # '.' still is the run's directory, whatever covers its path.",
+  "    for place, megabytes in shared:",
+  "        if os.path.realpath(place) != place or not os.path.isdir(place):",
+  "            continue",
+  "        mount('tmpfs', place, 'tmpfs', NOSUID | NODEV, 'size=%dm,nr_inodes=%d,mode=1777' % (megabytes, 256 * megabytes))",
+  "        if here.startswith(place + '/'):",
+  "            old = os.umask(0o066)",
+  "            os.makedirs(here)",
+  "            os.umask(old)",
+  "            mount('.', here, '', BIND)",
+  "            os.chdir(here)",
+  "    # Whatever else is mounted for writing is for reading here, so a place nobody thought of is shared by no two runs.",
+  "    kept = [('nosuid', NOSUID), ('nodev', NODEV), ('noexec', NOEXEC)]",
+  "    for at, how in stood:",
+  "        if 'ro' in how or at == '/dev/mqueue' or any((at + '/').startswith(place + '/') for place in ['/proc', '/sys'] + [p for p, _ in shared]):",
+  "            continue",
+  "        mount('', at.encode().decode('unicode_escape'), '', 32 | BIND | RDONLY | sum(flag for name, flag in kept if name in how))",
+  "    if os.path.isdir('/dev/mqueue'):",
+  "        mount('tmpfs', '/dev/mqueue', 'tmpfs', NOSUID | NODEV | NOEXEC | RDONLY, 'size=4k,mode=555')",
+  "    mount('proc', '/proc', 'proc', NOSUID | NODEV | NOEXEC)",
+  "try:",
+  "    room(int(sys.argv[1]), int(sys.argv[2]))",
+  "    os.execvp(sys.argv[3], sys.argv[3:])",
+  "except BaseException as e:",
+  `    os.write(2, ('room: %s\\n' % (e,)).encode())`,
+  `    os._exit(${NO_ROOM})`,
+].join("\n");
+
+/** Megabytes of a run's own /tmp, and of /var/tmp and /dev/shm each. */
+const ROOM_MB = { tmp: 64, small: 32 } as const;
+/** What making the places takes (20 to 60 ms under gVisor), given back to the program's time, which the clock counts from the wrapper's start. */
+const ROOM_MS = 50;
+/** Megabytes of a run's own directory: its source, what is built from it, and what the program writes there. */
+const DIRECTORY_MB = 128;
+
+/**
+ * A directory for one run under the work root, of its slot's uid: with a slot, a file system of its own, so a program
+ * can neither fill the others' nor see how full they are. The run gets it at the same path among its own places (ROOM).
+ * `remove` takes both away; call it once nothing of the slot runs any more (`sweep`).
+ */
+export async function runDirectory(workRoot: string, prefix: string, slot: Slot | null, megabytes: number = DIRECTORY_MB): Promise<{ readonly dir: string; readonly remove: () => Promise<void> }> {
+  const dir = await mkdtemp(join(workRoot, prefix));
+  if (slot === null) return { dir, remove: () => rm(dir, { recursive: true, force: true, maxRetries: 3 }) };
+  // Traversable but not listable: a slot uid can reach its own run directory by name, but cannot discover anyone else's.
+  await chmod(workRoot, 0o711);
+  const made = spawnSync("mount", ["-t", "tmpfs", "-o", `size=${megabytes}m,nr_inodes=${megabytes * 256},mode=0700,uid=${slot.uid},gid=${slot.gid},nosuid,nodev`, "tmpfs", dir], { encoding: "utf8" });
+  if (made.status !== 0) {
+    await rmdir(dir);
+    throw new NoRoom(`could not make its directory: ${(made.stderr || made.error?.message || "mount failed").trim()}`);
+  }
+  return {
+    dir,
+    remove: async () => {
+      // Lazily if it must: the files are gone for everyone either way, and the mount with its last user.
+      if (spawnSync("umount", [dir]).status !== 0) spawnSync("umount", ["-l", dir]);
+      await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+    },
+  };
+}
+
 /** After the filter, the program itself, when the meter does not start it. */
 const EXEC = [
   "argv = sys.argv[1:]",
@@ -598,6 +705,8 @@ export interface WrapOptions {
   readonly driver?: string;
   /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
   readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
+  /** Megabytes of the run's own /tmp, and of its /var/tmp and /dev/shm each, where ROOM_MB does not do. */
+  readonly room?: { readonly tmp: number; readonly small: number };
 }
 
 /**
@@ -611,7 +720,10 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
   const meter = options.driver ?? METER;
   const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
   return [
-    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
+    ...(slot === null ? [] : [
+          ...["unshare", "--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"],
+          ...["python3", "-I", "-S", "-c", ROOM, String((options.room ?? ROOM_MB).tmp), String((options.room ?? ROOM_MB).small)],
+        ]),
     "prlimit",
     `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,
     `--fsize=${own.fileBytes}`,
@@ -702,7 +814,7 @@ function contained(
   const measure = options.measure === true && canMeasure();
   const wrapper = sandboxed(argv, { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
     const child = spawn(wrapper[0]!, wrapper.slice(1), {
       cwd: options.cwd,
@@ -736,13 +848,14 @@ function contained(
     // not ended a while later: unshare had not started that process yet, or it would not die.
     let ended = false;
     child.once("close", () => (ended = true));
-    let stopped = false;
+    /** How much the program had said on stderr when its run was stopped. */
+    let stoppedAt: number | null = null;
     const stopNamespace = () => {
       if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
     };
     const killGroup = () => {
       if (slot === null) return killWhole();
-      stopped = true;
+      stoppedAt ??= stderr.length;
       stopNamespace();
       setTimeout(() => {
         if (ended) return;
@@ -754,16 +867,14 @@ function contained(
     const timer = setTimeout(() => {
       timedOut = true;
       killGroup();
-    }, options.wallMs ?? limits.timeMs);
+    }, options.wallMs ?? limits.timeMs + (slot === null ? 0 : ROOM_MS));
 
     // A letter of several bytes may come in two chunks: each stream keeps the start of one for the next.
     const letters = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
     const collect = (which: "stdout" | "stderr") => (chunk: Buffer) => {
       const text = letters[which].write(chunk);
       if (which === "stdout") stdout += text;
-      // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
-      // the SIGKILL on) is no part of the program's output.
-      else stderr += stopped ? text.replace(/(^|\n)unshare: [^\n]*\n?/g, "$1") : text;
+      else stderr += text;
       if (stdout.length + stderr.length > OUTPUT_CAP && !outputExceeded) {
         outputExceeded = true;
         killGroup();
@@ -784,7 +895,16 @@ function contained(
       clearTimeout(timer);
       stdout += letters.stdout.end();
       stderr += letters.stderr.end();
+      // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
+      // the SIGKILL on, written in pieces) is no part of the program's output.
+      if (stoppedAt !== null) stderr = stderr.slice(0, stoppedAt) + stderr.slice(stoppedAt).replace(/(^|\n)unshare: [^\n]*\n?/g, "$1");
       const wall = Number((process.hrtime.bigint() - started) / 1_000_000n);
+      // Nothing of the candidate's ran: the meter, which reports on whatever it started, was never reached. A build has
+      // no meter, and a compiler that ends so says no such thing.
+      if (slot !== null && exitCode === NO_ROOM && reported.length === 0 && stderr.startsWith("room: ")) {
+        reject(new NoRoom(stderr.trim()));
+        return;
+      }
       const whole = Buffer.concat(reported);
       options.report?.(whole);
       const report = measure && options.driver === undefined ? meterReport(whole.toString("utf8"), exitCode, signal) : null;
@@ -1031,17 +1151,11 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
   if (request.language === WEB) throw new Error("The code runner does not run web projects: the web judge does");
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
-  if (options.slot !== null) {
-    // Traversable but not listable: a slot uid can reach its own run directory
-    // by name, but cannot discover anyone else's.
-    await chmod(options.workRoot, 0o711);
-  }
-  const dir = await mkdtemp(join(options.workRoot, "run-"));
+  const { dir, remove } = await runDirectory(options.workRoot, "run-", options.slot);
 
   try {
     await writeFile(join(dir, spec.file), request.source, { mode: 0o600 });
     if (options.slot !== null) {
-      await chown(dir, options.slot.uid, options.slot.gid);
       await chown(join(dir, spec.file), options.slot.uid, options.slot.gid);
     }
 
@@ -1145,6 +1259,6 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     return { compiled: true, tests, stoppedEarly: stop.stoppedEarly, ...(stop.stopped === undefined ? {} : { stopped: stop.stopped }) };
   } finally {
     await sweep(options.slot);
-    await rm(dir, { recursive: true, force: true });
+    await remove();
   }
 }
