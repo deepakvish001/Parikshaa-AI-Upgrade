@@ -5,6 +5,6 @@
 
 `Entry` ke paas `value`, `slope`, `parents` aur `push` hain. `slope` matlab is entry ke badalne par aakhri result kitni tezi se badalta hai; shuru mein ye 0.0 hai. `push()` entry ka slope uske parents tak pahunchata hai. `root.settle()` `root` ka slope 1 rakhta hai aur phir use har us entry ka slope bharna hai jisse `root` bana.
 
-**Class `Entry` ko theek karo** taaki `settle` har tape par sahi slopes de. Values pehle se sahi hain. Class ka koi bhi hissa dobara likh sakte ho, par naam wahi rakho. Ek badlaav pehli shikayat theek karke kisi aur tape ko galat chhod sakta hai, isliye **beech** ki aisi entry bhi test karo jo do baar lagti hai. Chain 5000 entries lambi ho sakti hai.
+**Class `Entry` ko theek karo** taaki `settle` har tape par sahi slopes de. Values pehle se sahi hain. Class ka koi bhi hissa dobara likh sakte ho, par naam wahi rakho. Ek badlaav pehli shikayat theek karke kisi aur tape ko galat chhod sakta hai, isliye apne banaye tapes par bhi test karo. Chain 5000 entries lambi ho sakti hai.
 
 Class ke aas paas ka program ek tape chalata hai, har line par ek operation, ginti 0 se, aakhri line par ek baar `settle()` bulata hai, aur uski value aur saari leaves ke slopes print karta hai.
