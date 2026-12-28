@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ferry-live-seats",
+  "version": 1,
+  "title": "Free seats on the ferry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "async-state-union",
+      "discriminated-union"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of waiting, failed and done as one type is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Unions and narrowing",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The error says that the code wants to tell the page something for which the type has no word. Which three situations can the page be in?",
+    "Write one shape for each situation, joined with `|`. Each has its own fixed word in `step`, and `ferries` belongs to one of them only.",
+    "In `view` ask for `step` first, and look at the length of the list only in the done state. In `load` show waiting, then done from the `try` and failed from the `catch`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "card.ts",
+        "content": {
+          "$file": "start/card.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "proof.ts",
+        "content": {
+          "$file": "start/proof.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "state.ts",
+        "content": {
+          "$file": "start/state.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "state.ts",
+      "content": {
+        "$file": "reference/state.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-ferry-means-failed",
+      "why": "Takes an empty answer for a failure: a jetty that answered is said to be silent.",
+      "files": [
+        {
+          "path": "state.ts",
+          "content": {
+            "$file": "wrong/no-ferry-means-failed/state.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-seat-means-no-ferry",
+      "why": "Tests the sum of the seats instead of the list, so two full ferries vanish.",
+      "files": [
+        {
+          "path": "state.ts",
+          "content": {
+            "$file": "wrong/no-seat-means-no-ferry/state.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-kept-quiet",
+      "why": "Catches the failure and only logs it, so the card waits for ever.",
+      "files": [
+        {
+          "path": "state.ts",
+          "content": {
+            "$file": "wrong/failure-kept-quiet/state.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ferries-any",
+      "why": "Gives the list the type `any`: it builds, but a misspelt field of a ferry would build as well.",
+      "files": [
+        {
+          "path": "state.ts",
+          "content": {
+            "$file": "wrong/ferries-any/state.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "waiting",
+      "hidden": false,
+      "title": {
+        "en": "While the jetty is asked, the card waits",
+        "hg": "Jab tak jetty se poochha ja raha hai, card rukta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking Kanak Ghat…"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ferries li"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "seats",
+      "hidden": false,
+      "title": {
+        "en": "The free seats and each ferry",
+        "hg": "Khaali seats aur har ferry"
+      },
+      "steps": [
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Seats left from Kanak Ghat: 17"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ferries li"
+          },
+          "are": [
+            "06:30, seats left 12",
+            "09:00, seats left 0",
+            "17:45, seats left 5"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-answer",
+      "hidden": false,
+      "title": {
+        "en": "A jetty that does not answer",
+        "hg": "Jetty jo jawab nahi deti"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Jetty"
+          },
+          "value": "Rampur Ghat"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Rampur Ghat did not answer."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#card"
+          },
+          "name": "class",
+          "is": "bad"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ferries li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-ferry",
+      "hidden": true,
+      "title": {
+        "en": "No ferry today is an answer",
+        "hg": "Aaj ferry nahi, ye bhi jawab hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Jetty"
+          },
+          "value": "Sona Ghat"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "No ferry from Sona Ghat today."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#card"
+          },
+          "name": "class",
+          "is": "good"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ferries li"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "all-full",
+      "hidden": true,
+      "title": {
+        "en": "Full ferries are still shown",
+        "hg": "Bhari ferries bhi dikhti hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Jetty"
+          },
+          "value": "Moti Ghat"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Seats left from Moti Ghat: 0"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ferries li"
+          },
+          "are": [
+            "07:15, seats left 0",
+            "18:20, seats left 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asked-again",
+      "hidden": true,
+      "title": {
+        "en": "Asking again waits again",
+        "hg": "Dobara poochne par phir rukta hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Jetty"
+          },
+          "value": "Moti Ghat"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ferries li"
+          },
+          "is": 2
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Jetty"
+          },
+          "value": "Kanak Ghat"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Asking Kanak Ghat…"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#card"
+          },
+          "name": "class",
+          "is": "wait"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ferries li"
+          },
+          "is": 0
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Seats left from Kanak Ghat: 17"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "state.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in state.ts: let the types show what is wrong.",
+            "hg": "state.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Which states does a page have that asks for data?",
+    "back": "Waiting, failed and done, as one union. Only done carries the data, and an empty list there is an answer, not a failure."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ferry ki khaali seats",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Error kehta hai ki code page ko kuch batana chahta hai jiske liye type ke paas shabd nahi. Page kin teen haalaton me ho sakta hai?",
+        "Har haalat ki ek shape likho aur unhe `|` se jodo. Har ek ke `step` me apna pakka shabd hai, aur `ferries` sirf ek me hai.",
+        "`view` me pehle `step` poochho, aur list ki length sirf done state me dekho. `load` me pehle waiting dikhao, phir `try` se done aur `catch` se failed."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Data maangne wale page ke kaun-kaun se states hote hain?",
+        "back": "Waiting, failed aur done, ek union me. Data sirf done me hota hai, aur wahan khaali list jawab hai, failure nahi."
+      }
+    }
+  }
+}

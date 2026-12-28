@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-overdue-books-slip",
+  "version": 1,
+  "title": "The overdue books slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "command-line"
+    ],
+    "patterns": [
+      "parse-args"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library, register, options, checks and editorial; the common idea of a program with options is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Command line programs",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Describe the four options in one object first and print the values you get back. Only then change what the list shows.",
+    "Three things can go wrong in three places: parseArgs throws, the text of --days is no number, or all is well. Send the first two to one small function that writes to standard error and ends with 2.",
+    "A value is always text. Look at the digits of --days before you turn it into a number, because empty text becomes 0. Give --days the default text 1 instead of using || later, which would throw the 0 away."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "overdue.js",
+    "start": "node overdue.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "overdue.js",
+        "content": {
+          "$file": "start/overdue.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "overdue.js",
+      "content": {
+        "$file": "reference/overdue.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "error-not-caught",
+      "why": "Lets the error of an unknown option go through: the user sees a stack, and the exit code is 1.",
+      "files": [
+        {
+          "path": "overdue.js",
+          "content": {
+            "$file": "wrong/error-not-caught/overdue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "help-is-an-error",
+      "why": "Prints the help that was asked for on standard error.",
+      "files": [
+        {
+          "path": "overdue.js",
+          "content": {
+            "$file": "wrong/help-is-an-error/overdue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-days-lost",
+      "why": "Uses || for the default, so --days 0 turns into 1.",
+      "files": [
+        {
+          "path": "overdue.js",
+          "content": {
+            "$file": "wrong/zero-days-lost/overdue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "days-not-looked-at",
+      "why": "Turns --days into a number without a look: seven becomes NaN and the list is silently empty.",
+      "files": [
+        {
+          "path": "overdue.js",
+          "content": {
+            "$file": "wrong/days-not-looked-at/overdue.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-options",
+      "hidden": false,
+      "title": {
+        "en": "Without options: every overdue book",
+        "hg": "Bina option ke: har late kitab"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Godan | Meera | Rampur | 12\nMalgudi Days | Imran | Sultanpur | 3\nRaag Darbari | Joseph | Rampur | 1\nTrain to Pakistan | Harpreet | Bela | 7"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "village-and-days",
+      "hidden": false,
+      "title": {
+        "en": "-v and --days choose the books",
+        "hg": "-v aur --days kitabein chunte hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "-v",
+            "Rampur",
+            "--days",
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Godan | Meera | Rampur | 12"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "-d",
+            "7",
+            "--village",
+            "Bela"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Train to Pakistan | Harpreet | Bela | 7"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "hidden": false,
+      "title": {
+        "en": "--count prints only the number",
+        "hg": "--count sirf number print karta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--count"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "4"
+        },
+        {
+          "do": "run",
+          "args": [
+            "-v",
+            "Rampur",
+            "-c"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "2"
+        },
+        {
+          "do": "run",
+          "args": [
+            "--count",
+            "--village",
+            "Tikri"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "hidden": false,
+      "title": {
+        "en": "--help shows the usage and ends well",
+        "hg": "--help usage dikhata hai aur theek khatam hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--help"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "Usage: node overdue.js"
+        },
+        {
+          "expect": "output",
+          "has": "--village"
+        },
+        {
+          "expect": "output",
+          "lacks": "Godan"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "wrong-option",
+      "hidden": false,
+      "title": {
+        "en": "An option that does not exist",
+        "hg": "Aisa option jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--vilage",
+            "Rampur"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "overdue: "
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "other-register",
+      "hidden": true,
+      "title": {
+        "en": "Another register, and books due today",
+        "hg": "Doosra register, aur aaj lautne wali kitabein"
+      },
+      "files": {
+        "books.js": "export const loans = [\n  { title: \"Nirmala\", member: \"Ramesh\", village: \"Tikri\", daysLate: 0 },\n  { title: \"The Guide\", member: \"Fatima\", village: \"Bela\", daysLate: 30 },\n  { title: \"Maila Anchal\", member: \"Gopal\", village: \"Tikri\", daysLate: -1 },\n  { title: \"Chandrakanta\", member: \"Anita\", village: \"Tikri\", daysLate: 10 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--days",
+            "0",
+            "-v",
+            "Tikri"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Nirmala | Ramesh | Tikri | 0\nChandrakanta | Anita | Tikri | 10"
+        },
+        {
+          "do": "run",
+          "args": [
+            "-d",
+            "11"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "The Guide | Fatima | Bela | 30"
+        },
+        {
+          "do": "run",
+          "args": [
+            "-v",
+            "Rampur"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "wrong-calls",
+      "hidden": true,
+      "title": {
+        "en": "Every other wrong call",
+        "hg": "Baaki har galat call"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--days",
+            "seven"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "overdue: "
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "--days="
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "overdue: "
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "-v"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "overdue: "
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "Rampur"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "overdue: "
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "\n",
+          "times": 1,
+          "say": {
+            "en": "Standard error should hold exactly one line of yours. Catch the error; its stack is not for the user.",
+            "hg": "Standard error par aapki sirf ek line honi chahiye. Error ko pakdo; uska stack user ke liye nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Der se lautne wali kitabon ki parchi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle chaaron options ko ek object me likho aur jo values milti hain unhe print karke dekho. List uske baad badlo.",
+        "Teen baatein ho sakti hain: parseArgs throw kare, --days ka text number na ho, ya sab theek ho. Pehli do ko ek chhote function par bhejo jo standard error par likhe aur 2 se khatam kare.",
+        "Value hamesha text hoti hai. --days ko number banane se pehle uske digits dekho, kyunki khaali text 0 ban jaata hai. --days ko default text 1 do, baad me || mat lagao, wo 0 ko phenk deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

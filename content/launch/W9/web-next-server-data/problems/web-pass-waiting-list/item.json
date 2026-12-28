@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pass-waiting-list",
+  "version": 1,
+  "title": "The waiting list with two faces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "async"
+    ],
+    "patterns": [
+      "shared-server-state",
+      "globalthis-singleton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "lib/waiting.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lib/waiting.ts",
+        "content": {
+          "$file": "start/lib/waiting.ts"
+        }
+      },
+      {
+        "path": "lib/paper.ts",
+        "content": {
+          "$file": "start/lib/paper.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/waiting/route.ts",
+        "content": {
+          "$file": "start/app/api/waiting/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/waiting.ts",
+      "content": {
+        "$file": "reference/lib/waiting.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "keeps-the-list-too-late",
+      "why": "Keeps the names only after the paper was read, so two who come at once each read it, and one name is lost.",
+      "files": [
+        {
+          "path": "lib/waiting.ts",
+          "content": {
+            "$file": "wrong/keeps-the-list-too-late/lib/waiting.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-the-failure",
+      "why": "Keeps the promise that failed, so after one locked door the list is gone until the server starts again.",
+      "files": [
+        {
+          "path": "lib/waiting.ts",
+          "content": {
+            "$file": "wrong/keeps-the-failure/lib/waiting.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "promise-in-the-file",
+      "why": "Keeps the promise in a variable of the file, and the page and the handler have a copy of the file each.",
+      "files": [
+        {
+          "path": "lib/waiting.ts",
+          "content": {
+            "$file": "wrong/promise-in-the-file/lib/waiting.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-name-again",
+      "why": "Adds a name that is on the list already, so one person holds two places.",
+      "files": [
+        {
+          "path": "lib/waiting.ts",
+          "content": {
+            "$file": "wrong/same-name-again/lib/waiting.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-see",
+      "hidden": false,
+      "title": {
+        "en": "A name that the app adds is on the page too",
+        "hg": "App ka joda naam page par bhi dikhta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Ritu Bisht",
+            "Anand Kumar",
+            "Salma Sheikh"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/waiting",
+          "json": {
+            "name": "Bhavna Joshi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.place",
+          "is": 4
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "json",
+          "at": "$[3]",
+          "is": "Bhavna Joshi"
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 4,
+          "say": {
+            "en": "The app's name is not on the page: page and API do not look at the same list.",
+            "hg": "App ka naam page par nahi hai: page aur API ek hi list nahi dekh rahe."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:last-child"
+          },
+          "is": "4. Bhavna Joshi"
+        }
+      ]
+    },
+    {
+      "id": "paper-once",
+      "hidden": false,
+      "title": {
+        "en": "The paper is read once",
+        "hg": "Kaagaz ek hi baar padha jaata hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.read",
+          "is": 1,
+          "say": {
+            "en": "Somebody was sent to the paper more than once.",
+            "hg": "Kisi ko kaagaz tak ek se zyada baar bheja gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": false,
+      "title": {
+        "en": "Whoever is on the list keeps their place",
+        "hg": "Jo list me hai uski jagah wahi rehti hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/waiting",
+          "json": {
+            "name": "Anand Kumar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.place",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "The first two come at the same moment",
+        "hg": "Pehle do ek hi pal me aate hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/waiting",
+              "json": {
+                "name": "Bhavna Joshi"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/waiting",
+              "json": {
+                "name": "Chetan Rao"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "json",
+          "count": 5,
+          "say": {
+            "en": "Two people joined at the same moment and one of them is lost.",
+            "hg": "Do log ek hi pal me jude aur unme se ek gayab hai."
+          }
+        },
+        {
+          "expect": "json",
+          "has": [
+            "Ritu Bisht",
+            "Bhavna Joshi",
+            "Chetan Rao"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.read",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "locked",
+      "hidden": true,
+      "title": {
+        "en": "After a locked door the list comes back by itself",
+        "hg": "Band darwaaze ke baad list khud wapas aati hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "locked": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "locked": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The code looks as if there were one variable. How many copies of this file does the finished site hold? The page and the route handler are built apart.",
+    "One place is the same for all copies: `globalThis`. Keep the list there, and take what is there already before you make a new one.",
+    "Between \"not read yet\" and \"read\" there are 40 ms. Keep the promise itself, at once, and let it go again if it fails."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-heavy-member-register",
+    "web-club-leaders-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do chehron wali waiting list",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Code dekhkar lagta hai ki ek hi variable hai. Bani hui site me is file ki kitni copies hain? Page aur route handler alag-alag build hote hain.",
+        "Ek jagah sab copies ke liye ek hi hai: `globalThis`. List wahan rakho, aur nayi banane se pehle dekho ki wahan pehle se kya hai.",
+        "\"Abhi padha nahi\" aur \"padh liya\" ke beech 40 ms hain. Promise ko hi turant rakh lo, aur fail ho to use chhod do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

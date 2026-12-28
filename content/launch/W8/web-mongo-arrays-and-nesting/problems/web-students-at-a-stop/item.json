@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-students-at-a-stop",
+  "version": 1,
+  "title": "Who gets on at this stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "nested-field"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at one document. Is `stop` a field of the student, or of something inside the student?",
+    "A filter can go into an object: write the way to the field as one name, step by step.",
+    "The name is the outer field, a dot, then the inner field, all in quotes. The value beside it is the stop."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "students": [
+        {
+          "_id": 12,
+          "name": "Kavya Patil",
+          "cls": "7B",
+          "home": {
+            "village": "Rampur",
+            "stop": "Peepal Chowk",
+            "km": 4
+          }
+        },
+        {
+          "_id": 13,
+          "name": "Rohan Das",
+          "cls": "7B",
+          "home": {
+            "village": "Rampur",
+            "stop": "Water Tank",
+            "km": 5
+          }
+        },
+        {
+          "_id": 15,
+          "name": "Imran Shaikh",
+          "cls": "6A",
+          "home": {
+            "village": "Sonpur",
+            "stop": "Peepal Chowk",
+            "km": 3
+          }
+        },
+        {
+          "_id": 21,
+          "name": "Lata Oraon",
+          "cls": "8C",
+          "home": {
+            "village": "Sonpur",
+            "stop": "Rice Mill",
+            "km": 7
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "students.js",
+        "content": {
+          "$file": "start/students.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "students.js",
+      "content": {
+        "$file": "reference/students.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-on-top",
+      "why": "Looks for a field `stop` on the student itself, where there is none.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/looks-on-top/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-an-object",
+      "why": "Asks for a `home` that holds the stop and nothing else.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/half-an-object/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-of-the-name",
+      "why": "Uses the stop as a pattern, so a stop with a longer name is found too.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/part-of-the-name/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filters-by-hand",
+      "why": "Reads everybody and looks into `home` by hand, which breaks on a student without one.",
+      "files": [
+        {
+          "path": "students.js",
+          "content": {
+            "$file": "wrong/filters-by-hand/students.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "peepal-chowk",
+      "hidden": false,
+      "title": {
+        "en": "The two at Peepal Chowk",
+        "hg": "Peepal Chowk ke do students"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/Peepal%20Chowk/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 12,
+              "name": "Kavya Patil"
+            },
+            {
+              "roll": 15,
+              "name": "Imran Shaikh"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "other-stops",
+      "hidden": false,
+      "title": {
+        "en": "The other stops have their own",
+        "hg": "Baaki stops ke apne students"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/Water%20Tank/students"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 13,
+              "name": "Rohan Das"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/stops/Rice%20Mill/students"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 21,
+              "name": "Lata Oraon"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": false,
+      "title": {
+        "en": "Nobody at this stop",
+        "hg": "Is stop par koi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/Old%20Bridge/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "two-names-alike",
+      "hidden": true,
+      "title": {
+        "en": "Two stops with names that begin alike",
+        "hg": "Do stops jinke naam ek jaise shuru hote hain"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 34,
+            "name": "Joy Kujur",
+            "cls": "9A",
+            "home": {
+              "km": 2,
+              "stop": "Peepal Chowk Market",
+              "village": "Barka"
+            }
+          },
+          {
+            "_id": 31,
+            "name": "Zoya Khan",
+            "cls": "6A",
+            "home": {
+              "village": "Barka",
+              "stop": "Peepal Chowk",
+              "km": 2
+            }
+          },
+          {
+            "_id": 32,
+            "name": "Dev Rana",
+            "cls": "6B",
+            "home": {
+              "village": "Barka",
+              "stop": "Peepal Chowk Market",
+              "km": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/Peepal%20Chowk/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            31
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/stops/Peepal%20Chowk%20Market/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            32,
+            34
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "from-the-hostel",
+      "hidden": true,
+      "title": {
+        "en": "Students of the hostel have no stop",
+        "hg": "Hostel ke students ka koi stop nahi"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 40,
+            "name": "Pema Lepcha",
+            "cls": "10A"
+          },
+          {
+            "_id": 41,
+            "name": "Sunil Hembrom",
+            "cls": "10A",
+            "home": {
+              "stop": "Temple Gate",
+              "village": "Hatia",
+              "km": 9
+            }
+          },
+          {
+            "_id": 42,
+            "name": "Arti Nair",
+            "cls": "9B"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/Temple%20Gate/students"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 41,
+              "name": "Sunil Hembrom"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Is stop par kaun chadhega",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek document dekho. `stop` student ka field hai, ya student ke andar kisi cheez ka?",
+        "Filter object ke andar ja sakta hai: field tak ka raasta ek hi naam me likho, kadam dar kadam.",
+        "Naam hai bahar wala field, ek dot, phir andar wala field, sab quotes me. Uske saamne value stop hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

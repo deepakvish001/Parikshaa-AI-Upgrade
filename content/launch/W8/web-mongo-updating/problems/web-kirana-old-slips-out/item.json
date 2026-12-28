@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-old-slips-out",
+  "version": 1,
+  "title": "Out with the old slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "delete-one",
+      "delete-many",
+      "never-an-empty-filter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, slips, routes, checks and editorial; the common task of deleting old documents safely is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A collection has one method that takes out a single document and one that takes out all that a filter finds. Both tell you afterwards how many went.",
+    "Decide whether the day is good before you speak to the database. If it is not, no delete should run at all.",
+    "Build the midnight from the day, the time and +05:30, and test whether the date is a valid one. A filter that asks for `paidOn` earlier than this date leaves the unpaid slips alone by itself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "slips": [
+        {
+          "_id": "S-104",
+          "customer": "Farida",
+          "paise": 18000,
+          "paidOn": {
+            "$date": "2026-08-02T18:10:00+05:30"
+          }
+        },
+        {
+          "_id": "S-131",
+          "customer": "Mohan",
+          "paise": 64000,
+          "paidOn": null
+        },
+        {
+          "_id": "S-118",
+          "customer": "Lakshmi",
+          "paise": 9550,
+          "paidOn": {
+            "$date": "2026-10-05T11:20:00+05:30"
+          }
+        },
+        {
+          "_id": "S-127",
+          "customer": "Joseph",
+          "paise": 4200,
+          "paidOn": {
+            "$date": "2026-09-30T20:45:00+05:30"
+          }
+        },
+        {
+          "_id": "S-090",
+          "customer": "Gurpreet",
+          "paise": 31000
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slips.js",
+        "content": {
+          "$file": "start/slips.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slips.js",
+      "content": {
+        "$file": "reference/slips.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-day-wipes-all",
+      "why": "Adds the condition only when a day was sent, so without one the filter is empty and every slip is deleted.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/no-day-wipes-all/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unpaid-go-too",
+      "why": "Asks for \"not on or after the day\", which also finds slips with null and slips without paidOn.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/unpaid-go-too/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-removed",
+      "why": "removeSlip never looks at deletedCount, so a slip that is not there is answered with 204.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/always-removed/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "utc-midnight",
+      "why": "Takes the day's midnight in UTC, so slips paid in the first hours of the day in India go too.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/utc-midnight/slips.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-slip",
+      "hidden": false,
+      "title": {
+        "en": "One slip goes, and the second time it is not there",
+        "hg": "Ek slip jaati hai, doosri baar wo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips/S-104"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-131",
+            "S-118",
+            "S-127",
+            "S-090"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only S-104 should be gone.",
+            "hg": "Sirf S-104 hatni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips/S-104"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "S-104 is gone already, so nothing was deleted this time. The answer should be 404.",
+            "hg": "S-104 pehle hi hat chuki hai, isliye is baar kuch delete nahi hua. Jawab 404 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "paid-before",
+      "hidden": false,
+      "title": {
+        "en": "Slips paid before 1 October go, all others stay",
+        "hg": "1 October se pehle paid slips jaati hain, baaki rehti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2026-10-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-131",
+            "S-118",
+            "S-090"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only slips paid before that day should go. All others should stay: not paid, no paidOn field, or paid later.",
+            "hg": "Sirf us din se pehle paid hui slips jaani chahiye. Baaki sab rehni chahiye: jo paid nahi, jinme paidOn field nahi, ya jo baad me paid hui."
+          }
+        }
+      ]
+    },
+    {
+      "id": "how-many",
+      "hidden": false,
+      "title": {
+        "en": "The answer says how many went",
+        "hg": "Jawab batata hai kitni gayi"
+      },
+      "seed": {
+        "slips": [
+          {
+            "_id": "S-201",
+            "customer": "Salma",
+            "paise": 7700,
+            "paidOn": {
+              "$date": "2026-07-11T10:00:00+05:30"
+            }
+          },
+          {
+            "_id": "S-202",
+            "customer": "Arjun",
+            "paise": 1500,
+            "paidOn": {
+              "$date": "2026-10-09T19:05:00+05:30"
+            }
+          },
+          {
+            "_id": "S-203",
+            "customer": "Salma",
+            "paise": 26000,
+            "paidOn": {
+              "$date": "2026-09-02T17:40:00+05:30"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2026-10-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "deleted": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2026-10-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "deleted": 0
+          },
+          "say": {
+            "en": "The second time no slip fits any more, so the answer should be {\"deleted\": 0} with 200.",
+            "hg": "Doosri baar koi slip nahi bachti, isliye jawab 200 ke saath {\"deleted\": 0} hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-day",
+      "hidden": false,
+      "title": {
+        "en": "Without a day nothing is deleted",
+        "hg": "Din ke bina kuch delete nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "No day was sent, so the answer should be 400 and no slip should go. Look at what your filter is when there is no day.",
+            "hg": "Din bheja hi nahi gaya, isliye jawab 400 hona chahiye aur koi slip nahi jaani chahiye. Dekho ki din na ho to tumhara filter kya hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-104",
+            "S-131",
+            "S-118",
+            "S-127",
+            "S-090"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "The request was refused with a 400, so all slips should still be there. Some are gone.",
+            "hg": "Request 400 ke saath mana hui, isliye saari slips wahin honi chahiye. Kuch gayab hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-104",
+            "S-131",
+            "S-118",
+            "S-127",
+            "S-090"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "The request was refused with a 400, so all slips should still be there. Some are gone.",
+            "hg": "Request 400 ke saath mana hui, isliye saari slips wahin honi chahiye. Kuch gayab hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "midnight",
+      "hidden": true,
+      "title": {
+        "en": "The day begins at midnight in India",
+        "hg": "Din India ki aadhi raat se shuru hota hai"
+      },
+      "seed": {
+        "slips": [
+          {
+            "_id": "S-301",
+            "customer": "Anil",
+            "paise": 12000,
+            "paidOn": {
+              "$date": "2027-01-01T00:00:00+05:30"
+            }
+          },
+          {
+            "_id": "S-302",
+            "customer": "Zoya",
+            "paise": 700,
+            "paidOn": {
+              "$date": "2026-12-31T23:59:59.500+05:30"
+            }
+          },
+          {
+            "_id": "S-303",
+            "customer": "Peter",
+            "paise": 2500,
+            "paidOn": {
+              "$date": "2027-01-01T03:15:00+05:30"
+            }
+          },
+          {
+            "_id": "S-304",
+            "customer": "Meena",
+            "paise": 9900,
+            "paidOn": null
+          },
+          {
+            "_id": "S-305",
+            "customer": "Harish",
+            "paise": 100,
+            "paidOn": {
+              "$date": "2025-01-20T09:00:00+05:30"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2027-01-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-301",
+            "S-303",
+            "S-304"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "1 January begins at 00:00 in India (+05:30). Slips paid at that moment or later should stay; a slip paid half a second before should go.",
+            "hg": "India me 1 January 00:00 baje (+05:30) shuru hota hai. Jo slips usi pal ya baad me paid hui wo rehni chahiye; jo aadha second pehle paid hui wo jaani chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-remove",
+      "hidden": true,
+      "title": {
+        "en": "No such day, an unknown number, and a box with unpaid slips only",
+        "hg": "Aisa din jo hai hi nahi, anjaan number, aur dibba jisme sirf unpaid slips hain"
+      },
+      "seed": {
+        "slips": [
+          {
+            "_id": "S-401",
+            "customer": "Mohan",
+            "paise": 5000,
+            "paidOn": null
+          },
+          {
+            "_id": "S-402",
+            "customer": "Farida",
+            "paise": 800
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=yesterday"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2026-13-40"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-401",
+            "S-402"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "The request was refused with a 400, so all slips should still be there. Some are gone.",
+            "hg": "Request 400 ke saath mana hui, isliye saari slips wahin honi chahiye. Kuch gayab hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips/S-4"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips?paidBefore=2030-01-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "deleted": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-401",
+            "S-402"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only slips paid before that day should go. All others should stay: not paid, no paidOn field, or paid later.",
+            "hg": "Sirf us din se pehle paid hui slips jaani chahiye. Baaki sab rehni chahiye: jo paid nahi, jinme paidOn field nahi, ya jo baad me paid hui."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/slips/S-401"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "S-402"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only S-401 should be gone.",
+            "hg": "Sirf S-401 hatni chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why is `deleteMany` with a filter built from the caller's input dangerous, and what do you do first?",
+    "back": "If the input is missing, the filter can end up as `{}`, and that is every document. Check the input first, and run no delete when it is not good."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani slips bahar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Collection ke paas ek method hai jo ek document hatata hai aur ek jo filter ko mile saare documents hatata hai. Dono baad me batate hain ki kitne gaye.",
+        "Database se baat karne se pehle tay karo ki din sahi hai ya nahi. Sahi nahi hai to koi delete chalna hi nahi chahiye.",
+        "Din, time aur +05:30 se aadhi raat ki date banao, aur dekho ki wo valid date hai ya nahi. Jo filter is date se pehle ka `paidOn` maangta hai wo unpaid slips ko apne aap chhod deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Caller ke input se bane filter ke saath `deleteMany` khatarnak kyun hai, aur pehle kya karna chahiye?",
+        "back": "Input na mile to filter `{}` reh sakta hai, aur uska matlab har document hai. Pehle input check karo, aur wo sahi na ho to delete chalao hi mat."
+      }
+    }
+  }
+}

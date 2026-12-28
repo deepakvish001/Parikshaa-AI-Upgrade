@@ -1,0 +1,767 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-two-phones-one-desk",
+  "version": 1,
+  "title": "Two phones, one desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "auth",
+      "debugging"
+    ],
+    "patterns": [
+      "one-source-of-truth-for-sign-in"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "The proxy and sign-in",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "proxy.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "proxy.ts",
+        "content": {
+          "$file": "start/proxy.ts"
+        }
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        }
+      },
+      {
+        "path": "app/desk/page.tsx",
+        "content": {
+          "$file": "start/app/desk/page.tsx"
+        }
+      },
+      {
+        "path": "app/sign-in/page.tsx",
+        "content": {
+          "$file": "start/app/sign-in/page.tsx"
+        }
+      },
+      {
+        "path": "app/as/[name]/route.ts",
+        "content": {
+          "$file": "start/app/as/[name]/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/sign-in-form.tsx",
+        "content": {
+          "$file": "start/components/sign-in-form.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/person.ts",
+        "content": {
+          "$file": "start/lib/person.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/sessions.ts",
+        "content": {
+          "$file": "start/lib/sessions.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/users.ts",
+        "content": {
+          "$file": "start/lib/users.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/actions.ts",
+      "content": {
+        "$file": "reference/app/actions.ts"
+      }
+    },
+    {
+      "path": "app/sign-in/page.tsx",
+      "content": {
+        "$file": "reference/app/sign-in/page.tsx"
+      }
+    },
+    {
+      "path": "proxy.ts",
+      "content": {
+        "$file": "reference/proxy.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "proxy-reads-store",
+      "why": "Looks the session up in the proxy, so each visit to the desk reads the store twice.",
+      "files": [
+        {
+          "path": "proxy.ts",
+          "content": {
+            "$file": "wrong/proxy-reads-store/proxy.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "desk-deletes-cookie",
+      "why": "Deletes the cookie while the desk page is drawn, which Next.js does not allow.",
+      "files": [
+        {
+          "path": "app/desk/page.tsx",
+          "content": {
+            "$file": "wrong/desk-deletes-cookie/app/desk/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-way-to-desk",
+      "why": "Takes the redirect out of the proxy and puts nothing in its place, so a signed-in person gets the form.",
+      "files": [
+        {
+          "path": "app/sign-in/page.tsx",
+          "content": {
+            "$file": "wrong/no-way-to-desk/app/sign-in/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-ends-all",
+      "why": "Sign out ends all sessions of the person, not only the one of this device.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/one-ends-all/app/actions.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "nobody",
+      "hidden": false,
+      "title": {
+        "en": "Without a cookie, or with a worthless one, the desk leads to /sign-in",
+        "hg": "Cookie ke bina, ya bekaar cookie ke saath, desk /sign-in par le jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 307,
+          "say": {
+            "en": "Without a cookie /desk must answer 307 to /sign-in.",
+            "hg": "Cookie ke bina /desk ko 307 se /sign-in par bhejna chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/sign-in"
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307,
+          "say": {
+            "en": "With a cookie the store does not know, /desk must answer 307 to /sign-in.",
+            "hg": "Jis cookie ko store nahi jaanta, uske saath /desk ko 307 se /sign-in par bhejna chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/sign-in"
+        },
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "already-in",
+      "hidden": true,
+      "title": {
+        "en": "Who is signed in goes from /sign-in to /desk",
+        "hg": "Jo signed in hai wo /sign-in se /desk par jaata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/meera"
+        },
+        {
+          "expect": "address",
+          "is": "/desk"
+        },
+        {
+          "do": "open",
+          "path": "/sign-in"
+        },
+        {
+          "expect": "address",
+          "is": "/desk"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Signed in as Meera Joshi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-read",
+      "hidden": true,
+      "title": {
+        "en": "One request for the desk reads the store once",
+        "hg": "Desk ki ek request store ek baar padhti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/irfan",
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A signed-in person must get the desk.",
+            "hg": "Signed-in person ko desk milna chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "session store: read",
+          "times": 1,
+          "say": {
+            "en": "One request for /desk must read the session store once. Look at the log, and at who reads it.",
+            "hg": "/desk ki ek request me session store ek hi baar padha jaana chahiye. Log dekho, aur ye ki kaun padhta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-phone",
+      "hidden": false,
+      "title": {
+        "en": "The old phone gets the form and signs in again",
+        "hg": "Purane phone par form aata hai aur dobara sign in hota hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/lata"
+        },
+        {
+          "expect": "address",
+          "is": "/desk"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Email"
+          },
+          "text": "lata@nadipur.example"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Password"
+          },
+          "text": "mango-tree-bell"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sign in"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/desk"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Signed in as Lata Pawar"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Open on 1 device"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "all-devices",
+      "hidden": false,
+      "title": {
+        "en": "Sign out on all devices closes the desk on both phones",
+        "hg": "Sign out on all devices dono phones par desk band karta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/lata",
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/as/lata"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Open on 2 devices"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sign out on all devices"
+          }
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307,
+          "say": {
+            "en": "The other phone must come from /desk to /sign-in now, with status 307.",
+            "hg": "Ab doosre phone ko /desk se /sign-in par aana chahiye, status 307 ke saath."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/sign-in"
+        },
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "this-device",
+      "hidden": false,
+      "title": {
+        "en": "After Sign out the other desk says 1",
+        "hg": "Sign out ke baad doosra desk 1 kehta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/lata",
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/as/lata"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Open on 2 devices"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sign out"
+          }
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Sign out on one phone must leave the other phone signed in.",
+            "hg": "Ek phone par Sign out ke baad doosra phone signed in rehna chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Open on 1 device",
+          "say": {
+            "en": "After Sign out on one phone, the desk on the other must say: Open on 1 device.",
+            "hg": "Ek phone par Sign out ke baad doosre ke desk par ye hona chahiye: Open on 1 device."
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-phone-at-the-form",
+      "hidden": true,
+      "title": {
+        "en": "The old phone opens /sign-in itself",
+        "hg": "Purana phone seedha /sign-in kholta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/lata"
+        },
+        {
+          "expect": "address",
+          "is": "/desk"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "open",
+          "path": "/sign-in"
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "colleagues",
+      "hidden": true,
+      "title": {
+        "en": "Three devices of Lata close, Irfan stays at work",
+        "hg": "Lata ke teen devices band, Irfan kaam karta rehta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/as/lata",
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/as/lata",
+          "save": {
+            "tablet": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/as/irfan",
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/as/lata"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Open on 3 devices"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sign out on all devices"
+          }
+        },
+        {
+          "expect": "address",
+          "has": "/sign-in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Password"
+          },
+          "say": {
+            "en": "The sign-in form must be shown here.",
+            "hg": "Yahan sign-in form dikhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307,
+          "say": {
+            "en": "The other phone must come from /desk to /sign-in now, with status 307.",
+            "hg": "Ab doosre phone ko /desk se /sign-in par aana chahiye, status 307 ke saath."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/sign-in"
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307,
+          "say": {
+            "en": "The other phone must come from /desk to /sign-in now, with status 307.",
+            "hg": "Ab doosre phone ko /desk se /sign-in par aana chahiye, status 307 ke saath."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/sign-in"
+        },
+        {
+          "do": "request",
+          "path": "/desk",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Irfan must stay signed in when Lata signs out on all her devices.",
+            "hg": "Jab Lata apne saare devices par sign out kare, Irfan signed in rehna chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Irfan Shaikh"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Do by hand what the browser does: ask for one address with the old cookie, write down where the answer sends you, and ask for that address. Who gave each answer?",
+    "Two places decide whether a person is signed in, and they look at different things. What does a missing cookie prove, and what does a cookie that is there prove?",
+    "Let the proxy send only people without a cookie away from the desk. The other direction, from /sign-in to /desk, belongs to the sign-in page, which may ask currentPerson. And Sign out must end its session in the store, not only delete the cookie."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-press-desk-door",
+    "web-next-editor-for-a-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do phone, ek desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wahi khud karo jo browser karta hai: purani cookie se ek address maango, likho ki jawab kahan bhejta hai, aur wo address maango. Har jawab kisne diya?",
+        "Do jagah tay karti hain ki person signed in hai ya nahi, aur dono alag cheez dekhti hain. Cookie ka na hona kya saabit karta hai, aur cookie ka hona kya?",
+        "Proxy desk se sirf unhe hataye jinke paas cookie nahi hai. Doosri taraf, /sign-in se /desk, sign-in page ka kaam hai, jo currentPerson se pooch sakta hai. Aur Sign out ko store me apna session khatam karna hai, sirf cookie delete karna kaafi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

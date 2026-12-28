@@ -77,6 +77,8 @@ export interface RunnerServerOptions {
   readonly maxQueue?: number;
   /** The languages it takes: the code runner's, unless given (the web judge takes `web` alone). */
   readonly languages?: readonly [string, ...string[]];
+  /** What more /health says of it, for whoever turns it on (the web judge: whether it runs servers). */
+  readonly about?: Readonly<Record<string, boolean>>;
   readonly run?: (request: RunRequest, options: SandboxOptions) => ReturnType<typeof execute>;
 }
 
@@ -118,7 +120,7 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
 
   app.get("/health", async (_request, reply) => {
     const ok = unclean < total;
-    return reply.code(ok ? 200 : 503).send({ ok, free: free.length, waiting: waiting.length, unclean });
+    return reply.code(ok ? 200 : 503).send({ ok, free: free.length, waiting: waiting.length, unclean, ...options.about });
   });
 
   app.post("/run", async (request, reply) => {

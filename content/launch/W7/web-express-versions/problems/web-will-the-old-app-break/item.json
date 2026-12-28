@@ -1,0 +1,1256 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-will-the-old-app-break",
+  "version": 1,
+  "title": "The app nobody updates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "api-design"
+    ],
+    "patterns": [
+      "api-contract",
+      "breaking-change"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, small shape language, files, checks and editorial; the common ideas of an API described in a file and of changes that break a caller are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Versions and change",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Both functions walk along a shape and carry the place with them. Which values does `typeof` call an object although they fit no object shape?",
+    "Compare the two columns of the table, row by row. Who writes a request and who reads it? And a response?",
+    "One function is enough: where does the reader not understand what the writer may send? For a request the old shape writes and the new one reads. For a response, swap them."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "contract.js",
+        "content": {
+          "$file": "start/contract.js"
+        }
+      },
+      {
+        "path": "answers.js",
+        "content": {
+          "$file": "start/answers.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "api.json",
+        "content": {
+          "$file": "start/api.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "contract.js",
+      "content": {
+        "$file": "reference/contract.js"
+      }
+    },
+    {
+      "path": "answers.js",
+      "content": {
+        "$file": "reference/answers.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "gone-is-always-bad",
+      "why": "Lets a field that is gone break the app on both sides, though a request may lose a field without harm.",
+      "files": [
+        {
+          "path": "contract.js",
+          "content": {
+            "$file": "wrong/gone-is-always-bad/contract.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enum-one-way",
+      "why": "Lets a lost value of an enum break both sides, and never sees that a new value breaks an answer.",
+      "files": [
+        {
+          "path": "contract.js",
+          "content": {
+            "$file": "wrong/enum-one-way/contract.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typeof-is-enough",
+      "why": "Asks only typeof, so a list passes as an object with nothing in it.",
+      "files": [
+        {
+          "path": "contract.js",
+          "content": {
+            "$file": "wrong/typeof-is-enough/contract.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-item",
+      "why": "Looks at the first item of a list and takes the others to be the same.",
+      "files": [
+        {
+          "path": "contract.js",
+          "content": {
+            "$file": "wrong/only-the-first-item/contract.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "where-it-does-not-fit",
+      "hidden": false,
+      "title": {
+        "en": "`faults` finds the places",
+        "hg": "`faults` jagahein dhoondh leta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "object",
+              "properties": {
+                "fare": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fare",
+                "stops"
+              ]
+            },
+            "answer": {
+              "fare": 55,
+              "stops": [
+                {
+                  "name": "Esplanade"
+                },
+                {
+                  "name": "Garia"
+                }
+              ],
+              "colour": "blue"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "object",
+              "properties": {
+                "fare": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fare",
+                "stops"
+              ]
+            },
+            "answer": {
+              "fare": "55",
+              "stops": [
+                {
+                  "name": "Esplanade"
+                },
+                {}
+              ]
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "answer.fare",
+            "answer.stops[1].name"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "integer"
+            },
+            "answer": "55"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "answer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-sides",
+      "hidden": false,
+      "title": {
+        "en": "`breaks` on both sides",
+        "hg": "`breaks` dono taraf"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "stops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "fare",
+                  "stops"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "phone"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "stops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": []
+                    }
+                  }
+                },
+                "required": [
+                  "fare",
+                  "stops"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "request.phone",
+            "response.stops[].name"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "fare"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "ac": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "fare",
+                  "ac"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A new field in an answer, and a new one that need not be sent, break nobody.",
+            "hg": "Jawab me naya field, aur aisa naya field jise bhejna zaroori nahi, kisi ko nahi todte."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "seats": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "seats"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "fare"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "seats": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "seats"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fare"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "request.seats",
+            "response.fare"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "our-own-api",
+      "hidden": false,
+      "title": {
+        "en": "Our own answers match `api.json`",
+        "hg": "Hamare apne jawab `api.json` se match karte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "7",
+            "route": "AC39",
+            "fare": 55,
+            "ac": true,
+            "stops": [
+              {
+                "name": "Howrah Station",
+                "minute": 0
+              },
+              {
+                "name": "Airport Gate 1",
+                "minute": 70
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/esplanade"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Esplanade",
+            "buses": [
+              {
+                "route": "AC39",
+                "kind": "ac"
+              },
+              {
+                "route": "S12",
+                "kind": "non-ac"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/self-check"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "/trips/7": [],
+            "/stops/esplanade": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-values",
+      "hidden": true,
+      "title": {
+        "en": "null, lists, half numbers and unknown words",
+        "hg": "null, list, aadhe number aur anjaan words"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "object",
+              "properties": {
+                "pass": {
+                  "type": "object",
+                  "properties": {
+                    "no": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "driver": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": [
+                "pass",
+                "driver"
+              ]
+            },
+            "answer": {
+              "pass": [],
+              "driver": null
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "answer.pass",
+            "answer.driver"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "object",
+              "properties": {
+                "fare": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fare",
+                "stops"
+              ]
+            },
+            "answer": {
+              "fare": 12.5,
+              "stops": {},
+              "note": null
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "answer.fare",
+            "answer.stops",
+            "answer.note"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ac",
+                      "non-ac"
+                    ]
+                  },
+                  "full": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "answer": [
+              {
+                "kind": "ac"
+              },
+              {
+                "kind": "AC",
+                "full": false
+              },
+              {
+                "kind": "non-ac",
+                "full": "no"
+              },
+              7
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "answer[1].kind",
+            "answer[2].full",
+            "answer[3]"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/faults",
+          "json": {
+            "shape": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "answer": []
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "the-other-way-round",
+      "hidden": true,
+      "title": {
+        "en": "What breaks one side is fine on the other",
+        "hg": "Jo ek taraf todta hai wo doosri taraf theek hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "area": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "phone"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fare"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "area": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fare",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A request may lose a field, and an answer may promise more than before.",
+            "hg": "Request se field ja sakta hai, aur jawab pehle se zyada ka vaada kar sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "area": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  },
+                  "gate": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fare",
+                  "gate"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "object",
+                "properties": {
+                  "area": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fare": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "fare"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "request.area",
+            "response.gate"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "words-in-a-list",
+      "hidden": true,
+      "title": {
+        "en": "An `enum` that grows or shrinks, deep inside",
+        "hg": "`enum` jo badhta ya ghatta hai, andar gehraai me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "month"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "buses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ac",
+                            "non-ac"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "buses"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "month",
+                        "year"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "buses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ac"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "buses"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The server takes one word more, and sends one less. The old app knows them all.",
+            "hg": "Server ek word zyada leta hai, aur ek kam bhejta hai. Purana app sab jaanta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/breaks",
+          "json": {
+            "before": {
+              "request": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "month"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "buses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ac",
+                            "non-ac"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "buses"
+                ]
+              }
+            },
+            "after": {
+              "request": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "month"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "buses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "non-ac",
+                            "electric",
+                            "ac"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "buses"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            "request[].kind",
+            "response.buses[].kind"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "title": {
+        "en": "Other rows in the office",
+        "hg": "Office me doosri rows"
+      },
+      "files": {
+        "office.js": "const trips = new Map([[\"7\", { route: \"VS1\", fare: \"120\", ac: 0, stops: [] }]]);\nconst stops = new Map([[\"esplanade\", { name: \"Esplanade\", notice: \"Gate 3 is closed\", buses: [] }]]);\n\nexport const findTrip = (id) => trips.get(id);\nexport const findStop = (code) => stops.get(code);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "7",
+            "route": "VS1",
+            "fare": 120,
+            "ac": false,
+            "stops": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/esplanade"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Esplanade",
+            "notice": "Gate 3 is closed",
+            "buses": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/self-check"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "/trips/7": [],
+            "/stops/esplanade": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-pass-api-two-shapes",
+    "web-old-bus-app-addresses"
+  ],
+  "revision_card": {
+    "front": "Which changes of an API break an old app?",
+    "back": "Ask for request and response apart: can the reader understand all that the writer may send? Requests may only ask for less, answers may only promise more."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo app jise koi update nahi karta",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono functions shape ke saath chalte hain aur jagah ko saath le jaate hain. `typeof` kin values ko object kehta hai jo kisi object shape me fit nahi hoti?",
+        "Table ke dono columns ko line dar line compare karo. Request kaun likhta hai aur kaun padhta hai? Aur response?",
+        "Ek hi function kaafi hai: padhne wala kahan nahi samajhta jo likhne wala bhej sakta hai? Request me purana shape likhta hai aur naya padhta hai. Response me dono ko badal do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "API ke kaun se badlaav purane app ko todte hain?",
+        "back": "Request aur response ke liye alag poochho: kya padhne wala wo sab samajhta hai jo likhne wala bhej sakta hai? Request sirf kam maang sakti hai, jawab sirf zyada ka vaada kar sakta hai."
+      }
+    }
+  }
+}

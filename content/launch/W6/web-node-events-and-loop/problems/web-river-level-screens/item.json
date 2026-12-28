@@ -1,0 +1,346 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-river-level-screens",
+  "version": 1,
+  "title": "Screens on the river feed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "events"
+    ],
+    "patterns": [
+      "remove-own-listeners"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 4
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own control room, feed, day files, checks and editorial; the common idea of removing one's own listeners is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run the starter with day.txt. The dam's screen is closed and still prints. What exactly did you ask the feed to take away?",
+    "Two functions with the same text are still two functions. The one you take away must be the very one you added, so keep it where the closing function can see it.",
+    "Give both listeners a name inside openScreen, use those names when adding and when removing, and let watchFeed alone listen for the error, once for the whole day."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "screens.js",
+        "content": {
+          "$file": "start/screens.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.txt",
+        "content": {
+          "$file": "start/day.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "screens.js",
+      "content": {
+        "$file": "reference/screens.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-arrow-in-off",
+      "why": "Gives off a new arrow with the same text, so the listener that was added stays and a closed screen goes on printing.",
+      "files": [
+        {
+          "path": "screens.js",
+          "content": {
+            "$file": "wrong/new-arrow-in-off/screens.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clears-everyone",
+      "why": "Closes one screen with removeAllListeners, so the other screens and the record book go dark too.",
+      "files": [
+        {
+          "path": "screens.js",
+          "content": {
+            "$file": "wrong/clears-everyone/screens.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-but-still-there",
+      "why": "Raises the limit and only silences a closed screen, so its listeners pile up on the feed.",
+      "files": [
+        {
+          "path": "screens.js",
+          "content": {
+            "$file": "wrong/quiet-but-still-there/screens.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-heard-by-screens",
+      "why": "Lets every screen listen for the error, so two screens tell it twice and with none open the program ends.",
+      "files": [
+        {
+          "path": "screens.js",
+          "content": {
+            "$file": "wrong/error-heard-by-screens/screens.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-closes",
+      "hidden": false,
+      "title": {
+        "en": "One screen closes, the other goes on",
+        "hg": "Ek screen band hoti hai, doosri chalti rehti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "day.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "record: 3.2 m\ndam: 3.2 m\nbridge: 3.2 m\ndam: gate open\nbridge: gate open\nrecord: 3.4 m\nbridge: 3.4 m\nthe day is over"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "thirty-visits",
+      "hidden": false,
+      "title": {
+        "en": "Thirty visits leave nothing on the feed",
+        "hg": "Tees visits ke baad feed par kuch nahi bachta"
+      },
+      "files": {
+        "visits.txt": "visits 30\nlevel 2.8\ncount\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "visits.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "record: 2.8 m\nlisteners: level 1, gate 0\nthe day is over",
+          "say": {
+            "en": "All screens are closed: only the record book may still listen.",
+            "hg": "Saari screens band hain: ab sirf record book ko sunna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "",
+          "say": {
+            "en": "Node warns that listeners pile up on the feed.",
+            "hg": "Node warning deta hai ki feed par listeners jama ho rahe hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-fails",
+      "hidden": false,
+      "title": {
+        "en": "The radio fails and the day goes on",
+        "hg": "Radio fail hota hai aur din chalta rehta hai"
+      },
+      "files": {
+        "radio.txt": "open dam\nlevel 3.1\nerror radio lost\nlevel 3.3\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "radio.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program ended at the feed's error. Somebody must listen to \"error\", also when no screen is open.",
+            "hg": "Feed ke error par program khatam ho gaya. \"error\" ko kisi na kisi ko sunna hai, tab bhi jab koi screen khuli na ho."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record: 3.1 m\ndam: 3.1 m\nfeed error: radio lost\nrecord: 3.3 m\ndam: 3.3 m\nthe day is over"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "error-without-screens",
+      "hidden": true,
+      "title": {
+        "en": "An error with no screen open, and with two",
+        "hg": "Error jab koi screen khuli nahi, aur jab do khuli hain"
+      },
+      "files": {
+        "night.txt": "error mast is iced\nopen dam\nopen bridge\nlevel 1.9\nerror battery low\nclose bridge\nclose dam\nerror battery empty\nlevel 2\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "night.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program ended at the feed's error. Somebody must listen to \"error\", also when no screen is open.",
+            "hg": "Feed ke error par program khatam ho gaya. \"error\" ko kisi na kisi ko sunna hai, tab bhi jab koi screen khuli na ho."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "feed error: mast is iced\nrecord: 1.9 m\ndam: 1.9 m\nbridge: 1.9 m\nfeed error: battery low\nfeed error: battery empty\nrecord: 2 m\nthe day is over",
+          "say": {
+            "en": "Each error of the feed is printed once, however many screens are open.",
+            "hg": "Feed ka har error ek hi baar print hona chahiye, chahe kitni bhi screens khuli hon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-twice",
+      "hidden": true,
+      "title": {
+        "en": "Closed twice, opened again",
+        "hg": "Do baar band, phir se khuli"
+      },
+      "files": {
+        "again.txt": "open bridge\nopen tunnel\nopen market\nclose bridge\nclose bridge\ngate half\nopen bridge\nlevel 4.1\nclose market\nclose tunnel\nclose bridge\nclose bridge\ncount\nlevel 4.4\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "again.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "tunnel: gate half\nmarket: gate half\nrecord: 4.1 m\ntunnel: 4.1 m\nmarket: 4.1 m\nbridge: 4.1 m\nlisteners: level 1, gate 0\nrecord: 4.4 m\nthe day is over"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "visits-beside-a-screen",
+      "hidden": true,
+      "title": {
+        "en": "Many visitors beside a screen that stays",
+        "hg": "Ek khuli screen ke saath bahut saare visitors"
+      },
+      "files": {
+        "fair.txt": "open dam\nvisits 45\nlevel 5.6\ngate shut\nclose dam\ncount\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "fair.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "record: 5.6 m\ndam: 5.6 m\ndam: gate shut\nlisteners: level 1, gate 0\nthe day is over"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "",
+          "say": {
+            "en": "Node warns that listeners pile up on the feed.",
+            "hg": "Node warning deta hai ki feed par listeners jama ho rahe hain."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "River feed ki screens",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ko day.txt ke saath chalao. Dam ki screen band ho gayi, phir bhi print karti hai. Tumne feed se asal me kya hatane ko kaha?",
+        "Ek jaise text wale do functions phir bhi do alag functions hain. Jo hatana hai wo bilkul wahi hona chahiye jo lagaya tha, isliye use wahan rakho jahan band karne wala function use dekh sake.",
+        "openScreen ke andar dono listeners ko naam do, lagate aur hatate waqt wahi naam use karo, aur error ko sirf watchFeed sune, poore din ke liye ek baar."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-catalogue-search",
+  "version": 1,
+  "title": "Searching the old catalogue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "processes"
+    ],
+    "patterns": [
+      "exec-file",
+      "no-shell-for-user-text"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, old program, catalogue, files, checks and editorial; the common idea of running another program without a shell is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Workers and child processes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "node:child_process has several ways to start a program. One of them takes a whole line, as you would type it in a terminal. Another takes the program and a list of its arguments. Which one can a stranger's text not break?",
+    "Give execFile the path of Node and a list: the old program's name, then the text. The list may hold one thing more, so that a text with a dash in front is not taken for an option.",
+    "With promisify, every end but exit code 0 comes as an error. Its code field is the exit code, and null after a signal. Exactly 1 becomes an empty list; everything else is thrown on."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "catalogue.js",
+        "content": {
+          "$file": "start/catalogue.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "old-search.js",
+        "content": {
+          "$file": "start/old-search.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "catalogue.txt",
+        "content": {
+          "$file": "start/catalogue.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "catalogue.js",
+      "content": {
+        "$file": "reference/catalogue.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "quotes-around-the-text",
+      "why": "Puts the reader's text into a line for the shell. A quote in it ends the text, and what follows is carried out.",
+      "files": [
+        {
+          "path": "catalogue.js",
+          "content": {
+            "$file": "wrong/quotes-around-the-text/catalogue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-dash-is-an-option",
+      "why": "Hands the text over without -- before it, so a title with a dash in front is taken for an option.",
+      "files": [
+        {
+          "path": "catalogue.js",
+          "content": {
+            "$file": "wrong/a-dash-is-an-option/catalogue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-failure-is-empty",
+      "why": "Makes an empty list of every error, so a broken catalogue looks like one without books.",
+      "files": [
+        {
+          "path": "catalogue.js",
+          "content": {
+            "$file": "wrong/every-failure-is-empty/catalogue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-is-less-than-one",
+      "why": "Asks for a code of at most 1. After a signal the code is null, and null counts as 0 there.",
+      "files": [
+        {
+          "path": "catalogue.js",
+          "content": {
+            "$file": "wrong/null-is-less-than-one/catalogue.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "found-and-not-found",
+      "hidden": false,
+      "title": {
+        "en": "Found, and not found",
+        "hg": "Mila, aur nahi mila"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "12 Godan (Premchand)"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/search?text=chess"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "signs-in-the-text",
+      "hidden": false,
+      "title": {
+        "en": "A quote and a semicolon are only text",
+        "hg": "Quote aur semicolon bas text hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=Gulliver's%20Travels"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "27 Gulliver's Travels (Jonathan Swift)"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/search?text=Godan%22%3B%20touch%20hacked.txt%3B%20echo%20%22"
+        },
+        {
+          "expect": "file",
+          "path": "hacked.txt",
+          "absent": true,
+          "say": {
+            "en": "There is a file hacked.txt now. The reader's text was carried out as a command.",
+            "hg": "Ab ek file hacked.txt hai. Reader ka text command ki tarah chal gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/search?text=Malgudi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "32 Malgudi Days (R. K. Narayan)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-cannot-be-read",
+      "hidden": false,
+      "env": {
+        "CATALOGUE": "burnt.txt"
+      },
+      "title": {
+        "en": "The catalogue cannot be read",
+        "hg": "Catalogue padha nahi ja sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=Godan"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The old catalogue did not answer"
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "a-dash-in-front",
+      "hidden": true,
+      "title": {
+        "en": "A dash in front of the text",
+        "hg": "Text ke aage dash"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=-2%20Degrees"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "40 -2 Degrees (Sunita Rawat)"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/search?text=--by-author"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/search?text=Salt%20%26%20Pepper"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "44 Salt & Pepper (Joseph Mathew)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-orders-in-the-text",
+      "hidden": true,
+      "title": {
+        "en": "Other ways to slip in a command",
+        "hg": "Command ghusane ke doosre tareeke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=%24(touch%20hacked.txt)"
+        },
+        {
+          "expect": "file",
+          "path": "hacked.txt",
+          "absent": true,
+          "say": {
+            "en": "There is a file hacked.txt now. The reader's text was carried out as a command.",
+            "hg": "Ab ek file hacked.txt hai. Reader ka text command ki tarah chal gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/search?text=x'%3B%20touch%20hacked.txt%3B%20'%60touch%20hacked.txt%60%20%26%20touch%20hacked.txt"
+        },
+        {
+          "expect": "file",
+          "path": "hacked.txt",
+          "absent": true,
+          "say": {
+            "en": "There is a file hacked.txt now. The reader's text was carried out as a command.",
+            "hg": "Ab ek file hacked.txt hai. Reader ka text command ki tarah chal gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/search?text=premchand"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "12 Godan (Premchand)",
+            "13 Gaban (Premchand)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "killed-in-the-middle",
+      "hidden": true,
+      "env": {
+        "MEMORY": "short"
+      },
+      "title": {
+        "en": "The old program is killed after its first line",
+        "hg": "Purana program pehli line ke baad maara jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/search?text=Narayan"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The old catalogue did not answer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/search?text=chess"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane catalogue me search",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "node:child_process me program start karne ke kai tareeke hain. Ek poori line leta hai, jaise aap terminal me likhte hain. Doosra program aur uske arguments ki list leta hai. Anjaan insaan ka text kise nahi tod sakta?",
+        "execFile ko Node ka path aur ek list do: purane program ka naam, phir text. List me ek cheez aur ho sakti hai, taaki aage dash wala text option na samjha jaaye.",
+        "promisify ke saath exit code 0 ke siwa har ant error ban kar aata hai. Uska code field exit code hai, aur signal ke baad null. Theek 1 khaali list banta hai; baaki sab aage throw hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

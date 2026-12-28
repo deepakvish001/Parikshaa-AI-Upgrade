@@ -8,7 +8,7 @@ import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
-import { ContentStore, IdentityStore, LedgerStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, staffScope } from "@parikshaa/store";
+import { ContentStore, IdentityStore, LedgerStore, pgliteExecutor, practiceLearner, PracticeStore, practiceStaff, PrepStore, staffScope } from "@parikshaa/store";
 import { BUNDLE_LIMITS, readBundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
 import { FOLDER_LIMITS, formatReport, importCommit, importExitCode, importRunner, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
@@ -974,5 +974,37 @@ describe("importing a folder of the Machine Learning path", () => {
 
     const again = await run([stage], true);
     expect(again.stages[0]!.items.map((i) => [i.status, i.live])).toEqual([["skipped", true]]);
+  });
+
+  it("puts a JavaScript problem of W10 live on Web Problems, for a learner too while Code Studio is off", { timeout: 120_000 }, async () => {
+    const { trackManifest } = (await import(pathToFileURL(fileURLToPath(new URL("../../../scripts/content-compact.mjs", import.meta.url))).href)) as { trackManifest(folder: string): { manifest: { generated_with: string; tracks: { modules: string[] }[] } } };
+    const manifest = trackManifest("W10");
+    // Its problems run on the runner, not on the web judge, and the manifest says so.
+    expect(manifest.manifest.generated_with).not.toContain("web judge");
+    expect(trackManifest("W0").manifest.generated_with).toContain("web judge");
+    const module = manifest.manifest.tracks[0]!.modules[0]!;
+    const stage = join(tmp, "W10");
+    const at = join(stage, "web-net-addresses", "problems", "web-list-total");
+    mkdirSync(at, { recursive: true });
+    writeFileSync(join(stage, "manifest.json"), JSON.stringify({ ...manifest, manifest: { ...manifest.manifest, languages: ["en"] } }));
+    const all = dsaItem();
+    const item = dsaItem({
+      slug: "web-list-total",
+      placement: [{ track: "web-w10", module, position: 1 }],
+      languages: ["javascript"],
+      starters: { javascript: (all.starters as Record<string, string>)["javascript"] },
+      solutions: all.solutions.filter((x) => x.lang === "python" || x.lang === "javascript"),
+      limits: { time_ms: { javascript: 2000 }, memory_mb: 256 },
+    });
+    writeFileSync(join(at, "item.json"), JSON.stringify(item));
+    for (const step of item.test_plan) for (const t of (step as { tests?: { input: string; expected?: string }[] }).tests ?? []) if (t.expected !== undefined) given.set(`${item.solutions[0]!.src}\u0000${t.input}`, t.expected);
+
+    const report = await run([stage], true);
+    expect(report.stages[0]!.items.map((i) => [i.slug, i.status, i.problems, i.live])).toEqual([["web-list-total", "passed", [], true]]);
+    // The row policy of migration 0123 hides the language `web` alone; no site setting is saved here, so the switch is off.
+    const seen = await practice.problems(practiceLearner(ORG, null));
+    expect(seen.map((p) => p.slug)).toEqual(["web-list-total"]);
+    const track = (await prep.tracks(practiceStaff(ORG))).find((t) => t.slug === "web-w10")!;
+    expect(track.modules.filter((m) => m.items.length > 0).map((m) => [m.title, m.items.map((i) => i.problemId)])).toEqual([[module, [seen[0]!.id]]]);
   });
 });

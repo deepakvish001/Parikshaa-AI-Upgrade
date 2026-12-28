@@ -1,0 +1,880 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-late-beside-wrong-student",
+  "version": 1,
+  "title": "Late, beside the wrong student",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "debugging"
+    ],
+    "patterns": [
+      "list-keys",
+      "effect-dependencies"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Lost, doubled and old",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the two reports one at a time. For the first, write a note in the third line and take the first student off: does the note stay with the student, or with the line? For the second, touch nothing and watch the meter.",
+    "When the list changes, how does React know which old row is which student? And what has to be different from last time before the page asks the office again: is it really different, or only made anew?",
+    "Give each row an identity that belongs to the student, is the same at every draw, and that no other student has. And let the asking depend on the name of the batch itself, not on something that is built afresh each time the page is drawn."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app.jsx",
+        "content": {
+          "$file": "start/app.jsx"
+        }
+      },
+      {
+        "path": "roll-list.jsx",
+        "content": {
+          "$file": "start/roll-list.jsx"
+        }
+      },
+      {
+        "path": "student-row.jsx",
+        "content": {
+          "$file": "start/student-row.jsx"
+        }
+      },
+      {
+        "path": "choice.jsx",
+        "content": {
+          "$file": "start/choice.jsx"
+        }
+      },
+      {
+        "path": "meter.jsx",
+        "content": {
+          "$file": "start/meter.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app.jsx",
+      "content": {
+        "$file": "reference/app.jsx"
+      }
+    },
+    {
+      "path": "roll-list.jsx",
+      "content": {
+        "$file": "reference/roll-list.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-key-each-time",
+      "why": "Every draw gives every row a new identity, so taking one student off empties all the notes and ticks.",
+      "files": [
+        {
+          "path": "roll-list.jsx",
+          "content": {
+            "$file": "wrong/new-key-each-time/roll-list.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-once-for-all",
+      "why": "The list is asked for once and never again, so another batch never comes.",
+      "files": [
+        {
+          "path": "app.jsx",
+          "content": {
+            "$file": "wrong/asked-once-for-all/app.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "named-by-name",
+      "why": "A row goes by the student's name. In the evening batch two students have the same one.",
+      "files": [
+        {
+          "path": "roll-list.jsx",
+          "content": {
+            "$file": "wrong/named-by-name/roll-list.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted-on-arrival",
+      "why": "The list is put in order when it arrives, so each change of the order asks the office again.",
+      "files": [
+        {
+          "path": "app.jsx",
+          "content": {
+            "$file": "wrong/sorted-on-arrival/app.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-notes",
+      "why": "The notes are kept by roll number, the ticks still belong to the line.",
+      "files": [
+        {
+          "path": "roll-list.jsx",
+          "content": {
+            "$file": "wrong/only-the-notes/roll-list.jsx"
+          }
+        },
+        {
+          "path": "student-row.jsx",
+          "content": {
+            "$file": "wrong/only-the-notes/student-row.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "late-stays-with-kabir",
+      "hidden": false,
+      "title": {
+        "en": "Kabir is late, Asha leaves, Kabir is still late",
+        "hg": "Kabir late hai, Asha hatti hai, Kabir ab bhi late hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 103"
+          },
+          "text": "late"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take off roll 101"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 103"
+          },
+          "is": "late"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 104"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 102"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "office-left-in-peace",
+      "hidden": false,
+      "title": {
+        "en": "The page asks once, and once more for each other batch",
+        "hg": "Page ek baar poochhta hai, aur har doosre batch ke liye ek baar aur"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "footer"
+          },
+          "is": "Lists sent by the office: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Tanvi More",
+            "Riya Patil",
+            "Harpreet Singh",
+            "Riya Patil",
+            "Arjun Nair"
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 200
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "footer"
+          },
+          "is": "Lists sent by the office: 2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 200
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "footer"
+          },
+          "is": "Lists sent by the office: 3"
+        }
+      ]
+    },
+    {
+      "id": "off-for-good",
+      "hidden": false,
+      "title": {
+        "en": "Who is taken off stays off",
+        "hg": "Jo hata, wo hata hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take off roll 101"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sunday"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Vikram Rao",
+            "Fatima Ansari",
+            "Ishaan Gupta"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-from-the-middle",
+      "hidden": true,
+      "title": {
+        "en": "One from the middle leaves with note and tick",
+        "hg": "Beech ka ek student note aur tick ke saath hatta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 102"
+          },
+          "text": "no homework"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 104"
+          },
+          "text": "fees"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 105"
+          },
+          "text": "left at 5"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 101"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 104"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 106"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take off roll 104"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 102"
+          },
+          "is": "no homework"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 105"
+          },
+          "is": "left at 5"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 106"
+          },
+          "is": ""
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 101"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 105"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 106"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-name-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Another order, each keeps their own, and the office is not asked",
+        "hg": "Order badla, sabka apna unke paas, aur office se nahi poochha"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 101"
+          },
+          "text": "first bench"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 103"
+          },
+          "text": "late"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 103"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 106"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Name"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Daniel D'Souza",
+            "Gauri Deshmukh",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Yusuf Khan"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 101"
+          },
+          "is": "first bench"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 103"
+          },
+          "is": "late"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 106"
+          },
+          "is": ""
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 103"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 106"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 105"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Roll number"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Yusuf Khan",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Daniel D'Souza",
+            "Gauri Deshmukh"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 103"
+          },
+          "is": "late"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 106"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 104"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Name"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take off roll 105"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Asha Kulkarni",
+            "Gauri Deshmukh",
+            "Kabir Shaikh",
+            "Neha Pawar",
+            "Yusuf Khan"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Roll number"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 200
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "footer"
+          },
+          "is": "Lists sent by the office: 1"
+        }
+      ]
+    },
+    {
+      "id": "two-of-one-name",
+      "hidden": true,
+      "title": {
+        "en": "Two students with one name, and empty notes the next time",
+        "hg": "Ek hi naam ke do students, aur agli baar khaali notes"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 202"
+          },
+          "text": "late"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note, roll 204"
+          },
+          "text": "new book"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Here, roll 204"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take off roll 201"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Riya Patil",
+            "Harpreet Singh",
+            "Riya Patil",
+            "Arjun Nair"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 202"
+          },
+          "is": "late"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 204"
+          },
+          "is": "new book"
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 202"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Here, roll 204"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Name"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".name"
+          },
+          "are": [
+            "Arjun Nair",
+            "Harpreet Singh",
+            "Riya Patil",
+            "Riya Patil"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 202"
+          },
+          "is": "late"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 204"
+          },
+          "is": "new book"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Sunday"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 301"
+          },
+          "is": ""
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 301"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note, roll 202"
+          },
+          "is": ""
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Here, roll 204"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Late, galat student ke saamne",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono shikayatein ek-ek karke lo. Pehli ke liye teesri line me note likho aur pehle student ko hatao: note student ke saath rehta hai, ya line ke saath? Doosri ke liye kuch mat chhuo aur meter dekho.",
+        "List badalne par React ko kaise pata chalta hai ki kaunsi purani row kaunsa student hai? Aur page office se dobara tab poochhe jab kya badla ho: wo sach me badla hai, ya sirf naya banaya gaya hai?",
+        "Har row ko aisi pehchaan do jo student ki ho, har draw par wahi rahe, aur kisi doosre student ki na ho. Aur poochhna khud batch ke naam par tika ho, kisi aisi cheez par nahi jo har draw par nayi banti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

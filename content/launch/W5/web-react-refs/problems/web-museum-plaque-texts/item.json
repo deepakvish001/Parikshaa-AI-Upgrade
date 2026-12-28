@@ -1,0 +1,917 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-museum-plaque-texts",
+  "version": 1,
+  "title": "Three lines on a museum plaque",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react"
+    ],
+    "patterns": [
+      "measuring-elements",
+      "resize-observer",
+      "ref-cleanup"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; only the public idea of refs in React is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Refs",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The same text can fit on one screen and not on another. Who knows how many lines it has become?",
+    "The paragraph knows two heights: the one you see and the one its whole text needs. Compare them. Then ask what tells you that the paragraph has changed its size, whatever the reason.",
+    "Let a `ResizeObserver` watch the paragraph while the plaque is closed. An open text is never cut, so do not measure it. When the paragraph goes, let the watcher go too."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "museum.jsx",
+        "content": {
+          "$file": "start/museum.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "exhibits.js",
+        "content": {
+          "$file": "start/exhibits.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "plaque.jsx",
+        "content": {
+          "$file": "start/plaque.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "plaque.jsx",
+      "content": {
+        "$file": "reference/plaque.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "judged-by-letters",
+      "why": "Counts the letters of the text; the same text fits on a laptop and is cut on a phone.",
+      "files": [
+        {
+          "path": "plaque.jsx",
+          "content": {
+            "$file": "wrong/judged-by-letters/plaque.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "measured-once",
+      "why": "Measures when the plaque appears and never again, so the button does not follow the width.",
+      "files": [
+        {
+          "path": "plaque.jsx",
+          "content": {
+            "$file": "wrong/measured-once/plaque.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "window-only",
+      "why": "Measures again only when the window changes its size, so the Large text switch is missed.",
+      "files": [
+        {
+          "path": "plaque.jsx",
+          "content": {
+            "$file": "wrong/window-only/plaque.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "measured-while-open",
+      "why": "Goes on measuring the open plaque, where nothing is cut, and takes the button away.",
+      "files": [
+        {
+          "path": "plaque.jsx",
+          "content": {
+            "$file": "wrong/measured-while-open/plaque.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wide",
+      "hidden": false,
+      "title": {
+        "en": "A button only where text is cut",
+        "hg": "Button sirf wahan jahan text kata hai"
+      },
+      "width": 1100,
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#jar button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `jar`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `jar`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#jar button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#jar button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#bell button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `bell`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `bell`."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#whistle button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `whistle`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `whistle`."
+          }
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#lamp .plaque-text"
+          },
+          "maxHeight": 74,
+          "say": {
+            "en": "A closed plaque holds its text to three lines.",
+            "hg": "Band plaque ka text teen lines tak rehta hai."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "open-close",
+      "hidden": false,
+      "title": {
+        "en": "Read all and Show less",
+        "hg": "Read all aur Show less"
+      },
+      "width": 1100,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#lamp button"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Show less",
+          "say": {
+            "en": "An open plaque keeps its button, `Show less`.",
+            "hg": "Khula plaque apna button `Show less` rakhta hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#lamp .plaque-text"
+          },
+          "minHeight": 90,
+          "say": {
+            "en": "The open plaque should show its whole text.",
+            "hg": "Khule plaque ka poora text dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#jar button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `jar`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `jar`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#jar button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#jar button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#lamp button"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#lamp .plaque-text"
+          },
+          "maxHeight": 74,
+          "say": {
+            "en": "A closed plaque holds its text to three lines.",
+            "hg": "Band plaque ka text teen lines tak rehta hai."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "narrower",
+      "hidden": false,
+      "title": {
+        "en": "On a narrow page the scale gets its button",
+        "hg": "Patle page par scale ko button milta hai"
+      },
+      "width": 1100,
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 360
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `scale`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#scale .plaque-text"
+          },
+          "maxHeight": 74,
+          "say": {
+            "en": "A closed plaque holds its text to three lines.",
+            "hg": "Band plaque ka text teen lines tak rehta hai."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#bell button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `bell`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `bell`."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "resize",
+          "width": 1100
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "large-text",
+      "hidden": true,
+      "title": {
+        "en": "The Large text switch",
+        "hg": "Large text switch"
+      },
+      "width": 1100,
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Large text"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `scale`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#bell button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `bell`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `bell`."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Large text"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#jar button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `jar`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `jar`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#jar button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#jar button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "open-stays",
+      "hidden": true,
+      "title": {
+        "en": "An open plaque stays open",
+        "hg": "Khula plaque khula rehta hai"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#scale button"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Show less",
+          "say": {
+            "en": "An open plaque keeps its button, `Show less`.",
+            "hg": "Khula plaque apna button `Show less` rakhta hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#scale .plaque-text"
+          },
+          "minHeight": 90,
+          "say": {
+            "en": "The open plaque should show its whole text.",
+            "hg": "Khule plaque ka poora text dikhna chahiye."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 1100
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Show less",
+          "say": {
+            "en": "An open plaque stays open and keeps `Show less`, also where it would fit.",
+            "hg": "Khula plaque khula rehta hai aur `Show less` bhi, chahe text ab aa jaaye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#scale button"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 360
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `scale`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "room-again",
+      "hidden": true,
+      "title": {
+        "en": "A room is hidden and shown again",
+        "hg": "Room chhup kar phir aata hai"
+      },
+      "width": 1100,
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Hide Room 1"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#lamp"
+          },
+          "is": 0
+        },
+        {
+          "do": "resize",
+          "width": 360
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Large text"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show Room 1"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `scale`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#scale button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#scale button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#bell button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `bell`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `bell`."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Large text"
+          }
+        },
+        {
+          "do": "resize",
+          "width": 1100
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#scale button"
+          },
+          "say": {
+            "en": "This whole text is in view, so it needs no button: `scale`.",
+            "hg": "Ye poora text dikh raha hai, isliye button nahi chahiye: `scale`."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#lamp button"
+          },
+          "say": {
+            "en": "This plaque does not fit in three lines, so it needs its button: `lamp`.",
+            "hg": "Ye plaque teen lines me nahi aata, isliye iska button chahiye: `lamp`."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#lamp button"
+          },
+          "is": "Read all"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#lamp button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you know that a text is cut off by its box?",
+    "back": "Its `scrollHeight` is more than its `clientHeight`. Measure the element itself, and again whenever a `ResizeObserver` says that its size has changed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Museum ke plaque par teen lines",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wahi text ek screen par aa jaata hai aur doosri par nahi. Kise pata hai ki wo kitni lines ka bana?",
+        "Paragraph do heights jaanta hai: jo dikhti hai, aur jo poore text ko chahiye. Dono ko milao. Phir socho ki paragraph ka size badla, ye tumhe kaun batata hai, wajah chahe jo ho.",
+        "Jab tak plaque band hai, ek `ResizeObserver` ko paragraph dekhne do. Khula text kabhi kata nahi hota, isliye use mat naapo. Paragraph jaaye to dekhne wale ko bhi jaane do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kaise pata chale ki text apne box me kat gaya hai?",
+        "back": "Uski `scrollHeight` uski `clientHeight` se zyada hai. Element ko hi naapo, aur jab bhi `ResizeObserver` kahe ki size badla, phir se naapo."
+      }
+    }
+  }
+}

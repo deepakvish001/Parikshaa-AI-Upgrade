@@ -1,0 +1,610 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-low-fat-watch",
+  "version": 1,
+  "title": "Cow, buffalo and thin milk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-count"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things decide which line a pour belongs to. A group's `_id` need not be a single value.",
+    "`thin` is a count in which some pours add 1 and the others 0. Which limit holds for a pour from the old books?",
+    "`$ifNull` puts a value in place of a missing one, `$cond` chooses between two. And before you compare `fat`, make sure that it is a number: in an expression, nothing at all is less than 3.5."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "animal": "cow",
+          "litres": 7,
+          "fat": 4
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "animal": "cow",
+          "litres": 6.5,
+          "fat": 4
+        },
+        {
+          "member": 21,
+          "centre": "Kagal",
+          "animal": "buffalo",
+          "litres": 5,
+          "fat": 6.5
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "animal": "cow",
+          "litres": 3,
+          "fat": 3
+        },
+        {
+          "member": 40,
+          "centre": "Kagal",
+          "animal": "buffalo",
+          "litres": 4,
+          "fat": 5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "untested-is-thin",
+      "why": "Compares `fat` with the limit at once: in an expression `null` is less than any number, so untested milk is thin.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/untested-is-thin/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-null",
+      "why": "Guards against `null`, but not against a field that is not there: in an expression these are two things.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/only-null/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-the-limit",
+      "why": "Counts milk exactly on the limit as thin.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/on-the-limit/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-books-as-buffalo",
+      "why": "Puts the old books under cow, but takes the limit from the raw field: what is not \"cow\" gets the buffalo's limit.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/old-books-as-buffalo/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-centres",
+      "hidden": false,
+      "title": {
+        "en": "Two centres, as in the example",
+        "hg": "Do centres, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/animals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Kagal",
+              "animal": "buffalo",
+              "litres": 9,
+              "pours": 2,
+              "thin": 1
+            },
+            {
+              "centre": "Kagal",
+              "animal": "cow",
+              "litres": 9.5,
+              "pours": 2,
+              "thin": 1
+            },
+            {
+              "centre": "Murgud",
+              "animal": "cow",
+              "litres": 7,
+              "pours": 1,
+              "thin": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "hidden": false,
+      "title": {
+        "en": "Exactly on the limit, and pours without an animal",
+        "hg": "Theek limit par, aur bina animal wale pours"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1,
+            "centre": "Bidri",
+            "animal": "cow",
+            "litres": 6,
+            "fat": 3.5
+          },
+          {
+            "member": 5,
+            "centre": "Kini",
+            "litres": 2.5,
+            "fat": 4.5
+          },
+          {
+            "member": 2,
+            "centre": "Bidri",
+            "animal": "buffalo",
+            "litres": 2,
+            "fat": 5
+          },
+          {
+            "member": 3,
+            "centre": "Hupari",
+            "litres": 5,
+            "fat": 4
+          },
+          {
+            "member": 1,
+            "centre": "Bidri",
+            "animal": "cow",
+            "litres": 2,
+            "fat": 3
+          },
+          {
+            "member": 4,
+            "centre": "Hupari",
+            "animal": "cow",
+            "litres": 6,
+            "fat": 4
+          },
+          {
+            "member": 2,
+            "centre": "Bidri",
+            "animal": "buffalo",
+            "litres": 3,
+            "fat": 5.5
+          },
+          {
+            "member": 6,
+            "centre": "Kini",
+            "animal": "buffalo",
+            "litres": 4,
+            "fat": 7
+          },
+          {
+            "member": 3,
+            "centre": "Hupari",
+            "litres": 1,
+            "fat": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/animals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Bidri",
+              "animal": "buffalo",
+              "litres": 5,
+              "pours": 2,
+              "thin": 1
+            },
+            {
+              "centre": "Bidri",
+              "animal": "cow",
+              "litres": 8,
+              "pours": 2,
+              "thin": 1
+            },
+            {
+              "centre": "Hupari",
+              "animal": "cow",
+              "litres": 12,
+              "pours": 3,
+              "thin": 1
+            },
+            {
+              "centre": "Kini",
+              "animal": "buffalo",
+              "litres": 4,
+              "pours": 1,
+              "thin": 0
+            },
+            {
+              "centre": "Kini",
+              "animal": "cow",
+              "litres": 2.5,
+              "pours": 1,
+              "thin": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-tested",
+      "hidden": false,
+      "title": {
+        "en": "The machine was broken: `fat` is `null`",
+        "hg": "Machine kharab thi: `fat` `null` hai"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 14,
+            "centre": "Kagal",
+            "animal": "cow",
+            "litres": 6,
+            "fat": null
+          },
+          {
+            "member": 21,
+            "centre": "Kagal",
+            "animal": "buffalo",
+            "litres": 3,
+            "fat": null
+          },
+          {
+            "member": 27,
+            "centre": "Kagal",
+            "animal": "cow",
+            "litres": 4,
+            "fat": 3
+          },
+          {
+            "member": 27,
+            "centre": "Kagal",
+            "animal": "cow",
+            "litres": 1,
+            "fat": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/animals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Kagal",
+              "animal": "buffalo",
+              "litres": 3,
+              "pours": 1,
+              "thin": 0
+            },
+            {
+              "centre": "Kagal",
+              "animal": "cow",
+              "litres": 11,
+              "pours": 3,
+              "thin": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-fat-field",
+      "hidden": true,
+      "title": {
+        "en": "Pours without the field `fat`, and the books of another cooperative",
+        "hg": "Bina `fat` field wale pours, aur doosri cooperative ke khaate"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 9,
+            "centre": "Gokul Shirgaon",
+            "animal": "cow",
+            "litres": 8
+          },
+          {
+            "member": 2,
+            "centre": "Sampla",
+            "litres": 0.5,
+            "fat": null
+          },
+          {
+            "member": 8,
+            "centre": "Gokul Shirgaon",
+            "animal": "buffalo",
+            "litres": 2
+          },
+          {
+            "member": 1,
+            "centre": "Meham",
+            "animal": "buffalo",
+            "litres": 10,
+            "fat": 3
+          },
+          {
+            "member": 9,
+            "centre": "Gokul Shirgaon",
+            "litres": 1
+          },
+          {
+            "member": 3,
+            "centre": "Kalanaur",
+            "animal": "buffalo",
+            "litres": 9,
+            "fat": 7.5
+          },
+          {
+            "member": 8,
+            "centre": "Gokul Shirgaon",
+            "animal": "buffalo",
+            "litres": 5,
+            "fat": 4.5
+          },
+          {
+            "member": 1,
+            "centre": "Meham",
+            "litres": 3,
+            "fat": 2.5
+          },
+          {
+            "member": 7,
+            "centre": "Gokul Shirgaon",
+            "animal": "cow",
+            "litres": 5,
+            "fat": 4
+          },
+          {
+            "member": 4,
+            "centre": "Kalanaur",
+            "animal": "buffalo",
+            "litres": 11,
+            "fat": 5
+          },
+          {
+            "member": 1,
+            "centre": "Meham",
+            "animal": "cow",
+            "litres": 2,
+            "fat": 3
+          },
+          {
+            "member": 5,
+            "centre": "Kalanaur",
+            "animal": "buffalo",
+            "litres": 1
+          },
+          {
+            "member": 6,
+            "centre": "Meham",
+            "litres": 1.5,
+            "fat": 3.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/animals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Gokul Shirgaon",
+              "animal": "buffalo",
+              "litres": 7,
+              "pours": 2,
+              "thin": 1
+            },
+            {
+              "centre": "Gokul Shirgaon",
+              "animal": "cow",
+              "litres": 14,
+              "pours": 3,
+              "thin": 0
+            },
+            {
+              "centre": "Kalanaur",
+              "animal": "buffalo",
+              "litres": 21,
+              "pours": 3,
+              "thin": 1
+            },
+            {
+              "centre": "Meham",
+              "animal": "buffalo",
+              "litres": 10,
+              "pours": 1,
+              "thin": 1
+            },
+            {
+              "centre": "Meham",
+              "animal": "cow",
+              "litres": 6.5,
+              "pours": 3,
+              "thin": 2
+            },
+            {
+              "centre": "Sampla",
+              "animal": "cow",
+              "litres": 0.5,
+              "pours": 1,
+              "thin": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": true,
+      "title": {
+        "en": "No pours in the books",
+        "hg": "Khaate me koi pour nahi"
+      },
+      "seed": {
+        "pours": []
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/animals"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "In an aggregation expression, what does `{ $lt: [\"$fat\", 3.5] }` give when `fat` is missing?",
+    "back": "`true`: missing and `null` come before all numbers. Check with `$isNumber` first."
+  },
+  "related": [
+    "web-milk-centre-litres",
+    "web-milk-tanker-trips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaay, bhains aur patla doodh",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pour kis line ka hai, ye do cheezein tay karti hain. Group ka `_id` ek hi value ho, ye zaroori nahi.",
+        "`thin` ek ginti hai jisme kuch pours 1 jodte hain aur baaki 0. Purane khaate ke pour par kaunsi limit lagti hai?",
+        "`$ifNull` missing value ki jagah ek value rakhta hai, `$cond` do me se ek chunta hai. Aur `fat` ko compare karne se pehle dekho ki wo number hai: expression me kuch-nahi bhi 3.5 se chhota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Aggregation expression me `fat` missing ho to `{ $lt: [\"$fat\", 3.5] }` kya deta hai?",
+        "back": "`true`: missing aur `null` saare numbers se pehle aate hain. Pehle `$isNumber` se jaancho."
+      }
+    }
+  }
+}

@@ -1,0 +1,546 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-preview-week",
+  "version": 1,
+  "title": "Preview week",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "cookies"
+    ],
+    "patterns": [
+      "proxy-matcher"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "The proxy and sign-in",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "proxy.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "proxy.ts",
+        "content": {
+          "$file": "start/proxy.ts"
+        }
+      },
+      {
+        "path": "app/api/health/route.ts",
+        "content": {
+          "$file": "start/app/api/health/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/stories/route.ts",
+        "content": {
+          "$file": "start/app/api/stories/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/coming-soon/page.tsx",
+        "content": {
+          "$file": "start/app/coming-soon/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/invite/[word]/route.ts",
+        "content": {
+          "$file": "start/app/invite/[word]/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/newsroom/page.tsx",
+        "content": {
+          "$file": "start/app/newsroom/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/stories/[id]/page.tsx",
+        "content": {
+          "$file": "start/app/stories/[id]/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/stories.ts",
+        "content": {
+          "$file": "start/lib/stories.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/logo.svg",
+        "content": {
+          "$file": "start/public/logo.svg"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "proxy.ts",
+      "content": {
+        "$file": "reference/proxy.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-matcher",
+      "why": "Runs for every request, so the style sheet and the logo are redirected too and the page has no colours.",
+      "files": [
+        {
+          "path": "proxy.ts",
+          "content": {
+            "$file": "wrong/no-matcher/proxy.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "round-and-round",
+      "why": "Forgets /coming-soon itself, which is redirected to itself without end.",
+      "files": [
+        {
+          "path": "proxy.ts",
+          "content": {
+            "$file": "wrong/round-and-round/proxy.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-anywhere",
+      "why": "Looks for the open addresses anywhere in the path, so a story with coming-soon in its name is open.",
+      "files": [
+        {
+          "path": "proxy.ts",
+          "content": {
+            "$file": "wrong/looks-anywhere/proxy.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "api-left-open",
+      "why": "Leaves all of /api out of the matcher, as in many articles, so the headlines at /api/stories are open.",
+      "files": [
+        {
+          "path": "proxy.ts",
+          "content": {
+            "$file": "wrong/api-left-open/proxy.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent-away",
+      "hidden": false,
+      "title": {
+        "en": "Without the cookie pages go to /coming-soon",
+        "hg": "Cookie ke bina pages /coming-soon par jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/newsroom"
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        }
+      ]
+    },
+    {
+      "id": "coming-soon-opens",
+      "hidden": false,
+      "title": {
+        "en": "A reader sees the page, with its colours",
+        "hg": "Reader ko page dikhta hai, colours ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/coming-soon"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/coming-soon must open for everyone, with status 200.",
+            "hg": "/coming-soon sabke liye khulna chahiye, status 200 ke saath."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/newsroom"
+        },
+        {
+          "expect": "address",
+          "is": "/coming-soon"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "A new Nadipur Today is on its way"
+          }
+        },
+        {
+          "expect": "style",
+          "on": {
+            "css": ".masthead"
+          },
+          "prop": "border-top-color",
+          "is": "rgb(156, 53, 24)",
+          "say": {
+            "en": "The page has no colours: its style sheet did not arrive.",
+            "hg": "Page me colours nahi hain: uski style sheet nahi pahunchi."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "logo-and-health",
+      "hidden": false,
+      "title": {
+        "en": "The logo and /api/health are open",
+        "hg": "Logo aur /api/health khule hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/logo.svg"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/logo.svg must come with status 200 for everyone.",
+            "hg": "/logo.svg sabko status 200 ke saath milna chahiye."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "<svg"
+        },
+        {
+          "do": "request",
+          "path": "/api/health"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tester",
+      "hidden": false,
+      "title": {
+        "en": "A tester opens the invitation and sees the site",
+        "hg": "Tester invitation kholta hai aur site dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/invite/river-boat"
+        },
+        {
+          "expect": "address",
+          "is": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "This week in Nadipur"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Meet the newsroom"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/newsroom"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "The newsroom"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-alike",
+      "hidden": true,
+      "title": {
+        "en": "A story with coming-soon in its address is closed",
+        "hg": "Jis story ke address me coming-soon hai, wo band hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stories/second-bridge-coming-soon"
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/stories/second-bridge-coming-soon",
+          "headers": {
+            "cookie": "preview=yes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "headlines",
+      "hidden": true,
+      "title": {
+        "en": "The headlines at /api/stories are closed",
+        "hg": "/api/stories ki headlines band hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/stories"
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/api/stories",
+          "headers": {
+            "cookie": "preview=yes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "other-value",
+      "hidden": true,
+      "title": {
+        "en": "Another value of the cookie does not open the site",
+        "hg": "Cookie ki koi aur value site nahi kholti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/newsroom",
+          "headers": {
+            "cookie": "preview=no"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/newsroom",
+          "headers": {
+            "cookie": "preview="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/newsroom",
+          "headers": {
+            "cookie": "theme=dark; preview=yes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "nowhere",
+      "hidden": true,
+      "title": {
+        "en": "An address that does not exist goes to /coming-soon too",
+        "hg": "Jo address hai hi nahi, wo bhi /coming-soon par jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/about-us"
+        },
+        {
+          "expect": "status",
+          "is": 307
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/coming-soon"
+        },
+        {
+          "do": "request",
+          "path": "/about-us",
+          "headers": {
+            "cookie": "preview=yes"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Open the network list of your browser on one page. How many requests does it send, and which of them may the proxy turn away?",
+    "The exported config with a matcher says for which paths the proxy runs at all. For the others, the function compares the path with a short list and then looks at the cookie.",
+    "Let the matcher leave out /_next/. In the function go on when the path is exactly one of the three open addresses or starts with /invite/, go on when the cookie is yes, and redirect the rest."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-old-story-links",
+    "web-next-press-desk-door"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Preview wala hafta",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek page par apne browser ki network list kholo. Wo kitni requests bhejta hai, aur unme se kise proxy lauta sakta hai?",
+        "Export kiya hua config aur uska matcher batate hain ki proxy kin paths ke liye chalega. Baaki ke liye function path ko ek chhoti list se compare karta hai aur phir cookie dekhta hai.",
+        "Matcher /_next/ ko chhod de. Function me aage badho jab path theek un teen khule addresses me se ek ho ya /invite/ se shuru ho, aage badho jab cookie yes ho, aur baaki sabko redirect karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

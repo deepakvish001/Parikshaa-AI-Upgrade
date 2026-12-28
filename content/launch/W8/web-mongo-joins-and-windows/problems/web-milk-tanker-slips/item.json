@@ -1,0 +1,677 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-tanker-slips",
+  "version": 1,
+  "title": "Tanker slips, page by page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "facet-and-reshape"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "You are asked two different things about the same slips. Which of them can still be answered after the page has been cut out?",
+    "Count first and cut afterwards, or do both side by side on the same documents. For the cans, think of filter, map and reduce: the database has all three.",
+    "`$facet` runs two small pipelines and gives one document. Remember that a count of nothing is an empty list, and that the text needs no comma while it is still empty."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "envelopes": [
+        {
+          "_id": "E-1",
+          "receivedAt": "2026-12-01 08:11",
+          "slip": {
+            "no": 41,
+            "tanker": "MH09-21",
+            "cans": [
+              {
+                "centre": "Kagal",
+                "litres": 40,
+                "sour": false,
+                "rate": 4400
+              },
+              {
+                "centre": "Murgud",
+                "litres": 30,
+                "sour": true,
+                "rate": 4400
+              },
+              {
+                "centre": "Bidri",
+                "litres": 20.5,
+                "sour": false,
+                "rate": 4400
+              }
+            ]
+          }
+        },
+        {
+          "_id": "E-2",
+          "receivedAt": "2026-12-01 08:12",
+          "slip": {
+            "no": 42,
+            "tanker": "MH09-21",
+            "cans": [
+              {
+                "centre": "Hupari",
+                "litres": 35,
+                "sour": false,
+                "rate": 4200
+              }
+            ]
+          }
+        },
+        {
+          "_id": "E-3",
+          "receivedAt": "2026-12-01 08:13",
+          "slip": {
+            "no": 43,
+            "tanker": "MH09-30",
+            "cans": [
+              {
+                "centre": "Kini",
+                "litres": 10,
+                "sour": false,
+                "rate": 4400
+              },
+              {
+                "centre": "Kagal",
+                "litres": 12,
+                "sour": false,
+                "rate": 4600
+              },
+              {
+                "centre": "Hupari",
+                "litres": 0.5,
+                "sour": false,
+                "rate": 4600
+              }
+            ]
+          }
+        },
+        {
+          "_id": "E-4",
+          "receivedAt": "2026-12-01 08:14",
+          "slip": {
+            "no": 45,
+            "tanker": "MH09-21",
+            "cans": [
+              {
+                "centre": "Kini",
+                "litres": 25,
+                "sour": true,
+                "rate": 4400
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "page-length",
+      "why": "Gives the length of the page as `total`: right only when all slips fit on it.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/page-length/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-found",
+      "why": "Reads the count from a list that is empty for an unknown tanker, so the request ends in a 500.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/nothing-found/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comma-in-front",
+      "why": "Puts a comma before every name, the first one too.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/comma-in-front/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-the-page",
+      "why": "Cuts out the page first and sorts it afterwards: the right order of the wrong slips.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/sorts-the-page/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-page",
+      "hidden": false,
+      "title": {
+        "en": "The first page, two slips",
+        "hg": "Pehla page, do slips"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tankers/MH09-21/slips?page=1&size=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 3,
+            "slips": [
+              {
+                "no": 41,
+                "tanker": "MH09-21",
+                "cans": [
+                  {
+                    "centre": "Kagal",
+                    "litres": 40,
+                    "paise": 176000
+                  },
+                  {
+                    "centre": "Bidri",
+                    "litres": 20.5,
+                    "paise": 90200
+                  }
+                ],
+                "paise": 266200,
+                "centres": "Kagal, Bidri"
+              },
+              {
+                "no": 42,
+                "tanker": "MH09-21",
+                "cans": [
+                  {
+                    "centre": "Hupari",
+                    "litres": 35,
+                    "paise": 147000
+                  }
+                ],
+                "paise": 147000,
+                "centres": "Hupari"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-sour",
+      "hidden": false,
+      "title": {
+        "en": "The last page, where every can is sour, and the page after it",
+        "hg": "Aakhri page, jahan har can khatta hai, aur uske baad ka page"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tankers/MH09-21/slips?page=2&size=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 3,
+            "slips": [
+              {
+                "no": 45,
+                "tanker": "MH09-21",
+                "cans": [],
+                "paise": 0,
+                "centres": ""
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tankers/MH09-21/slips?page=3&size=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 3,
+            "slips": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-page",
+      "hidden": false,
+      "title": {
+        "en": "All slips on one page, and a tanker that nobody knows",
+        "hg": "Saari slips ek page par, aur aisa tanker jise koi nahi jaanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tankers/MH09-30/slips?page=1&size=10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 1,
+            "slips": [
+              {
+                "no": 43,
+                "tanker": "MH09-30",
+                "cans": [
+                  {
+                    "centre": "Kini",
+                    "litres": 10,
+                    "paise": 44000
+                  },
+                  {
+                    "centre": "Kagal",
+                    "litres": 12,
+                    "paise": 55200
+                  },
+                  {
+                    "centre": "Hupari",
+                    "litres": 0.5,
+                    "paise": 2300
+                  }
+                ],
+                "paise": 101500,
+                "centres": "Kini, Kagal, Hupari"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tankers/MH09-99/slips?page=1&size=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 0,
+            "slips": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-envelopes",
+      "hidden": true,
+      "title": {
+        "en": "Envelopes that came in another order than their numbers",
+        "hg": "Envelopes jo number ke order me nahi aaye"
+      },
+      "seed": {
+        "envelopes": [
+          {
+            "_id": "E-5",
+            "receivedAt": "2026-12-01 08:15",
+            "slip": {
+              "no": 9,
+              "tanker": "KA11-7",
+              "cans": [
+                {
+                  "centre": "Maddur",
+                  "litres": 1,
+                  "sour": false,
+                  "rate": 3900
+                }
+              ]
+            }
+          },
+          {
+            "_id": "E-6",
+            "receivedAt": "2026-12-01 08:16",
+            "slip": {
+              "no": 3,
+              "tanker": "KA11-7",
+              "cans": [
+                {
+                  "centre": "Malavalli",
+                  "litres": 1,
+                  "sour": false,
+                  "rate": 3900
+                }
+              ]
+            }
+          },
+          {
+            "_id": "E-7",
+            "receivedAt": "2026-12-01 08:17",
+            "slip": {
+              "no": 4,
+              "tanker": "KA11-8",
+              "cans": [
+                {
+                  "centre": "Malavalli",
+                  "litres": 1,
+                  "sour": false,
+                  "rate": 3900
+                }
+              ]
+            }
+          },
+          {
+            "_id": "E-8",
+            "receivedAt": "2026-12-01 08:18",
+            "slip": {
+              "no": 12,
+              "tanker": "KA11-7",
+              "cans": [
+                {
+                  "centre": "Maddur",
+                  "litres": 8,
+                  "sour": true,
+                  "rate": 3900
+                },
+                {
+                  "centre": "Pandavapura",
+                  "litres": 2,
+                  "sour": false,
+                  "rate": 3900
+                }
+              ]
+            }
+          },
+          {
+            "_id": "E-9",
+            "receivedAt": "2026-12-01 08:19",
+            "slip": {
+              "no": 5,
+              "tanker": "KA11-7",
+              "cans": [
+                {
+                  "centre": "Maddur",
+                  "litres": 10,
+                  "sour": false,
+                  "rate": 3900
+                },
+                {
+                  "centre": "Malavalli",
+                  "litres": 5,
+                  "sour": false,
+                  "rate": 3900
+                },
+                {
+                  "centre": "Maddur",
+                  "litres": 15,
+                  "sour": false,
+                  "rate": 3900
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tankers/KA11-7/slips?page=2&size=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 4,
+            "slips": [
+              {
+                "no": 5,
+                "tanker": "KA11-7",
+                "cans": [
+                  {
+                    "centre": "Maddur",
+                    "litres": 10,
+                    "paise": 39000
+                  },
+                  {
+                    "centre": "Malavalli",
+                    "litres": 5,
+                    "paise": 19500
+                  },
+                  {
+                    "centre": "Maddur",
+                    "litres": 15,
+                    "paise": 58500
+                  }
+                ],
+                "paise": 117000,
+                "centres": "Maddur, Malavalli, Maddur"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tankers/KA11-7/slips?page=2&size=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 4,
+            "slips": [
+              {
+                "no": 12,
+                "tanker": "KA11-7",
+                "cans": [
+                  {
+                    "centre": "Pandavapura",
+                    "litres": 2,
+                    "paise": 7800
+                  }
+                ],
+                "paise": 7800,
+                "centres": "Pandavapura"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-cans",
+      "hidden": true,
+      "title": {
+        "en": "A slip on which no can was written",
+        "hg": "Aisi slip jis par koi can likha hi nahi"
+      },
+      "seed": {
+        "envelopes": [
+          {
+            "_id": "E-10",
+            "receivedAt": "2026-12-01 08:20",
+            "slip": {
+              "no": 1,
+              "tanker": "HR12-4",
+              "cans": []
+            }
+          },
+          {
+            "_id": "E-11",
+            "receivedAt": "2026-12-01 08:21",
+            "slip": {
+              "no": 2,
+              "tanker": "HR12-4",
+              "cans": [
+                {
+                  "centre": "Kalanaur",
+                  "litres": 6,
+                  "sour": false,
+                  "rate": 5000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tankers/HR12-4/slips?page=1&size=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 2,
+            "slips": [
+              {
+                "no": 1,
+                "tanker": "HR12-4",
+                "cans": [],
+                "paise": 0,
+                "centres": ""
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tankers/HR12-5/slips?page=2&size=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 0,
+            "slips": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `{ $count: \"n\" }` give when no document reaches it?",
+    "back": "No document at all, not `{ n: 0 }`. In a `$facet` that is an empty list, so put the 0 there yourself."
+  },
+  "related": [
+    "web-milk-tanker-trips",
+    "web-milk-rate-of-the-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tanker ki slips, page dar page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Unhi slips ke baare me do alag baatein poochi gayi hain. Page kaat lene ke baad unme se kis ka jawab ab bhi mil sakta hai?",
+        "Pehle gino, phir kaato, ya dono kaam unhi documents par saath-saath karo. Cans ke liye filter, map aur reduce socho: database ke paas teeno hain.",
+        "`$facet` do chhoti pipelines chalata hai aur ek document deta hai. Yaad rakho ki kuch-nahi ki ginti ek khaali list hai, aur jab tak text khaali hai use comma nahi chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`{ $count: \"n\" }` tak koi document na pahunche to wo kya deta hai?",
+        "back": "Koi document nahi, `{ n: 0 }` bhi nahi. `$facet` me wo khaali list hoti hai, isliye 0 khud rakho."
+      }
+    }
+  }
+}

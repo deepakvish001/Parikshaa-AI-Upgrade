@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,12 +71,50 @@ const commands = (j: Job) =>
 const setupStep = (j: Job) => j.steps.find((s) => s.uses === "./.github/actions/e2e-setup");
 const browsersOf = (j: Job) => String(setupStep(j)?.with?.["browsers"] ?? setup.inputs["browsers"]?.default).split(/\s+/).sort();
 
+describe("ci.yml: the code runner", () => {
+  const steps = job(workflow("ci.yml"), "sandboxes").steps;
+
+  it("runs its suite as root, and again under a gVisor whose release is pinned and checked", () => {
+    expect(steps.some((s) => s.run?.includes("npx vitest run") && s["working-directory"] === "packages/runner" && s.run.includes("sudo"))).toBe(true);
+    const gvisor = steps.find((s) => s.name === "Runner under gVisor")!.run!;
+    expect(gvisor).toMatch(/pool\/\d{8}\.\d+\/binary-amd64\/runsc\.deb/);
+    expect(gvisor).toMatch(/echo "[0-9a-f]{64}  runsc\.deb" \| sha256sum -c -/);
+    expect(gvisor).toContain("scripts/runner-gvisor.sh");
+    expect(gvisor).not.toContain("|| true");
+  });
+});
+
+describe("ci.yml: the packages' tests, side by side", () => {
+  const tests = job(ci, "tests");
+  const script = tests.steps.find((s) => s.name === "Tests")!.run!;
+  /** What a suite would run, `npm` only saying its arguments. */
+  const ran = (SUITE: string, npm = 'npm() { echo "$*"; }') => spawnSync("bash", ["-eo", "pipefail", "-c", `${npm}\n${script}`], { encoding: "utf8", env: { PATH: process.env["PATH"], SUITE } });
+  const suites = tests.strategy!.matrix["suite"]!;
+
+  it("runs the tests of every package that has some, each once, the api's in three parts", () => {
+    const withTests = readdirSync(join(ROOT, "packages")).filter((name) => {
+      const file = join(ROOT, "packages", name, "package.json");
+      return existsSync(file) && (JSON.parse(readFileSync(file, "utf8")) as { scripts?: Record<string, string> }).scripts?.["test"] !== undefined;
+    });
+    const lines = suites.flatMap((suite) => ran(suite).stdout.trim().split("\n"));
+    expect(lines.filter((l) => l.includes("@parikshaa/api "))).toEqual([1, 2, 3].map((n) => `test -w @parikshaa/api -- --shard=${n}/3`));
+    expect(lines.filter((l) => !l.includes("@parikshaa/api ")).map((l) => /^test -w @parikshaa\/([a-z-]+)$/.exec(l)?.[1]).sort()).toEqual(withTests.filter((name) => name !== "api").sort());
+    expect(tests.strategy!["fail-fast"]).toBe(false);
+  });
+
+  it("goes on after a package that fails, and is red for it; a suite nobody knows is red too", () => {
+    const one = ran("others", 'npm() { echo "$*"; [ "$3" != @parikshaa/core ]; }');
+    expect([one.status, one.stdout.includes("@parikshaa/webjudge"), one.stdout.includes("::error::Failed: core")]).toEqual([1, true, true]);
+    expect(ran("nothing").status).toBe(1);
+  });
+});
+
 describe("ci.yml: e2e in two halves", () => {
   const browsers = job(ci, "e2e-browsers");
   const ops = job(ci, "e2e-ops");
 
   it("keeps every other job's name", () => {
-    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "security"]);
+    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "mongo", "sandboxes", "security", "tests"]);
   });
 
   it("gives each half its own Postgres 16 and 45 minutes, and neither waits for the other", () => {
@@ -678,6 +716,12 @@ describe("staging-admin.yml: Learn's commands", () => {
     "potd-fill": "learn-potd-cli.js --site 'demo'",
     "web-judge-on": "web-judge-vm.sh on",
     "web-judge-off": "web-judge-vm.sh off",
+    "web-judge-servers-on": "web-judge-vm.sh servers-on",
+    "web-judge-servers-off": "web-judge-vm.sh servers-off",
+    "ml-page-on": "learn-family-page-cli.js --site 'demo' --family ml --on",
+    "ml-page-off": "learn-family-page-cli.js --site 'demo' --family ml --off",
+    "web-page-on": "learn-family-page-cli.js --site 'demo' --family web --on",
+    "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {

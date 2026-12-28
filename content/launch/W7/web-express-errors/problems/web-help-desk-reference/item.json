@@ -1,0 +1,709 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-help-desk-reference",
+  "version": 1,
+  "title": "A reference for the help desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "error-reference",
+      "log-not-leak"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, routes, broken devices, files, checks and editorial; the common idea of an error reference that joins an answer to the log is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two readers: the parent on the phone and the person who opens the log. Write down what each of them needs, and what each must not see.",
+    "Make the reference once, then use the same one in both places. And give the log the thing that was thrown, whole, not one piece picked out of it.",
+    "Refusals leave first, before any reference is made. For the rest, `console.error` can print an Error with its stack and its cause, and also a text or a plain object, when it gets the value itself as an argument of its own."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "help-desk.js",
+        "content": {
+          "$file": "start/help-desk.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "quiet-in-production",
+      "why": "Writes the log only when NODE_ENV is not production, so the real server gives references that lead nowhere.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/quiet-in-production/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stack-only",
+      "why": "Logs `err.stack` alone: the cause is missing, and a thrown text has no stack at all.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/stack-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-from-one",
+      "why": "Counts the faults in a variable, so after a restart the same references are given out again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/counts-from-one/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logs-refusals",
+      "why": "Logs before it looks, so every mistyped address stands in the log as a fault.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/logs-refusals/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "caller-sees-a-reference",
+      "hidden": false,
+      "title": {
+        "en": "The caller gets a reference, nothing from inside",
+        "hg": "Caller ko reference milta hai, andar ki koi baat nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors/now",
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{ref}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/water-points/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "log-tells-all",
+      "hidden": false,
+      "title": {
+        "en": "The log tells the whole story",
+        "hg": "Log poori baat batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "text": "No shade at gate 2"
+          },
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{ref}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "POST"
+        },
+        {
+          "expect": "log",
+          "has": "/complaints"
+        },
+        {
+          "expect": "log",
+          "has": "Could not save the complaint"
+        },
+        {
+          "expect": "log",
+          "has": "    at ",
+          "say": {
+            "en": "The log has no stack, the lines that begin with `at`.",
+            "hg": "Log me stack nahi hai, yaani `at` se shuru hone wali lines."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Disk full: /srv/meet/complaints.txt",
+          "say": {
+            "en": "The log does not say why the complaint could not be saved: that stands in the error's `cause`.",
+            "hg": "Log ye nahi batata ki complaint save kyun nahi hui: wo error ke `cause` me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusals",
+      "hidden": false,
+      "title": {
+        "en": "A refusal keeps its words and stays out of the log",
+        "hg": "Inkaar ke words wahi, aur log me kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/water-points/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "There is no water point 9"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "complaint": "Too loud"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write your complaint in the field text"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"text\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "absent": true
+        },
+        {
+          "expect": "log",
+          "lacks": "no water point 9",
+          "say": {
+            "en": "A refusal is no fault of ours: nothing about it goes into the log.",
+            "hg": "Inkaar hamari galti nahi hai: uske baare me log me kuch nahi likhna."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "Write your complaint",
+          "say": {
+            "en": "A refusal is no fault of ours: nothing about it goes into the log.",
+            "hg": "Inkaar hamari galti nahi hai: uske baare me log me kuch nahi likhna."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "SyntaxError",
+          "say": {
+            "en": "A refusal is no fault of ours: nothing about it goes into the log.",
+            "hg": "Inkaar hamari galti nahi hai: uske baare me log me kuch nahi likhna."
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-production",
+      "hidden": true,
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "title": {
+        "en": "The same with NODE_ENV=production",
+        "hg": "NODE_ENV=production ke saath bhi wahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "text": "The bus left early"
+          },
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{ref}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Disk full: /srv/meet/complaints.txt",
+          "say": {
+            "en": "The log does not say why the complaint could not be saved: that stands in the error's `cause`.",
+            "hg": "Log ye nahi batata ki complaint save kyun nahi hui: wo error ke `cause` me hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/water-points/12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "There is no water point 12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-an-error",
+      "hidden": true,
+      "title": {
+        "en": "A text, an object, null: thrown all the same",
+        "hg": "Text, object, null: ye bhi throw hote hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/shuttle",
+          "save": {
+            "a": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{a}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{a}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "cable pulled out",
+          "say": {
+            "en": "A text was thrown. The log should hold that text.",
+            "hg": "Ek text throw hua tha. Log me wo text hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/loudspeakers",
+          "save": {
+            "b": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{b}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{b}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "amplifier too hot",
+          "say": {
+            "en": "A plain object was thrown. The log should hold its fields.",
+            "hg": "Ek sada object throw hua tha. Log me uski fields honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/weather",
+          "save": {
+            "c": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{c}}"
+          },
+          "say": {
+            "en": "The caller gets `error` and `ref`, and nothing else: no inner message, no stack.",
+            "hg": "Caller ko `error` aur `ref` milta hai, aur kuch nahi: na andar ka message, na stack."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{c}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "/weather"
+        },
+        {
+          "do": "request",
+          "path": "/water-points"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "never-the-same",
+      "hidden": true,
+      "title": {
+        "en": "No reference comes twice",
+        "hg": "Koi reference do baar nahi aata"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/doctors/now",
+              "save": {
+                "a": "$.ref"
+              }
+            },
+            {
+              "path": "/shuttle",
+              "save": {
+                "b": "$.ref"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "of": 1,
+          "not": "{{a}}",
+          "say": {
+            "en": "Two faults at the same moment got the same reference.",
+            "hg": "Ek hi pal ke do faults ko ek hi reference mila."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{a}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{b}}",
+          "say": {
+            "en": "The reference from the answer is not in the log, so nobody can find this fault.",
+            "hg": "Jawab wala reference log me nahi hai, isliye ye fault koi dhoondh nahi sakta."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors/now",
+          "save": {
+            "c": "$.ref"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{a}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{b}}"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/doctors/now"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{a}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{b}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{c}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shuttle"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{a}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{b}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{c}}",
+          "say": {
+            "en": "After a restart this reference was given out a second time. In the log it now means two faults.",
+            "hg": "Restart ke baad yahi reference dobara mila. Log me ab iska matlab do faults hain."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-registration-desk-refusals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Help desk ke liye ek reference",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Padhne wale do hain: phone par khade maa-baap, aur wo jo log kholega. Likh lo ki kise kya chahiye, aur kise kya nahi dikhna chahiye.",
+        "Reference ek hi baar banao, phir dono jagah wahi use karo. Aur log ko wo cheez poori do jo throw hui thi, usme se nikala ek tukda nahi.",
+        "Inkaar pehle hi nikal jaayein, reference banne se bhi pehle. Baaki ke liye: `console.error` ko value khud alag argument me do, to wo Error ko stack aur cause ke saath print karta hai, aur text ya sada object bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-settings-at-dawn",
+  "version": 1,
+  "title": "The stall's settings at dawn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "settings-in-one-place",
+      "parse-at-the-edge"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 4
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, settings, files, checks and editorial; the common idea of reading the environment once, with its types checked, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Try `Boolean(\"false\")`, `Number(\"\")` and `parseInt(\"12kg\", 10)` in Node. Which of the three would you trust with a stall's money?",
+    "For each setting ask in this order: is it missing, is the text well written, is the value within the limits? Only a missing one may get the default, so 0 must not look like missing.",
+    "Do not throw where you find the first bad one. Keep its name in a list, look at the others, and throw at the end if the list is not empty. Else freeze the object and give it back."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "env": {
+      "STALL_NAME": "Ravi Book Corner",
+      "TABLES": "6",
+      "DISCOUNT_PERCENT": "15",
+      "HOME_DELIVERY": "false"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "settings.js",
+      "content": {
+        "$file": "reference/settings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-is-nothing",
+      "why": "Writes `Number(...) || 10`, so a discount of 0 becomes the default 10.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-text-is-true",
+      "why": "Allows only the two words, but then turns the text into a boolean with `Boolean`: `\"false\"` is a text that is not empty, so it is true.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/any-text-is-true/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-at-a-time",
+      "why": "Throws at the first bad setting, so the other bad ones are not named.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/one-at-a-time/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-half-a-number",
+      "why": "Uses `parseInt`, which takes the digits at the front and forgets the rest: `12kg` is 12 and `2.5` is 2.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/reads-half-a-number/settings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "todays-settings",
+      "hidden": false,
+      "title": {
+        "en": "Today's settings, with their types, frozen",
+        "hg": "Aaj ki settings, sahi types me, frozen"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/settings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Ravi Book Corner",
+            "tables": 6,
+            "discountPercent": 15,
+            "homeDelivery": false
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.frozen",
+          "is": true,
+          "say": {
+            "en": "The settings can still be changed: the object is not frozen.",
+            "hg": "Settings abhi bhi badli ja sakti hain: object frozen nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-is-missing",
+      "hidden": false,
+      "title": {
+        "en": "Defaults for what is missing",
+        "hg": "Jo nahi hai uska default"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12",
+            "HOME_DELIVERY": "false"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Kitab Ghar",
+            "tables": 12,
+            "discountPercent": 10,
+            "homeDelivery": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Kitab Ghar",
+            "tables": 12,
+            "discountPercent": 10,
+            "homeDelivery": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-that-is-bad",
+      "hidden": false,
+      "env": {
+        "STALL_NAME": "",
+        "TABLES": "many",
+        "HOME_DELIVERY": "yes"
+      },
+      "title": {
+        "en": "A stall that stays closed names every bad setting",
+        "hg": "Band stall har galat setting ka naam batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/settings"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "STALL_NAME",
+            "TABLES",
+            "HOME_DELIVERY"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Kitab Ghar",
+            "tables": 12,
+            "discountPercent": 10,
+            "homeDelivery": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-discount-today",
+      "hidden": true,
+      "env": {
+        "DISCOUNT_PERCENT": "0",
+        "TABLES": "40",
+        "HOME_DELIVERY": "true"
+      },
+      "title": {
+        "en": "A discount of 0, and the ends of the limits",
+        "hg": "0 ka discount, aur limits ke kinaare"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/settings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Ravi Book Corner",
+            "tables": 40,
+            "discountPercent": 0,
+            "homeDelivery": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "1",
+            "DISCOUNT_PERCENT": "60"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Kitab Ghar",
+            "tables": 1,
+            "discountPercent": 60,
+            "homeDelivery": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "TABLES"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12",
+            "DISCOUNT_PERCENT": "61"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "DISCOUNT_PERCENT"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "41"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "TABLES"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "nearly-a-number",
+      "hidden": true,
+      "title": {
+        "en": "Texts that only look like numbers",
+        "hg": "Text jo sirf number jaisa dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12kg"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "TABLES"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12",
+            "DISCOUNT_PERCENT": "2.5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "DISCOUNT_PERCENT"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "1e1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "TABLES"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12",
+            "DISCOUNT_PERCENT": "-5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "DISCOUNT_PERCENT"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "Kitab Ghar",
+            "TABLES": "12",
+            "HOME_DELIVERY": "FALSE"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "HOME_DELIVERY"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "empty-and-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Empty texts, and a name with spaces around it",
+        "hg": "Khaali text, aur naam ke aas-paas space"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "  Salma Guides ",
+            "TABLES": "3",
+            "DISCOUNT_PERCENT": "",
+            "HOME_DELIVERY": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.settings",
+          "is": {
+            "stallName": "Salma Guides",
+            "tables": 3,
+            "discountPercent": 10,
+            "homeDelivery": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {
+            "STALL_NAME": "   ",
+            "TABLES": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "STALL_NAME",
+            "TABLES"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/try",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.names",
+          "is": [
+            "STALL_NAME",
+            "TABLES"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ki stall settings",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Node me `Boolean(\"false\")`, `Number(\"\")` aur `parseInt(\"12kg\", 10)` chala kar dekho. In teeno me se kis par aap stall ke paise ka bharosa karoge?",
+        "Har setting ke liye isi kram me poocho: kya wo hai hi nahi, kya text theek likha hai, kya value limits ke andar hai? Default sirf use milta hai jo hai hi nahi, isliye 0 gayab jaisa nahi dikhna chahiye.",
+        "Pehli galat setting milte hi throw mat karo. Uska naam list me rakho, baaki dekho, aur list khaali na ho to aakhir me throw karo. Warna object ko freeze karke lauta do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

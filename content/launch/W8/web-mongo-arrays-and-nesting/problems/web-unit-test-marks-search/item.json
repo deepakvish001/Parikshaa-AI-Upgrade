@@ -1,0 +1,720 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-unit-test-marks-search",
+  "version": 1,
+  "title": "One subject out of many",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "elemmatch",
+      "array-projection"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at Yusuf Merchant: 44 in Science, 18 in Maths. Does your search for 30 in Maths find this student? Which row holds the subject, and which row the marks?",
+    "There are two questions here: which students, and which part of each student. For the first, all conditions must be true of the same row. For the second, a find has an option for what comes back.",
+    "One operator takes several conditions and wants a single element that fits them all. When the filter is right, the projection can ask for the element that it matched, or pick an element by its subject."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "students": [
+        {
+          "_id": 3,
+          "name": "Anjali Thakur",
+          "tests": [
+            {
+              "subject": "Maths",
+              "marks": 35,
+              "came": true
+            },
+            {
+              "subject": "Science",
+              "marks": 22,
+              "came": true
+            },
+            {
+              "subject": "English",
+              "marks": 41,
+              "came": true
+            }
+          ]
+        },
+        {
+          "_id": 6,
+          "name": "Yusuf Merchant",
+          "tests": [
+            {
+              "subject": "Science",
+              "marks": 44,
+              "came": true
+            },
+            {
+              "subject": "Maths",
+              "marks": 18,
+              "came": true
+            },
+            {
+              "subject": "Hindi",
+              "marks": 30,
+              "came": true
+            }
+          ]
+        },
+        {
+          "_id": 10,
+          "name": "Sundari Nadar",
+          "tests": [
+            {
+              "subject": "Hindi",
+              "marks": 27,
+              "came": true
+            },
+            {
+              "subject": "Maths",
+              "marks": 42,
+              "came": true
+            }
+          ]
+        },
+        {
+          "_id": 12,
+          "name": "Kamal Hansda",
+          "tests": [
+            {
+              "subject": "Maths",
+              "marks": 0,
+              "came": false
+            },
+            {
+              "subject": "Science",
+              "marks": 33,
+              "came": true
+            }
+          ]
+        },
+        {
+          "_id": 17,
+          "name": "Ngawang Dorje",
+          "tests": [
+            {
+              "subject": "English",
+              "marks": 19,
+              "came": true
+            }
+          ]
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tests.js",
+        "content": {
+          "$file": "start/tests.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tests.js",
+      "content": {
+        "$file": "reference/tests.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-loose-conditions",
+      "why": "The subject may be true of one row and the marks of another.",
+      "files": [
+        {
+          "path": "tests.js",
+          "content": {
+            "$file": "wrong/two-loose-conditions/tests.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-list",
+      "why": "Finds the right students, but sends all their tests.",
+      "files": [
+        {
+          "path": "tests.js",
+          "content": {
+            "$file": "wrong/whole-list/tests.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row-of-another-subject",
+      "why": "Finds the right students, then takes the first row with such marks, whatever its subject is.",
+      "files": [
+        {
+          "path": "tests.js",
+          "content": {
+            "$file": "wrong/row-of-another-subject/tests.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "came-to-another-test",
+      "why": "Asks whether the student came to any test at all, not to this one.",
+      "files": [
+        {
+          "path": "tests.js",
+          "content": {
+            "$file": "wrong/came-to-another-test/tests.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "maths-thirty",
+      "hidden": false,
+      "title": {
+        "en": "30 or more in Maths",
+        "hg": "Maths me 30 ya zyada"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Maths/at-least/30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            3,
+            10
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "30 or more in Maths: only 3 and 10. Yusuf Merchant (6) has 44, but in Science.",
+            "hg": "Maths me 30 ya zyada: sirf 3 aur 10. Yusuf Merchant (6) ke 44 hain, par Science me."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 3,
+              "name": "Anjali Thakur",
+              "tests": [
+                {
+                  "subject": "Maths",
+                  "marks": 35,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 10,
+              "name": "Sundari Nadar",
+              "tests": [
+                {
+                  "subject": "Maths",
+                  "marks": 42,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Each student's `tests` must hold the Maths test alone, whole and in a list, and the `name` must be there.",
+            "hg": "Har student ke `tests` me sirf Maths ka test hona chahiye, poora aur list me, aur `name` bhi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "science-edge",
+      "hidden": false,
+      "title": {
+        "en": "Exactly the marks that were asked",
+        "hg": "Theek utne hi marks jitne pooche gaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Science/at-least/33"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 6,
+              "name": "Yusuf Merchant",
+              "tests": [
+                {
+                  "subject": "Science",
+                  "marks": 44,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 12,
+              "name": "Kamal Hansda",
+              "tests": [
+                {
+                  "subject": "Science",
+                  "marks": 33,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/tests/Science/at-least/45"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "came-but-low",
+      "hidden": false,
+      "title": {
+        "en": "Came to the test and needs help",
+        "hg": "Test me aaye, aur madad chahiye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Maths/need-help/36"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].roll",
+          "is": [
+            3,
+            6
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Below 36 in Maths: 3 and 6. Kamal Hansda (12) did not come to this test.",
+            "hg": "Maths me 36 se kam: 3 aur 6. Kamal Hansda (12) is test me aaye hi nahi the."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 3,
+              "name": "Anjali Thakur",
+              "tests": [
+                {
+                  "subject": "Maths",
+                  "marks": 35,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 6,
+              "name": "Yusuf Merchant",
+              "tests": [
+                {
+                  "subject": "Maths",
+                  "marks": 18,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": false,
+      "title": {
+        "en": "Nobody fits",
+        "hg": "Koi fit nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Maths/need-help/18"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/tests/Sanskrit/at-least/10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "another-class",
+      "hidden": true,
+      "title": {
+        "en": "Another class, the subjects in another order",
+        "hg": "Doosri class, subjects doosre kram me"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 58,
+            "name": "Rukmini Naik",
+            "tests": [
+              {
+                "subject": "Biology",
+                "marks": 31,
+                "came": true
+              },
+              {
+                "subject": "Chemistry",
+                "marks": 39,
+                "came": true
+              },
+              {
+                "subject": "Physics",
+                "marks": 47,
+                "came": true
+              }
+            ]
+          },
+          {
+            "_id": 55,
+            "name": "Parveen Akhtar",
+            "tests": [
+              {
+                "subject": "Physics",
+                "marks": 24,
+                "came": true
+              },
+              {
+                "subject": "Chemistry",
+                "marks": 40,
+                "came": true
+              }
+            ]
+          },
+          {
+            "_id": 52,
+            "name": "Hitesh Solanki",
+            "tests": [
+              {
+                "subject": "Chemistry",
+                "marks": 48,
+                "came": true
+              },
+              {
+                "subject": "Physics",
+                "marks": 25,
+                "came": true
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Physics/at-least/25"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 52,
+              "name": "Hitesh Solanki",
+              "tests": [
+                {
+                  "subject": "Physics",
+                  "marks": 25,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 58,
+              "name": "Rukmini Naik",
+              "tests": [
+                {
+                  "subject": "Physics",
+                  "marks": 47,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "In `tests` only the Physics test may come back, also when another subject stands before it.",
+            "hg": "`tests` me sirf Physics ka test aana chahiye, tab bhi jab usse pehle koi doosra subject ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tests/Chemistry/at-least/40"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 52,
+              "name": "Hitesh Solanki",
+              "tests": [
+                {
+                  "subject": "Chemistry",
+                  "marks": 48,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 55,
+              "name": "Parveen Akhtar",
+              "tests": [
+                {
+                  "subject": "Chemistry",
+                  "marks": 40,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "low-in-two",
+      "hidden": true,
+      "title": {
+        "en": "Low in more than one subject",
+        "hg": "Ek se zyada subjects me kam"
+      },
+      "seed": {
+        "students": [
+          {
+            "_id": 69,
+            "name": "Amarjeet Bedi",
+            "tests": [
+              {
+                "subject": "Biology",
+                "marks": 11,
+                "came": true
+              },
+              {
+                "subject": "Physics",
+                "marks": 19,
+                "came": true
+              }
+            ]
+          },
+          {
+            "_id": 61,
+            "name": "Venkat Raju",
+            "tests": []
+          },
+          {
+            "_id": 66,
+            "name": "Moumita Pal",
+            "tests": [
+              {
+                "subject": "Biology",
+                "marks": 20,
+                "came": true
+              },
+              {
+                "subject": "Physics",
+                "marks": 0,
+                "came": false
+              }
+            ]
+          },
+          {
+            "_id": 63,
+            "name": "Lalita Toppo",
+            "tests": [
+              {
+                "subject": "Biology",
+                "marks": 0,
+                "came": false
+              },
+              {
+                "subject": "Physics",
+                "marks": 0,
+                "came": true
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tests/Physics/need-help/20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 63,
+              "name": "Lalita Toppo",
+              "tests": [
+                {
+                  "subject": "Physics",
+                  "marks": 0,
+                  "came": true
+                }
+              ]
+            },
+            {
+              "roll": 69,
+              "name": "Amarjeet Bedi",
+              "tests": [
+                {
+                  "subject": "Physics",
+                  "marks": 19,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Below 20 in Physics, and at that test: 63 (came, and has 0) and 69. Only the Physics test may come back.",
+            "hg": "Physics me 20 se kam, aur us test me aaye: 63 (aaye, aur 0 marks hain) aur 69. Sirf Physics ka test aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tests/Biology/need-help/20"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "roll": 69,
+              "name": "Amarjeet Bedi",
+              "tests": [
+                {
+                  "subject": "Biology",
+                  "marks": 11,
+                  "came": true
+                }
+              ]
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai subjects me se ek",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yusuf Merchant ko dekho: Science me 44, Maths me 18. Maths me 30 ki aapki search ko kya ye student milta hai? Subject kis row me hai, aur marks kis row me?",
+        "Yahan do sawaal hain: kaunse students, aur har student ka kaunsa hissa. Pehle ke liye saari conditions ek hi row par sach honi chahiye. Doosre ke liye find me ek option hota hai ki wapas kya aaye.",
+        "Ek operator kai conditions leta hai aur aisa ek element maangta hai jo un sab par fit ho. Filter sahi ho jaaye, to projection wahi element maang sakta hai jo filter ko mila, ya subject se element chun sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

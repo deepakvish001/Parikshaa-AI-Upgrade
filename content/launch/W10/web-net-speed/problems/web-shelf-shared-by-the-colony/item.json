@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-shelf-shared-by-the-colony",
+  "version": 1,
+  "title": "The shelf shared by the colony",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "http",
+      "caching",
+      "simulation"
+    ],
+    "patterns": [
+      "cache-key",
+      "stale-while-revalidate",
+      "cache-validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simplified rules, numbers and tests; the behaviour of a shared HTTP cache after RFC 9111 and RFC 5861.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Fast pages",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of events. Then `n` lines in order of time:\n\n- `SET time url version size life swr vary`: from now on the origin holds this. `vary` is `-` (no names), `*`, or names joined by commas.\n- `GET time url` and then any number of `name=value`: calls `get`.\n- `SEND time url method status`: calls `sent`.\n\nA URL is set before it is used, and its `vary` never changes. Header names are in small letters. The origin's tag is the version and, for each name in `vary`, a dot and the header's value or `none`.",
+  "output_format": "For each `GET` one line: what `get` returns, then the bytes the origin sent during this call (`size` for a `200`, nothing for a `304`). Then a last line with the number of calls of `askOrigin`.",
+  "constraints": "- `1 ≤ n ≤ 10000`\n- `0 ≤ time, life, swr ≤ 1000000000`\n- `1 ≤ size ≤ 1000000`\n- `200 ≤ status ≤ 599`\n- a URL has `1` to `30` characters, a version `1` to `8`; `vary` has at most `3` names",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "swr",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 200,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a GET only the last line is printed, with 0.",
+    "ties": "At age = life the answer is no longer fresh, at age = life + swr it may no longer be given as stale. Events in the same second happen in the given order.",
+    "case": "URLs and header values are compared letter by letter."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-answer-for-a-url.js"
+      },
+      "expect": "WA",
+      "why": "Ignores Vary, so a reader who asked for Hindi is given the English page."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-every-header-in-the-key.js"
+      },
+      "expect": "WA",
+      "why": "Compares all headers of the request, also those the answer does not name, so good answers are not found."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-renewed-with-the-old-numbers.js"
+      },
+      "expect": "WA",
+      "why": "Starts the age again after a 304 but keeps the old lifetime and the old stale window."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-failed-change-clears-too.js"
+      },
+      "expect": "WA",
+      "why": "Throws the stored answers away even when the PUT, POST or DELETE failed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-new-one-given-at-once.js"
+      },
+      "expect": "WA",
+      "why": "Gives the reader the fresh reply in the stale window, as if he had waited for the origin."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-clears-longer-urls-too.js"
+      },
+      "expect": "WA",
+      "why": "Throws away every URL that begins with the changed one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stale-window-from-the-start.js"
+      },
+      "expect": "WA",
+      "why": "Counts the stale window from the time of storing and not from the end of the lifetime."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nSET 0 /news v1 900 60 30 accept-language\nGET 5 /news accept-language=hi\nGET 20 /news accept-language=en\nGET 50 /news user-agent=phone accept-language=hi\nSET 55 /news v2 1000 60 30 accept-language\nGET 70 /news accept-language=hi\nGET 71 /news accept-language=hi\nGET 110 /news accept-language=en\n",
+          "expected": "miss v1.hi 900\nmiss v1.en 900\nhit v1.hi 0\nstale v1.hi 1000\nhit v2.hi 0\nmiss v2.en 1000\n4\n",
+          "explanation": "Hindi and English are stored apart. At 70 the Hindi answer is 65 old: past 60, before 90, so the old one is given while the new one is fetched. At 110 the English one is exactly 90 old, too old."
+        },
+        {
+          "input": "11\nSET 0 /notice a1 300 10 0 -\nGET 0 /notice\nGET 10 /notice\nGET 19 /notice\nSEND 19 /notice POST 404\nGET 19 /notice\nSEND 19 /notice PUT 204\nGET 19 /notice\nSET 20 /lucky b 50 100 0 *\nGET 30 /lucky\nGET 31 /lucky\n",
+          "expected": "miss a1 300\n304 a1 0\nhit a1 0\nhit a1 0\nmiss a1 300\nmiss b 50\nmiss b 50\n5\n",
+          "explanation": "At 10 the life is over, the origin says 304 and the age starts again. The failed POST changes nothing, the PUT empties the place. With `*` each request goes to the origin."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nSET 0 / v 1 0 0 -\n",
+          "note": "nobody asks"
+        },
+        {
+          "input": "2\nSET 0 / v 1 0 0 -\nGET 0 /\n",
+          "note": "one reader"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nSET 0 /a v1 1000000 1000000000 1000000000 -\nGET 0 /a\nGET 999999999 /a\nGET 1000000000 /a\nGET 1000000000 /a\n",
+          "note": "the longest lives"
+        },
+        {
+          "input": "5\nSET 7 /a v1 10 0 0 -\nGET 7 /a\nGET 7 /a\nSET 7 /a v2 20 0 1 -\nGET 7 /a\n",
+          "note": "life 0: ask each time, also in the same second"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nSET 0 /r v1 100 10 0 -\nGET 0 /r\nSET 5 /r v1 100 50 20 -\nGET 9 /r\nGET 10 /r\nGET 59 /r\nGET 60 /r\nGET 61 /r\nGET 131 /r\n",
+          "note": "a 304 brings new numbers with it"
+        },
+        {
+          "input": "9\nSET 0 /m v 5 100 0 accept,accept-language\nGET 1 /m accept=hi\nGET 2 /m accept-language=hi\nGET 3 /m\nGET 4 /m accept=hi accept-language=hi\nGET 5 /m accept-language=hi accept=hi\nGET 6 /m accept=hi user-agent=phone\nGET 7 /m user-agent=phone\nGET 8 /m accept-language=hi\n",
+          "note": "a missing header is not the same as any value"
+        },
+        {
+          "input": "12\nSET 0 /news v 5 100 0 accept-language\nSET 0 /news/sport w 6 100 0 -\nSET 0 /new x 7 100 0 -\nGET 1 /news accept-language=hi\nGET 1 /news accept-language=en\nGET 1 /news/sport\nGET 1 /new\nSEND 2 /news DELETE 303\nGET 3 /news accept-language=hi\nGET 3 /news accept-language=en\nGET 3 /news/sport\nGET 3 /new\n",
+          "note": "URLs that begin alike, and all variants thrown away at once"
+        },
+        {
+          "input": "9\nSET 0 /s v1 10 10 5 -\nGET 0 /s\nSET 1 /s v2 10 10 5 -\nGET 9 /s\nGET 14 /s\nGET 14 /s\nSET 15 /s v3 10 10 5 -\nGET 29 /s\nGET 30 /s\n",
+          "note": "the edges of the stale window"
+        },
+        {
+          "input": "10\nSET 0 /q v1 40 5 100 -\nGET 0 /q\nGET 6 /q\nGET 10 /q\nSEND 10 /q PUT 500\nSEND 10 /q PUT 400\nGET 11 /q\nSEND 11 /q PUT 399\nSEND 11 /q PUT 200\nGET 11 /q\n",
+          "note": "the stale answer is unchanged, then failures of a change"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nSET 0 /z v1 9 3 0 -\nSEND 0 /z POST 200\nGET 1 /z\nSET 2 /z v2 9 3 0 -\nSET 3 /z v1 9 3 0 -\nGET 4 /z\nSET 5 /y k 1000000 9 9 *\nGET 5 /y accept=hi\nSEND 5 /y POST 200\nGET 5 /y accept=hi\n",
+          "note": "an unknown change, a star and an old version that comes back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          1,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          2,
+          "vary"
+        ],
+        [
+          16,
+          60,
+          1,
+          "vary"
+        ],
+        [
+          17,
+          80,
+          3,
+          "vary"
+        ],
+        [
+          18,
+          40,
+          1,
+          "plain"
+        ],
+        [
+          19,
+          60,
+          2,
+          "plain"
+        ],
+        [
+          20,
+          60,
+          1,
+          "swr"
+        ],
+        [
+          21,
+          60,
+          2,
+          "swr"
+        ],
+        [
+          22,
+          80,
+          3,
+          "swr"
+        ],
+        [
+          23,
+          60,
+          2,
+          "send"
+        ],
+        [
+          24,
+          60,
+          3,
+          "send"
+        ],
+        [
+          25,
+          80,
+          5,
+          "send"
+        ],
+        [
+          26,
+          40,
+          2,
+          "star"
+        ],
+        [
+          27,
+          60,
+          2,
+          "huge"
+        ],
+        [
+          28,
+          60,
+          1,
+          "huge"
+        ],
+        [
+          29,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          30,
+          100,
+          4,
+          "swr"
+        ],
+        [
+          31,
+          100,
+          2,
+          "vary"
+        ],
+        [
+          32,
+          100,
+          8,
+          "send"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          30,
+          "mix"
+        ],
+        [
+          42,
+          10000,
+          2000,
+          "mix"
+        ],
+        [
+          43,
+          10000,
+          5,
+          "vary"
+        ],
+        [
+          44,
+          10000,
+          3,
+          "huge"
+        ],
+        [
+          45,
+          10000,
+          200,
+          "send"
+        ],
+        [
+          46,
+          10000,
+          10,
+          "swr"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          10000,
+          8,
+          "send"
+        ],
+        [
+          52,
+          10000,
+          8,
+          "vary"
+        ],
+        [
+          53,
+          10000,
+          8,
+          "swr"
+        ],
+        [
+          54,
+          10000,
+          3000,
+          "send"
+        ],
+        [
+          55,
+          3000,
+          1,
+          "vary"
+        ],
+        [
+          56,
+          10000,
+          1,
+          "plain"
+        ],
+        [
+          57,
+          300,
+          4,
+          "swr"
+        ],
+        [
+          58,
+          300,
+          6,
+          "vary"
+        ],
+        [
+          59,
+          1000,
+          8,
+          "send"
+        ],
+        [
+          60,
+          1000,
+          3,
+          "huge"
+        ],
+        [
+          61,
+          2000,
+          2,
+          "swr"
+        ],
+        [
+          62,
+          200,
+          1,
+          "vary"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Get it right first for a URL whose `vary` is empty: when is an answer given, asked for, renewed, replaced? Then add the headers.",
+    "Before you can look for a match you must know which headers matter for this URL. Where did you last see that?",
+    "Keep a map from URL to its `vary` and an inner map. The inner key is made of the values of the named headers only, with missing marked in its own way. Throwing a URL away is then a single delete."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep all stored answers in one list and compare the URL and every named header with each of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A map from URL to its vary list and to an inner map keyed by the values of those headers finds the one matching answer directly; its age then decides between hit, stale and asking."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two rows of a shared shelf over 80 seconds, the Hindi and the English page. Each stored answer has a bar: fresh first, then the time in which it may be given while the shelf asks. Readers come one by one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"swr","kind":"choice","label":{"en":"Stale window (seconds)","hi-Latn":"Stale window (seconds)"},"values":["0","5","15"],"start":1}],"marks":[{"type":"rects","boxes":[[3,1.8,18,2.2]],"tone":"good"},{"type":"segments","pairs":[[33,0.4,33,2.6]],"tone":"second","dashed":true},{"type":"words","at":[42,2.75],"text":{"en":"new page v2","hi-Latn":"naya page v2"},"tone":"second"},{"type":"dots","points":[[3,2]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2]],"tone":"good"},{"type":"dots","points":[[3,2]],"tone":"mute"},{"type":"dots","points":[[8,1]],"tone":"main","big":true},{"type":"dots","points":[[3,2],[8,1]],"tone":"mute"},{"type":"dots","points":[[14,2]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2]],"tone":"mute"},{"type":"dots","points":[[21,2]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2],[27,0.8,42,1.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2]],"tone":"mute"},{"type":"dots","points":[[27,1]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2],[27,0.8,42,1.2],[39,1.8,54,2.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2],[27,1]],"tone":"mute"},{"type":"dots","points":[[39,2]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2],[27,0.8,42,1.2],[39,1.8,54,2.2],[44,0.8,59,1.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2],[27,1],[39,2]],"tone":"mute"},{"type":"dots","points":[[44,1]],"tone":"main","big":true},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2],[27,1],[39,2],[44,1]],"tone":"mute"},{"type":"dots","points":[[50,2]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2],[27,0.8,42,1.2],[39,1.8,54,2.2],[44,0.8,59,1.2],[62,0.8,77,1.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2],[27,1],[39,2],[44,1],[50,2]],"tone":"mute"},{"type":"dots","points":[[62,1]],"tone":"main","big":true},{"type":"rects","boxes":[[3,1.8,18,2.2],[8,0.8,23,1.2],[21,1.8,36,2.2],[27,0.8,42,1.2],[39,1.8,54,2.2],[44,0.8,59,1.2],[62,0.8,77,1.2],[70,1.8,85,2.2]],"tone":"good"},{"type":"dots","points":[[3,2],[8,1],[14,2],[21,2],[27,1],[39,2],[44,1],[50,2],[62,1]],"tone":"mute"},{"type":"dots","points":[[70,2]],"tone":"main","big":true},{"type":"rects","boxes":[[18,1.8,23,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,23,2.2],[23,0.8,28,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,28,1.2],[36,1.8,41,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,41,2.2],[42,0.8,47,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,47,1.2],[54,1.8,59,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,59,2.2],[59,0.8,64,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,59,2.2],[59,0.8,62,1.2],[77,0.8,82,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,59,2.2],[59,0.8,62,1.2],[77,0.8,82,1.2],[85,1.8,90,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,33,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,33,2.2],[23,0.8,38,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,38,1.2],[36,1.8,51,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,51,2.2],[42,0.8,57,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,57,1.2],[54,1.8,69,2.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,69,2.2],[59,0.8,74,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,69,2.2],[59,0.8,62,1.2],[77,0.8,92,1.2]],"tone":"third"},{"type":"rects","boxes":[[18,1.8,21,2.2],[23,0.8,27,1.2],[36,1.8,39,2.2],[42,0.8,44,1.2],[54,1.8,69,2.2],[59,0.8,62,1.2],[77,0.8,92,1.2],[85,1.8,100,2.2]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Second 3, hi: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 3, hi: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[0,1,2,3],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["empty","-","-"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 8, en: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 8, en: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,1,2,5,6],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 14, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 14, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,1,2,7,8],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 21, hi: 18 s old, too old to give. The origin says: still right.","hi-Latn":"Second 21, hi: 18 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[9,1,2,10,11],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 27, en: 19 s old, too old to give. The origin says: still right.","hi-Latn":"Second 27, en: 19 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[12,1,2,13,14],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","27 s","42 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 39, hi: 18 s old, and the origin has a new page: v2 is sent.","hi-Latn":"Second 39, hi: 18 s purana, aur origin ke paas naya page hai: v2 aata hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[15,1,2,16,17],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v1","27 s","42 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 44, en: 17 s old, and the origin has a new page: v2 is sent.","hi-Latn":"Second 44, en: 17 s purana, aur origin ke paas naya page hai: v2 aata hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,1,2,19,20],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 50, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 50, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,1,2,21,22],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 62, en: 18 s old, too old to give. The origin says: still right.","hi-Latn":"Second 62, en: 18 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[23,1,2,24,25],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","62 s","77 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 70, hi: 31 s old, too old to give. The origin says: still right.","hi-Latn":"Second 70, hi: 31 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[26,1,2,27,28],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","70 s","85 s"],["v2","62 s","77 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]}]},{"frames":[{"caption":{"en":"Second 3, hi: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 3, hi: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[0,29,1,2,3],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["empty","-","-"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 8, en: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 8, en: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,30,1,2,5,6],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 14, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 14, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,30,1,2,7,8],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 21, hi: 18 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 21, hi: 18 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[9,31,1,2,10,11],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 27, en: 19 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 27, en: 19 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[12,32,1,2,13,14],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","27 s","42 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 39, hi: 18 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 39, hi: 18 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[15,33,1,2,16,17],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v1","27 s","42 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 44, en: 17 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 44, en: 17 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,34,1,2,19,20],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 50, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 50, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,34,1,2,21,22],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 62, en: 18 s old. The reader gets v2 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 62, en: 18 s purana. Reader ko v2 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[23,35,1,2,24,25],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","62 s","77 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 70, hi: 31 s old, too old to give. The origin says: still right.","hi-Latn":"Second 70, hi: 31 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[26,36,1,2,27,28],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","70 s","85 s"],["v2","62 s","77 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]}]},{"frames":[{"caption":{"en":"Second 3, hi: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 3, hi: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[0,37,1,2,3],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["empty","-","-"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 8, en: nothing on the shelf for this reader. The origin sends v1.","hi-Latn":"Second 8, en: shelf par is reader ke liye kuch nahi. Origin v1 bhejta hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,38,1,2,5,6],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"miss","tone":"bad"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 14, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 14, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[4,38,1,2,7,8],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","3 s","18 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 21, hi: 18 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 21, hi: 18 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[9,39,1,2,10,11],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","8 s","23 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 27, en: 19 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 27, en: 19 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[12,40,1,2,13,14],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v1","21 s","36 s"],["v1","27 s","42 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 39, hi: 18 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 39, hi: 18 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[15,41,1,2,16,17],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v1","27 s","42 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 44, en: 17 s old. The reader gets v1 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 44, en: 17 s purana. Reader ko v1 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,42,1,2,19,20],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v1"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 50, hi: the answer is 11 s old and fresh. Nobody is asked.","hi-Latn":"Second 50, hi: answer 11 s purana aur fresh hai. Kisi se nahi poocha."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[18,42,1,2,21,22],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","44 s","59 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"hit","tone":"good"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"no"}]},{"caption":{"en":"Second 62, en: 18 s old. The reader gets v2 at once; the shelf asks the origin meanwhile.","hi-Latn":"Second 62, en: 18 s purana. Reader ko v2 turant milta hai; shelf saath mein origin se poochti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[23,43,1,2,24,25],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","39 s","54 s"],["v2","62 s","77 s"]],"tones":[["mute","mute","mute"],["main","main","main"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"stale","tone":"third"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]},{"caption":{"en":"Second 70, hi: 31 s old, too old to give. The origin says: still right.","hi-Latn":"Second 70, hi: 31 s purana, dene ke liye zyada purana. Origin kehta hai: abhi bhi sahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,3],"marks":[26,44,1,2,27,28],"xLabel":{"en":"time in seconds","hi-Latn":"samay, seconds mein"},"yLabel":{"en":"row on the shelf","hi-Latn":"shelf ki row"},"title":{"en":"2: Hindi, 1: English. Fresh, then stale","hi-Latn":"2: Hindi, 1: English. Fresh, phir stale"}},{"type":"cells","rows":[["v2","70 s","85 s"],["v2","62 s","77 s"]],"tones":[["main","main","main"],["mute","mute","mute"]],"rowNames":["hi","en"],"colNames":["page","since","fresh to"],"title":{"en":"On the shelf after this","hi-Latn":"Iske baad shelf par"}}],"readouts":[{"label":"Word","value":"304","tone":"second"},{"label":{"en":"Reader gets","hi-Latn":"Reader ko mila"},"value":"v2"},{"label":{"en":"Origin asked","hi-Latn":"Poocha gaya origin"},"value":"yes"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a shared cache give a stored answer, and to whom?",
+    "back": "To requests with the same URL and the same values of the headers in `Vary`. While it is fresh: at once. In the stale window: at once, and ask in the background. After that: ask with the tag; `304` renews it."
+  },
+  "related": [
+    "web-is-yesterdays-price-list-fresh",
+    "web-has-the-timetable-changed",
+    "web-nearest-shop-with-the-film"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Colony ki saajhi shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, events ki ginti. Phir time ke order mein `n` lines hain:\n\n- `SET time url version size life swr vary`: ab se origin ke paas ye hai. `vary` `-` hai (koi naam nahi), `*`, ya comma se jude names.\n- `GET time url` aur phir jitne bhi `name=value`: `get` call hota hai.\n- `SEND time url method status`: `sent` call hota hai.\n\nURL use hone se pehle set hota hai, aur uska `vary` kabhi nahi badalta. Header names small letters mein hain. Origin ka tag version hai aur `vary` ke har naam ke liye ek dot aur header ki value ya `none`.",
+      "output_format": "Har `GET` ke liye ek line: jo `get` return karta hai, phir is call mein origin ne kitne bytes bheje (`200` par `size`, `304` par kuch nahi). Phir aakhri line mein `askOrigin` ke calls ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10000`\n- `0 ≤ time, life, swr ≤ 1000000000`\n- `1 ≤ size ≤ 1000000`\n- `200 ≤ status ≤ 599`\n- URL mein `1` se `30` characters hain, version mein `1` se `8`; `vary` mein zyada se zyada `3` names",
+      "statement_rules": {
+        "output_when_empty": "Koi GET na ho to sirf aakhri line print hoti hai, 0 ke saath.",
+        "ties": "age = life par answer fresh nahi raha, age = life + swr par use stale bhi nahi de sakte. Ek hi second ke events diye gaye order mein hote hain.",
+        "case": "URLs aur header values letter by letter compare hote hain."
+      },
+      "hints": [
+        "Pehle us URL ke liye sahi karo jiska `vary` khaali hai: answer kab diya, poocha, renew ya replace hota hai? Phir headers jodo.",
+        "Match dhoondhne se pehle pata hona chahiye ki is URL ke liye kaunse headers matter karte hain. Ye aakhri baar kahan dekha tha?",
+        "URL se uske `vary` aur ek andar wale map ka map rakho. Andar ki key sirf named headers ki values se banti hai, missing ko alag tareeke se likho. URL phenkna phir ek hi delete hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare stored answers ek list mein rakho aur har ek ke saath URL aur har named header compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "URL se uski vary list aur un headers ki values ki key wale andar ke map tak ka map seedhe match karne wala answer deta hai; phir uski age tay karti hai: hit, stale ya poochna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hindi aur English alag store hote hain. 70 par Hindi answer 65 purana hai: 60 ke baad, 90 se pehle, isliye purana diya jaata hai aur naya saath mein aata hai. 110 par English theek 90 purana hai, ab nahi chalega."
+            },
+            {
+              "explanation": "10 par life khatam hai, origin 304 kehta hai aur age phir shuru hoti hai. Fail hua POST kuch nahi badalta, PUT jagah khaali kar deta hai. `*` ke saath har request origin tak jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saajhi shelf ki do rows 80 seconds mein, Hindi aur English page. Har stored answer ka ek bar hai: pehle fresh, phir wo time jab shelf poochte hue bhi purana de sakti hai. Readers ek ek karke aate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Saajha cache stored answer kab de sakta hai, aur kise?",
+        "back": "Un requests ko jinka URL wahi ho aur `Vary` ke headers ki values wahi hon. Fresh ho to turant. Stale window mein: turant, aur background mein poocho. Uske baad: tag ke saath poocho; `304` use renew karta hai."
+      }
+    }
+  }
+}

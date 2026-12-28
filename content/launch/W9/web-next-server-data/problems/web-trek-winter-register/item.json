@@ -1,0 +1,317 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-trek-winter-register",
+  "version": 1,
+  "title": "The winter register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "files"
+    ],
+    "patterns": [
+      "async-server-component",
+      "read-a-file-in-the-page"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": true,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "lib/register.txt",
+        "content": {
+          "$file": "start/lib/register.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-every-line",
+      "why": "Leaves out the notes but not the empty lines, so the page has rows without a trek.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/counts-every-line/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-seats",
+      "why": "Writes \"0 seats\" where the club says \"full\".",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/zero-seats/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-goes-to-the-browser",
+      "why": "Hands the whole text to a client component, so the office's notes are in every visitor's page.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/text-goes-to-the-browser/app/page.tsx"
+          }
+        },
+        {
+          "path": "components/trek-list.tsx",
+          "content": {
+            "$file": "wrong/text-goes-to-the-browser/components/trek-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-await",
+      "why": "Uses the promise of the text as if it were the text: a type error.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/no-await/app/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "rows",
+      "hidden": false,
+      "title": {
+        "en": "One row for each trek, in the register's order",
+        "hg": "Har trek ki ek row, register ke order me"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 5
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:first-child"
+          },
+          "is": "Chandni Pass: 3 days, 6 seats"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:last-child"
+          },
+          "is": "Devdar Trail: 5 days, 9 seats"
+        }
+      ]
+    },
+    {
+      "id": "how-many",
+      "hidden": false,
+      "title": {
+        "en": "The line above says how many treks there are",
+        "hg": "Upar ki line batati hai ki kitne treks hain"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "5 treks in the register"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "from-the-server",
+      "hidden": false,
+      "title": {
+        "en": "The treks are in the HTML that the server sends",
+        "hg": "Treks us HTML me hain jo server bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Moonal Ridge",
+          "say": {
+            "en": "The HTML has no treks in it: read the file on the server.",
+            "hg": "HTML me treks nahi hain: file ko server par padho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "hidden": true,
+      "title": {
+        "en": "A trek with no seat left is full",
+        "hg": "Jis trek me seat nahi bachi wo full hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Chandni Pass: 3 days, 6 seats",
+            "Kesar Meadow: 2 days, 12 seats",
+            "Barfila Lake: 4 days, full",
+            "Moonal Ridge: 2 days, 3 seats",
+            "Devdar Trail: 5 days, 9 seats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes-stay",
+      "hidden": true,
+      "title": {
+        "en": "The office's notes stay on the server",
+        "hg": "Office ke notes server par hi rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "D-12",
+          "say": {
+            "en": "A note of the office is in the page's source.",
+            "hg": "Office ka ek note page ke source me hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Neel Valley",
+          "say": {
+            "en": "A note of the office is in the page's source.",
+            "hg": "Office ka ek note page ke source me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "The page fits a phone",
+        "hg": "Page phone par fit hota hai"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 5
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "This page is drawn on the server. Think of what a program on the server can do that a browser cannot.",
+    "A page's function may be `async`, so it can wait for the file's text before it returns any HTML. Node's `node:fs/promises` reads files.",
+    "Build the path from `process.cwd()`. Then work line by line: trim, leave out what is empty or a note, split what remains."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-club-leaders-page",
+    "web-hut-bookings-tonight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sardi ka register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ye page server par draw hota hai. Socho ki server ka program aisa kya kar sakta hai jo browser nahi kar sakta.",
+        "Page ka function `async` ho sakta hai, isliye wo HTML return karne se pehle file ke text ka wait kar sakta hai. Files padhne ke liye Node ka `node:fs/promises` hai.",
+        "Path `process.cwd()` se banao. Phir line by line chalo: trim karo, jo khaali hai ya note hai use chhodo, baaki ko split karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

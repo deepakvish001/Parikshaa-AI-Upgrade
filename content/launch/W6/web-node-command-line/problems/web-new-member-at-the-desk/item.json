@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-new-member-at-the-desk",
+  "version": 1,
+  "title": "A new member at the desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "command-line"
+    ],
+    "patterns": [
+      "readline-questions",
+      "lines-from-stdin"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library desk, questions, card, checks and editorial; the common idea of a program that asks questions on the terminal is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Command line programs",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Put the four answers into a file and run the program with < answers.txt. Watch which questions are asked and which lines are never used.",
+    "A question only hears a line that comes while it is waiting. Think of the input as a queue: every line goes in when it comes, every question takes the next one out, and the queue can also tell you that nothing more will come.",
+    "The readline interface can be read line by line: take its async iterator once, at the start, and call next() on it for each question. done says that the input has ended. Write the question to standard error yourself, and loop while the answer is wrong."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "join.js",
+    "start": "node join.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "join.js",
+        "content": {
+          "$file": "start/join.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "join.js",
+      "content": {
+        "$file": "reference/join.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "complaint-on-stdout",
+      "why": "Prints the complaints with console.log, so they land in the file of cards.",
+      "files": [
+        {
+          "path": "join.js",
+          "content": {
+            "$file": "wrong/complaint-on-stdout/join.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-only-twice",
+      "why": "Uses if in place of a loop: the second wrong answer is taken for right.",
+      "files": [
+        {
+          "path": "join.js",
+          "content": {
+            "$file": "wrong/asks-only-twice/join.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-is-success",
+      "why": "Leaves without an exit code when the input ends, so a script thinks that a card was made.",
+      "files": [
+        {
+          "path": "join.js",
+          "content": {
+            "$file": "wrong/end-is-success/join.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-but-n-is-yes",
+      "why": "Looks for an n and takes everything else for a yes, even an empty line.",
+      "files": [
+        {
+          "path": "join.js",
+          "content": {
+            "$file": "wrong/all-but-n-is-yes/join.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-new-card",
+      "hidden": false,
+      "title": {
+        "en": "Four right answers make a card",
+        "hg": "Chaar sahi jawab se card banta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Meera Kumari\nRampur\n9876543210\ny\n"
+        },
+        {
+          "expect": "output",
+          "is": "MEMBER CARD\nMeera Kumari, Rampur\nPhone 98765 43210",
+          "say": {
+            "en": "Standard output must hold the finished card and nothing else. Look at what you print there, and whether every line of the input reached a question.",
+            "hg": "Standard output par sirf bana hua card hona chahiye. Dekho wahan kya print hota hai, aur input ki har line kisi sawaal tak pahunchi ya nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Name: ",
+          "times": 1
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Village: ",
+          "times": 1
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Phone: ",
+          "times": 1
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Print the card? (y/n) ",
+          "times": 1
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "phone-again",
+      "hidden": false,
+      "title": {
+        "en": "A wrong phone number is asked again",
+        "hg": "Galat phone number phir poochha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Meera Kumari\nRampur\n98765\n9876543210\nY\n"
+        },
+        {
+          "expect": "output",
+          "is": "MEMBER CARD\nMeera Kumari, Rampur\nPhone 98765 43210",
+          "say": {
+            "en": "Standard output must hold the finished card and nothing else. Look at what you print there, and whether every line of the input reached a question.",
+            "hg": "Standard output par sirf bana hua card hona chahiye. Dekho wahan kya print hota hai, aur input ki har line kisi sawaal tak pahunchi ya nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Phone: ",
+          "times": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Village: ",
+          "times": 1
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "not-a-yes",
+      "hidden": false,
+      "title": {
+        "en": "Without a yes there is no card",
+        "hg": "Haan ke bina card nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Imran\nSultanpur\n9123456780\nn\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Print the card? (y/n) ",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "ends-early",
+      "hidden": false,
+      "title": {
+        "en": "The input ends before the phone number",
+        "hg": "Phone number se pehle input khatam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Meera Kumari\nRampur\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "The input ended before all was answered: the program must notice that and end by itself with exit code 1.",
+            "hg": "Saare jawab aane se pehle input khatam ho gaya: program ko ye pakadna hai aur khud exit code 1 se khatam hona hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Phone: ",
+          "times": 1
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Print the card? (y/n) ",
+          "times": 0
+        }
+      ]
+    },
+    {
+      "id": "a-hard-morning",
+      "hidden": true,
+      "title": {
+        "en": "Many wrong answers, one after another",
+        "hg": "Ek ke baad ek kai galat jawab"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "\n   \n  Harpreet Singh \n\nBela\nphone\n98765 43210\n919876543210\n 9123456789\n y"
+        },
+        {
+          "expect": "output",
+          "is": "MEMBER CARD\nHarpreet Singh, Bela\nPhone 91234 56789"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Name: ",
+          "times": 3
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Village: ",
+          "times": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Phone: ",
+          "times": 4
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "ends-after-a-mistake",
+      "hidden": true,
+      "title": {
+        "en": "The input ends after a wrong answer, or at the last question",
+        "hg": "Galat jawab ke baad, ya aakhri sawaal par, input khatam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Kavita\nTikri\n12345\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "The input ended before all was answered: the program must notice that and end by itself with exit code 1.",
+            "hg": "Saare jawab aane se pehle input khatam ho gaya: program ko ye pakadna hai aur khud exit code 1 se khatam hona hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Phone: ",
+          "times": 2
+        },
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Kavita\nTikri\n9123456789\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "The input ended before all was answered: the program must notice that and end by itself with exit code 1.",
+            "hg": "Saare jawab aane se pehle input khatam ho gaya: program ko ye pakadna hai aur khud exit code 1 se khatam hona hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-y-is-yes",
+      "hidden": true,
+      "title": {
+        "en": "An empty last answer is not a yes",
+        "hg": "Khaali aakhri jawab haan nahi hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Joseph\nBela\n9000000001\n\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [],
+          "stdin": "Joseph\nBela\n9000000001\nwait\n"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "There is no card this time, so standard output must stay empty.",
+            "hg": "Is baar card nahi hai, isliye standard output khaali rehna chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Desk par ek naya member",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chaaron jawab ek file me rakho aur program ko < answers.txt ke saath chalao. Dekho kaunse sawaal poochhe gaye aur kaunsi lines kabhi use nahi hui.",
+        "Sawaal sirf wahi line sunta hai jo uske intezaar ke dauraan aaye. Input ko queue samjho: har line aate hi andar jaati hai, har sawaal agli line nikalta hai, aur queue ye bhi bata sakti hai ki ab kuch nahi aayega.",
+        "readline interface ko line-line karke padha ja sakta hai: uska async iterator shuru me ek hi baar lo, aur har sawaal ke liye us par next() bulao. done batata hai ki input khatam hai. Sawaal khud standard error par likho, aur jab tak jawab galat ho loop chalao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

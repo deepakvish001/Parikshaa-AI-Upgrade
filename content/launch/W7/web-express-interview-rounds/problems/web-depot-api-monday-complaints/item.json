@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-depot-api-monday-complaints",
+  "version": 1,
+  "title": "Four complaints on a Monday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "find-the-fault",
+      "route-order",
+      "async-errors"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own depot, API, complaints, files, checks and editorial; the common faults of a missing return, a missing await, the order of routes and a shared object are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Interview rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Make each complaint happen with one or two requests, and look at the log after each. Two of the four leave a line there.",
+    "Then ask four questions of the lines this request passes: which handler sees it first, what still runs after an answer was sent, who waits for this promise, and how long does this object live?",
+    "The wall screen is answered by another route that stands higher. The refusal does not end its function. The saving of a reading is not waited for. The filter of one request is written into an object that all requests use."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "buses.js",
+        "content": {
+          "$file": "start/buses.js"
+        }
+      },
+      {
+        "path": "duties.js",
+        "content": {
+          "$file": "start/duties.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "buses.js",
+      "content": {
+        "$file": "reference/buses.js"
+      }
+    },
+    {
+      "path": "duties.js",
+      "content": {
+        "$file": "reference/duties.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "late-answer",
+      "why": "Stops the second answer but not the saving, so the refused duty is still in the list.",
+      "files": [
+        {
+          "path": "duties.js",
+          "content": {
+            "$file": "wrong/late-answer/duties.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "catches-the-crash",
+      "why": "Keeps the server alive after the error, but the caller still reads that the low reading was saved.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/catches-the-crash/server.js"
+          }
+        },
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/catches-the-crash/buses.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-shift",
+      "why": "Puts the shift back for each request and forgets the bus, so the filter for one bus stays on for everybody.",
+      "files": [
+        {
+          "path": "duties.js",
+          "content": {
+            "$file": "wrong/only-the-shift/duties.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-for-all",
+      "why": "Passes every bus that is not found on to the next route, so an unknown bus is answered with `No such address`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/next-for-all/server.js"
+          }
+        },
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/next-for-all/buses.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "workshop-screen",
+      "hidden": false,
+      "title": {
+        "en": "Complaint 1: the two buses in the workshop",
+        "hg": "Shikayat 1: workshop ki do buses"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/buses/workshop"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "4112",
+              "seats": 32,
+              "state": "workshop",
+              "km": 120415
+            },
+            {
+              "no": "4133",
+              "seats": 40,
+              "state": "workshop",
+              "km": 97350
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/buses"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "refused-duty",
+      "hidden": false,
+      "title": {
+        "en": "Complaint 2: a refused duty is not in the list",
+        "hg": "Shikayat 2: mana ki hui duty list me nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/duties",
+          "json": {
+            "bus": "4112",
+            "driver": "Farhan Khan",
+            "shift": "evening"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "The bus is in the workshop"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/duties",
+          "json": {
+            "bus": "4120",
+            "driver": "Farhan Khan",
+            "shift": "evening"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/duties"
+        },
+        {
+          "expect": "json",
+          "count": 5,
+          "say": {
+            "en": "Only the second duty was accepted, so the list must have 5 duties: the 4 from the morning and that one.",
+            "hg": "Sirf doosri duty maani gayi thi, isliye list me 5 duties honi chahiye: pehle ki 4 aur wo ek."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bus",
+          "lacks": "4112"
+        }
+      ]
+    },
+    {
+      "id": "reading-too-low",
+      "hidden": false,
+      "title": {
+        "en": "Complaint 3: a reading that is too low",
+        "hg": "Shikayat 3: bahut chhoti reading"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/4107/reading",
+          "json": {
+            "km": 8130
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The reading cannot go back"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses/4107"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.km",
+          "is": 81240
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/4107/reading",
+          "json": {
+            "km": 81302
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "4107",
+            "seats": 32,
+            "state": "ready",
+            "km": 81302
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses/4107"
+        },
+        {
+          "expect": "json",
+          "at": "$.km",
+          "is": 81302
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "whole-list-again",
+      "hidden": false,
+      "title": {
+        "en": "Complaint 4: the whole list after a look at one shift",
+        "hg": "Shikayat 4: ek shift dekhne ke baad poori list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/duties?shift=evening"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3,
+            4
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/duties"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "say": {
+            "en": "After somebody asked for `?shift=evening`, `GET /duties` must still give all 4 duties.",
+            "hg": "Kisi ne `?shift=evening` maanga, uske baad bhi `GET /duties` ko saari 4 duties deni hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-bus-then-all",
+      "hidden": true,
+      "title": {
+        "en": "Duties of one bus, then of one shift, then all",
+        "hg": "Ek bus ki duties, phir ek shift ki, phir saari"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/duties?bus=4120&shift=morning"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/duties?shift=morning"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/duties?bus=4107"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/duties"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buses-as-before",
+      "hidden": true,
+      "title": {
+        "en": "One bus, an unknown bus and wrong readings are answered as before",
+        "hg": "Ek bus, anjaan bus aur galat reading: jawab pehle jaisa"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/buses/4133"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "4133",
+            "seats": 40,
+            "state": "workshop",
+            "km": 97350
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses/9999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bus"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/9999/reading",
+          "json": {
+            "km": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bus"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/4133/reading",
+          "json": {
+            "km": "97400"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "km must be a whole number"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tyres"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        }
+      ]
+    },
+    {
+      "id": "duties-as-before",
+      "hidden": true,
+      "title": {
+        "en": "Duties are made, refused and taken away",
+        "hg": "Duty banti hai, mana hoti hai, hatti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/duties",
+          "json": {
+            "bus": "5000",
+            "driver": "Meena Kale",
+            "shift": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bus"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/duties",
+          "json": {
+            "bus": "4107",
+            "driver": "Meena Kale",
+            "shift": "night"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A duty needs a bus, a driver and a shift"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/duties",
+          "json": {
+            "bus": "4107",
+            "driver": "Meena Kale",
+            "shift": "morning"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/duties/{{id}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "{{id}}",
+            "bus": "4107",
+            "driver": "Meena Kale",
+            "shift": "morning"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/duties/1"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/duties/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such duty"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/duties"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            3,
+            4,
+            "{{id}}"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "`res.status(409).json(...)` was sent. Does the function go on?",
+    "back": "Yes. Sending an answer does not end the function: write `return` before it, or the code below still runs."
+  },
+  "related": [
+    "web-lost-and-found-desk",
+    "web-last-seat-night-bus",
+    "web-pass-api-two-shapes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Somvaar ki chaar shikayatein",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har shikayat ko ek-do request se khud karke dekho, aur har baar log dekho. Chaar me se do wahan ek line chhodti hain.",
+        "Phir is request ke raaste ki lines se chaar sawaal poochho: ise sabse pehle kaun sa handler dekhta hai, jawab bhejne ke baad kya chalta rehta hai, is promise ka intezaar kaun karta hai, aur ye object kitni der zinda rehta hai?",
+        "Deewar wali screen ko upar khada doosra route jawab de deta hai. Mana karne se function khatam nahi hota. Reading save hone ka intezaar nahi hota. Ek request ka filter us object me likha jaata hai jo sab requests ka hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`res.status(409).json(...)` bhej diya. Kya function aage chalta hai?",
+        "back": "Haan. Jawab bhejne se function khatam nahi hota: uske aage `return` likho, warna neeche ka code phir bhi chalta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,1605 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-lab-report-ready",
+  "version": 1,
+  "title": "The report is ready",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "ssrf-allow-list",
+      "webhook-signature"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, network, files, checks and editorial; the common rules of signed messages and of an allow list for outgoing requests are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two files, two questions: who sent this, and where does it send us? Begin with signature.js. Which bytes did the lab sign, and which bytes do you sign?",
+    "Think of an empty LAB_SECRETS: what does split give you? For the address, let the URL class take it apart, and compare each part as a whole.",
+    "Write one function that takes an address and a base, and gives a URL that is allowed or throws BadAddress. Call it before every get, in a loop that counts the redirects."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "LAB_SECRETS": "clinic-and-lab-2027",
+      "LAB_HOSTS": "files.lab.example,archive.lab.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "signature.js",
+        "content": {
+          "$file": "start/signature.js"
+        }
+      },
+      {
+        "path": "report-file.js",
+        "content": {
+          "$file": "start/report-file.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "errors.js",
+        "content": {
+          "$file": "start/errors.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "network.js",
+        "content": {
+          "$file": "start/network.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "signature.js",
+      "content": {
+        "$file": "reference/signature.js"
+      }
+    },
+    {
+      "path": "report-file.js",
+      "content": {
+        "$file": "reference/report-file.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-newest",
+      "why": "Tries only the first secret of the list.",
+      "files": [
+        {
+          "path": "signature.js",
+          "content": {
+            "$file": "wrong/only-the-newest/signature.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-address",
+      "why": "Looks at the address in the message, and follows its redirects without looking.",
+      "files": [
+        {
+          "path": "report-file.js",
+          "content": {
+            "$file": "wrong/only-the-first-address/report-file.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-with-the-host",
+      "why": "Asks whether the address starts with https:// and the host, so a longer host passes.",
+      "files": [
+        {
+          "path": "report-file.js",
+          "content": {
+            "$file": "wrong/starts-with-the-host/report-file.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "signs-what-it-parsed",
+      "why": "Signs the body after reading and writing it as JSON, so an extra space makes the signature wrong.",
+      "files": [
+        {
+          "path": "signature.js",
+          "content": {
+            "$file": "wrong/signs-what-it-parsed/signature.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-secret-counts",
+      "why": "Takes an empty place in LAB_SECRETS for a secret.",
+      "files": [
+        {
+          "path": "signature.js",
+          "content": {
+            "$file": "wrong/empty-secret-counts/signature.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "report-comes-in",
+      "hidden": false,
+      "title": {
+        "en": "A signed message brings the report",
+        "hg": "Sign kiya message report laata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The message is signed with the secret from LAB_SECRETS and names the lab's own address.",
+            "hg": "Message LAB_SECRETS ke secret se sign hai aur lab ka hi address deta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stored": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://archive.lab.example/2026/knee.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://archive.lab.example/2026/knee.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "patient": "Asha",
+              "text": "Asha: haemoglobin 13.1"
+            },
+            {
+              "patient": "Ravi",
+              "text": "Ravi: left knee, no break"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stored": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-from-the-lab",
+      "hidden": false,
+      "title": {
+        "en": "The old secret, a wrong one, none",
+        "hg": "Purana secret, galat secret, kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2026",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The secret of 2026 has reached a stranger. A message signed with it must be refused.",
+            "hg": "2026 wala secret kisi anjaan tak pahunch gaya hai. Usse sign kiya message mana hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "There is no signature: 401.",
+            "hg": "Signature hai hi nahi: 401."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "from-the-lab"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This is no signature at all: 401, and not a fault of the server.",
+            "hg": "Ye signature hai hi nahi: 401, server ka fault nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/sugar.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The body was changed after it was signed.",
+            "hg": "Body sign hone ke baad badli gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A bad address must not be asked at all, not even once.",
+            "hg": "Bura address ek baar bhi poocha nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "source",
+          "file": "signature.js",
+          "lacks": "clinic-and-lab",
+          "say": {
+            "en": "The secret still stands in the code of signature.js.",
+            "hg": "Secret abhi bhi signature.js ke code me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-secrets",
+      "hidden": false,
+      "title": {
+        "en": "While the secret changes, both count",
+        "hg": "Secret badalte waqt dono chalte hain"
+      },
+      "env": {
+        "LAB_SECRETS": "clinic-and-lab-2028,clinic-and-lab-2027"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2028",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/r/sugar.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/r/sugar.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "LAB_SECRETS holds two secrets now. The second one counts too.",
+            "hg": "LAB_SECRETS me ab do secrets hain. Doosra bhi chalta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2026",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2028,clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "other-addresses",
+      "hidden": false,
+      "title": {
+        "en": "Only the lab's addresses",
+        "hg": "Sirf lab ke address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"http://cabinet.internal/keys\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"http://cabinet.internal/keys\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://pharmacy.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://pharmacy.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"http://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"http://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example:8443/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example:8443/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A bad address must not be asked at all, not even once.",
+            "hg": "Bura address ek baar bhi poocha nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "the-file-has-moved",
+      "hidden": false,
+      "title": {
+        "en": "The lab's file has moved",
+        "hg": "Lab ki file doosri jagah hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The lab answers with a redirect to /r/blood.txt. That is still the lab, so follow it.",
+            "hg": "Lab /r/blood.txt par redirect karti hai. Wo bhi lab hi hai, isliye uske peeche jao."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/keys.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/keys.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The first address is the lab's, but it sends us to another one. The rules hold for that one too.",
+            "hg": "Pehla address lab ka hai, par wo hume doosre par bhejta hai. Niyam us par bhi lagte hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "body",
+          "lacks": "cabinet",
+          "say": {
+            "en": "Our server has asked the machine in our own building.",
+            "hg": "Hamare server ne hamari hi building ki machine se poocha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "patient": "Asha",
+              "text": "Asha: haemoglobin 13.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alike-addresses",
+      "hidden": true,
+      "title": {
+        "en": "Addresses that only look like the lab's",
+        "hg": "Address jo sirf lab jaise dikhte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example.pharmacy.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example.pharmacy.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example@cabinet.internal/keys\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example@cabinet.internal/keys\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://asha@files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://asha@files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://cabinet.internal/keys?from=https://files.lab.example\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://cabinet.internal/keys?from=https://files.lab.example\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"https://old-files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"https://old-files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-6\",\"patient\":\"Asha\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-6\",\"patient\":\"Asha\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-7\",\"patient\":\"Asha\",\"url\":\"https://:word@files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-7\",\"patient\":\"Asha\",\"url\":\"https://:word@files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A bad address must not be asked at all, not even once.",
+            "hg": "Bura address ek baar bhi poocha nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "a-longer-way",
+      "hidden": true,
+      "title": {
+        "en": "More redirects, and a lab that fails",
+        "hg": "Aur redirects, aur lab jo fail hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/walk/3\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/walk/3\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Three redirects are allowed, also short ones.",
+            "hg": "Teen redirect chalte hain, chhote wale bhi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/walk/4\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/walk/4\"}"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "Four redirects are one too many: 502.",
+            "hg": "Chaar redirect ek zyada hai: 502."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/stairs\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/stairs\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/plain.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-4\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/plain.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "This address breaks one of the rules, so the answer is 422.",
+            "hg": "Ye address ek niyam todta hai, isliye jawab 422 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "body",
+          "lacks": "cabinet",
+          "say": {
+            "en": "Our server has asked the machine in our own building.",
+            "hg": "Hamare server ne hamari hi building ki machine se poocha hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "http:",
+          "say": {
+            "en": "A redirect to http was followed.",
+            "hg": "http wale redirect ke peeche gaye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/late.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/late.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "The address is fine, but the lab gives no file: 502.",
+            "hg": "Address theek hai, par lab file nahi de rahi: 502."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-6\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/nowhere\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-6\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/new/nowhere\"}"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "The address is fine, but the lab gives no file: 502.",
+            "hg": "Address theek hai, par lab file nahi de rahi: 502."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-7\",\"patient\":\"Asha\",\"url\":\"https://archive.lab.example/asleep\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-7\",\"patient\":\"Asha\",\"url\":\"https://archive.lab.example/asleep\"}"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "The address is fine, but the lab gives no file: 502.",
+            "hg": "Address theek hai, par lab file nahi de rahi: 502."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "patient": "Ravi",
+              "text": "Ravi: sugar 96"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/new/knee.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-5\",\"patient\":\"Ravi\",\"url\":\"https://files.lab.example/new/knee.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "as-it-came",
+      "hidden": true,
+      "title": {
+        "en": "The body as it came, other settings",
+        "hg": "Body jaisi aayi, doosri settings"
+      },
+      "env": {
+        "LAB_SECRETS": " clinic-and-archive-2028 , clinic-and-archive-2027",
+        "LAB_HOSTS": "archive.lab.example"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-archive-2028",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{ \"id\":\"m-1\",\n  \"patient\":  \"रवि\", \"url\":\"https://archive.lab.example/2026/knee.txt\" }\n",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{ \"id\":\"m-1\",\n  \"patient\":  \"रवि\", \"url\":\"https://archive.lab.example/2026/knee.txt\" }\n"
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This body has spaces, line ends and Hindi letters of its own, and the signature is made over exactly these bytes.",
+            "hg": "Is body me apne spaces, nayi lines aur Hindi akshar hain, aur signature theek inhi bytes par bana hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stored": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "patient": "रवि",
+              "text": "Ravi: left knee, no break"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-archive-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-2\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "In this check LAB_HOSTS holds only archive.lab.example.",
+            "hg": "Is check me LAB_HOSTS me sirf archive.lab.example hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2027",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://archive.lab.example/2026/knee.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-3\",\"patient\":\"Asha\",\"url\":\"https://archive.lab.example/2026/knee.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "https://archive.lab.example/2026/knee.txt"
+          ]
+        },
+        {
+          "expect": "log",
+          "lacks": "clinic-and-archive"
+        }
+      ]
+    },
+    {
+      "id": "no-secret-no-trust",
+      "hidden": true,
+      "title": {
+        "en": "No secret in the settings",
+        "hg": "Settings me koi secret nahi"
+      },
+      "env": {
+        "LAB_SECRETS": ","
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "LAB_SECRETS is empty but for a comma, so nobody can prove that he is the lab. An empty text is no secret.",
+            "hg": "LAB_SECRETS me bas ek comma hai, isliye koi sabit nahi kar sakta ki wo lab hai. Khaali text secret nahi hota."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/sign?with=clinic-and-lab-2026",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}",
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json",
+            "x-lab-signature": "{{sig}}"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/report-ready",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"id\":\"m-1\",\"patient\":\"Asha\",\"url\":\"https://files.lab.example/r/blood.txt\"}"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/bench/asked"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A bad address must not be asked at all, not even once.",
+            "hg": "Bura address ek baar bhi poocha nahi jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/reports"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-back-after-login",
+    "web-clinic-report-shelf"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report taiyar hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do files, do sawaal: ye kisne bheja, aur ye hume kahan bhejta hai? signature.js se shuru karo. Lab ne kaunse bytes sign kiye, aur tum kaunse karte ho?",
+        "Khaali LAB_SECRETS socho: split kya deta hai? Address ke liye URL class se uske hisse karwao, aur har hisse ko poora milao.",
+        "Ek function likho jo address aur base le, aur allowed URL de ya BadAddress throw kare. Use har get se pehle bulao, ek loop me jo redirects ginta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

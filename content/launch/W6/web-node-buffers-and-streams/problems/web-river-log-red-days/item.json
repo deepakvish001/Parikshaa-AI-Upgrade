@@ -1,0 +1,339 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-river-log-red-days",
+  "version": 1,
+  "title": "The longest run of red days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "streams",
+      "files"
+    ],
+    "patterns": [
+      "read-line-by-line"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 5
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own river log, its format, the year that is written on the spot, checks and editorial; the common idea of reading a big file line by line with a running state is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "On paper, go down the log with one finger that never moves back up. What do you have to write beside it to know the answer at the end?",
+    "The file must come to you in small parts, and Node has a module that turns those parts into whole lines. Never hold more than one line and a few numbers.",
+    "Keep four things: the day you are in, whether it is red yet, the run going on now, the best run so far. A new day ends the run if the day before was not red; a day's first high reading makes the run one longer, and you compare it with the best right there."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node --max-old-space-size=16 main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "red-days.js",
+        "content": {
+          "$file": "start/red-days.js"
+        }
+      },
+      {
+        "path": "july.txt",
+        "content": {
+          "$file": "start/july.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "year.js",
+        "content": {
+          "$file": "start/year.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "red-days.js",
+      "content": {
+        "$file": "reference/red-days.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reads-it-whole",
+      "why": "Reads the whole file and splits it, so the year does not fit into the memory.",
+      "files": [
+        {
+          "path": "red-days.js",
+          "content": {
+            "$file": "wrong/reads-it-whole/red-days.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-its-own-lines",
+      "why": "Splits each piece of the file on its own, so a reading that is cut between two pieces becomes two wrong ones.",
+      "files": [
+        {
+          "path": "red-days.js",
+          "content": {
+            "$file": "wrong/cuts-its-own-lines/red-days.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-the-last-run",
+      "why": "Compares a run only when a day that is not red ends it, so a run that lasts to the end of the log is lost.",
+      "files": [
+        {
+          "path": "red-days.js",
+          "content": {
+            "$file": "wrong/forgets-the-last-run/red-days.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-the-later-run",
+      "why": "Takes the later of two runs of the same length.",
+      "files": [
+        {
+          "path": "red-days.js",
+          "content": {
+            "$file": "wrong/takes-the-later-run/red-days.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "july",
+      "hidden": false,
+      "title": {
+        "en": "The log of july.txt",
+        "hg": "july.txt ka log"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "july.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "longest red run: 2, from 2026-07-03",
+          "say": {
+            "en": "Red are the 1st, 3rd and 4th of July. Only the 3rd and 4th stand in a row.",
+            "hg": "July ki 1, 3 aur 4 tareekh red hain. Lagataar sirf 3 aur 4 hain."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-red-day",
+      "hidden": false,
+      "title": {
+        "en": "A log without a red day",
+        "hg": "Log jisme koi red day nahi"
+      },
+      "files": {
+        "winter.txt": "day 2026-01-10\n-210\n-205\nday 2026-01-11\n0\n-1\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "winter.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "no red day",
+          "say": {
+            "en": "0 is exactly at the mark, not above it. Without a red day the answer is { days: 0, from: null }.",
+            "hg": "0 theek mark par hai, upar nahi. Koi red day na ho to jawab { days: 0, from: null } hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "whole-year",
+      "hidden": false,
+      "title": {
+        "en": "A year of readings",
+        "hg": "Saal bhar ki readings"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "year.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program did not reach the end of year.txt. If its messages speak of the heap, too many lines were in memory at once.",
+            "hg": "Program year.txt ke end tak nahi pahuncha. Agar uske messages me heap ki baat hai, to memory me ek saath bahut saari lines thi."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "longest red run: 9, from 2026-07-19",
+          "say": {
+            "en": "The year's longest run is 9 days, from 2026-07-19. If only long logs go wrong, look at what happens to a line where one piece of the file ends and the next begins.",
+            "hg": "Saal ka sabse lamba run 9 din ka hai, 2026-07-19 se. Agar sirf lambe log galat aate hain, to dekho us line ka kya hota hai jahan file ka ek tukda khatam aur agla shuru hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "until-the-end",
+      "hidden": true,
+      "title": {
+        "en": "The longest run lasts to the last line",
+        "hg": "Sabse lamba run aakhri line tak chalta hai"
+      },
+      "files": {
+        "august.txt": "day 2026-08-27\n4\nday 2026-08-28\n-2\nday 2026-08-29\n-9\n7\nday 2026-08-30\n2\n2\nday 2026-08-31\n-1\n11"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "august.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "longest red run: 3, from 2026-08-29",
+          "say": {
+            "en": "The log ends while the river is still red, and its last line has no end. That run counts too.",
+            "hg": "Log tab khatam hota hai jab nadi abhi red hai, aur aakhri line ke baad kuch nahi hai. Wo run bhi ginta hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "equal-runs",
+      "hidden": true,
+      "title": {
+        "en": "Two equal runs, and a day without readings",
+        "hg": "Do barabar runs, aur bina reading ka din"
+      },
+      "files": {
+        "june.txt": "day 2026-06-10\n1\nday 2026-06-11\n1\nday 2026-06-12\nday 2026-06-13\n6\n\nday 2026-06-14\n\n8\nday 2026-06-15\n-3\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "june.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "longest red run: 2, from 2026-06-10",
+          "say": {
+            "en": "The 12th has no readings, so it ends the first run. Both runs have 2 days, and the earlier one counts.",
+            "hg": "12 tareekh ki koi reading nahi, isliye pehla run wahin khatam. Dono runs 2 din ke hain, aur pehle wala ginta hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "windows-lines",
+      "hidden": true,
+      "title": {
+        "en": "Lines that end in \\r\\n",
+        "hg": "Lines jo \\r\\n par khatam hoti hain"
+      },
+      "files": {
+        "office.txt": "day 2026-09-01\r\n-5\r\nday 2026-09-02\r\n3\r\n\r\n-1\r\nday 2026-09-03\r\n9\r\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "office.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "longest red run: 2, from 2026-09-02"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Red days ka sabse lamba run",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaagaz par log me ek ungli se neeche jao, jo kabhi wapas upar na jaaye. End me jawab pata ho, iske liye uske paas kya likhna padega?",
+        "File tumhare paas chhote hisson me aani chahiye, aur Node me ek module hai jo un hisson se poori lines banata hai. Ek line aur kuch numbers se zyada kabhi mat rakho.",
+        "Chaar cheezein rakho: abhi kaun sa din hai, wo red hua ya nahi, abhi chal raha run, ab tak ka best run. Naya din run ko khatam karta hai agar pichhla din red nahi tha; din ki pehli oonchi reading run ko ek badhati hai, aur wahin use best se compare karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

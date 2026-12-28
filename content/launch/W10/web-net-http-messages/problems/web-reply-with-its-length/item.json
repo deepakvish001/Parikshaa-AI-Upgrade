@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-reply-with-its-length",
+  "version": 1,
+  "title": "The tiffin menu goes out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "http",
+      "strings"
+    ],
+    "patterns": [
+      "message-formatting",
+      "utf-8-byte-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, texts and tests; the idea is how an HTTP/1.1 response is written, with its Content-Length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of replies. Each reply has: a line `method status reason`; a line with `h`, the number of given headers; `h` lines `Name: value`; one line with the body as a JSON string.",
+  "output_format": "For every reply one line: the returned string in JSON form, as `JSON.stringify` writes it.",
+  "constraints": "- `1 ≤ t ≤ 300`, `0 ≤ h ≤ 8`\n- `200 ≤ status ≤ 599`, the method is `GET`, `HEAD`, `POST`, `PUT` or `DELETE`\n- The reason has one or more words; no given header is named `Content-Length`\n- A body may hold line ends and quotes; all bodies of one test have at most 40000 characters together",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 200,
+      "max": 599
+    },
+    {
+      "name": "body",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A reply is never empty; an empty body has Content-Length 0.",
+    "case": "Names, values, the reason and the body are copied exactly as given."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-string-units.js"
+      },
+      "expect": "WA",
+      "why": "Uses the string's length, which counts a rupee sign as 1 and not as its 3 bytes."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-three-bytes-at-most.js"
+      },
+      "expect": "WA",
+      "why": "Counts 1, 2 or 3 bytes for each piece of the string, so an emoji, which is two pieces, gets 6 and not 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-head-has-length-zero.js"
+      },
+      "expect": "WA",
+      "why": "Writes the length 0 for HEAD because nothing is sent, but the length is that of the body a GET would get."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-length-with-no-content.js"
+      },
+      "expect": "WA",
+      "why": "Still names a length for 204 and 304 and only drops the body."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nGET 200 OK\n1\nContent-Type: text/plain\n\"chai 10\"\nPOST 201 Created\n0\n\"₹40 🍛\"\n",
+          "expected": "\"HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nContent-Length: 7\\r\\n\\r\\nchai 10\"\n\"HTTP/1.1 201 Created\\r\\nContent-Length: 10\\r\\n\\r\\n₹40 🍛\"\n",
+          "explanation": "`chai 10` is 7 bytes. In the second body `₹` takes 3 bytes, `4`, `0` and the space 1 each, and `🍛` 4: together 10."
+        },
+        {
+          "input": "2\nHEAD 200 OK\n1\nX-Day: Monday\n\"é\"\nGET 304 Not Modified\n1\nETag: \"m-14\"\n\"old menu\"\n",
+          "expected": "\"HTTP/1.1 200 OK\\r\\nX-Day: Monday\\r\\nContent-Length: 2\\r\\n\\r\\n\"\n\"HTTP/1.1 304 Not Modified\\r\\nETag: \\\"m-14\\\"\\r\\n\\r\\n\"\n",
+          "explanation": "`HEAD` gets the length 2 of `é` but not the body. The `304` reply has neither a length nor a body."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nGET 200 OK\n0\n\"\"\n",
+          "note": "an empty body still has a length"
+        },
+        {
+          "input": "1\nPUT 200 OK\n0\n\"a\"\n",
+          "note": "one letter, no headers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nGET 200 OK\n0\n\"~\"\nGET 200 OK\n0\n\"߿\"\nGET 200 OK\n0\n\"ࠀ\"\nGET 200 OK\n0\n\"𐀀\"\n",
+          "note": "characters at both sides of every byte size"
+        },
+        {
+          "input": "2\nDELETE 599 Kitchen Closed For Today\n8\nA: 1\nA: 1\nb: x: y\nC: \"q\"\nD: d\nE: ₹\nF: f,g\nG: g\n\"x\"\nGET 200 OK\n0\n\"z\"\n",
+          "note": "eight headers, the same name twice, statuses at the ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nHEAD 200 OK\n0\n\"\"\nHEAD 204 No Content\n0\n\"not sent\"\nHEAD 304 Not Modified\n1\nETag: \"a\"\n\"not sent ₹\"\n",
+          "note": "HEAD with an empty body, HEAD with 204 and with 304"
+        },
+        {
+          "input": "2\nGET 200 OK\n0\n\"one\\ntwo\\r\\n\\r\\nthree\"\nGET 200 OK\n0\n\"say \\\"chai\\\" \\\\ tea\"\n",
+          "note": "the body holds line ends, quotes and a backslash"
+        },
+        {
+          "input": "3\nGET 200 OK\n0\n\"👨‍👩‍👧\"\nGET 200 OK\n0\n\"नमस्ते\"\nGET 404 Not Found\n0\n\"é\"\n",
+          "note": "joined emoji and marks that sit on a letter"
+        },
+        {
+          "input": "4\nGET 203 Fine\n0\n\"₹\"\nGET 205 Reset Content\n0\n\"\"\nGET 303 See Other\n1\nLocation: /menu\n\"go\"\nGET 305 Old\n0\n\"🍵\"\n",
+          "note": "statuses near the two special ones do carry a body"
+        },
+        {
+          "input": "2\nDELETE 204 No Content\n2\nX-Box: empty\nDate: today\n\"🍱🍱\"\nPOST 204 No Content\n0\n\"\"\n",
+          "note": "204 with a header and an emptied tiffin box"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nGET 200 OK\n0\n\" menu \"\nHEAD 500 Internal Server Error\n0\n\" \"\n",
+          "note": "spaces at the ends of the body stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "bare"
+        ],
+        [
+          14,
+          30,
+          6,
+          "head"
+        ],
+        [
+          15,
+          20,
+          10,
+          "big"
+        ],
+        [
+          16,
+          20,
+          10,
+          "wide"
+        ],
+        [
+          17,
+          20,
+          9,
+          "edge"
+        ],
+        [
+          18,
+          20,
+          9,
+          "ascii"
+        ],
+        [
+          19,
+          10,
+          12,
+          "headers"
+        ],
+        [
+          20,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          21,
+          40,
+          4,
+          "edge"
+        ],
+        [
+          22,
+          40,
+          5,
+          "big"
+        ],
+        [
+          23,
+          40,
+          6,
+          "bare"
+        ],
+        [
+          24,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          9000,
+          "large"
+        ],
+        [
+          32,
+          6,
+          1500,
+          "large"
+        ],
+        [
+          33,
+          100,
+          80,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          300,
+          25,
+          "big"
+        ],
+        [
+          42,
+          300,
+          30,
+          "edge"
+        ],
+        [
+          43,
+          300,
+          30,
+          "head"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Collect the lines in a list first. Which parts are always there, and which depend on the method and the status?",
+    "`body.length` in JavaScript counts neither bytes nor characters exactly: `₹` counts 1 and `🍛` counts 2.",
+    "`Buffer.byteLength(body, \"utf8\")` gives the count of bytes. Decide \"does the length go out?\" and \"does the body go out?\" as two separate questions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk over the characters of the body and add 1, 2, 3 or 4 by the size of each code point."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Let the built-in byte count do the work, join the head lines with line ends and add the body only when it may go out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The characters of a short menu stand in a row, and under them a tray of bytes. The mark moves from character to character, and each one drops one to four coloured bytes into the tray while the count of bytes climbs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Menu","hi-Latn":"Menu"},"values":[{"en":"with cups","hi-Latn":"cups ke saath"},{"en":"with cafe","hi-Latn":"cafe ke saath"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The body has 7 characters. How many bytes will it be on the way?","hi-Latn":"Body mein 7 characters hain. Raaste par ye kitne bytes honge?"},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],[null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"0"},{"label":"Bytes","value":"0","tone":"main"}]},{"caption":{"en":"Character 1 takes 3 bytes: E0 A4 95. So far 3.","hi-Latn":"Character 1 mein 3 byte hain: E0 A4 95. Ab tak 3."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3",null,null,null,null,null,null]],"tones":[["main","mute","mute","mute","mute","mute","mute"],["main","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","","","","",""],["","","","","","","",""]],"tones":[["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"1"},{"label":"Bytes","value":"3","tone":"main"}]},{"caption":{"en":"Character 2 takes 3 bytes: E0 A4 AA. So far 6.","hi-Latn":"Character 2 mein 3 byte hain: E0 A4 AA. Ab tak 6."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3",null,null,null,null,null]],"tones":[["second","main","mute","mute","mute","mute","mute"],["second","main","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","",""],["","","","","","","",""]],"tones":[["second","second","second","main","main","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"2"},{"label":"Bytes","value":"6","tone":"main"}]},{"caption":{"en":"Character 3 takes 1 byte: 20. So far 7.","hi-Latn":"Character 3 mein 1 byte hain: 20. Ab tak 7."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1",null,null,null,null]],"tones":[["second","second","main","mute","mute","mute","mute"],["second","second","main","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20",""],["","","","","","","",""]],"tones":[["second","second","second","second","second","second","main",null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"3"},{"label":"Bytes","value":"7","tone":"main"}]},{"caption":{"en":"Character 4 takes 3 bytes: E2 82 B9. So far 10.","hi-Latn":"Character 4 mein 3 byte hain: E2 82 B9. Ab tak 10."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1","3",null,null,null]],"tones":[["second","second","second","main","mute","mute","mute"],["second","second","second","main","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20","E2"],["82","B9","","","","","",""]],"tones":[["second","second","second","second","second","second","second","main"],["main","main",null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"4"},{"label":"Bytes","value":"10","tone":"main"}]},{"caption":{"en":"Character 5 takes 1 byte: 39. So far 11.","hi-Latn":"Character 5 mein 1 byte hain: 39. Ab tak 11."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1","3","1",null,null]],"tones":[["second","second","second","second","main","mute","mute"],["second","second","second","second","main","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20","E2"],["82","B9","39","","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","main",null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"5"},{"label":"Bytes","value":"11","tone":"main"}]},{"caption":{"en":"Character 6 takes 1 byte: 20. So far 12.","hi-Latn":"Character 6 mein 1 byte hain: 20. Ab tak 12."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1","3","1","1",null]],"tones":[["second","second","second","second","second","main","mute"],["second","second","second","second","second","main","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20","E2"],["82","B9","39","20","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","second","main",null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"6"},{"label":"Bytes","value":"12","tone":"main"}]},{"caption":{"en":"Character 7 takes 4 bytes: F0 9F 8D B5. So far 16.","hi-Latn":"Character 7 mein 4 byte hain: F0 9F 8D B5. Ab tak 16."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1","3","1","1","4"]],"tones":[["second","second","second","second","second","second","main"],["second","second","second","second","second","second","main"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20","E2"],["82","B9","39","20","F0","9F","8D","B5"]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","second","second","main","main","main","main"]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"7"},{"label":"Bytes","value":"16","tone":"main"}]},{"caption":{"en":"All counted. The reply says: Content-Length: 16.","hi-Latn":"Sab gin liya. Reply mein likha jaata hai: Content-Length: 16."},"panels":[{"type":"cells","rows":[["क","प","_","₹","9","_","🍵"],["3","3","1","3","1","1","4"]],"tones":[["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["E0","A4","95","E0","A4","AA","20","E2"],["82","B9","39","20","F0","9F","8D","B5"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good","good","good","good","good"]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"7"},{"label":"Bytes","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"The body has 8 characters. How many bytes will it be on the way?","hi-Latn":"Body mein 8 characters hain. Raaste par ye kitne bytes honge?"},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"0"},{"label":"Bytes","value":"0","tone":"main"}]},{"caption":{"en":"Character 1 takes 1 byte: 43. So far 1.","hi-Latn":"Character 1 mein 1 byte hain: 43. Ab tak 1."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1",null,null,null,null,null,null,null]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute"],["main","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","","","","","","",""],["","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"1"},{"label":"Bytes","value":"1","tone":"main"}]},{"caption":{"en":"Character 2 takes 1 byte: 61. So far 2.","hi-Latn":"Character 2 mein 1 byte hain: 61. Ab tak 2."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1",null,null,null,null,null,null]],"tones":[["second","main","mute","mute","mute","mute","mute","mute"],["second","main","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","","","","","",""],["","","","","","","",""]],"tones":[["second","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"2"},{"label":"Bytes","value":"2","tone":"main"}]},{"caption":{"en":"Character 3 takes 1 byte: 66. So far 3.","hi-Latn":"Character 3 mein 1 byte hain: 66. Ab tak 3."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1",null,null,null,null,null]],"tones":[["second","second","main","mute","mute","mute","mute","mute"],["second","second","main","mute","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","","","","",""],["","","","","","","",""]],"tones":[["second","second","main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"3"},{"label":"Bytes","value":"3","tone":"main"}]},{"caption":{"en":"Character 4 takes 2 bytes: C3 A9. So far 5.","hi-Latn":"Character 4 mein 2 byte hain: C3 A9. Ab tak 5."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2",null,null,null,null]],"tones":[["second","second","second","main","mute","mute","mute","mute"],["second","second","second","main","mute","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","","",""],["","","","","","","",""]],"tones":[["second","second","second","main","main",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"4"},{"label":"Bytes","value":"5","tone":"main"}]},{"caption":{"en":"Character 5 takes 1 byte: 20. So far 6.","hi-Latn":"Character 5 mein 1 byte hain: 20. Ab tak 6."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2","1",null,null,null]],"tones":[["second","second","second","second","main","mute","mute","mute"],["second","second","second","second","main","mute","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","20","",""],["","","","","","","",""]],"tones":[["second","second","second","second","second","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"5"},{"label":"Bytes","value":"6","tone":"main"}]},{"caption":{"en":"Character 6 takes 3 bytes: E2 82 B9. So far 9.","hi-Latn":"Character 6 mein 3 byte hain: E2 82 B9. Ab tak 9."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2","1","3",null,null]],"tones":[["second","second","second","second","second","main","mute","mute"],["second","second","second","second","second","main","mute","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","20","E2","82"],["B9","","","","","","",""]],"tones":[["second","second","second","second","second","second","main","main"],["main",null,null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"6"},{"label":"Bytes","value":"9","tone":"main"}]},{"caption":{"en":"Character 7 takes 1 byte: 32. So far 10.","hi-Latn":"Character 7 mein 1 byte hain: 32. Ab tak 10."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2","1","3","1",null]],"tones":[["second","second","second","second","second","second","main","mute"],["second","second","second","second","second","second","main","mute"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","20","E2","82"],["B9","32","","","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","main",null,null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"7"},{"label":"Bytes","value":"10","tone":"main"}]},{"caption":{"en":"Character 8 takes 1 byte: 30. So far 11.","hi-Latn":"Character 8 mein 1 byte hain: 30. Ab tak 11."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2","1","3","1","1"]],"tones":[["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","20","E2","82"],["B9","32","30","","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","main",null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"8"},{"label":"Bytes","value":"11","tone":"main"}]},{"caption":{"en":"All counted. The reply says: Content-Length: 11.","hi-Latn":"Sab gin liya. Reply mein likha jaata hai: Content-Length: 11."},"panels":[{"type":"cells","rows":[["C","a","f","é","_","₹","2","0"],["1","1","1","2","1","3","1","1"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good","good","good","good","good"]],"title":{"en":"Body (_ is a space), bytes of each","hi-Latn":"Body (_ matlab space), har ek ke bytes"}},{"type":"cells","rows":[["43","61","66","C3","A9","20","E2","82"],["B9","32","30","","","","",""]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good",null,null,null,null,null]],"title":{"en":"What travels: bytes","hi-Latn":"Jo raaste par jaata hai: bytes"}}],"readouts":[{"label":"Characters","value":"8"},{"label":"Bytes","value":"11","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the number in `Content-Length` count, and which replies carry no body?",
+    "back": "Bytes of the body as it travels, not characters: `₹` is 3 in UTF-8. Replies to HEAD, and 204 and 304, have no body; the reply to HEAD may still name the length a GET would get."
+  },
+  "related": [
+    "web-canteen-order-as-text",
+    "web-labels-on-the-envelope",
+    "web-many-answers-one-pipe",
+    "web-dhaba-name-inside-link"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin menu bhejna hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, replies ki ginti. Har reply mein: ek line `method status reason`; ek line mein `h`, diye hue headers ki ginti; `h` lines `Name: value`; ek line mein body, JSON string ke roop mein.",
+      "output_format": "Har reply ke liye ek line: return ki hui string JSON roop mein, jaise `JSON.stringify` likhta hai.",
+      "constraints": "- `1 ≤ t ≤ 300`, `0 ≤ h ≤ 8`\n- `200 ≤ status ≤ 599`, method `GET`, `HEAD`, `POST`, `PUT` ya `DELETE` hai\n- Reason mein ek ya zyada words hain; kisi diye hue header ka naam `Content-Length` nahi hai\n- Body mein line end aur quotes ho sakte hain; ek test ki saari bodies milakar zyada se zyada 40000 characters ki hain",
+      "statement_rules": {
+        "output_when_empty": "Reply kabhi khaali nahi hota; khaali body ka Content-Length 0 hai.",
+        "case": "Names, values, reason aur body bilkul waise hi copy hote hain jaise diye gaye."
+      },
+      "hints": [
+        "Pehle lines ko ek list mein jama karo. Kaunse parts hamesha hote hain, aur kaunse method aur status par tike hain?",
+        "JavaScript mein `body.length` na bytes ginta hai na theek se characters: `₹` ka 1 aur `🍛` ka 2.",
+        "`Buffer.byteLength(body, \"utf8\")` bytes ki ginti deta hai. \"Kya length jaayegi?\" aur \"kya body jaayegi?\" ko do alag alag sawaal maan kar faisla karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Body ke har character par jao aur uske code point ke size se 1, 2, 3 ya 4 jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bytes built-in function se gino, upar ki lines ko line end se jodo, aur body tabhi lagao jab use jaana ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`chai 10` 7 bytes hai. Doosri body mein `₹` 3 bytes leta hai, `4`, `0` aur space 1 har ek, aur `🍛` 4: kul 10."
+            },
+            {
+              "explanation": "`HEAD` ko `é` ki length 2 milti hai par body nahi. `304` reply mein na length hai na body."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhote menu ke characters ek line mein hain, aur neeche bytes ki tray hai. Nishaan ek ek character par jaata hai, aur har character ek se chaar rangeen bytes tray mein daalta hai jabki bytes ki ginti badhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`Content-Length` ka number kya ginta hai, aur kin replies mein body nahi hoti?",
+        "back": "Raaste par jaane wali body ke bytes, characters nahi: `₹` UTF-8 mein 3 hai. HEAD ke reply, aur 204 aur 304, mein body nahi hoti; HEAD ka reply phir bhi wo length likh sakta hai jo GET ko milti."
+      }
+    }
+  }
+}

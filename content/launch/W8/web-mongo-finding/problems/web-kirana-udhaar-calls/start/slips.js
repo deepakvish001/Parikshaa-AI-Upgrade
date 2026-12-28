@@ -1,0 +1,19 @@
+// Slips looked at, and not paid yet.
+export async function unpaid(slips) {
+  return slips.find().toArray();
+}
+
+// Old slips that nobody has looked at.
+export async function unchecked(slips) {
+  return slips.find().toArray();
+}
+
+// Slips whose customer gets a call today. `before` is a Date.
+export async function toCall(slips, before) {
+  return slips.find().toArray();
+}
+
+// Slips that are not over this many paise. `limit` is a number.
+export async function notOver(slips, limit) {
+  return slips.find().toArray();
+}

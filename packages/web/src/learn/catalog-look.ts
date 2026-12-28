@@ -116,6 +116,27 @@ const BY_GROUP: Readonly<Record<string, Look>> = {
   "plan-contest": look("l1", "green"),
 };
 
+/**
+ * A stage of Web Problems, by what its title names, in either language: its number (`web-w6`) changes when stages are put
+ * in another order.
+ */
+const BY_STAGE: readonly (readonly [RegExp, Look])[] = [
+  [/internet/i, look("cn", "teal")],
+  [/html/i, look("code", "blue")],
+  [/css/i, look("patterns", "pink")],
+  [/\bdom\b/i, look("js", "gold")],
+  [/component/i, look("design", "orange")],
+  [/typescript/i, look("strings", "sky")],
+  [/react/i, look("graph", "violet")],
+  [/node/i, look("first", "green")],
+  [/express/i, look("server", "blue")],
+  [/mongo/i, look("dbms", "teal")],
+  [/next/i, look("rocket", "navy")],
+  [/login/i, look("lock", "gold")],
+  [/bug/i, look("search", "red")],
+];
+export const webStageLook = (title: string): Look => BY_STAGE.find(([words]) => words.test(title))?.[1] ?? look("window", "teal");
+
 /** The colour the staff gave a card (console, Catalog), for one of their own. */
 const BY_TONE: Readonly<Record<CoverTone, Tone>> = { pen: "blue", teal: "teal", coin: "gold", ai: "violet" };
 

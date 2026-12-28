@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-four-letters-for-three-bytes",
+  "version": 1,
+  "title": "The code sheet of the school bell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "strings",
+      "http"
+    ],
+    "patterns": [
+      "base64",
+      "bit-regrouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the code is Base64 as in RFC 4648, section 4.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is `E \"text\"` (write this text as a code) or `D \"code\"` (read this code back). Only the first and the last double quote of a line are taken off.",
+  "output_format": "For every line one line: the code or the text, between double quotes.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- all texts and codes together have at most `600000` characters\n- a text holds spaces and visible characters of any script, never two spaces side by side, and may be empty\n- every code is right and stands for such a text",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "kind",
+      "type": "char"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 600000,
+      "note": "stands between double quotes; the total over all lines is at most 600000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text gives an empty code and the other way round: print two double quotes.",
+    "case": "Capital and small letters of a code are different letters."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-two-signs.js"
+      },
+      "expect": "WA",
+      "why": "Writes `==` after every short group, also when the group had two bytes and needs three letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-letters-of-the-link-form.js"
+      },
+      "expect": "WA",
+      "why": "Uses `-` and `_` for 62 and 63, as another form of Base64 does that is made for links."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-filling.js"
+      },
+      "expect": "WA",
+      "why": "Reads `=` as a letter with the value 0, so zero bytes stay at the end of the text."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-seven-bits-are-enough.js"
+      },
+      "expect": "WA",
+      "why": "Gives every byte only 7 bits of room when reading back, which works for the English keyboard and breaks every other letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nE \"Prayer\"\nE \"Tea 4\"\nD \"R28=\"\n",
+          "expected": "\"UHJheWVy\"\n\"VGVhIDQ=\"\n\"Go\"\n",
+          "explanation": "`Prayer` has 6 bytes, two full groups, so 8 letters. `Tea 4` has 5 bytes: a full group, then 2 bytes that make 3 letters and one `=`. In `R28=` three letters stand for 2 bytes, 71 and 111, and that is `Go`."
+        },
+        {
+          "input": "3\nE \"₹5\"\nE \"\"\nD \"SG9saSE=\"\n",
+          "expected": "\"4oK5NQ==\"\n\"\"\n\"Holi!\"\n",
+          "explanation": "The sign `₹` alone is the three bytes 226, 130, 185, one full group. The digit `5` is one more byte, so two letters and `==`. The empty text has the empty code."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nE \"a\"\n",
+          "note": "one byte"
+        },
+        {
+          "input": "1\nD \"\"\n",
+          "note": "nothing to read back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nE \"x\"\nE \"xy\"\nE \"xyz\"\nE \"xyzw\"\nD \"eA==\"\nD \"eHk=\"\nD \"eHl6\"\nD \"eHl6dw==\"\n",
+          "note": "one, two, three and four bytes, both ways"
+        },
+        {
+          "input": "4\nE \"~\"\nE \"é\"\nE \"₹\"\nE \"🍛\"\n",
+          "note": "letters of one, two, three and four bytes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nE \"??>>\"\nE \"~~~\"\nD \"Pz8/Pj4+\"\nD \"fn5+\"\n",
+          "note": "the letters with the numbers 62 and 63"
+        },
+        {
+          "input": "4\nD \"4KSY4KSC4KSf4KWA\"\nD \"8J+UlA==\"\nD \"w6k=\"\nD \"4oK5MTA=\"\n",
+          "note": "bytes over 127 read back"
+        },
+        {
+          "input": "3\nE \"UHJheWVy\"\nE \"====\"\nD \"PQ==\"\n",
+          "note": "a text that looks like a code"
+        },
+        {
+          "input": "4\nE \" bell \"\nE \"\"\"\nD \"IGI=\"\nD \"IiI=\"\n",
+          "note": "spaces and quotes at the ends"
+        },
+        {
+          "input": "6\nE \"ab\"\nE \"c\"\nE \"\"\nD \"YWI=\"\nD \"Yw==\"\nE \"abc\"\n",
+          "note": "many short groups in a row, no memory from one line to the next"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nE \"\"\nD \"\"\nE \"\"\n",
+          "note": "only empty texts and codes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "short"
+        ],
+        [
+          2,
+          8,
+          6,
+          "short"
+        ],
+        [
+          3,
+          5,
+          8,
+          "plain"
+        ],
+        [
+          4,
+          5,
+          8,
+          "high"
+        ],
+        [
+          5,
+          5,
+          8,
+          "far"
+        ],
+        [
+          6,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          14,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          14,
+          "high"
+        ],
+        [
+          9,
+          8,
+          14,
+          "far"
+        ],
+        [
+          10,
+          8,
+          14,
+          "plain"
+        ],
+        [
+          11,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          20,
+          "far"
+        ],
+        [
+          13,
+          20,
+          5,
+          "short"
+        ],
+        [
+          14,
+          12,
+          12,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500000,
+          "plain"
+        ],
+        [
+          22,
+          1,
+          400000,
+          "plain"
+        ],
+        [
+          23,
+          2000,
+          150,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          9000,
+          "far"
+        ],
+        [
+          32,
+          1800,
+          6,
+          "far"
+        ],
+        [
+          33,
+          2000,
+          150,
+          "high"
+        ],
+        [
+          34,
+          1,
+          440000,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three small numbers and write their 24 bits on paper. Where does the first letter end, and which two bytes does the second letter share?",
+    "Make one big number out of a group: the first byte times 65536, the second times 256, and the third. Its four pieces of 6 bits are easy to cut out with shifts and `& 63`.",
+    "For a short group put 0 in place of the missing bytes. With `k` bytes the group gives `k + 1` letters, the rest is `=`. Going back, letters without `=` give one byte less than their count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Write all bits into one long string of 0 and 1, and cut six characters off its front again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Handle one group at a time as one number of 24 bits. Shifts cut it into four letters, or back into three bytes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The bytes of a short text stand in one table, 8 bits in a row. A second table takes the same bits in rows of 6, and each full row turns into a number and a letter. Three texts with 3, 2 and 1 bytes can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":[{"en":"Sun","hi-Latn":"Dhoop"},"Hi","J"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The text Sun has 3 bytes, so 24 bits. No bit has moved yet.","hi-Latn":"Text Sun mein bytes: 3, yaani 24 bits. Abhi koi bit nahi hila."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"0 of 24"},{"label":"Code","value":"-","tone":"good"}]},{"caption":{"en":"The next 6 bits are 010100. That is 20, the letter U.","hi-Latn":"Agle 6 bits 010100 hain. Ye 20 hai, yaani letter U."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[["main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","1","0","0","20","U"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"6 of 24"},{"label":"Code","value":"U","tone":"good"}]},{"caption":{"en":"The next 6 bits are 110111. That is 55, the letter 3.","hi-Latn":"Agle 6 bits 110111 hain. Ye 55 hai, yaani letter 3."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[["mute","mute","mute","mute","mute","mute","main","main"],["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","1","0","0","20","U"],["1","1","0","1","1","1","55","3"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"12 of 24"},{"label":"Code","value":"U3","tone":"good"}]},{"caption":{"en":"The next 6 bits are 010101. That is 21, the letter V.","hi-Latn":"Agle 6 bits 010101 hain. Ye 21 hai, yaani letter V."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","main","main","main"],["main","main",null,null,null,null,null,null]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","1","0","0","20","U"],["1","1","0","1","1","1","55","3"],["0","1","0","1","0","1","21","V"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"18 of 24"},{"label":"Code","value":"U3V","tone":"good"}]},{"caption":{"en":"The next 6 bits are 101110. That is 46, the letter u.","hi-Latn":"Agle 6 bits 101110 hain. Ye 46 hai, yaani letter u."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","main","main","main","main"]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","1","0","0","20","U"],["1","1","0","1","1","1","55","3"],["0","1","0","1","0","1","21","V"],["1","0","1","1","1","0","46","u"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","main","main","main","main","main","good"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"24 of 24"},{"label":"Code","value":"U3Vu","tone":"good"}]},{"caption":{"en":"Done: Sun is written as U3Vu. 3 bytes became 4 signs.","hi-Latn":"Ho gaya: Sun ka code U3Vu hai. 3 byte se 4 signs bane."},"panels":[{"type":"cells","rows":[["0","1","0","1","0","0","1","1"],["0","1","1","1","0","1","0","1"],["0","1","1","0","1","1","1","0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["S 83","u 117","n 110"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","1","0","0","20","U"],["1","1","0","1","1","1","55","3"],["0","1","0","1","0","1","21","V"],["1","0","1","1","1","0","46","u"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"24 of 24"},{"label":"Code","value":"U3Vu","tone":"good"}]}]},{"frames":[{"caption":{"en":"The text Hi has 2 bytes, so 16 bits. No bit has moved yet.","hi-Latn":"Text Hi mein bytes: 2, yaani 16 bits. Abhi koi bit nahi hila."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"0 of 16"},{"label":"Code","value":"-","tone":"good"}]},{"caption":{"en":"The next 6 bits are 010010. That is 18, the letter S.","hi-Latn":"Agle 6 bits 010010 hain. Ye 18 hai, yaani letter S."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"6 of 16"},{"label":"Code","value":"S","tone":"good"}]},{"caption":{"en":"The next 6 bits are 000110. That is 6, the letter G.","hi-Latn":"Agle 6 bits 000110 hain. Ye 6 hai, yaani letter G."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","main","main"],["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["0","0","0","1","1","0","6","G"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"12 of 16"},{"label":"Code","value":"SG","tone":"good"}]},{"caption":{"en":"The next 6 bits are 100100. That is 36, the letter k. 2 of them are zeros added at the end.","hi-Latn":"Agle 6 bits 100100 hain. Ye 36 hai, yaani letter k. Inme se 2 ant mein jode gaye zero hain."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["0","0","0","1","1","0","6","G"],["1","0","0","1","0","0","36","k"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","main","main","third","third","main","good"],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"16 of 16"},{"label":"Code","value":"SGk","tone":"good"}]},{"caption":{"en":"No bits are left. The sign = fills place 4.","hi-Latn":"Koi bit nahi bacha. Jagah 4 sign = se bharti hai."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["0","0","0","1","1","0","6","G"],["1","0","0","1","0","0","36","k"],[null,null,null,null,null,null,null,"="]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","third","third","mute","good"],[null,null,null,null,null,null,null,"second"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"16 of 16"},{"label":"Code","value":"SGk=","tone":"good"}]},{"caption":{"en":"Done: Hi is written as SGk=. 2 bytes became 4 signs.","hi-Latn":"Ho gaya: Hi ka code SGk= hai. 2 byte se 4 signs bane."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","0","0"],["0","1","1","0","1","0","0","1"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null]],"rowNames":["H 72","i 105","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["0","0","0","1","1","0","6","G"],["1","0","0","1","0","0","36","k"],[null,null,null,null,null,null,null,"="]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","third","third","mute","good"],[null,null,null,null,null,null,null,"second"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"16 of 16"},{"label":"Code","value":"SGk=","tone":"good"}]}]},{"frames":[{"caption":{"en":"The text J has 1 byte, so 8 bits. No bit has moved yet.","hi-Latn":"Text J mein bytes: 1, yaani 8 bits. Abhi koi bit nahi hila."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"0 of 8"},{"label":"Code","value":"-","tone":"good"}]},{"caption":{"en":"The next 6 bits are 010010. That is 18, the letter S.","hi-Latn":"Agle 6 bits 010010 hain. Ye 18 hai, yaani letter S."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"6 of 8"},{"label":"Code","value":"S","tone":"good"}]},{"caption":{"en":"The next 6 bits are 100000. That is 32, the letter g. 4 of them are zeros added at the end.","hi-Latn":"Agle 6 bits 100000 hain. Ye 32 hai, yaani letter g. Inme se 4 ant mein jode gaye zero hain."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["1","0","0","0","0","0","32","g"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["main","main","third","third","third","third","main","good"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"8 of 8"},{"label":"Code","value":"Sg","tone":"good"}]},{"caption":{"en":"No bits are left. The sign = fills place 3.","hi-Latn":"Koi bit nahi bacha. Jagah 3 sign = se bharti hai."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["1","0","0","0","0","0","32","g"],[null,null,null,null,null,null,null,"="],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","third","third","third","third","mute","good"],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"8 of 8"},{"label":"Code","value":"Sg=","tone":"good"}]},{"caption":{"en":"No bits are left. The sign = fills place 4.","hi-Latn":"Koi bit nahi bacha. Jagah 4 sign = se bharti hai."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["1","0","0","0","0","0","32","g"],[null,null,null,null,null,null,null,"="],[null,null,null,null,null,null,null,"="]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","third","third","third","third","mute","good"],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,"second"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"8 of 8"},{"label":"Code","value":"Sg==","tone":"good"}]},{"caption":{"en":"Done: J is written as Sg==. 1 byte became 4 signs.","hi-Latn":"Ho gaya: J ka code Sg== hai. 1 byte se 4 signs bane."},"panels":[{"type":"cells","rows":[["0","1","0","0","1","0","1","0"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["J 74","-","-"],"title":{"en":"Bytes, 8 bits each","hi-Latn":"Bytes, har ek 8 bits"}},{"type":"cells","rows":[["0","1","0","0","1","0","18","S"],["1","0","0","0","0","0","32","g"],[null,null,null,null,null,null,null,"="],[null,null,null,null,null,null,null,"="]],"tones":[["mute","mute","mute","mute","mute","mute","mute","good"],["mute","mute","third","third","third","third","mute","good"],[null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,"second"]],"colNames":["","","","","","","no.","letter"],"title":{"en":"The same bits, 6 in a row","hi-Latn":"Wahi bits, ek row mein 6"}}],"readouts":[{"label":{"en":"Bits moved","hi-Latn":"Kitne bits gaye"},"value":"8 of 8"},{"label":"Code","value":"Sg==","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does Base64 turn 3 bytes into letters, and what does `=` say?",
+    "back": "24 bits are cut into 4 pieces of 6 bits, each one of 64 letters. `=` says that the last group was short: one `=` for 2 bytes, `==` for 1 byte."
+  },
+  "related": [
+    "web-gate-pass-in-the-header",
+    "web-dhaba-name-inside-link"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School ki ghanti ka code sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein se har ek `E \"text\"` hai (is text ko code mein likho) ya `D \"code\"` (is code ko wapas padho). Line ka sirf pehla aur aakhri double quote hataya jaata hai.",
+      "output_format": "Har line ke liye ek line: code ya text, double quotes ke beech.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- saare texts aur codes mein milakar zyada se zyada `600000` characters\n- text mein spaces aur kisi bhi script ke dikhne wale characters hain, do spaces kabhi saath saath nahi, aur wo khaali bhi ho sakta hai\n- har code sahi hai aur aise hi text ka hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali text ka code khaali hai aur ulta bhi: do double quotes print karo.",
+        "case": "Code ke bade aur chhote letters alag alag letters hain."
+      },
+      "hints": [
+        "Teen chhote numbers lo aur unke 24 bits kaagaz par likho. Pehla letter kahan khatam hota hai, aur doosra letter kin do bytes mein banta hai?",
+        "Ek group se ek bada number banao: pehla byte guna 65536, doosra guna 256, aur teesra. 6 bits wale uske chaar tukde shifts aur `& 63` se aaram se nikalte hain.",
+        "Chhote group mein missing bytes ki jagah 0 rakho. `k` bytes wala group `k + 1` letters deta hai, baaki `=` hai. Wapas aate waqt `=` ke bina jitne letters hain, bytes usse ek kam hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare bits ko 0 aur 1 ki ek lambi string mein likho, aur uske aage se baar baar chhah characters kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar mein ek group ko 24 bits ka ek number maan kar chalo. Shifts use chaar letters mein kaatte hain, ya wapas teen bytes mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Prayer` mein 6 bytes hain, do poore group, isliye 8 letters. `Tea 4` mein 5 bytes hain: ek poora group, phir 2 bytes jinse 3 letters aur ek `=` bante hain. `R28=` mein teen letters 2 bytes ke hain, 71 aur 111, aur wo `Go` hai."
+            },
+            {
+              "explanation": "Sign `₹` akela hi teen bytes 226, 130, 185 hai, ek poora group. Digit `5` ek aur byte hai, isliye do letters aur `==`. Khaali text ka code khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table mein chhote text ke bytes hain, har row mein 8 bits. Doosri table wahi bits 6 ki rows mein leti hai, aur har bhari row ek number aur ek letter banti hai. 3, 2 aur 1 byte wale teen texts chune ja sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Base64 3 bytes ko letters mein kaise badalta hai, aur `=` kya batata hai?",
+        "back": "24 bits ke 6 bits wale 4 tukde bante hain, har tukda 64 letters mein se ek hai. `=` batata hai ki aakhri group chhota tha: 2 bytes ke liye ek `=`, 1 byte ke liye `==`."
+      }
+    }
+  }
+}

@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-rain-diary-pages",
+  "version": 1,
+  "title": "Pages of the rain diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "errors",
+      "files"
+    ],
+    "patterns": [
+      "error-codes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: the keeper's diary, its two commands, exit codes and checks are our own; the error codes are those of every file system.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Errors in a program",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Every failure of the file system carries a short name in error.code. Print it once for each of the three cases and see what you get.",
+    "The same code can mean different things in different commands. Decide for new and for show apart, and let every code you did not expect go on.",
+    "Writing takes a flag that means: make the file, and fail if something of that name is there. Then the system looks and writes in one step, and the failure's code tells you the page exists."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "diary.js",
+    "start": "node --import=./other-keeper.js diary.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "diary.js",
+        "content": {
+          "$file": "start/diary.js"
+        }
+      },
+      {
+        "path": "july/13.txt",
+        "content": {
+          "$file": "start/july/13.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "other-keeper.js",
+        "content": {
+          "$file": "start/other-keeper.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "diary.js",
+      "content": {
+        "$file": "reference/diary.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-first",
+      "why": "Asks existsSync and writes afterwards, so a page made between the two steps is lost.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/looks-first/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-over",
+      "why": "Writes without the wx flag, so the old page is gone.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/writes-over/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-list-for-both",
+      "why": "Reads ENOENT the same way in both commands, so new in a missing folder says that there is no such page.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/one-list-for-both/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-is-missing",
+      "why": "Tells every failure it does not know as a missing page.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/all-is-missing/diary.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "write-and-show",
+      "hidden": false,
+      "title": {
+        "en": "A new page can be shown",
+        "hg": "Naya panna dikhaya ja sakta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "july/14.txt",
+            "12 mm, fog till noon"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "written: july/14.txt"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "july/14.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "12 mm, fog till noon"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "from": "stderr"
+        }
+      ]
+    },
+    {
+      "id": "page-is-there",
+      "hidden": false,
+      "title": {
+        "en": "An old page is never written over",
+        "hg": "Purana panna kabhi mitaya nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "july/13.txt",
+            "0 mm"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 3
+        },
+        {
+          "expect": "output",
+          "is": "already there: july/13.txt",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "file",
+          "path": "july/13.txt",
+          "has": "41 mm. The path to the spring is under water."
+        }
+      ]
+    },
+    {
+      "id": "no-page",
+      "hidden": false,
+      "title": {
+        "en": "Showing a page that is not there",
+        "hg": "Jo panna hai hi nahi use dikhana"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "july/20.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "Something is on standard output. The keeper's results go there; a failure belongs on standard error.",
+            "hg": "Standard output par kuch aaya hai. Wahan result jaata hai; failure standard error par jaata hai."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "no such page: july/20.txt",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "id": "a-folder",
+      "hidden": false,
+      "title": {
+        "en": "A folder in place of a page",
+        "hg": "Panne ki jagah folder"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "july"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "a folder, not a page: july",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 5
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "july",
+            "5 mm"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "already there: july",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "two-keepers",
+      "hidden": false,
+      "title": {
+        "en": "Another keeper writes the same page a moment earlier",
+        "hg": "Doosra chowkidar wahi panna ek pal pehle likhta hai"
+      },
+      "env": {
+        "OTHER_KEEPER": "july/16.txt 3 mm, noted by Tara"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "july/16.txt",
+            "9 mm, wind from the east"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "july/16.txt",
+          "is": "3 mm, noted by Tara",
+          "say": {
+            "en": "Another keeper wrote this page just before your program did, and their text must stay. Whatever you looked at before is old news by then: the writing itself has to refuse.",
+            "hg": "Doosre chowkidar ne ye panna tumhare program se theek pehle likha, aur uska text rehna chahiye. Pehle jo dekha tha wo tab tak purana ho chuka: likhna khud mana kare."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 3,
+          "say": {
+            "en": "Another keeper wrote this page just before your program did, and their text must stay. Whatever you looked at before is old news by then: the writing itself has to refuse.",
+            "hg": "Doosre chowkidar ne ye panna tumhare program se theek pehle likha, aur uska text rehna chahiye. Pehle jo dekha tha wo tab tak purana ho chuka: likhna khud mana kare."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "already there: july/16.txt"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "july/16.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "3 mm, noted by Tara"
+        }
+      ]
+    },
+    {
+      "id": "below-a-page",
+      "hidden": true,
+      "title": {
+        "en": "A path that goes through a page",
+        "hg": "Path jo ek panne ke andar se jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "july/13.txt/noon"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "has": "ENOTDIR",
+          "from": "stderr",
+          "say": {
+            "en": "This failure (ENOTDIR) is none of the three. Pass the error on as it came, so that its code can be read.",
+            "hg": "Ye failure (ENOTDIR) un teeno me se nahi hai. Error jaisa aaya waisa hi aage jaane do, taaki uska code padha ja sake."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "no such page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "a folder, not a page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "already there",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "july/13.txt/noon",
+            "3 mm"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "has": "ENOTDIR",
+          "from": "stderr",
+          "say": {
+            "en": "This failure (ENOTDIR) is none of the three. Pass the error on as it came, so that its code can be read.",
+            "hg": "Ye failure (ENOTDIR) un teeno me se nahi hai. Error jaisa aaya waisa hi aage jaane do, taaki uska code padha ja sake."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "no such page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "a folder, not a page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "already there",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "no-folder",
+      "hidden": true,
+      "title": {
+        "en": "A new page in a folder that is not there",
+        "hg": "Naya panna us folder me jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "new",
+            "august/01.txt",
+            "18 mm"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "has": "ENOENT",
+          "from": "stderr",
+          "say": {
+            "en": "This failure (ENOENT) is none of the three. Pass the error on as it came, so that its code can be read.",
+            "hg": "Ye failure (ENOENT) un teeno me se nahi hai. Error jaisa aaya waisa hi aage jaane do, taaki uska code padha ja sake."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "no such page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "a folder, not a page",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "lacks": "already there",
+          "from": "stderr"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "do": "run",
+          "args": [
+            "show",
+            "august/01.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "no such page: august/01.txt",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 4
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish ki diary ke panne",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "File system ki har failure ke error.code me ek chhota naam hota hai. Teeno cases me use ek baar print karke dekho.",
+        "Ek hi code alag command me alag matlab rakh sakta hai. new aur show ke liye alag-alag faisla karo, aur jis code ki ummeed nahi thi use aage jaane do.",
+        "Likhne me ek flag hota hai jiska matlab hai: file banao, aur is naam ka kuch pehle se ho to fail ho jao. Tab system ek hi kadam me dekhta aur likhta hai, aur failure ka code batata hai ki panna pehle se hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ Mix them up and the page feels wrong: a Refresh that waits seems broken, and typ
 
 ```js
 clearTimeout(typing);
-typing = setTimeout(() => askRates(text), 1000);
+typing = setTimeout(() => askRates(text), 2000);
 ```
 
 **2. Cancel before you look at the text.** `clearTimeout(typing)` is the first line of the function, before the test for empty text. If someone types `o` and removes it, the wait for `o` must go too. `trim()` makes a field of spaces count as empty.
@@ -24,18 +24,18 @@ typing = setTimeout(() => askRates(text), 1000);
 if (text === "" || resting) return;
 askRates(text);
 resting = true;
-setTimeout(() => { resting = false; }, 2000);
+setTimeout(() => { resting = false; }, 10000);
 ```
 
 A press while `resting` is true leaves at the first line. It starts no timer, so it cannot make the rest longer, and nothing is kept for later.
 
-**4. Let the two meet.** Type `onion` and press Refresh half a second later. The page asks at once, and the waiting question would ask the same again. So Refresh also calls `clearTimeout(typing)`.
+**4. Let the two meet.** Type `onion` and press Refresh a second later. The page asks at once, and the waiting question would ask the same again. So Refresh also calls `clearTimeout(typing)`.
 
 ## Common mistakes
 
-- **`setTimeout` without `clearTimeout`.** Then every key still asks, only a second later. Five letters, five calls.
-- **Returning for empty text before cancelling.** The table is cleared, and a second later an old answer fills it again.
-- **Starting the 2 seconds again at each press.** Someone who keeps tapping every second never gets new rates.
+- **`setTimeout` without `clearTimeout`.** Then every key still asks, only 2 seconds later. Five letters, five calls.
+- **Returning for empty text before cancelling.** The table is cleared, and 2 seconds later an old answer fills it again.
+- **Starting the 10 seconds again at each press.** Someone who keeps tapping every few seconds never gets new rates.
 - **One timer variable for both.** Then a key cancels the rest of Refresh, or Refresh cannot tell what it cancels.
 
 ## The whole solution

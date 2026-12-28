@@ -20,6 +20,14 @@ export type WebAction =
   /** A key by its name (`Enter`, `Escape`, `Tab`, `Shift+Tab`, `ArrowDown`, `Space`, `a`), on an element or on what has focus. */
   | { readonly do: "press"; readonly key: string; readonly on?: WebTarget }
   | { readonly do: "select"; readonly on: WebTarget; readonly value: string }
+  /**
+   * A press that is not let go at once: down on an element, moves (other steps may stand between), up where it then is. Real mouse
+   * events, so only the judge does them. `at`: near the top edge, in the middle (unless given) or near the bottom edge of `to`;
+   * or `x` and `y`, px from its top left corner. `steps`: how many moves on the way, 8 unless given.
+   */
+  | { readonly do: "pointerDown"; readonly on: WebTarget }
+  | { readonly do: "pointerMove"; readonly to: WebTarget; readonly at?: "top" | "center" | "bottom"; readonly x?: number; readonly y?: number; readonly steps?: number }
+  | { readonly do: "pointerUp" }
   | { readonly do: "wait"; readonly ms: number }
   | { readonly do: "resize"; readonly width: number };
 
@@ -45,6 +53,8 @@ export type WebExpectation =
   | { readonly expect: "a11y"; readonly rule: WebA11yRule }
   /** No error reached the console from the page's own scripts. */
   | { readonly expect: "noErrors" }
+  /** Since it opened, the page has not sent a form, followed a link to another page, or opened one: `preventDefault` was called. */
+  | { readonly expect: "stays" }
   /** A file's own text (comments taken out): for what a page cannot show, such as "no inline style". */
   | { readonly expect: "source"; readonly file: string; readonly has?: string; readonly lacks?: string };
 
@@ -66,9 +76,13 @@ export const WEB_SCREEN = { width: 1024, height: 768 } as const;
 export const WEB_CHECK_LIMITS = { steps: 40, checks: 30, bytes: 20_000, waitMs: 2_000, minWidth: 240, maxWidth: 1920 } as const;
 /** How long an expectation is given to come true: a click's answer may take a frame or a short timer. */
 export const WEB_SETTLE_MS = 1_000;
+const STAYS_MS = 200;
 
-/** Which steps only the judge does: a script cannot make `:hover` true. The Studio's Run says so and leaves the check. */
-export const onlyOnJudge = (check: WebCheck): boolean => check.steps.some((s) => "do" in s && s.do === "hover");
+/**
+ * Which steps only the judge does: a script cannot make `:hover` true, nor press a pointer the browser knows of (which
+ * `setPointerCapture` asks for). The Studio's Run says so and leaves the check.
+ */
+export const onlyOnJudge = (check: WebCheck): boolean => check.steps.some((s) => "do" in s && ["hover", "pointerDown", "pointerMove", "pointerUp"].includes(s.do));
 
 // --- reading one -----------------------------------------------------------------------------------------------------
 
@@ -80,6 +94,9 @@ const ACTIONS: Readonly<Record<WebAction["do"], readonly string[]>> = {
   type: ["on", "text", "clear"],
   press: ["key", "on"],
   select: ["on", "value"],
+  pointerDown: ["on"],
+  pointerMove: ["to", "at", "x", "y", "steps"],
+  pointerUp: [],
   wait: ["ms"],
   resize: ["width"],
 };
@@ -103,8 +120,11 @@ const EXPECTATIONS: Readonly<Record<WebExpectation["expect"], readonly string[]>
   fits: [],
   a11y: ["rule"],
   noErrors: [],
+  stays: [],
   source: ["file", "has", "lacks"],
 };
+/** Whether a step, by its name, is one of these. */
+export const isWebStep = (step: object): boolean => ("do" in step ? Object.hasOwn(ACTIONS, String(step.do)) : "expect" in step && Object.hasOwn(EXPECTATIONS, String(step.expect)));
 const PLACES = ["inside", "above", "below", "leftOf", "rightOf", "centeredX", "centeredY", "alignedLeft", "alignedRight", "alignedTop", "alignedBottom"];
 const KEY = /^(?:Shift\+)?(?:Enter|Escape|Tab|Space|Backspace|Delete|Home|End|Arrow(?:Up|Down|Left|Right)|[\x21-\x7e])$/;
 
@@ -155,6 +175,14 @@ export function webCheckProblems(check: unknown): string[] {
     const some = (...ks: string[]) => ks.some(has) || say(`${name}: needs ${ks.join(" or ")}`);
     if (name === "type") some("text"), text("text");
     if (name === "press" && !(isText(step["key"]) && KEY.test(step["key"]))) say("key: Enter, Escape, Tab, Shift+Tab, Space, an arrow or one character");
+    if (name === "pointerMove") {
+      const bad = targetProblem(step["to"]);
+      if (bad !== null) say(`to: ${bad}`);
+      if (has("at") && !["top", "center", "bottom"].includes(String(step["at"]))) say("at: top, center or bottom");
+      if (has("x") !== has("y") || (has("x") && has("at"))) say("x and y go together, and in place of at");
+      number("x"), number("y");
+      if (has("steps") && !(Number.isInteger(step["steps"]) && (step["steps"] as number) >= 1 && (step["steps"] as number) <= 60)) say("steps: 1 to 60");
+    }
     if (name === "select" || name === "value") some(name === "select" ? "value" : "is"), text("value"), text("is");
     if (name === "wait" && !(isNumber(step["ms"]) && step["ms"] >= 0 && step["ms"] <= WEB_CHECK_LIMITS.waitMs)) say(`ms: 0 to ${WEB_CHECK_LIMITS.waitMs}`);
     if (name === "resize" && !(Number.isInteger(step["width"]) && (step["width"] as number) >= WEB_CHECK_LIMITS.minWidth && (step["width"] as number) <= WEB_CHECK_LIMITS.maxWidth)) say(`width: ${WEB_CHECK_LIMITS.minWidth} to ${WEB_CHECK_LIMITS.maxWidth}`);
@@ -187,6 +215,14 @@ export function webCheckProblems(check: unknown): string[] {
       some("has", "lacks"), text("has"), text("lacks");
     }
   });
+  // One press at a time, let go before the next.
+  let down = false;
+  steps.forEach((s: unknown, i) => {
+    const does = isRecord(s) ? s["do"] : undefined;
+    if (down ? does === "pointerDown" || does === "click" || does === "dblclick" : does === "pointerMove" || does === "pointerUp") out.push(`step ${i + 1}: ${String(does)} ${down ? "while the pointer is down" : "without a pointerDown before it"}`);
+    if (does === "pointerDown") down = true;
+    if (does === "pointerUp") down = false;
+  });
   if (!steps.some((s) => isRecord(s) && "expect" in s)) out.push("steps: nothing is expected");
   if (JSON.stringify(check).length > WEB_CHECK_LIMITS.bytes) out.push(`over ${WEB_CHECK_LIMITS.bytes / 1000} KB`);
   return out;
@@ -203,14 +239,25 @@ export function readWebCheck(text: string): WebCheck | null {
 
 // --- running one -----------------------------------------------------------------------------------------------------
 
+/** The actions a host does; the rest (`wait`, `resize`) are its other methods. */
+export type WebDeed = Exclude<WebAction, { readonly do: "wait" | "resize" }>;
+
+export interface WebLeaving {
+  readonly how: "form" | "link" | "script" | "window";
+  /** The address it asked for, short. */
+  readonly to: string;
+}
+
 /** A page to check, already opened on the learner's files at the check's size. */
 export interface WebHost {
   probe(op: WebProbeOp): Promise<WebProbeAnswer>;
   /** Input as this host makes it; what stopped it, if anything did. `type`, `click` and the rest have a visible target. */
-  act(action: Extract<WebAction, { readonly on?: WebTarget }>): Promise<Extract<WebProbeAnswer, { kind: "error" }> | null>;
+  act(action: WebDeed): Promise<Extract<WebProbeAnswer, { kind: "error" }> | null>;
   resize(width: number): Promise<void>;
   /** The page's uncaught errors so far. */
   errors(): readonly string[];
+  /** Where the page tried to go first since it opened, or null: seen from outside the page, which cannot take it back. */
+  left(): WebLeaving | null;
   sleep(ms: number): Promise<void>;
 }
 
@@ -316,8 +363,20 @@ const uncommented = (path: string, text: string): string => {
   const kind = webFileKind(path);
   if (kind === "html" || kind === "svg") return text.replace(/<!--[\s\S]*?-->/g, " ");
   const block = text.replace(/\/\*[\s\S]*?\*\//g, " ");
-  return kind === "js" ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
+  return ["js", "jsx", "ts", "tsx"].includes(kind) ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
 };
+
+/** What a file's own text lacks, or should not have. */
+export function sourceProblem(step: { readonly file: string; readonly has?: string; readonly lacks?: string }, files: WebFiles): WebWords | null {
+  const text = files[step.file];
+  if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
+  // A space at an end counts (`" as "` is not in "last"); comments do not, but for the one kind that changes a build.
+  const flat = (t: string): string => t.replace(/\s+/g, " ").toLowerCase();
+  const holds = (what: string): boolean => (/@ts-/.test(what) ? flat(text) : flat(uncommented(step.file, text))).includes(flat(what));
+  if (step.has !== undefined && !holds(step.has)) return bad(`${step.file} should use ${squash(step.has)}.`, `${step.file} me ${squash(step.has)} hona chahiye.`);
+  if (step.lacks !== undefined && holds(step.lacks)) return bad(`${step.file} should not use ${squash(step.lacks)}.`, `${step.file} me ${squash(step.lacks)} nahi hona chahiye.`);
+  return null;
+}
 
 const A11Y: Readonly<Record<WebA11yRule, WebWords>> = {
   labels: bad("A field has no label", "Kisi field ka label nahi hai"),
@@ -335,14 +394,19 @@ async function expectation(step: WebExpectation, host: WebHost, files: WebFiles)
     const error = host.errors()[0];
     return error === undefined ? null : bad(`The page's script stopped with an error: ${cut(error)}`, `Page ki script error se ruk gayi: ${cut(error)}`);
   }
-  if (step.expect === "source") {
-    const text = files[step.file];
-    if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
-    const flat = squash(uncommented(step.file, text)).toLowerCase();
-    if (step.has !== undefined && !flat.includes(squash(step.has).toLowerCase())) return bad(`${step.file} should use ${step.has}.`, `${step.file} me ${step.has} hona chahiye.`);
-    if (step.lacks !== undefined && flat.includes(squash(step.lacks).toLowerCase())) return bad(`${step.file} should not use ${step.lacks}.`, `${step.file} me ${step.lacks} nahi hona chahiye.`);
-    return null;
+  if (step.expect === "stays") {
+    // The browser starts to leave a moment after the click's own listeners have run.
+    await host.sleep(STAYS_MS);
+    const left = host.left();
+    if (left === null) return null;
+    return {
+      form: bad("The form was sent, and the page would load again. Stop it in the submit listener with preventDefault().", "Form bhej diya gaya, aur page dobara load ho jaata. Submit listener me preventDefault() se roko."),
+      link: bad(`The page followed a link to ${left.to}.`, `Page link se ${left.to} par chala gaya.`),
+      script: bad(`The page's script went to ${left.to}.`, `Page ki script ${left.to} par chali gayi.`),
+      window: bad("The page opened another window or tab.", "Page ne doosri window ya tab kholi."),
+    }[left.how];
   }
+  if (step.expect === "source") return sourceProblem(step, files);
   if (step.expect === "fits") {
     const page = await host.probe({ op: "page" });
     if (page.kind !== "page") return bad("The page did not answer.", "Page ne jawab nahi diya.");
@@ -446,14 +510,14 @@ export async function runWebCheck(check: WebCheck, host: WebHost, files: WebFile
         // What it acts on may still be on its way, as what it expects may be.
         for (let waited = 0; ; waited += 50) {
           const stopped = await host.act(step);
-          wrong = stopped === null ? null : STOPPED[stopped.why]("on" in step && step.on !== undefined ? show(step.on) : "the page", stopped.detail);
+          wrong = stopped === null ? null : STOPPED[stopped.why]("on" in step && step.on !== undefined ? show(step.on) : "to" in step ? show(step.to) : "the page", stopped.detail);
           if (stopped === null || !["missing", "hidden", "disabled"].includes(stopped.why) || waited >= settleMs) break;
           await host.sleep(50);
         }
       }
     } else {
       wrong = await expectation(step, host, files);
-      for (let waited = 0; wrong !== null && step.expect !== "source" && waited < settleMs; waited += 50) {
+      for (let waited = 0; wrong !== null && step.expect !== "source" && step.expect !== "stays" && waited < settleMs; waited += 50) {
         await host.sleep(50);
         wrong = await expectation(step, host, files);
       }

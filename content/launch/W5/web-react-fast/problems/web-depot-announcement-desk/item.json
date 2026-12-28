@@ -1,0 +1,735 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-depot-announcement-desk",
+  "version": 1,
+  "title": "The announcement desk at the bus depot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "performance"
+    ],
+    "patterns": [
+      "state-colocation",
+      "counting-renders"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of keeping state next to where it is used is taught.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Drawing less",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at what each letter changes on the page, and at which component remembers the words. What else does that component put on the page?",
+    "The board needs only the filter. The preview, the letters left and the last line need only the words. These two groups have nothing in common.",
+    "Cut the page into two components in `depot.tsx`, one for the board and one for the desk. Each remembers its own values, and `Depot` remembers nothing."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "buses.ts",
+        "content": {
+          "$file": "start/buses.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter.tsx",
+        "content": {
+          "$file": "start/meter.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bus-board.tsx",
+        "content": {
+          "$file": "start/bus-board.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "depot.tsx",
+        "content": {
+          "$file": "start/depot.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "depot.tsx",
+      "content": {
+        "$file": "reference/depot.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-list-each-time",
+      "why": "The board is wrapped in memo, but with the filter on it gets a new array at every letter, so the late rows are drawn.",
+      "files": [
+        {
+          "path": "depot.tsx",
+          "content": {
+            "$file": "wrong/new-list-each-time/depot.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "frozen-board",
+      "why": "The board is remembered once and for all, so Late buses only does not change it.",
+      "files": [
+        {
+          "path": "depot.tsx",
+          "content": {
+            "$file": "wrong/frozen-board/depot.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-line-above",
+      "why": "The words moved down, but the last line stayed in the parent, so Read out draws all rows.",
+      "files": [
+        {
+          "path": "depot.tsx",
+          "content": {
+            "$file": "wrong/last-line-above/depot.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "preview-on-leaving",
+      "why": "The preview and the letters left change only when the field is left.",
+      "files": [
+        {
+          "path": "depot.tsx",
+          "content": {
+            "$file": "wrong/preview-on-leaving/depot.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Writing draws no row",
+        "hg": "Likhne se koi row draw nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Bus to Wai is here",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Bus to Wai is here"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "62 letters left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bus"
+          },
+          "is": 12
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "late-only",
+      "hidden": false,
+      "title": {
+        "en": "Late buses only still works",
+        "hg": "Late buses only pehle jaisa chalta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#showing"
+          },
+          "is": "Showing 12 of 12 buses"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Late buses only"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".bus-to"
+          },
+          "are": [
+            "Pune",
+            "Pandharpur",
+            "Dahiwadi",
+            "Karad"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#showing"
+          },
+          "is": "Showing 4 of 12 buses"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Late buses only"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bus"
+          },
+          "is": 12
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#showing"
+          },
+          "is": "Showing 12 of 12 buses"
+        }
+      ]
+    },
+    {
+      "id": "read-out",
+      "hidden": false,
+      "title": {
+        "en": "Read out moves the words to the last line",
+        "hg": "Read out words ko last line me le jaata hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: nothing yet"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Pune bus is late",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: Pune bus is late"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Announcement"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Your words appear here"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "80 letters left"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Announcement"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "write-with-filter",
+      "hidden": true,
+      "title": {
+        "en": "Writing draws no row with the filter on",
+        "hg": "Filter on ho tab bhi likhne se koi row draw nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Late buses only"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bus"
+          },
+          "is": 4
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Karad bus at 8:25",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Karad bus at 8:25"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".bus-to"
+          },
+          "are": [
+            "Pune",
+            "Pandharpur",
+            "Dahiwadi",
+            "Karad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-out-is-quiet",
+      "hidden": true,
+      "title": {
+        "en": "Read out draws no row",
+        "hg": "Read out se koi row draw nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Jejuri bus, stand 1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: Jejuri bus, stand 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Wai bus, stand 2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: Wai bus, stand 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "Rows drawn: 0",
+          "say": {
+            "en": "The strip should say `Rows drawn: 0`: no row of the board is drawn here.",
+            "hg": "Patti par `Rows drawn: 0` hona chahiye: yahan board ki koi row draw nahi hoti."
+          }
+        }
+      ]
+    },
+    {
+      "id": "words-stay",
+      "hidden": true,
+      "title": {
+        "en": "The words stay when the filter changes",
+        "hg": "Filter badalne par words rehte hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "First words",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Next words",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Late buses only"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bus"
+          },
+          "is": 4
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Announcement"
+          },
+          "is": "Next words"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Next words"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: First words"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Late buses only"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".bus"
+          },
+          "is": 12
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Announcement"
+          },
+          "is": "Next words"
+        }
+      ]
+    },
+    {
+      "id": "only-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Spaces alone are not read out",
+        "hg": "Sirf spaces read out nahi hote"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: nothing yet"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Your words appear here"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Announcement"
+          },
+          "is": "   "
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "  Mumbai bus is full  ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Read out"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#last"
+          },
+          "is": "Last read out: Mumbai bus is full"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Announcement"
+          },
+          "text": "Passengers for Solapur, please wait at stand 5 until the driver opens the doors",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "1 letter left"
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A letter in a field draws a big list that has nothing to do with it. What do you try first?",
+    "back": "Put the field and its state in a component of their own, beside the list. React draws only the component whose state changed and what it holds."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus depot ka announcement desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho ki har letter page par kya badalta hai, aur words kaunsa component yaad rakhta hai. Wo component page par aur kya-kya rakhta hai?",
+        "Board ko sirf filter chahiye. Preview, bache hue letters aur last line ko sirf words chahiye. In do groups me kuch bhi common nahi hai.",
+        "`depot.tsx` me page ko do components me kaato, ek board ka aur ek desk ka. Dono apni values khud yaad rakhte hain, aur `Depot` kuch yaad nahi rakhta."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Field ka ek letter ek badi list ko draw karta hai jiska usse koi lena-dena nahi. Pehle kya try karoge?",
+        "back": "Field aur uski state ko list ke bagal me apna component do. React sirf us component ko draw karta hai jiski state badli, aur jo uske andar hai."
+      }
+    }
+  }
+}

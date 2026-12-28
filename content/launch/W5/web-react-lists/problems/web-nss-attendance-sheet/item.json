@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-nss-attendance-sheet",
+  "version": 1,
+  "title": "Attendance at the NSS camp",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "react"
+    ],
+    "patterns": [
+      "single-source-of-truth",
+      "controlled-rows",
+      "derived-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; only the public idea of shared state in React is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Lists and state they share",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The line, the buttons and the rows all speak about the same ticks. At the start only the rows know them.",
+    "Let `Sheet` remember who is present. A row is told whether it is ticked, and says when it is pressed.",
+    "The number needs no memory of its own: count those who are present. Mark all present sets the whole list in one go, whatever it was before."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "volunteers.js",
+        "content": {
+          "$file": "start/volunteers.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sheet.jsx",
+        "content": {
+          "$file": "start/sheet.jsx"
+        }
+      },
+      {
+        "path": "volunteer-row.jsx",
+        "content": {
+          "$file": "start/volunteer-row.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sheet.jsx",
+      "content": {
+        "$file": "reference/sheet.jsx"
+      }
+    },
+    {
+      "path": "volunteer-row.jsx",
+      "content": {
+        "$file": "reference/volunteer-row.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "row-keeps-a-copy",
+      "why": "The row copies the tick it is given into its own state, so Mark all present never reaches it.",
+      "files": [
+        {
+          "path": "volunteer-row.jsx",
+          "content": {
+            "$file": "wrong/row-keeps-a-copy/volunteer-row.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-one",
+      "why": "Mark all present sets the list in a loop, each time from the same old list, and only the last volunteer stays.",
+      "files": [
+        {
+          "path": "sheet.jsx",
+          "content": {
+            "$file": "wrong/only-the-last-one/sheet.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-kept-apart",
+      "why": "The number is a second state that is counted up and down, and Mark all present adds 8 to what is there.",
+      "files": [
+        {
+          "path": "sheet.jsx",
+          "content": {
+            "$file": "wrong/number-kept-apart/sheet.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mark-all-flips",
+      "why": "Mark all present keeps only those who were not ticked, so a volunteer who was already present is marked absent.",
+      "files": [
+        {
+          "path": "sheet.jsx",
+          "content": {
+            "$file": "wrong/mark-all-flips/sheet.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "The line counts the ticks",
+        "hg": "Line ticks ginti hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "0 of 8 present"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Esha Dutta"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Gauri Patil"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "3 of 8 present"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Absent",
+            "Present",
+            "Absent",
+            "Absent",
+            "Present",
+            "Absent",
+            "Present",
+            "Absent"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Esha Dutta"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Esha Dutta"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "2 of 8 present"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Absent",
+            "Present",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Present",
+            "Absent"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "mark-all",
+      "hidden": false,
+      "title": {
+        "en": "Mark all present ticks every row",
+        "hg": "Mark all present har row par tick lagata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark all present"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "All 8 present"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Chitra Nair"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Deepak Rana"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Esha Dutta"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Farhan Ali"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Gauri Patil"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Harish Gowda"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "hidden": false,
+      "title": {
+        "en": "Clear empties the sheet",
+        "hg": "Clear sheet khaali karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Harish Gowda"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "0 of 8 present"
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Harish Gowda"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "some-already",
+      "hidden": true,
+      "title": {
+        "en": "Mark all present after a few ticks",
+        "hg": "Kuch ticks ke baad Mark all present"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Deepak Rana"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark all present"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "All 8 present"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Deepak Rana"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Chitra Nair"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": true,
+      "title": {
+        "en": "Mark all present pressed twice",
+        "hg": "Mark all present do baar"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark all present"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark all present"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "All 8 present"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Farhan Ali"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Farhan Ali"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "7 of 8 present"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Present",
+            "Absent",
+            "Present",
+            "Present"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-by-hand",
+      "hidden": true,
+      "title": {
+        "en": "The last single tick makes it all",
+        "hg": "Aakhri tick se sab ho jaate hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Asha Pawar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Chitra Nair"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Deepak Rana"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Esha Dutta"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Farhan Ali"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Gauri Patil"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "7 of 8 present"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Harish Gowda"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "All 8 present"
+        }
+      ]
+    },
+    {
+      "id": "start-again",
+      "hidden": true,
+      "title": {
+        "en": "Ticks after Clear start from 0",
+        "hg": "Clear ke baad ticks 0 se shuru"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark all present"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "0 of 8 present"
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Bilal Khan"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#present"
+          },
+          "is": "1 of 8 present"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".status"
+          },
+          "are": [
+            "Absent",
+            "Present",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent",
+            "Absent"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "The page shows ticks in rows and says how many there are. Do you keep the number in state?",
+    "back": "No. Keep who is ticked, once, and count. A number kept beside it is a second owner of the same fact and will drift."
+  },
+  "related": [
+    "web-tempo-hire",
+    "web-sunday-stall-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "NSS camp ki attendance",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Line, buttons aur rows, sab unhi ticks ki baat karte hain. Shuru me unhe sirf rows jaanti hain.",
+        "Kaun present hai ye `Sheet` ko yaad rakhne do. Row ko bataya jaata hai ki uspar tick hai ya nahi, aur wo batati hai ki use dabaya gaya.",
+        "Number ko alag se yaad rakhna zaroori nahi: jo present hain unhe gin lo. Mark all present poori list ek baar me set karta hai, pehle chahe jo ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Page rows me ticks dikhata hai aur batata hai kitne hain. Kya number ko state me rakhoge?",
+        "back": "Nahi. Kispar tick hai, ye ek hi jagah rakho aur gin lo. Saath me rakha number usi baat ka doosra maalik hai, aur wo alag ho jaayega."
+      }
+    }
+  }
+}

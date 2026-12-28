@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-question-papers",
+  "version": 1,
+  "title": "Old question papers for everyone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "path-traversal",
+      "fixed-root"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, files, checks and editorial; the common idea of reading files only below one fixed folder is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are many ways to write a way out of a folder. Is there one thing you could look at that is the same for all of them?",
+    "Let Node work out the whole path first, with every step up already taken. Then ask only whether that path still lies in the folder.",
+    "Two folders can begin with the same letters: the folder's path must be followed by a separator. After that just read the file, and see which errors mean that nothing is there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shelf.json",
+        "content": {
+          "$file": "start/shelf.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "same-first-letters",
+      "why": "Compares with the folder's path without a separator, so `papers-locked/` counts as inside `papers/`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/same-first-letters/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-two-dots",
+      "why": "Refuses every name that holds two dots, an honest `maths..final.txt` too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-two-dots/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "decoded-twice",
+      "why": "Decodes the path once more after the test, so a name encoded twice climbs out, and a plain `%` is a 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/decoded-twice/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-enoent",
+      "why": "Knows only the error of a missing file, so asking for a folder gives a 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-enoent/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "honest-names",
+      "hidden": false,
+      "title": {
+        "en": "A space or Hindi in the name",
+        "hg": "Naam me space ya Hindi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/2019/physics%20set%201.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Physics 2019, set 1\n1. State Ohm's law.\n"
+        },
+        {
+          "do": "request",
+          "path": "/papers/2021/%E0%A4%87%E0%A4%A4%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B8.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "1857 के बारे में"
+        }
+      ]
+    },
+    {
+      "id": "out-of-the-folder",
+      "hidden": false,
+      "title": {
+        "en": "Names that climb out are refused",
+        "hg": "Bahar chadhne wale naam mana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/../shelf.json"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/..%2fshelf.json"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/2019/../../server.js"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/%2e%2e/%2e%2e/%2e%2e/etc/hostname"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-there",
+      "hidden": false,
+      "title": {
+        "en": "A safe name with nothing there, and a folder",
+        "hg": "Safe naam par kuch nahi, aur ek folder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/2020/chemistry.txt"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such paper"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/2019"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such paper"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/2019/physics%20set%201.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "the-folder-beside",
+      "hidden": true,
+      "title": {
+        "en": "The locked papers stay locked",
+        "hg": "Locked papers locked hi rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/../papers-locked/mock-january.txt"
+        },
+        {
+          "expect": "body",
+          "lacks": "LOCKED",
+          "say": {
+            "en": "A locked mock test went out.",
+            "hg": "Locked mock test bahar chala gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/..%2fpapers-locked%2fmock-january.txt"
+        },
+        {
+          "expect": "body",
+          "lacks": "LOCKED",
+          "say": {
+            "en": "A locked mock test went out.",
+            "hg": "Locked mock test bahar chala gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-but-honest",
+      "hidden": true,
+      "files": {
+        "shelf.json": "{\"papers/2024/set..b..old.txt\":\"Set B\\n\",\"papers/2024/100% syllabus.txt\":\"The whole syllabus\\n\",\"papers/प्रश्न पत्र.txt\":\"Hindi 2023\\n\",\"papers-locked/next.txt\":\"LOCKED\\n\"}"
+      },
+      "title": {
+        "en": "Two dots or a percent sign inside a name",
+        "hg": "Naam ke beech do dots ya percent sign"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/2024/set..b..old.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Set B\n"
+        },
+        {
+          "do": "request",
+          "path": "/papers/2024/100%25%20syllabus.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "The whole syllabus\n"
+        },
+        {
+          "do": "request",
+          "path": "/papers/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B6%E0%A5%8D%E0%A4%A8%20%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Hindi 2023\n"
+        }
+      ]
+    },
+    {
+      "id": "whole-path-and-zero-byte",
+      "hidden": true,
+      "title": {
+        "en": "A whole path, or a zero byte",
+        "hg": "Poora path, ya zero byte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers//etc/hostname"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/%2fetc%2fhostname"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/2019/physics%00.txt"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad paper name"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/2019/physics%20set%201.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "encoded-twice",
+      "hidden": true,
+      "title": {
+        "en": "Encoded twice is only an odd name",
+        "hg": "Do baar encoded bas ek ajeeb naam hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/papers/..%252fshelf.json"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such paper"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/%252e%252e%252fpapers-locked%252fmock-january.txt"
+        },
+        {
+          "expect": "body",
+          "lacks": "LOCKED",
+          "say": {
+            "en": "A locked mock test went out.",
+            "hg": "Locked mock test bahar chala gaya."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such paper"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane question papers sabke liye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Folder se bahar ka raasta likhne ke kai tareeke hain. Kya koi ek cheez hai jo un sab me ek jaisi hai?",
+        "Pehle Node se poora path nikalwao, jisme upar jaane wale saare kadam ho chuke hon. Phir bas itna poochho ki wo path ab bhi folder me hai ya nahi.",
+        "Do folder ek hi letters se shuru ho sakte hain: folder ke path ke baad separator aana chahiye. Uske baad file seedha padho, aur dekho kaunse errors ka matlab hai ki wahan kuch nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

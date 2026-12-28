@@ -3924,7 +3924,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "properties": {
           "entry": {
             "type": "string",
-            "description": "The page that opens: an .html file of files."
+            "description": "The page that opens: an .html file of files. With runs, the .js file that is started. For next, the file the editor opens on."
           },
           "allow_new": {
             "type": "boolean",
@@ -3933,7 +3933,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "files": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 12,
+            "maxItems": 24,
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -3945,7 +3945,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                 "path": {
                   "type": "string",
                   "minLength": 4,
-                  "maxLength": 80
+                  "maxLength": 120
                 },
                 "content": {
                   "type": "string"
@@ -3956,6 +3956,54 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                 }
               }
             }
+          },
+          "runs": {
+            "enum": [
+              "server",
+              "program",
+              "next"
+            ],
+            "description": "A server side (docs/content/SERVER-PROBLEM.md): a server that listens on process.env.PORT, or a program that runs to its end. Absent for a page. Or a Next.js site (docs/content/NEXT-PROBLEM.md), which takes none of start, packages and seed."
+          },
+          "start": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "With runs: how it is started, as in: node server.js"
+          },
+          "packages": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "express",
+                "zod",
+                "jsonwebtoken",
+                "cookie-parser",
+                "mongodb"
+              ]
+            },
+            "description": "With runs: what the learner's code may import beside Node itself; [] for nothing."
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "With runs: environment variables the program is given."
+          },
+          "seed": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "array",
+                "object"
+              ]
+            },
+            "description": "With runs: the problem has a MongoDB database (its address in MONGO_URL) that holds this when a check starts: by collection, a list of documents or {docs, indexes, validator}. Extended JSON."
+          },
+          "cache_components": {
+            "type": "boolean",
+            "description": "Next.js: turns on version 16's Cache Components (\"use cache\", cacheLife, cacheTag) for this problem."
           }
         },
         "description": "What the learner starts from. The starter must fail at least one check.",
@@ -3964,7 +4012,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "reference": {
         "type": "array",
         "minItems": 1,
-        "maxItems": 12,
+        "maxItems": 24,
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -3976,7 +4024,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "path": {
               "type": "string",
               "minLength": 4,
-              "maxLength": 80
+              "maxLength": 120
             },
             "content": {
               "type": "string"
@@ -4009,7 +4057,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "files": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 12,
+              "maxItems": 24,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -4021,7 +4069,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                   "path": {
                     "type": "string",
                     "minLength": 4,
-                    "maxLength": 80
+                    "maxLength": 120
                   },
                   "content": {
                     "type": "string"
@@ -4080,6 +4128,43 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "height": {
               "type": "integer"
             },
+            "cookies": {
+              "type": "boolean",
+              "description": "Server side: cookies are kept from one request to the next."
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Server side: over the setup's, for this check."
+            },
+            "files": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Server side: files put into the project's folder before the start, by path."
+            },
+            "seed": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "array",
+                  "object"
+                ]
+              },
+              "description": "Server side: in place of the setup's seed."
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "Next.js: where the page opens; / unless given."
+            },
+            "fresh": {
+              "type": "boolean",
+              "description": "Next.js: the check changes what the server keeps, so it gets the server as the build left it, and so does the check after it."
+            },
             "steps": {
               "type": "array",
               "minItems": 1,
@@ -4090,7 +4175,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             }
           }
         },
-        "description": "Each check opens the page afresh and does its steps (docs/content/WEB-PROBLEM.md; core web-checks.ts reads them). 3+ visible, 2+ hidden.",
+        "description": "Each check opens the page, or starts the server, afresh and does its steps (docs/content/WEB-PROBLEM.md, SERVER-PROBLEM.md, NEXT-PROBLEM.md; core web-checks.ts and server-checks.ts read them). 3+ visible, 2+ hidden.",
         "x-db": "question.tests: input = the check as JSON"
       },
       "hints": {

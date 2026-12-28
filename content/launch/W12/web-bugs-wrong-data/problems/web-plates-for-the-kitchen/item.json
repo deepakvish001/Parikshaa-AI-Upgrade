@@ -1,0 +1,814 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-plates-for-the-kitchen",
+  "version": 1,
+  "title": "Five more plates make 105",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "text-and-number",
+      "sorting-numbers-kept-as-text"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Right page, wrong data",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Imran's five plates are added rightly and Salim's are not. Compare the two requests, sign by sign.",
+    "Open the data file and look at how the plates of each function are written there. Is Qureshi's row written like the others? Then ask which rows stand in the wrong place on the board.",
+    "JavaScript has two uses for `+` and two ways to compare, and the values decide which one you get. Find each door through which a count comes in, the saved file too, and make sure that only one kind passes."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/functions.js",
+        "content": {
+          "$file": "start/routes/functions.js"
+        }
+      },
+      {
+        "path": "lib/board.js",
+        "content": {
+          "$file": "start/lib/board.js"
+        }
+      },
+      {
+        "path": "lib/count.js",
+        "content": {
+          "$file": "start/lib/count.js"
+        }
+      },
+      {
+        "path": "data/functions.js",
+        "content": {
+          "$file": "start/data/functions.js"
+        }
+      },
+      {
+        "path": "data/functions.json",
+        "content": {
+          "$file": "start/data/functions.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/board.js",
+        "content": {
+          "$file": "start/public/board.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "data/functions.js",
+      "content": {
+        "$file": "reference/data/functions.js"
+      }
+    },
+    {
+      "path": "routes/functions.js",
+      "content": {
+        "$file": "reference/routes/functions.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-side",
+      "why": "Turns only the new plates into a number. The old count in the file is still text, so it is 105 again.",
+      "files": [
+        {
+          "path": "data/functions.js",
+          "content": {
+            "$file": "wrong/one-side/data/functions.js"
+          }
+        },
+        {
+          "path": "lib/board.js",
+          "content": {
+            "$file": "wrong/one-side/lib/board.js"
+          }
+        },
+        {
+          "path": "routes/functions.js",
+          "content": {
+            "$file": "wrong/one-side/routes/functions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-the-way-out",
+      "why": "Turns the count into a number only in the answers. What is saved is still 10 and 5 side by side.",
+      "files": [
+        {
+          "path": "data/functions.js",
+          "content": {
+            "$file": "wrong/on-the-way-out/data/functions.js"
+          }
+        },
+        {
+          "path": "routes/functions.js",
+          "content": {
+            "$file": "wrong/on-the-way-out/routes/functions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers-only",
+      "why": "Refuses counts that come as text. The phones work, and the page, which must stay, is refused.",
+      "files": [
+        {
+          "path": "routes/functions.js",
+          "content": {
+            "$file": "wrong/numbers-only/routes/functions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ties-forgotten",
+      "why": "Sorts by the numbers and forgets that two functions of one size stand by name.",
+      "files": [
+        {
+          "path": "lib/board.js",
+          "content": {
+            "$file": "wrong/ties-forgotten/lib/board.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "salims-five",
+      "hidden": false,
+      "title": {
+        "en": "10 plates and 5 more are 15",
+        "hg": "10 plates aur 5 aur, kul 15"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/1/more",
+          "json": {
+            "plates": "5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Verma, haldi",
+            "hall": "At home, Hazratganj",
+            "plates": 15
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/1/more",
+          "json": {
+            "plates": "3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Verma, haldi",
+            "hall": "At home, Hazratganj",
+            "plates": 18
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "json",
+          "at": "$[1].plates",
+          "is": 18
+        }
+      ]
+    },
+    {
+      "id": "cooking-order",
+      "hidden": false,
+      "title": {
+        "en": "The board goes from 9 to 250 plates",
+        "hg": "Board 9 plates se 250 tak jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            9,
+            10,
+            20,
+            100,
+            250
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            1,
+            3,
+            2,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "id": 1,
+            "name": "Verma, haldi",
+            "hall": "At home, Hazratganj",
+            "plates": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "imrans-phone",
+      "hidden": false,
+      "title": {
+        "en": "The page opens, and Imran's phone works as before",
+        "hg": "Page khulta hai, aur Imran ka phone pehle jaisa chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Kitchen board"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 5,
+            "name": "Qureshi, walima",
+            "hall": "Rose Garden, Aliganj",
+            "plates": 255
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": 40
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/6/more",
+          "json": {
+            "plates": 2
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-real-count",
+      "hidden": false,
+      "title": {
+        "en": "Empty, 0, two and a half: 400, and nothing changes",
+        "hg": "Khaali, 0, dhaai: 400, aur kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": "2.5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": "five"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/5/more",
+          "json": {
+            "plates": 5001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "hall": "Cantonment Club",
+            "plates": "40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/70/more",
+          "json": {
+            "plates": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "json",
+          "count": 5
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 5,
+            "name": "Qureshi, walima",
+            "hall": "Rose Garden, Aliganj",
+            "plates": 250
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-from-the-page",
+      "hidden": true,
+      "title": {
+        "en": "New functions from the page and from a phone, two of one size",
+        "hg": "Page aur phone se naye functions, do barabar ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": "20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": 20
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/6/more",
+          "json": {
+            "plates": "80"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "name": "Bose, birthday",
+            "hall": "Cantonment Club",
+            "plates": 100
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "name": "Yadav, tilak",
+            "hall": "At home, Chowk",
+            "plates": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions",
+          "json": {
+            "name": "Ansari, aqiqah",
+            "hall": "Shama Lawns",
+            "plates": "9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            9,
+            9,
+            9,
+            10,
+            20,
+            100,
+            100,
+            250
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            8,
+            4,
+            7,
+            1,
+            3,
+            6,
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "files": {
+        "data/functions.json": "[{\"id\":1,\"name\":\"Nair, reception\",\"hall\":\"Gomti Lawns\",\"plates\":1200},{\"id\":2,\"name\":\"Gill, langar\",\"hall\":\"Alambagh\",\"plates\":\"900\"},{\"id\":3,\"name\":\"Zaidi, dinner\",\"hall\":\"Shama Lawns\",\"plates\":\"75\"},{\"id\":4,\"name\":\"Kohli, dinner\",\"hall\":\"Shama Lawns\",\"plates\":75}]"
+      },
+      "title": {
+        "en": "Another day, with larger functions",
+        "hg": "Doosra din, bade functions"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            75,
+            75,
+            900,
+            1200
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Kohli, dinner",
+            "Zaidi, dinner",
+            "Gill, langar",
+            "Nair, reception"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/2/more",
+          "json": {
+            "plates": 300
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Gill, langar",
+            "hall": "Alambagh",
+            "plates": 1200
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/functions/1/more",
+          "json": {
+            "plates": "1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Nair, reception",
+            "hall": "Gomti Lawns",
+            "plates": 1201
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/api/functions"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].plates",
+          "is": [
+            75,
+            75,
+            1200,
+            1201
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch plates aur, ban gayi 105",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Imran ki paanch plates sahi judti hain aur Salim ki nahi. Dono requests ko ek-ek nishaan karke milao.",
+        "Data file kholo aur dekho har function ki plates wahan kaise likhi hain. Kya Qureshi ki row baaki jaisi likhi hai? Phir poocho ki board par galat jagah kaun si rows hain.",
+        "JavaScript me `+` ke do kaam hain aur compare karne ke do tareeke, aur kaunsa chalega ye values tay karti hain. Wo har darwaaza dhoondho jahan se count andar aata hai, save ki hui file bhi, aur dekho ki sirf ek hi kism andar jaaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

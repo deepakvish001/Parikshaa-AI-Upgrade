@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-yearly-count-at-the-desk",
+  "version": 1,
+  "title": "The yearly count and the desk's bell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "threads"
+    ],
+    "patterns": [
+      "worker-thread",
+      "keep-the-loop-free"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, bell, files, checks and editorial; the common idea of doing a heavy sum in a worker thread is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Workers and child processes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "async does not move work anywhere: countVisits still runs on the thread that has to answer everybody. It must be called in the other file, count-worker.js.",
+    "Two files, one conversation. The worker reads workerData, counts, and posts the result. yearlyCount starts the worker and returns a promise that waits for that one message.",
+    "Return new Promise with resolve and reject. Inside, make the worker with the year as workerData, then hang resolve on its \"message\" and reject on its \"error\". A new worker for each call keeps the answers apart."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        }
+      },
+      {
+        "path": "count-worker.js",
+        "content": {
+          "$file": "start/count-worker.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bell.js",
+        "content": {
+          "$file": "start/bell.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "desk.js",
+      "content": {
+        "$file": "reference/desk.js"
+      }
+    },
+    {
+      "path": "count-worker.js",
+      "content": {
+        "$file": "reference/count-worker.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "later-is-not-elsewhere",
+      "why": "Puts the count off with setImmediate. It starts a moment later, and still on the thread that has to answer everybody.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/later-is-not-elsewhere/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-hears-the-error",
+      "why": "Listens only for the message. The worker's error has no listener, so the whole server ends.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/nobody-hears-the-error/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-worker-first-answer",
+      "why": "Keeps one worker for all and takes the next message that comes, which may be the count somebody else asked for.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/one-worker-first-answer/desk.js"
+          }
+        },
+        {
+          "path": "count-worker.js",
+          "content": {
+            "$file": "wrong/one-worker-first-answer/count-worker.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-count-of-2024",
+      "hidden": false,
+      "title": {
+        "en": "The count of 2024",
+        "hg": "2024 ki ginti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/count/2024"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "year": 2024,
+            "visits": 20100,
+            "cameBack": 20439
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-bell-goes-on",
+      "hidden": false,
+      "title": {
+        "en": "The bell goes on ringing during a count",
+        "hg": "Ginti ke dauraan ghanti bajti rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/count/2023"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 20000
+        },
+        {
+          "do": "request",
+          "path": "/bell"
+        },
+        {
+          "expect": "json",
+          "at": "$.onTime",
+          "is": true,
+          "say": {
+            "en": "The bell was silent for more than 250 ms: something kept Node's main thread busy, and nobody else was served.",
+            "hg": "Ghanti 250 ms se zyada chup rahi: kisi ne Node ke main thread ko roke rakha, aur tab tak kisi aur ko jawab nahi mila."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-register",
+      "hidden": false,
+      "title": {
+        "en": "A year without a register",
+        "hg": "Saal jiska register nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/count/1987"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "No register for 1987"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/bell"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "two-readers-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two readers ask for two years at once",
+        "hg": "Do reader ek saath do saal poochte hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/count/2019"
+            },
+            {
+              "path": "/count/2025"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "year": 2019,
+            "visits": 20300,
+            "cameBack": 20793
+          },
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "year": 2025,
+            "visits": 20200,
+            "cameBack": 20600
+          },
+          "of": 1
+        },
+        {
+          "do": "request",
+          "path": "/bell"
+        },
+        {
+          "expect": "json",
+          "at": "$.onTime",
+          "is": true,
+          "say": {
+            "en": "The bell was silent for more than 250 ms: something kept Node's main thread busy, and nobody else was served.",
+            "hg": "Ghanti 250 ms se zyada chup rahi: kisi ne Node ke main thread ko roke rakha, aur tab tak kisi aur ko jawab nahi mila."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-an-error",
+      "hidden": true,
+      "title": {
+        "en": "A right count after a wrong year",
+        "hg": "Galat saal ke baad sahi ginti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/count/2030"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "No register for 2030"
+        },
+        {
+          "do": "request",
+          "path": "/count/2021"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "year": 2021,
+            "visits": 20500,
+            "cameBack": 21243
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bell"
+        },
+        {
+          "expect": "json",
+          "at": "$.onTime",
+          "is": true,
+          "say": {
+            "en": "The bell was silent for more than 250 ms: something kept Node's main thread busy, and nobody else was served.",
+            "hg": "Ghanti 250 ms se zyada chup rahi: kisi ne Node ke main thread ko roke rakha, aur tab tak kisi aur ko jawab nahi mila."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Saal ki ginti aur desk ki ghanti",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "async kaam ko kahin aur nahi bhejta: countVisits usi thread par chalta hai jise sabko jawab dena hai. Use doosri file, count-worker.js, me call karna hai.",
+        "Do files, ek baatcheet. Worker workerData padhta hai, ginta hai aur result post karta hai. yearlyCount worker ko start karta hai aur ek promise lautata hai jo usi ek message ka intezaar karta hai.",
+        "resolve aur reject ke saath new Promise lautao. Andar worker banao jiska workerData saal ho, phir uske \"message\" par resolve aur \"error\" par reject lagao. Har call ka naya worker jawabon ko alag rakhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

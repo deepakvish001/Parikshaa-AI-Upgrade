@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-pours-with-names",
+  "version": 1,
+  "title": "Who poured?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "lookup-one"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A pour knows a number, and the name lies in another collection. One stage of a pipeline can go there and fetch it. Look at what it leaves in each document.",
+    "What was fetched is always a list: with one member in it, or with none. You want one object, or `null`.",
+    "Take the first element of the list. For an empty list there is none, so say with `$ifNull` what should stand there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "members": [
+        {
+          "_id": 14,
+          "name": "Savita Patil",
+          "village": "Kagal"
+        },
+        {
+          "_id": 21,
+          "name": "Anil Kamble",
+          "village": "Murgud"
+        },
+        {
+          "_id": 27,
+          "name": "Farida Mulla",
+          "village": "Kagal"
+        },
+        {
+          "_id": 33,
+          "name": "Ramesh Jadhav",
+          "village": "Bidri"
+        }
+      ],
+      "pours": [
+        {
+          "_id": 1,
+          "member": 14,
+          "day": "2026-12-01",
+          "litres": 6.5
+        },
+        {
+          "_id": 2,
+          "member": 21,
+          "day": "2026-12-01",
+          "litres": 3
+        },
+        {
+          "_id": 3,
+          "member": 19,
+          "day": "2026-12-01",
+          "litres": 8
+        },
+        {
+          "_id": 4,
+          "member": 27,
+          "day": "2026-12-02",
+          "litres": 5
+        },
+        {
+          "_id": 5,
+          "member": 14,
+          "day": "2026-12-02",
+          "litres": 7
+        },
+        {
+          "_id": 6,
+          "member": 33,
+          "day": "2026-12-03",
+          "litres": 9
+        },
+        {
+          "_id": 7,
+          "member": 21,
+          "day": "2026-12-03",
+          "litres": 2.5
+        },
+        {
+          "_id": 8,
+          "member": 33,
+          "day": "2026-12-03",
+          "litres": 4
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lost-pours",
+      "why": "Unwinds the found members: a pour whose member has left disappears from the list.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/lost-pours/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-a-list",
+      "why": "Leaves `member` as the list that the lookup gives, not one object.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/still-a-list/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field-left-out",
+      "why": "Takes the first of an empty list, so `member` is missing where `null` was asked for.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/field-left-out/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-order",
+      "why": "Never sorts: right only as long as the pours were written in the order of their numbers.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-order/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example-day",
+      "hidden": false,
+      "title": {
+        "en": "1 December, as in the example: one member has left",
+        "hg": "1 December, jaise example me: ek member chhod chuka hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "pour": 1,
+              "litres": 6.5,
+              "member": {
+                "name": "Savita Patil",
+                "village": "Kagal"
+              }
+            },
+            {
+              "pour": 2,
+              "litres": 3,
+              "member": {
+                "name": "Anil Kamble",
+                "village": "Murgud"
+              }
+            },
+            {
+              "pour": 3,
+              "litres": 8,
+              "member": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "next-day",
+      "hidden": false,
+      "title": {
+        "en": "2 December: every member is in the books",
+        "hg": "2 December: har member khaate me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2026-12-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "pour": 4,
+              "litres": 5,
+              "member": {
+                "name": "Farida Mulla",
+                "village": "Kagal"
+              }
+            },
+            {
+              "pour": 5,
+              "litres": 7,
+              "member": {
+                "name": "Savita Patil",
+                "village": "Kagal"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": false,
+      "title": {
+        "en": "A member who poured twice is there twice",
+        "hg": "Jisne do baar daala wo do baar aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2026-12-03"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "pour": 6,
+              "litres": 9,
+              "member": {
+                "name": "Ramesh Jadhav",
+                "village": "Bidri"
+              }
+            },
+            {
+              "pour": 7,
+              "litres": 2.5,
+              "member": {
+                "name": "Anil Kamble",
+                "village": "Murgud"
+              }
+            },
+            {
+              "pour": 8,
+              "litres": 4,
+              "member": {
+                "name": "Ramesh Jadhav",
+                "village": "Bidri"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": false,
+      "title": {
+        "en": "A day with no pours",
+        "hg": "Jis din koi pour nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2026-12-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "written-later",
+      "hidden": true,
+      "title": {
+        "en": "Pours that were not written in the order of their numbers",
+        "hg": "Pours jo apne number ke order me nahi likhe gaye"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 3,
+            "name": "Jignesh Solanki",
+            "village": "Anand"
+          },
+          {
+            "_id": 2,
+            "name": "Hetal Parmar",
+            "village": "Borsad"
+          }
+        ],
+        "pours": [
+          {
+            "_id": 101,
+            "member": 2,
+            "day": "2027-01-14",
+            "litres": 4
+          },
+          {
+            "_id": 3,
+            "member": 2,
+            "day": "2027-01-14",
+            "litres": 11
+          },
+          {
+            "_id": 21,
+            "member": 3,
+            "day": "2027-01-13",
+            "litres": 6
+          },
+          {
+            "_id": 20,
+            "member": 3,
+            "day": "2027-01-14",
+            "litres": 0.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2027-01-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "pour": 3,
+              "litres": 11,
+              "member": {
+                "name": "Hetal Parmar",
+                "village": "Borsad"
+              }
+            },
+            {
+              "pour": 20,
+              "litres": 0.5,
+              "member": {
+                "name": "Jignesh Solanki",
+                "village": "Anand"
+              }
+            },
+            {
+              "pour": 101,
+              "litres": 4,
+              "member": {
+                "name": "Hetal Parmar",
+                "village": "Borsad"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody-left",
+      "hidden": true,
+      "title": {
+        "en": "A day when every member of the list has left",
+        "hg": "Ek din jiske saare members chhod chuke hain"
+      },
+      "seed": {
+        "members": [
+          {
+            "_id": 8,
+            "name": "Lata Chougule",
+            "village": "Kini"
+          }
+        ],
+        "pours": [
+          {
+            "_id": 7,
+            "member": 90,
+            "day": "2026-12-05",
+            "litres": 3
+          },
+          {
+            "_id": 8,
+            "member": 91,
+            "day": "2026-12-05",
+            "litres": 12.5
+          },
+          {
+            "_id": 9,
+            "member": 8,
+            "day": "2026-12-06",
+            "litres": 6
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pours?day=2026-12-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "pour": 7,
+              "litres": 3,
+              "member": null
+            },
+            {
+              "pour": 8,
+              "litres": 12.5,
+              "member": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `$lookup` put into the document when it finds nothing, and what does `$unwind` then do?",
+    "back": "An empty list. `$unwind` gives one document for each element, so the whole document disappears."
+  },
+  "related": [
+    "web-milk-member-balance",
+    "web-milk-centre-litres"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kiska doodh?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pour ko sirf number pata hai, aur naam doosre collection me hai. Pipeline ka ek stage wahan jaakar use la sakta hai. Dekho ki wo har document me kya chhodta hai.",
+        "Jo laaya gaya wo hamesha ek list hai: usme ek member hai, ya koi nahi. Aapko ek object chahiye, ya `null`.",
+        "List ka pehla element lo. Khaali list me wo hota hi nahi, isliye `$ifNull` se batao ki wahan kya aaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`$lookup` ko kuch na mile to document me kya aata hai, aur phir `$unwind` kya karta hai?",
+        "back": "Ek khaali list. `$unwind` har element ke liye ek document deta hai, isliye poora document gayab ho jaata hai."
+      }
+    }
+  }
+}

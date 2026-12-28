@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sluice-gate-orders",
+  "version": 1,
+  "title": "Orders for the sluice gates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "errors",
+      "classes"
+    ],
+    "patterns": [
+      "own-error-class"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: the dam's gates, the gatehouse file, the orders and the checks are our own; an error class with a code is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Errors in a program",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two kinds of trouble here: an order that you refuse, and something that nobody planned. How can the catch tell them apart?",
+    "Give the refusals a class of their own, with a place for the code. Then the catch can ask the error what it is.",
+    "In the catch of the loop, ask first whether the error is of your class. If it is not, throw the same error again; only then print the refusal. Do not decide by the code: other errors have one too."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        }
+      },
+      {
+        "path": "gate-error.js",
+        "content": {
+          "$file": "start/gate-error.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gatehouse.js",
+        "content": {
+          "$file": "start/gatehouse.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gates.json",
+        "content": {
+          "$file": "start/gates.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "morning.txt",
+        "content": {
+          "$file": "start/morning.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "orders.js",
+      "content": {
+        "$file": "reference/orders.js"
+      }
+    },
+    {
+      "path": "gate-error.js",
+      "content": {
+        "$file": "reference/gate-error.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-name",
+      "why": "Forgets this.name, so the error still calls itself Error.",
+      "files": [
+        {
+          "path": "gate-error.js",
+          "content": {
+            "$file": "wrong/no-name/gate-error.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "catches-all",
+      "why": "Tells every error as a refused order, so a bug in the gatehouse passes unseen.",
+      "files": [
+        {
+          "path": "orders.js",
+          "content": {
+            "$file": "wrong/catches-all/orders.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-code",
+      "why": "Takes any error that has a code for a refusal, and a file error has one too.",
+      "files": [
+        {
+          "path": "orders.js",
+          "content": {
+            "$file": "wrong/any-code/orders.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ends-the-day",
+      "why": "Puts the try around the whole loop, so the first refusal ends all orders.",
+      "files": [
+        {
+          "path": "orders.js",
+          "content": {
+            "$file": "wrong/ends-the-day/orders.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "morning",
+      "hidden": false,
+      "title": {
+        "en": "The morning's orders",
+        "hg": "Subah ke orders"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "morning.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "north gate: 40 cm\ncanal gate: 60 cm\ncarried out: 2 of 5"
+        },
+        {
+          "expect": "output",
+          "is": "refused LOCKED: the south gate is locked\nrefused TOO_WIDE: the canal gate opens 60 cm at most\nrefused NO_GATE: no gate called river",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-refusal",
+      "hidden": false,
+      "title": {
+        "en": "What a GateError holds",
+        "hg": "GateError ke andar kya hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "one",
+            "south",
+            "20"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "name: GateError\ncode: LOCKED\nmessage: the south gate is locked\nan Error: true"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-done",
+      "hidden": false,
+      "title": {
+        "en": "One order that is carried out",
+        "hg": "Ek order jo poora hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "one",
+            "north",
+            "120"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "north gate: 120 cm"
+        },
+        {
+          "expect": "file",
+          "path": "north.txt",
+          "is": "north 120\n"
+        },
+        {
+          "do": "run",
+          "args": [
+            "one",
+            "north",
+            "121"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "code: TOO_WIDE"
+        },
+        {
+          "expect": "file",
+          "path": "north.txt",
+          "is": "north 120\n",
+          "say": {
+            "en": "A refused order must not turn the gate: ask before you call turnGate.",
+            "hg": "Mana kiya hua order gate ko nahi ghumata: turnGate se pehle jaancho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-gates",
+      "hidden": true,
+      "title": {
+        "en": "Other gates, a gate that is closed, locked before too wide",
+        "hg": "Doosre gates, gate band karna, pehle locked phir too wide"
+      },
+      "files": {
+        "gates.json": "{\"mill\": {\"locked\": true, \"book\": \"mill.txt\", \"panels\": [{\"high\": 50}]}, \"spill\": {\"locked\": false, \"book\": \"spill.txt\", \"panels\": [{\"high\": 240}, {\"high\": 210}]}}\n",
+        "evening.txt": "spill 0\nmill 80\nnorth 10\nspill 211\nspill 210\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "evening.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "spill gate: 0 cm\nspill gate: 210 cm\ncarried out: 2 of 5"
+        },
+        {
+          "expect": "output",
+          "is": "refused LOCKED: the mill gate is locked\nrefused NO_GATE: no gate called north\nrefused TOO_WIDE: the spill gate opens 210 cm at most",
+          "from": "stderr"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "bug-in-data",
+      "hidden": true,
+      "title": {
+        "en": "A gate without panels is a bug, not a refusal",
+        "hg": "Bina panels ka gate bug hai, inkaar nahi"
+      },
+      "files": {
+        "gates.json": "{\"north\": {\"locked\": false, \"book\": \"north.txt\", \"panels\": [{\"high\": 120}]}, \"canal\": {\"locked\": false, \"book\": \"canal.txt\"}}\n",
+        "morning.txt": "north 40\ncanal 20\nnorth 30\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "morning.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "TypeError",
+          "from": "stderr",
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "refused",
+          "from": "stderr",
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "north gate: 40 cm"
+        }
+      ]
+    },
+    {
+      "id": "bug-with-a-code",
+      "hidden": true,
+      "title": {
+        "en": "A book that cannot be written is no refusal",
+        "hg": "Book likhi na ja sake to wo inkaar nahi"
+      },
+      "files": {
+        "gates.json": "{\"north\": {\"locked\": false, \"book\": \"lost/north.txt\", \"panels\": [{\"high\": 120}]}, \"canal\": {\"locked\": false, \"book\": \"canal.txt\", \"panels\": [{\"high\": 60}]}}\n",
+        "morning.txt": "canal 15\nnorth 40\ncanal 20\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "morning.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1,
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "ENOENT",
+          "from": "stderr",
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "refused",
+          "from": "stderr",
+          "say": {
+            "en": "This is no refused order but a bug. Let the error go on, so that it ends the program under its own name.",
+            "hg": "Ye mana kiya hua order nahi, bug hai. Error ko aage jaane do, taaki program usi ke naam se khatam ho."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "canal gate: 15 cm"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sluice gates ke orders",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do tarah ki dikkat hai: order jo tum mana karte ho, aur wo jo kisi ne socha nahi tha. catch dono me farak kaise kare?",
+        "Inkaar ko apni ek class do, jisme code ki jagah ho. Tab catch error se pooch sakta hai ki wo kya hai.",
+        "Loop ke catch me pehle poocho ki error tumhari class ka hai ya nahi. Nahi hai to wahi error phir se throw karo; uske baad hi inkaar print karo. Faisla code dekh kar mat karo: doosre errors me bhi code hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

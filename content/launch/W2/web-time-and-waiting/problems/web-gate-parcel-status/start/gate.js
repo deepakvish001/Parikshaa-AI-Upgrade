@@ -1,4 +1,4 @@
-// The register at the gate, pretended. Read only. An answer takes 1.5 seconds.
+// The register at the gate, pretended. Read only. An answer takes 3 seconds.
 const PARCELS = new Map([
   ["214", { from: "Kanpur", shelf: "C" }],
   ["131", { from: "Madurai", shelf: "A" }],
@@ -16,6 +16,6 @@ function findParcel(roomNo) {
     setTimeout(() => {
       if (roomNo === "420" || (roomNo === "305" && times === 1)) reject(new Error("The register does not open"));
       else resolve(PARCELS.get(roomNo) ?? null);
-    }, 1500);
+    }, 3000);
   });
 }

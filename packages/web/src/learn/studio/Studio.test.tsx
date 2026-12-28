@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ import type { CheckResult } from "./run.ts";
  */
 const told: { results: readonly CheckResult[]; files: Readonly<Record<string, string>> | null } = { results: [], files: null };
 vi.mock("./run.ts", () => ({
-  runChecks: async (checks: readonly WebCheck[], files: Readonly<Record<string, string>>, _entry: string, tell: (i: number, r: CheckResult) => void) => {
+  runChecks: async (checks: readonly WebCheck[], files: Readonly<Record<string, string>>, _page: unknown, _entry: string, tell: (i: number, r: CheckResult) => void) => {
     told.files = files;
     checks.forEach((_c, i) => tell(i, told.results[i]!));
   },
@@ -30,6 +30,33 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
+/** The compiler's thread, answered by hand: what jsdom has none of. */
+class FakeWorker {
+  static all: FakeWorker[] = [];
+  asked: { n: number; files: Record<string, string> }[] = [];
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  onerror: (() => void) | null = null;
+  terminate = vi.fn();
+  constructor() {
+    FakeWorker.all.push(this);
+  }
+  postMessage(ask: { n: number; files: Record<string, string> }) {
+    this.asked.push(ask);
+  }
+  say(news: object) {
+    act(() => this.onmessage?.({ data: { n: this.asked.at(-1)!.n, ...news } }));
+  }
+}
+const REACT_SETUP = {
+  entry: "index.html",
+  allowNew: true,
+  files: [
+    { path: "index.html", content: `<!doctype html><html lang="en"><head><title>T</title></head><body><div id="root"></div><script type="module" src="app.tsx"></script></body></html>`, readOnly: true },
+    { path: "app.tsx", content: `const a: number = "x";\nconst b = 2;\n` },
+  ],
+};
+const reactProblem = { ...WEB_PROBLEM, question: { ...WEB_PROBLEM.question, starters: { web: JSON.stringify(REACT_SETUP) } } };
+
 const PATH = "/practice/demo/problems/mess-plate-counter";
 let api: FakeApi;
 beforeEach(() => {
@@ -41,6 +68,8 @@ beforeEach(() => {
   window.history.replaceState(null, "", `/practice/${SITE}/problems/mess-plate-counter`);
   told.results = [{ state: "failed", message: { en: "No button on the page.", hg: "Button nahi mila." }, step: 0 }, { state: "passed" }, { state: "judge" }];
   told.files = null;
+  FakeWorker.all = [];
+  vi.stubGlobal("Worker", FakeWorker);
   api = fakeApi();
   api.routes[`GET ${PATH}`] = () => ({ body: WEB_PROBLEM });
   api.routes[`GET ${PATH}/submissions`] = () => ({ body: { submissions: [{ id: "s1", language: "web", answer: JSON.stringify({ files: SOLVED }), status: "passed", passed: 5, total: 5, timeMs: 200, memoryKb: null, createdAt: "2026-12-27T10:00:00Z", inContest: false }] } });
@@ -130,5 +159,53 @@ describe("Code Studio", () => {
     expect(screen.getByText(/---- app\.js ----/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Put this code in the editor" }));
     await waitFor(() => expect(localStorage.getItem("parikshaa.practice.demo.web.mess-plate-counter")).toContain("Add a plate</button>"));
+  }, 60_000);
+
+  it("never starts the compiler for a project without TypeScript or JSX", async () => {
+    await open();
+    expect(FakeWorker.all).toEqual([]);
+    expect(screen.queryByRole("tab", { name: /Problems/ })).not.toBeInTheDocument();
+  }, 60_000);
+
+  it("lists what does not build, leads to its line, and has nothing to run until it does", async () => {
+    const user = userEvent.setup();
+    api.routes[`GET ${PATH}`] = () => ({ body: reactProblem });
+    const { container } = renderLearn();
+    const editor = await screen.findByRole("textbox", { name: "app.tsx, your code" }, { timeout: 15_000 });
+    await waitFor(() => expect(FakeWorker.all).toHaveLength(1));
+    const worker = FakeWorker.all[0]!;
+    expect(screen.getByText("Getting the compiler (about 1 MB, once)…")).toBeInTheDocument();
+    expect(Object.keys(worker.asked[0]!.files)).toEqual(["index.html", "app.tsx"]);
+    worker.say({ kind: "working" });
+    worker.say({ kind: "built", modules: [], built: { files: {}, lines: {}, errors: [{ file: "app.tsx", line: 2, column: 7, text: "Expression expected.", kind: "build" }] } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Does not build.");
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText(/there is no page to check/)).toBeInTheDocument();
+    expect(told.files).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Expression expected\..*app\.tsx:2:7/ }));
+    await waitFor(() => expect(editor).toHaveFocus());
+    expect(editor.closest(".cm-editor")!.querySelector(".cm-activeLineGutter")).toHaveTextContent("2");
+    expect(await violations(container)).toEqual([]);
+  }, 60_000);
+
+  it("runs a page with type errors, and warns that Submit will not take it", async () => {
+    const user = userEvent.setup();
+    api.routes[`GET ${PATH}`] = () => ({ body: reactProblem });
+    api.routes[`POST ${PATH}/submit`] = () => ({ body: { status: "compile_error", passed: 0, total: 3, compileOutput: "app.tsx:1:7  Type 'string' is not assignable.\n  A second line.", timeMs: null, memoryKb: null, submissionId: "s3", firstSolve: false, stopped: null, cases: [] } });
+    renderLearn();
+    await waitFor(() => expect(FakeWorker.all).toHaveLength(1), { timeout: 15_000 });
+    const worker = FakeWorker.all[0]!;
+    worker.say({ kind: "built", modules: [], built: { files: worker.asked[0]!.files, lines: {}, errors: [] } });
+    worker.say({ kind: "checked", errors: [{ file: "app.tsx", line: 1, column: 7, text: "Type 'string' is not assignable to type 'number'.", kind: "type" }] });
+    expect(await screen.findByText("Type errors to fix")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /^Problems ?1$/ }));
+    expect(screen.getByText(/The page still runs/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText("1 of 2 checks pass here")).toBeInTheDocument();
+    // What is checked is the learner's own file, never the compiler's.
+    expect(told.files!["app.tsx"]).toContain("const a: number");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByText(/The judge could not build this/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /A second line\..*app\.tsx:1:7/s })).toBeInTheDocument();
   }, 60_000);
 });

@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-prasad-stock-tests",
+  "version": 1,
+  "title": "Red first, then green",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "testing",
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "failing-test-first",
+      "check-then-change"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Interview rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not mend anything yet. Copy the example test, play Monday in it, and look at the answer and then at the shelf. Is your test red for the reason the store-keeper gives?",
+    "Turn every rule into a question with an edge: exactly all of it, exactly the last day, exactly the least, two batches given in the wrong order. After a refusal always look at the shelf again.",
+    "The store must know that there is enough before it takes the first kilo. The route asks only whether kg is 0, and so lets a number below it through. In the tests compare status and data, never the words of an error."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "stock-test.js",
+    "start": "node stock-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "stock-test.js",
+        "content": {
+          "$file": "start/stock-test.js"
+        }
+      },
+      {
+        "path": "stock.js",
+        "content": {
+          "$file": "start/stock.js"
+        }
+      },
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes.js",
+      "content": {
+        "$file": "reference/routes.js"
+      }
+    },
+    {
+      "path": "stock-test.js",
+      "content": {
+        "$file": "reference/stock-test.js"
+      }
+    },
+    {
+      "path": "stock.js",
+      "content": {
+        "$file": "reference/stock.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "mended-without-tests",
+      "why": "The app is right now, but the test file is still the example, which was green on the broken app too.",
+      "files": [
+        {
+          "path": "stock-test.js",
+          "content": {
+            "$file": "wrong/mended-without-tests/stock-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-prints-it",
+      "why": "A home-made test function writes FAILED on the screen and the program still ends with exit code 0.",
+      "files": [
+        {
+          "path": "stock-test.js",
+          "content": {
+            "$file": "wrong/only-prints-it/stock-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-two-reports",
+      "why": "Tests what the store-keeper wrote and nothing else, so most of the rules may break unseen.",
+      "files": [
+        {
+          "path": "stock-test.js",
+          "content": {
+            "$file": "wrong/only-the-two-reports/stock-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "holds-the-words",
+      "why": "Compares the error's words, which may change any day, so a right app is called broken.",
+      "files": [
+        {
+          "path": "stock-test.js",
+          "content": {
+            "$file": "wrong/holds-the-words/stock-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-tests-your-app",
+      "hidden": false,
+      "title": {
+        "en": "Your tests on your app: green",
+        "hg": "Aapke tests aapke app par: green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on your own app, or the program did not end with exit code 0.",
+            "hg": "Aapke tests aapke hi app par red hain, ya program exit code 0 par khatam nahi hua."
+          }
+        }
+      ]
+    },
+    {
+      "id": "your-tests-the-old-app",
+      "hidden": false,
+      "title": {
+        "en": "Your tests on the app of the note, with one of its two faults at a time: red",
+        "hg": "Aapke tests note wale app par, do me se ek galti ke saath: red"
+      },
+      "files": {
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "gone"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "minus"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "our-tests-your-app",
+      "hidden": false,
+      "title": {
+        "en": "Our tests of all the rules on your app: green",
+        "hg": "Saare rules ke hamare tests aapke app par: green"
+      },
+      "files": {
+        "stock-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { makeApp } from \"./routes.js\";\nimport { makeStock } from \"./stock.js\";\n\n// Opens the app with this stock on a free port, and closes it when the test is over.\nasync function open(t, stock) {\n  const server = makeApp(makeStock(stock)).listen(0, \"127.0.0.1\");\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  return async (path, body) => {\n    const options = body && { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) };\n    const answer = await fetch(`http://127.0.0.1:${server.address().port}${path}`, options);\n    return { status: answer.status, data: await answer.json() };\n  };\n}\n\nconst TODAY = \"2026-11-20\";\nconst batch = (item, kg, goodTill) => ({ item, kg, goodTill });\n\n// 5 kg must go first, though it stands second. 8 kg are spoiled since yesterday.\nconst rice = {\n  today: TODAY,\n  batches: [batch(\"rice\", 12, \"2026-12-09\"), batch(\"rice\", 5, \"2026-11-22\"), batch(\"rice\", 8, \"2026-11-19\"), batch(\"jaggery\", 7, \"2026-12-30\")],\n};\n\ntest(\"rules: the store shows what is good, the soonest first\", async (t) => {\n  const ask = await open(t, rice);\n  const { status, data } = await ask(\"/stock/rice\");\n  assert.equal(status, 200);\n  assert.deepEqual(data, { item: \"rice\", kg: 17, batches: [{ kg: 5, goodTill: \"2026-11-22\" }, { kg: 12, goodTill: \"2026-12-09\" }] });\n});\n\ntest(\"what is good till the soonest goes first, and an empty batch is gone\", async (t) => {\n  const ask = await open(t, rice);\n  const first = await ask(\"/stock/out\", { item: \"rice\", kg: 3 });\n  assert.equal(first.status, 200);\n  assert.deepEqual(first.data, { item: \"rice\", kg: 14 });\n  assert.deepEqual((await ask(\"/stock/rice\")).data.batches, [{ kg: 2, goodTill: \"2026-11-22\" }, { kg: 12, goodTill: \"2026-12-09\" }]);\n\n  await ask(\"/stock/out\", { item: \"rice\", kg: 6 });\n  assert.deepEqual((await ask(\"/stock/rice\")).data.batches, [{ kg: 8, goodTill: \"2026-12-09\" }]);\n  assert.equal((await ask(\"/stock/jaggery\")).data.kg, 7);\n});\n\ntest(\"more than there is: refused, and nothing has gone\", async (t) => {\n  const ask = await open(t, rice);\n  const before = (await ask(\"/stock/rice\")).data;\n  assert.equal((await ask(\"/stock/out\", { item: \"rice\", kg: 20 })).status, 409);\n  assert.deepEqual((await ask(\"/stock/rice\")).data, before);\n});\n\ntest(\"all of it may go\", async (t) => {\n  const ask = await open(t, rice);\n  assert.equal((await ask(\"/stock/out\", { item: \"rice\", kg: 17 })).status, 200);\n  assert.deepEqual((await ask(\"/stock/rice\")).data, { item: \"rice\", kg: 0, batches: [] });\n});\n\nfor (const kg of [-5, 0, \"5\", undefined]) {\n  test(`kg: ${JSON.stringify(kg)} is refused, and nothing changes`, async (t) => {\n    const ask = await open(t, rice);\n    const before = (await ask(\"/stock/rice\")).data;\n    assert.equal((await ask(\"/stock/out\", { item: \"rice\", kg })).status, 400);\n    assert.deepEqual((await ask(\"/stock/rice\")).data, before);\n  });\n}\n\ntest(\"good on its last day, spoiled on the next\", async (t) => {\n  const batches = [batch(\"khoya\", 4, \"2026-11-20\"), batch(\"khoya\", 9, \"2026-11-19\")];\n  const ask = await open(t, { today: TODAY, batches });\n  assert.deepEqual((await ask(\"/stock/khoya\")).data, { item: \"khoya\", kg: 4, batches: [{ kg: 4, goodTill: \"2026-11-20\" }] });\n  assert.equal((await ask(\"/stock/out\", { item: \"khoya\", kg: 5 })).status, 409);\n  assert.equal((await ask(\"/stock/out\", { item: \"khoya\", kg: 4 })).status, 200);\n});\n\ntest(\"low is under the least, not at it\", async (t) => {\n  const ask = await open(t, { ...rice, least: { rice: 18, jaggery: 7 } });\n  assert.deepEqual((await ask(\"/stock/low\")).data, [{ item: \"rice\", kg: 17, least: 18 }]);\n});\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Our tests, one for each rule, found a rule that your app breaks. The log says which.",
+            "hg": "Hamare tests ne, har rule ka ek, aisa rule paaya jo aapka app todta hai. Log batata hai kaun sa."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-right-app",
+      "hidden": true,
+      "title": {
+        "en": "Your tests on a right app written by someone else",
+        "hg": "Aapke tests kisi aur ke likhe sahi app par"
+      },
+      "files": {
+        "stock.js": "class Room {\n  constructor({ today, batches, least }) {\n    this.least = new Map(Object.entries(least ?? {}));\n    this.items = new Map();\n    for (const { item, kg, goodTill } of batches) {\n      if (goodTill < today) continue;\n      const list = this.items.get(item) ?? [];\n      list.push({ goodTill, kg });\n      list.sort((a, b) => a.goodTill.localeCompare(b.goodTill));\n      this.items.set(item, list);\n    }\n  }\n\n  see(item) {\n    const batches = this.items.get(item) ?? [];\n    return { batches, kg: batches.reduce((sum, one) => sum + one.kg, 0), item };\n  }\n\n  take(item, kg) {\n    const now = this.see(item);\n    if (kg > now.kg) throw Object.assign(new Error(\"too much\"), { status: 409 });\n    let rest = kg;\n    const after = now.batches.map((one) => {\n      const part = Math.min(rest, one.kg);\n      rest -= part;\n      return { ...one, kg: one.kg - part };\n    });\n    this.items.set(item, after.filter((one) => one.kg > 0));\n    return { kg: now.kg - kg, item };\n  }\n\n  short() {\n    return [...this.least].flatMap(([item, least]) => {\n      const { kg } = this.see(item);\n      return kg >= least ? [] : [{ least, item, kg }];\n    });\n  }\n}\n\nexport const makeStock = (day) => new Room(day);\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (room) =>\n  serve((method, path, body) => {\n    if (method === \"GET\") return [200, path === \"/stock/low\" ? room.short() : room.see(path.slice(7))];\n    const { item, kg } = body ?? {};\n    if (!Number.isFinite(kg) || kg <= 0 || !item) return [400, { message: \"kg must be above 0\", error: \"Bad request\" }];\n    return [200, room.take(item, kg)];\n  });\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "This app keeps every rule but is written in another way, and your tests call it broken.",
+            "hg": "Ye app har rule maanta hai, bas doosri tarah likha hai, aur aapke tests use toota hua kehte hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-batch",
+      "hidden": true,
+      "title": {
+        "en": "Three apps, each breaks a rule about batches",
+        "hg": "Teen app, har ek batches ka ek rule todta hai"
+      },
+      "files": {
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "newest"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "last-day"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "spoiled"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-edge",
+      "hidden": true,
+      "title": {
+        "en": "Two apps, each breaks a rule at its edge",
+        "hg": "Do app, har ek kisi rule ko kinaare par todta hai"
+      },
+      "files": {
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "all"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "low"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-kitchen-after-thursday",
+    "web-gas-deposit-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle red, phir green",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Abhi kuch theek mat karo. Example test ko copy karo, usme Monday wali baat chalao, aur pehle jawab dekho, phir shelf. Kya aapka test usi wajah se red hai jo store-keeper batata hai?",
+        "Har rule ko kinaare wale sawaal me badlo: theek saara, theek aakhri din, theek least, do batch ulte order me. Mana hone ke baad shelf ko hamesha phir se dekho.",
+        "Pehla kilo lene se pehle store ko pata hona chahiye ki kaafi hai. Route sirf ye poochhta hai ki kg 0 hai ya nahi, isliye usse chhota number nikal jaata hai. Tests me status aur data milao, error ke shabd kabhi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

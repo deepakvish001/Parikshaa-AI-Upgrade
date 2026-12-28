@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-remarks-come-out-blank",
+  "version": 1,
+  "title": "The remark without words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "middleware-order",
+      "body-parser"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First find the side that loses the words. Look in the network panel at what the page sends, and then at what the answer says.",
+    "The marks arrive and the remarks do not, though both are sent in the same way. Print `req.body` in both routes and compare.",
+    "A route can only use what was prepared before it. Read `server.js` from top to bottom, once for a remark and once for marks, and note what each request passes on its way."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "TODAY": "2026-11-10"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/remarks.js",
+        "content": {
+          "$file": "start/routes/remarks.js"
+        }
+      },
+      {
+        "path": "routes/marks.js",
+        "content": {
+          "$file": "start/routes/marks.js"
+        }
+      },
+      {
+        "path": "routes/students.js",
+        "content": {
+          "$file": "start/routes/students.js"
+        }
+      },
+      {
+        "path": "lib/request-log.js",
+        "content": {
+          "$file": "start/lib/request-log.js"
+        }
+      },
+      {
+        "path": "data/diary.js",
+        "content": {
+          "$file": "start/data/diary.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/diary.js",
+        "content": {
+          "$file": "start/public/diary.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "parser-first",
+      "why": "Puts the reading of bodies above the request log. All works, but a body that is not JSON leaves no line in the log.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/parser-first/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-in-the-address",
+      "why": "Page and route pass the words in the address instead. The page works, and a remark that is sent as JSON is still blank.",
+      "files": [
+        {
+          "path": "public/diary.js",
+          "content": {
+            "$file": "wrong/text-in-the-address/public/diary.js"
+          }
+        },
+        {
+          "path": "routes/remarks.js",
+          "content": {
+            "$file": "wrong/text-in-the-address/routes/remarks.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/text-in-the-address/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-needed",
+      "why": "Refuses a remark without text. The blank lines are gone, and so is every remark.",
+      "files": [
+        {
+          "path": "routes/remarks.js",
+          "content": {
+            "$file": "wrong/text-needed/routes/remarks.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/text-needed/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body-by-hand",
+      "why": "Reads the body inside the remarks route and forgives what is not JSON: a broken body is saved as a blank remark.",
+      "files": [
+        {
+          "path": "routes/remarks.js",
+          "content": {
+            "$file": "wrong/body-by-hand/routes/remarks.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/body-by-hand/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "farhans-remark",
+      "hidden": false,
+      "title": {
+        "en": "Farhan's remark keeps its words and its tick",
+        "hg": "Farhan ke remark me words aur tick dono rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/7",
+          "json": {
+            "text": "Homework not done",
+            "call": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "date": "2026-11-10",
+            "roll": 7,
+            "text": "Homework not done",
+            "call": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/remarks"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "id": 3,
+            "date": "2026-11-10",
+            "roll": 7,
+            "text": "Homework not done",
+            "call": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marks-and-page",
+      "hidden": false,
+      "title": {
+        "en": "The page, the marks and Monday's remarks are as before",
+        "hg": "Page, marks aur Monday ke remarks pehle jaise hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Class diary"
+        },
+        {
+          "do": "request",
+          "path": "/api/remarks"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            1
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "id": 1,
+            "date": "2026-11-09",
+            "roll": 12,
+            "text": "Very good answer on friction",
+            "call": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/marks/7",
+          "json": {
+            "marks": 19
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 7,
+            "name": "Ritu Saxena",
+            "marks": 19
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/marks/15",
+          "json": {
+            "marks": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/marks/4",
+          "json": {
+            "marks": 26
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].marks",
+          "is": [
+            21,
+            19,
+            17,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notebook-seen",
+      "hidden": false,
+      "title": {
+        "en": "A remark without text: the notebook was seen",
+        "hg": "Bina text ka remark: notebook dekh li"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/15",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "date": "2026-11-10",
+            "roll": 15,
+            "text": "",
+            "call": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/4",
+          "json": {
+            "call": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "date": "2026-11-10",
+            "roll": 4,
+            "text": "",
+            "call": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobodys-roll",
+      "hidden": false,
+      "title": {
+        "en": "A roll number of nobody: 404, and nothing is saved",
+        "hg": "Kisi ka roll number nahi: 404, aur kuch save nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/99",
+          "json": {
+            "text": "Absent"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/marks/99",
+          "json": {
+            "marks": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/remarks"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "two-remarks",
+      "hidden": true,
+      "title": {
+        "en": "Two more remarks, one after the other",
+        "hg": "Do aur remarks, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/12",
+          "json": {
+            "call": false,
+            "text": "  Bring the lens and the candle on Friday "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "date": "2026-11-10",
+            "roll": 12,
+            "text": "Bring the lens and the candle on Friday",
+            "call": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/4",
+          "json": {
+            "text": "प्रयोग बहुत अच्छा था",
+            "call": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/remarks"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].text",
+          "is": [
+            "प्रयोग बहुत अच्छा था",
+            "Bring the lens and the candle on Friday",
+            "Practical file is missing",
+            "Very good answer on friction"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].call",
+          "is": [
+            true,
+            false,
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body-not-json",
+      "hidden": true,
+      "title": {
+        "en": "A body that is not JSON: 400, one line in the log, nothing saved",
+        "hg": "Jo body JSON nahi: 400, log me ek line, kuch save nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/7",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"text\": \"Homework"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The body is not JSON"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "POST /api/remarks/7 400",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/marks/7",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"text\": \"Homework"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The body is not JSON"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "PUT /api/marks/7 400",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/remarks"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/remarks/7",
+          "json": {
+            "text": "Homework not done",
+            "call": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "date": "2026-11-10",
+            "roll": 7,
+            "text": "Homework not done",
+            "call": true
+          }
+        },
+        {
+          "expect": "log",
+          "has": "POST /api/remarks/7 201",
+          "times": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Remark, par words gayab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle pata karo ki words kis taraf khote hain. Network panel me dekho page kya bhejta hai, aur phir jawab kya kehta hai.",
+        "Marks pahunchte hain aur remarks nahi, jabki dono ek hi tarah bheje jaate hain. Dono routes me `req.body` print karo aur milao.",
+        "Route wahi use kar sakta hai jo usse pehle taiyaar ho chuka hai. `server.js` ko upar se neeche padho, ek baar remark ke liye aur ek baar marks ke liye, aur likho ki har request raaste me kis-kis se guzarti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

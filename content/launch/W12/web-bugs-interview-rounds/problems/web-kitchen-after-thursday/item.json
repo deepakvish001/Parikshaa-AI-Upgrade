@@ -1,0 +1,904 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kitchen-after-thursday",
+  "version": 1,
+  "title": "Since last Thursday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging",
+      "arrays"
+    ],
+    "patterns": [
+      "reading-a-diff",
+      "sort-in-place",
+      "reading-must-not-change"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Interview rounds",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The queue is right after a start and wrong later, and nobody at the door has touched it in between. Which request comes in between? Ask for the queue, then for something else, then for the queue again.",
+    "Look at the wrong order itself: 22, 9, 4, 3, 2, 2 people. One page of the app wants just that order. Read what Thursday's change did to the function behind that page, line by line.",
+    "`sort` puts in order the very list it is called on. Before Thursday that was a fresh list made by `map`; since Thursday it is the sitting's own list, the one the queue walks through."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        }
+      },
+      {
+        "path": "queue.js",
+        "content": {
+          "$file": "start/queue.js"
+        }
+      },
+      {
+        "path": "kitchen.js",
+        "content": {
+          "$file": "start/kitchen.js"
+        }
+      },
+      {
+        "path": "sittings.json",
+        "content": {
+          "$file": "start/sittings.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "last-week.txt",
+        "content": {
+          "$file": "start/last-week.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "kitchen.js",
+      "content": {
+        "$file": "reference/kitchen.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "undo-all",
+      "why": "Puts back all the files of before Thursday: the turn is right and the limit for groups is gone.",
+      "files": [
+        {
+          "path": "kitchen.js",
+          "content": {
+            "$file": "wrong/undo-all/kitchen.js"
+          }
+        },
+        {
+          "path": "queue.js",
+          "content": {
+            "$file": "wrong/undo-all/queue.js"
+          }
+        },
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/undo-all/book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-only",
+      "why": "Sorts the list that the door sees by token, but the calling still walks through the disturbed one.",
+      "files": [
+        {
+          "path": "kitchen.js",
+          "content": {
+            "$file": "wrong/list-only/kitchen.js"
+          }
+        },
+        {
+          "path": "queue.js",
+          "content": {
+            "$file": "wrong/list-only/queue.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sheet-unsorted",
+      "why": "Takes the sorting out of the cook's sheet, which must have the largest groups first.",
+      "files": [
+        {
+          "path": "kitchen.js",
+          "content": {
+            "$file": "wrong/sheet-unsorted/kitchen.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-from-memory",
+      "why": "Goes back to the old files and writes the limit again by hand, one too low: a group of exactly 25 is refused.",
+      "files": [
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/limit-from-memory/book.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sunday",
+      "hidden": false,
+      "title": {
+        "en": "Sunday before noon, with the turn kept",
+        "hg": "Sunday ko 12 baje se pehle, baari ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/sittings"
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$.waiting",
+          "is": [
+            {
+              "token": 1,
+              "name": "Kale family",
+              "people": 4
+            },
+            {
+              "token": 2,
+              "name": "Vitthal Shinde",
+              "people": 2
+            },
+            {
+              "token": 3,
+              "name": "Walkers from Alandi",
+              "people": 22
+            },
+            {
+              "token": 4,
+              "name": "Jyoti Pawar",
+              "people": 3
+            },
+            {
+              "token": 5,
+              "name": "Deshmukh family",
+              "people": 9
+            },
+            {
+              "token": 6,
+              "name": "Salma Attar",
+              "people": 2
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Bhalerao family",
+            "people": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.token",
+          "is": 7
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/queue"
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/sheet"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Tanaji Mane",
+            "people": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.token",
+          "is": 8
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$.waiting",
+          "is": [
+            {
+              "token": 1,
+              "name": "Kale family",
+              "people": 4
+            },
+            {
+              "token": 2,
+              "name": "Vitthal Shinde",
+              "people": 2
+            },
+            {
+              "token": 3,
+              "name": "Walkers from Alandi",
+              "people": 22
+            },
+            {
+              "token": 4,
+              "name": "Jyoti Pawar",
+              "people": 3
+            },
+            {
+              "token": 5,
+              "name": "Deshmukh family",
+              "people": 9
+            },
+            {
+              "token": 6,
+              "name": "Salma Attar",
+              "people": 2
+            },
+            {
+              "token": 7,
+              "name": "Bhalerao family",
+              "people": 5
+            },
+            {
+              "token": 8,
+              "name": "Tanaji Mane",
+              "people": 1
+            }
+          ],
+          "say": {
+            "en": "The groups are no longer in the turn of their tokens.",
+            "hg": "Groups ab apne token ki baari me nahi hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.called",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "the-sheet",
+      "hidden": false,
+      "title": {
+        "en": "The cook's sheet is as before",
+        "hg": "Cook ki sheet pehle jaisi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/sheet"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "sitting": "Sunday, 12 noon",
+            "people": 42,
+            "rotis": 168,
+            "riceKg": 5.5,
+            "groups": [
+              {
+                "token": 3,
+                "name": "Walkers from Alandi",
+                "people": 22
+              },
+              {
+                "token": 5,
+                "name": "Deshmukh family",
+                "people": 9
+              },
+              {
+                "token": 1,
+                "name": "Kale family",
+                "people": 4
+              },
+              {
+                "token": 4,
+                "name": "Jyoti Pawar",
+                "people": 3
+              },
+              {
+                "token": 2,
+                "name": "Vitthal Shinde",
+                "people": 2
+              },
+              {
+                "token": 6,
+                "name": "Salma Attar",
+                "people": 2
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/sheet"
+        },
+        {
+          "expect": "json",
+          "at": "$.groups[*].token",
+          "is": [
+            4,
+            3,
+            2,
+            5,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group-limit",
+      "hidden": false,
+      "title": {
+        "en": "Large groups are asked to phone",
+        "hg": "Bade groups se phone karne ko kaha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/sittings"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "id": "sunday-noon",
+              "name": "Sunday, 12 noon",
+              "plates": 120,
+              "left": 78,
+              "groupLimit": 25
+            },
+            {
+              "id": "sunday-one",
+              "name": "Sunday, 1 in the afternoon",
+              "plates": 60,
+              "left": 28,
+              "groupLimit": 25
+            }
+          ],
+          "say": {
+            "en": "The list of sittings is not as it is now: `left` and `groupLimit` belong to it.",
+            "hg": "Sittings ki list waisi nahi rahi jaisi abhi hai: `left` aur `groupLimit` usme hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Bhajani mandal",
+            "people": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "A group of 40 got a token. The trust's limit is 25.",
+            "hg": "40 logon ke group ko token mil gaya. Trust ki limit 25 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Nobody",
+            "people": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$.waiting",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "calling",
+      "hidden": true,
+      "title": {
+        "en": "Calling into the hall, in turn",
+        "hg": "Hall me bulana, baari se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/sheet"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/call",
+          "json": {
+            "seats": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "called": [
+              {
+                "token": 1,
+                "name": "Kale family",
+                "people": 4
+              },
+              {
+                "token": 2,
+                "name": "Vitthal Shinde",
+                "people": 2
+              }
+            ]
+          },
+          "say": {
+            "en": "Those who were called are not the next in turn.",
+            "hg": "Jinhe bulaya gaya, baari unki nahi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/sheet"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/call",
+          "json": {
+            "seats": 12
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.called",
+          "is": [],
+          "say": {
+            "en": "The next group needs 22 seats: nobody behind it may be called.",
+            "hg": "Agle group ko 22 seats chahiye: uske peeche wale ko nahi bula sakte."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/call",
+          "json": {
+            "seats": 26
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.called",
+          "is": [
+            {
+              "token": 3,
+              "name": "Walkers from Alandi",
+              "people": 22
+            },
+            {
+              "token": 4,
+              "name": "Jyoti Pawar",
+              "people": 3
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/sheet"
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "waiting": [
+              {
+                "token": 5,
+                "name": "Deshmukh family",
+                "people": 9
+              },
+              {
+                "token": 6,
+                "name": "Salma Attar",
+                "people": 2
+              }
+            ],
+            "called": [
+              {
+                "token": 1,
+                "name": "Kale family",
+                "people": 4
+              },
+              {
+                "token": 2,
+                "name": "Vitthal Shinde",
+                "people": 2
+              },
+              {
+                "token": 3,
+                "name": "Walkers from Alandi",
+                "people": 22
+              },
+              {
+                "token": 4,
+                "name": "Jyoti Pawar",
+                "people": 3
+              }
+            ]
+          },
+          "say": {
+            "en": "The groups are no longer in the turn of their tokens.",
+            "hg": "Groups ab apne token ki baari me nahi hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-o-clock",
+      "hidden": true,
+      "title": {
+        "en": "The other sitting, with the sheet opened many times",
+        "hg": "Doosri sitting, sheet kai baar khulti hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/sheet"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-one/bookings",
+          "json": {
+            "name": "Nivedita Rane",
+            "people": 3
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.token",
+          "is": 6
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/sheet"
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/sheet"
+        },
+        {
+          "expect": "json",
+          "at": "$.groups[*].token",
+          "is": [
+            4,
+            3,
+            2,
+            6,
+            5,
+            1
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.people",
+          "is": 35
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-one/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$.called[*].token",
+          "is": [
+            1,
+            2
+          ],
+          "say": {
+            "en": "The groups are no longer in the turn of their tokens.",
+            "hg": "Groups ab apne token ki baari me nahi hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.waiting[*].token",
+          "is": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "say": {
+            "en": "The groups are no longer in the turn of their tokens.",
+            "hg": "Groups ab apne token ki baari me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-one/call",
+          "json": {
+            "seats": 200
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.called[*].token",
+          "is": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "say": {
+            "en": "The groups are no longer in the turn of their tokens.",
+            "hg": "Groups ab apne token ki baari me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings/sunday-noon/queue"
+        },
+        {
+          "expect": "json",
+          "at": "$.waiting[*].token",
+          "is": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "hidden": true,
+      "title": {
+        "en": "Exactly 25, and the last plates",
+        "hg": "Theek 25, aur aakhri plates"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Tukaram dindi",
+            "people": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "A group of 25 is allowed.",
+            "hg": "25 logon ka group allowed hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.token",
+          "is": 7
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-noon/bookings",
+          "json": {
+            "name": "Second dindi",
+            "people": 26
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-one/bookings",
+          "json": {
+            "name": "Third dindi",
+            "people": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-one/bookings",
+          "json": {
+            "name": "Four friends",
+            "people": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sittings/sunday-one/bookings",
+          "json": {
+            "name": "Three friends",
+            "people": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.token",
+          "is": 7
+        },
+        {
+          "do": "request",
+          "path": "/api/sittings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].left",
+          "is": [
+            53,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-homestay-wrong-printer",
+    "web-gas-deposit-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichle Thursday se",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Queue start ke baad sahi hai aur baad me galat, jabki darwaze par beech me use kisi ne chhua nahi. Beech me kaun si request aati hai? Queue maango, phir kuch aur, phir dobara queue.",
+        "Galat order ko hi dekho: 22, 9, 4, 3, 2, 2 log. App ke ek page ko theek yahi order chahiye. Us page ke function me Thursday ke badlaav ne kya kiya, line by line padho.",
+        "`sort` usi list ko badal deta hai jis par use bulaya jaaye. Thursday se pehle wo `map` ki banayi nayi list thi; Thursday ke baad wo sitting ki apni list hai, jis par queue chalti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

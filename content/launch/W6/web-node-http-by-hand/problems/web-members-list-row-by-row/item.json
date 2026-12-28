@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-members-list-row-by-row",
+  "version": 1,
+  "title": "The members' list for the district",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "streamed-response",
+      "backpressure"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, thin line, files, checks and editorial; the common idea of sending a long list while it is being read is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The answer may begin before the last row is known. Which text must go out before the first row, which between two rows, and which after the last?",
+    "The register gives rows faster than the line takes them. Writing in a loop is not enough: something must stop the reading while the line is full.",
+    "Write a generator that gives the opening bracket, each row with a comma before all but the first, and the closing bracket. Then let pipeline carry it to res: it asks for more only when there is room."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "env": {
+      "MEMBERS": "3000"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "members.js",
+        "content": {
+          "$file": "start/members.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "line.js",
+        "content": {
+          "$file": "start/line.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "members.js",
+      "content": {
+        "$file": "reference/members.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "never-waits",
+      "why": "Writes every row at once and never looks whether the line is full, so all rows wait in memory.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/never-waits/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collects-the-text",
+      "why": "Joins all the rows into one long text first, which is the whole register in memory again.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/collects-the-text/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bracket-with-first-row",
+      "why": "Sends the opening bracket together with the first row, so an empty register gives only the closing one.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/bracket-with-first-row/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembers-the-last-caller",
+      "why": "Keeps the comma in a variable outside the function, so the second caller's list begins with a comma.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/remembers-the-last-caller/members.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-members",
+      "hidden": false,
+      "title": {
+        "en": "A register of three members",
+        "hg": "Teen members ka register"
+      },
+      "env": {
+        "MEMBERS": "3"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "card": "R-1",
+              "name": "Meera Joshi",
+              "address": "House 1, behind the water tank, Devgaon",
+              "note": "Reads stories and travel, comes on the bus in the morning"
+            },
+            {
+              "card": "R-2",
+              "name": "Imran Qureshi",
+              "address": "House 2, behind the water tank, Rampur",
+              "note": "Reads stories and travel, comes on the bus in the morning"
+            },
+            {
+              "card": "R-3",
+              "name": "Sunita \"Guddi\" Rao",
+              "address": "House 3, behind the water tank, Sonpur",
+              "note": "Reads stories and travel, comes on the bus in the morning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-member",
+      "hidden": false,
+      "title": {
+        "en": "A register of one member",
+        "hg": "Ek member ka register"
+      },
+      "env": {
+        "MEMBERS": "1"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "card": "R-1",
+              "name": "Meera Joshi",
+              "address": "House 1, behind the water tank, Devgaon",
+              "note": "Reads stories and travel, comes on the bus in the morning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "few-rows-waiting",
+      "hidden": false,
+      "title": {
+        "en": "3000 rows, and never more than 1000 waiting",
+        "hg": "3000 rows, aur kabhi 1000 se zyada intezaar me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$[0].card",
+          "is": "R-1"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].card",
+          "is": "R-3000"
+        },
+        {
+          "do": "request",
+          "path": "/stats"
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.mostWaiting",
+          "max": 1000,
+          "say": {
+            "en": "More than 1000 rows were read and still waiting in memory. The reading must stop while the line is full.",
+            "hg": "1000 se zyada rows padhi ja chuki thi aur memory me ruki thi. Jab line bhari ho tab padhna rukna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-members",
+      "hidden": true,
+      "title": {
+        "en": "A register without rows",
+        "hg": "Register jisme koi row nahi"
+      },
+      "env": {
+        "MEMBERS": "0"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "the-next-caller",
+      "hidden": true,
+      "title": {
+        "en": "A second download, after the first",
+        "hg": "Pehle ke baad doosra download"
+      },
+      "env": {
+        "MEMBERS": "2600"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "json",
+          "count": 2600
+        },
+        {
+          "do": "request",
+          "path": "/members"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2600
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].card",
+          "is": "R-2600"
+        },
+        {
+          "do": "request",
+          "path": "/stats"
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 2600
+        },
+        {
+          "expect": "json",
+          "at": "$.mostWaiting",
+          "max": 1000
+        }
+      ]
+    },
+    {
+      "id": "two-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two callers at the same time",
+        "hg": "Ek saath do poochne wale"
+      },
+      "env": {
+        "MEMBERS": "700"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/members"
+            },
+            {
+              "path": "/members"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 700
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].card",
+          "is": "R-700"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "District ke liye members ki list",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab aakhri row pata hone se pehle shuru ho sakta hai. Pehli row se pehle kaun sa text jaana chahiye, do rows ke beech kaun sa, aur aakhri ke baad kaun sa?",
+        "Register rows ko line se tez deta hai. Loop me likhna kaafi nahi: jab line bhari ho tab kuch aisa chahiye jo padhna roke.",
+        "Ek generator likho jo khulta bracket de, phir har row, pehli ko chhod kar sabse pehle comma, aur phir band hota bracket. Use res tak pipeline le jaaye: wo tabhi aur maangta hai jab jagah ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

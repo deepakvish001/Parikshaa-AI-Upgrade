@@ -1,0 +1,921 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-price-board-in-order",
+  "version": 1,
+  "title": "The price board in order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "sorting",
+      "allow-list"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, data, checks and editorial; the common idea of sorting a list by an allowed field is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Sorting asks one question again and again: of these two books, which comes first? Write down what you answer when both have the same price.",
+    "Turn the answer around only for the chosen field. The id decides afterwards, always the same way. And think about whose list you are sorting: many buyers share it.",
+    "Keep a short list of the three allowed names and look the field up in it, after you have taken off one minus. Sort a copy of the books, with titles compared in small letters."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "moves-the-real-books",
+      "why": "Sorts the stall's own list in place, so everybody after this buyer gets the footpath in another order.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/moves-the-real-books/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turned-around",
+      "why": "Sorts upwards and turns the whole list around for `-`: equal books are then turned around too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/turned-around/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-field-of-a-book",
+      "why": "Allows every field that a book has, so sorting by `cost` tells buyers which books the stall got cheaply.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/any-field-of-a-book/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capitals-first",
+      "why": "Compares titles as they are written: every capital letter comes before every small one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/capitals-first/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cheapest-first",
+      "hidden": false,
+      "title": {
+        "en": "By price, equal prices by id",
+        "hg": "Price se, barabar price me id se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 2,
+                "title": "Monsoon Kitchen",
+                "price": 40,
+                "year": 2014
+              },
+              {
+                "id": 6,
+                "title": "atlas of small towns",
+                "price": 40,
+                "year": 2012
+              },
+              {
+                "id": 3,
+                "title": "Carrom for Champions",
+                "price": 60,
+                "year": 2018
+              },
+              {
+                "id": 4,
+                "title": "The Salt Road",
+                "price": 60,
+                "year": 2009
+              },
+              {
+                "id": 1,
+                "title": "Zoology at a Glance",
+                "price": 90,
+                "year": 2016
+              },
+              {
+                "id": 5,
+                "title": "Bank Clerk Practice Sets",
+                "price": 120,
+                "year": 2021
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "titles-both-ways",
+      "hidden": false,
+      "title": {
+        "en": "By title, up and down",
+        "hg": "Title se, seedha aur ulta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=title"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            6,
+            5,
+            3,
+            2,
+            4,
+            1
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-title"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            4,
+            2,
+            3,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "as-they-lie",
+      "hidden": false,
+      "title": {
+        "en": "No `sort`: as they lie on the footpath",
+        "hg": "`sort` nahi: jaise footpath par rakhi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 4,
+                "title": "The Salt Road",
+                "price": 60,
+                "year": 2009
+              },
+              {
+                "id": 1,
+                "title": "Zoology at a Glance",
+                "price": 90,
+                "year": 2016
+              },
+              {
+                "id": 6,
+                "title": "atlas of small towns",
+                "price": 40,
+                "year": 2012
+              },
+              {
+                "id": 3,
+                "title": "Carrom for Champions",
+                "price": 60,
+                "year": 2018
+              },
+              {
+                "id": 5,
+                "title": "Bank Clerk Practice Sets",
+                "price": 120,
+                "year": 2021
+              },
+              {
+                "id": 2,
+                "title": "Monsoon Kitchen",
+                "price": 40,
+                "year": 2014
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-field",
+      "hidden": false,
+      "title": {
+        "en": "A field that does not exist",
+        "hg": "Aisa field jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=colour"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-year"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            5,
+            3,
+            1,
+            2,
+            6,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-and-downwards",
+      "hidden": true,
+      "title": {
+        "en": "Equal values keep the small id first, downwards too",
+        "hg": "Barabar value me chhoti id pehle, ulte kram me bhi"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 27, title: \"Old Maps\", price: 75, year: 2015, cost: 30 },\n  { id: 14, title: \"night school\", price: 30, year: 2011, cost: 8 },\n  { id: 33, title: \"Olden Days\", price: 75, year: 2015, cost: 12 },\n  { id: 9, title: \"Night School\", price: 50, year: 2019, cost: 25 },\n  { id: 21, title: \"NIGHT SCHOOL\", price: 75, year: 2011, cost: 40 },\n  { id: 18, title: \"Bee Keeping\", price: 30, year: 2019, cost: 22 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=-year"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            9,
+            18,
+            27,
+            33,
+            14,
+            21
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=year"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            14,
+            21,
+            27,
+            33,
+            9,
+            18
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            21,
+            27,
+            33,
+            9,
+            14,
+            18
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            14,
+            18,
+            9,
+            21,
+            27,
+            33
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-title"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            33,
+            27,
+            9,
+            14,
+            21,
+            18
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=title"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            18,
+            9,
+            14,
+            21,
+            27,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-next-buyer",
+      "hidden": true,
+      "title": {
+        "en": "The next buyer still finds the stall's own order",
+        "hg": "Agle buyer ko stall ka apna kram hi milta hai"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 27, title: \"Old Maps\", price: 75, year: 2015, cost: 30 },\n  { id: 14, title: \"night school\", price: 30, year: 2011, cost: 8 },\n  { id: 33, title: \"Olden Days\", price: 75, year: 2015, cost: 12 },\n  { id: 9, title: \"Night School\", price: 50, year: 2019, cost: 25 },\n  { id: 21, title: \"NIGHT SCHOOL\", price: 75, year: 2011, cost: 40 },\n  { id: 18, title: \"Bee Keeping\", price: 30, year: 2019, cost: 22 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=-price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            21,
+            27,
+            33,
+            9,
+            14,
+            18
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            27,
+            14,
+            33,
+            9,
+            21,
+            18
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=weight"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=title"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            18,
+            9,
+            14,
+            21,
+            27,
+            33
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            27,
+            14,
+            33,
+            9,
+            21,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-allowed",
+      "hidden": true,
+      "title": {
+        "en": "The stall's cost, and other words nobody may sort by",
+        "hg": "Stall ka cost, aur baaki shabd jinse sort mana hai"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 27, title: \"Old Maps\", price: 75, year: 2015, cost: 30 },\n  { id: 14, title: \"night school\", price: 30, year: 2011, cost: 8 },\n  { id: 33, title: \"Olden Days\", price: 75, year: 2015, cost: 12 },\n  { id: 9, title: \"Night School\", price: 50, year: 2019, cost: 25 },\n  { id: 21, title: \"NIGHT SCHOOL\", price: 75, year: 2011, cost: 40 },\n  { id: 18, title: \"Bee Keeping\", price: 30, year: 2019, cost: 22 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort=cost"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-cost"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=id"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=constructor"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-constructor"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "body",
+          "lacks": "cost"
+        }
+      ]
+    },
+    {
+      "id": "odd-spellings",
+      "hidden": true,
+      "title": {
+        "en": "Empty, only a minus, two at once, sent twice",
+        "hg": "Khaali, sirf minus, do ek saath, do baar bheja"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?sort="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=-"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=--price"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=Price"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=price,title"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=price&sort=title"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "price",
+            "title",
+            "year"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?sort=price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            2,
+            6,
+            3,
+            4,
+            1,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Price board sahi kram me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Sort baar baar ek hi sawaal poochta hai: in do kitabon me pehle kaun? Likho ki dono ka price barabar ho to aap kya jawab doge.",
+        "Jawab ko sirf chune hue field ke liye ulta karo. Id uske baad faisla karti hai, hamesha ek hi taraf. Aur socho ki aap kiski list sort kar rahe ho: use kai buyers share karte hain.",
+        "Teen allowed naamon ki chhoti list rakho aur ek minus hatane ke baad field ko usi me dhoondho. Kitabon ki copy ko sort karo, aur titles ko chhote letters me compare karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,669 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-somebody-elses-card",
+  "version": 1,
+  "title": "Asha sees Ravi's card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "caching",
+      "security"
+    ],
+    "patterns": [
+      "private-data-and-shared-cache",
+      "cache-control"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/card/page.tsx",
+    "cache_components": true,
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/card/page.tsx",
+        "content": {
+          "$file": "start/app/card/page.tsx"
+        }
+      },
+      {
+        "path": "lib/card.ts",
+        "content": {
+          "$file": "start/lib/card.ts"
+        }
+      },
+      {
+        "path": "lib/who.ts",
+        "content": {
+          "$file": "start/lib/who.ts"
+        }
+      },
+      {
+        "path": "app/api/card/route.ts",
+        "content": {
+          "$file": "start/app/api/card/route.ts"
+        }
+      },
+      {
+        "path": "lib/register.ts",
+        "content": {
+          "$file": "start/lib/register.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/donated/route.ts",
+        "content": {
+          "$file": "start/app/api/donated/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/enter/page.tsx",
+        "content": {
+          "$file": "start/app/enter/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/card/page.tsx",
+      "content": {
+        "$file": "reference/app/card/page.tsx"
+      }
+    },
+    {
+      "path": "lib/card.ts",
+      "content": {
+        "$file": "reference/lib/card.ts"
+      }
+    },
+    {
+      "path": "lib/who.ts",
+      "content": {
+        "$file": "reference/lib/who.ts"
+      }
+    },
+    {
+      "path": "app/api/card/route.ts",
+      "content": {
+        "$file": "reference/app/api/card/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "kept-for-each-key",
+      "why": "Hands the key to a kept function. Nobody sees another's card, but private data now lies in the shared cache, and the card is hours old.",
+      "files": [
+        {
+          "path": "lib/card.ts",
+          "content": {
+            "$file": "wrong/kept-for-each-key/lib/card.ts"
+          }
+        },
+        {
+          "path": "app/card/page.tsx",
+          "content": {
+            "$file": "wrong/kept-for-each-key/app/card/page.tsx"
+          }
+        },
+        {
+          "path": "app/api/card/route.ts",
+          "content": {
+            "$file": "wrong/kept-for-each-key/app/api/card/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "laid-down-in-the-module",
+      "why": "Nothing private is kept any more, but the key still goes through a variable that all requests share. Two who come together get one card.",
+      "files": [
+        {
+          "path": "lib/who.ts",
+          "content": {
+            "$file": "wrong/laid-down-in-the-module/lib/who.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "caches-on-the-way",
+      "why": "The page is right, but the answer for the app is still marked public. Any cache between the two may give it to the next person.",
+      "files": [
+        {
+          "path": "app/api/card/route.ts",
+          "content": {
+            "$file": "wrong/caches-on-the-way/app/api/card/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camps-for-each-visit",
+      "why": "Out of caution keeps nothing at all, so the camps are read again for every visitor.",
+      "files": [
+        {
+          "path": "lib/card.ts",
+          "content": {
+            "$file": "wrong/camps-for-each-visit/lib/card.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Asha sees her card, and then Ravi sees his",
+        "hg": "Asha apna card dekhti hai, phir Ravi apna"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-4417"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Asha"
+        },
+        {
+          "expect": "body",
+          "has": "B+"
+        },
+        {
+          "expect": "body",
+          "lacks": "Ravi"
+        },
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-9020"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Ravi"
+        },
+        {
+          "expect": "body",
+          "has": "O-"
+        },
+        {
+          "expect": "body",
+          "lacks": "Asha"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The same in the browser, with the next camps below",
+        "hg": "Browser me bhi wahi, neeche agle camps ke saath"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Ravi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Card of Ravi"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Nashik, 10 January",
+            "Alibag, 17 January"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Asha"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Card of Asha"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Card of Ravi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The answer for the app is not for keeping",
+        "hg": "App ka jawab rakhne ke liye nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/card",
+          "headers": {
+            "cookie": "camp-key=k-4417"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Asha",
+            "group": "B+",
+            "times": 3
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "no-store",
+          "say": {
+            "en": "The answer holds one person's data: its cache-control should say no-store.",
+            "hg": "Jawab me ek insaan ka data hai: uske cache-control me no-store hona chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "public"
+        },
+        {
+          "do": "request",
+          "path": "/api/card",
+          "headers": {
+            "cookie": "camp-key=k-9020"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Ravi"
+        },
+        {
+          "do": "request",
+          "path": "/api/card"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Six at the same moment, and each gets their own",
+        "hg": "Chhe ek hi pal me, aur har ek ko apna"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/card",
+              "headers": {
+                "cookie": "camp-key=k-4417"
+              }
+            },
+            {
+              "path": "/card",
+              "headers": {
+                "cookie": "camp-key=k-9020"
+              }
+            },
+            {
+              "path": "/card",
+              "headers": {
+                "cookie": "camp-key=k-3355"
+              }
+            },
+            {
+              "path": "/api/card",
+              "headers": {
+                "cookie": "camp-key=k-4417"
+              }
+            },
+            {
+              "path": "/api/card",
+              "headers": {
+                "cookie": "camp-key=k-9020"
+              }
+            },
+            {
+              "path": "/api/card",
+              "headers": {
+                "cookie": "camp-key=k-3355"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "of": 0,
+          "has": "Asha"
+        },
+        {
+          "expect": "body",
+          "of": 1,
+          "has": "Ravi"
+        },
+        {
+          "expect": "body",
+          "of": 2,
+          "has": "Zoya"
+        },
+        {
+          "expect": "body",
+          "of": 3,
+          "has": "Asha"
+        },
+        {
+          "expect": "body",
+          "of": 4,
+          "has": "Ravi"
+        },
+        {
+          "expect": "body",
+          "of": 5,
+          "has": "Zoya"
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "After a donation the card counts it at once",
+        "hg": "Donation ke baad card use turant ginta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Asha"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "B+, donated 3 times"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/donated",
+          "json": {
+            "key": "k-4417"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/card"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "B+, donated 4 times"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/card",
+          "headers": {
+            "cookie": "camp-key=k-3355"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.times",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/donated",
+          "json": {
+            "key": "k-3355"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/card",
+          "headers": {
+            "cookie": "camp-key=k-3355"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.times",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "camps",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The camps are still kept for all",
+        "hg": "Camps ab bhi sabke liye rakhe hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-4417"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Alibag, 17 January"
+        },
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-9020"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-4417"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.camps",
+          "max": 1,
+          "say": {
+            "en": "The camps are the same for all, and still they were read again for a later visit.",
+            "hg": "Camps sabke liye ek hain, phir bhi baad ki visit par wo dobara padhe gaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Without a key there is no card, not even after Asha",
+        "hg": "Key ke bina koi card nahi, Asha ke baad bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=k-4417"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Asha"
+        },
+        {
+          "do": "request",
+          "path": "/card"
+        },
+        {
+          "expect": "body",
+          "has": "Nobody has entered"
+        },
+        {
+          "expect": "body",
+          "lacks": "Asha"
+        },
+        {
+          "do": "request",
+          "path": "/card",
+          "headers": {
+            "cookie": "camp-key=toString"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Nobody has entered"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Write down for each thing on the page whose it is: one person's, or everybody's. Only one of the two kinds may be kept.",
+    "There are three places where a card can get to the wrong person: the kept answer, a variable that lives as long as the server, and a cache outside of the server.",
+    "Read the cookie where the request is, and hand the key on as an argument to a function that is not kept. The kept function should not know that people exist."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Asha ko Ravi ka card dikhta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ki har cheez ke liye likho ki wo kiski hai: ek insaan ki, ya sabki. Dono me se ek hi tarah ki cheez rakhi ja sakti hai.",
+        "Teen jagah hain jahan se card galat insaan tak pahunch sakta hai: rakha hua jawab, server jitni der chalta hai utni der rehne wala variable, aur server ke bahar ka cache.",
+        "Cookie wahin padho jahan request hai, aur key ko argument ki tarah aise function ko do jo rakha nahi jaata. Rakhe hue function ko pata hi na ho ki log hote hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

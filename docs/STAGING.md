@@ -468,6 +468,21 @@ probe ko haath se chalane ki command. `/proc` capability ki line na dikhaye to b
 nahi. `setup-server.sh` (aur isliye *Deploy API (VM)*) API ke baad runner ka intezaar karta hai, API ke container se,
 jaise API use bulati hai; runner na aaye to deploy laal.
 
+**Deploy purane runner ko tabhi hataata hai jab naya chal kar dikha de:** `setup-server.sh` naya image banakar use ek alag container me,
+bilkul service wali settings ke saath, `--self-test` se chalata hai. Wahan fail ho to deploy laal, aur API aur purana runner jaise the
+waise chalte rehte hain. Haath se: `sudo ./scripts/setup-server.sh --try-runner`.
+
+Ruke to *Deploy API (VM)* ke log me, isi kram me: `Trying the new code runner before it replaces the one that runs`; phir
+`The sandbox self-test failed at <kadam>: …` aur `Likely cause: …` (kadam: `unshare`, `room`, `prlimit`, `setpriv`, `seccomp`, `workdir`,
+`probe`, `timeout`); aakhir me `The new code runner cannot run a program (above), so nothing was replaced: the API and the runner from
+before still serve.` Site chalti rehti hai, `/api/health` me purana commit dikhta hai. Migrations lag chuki hoti hain (sirf jodti hain, purani API
+unke saath chalti hai). Kya karein: wajah wali line theek karke dobara deploy, ya wo commit revert. Jab tak deploy laal hai, content import na
+chalaiye: wo naye code ki image se chalta hai.
+
+**gVisor ka version:** runner ko 31 August 2026 (`20260831`) ya uske baad ka `runsc` chahiye; usse purane `/proc` me `NoNewPrivs` nahi
+dikhate, aur self-test mana kar deta hai. `setup-server.sh` `runsc` sirf pehli baar install karta hai, khud upgrade nahi karta. VM par
+upgrade: `sudo apt-get install --only-upgrade runsc`, phir deploy.
+
 **Har code run (aur har content item jiska code chalta hai) RE, stderr `unshare: unshare failed: Operation not permitted`** (staging, 1 Dec
 2026: S0-S5 ke 888 me se 888 dsa-problems): runner ke container me CAP_SYS_ADMIN nahi. Upar wali line
 (`docker-compose.yml` ya `parikshaa-start` me) hai ya nahi dekhiye, phir deploy dobara. Naya runner is haal me shuru hi nahi hota; log me
@@ -486,7 +501,7 @@ C="docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/
 
 1. `sudo ./scripts/setup-server.sh --check-runner`: "The code runner answers" (deploy bhi yahi jaanchta hai).
 2. `sudo $C logs runner | head`: `sandbox self-test passed: a program ran from uid 61000's own directory under
-   /tmp/parikshaa-runs, in fresh namespaces, with no capabilities, no_new_privs, and no way to make a user namespace`.
+   /tmp/parikshaa-runs, in fresh namespaces, with no capabilities, no_new_privs, no way to make a user namespace, and nowhere to write but its own places`.
 3. Ek asli run, API ke container se:
    ```bash
    sudo $C exec -T api node -e 'fetch(process.env.RUNNER_URL + "/run", { method: "POST", headers: { authorization: "Bearer " + process.env.RUNNER_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ language: "python", source: "print(input())", tests: [{ id: "t", input: "hi\n", expected: "hi" }] }) }).then((r) => r.json()).then((j) => console.log(JSON.stringify(j)))'

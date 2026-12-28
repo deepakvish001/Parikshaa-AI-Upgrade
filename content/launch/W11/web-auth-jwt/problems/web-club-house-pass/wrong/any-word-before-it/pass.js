@@ -1,0 +1,19 @@
+import jwt from "jsonwebtoken";
+
+const secret = process.env.PASS_SECRET;
+
+/** The pass of a member who has just logged in, as one text. */
+export function makePass(member) {
+  return jwt.sign({ sub: member.id, name: member.name }, secret, { algorithm: "HS256" });
+}
+
+/** Runs before every page of the club. */
+export function needPass(req, res, next) {
+  const pass = (req.headers.authorization ?? "").split(" ").at(-1);
+  try {
+    req.member = jwt.verify(pass, secret, { algorithms: ["HS256"] });
+  } catch {
+    return res.status(401).set("WWW-Authenticate", "Bearer").json({ error: "Please show your club pass" });
+  }
+  next();
+}

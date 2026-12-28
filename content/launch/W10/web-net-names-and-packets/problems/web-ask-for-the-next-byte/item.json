@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-ask-for-the-next-byte",
+  "version": 1,
+  "title": "Send me from here on",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "tcp",
+      "simulation"
+    ],
+    "patterns": [
+      "merge-intervals",
+      "cumulative-acknowledgement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are TCP's cumulative acknowledgement and merging of stretches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Names and packets",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `first`. Then `n` lines follow, each with `start` and `length` of one segment, in the order of arrival.",
+  "output_format": "For every segment one line with two numbers: the next byte wanted and the count of waiting bytes.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ first ≤ 10^9`\n- `0 ≤ start ≤ 10^9`\n- `1 ≤ length ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one segment, and every segment holds at least one byte.",
+    "multiple_answers": "Every answer is fixed; a byte that came several times is counted once."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-looks-at-all-again.js"
+      },
+      "expect": "TLE",
+      "why": "Sorts and walks over all kept segments after every arrival, which is quadratic when many of them wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-wants-an-exact-start.js"
+      },
+      "expect": "WA",
+      "why": "Moves on only with a segment that starts exactly at the wanted byte, so one that begins earlier and brings new bytes is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-a-byte-twice.js"
+      },
+      "expect": "WA",
+      "why": "Adds the whole length of every waiting segment, also when some of its bytes were there already."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-look-behind.js"
+      },
+      "expect": "WA",
+      "why": "Answers with the end of the new segment and does not see that waiting bytes now join on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 1\n1 4\n9 3\n5 2\n7 2\n5 2\n",
+          "expected": "5 0\n5 3\n7 3\n12 0\n12 0\n",
+          "explanation": "Bytes 1 to 4 arrive, so 5 is wanted. Bytes 9, 10, 11 wait behind the gap. After 5 and 6 the receiver wants 7. Bytes 7 and 8 close the gap, and the answer jumps to 12. The last segment brings nothing new."
+        },
+        {
+          "input": "4 100\n100 5\n108 4\n110 6\n103 6\n",
+          "expected": "105 0\n105 4\n105 8\n116 0\n",
+          "explanation": "Bytes 108 to 111 wait, then 110 to 115 come: together 108 to 115, 8 different bytes. The last segment starts at 103, which is there already, but it also brings 105 to 108, and everything joins up to 115."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0 1\n",
+          "note": "one byte, the wanted one"
+        },
+        {
+          "input": "1 0\n1 1\n",
+          "note": "one byte behind a gap of one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1000000000\n1000000000 1000000000\n0 1000000000\n1000000000 1\n999999999 1000000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "3 0\n1000000000 1000000000\n0 999999999\n999999999 1\n",
+          "note": "a gap of nearly everything, closed by one segment"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 10\n5 5\n9 1\n0 10\n9 2\n",
+          "note": "segments that end just before the wanted byte"
+        },
+        {
+          "input": "5 0\n10 2\n20 2\n5 30\n12 3\n0 5\n",
+          "note": "a stretch swallowed whole, and one inside another"
+        },
+        {
+          "input": "6 1\n5 2\n9 2\n7 2\n3 1\n4 1\n1 2\n",
+          "note": "stretches that touch but do not overlap"
+        },
+        {
+          "input": "5 7\n9 4\n9 4\n9 4\n8 1\n7 1\n",
+          "note": "the same waiting segment three times"
+        },
+        {
+          "input": "4 50\n60 5\n70 5\n40 100\n150 1\n",
+          "note": "a segment from before the wanted byte that reaches past everything"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1000\n0 1000\n1 5\n999 1\n500 500\n",
+          "note": "nothing new ever comes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          16,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          4,
+          "strips"
+        ],
+        [
+          7,
+          20,
+          6,
+          "strips"
+        ],
+        [
+          8,
+          30,
+          3,
+          "strips"
+        ],
+        [
+          9,
+          10,
+          4,
+          "reverse"
+        ],
+        [
+          10,
+          12,
+          5,
+          "hole"
+        ],
+        [
+          11,
+          20,
+          3,
+          "hole"
+        ],
+        [
+          12,
+          14,
+          4,
+          "twice"
+        ],
+        [
+          13,
+          24,
+          3,
+          "twice"
+        ],
+        [
+          14,
+          16,
+          3,
+          "comb"
+        ],
+        [
+          15,
+          24,
+          1,
+          "comb"
+        ],
+        [
+          16,
+          12,
+          4,
+          "lone"
+        ],
+        [
+          17,
+          12,
+          5,
+          "order"
+        ],
+        [
+          18,
+          20,
+          9,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          1000,
+          "strips"
+        ],
+        [
+          23,
+          50000,
+          30,
+          "huge"
+        ],
+        [
+          24,
+          50000,
+          20,
+          "twice"
+        ],
+        [
+          25,
+          40000,
+          3000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          10,
+          "lone"
+        ],
+        [
+          32,
+          50000,
+          7,
+          "comb"
+        ],
+        [
+          33,
+          50000,
+          9,
+          "reverse"
+        ],
+        [
+          34,
+          50000,
+          12,
+          "hole"
+        ],
+        [
+          35,
+          49999,
+          1,
+          "comb"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the bytes that are there as coloured stretches on a line. What can one new segment do to them?",
+    "Single bytes are too many to store. Keep only the stretches behind the gap, each as a start and an end, in order and never touching each other.",
+    "A new segment swallows all stretches it overlaps or touches; they lie next to each other in your list, and binary search finds the first of them. If the joined stretch begins at the wanted byte, it leaves the list and the wanted number jumps to its end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep every segment and, after each arrival, walk over all of them in order of their start to find the first gap and count what lies behind it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the waiting stretches sorted and apart. Binary search finds where a segment belongs, and each stretch it swallows is gone for good, so all merging together costs at most n steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sixteen numbered bytes of a film in two rows. Segments arrive one by one and colour their bytes: joined from the front, or waiting behind a gap. A line below shows the wanted number, flat while the gap stays and jumping when it closes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3]],"tone":"main"},{"type":"dots","points":[[1,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3]],"tone":"main"},{"type":"dots","points":[[2,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3]],"tone":"main"},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3]],"tone":"main"},{"type":"dots","points":[[4,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3],[5,3],[5,4]],"tone":"main"},{"type":"dots","points":[[5,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3],[5,3],[5,4],[6,4],[6,4]],"tone":"main"},{"type":"dots","points":[[6,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3],[5,3],[5,4],[6,4],[6,4],[7,4],[7,13]],"tone":"main"},{"type":"dots","points":[[7,13]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3],[5,3],[5,4],[6,4],[6,4],[7,4],[7,13],[8,13],[8,13]],"tone":"main"},{"type":"dots","points":[[8,13]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,3],[2,3],[2,3],[3,3],[3,3],[4,3],[4,3],[5,3],[5,4],[6,4],[6,4],[7,4],[7,13],[8,13],[8,13],[9,13],[9,16]],"tone":"main"},{"type":"dots","points":[[9,16]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing is here yet. The receiver wants byte 0.","hi-Latn":"Abhi kuch nahi aaya. Receiver ko byte 0 chahiye."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6","7"],["8","9","10","11","12","13","14","15"]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[0,1],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"0","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"0","tone":"second"}]},{"caption":{"en":"Bytes 0 to 2 arrive, new: 3. Wanted: byte 3. Waiting behind the gap: 0.","hi-Latn":"Bytes 0 se 2 aaye, naye: 3. Chahiye: byte 3. Gap ke peeche wait: 0."},"panels":[{"type":"cells","rows":[["0 *","1 *","2 *","3","4","5","6","7"],["8","9","10","11","12","13","14","15"]],"tones":[["good","good","good","main",null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[2,3],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"3","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"0","tone":"second"}]},{"caption":{"en":"Bytes 5 to 6 arrive, new: 2. Wanted: byte 3. Waiting behind the gap: 2.","hi-Latn":"Bytes 5 se 6 aaye, naye: 2. Chahiye: byte 3. Gap ke peeche wait: 2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5 *","6 *","7"],["8","9","10","11","12","13","14","15"]],"tones":[["good","good","good","main",null,"second","second",null],[null,null,null,null,null,null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[4,5],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"3","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"Bytes 9 to 12 arrive, new: 4. Wanted: byte 3. Waiting behind the gap: 6.","hi-Latn":"Bytes 9 se 12 aaye, naye: 4. Chahiye: byte 3. Gap ke peeche wait: 6."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6","7"],["8","9 *","10 *","11 *","12 *","13","14","15"]],"tones":[["good","good","good","main",null,"second","second",null],[null,"second","second","second","second",null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[6,7],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"3","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"6","tone":"second"}]},{"caption":{"en":"Bytes 6 to 9 arrive, new: 2. Wanted: byte 3. Waiting behind the gap: 8.","hi-Latn":"Bytes 6 se 9 aaye, naye: 2. Chahiye: byte 3. Gap ke peeche wait: 8."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6 *","7 *"],["8 *","9 *","10","11","12","13","14","15"]],"tones":[["good","good","good","main",null,"second","second","second"],["second","second","second","second","second",null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[8,9],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"3","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"8","tone":"second"}]},{"caption":{"en":"Bytes 2 to 3 arrive, new: 1. Wanted: byte 4. Waiting behind the gap: 8.","hi-Latn":"Bytes 2 se 3 aaye, naye: 1. Chahiye: byte 4. Gap ke peeche wait: 8."},"panels":[{"type":"cells","rows":[["0","1","2 *","3 *","4","5","6","7"],["8","9","10","11","12","13","14","15"]],"tones":[["good","good","good","good","main","second","second","second"],["second","second","second","second","second",null,null,null]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[10,11],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"4","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"8","tone":"second"}]},{"caption":{"en":"Bytes 14 to 15 arrive, new: 2. Wanted: byte 4. Waiting behind the gap: 10.","hi-Latn":"Bytes 14 se 15 aaye, naye: 2. Chahiye: byte 4. Gap ke peeche wait: 10."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6","7"],["8","9","10","11","12","13","14 *","15 *"]],"tones":[["good","good","good","good","main","second","second","second"],["second","second","second","second","second",null,"second","second"]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[12,13],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"4","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"10","tone":"second"}]},{"caption":{"en":"Bytes 3 to 4 arrive, new: 1. Wanted: byte 13. Waiting behind the gap: 2.","hi-Latn":"Bytes 3 se 4 aaye, naye: 1. Chahiye: byte 13. Gap ke peeche wait: 2."},"panels":[{"type":"cells","rows":[["0","1","2","3 *","4 *","5","6","7"],["8","9","10","11","12","13","14","15"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good","good","main","second","second"]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[14,15],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"13","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"Bytes 5 to 6 arrive, new: 0. Wanted: byte 13. Waiting behind the gap: 2.","hi-Latn":"Bytes 5 se 6 aaye, naye: 0. Chahiye: byte 13. Gap ke peeche wait: 2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5 *","6 *","7"],["8","9","10","11","12","13","14","15"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good","good","main","second","second"]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[16,17],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"13","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"Byte 13 arrives. The film is complete: the next number is 16.","hi-Latn":"Byte 13 aaya. Film poori hai: agla number 16 hai."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6","7"],["8","9","10","11","12","13 *","14","15"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good","good","good","good","good"]],"title":{"en":"Bytes at the receiver (* came just now)","hi-Latn":"Receiver ke paas bytes (* abhi aaye)"}},{"type":"plot","x":[0,12],"y":[0,17],"marks":[18,19],"xLabel":{"en":"segments arrived","hi-Latn":"aaye hue segments"},"yLabel":{"en":"wanted byte","hi-Latn":"chahiye wala byte"},"title":{"en":"The answer after each segment","hi-Latn":"Har segment ke baad jawab"}}],"readouts":[{"label":{"en":"Next wanted","hi-Latn":"Agla chahiye"},"value":"16","tone":"main"},{"label":{"en":"Waiting","hi-Latn":"Intezaar mein"},"value":"0","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the acknowledgement number of a TCP receiver say?",
+    "back": "The number of the next byte it still wants: everything before it has arrived. Bytes behind a gap are kept but do not move the number until the gap closes."
+  },
+  "related": [
+    "web-two-ways-to-hear-commentary",
+    "web-letter-in-numbered-pieces",
+    "web-window-full-of-packets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yahan se aage bhejo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `first` hain. Phir `n` lines, har ek mein ek segment ka `start` aur `length`, aane ke kram mein.",
+      "output_format": "Har segment ke liye ek line mein do numbers: agla chahiye wala byte aur wait karne wale bytes ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ first ≤ 10^9`\n- `0 ≤ start ≤ 10^9`\n- `1 ≤ length ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek segment hamesha hota hai, aur har segment mein kam se kam ek byte.",
+        "multiple_answers": "Har jawab tay hai; kai baar aaya byte ek hi baar gina jaata hai."
+      },
+      "hints": [
+        "Jo bytes aa chuke hain unhe ek line par rangeen tukdon ki tarah banao. Ek naya segment unke saath kya kya kar sakta hai?",
+        "Ek ek byte rakhna bahut zyada hai. Sirf gap ke peeche ke tukde rakho, har ek ka start aur end, kram mein, aur koi do ek doosre ko chhuye nahi.",
+        "Naya segment un sab tukdon ko nigal leta hai jinhe wo dhakta ya chhuta hai; wo list mein paas paas hote hain, aur binary search unmein se pehla dhoondh leta hai. Juda hua tukda chahiye wale byte se shuru ho to wo list se nikal jaata hai aur number uske end par pahunch jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har segment rakho aur har baar sabko start ke kram mein dekh kar pehla gap dhoondho aur uske peeche ke bytes gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wait karte tukde sorted aur alag alag rakho. Binary search segment ki jagah dhoondhta hai, aur jo tukda nigla gaya wo hamesha ke liye gaya, isliye saara merging milakar zyada se zyada n steps hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bytes 1 se 4 aaye, isliye 5 chahiye. Bytes 9, 10, 11 gap ke peeche wait karte hain. 5 aur 6 ke baad receiver ko 7 chahiye. Bytes 7 aur 8 gap band karte hain, aur jawab 12 par pahunchta hai. Aakhri segment kuch naya nahi laata."
+            },
+            {
+              "explanation": "Bytes 108 se 111 wait karte hain, phir 110 se 115 aate hain: milakar 108 se 115, 8 alag bytes. Aakhri segment 103 se shuru hota hai, jo pehle se hai, par wo 105 se 108 bhi laata hai, aur 115 tak sab jud jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Film ke solah numbered bytes do rows mein. Segments ek ek karke aate hain aur apne bytes rangte hain: aage se jude hue, ya gap ke peeche wait karte. Neeche ki line chahiye wala number dikhati hai, gap rahe to seedhi, band ho to chhalaang."
+        }
+      ],
+      "revision_card": {
+        "front": "TCP receiver ka acknowledgement number kya batata hai?",
+        "back": "Agle chahiye wale byte ka number: usse pehle ka sab aa chuka hai. Gap ke peeche ke bytes rakhe jaate hain, par gap band hone tak number nahi badhta."
+      }
+    }
+  }
+}

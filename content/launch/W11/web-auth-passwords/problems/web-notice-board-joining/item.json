@@ -1,0 +1,849 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-notice-board-joining",
+  "version": 1,
+  "title": "Joining the notice board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "validation"
+    ],
+    "patterns": [
+      "password-rules",
+      "email-normalize"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Passwords",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two different things happen to what people type. The email is tidied before it is used. The password is only counted, never touched.",
+    "`findMember` looks for exactly the text you give it. So the same tidy form of the email has to be used in every place where an email comes in.",
+    "Write one small function for the email, `trim` and then lower case, and call it in both routes. For the password two comparisons are enough, with 15 and with 128, and the rule about capitals and digits goes away."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "members.js",
+        "content": {
+          "$file": "start/members.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "members.js",
+      "content": {
+        "$file": "reference/members.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trims-the-password",
+      "why": "Cuts the spaces at the ends of the password, so a password other than the one chosen also opens.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/trims-the-password/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-at-64",
+      "why": "Uses only the first 64 characters and tells nobody, so the rest of a long password protects nothing.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/cuts-at-64/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cleans-only-at-joining",
+      "why": "Tidies the email when somebody joins but not when they log in, so another way of writing it is refused.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/cleans-only-at-joining/members.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-for-kinds",
+      "why": "Still asks for a capital letter and a digit, and refuses a long password made of plain words.",
+      "files": [
+        {
+          "path": "members.js",
+          "content": {
+            "$file": "wrong/asks-for-kinds/members.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "join-and-login",
+      "hidden": false,
+      "title": {
+        "en": "Join with a few plain words, then log in",
+        "hg": "Kuch aam shabdon se judo, phir login"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Meera",
+            "email": "meera@example.com",
+            "password": "green gate near the banyan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "26 characters in plain words are a good password. No capital and no digit is needed.",
+            "hg": "Aam shabdon ke 26 characters ek achha password hain. Na capital chahiye, na digit."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Meera",
+            "email": "meera@example.com"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "meera@example.com",
+            "password": "green gate near the banyan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Meera",
+            "email": "meera@example.com"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "meera@example.com",
+            "password": "green gate near the bakery"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "file",
+          "path": "members.json",
+          "lacks": "banyan"
+        }
+      ]
+    },
+    {
+      "id": "fourteen-and-fifteen",
+      "hidden": false,
+      "title": {
+        "en": "14 characters are too few, 15 are enough",
+        "hg": "14 characters kam hain, 15 kaafi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Hamid",
+            "email": "hamid@example.org",
+            "password": "one red kettle"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "one red kettle has 14 characters, so it is refused.",
+            "hg": "one red kettle me 14 characters hain, isliye mana hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "hamid@example.org",
+            "password": "one red kettle"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Hamid",
+            "email": "hamid@example.org",
+            "password": "one red kettles"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "one red kettles has 15 characters, spaces counted.",
+            "hg": "one red kettles me spaces ginkar 15 characters hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "hamid@example.org",
+            "password": "one red kettles"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Hamid",
+            "email": "hamid@example.org"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-email-one-member",
+      "hidden": false,
+      "title": {
+        "en": "The same email in capitals is the same member",
+        "hg": "Capital me likha wahi email wahi member hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Thomas",
+            "email": "  Thomas@Example.com ",
+            "password": "Umbrella by door 3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Thomas",
+            "email": "thomas@example.com"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Someone",
+            "email": "thomas@example.com",
+            "password": "Umbrella by door 1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This email has joined already, written in another way.",
+            "hg": "Ye email pehle hi jud chuka hai, bas doosri tarah likha hua."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Someone",
+            "email": "THOMAS@EXAMPLE.COM",
+            "password": "Umbrella by door 1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "file",
+          "path": "members.json",
+          "at": "$",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "thomas@example.com",
+            "password": "Umbrella by door 3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Thomas",
+            "email": "thomas@example.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "login-however-written",
+      "hidden": true,
+      "title": {
+        "en": "Login works however the email is written",
+        "hg": "Email kaise bhi likho, login hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Parveen",
+            "email": "parveen.k@example.in",
+            "password": "monsoon on 2 Tin umbrellas"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": " Parveen.K@example.in",
+            "password": "monsoon on 2 Tin umbrellas"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is the same email as at joining, only written in another way. Login must find the member.",
+            "hg": "Ye wahi email hai jo judte waqt tha, bas doosri tarah likha hua. Login ko member milna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Parveen",
+            "email": "parveen.k@example.in"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "PARVEEN.K@EXAMPLE.IN  ",
+            "password": "monsoon on 2 Tin umbrellas"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "parveen.k@example.in",
+            "password": "Monsoon on 2 Tin umbrellas"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Capitals in the password do matter: this is another password.",
+            "hg": "Password me capital letter se farq padta hai: ye doosra password hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "parveenk@example.in",
+            "password": "monsoon on 2 Tin umbrellas"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "long-ones-count-whole",
+      "hidden": true,
+      "title": {
+        "en": "A long password counts to its last letter",
+        "hg": "Lamba password aakhri letter tak ginta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Zubin",
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk a Train of 40 blue wagons rolls past the old water tower at dusx"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Zubin",
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk a Train of 40 blue wagons rolls past the old water tower at dux"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This password has exactly 128 characters, which is allowed.",
+            "hg": "Is password me poore 128 characters hain, jo allowed hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The first 64 characters alone were enough to log in. The rest of the password was cut away.",
+            "hg": "Sirf pehle 64 characters se login ho gaya. Baaki password kaat diya gaya tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk a Train of 40 blue wagons rolls past the old water tower at duy"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk a Train of 40 blue wagons rolls past the old water tower at dusx"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "zubin@example.com",
+            "password": "a Train of 40 blue wagons rolls past the old water tower at dusk a Train of 40 blue wagons rolls past the old water tower at dux"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "spaces-belong",
+      "hidden": true,
+      "title": {
+        "en": "Spaces at the ends belong to the password",
+        "hg": "Kinaare ke spaces password ka hissa hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Lalrin",
+            "email": "lalrin@example.org",
+            "password": " 7 Bamboo pot "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This one has 14 characters with its spaces.",
+            "hg": "Isme spaces ke saath 14 characters hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Lalrin",
+            "email": "lalrin@example.org",
+            "password": " 7 Bamboo pots "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "This one has 15 characters. The space at each end counts.",
+            "hg": "Isme 15 characters hain. Dono kinaaron ka space bhi ginta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lalrin@example.org",
+            "password": "7 Bamboo pots"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A password without its spaces was accepted. It is another password.",
+            "hg": "Bina spaces wala password chal gaya. Wo doosra password hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lalrin@example.org",
+            "password": " 7 Bamboo pots "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "not-a-text",
+      "hidden": true,
+      "title": {
+        "en": "What is not a text is refused, and the board goes on",
+        "hg": "Jo text nahi hai wo mana, aur board chalta rahta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Sarla",
+            "email": "sarla@example.com",
+            "password": 1111111111111111
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Sarla",
+            "email": "sarla@example.com",
+            "password": [
+              "seven",
+              "tall",
+              "palms",
+              "by",
+              "the",
+              "sea",
+              "in",
+              "a",
+              "row",
+              "at",
+              "noon",
+              "on",
+              "a",
+              "hot",
+              "day"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Sarla",
+            "email": {
+              "address": "sarla@example.com"
+            },
+            "password": "7 Palms by the sea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Sarla",
+            "email": "sarla.example.com",
+            "password": "7 Palms by the sea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": {
+              "not": "nobody"
+            },
+            "password": "7 Palms by the sea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "sarla@example.com",
+            "password": {
+              "not": "x"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "file",
+          "path": "members.json",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/join",
+          "json": {
+            "name": "Sarla",
+            "email": "sarla@example.com",
+            "password": "7 Palms by the sea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "sarla@example.com",
+            "password": "7 Palms by the sea"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Sarla",
+            "email": "sarla@example.com"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-flat-owner-signup",
+    "web-society-password-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notice board se judna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Log jo type karte hain uske saath do alag cheezein hoti hain. Email use karne se pehle saaf hota hai. Password sirf gina jaata hai, badla kabhi nahi jaata.",
+        "`findMember` bilkul wahi text dhoondhta hai jo aap dete ho. Isliye email jahan-jahan andar aata hai, har jagah uska wahi saaf roop use karna hoga.",
+        "Email ke liye ek chhota function likho, `trim` aur phir lower case, aur use dono routes me call karo. Password ke liye do comparison kaafi hain, 15 se aur 128 se, aur capital aur digit wala rule hat jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

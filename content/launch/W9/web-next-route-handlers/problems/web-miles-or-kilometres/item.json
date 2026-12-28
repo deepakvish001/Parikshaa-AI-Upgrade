@@ -1,0 +1,562 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-miles-or-kilometres",
+  "version": 1,
+  "title": "Miles or kilometres",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "cookies"
+    ],
+    "patterns": [
+      "cookies",
+      "request-headers",
+      "handler-or-action"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "lib/unit.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lib/unit.ts",
+        "content": {
+          "$file": "start/lib/unit.ts"
+        }
+      },
+      {
+        "path": "app/api/unit/route.ts",
+        "content": {
+          "$file": "start/app/api/unit/route.ts"
+        }
+      },
+      {
+        "path": "app/api/treks/route.ts",
+        "content": {
+          "$file": "start/app/api/treks/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/treks.ts",
+        "content": {
+          "$file": "start/lib/treks.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/unit.ts",
+      "content": {
+        "$file": "reference/lib/unit.ts"
+      }
+    },
+    {
+      "path": "app/api/unit/route.ts",
+      "content": {
+        "$file": "reference/app/api/unit/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "language-first",
+      "why": "Looks at the language before the cookie, so an American who has chosen kilometres still gets miles.",
+      "files": [
+        {
+          "path": "lib/unit.ts",
+          "content": {
+            "$file": "wrong/language-first/lib/unit.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anywhere-in-the-list",
+      "why": "Finds en-US anywhere in the header; many browsers name it as their second or third choice.",
+      "files": [
+        {
+          "path": "lib/unit.ts",
+          "content": {
+            "$file": "wrong/anywhere-in-the-list/lib/unit.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-the-cookie",
+      "why": "Takes whatever is in the cookie for a unit, though anybody can write a cookie.",
+      "files": [
+        {
+          "path": "lib/unit.ts",
+          "content": {
+            "$file": "wrong/believes-the-cookie/lib/unit.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cookie-of-the-session",
+      "why": "Sets the cookie by hand without a path and an age: the browser keeps it for /api alone, and only until it is closed.",
+      "files": [
+        {
+          "path": "app/api/unit/route.ts",
+          "content": {
+            "$file": "wrong/cookie-of-the-session/app/api/unit/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "chosen",
+      "hidden": false,
+      "title": {
+        "en": "A chosen unit is kept for the next request",
+        "hg": "Chuni hui unit agli request ke liye rehti hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks"
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "name": "Chandni Pass",
+            "distance": "18 km"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/unit",
+          "json": {
+            "unit": "mi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "unit": "mi"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "unit=mi"
+        },
+        {
+          "do": "request",
+          "path": "/api/treks"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].distance",
+          "is": [
+            "11.2 mi",
+            "5.6 mi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "by-language",
+      "hidden": false,
+      "title": {
+        "en": "Without a choice the browser's language decides",
+        "hg": "Kuch na chuna ho to browser ki bhasha tay karti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "accept-language": "en-US,en;q=0.9"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[1].distance",
+          "is": "5.6 mi"
+        },
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "accept-language": "hi-IN,hi;q=0.9"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[1].distance",
+          "is": "9 km"
+        },
+        {
+          "do": "request",
+          "path": "/api/treks"
+        },
+        {
+          "expect": "json",
+          "at": "$[1].distance",
+          "is": "9 km"
+        }
+      ]
+    },
+    {
+      "id": "not-a-unit",
+      "hidden": false,
+      "title": {
+        "en": "Only km and mi can be chosen",
+        "hg": "Sirf km aur mi chune ja sakte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/unit",
+          "json": {
+            "unit": "kos"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/unit",
+          "body": "mi",
+          "headers": {
+            "content-type": "text/plain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "hidden": false,
+      "title": {
+        "en": "The page's buttons and the watch app agree",
+        "hg": "Page ke buttons aur watch app ek baat kehte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Miles"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Chandni Pass: 11.2 mi",
+            "Moonal Ridge: 5.6 mi"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Kilometres"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Chandni Pass: 18 km",
+            "Moonal Ridge: 9 km"
+          ]
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "choice-wins",
+      "hidden": true,
+      "title": {
+        "en": "A choice counts more than the language",
+        "hg": "Chuni hui unit bhasha se badi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "accept-language": "en-US",
+            "cookie": "unit=km"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "18 km",
+          "say": {
+            "en": "Somebody has chosen kilometres, and still gets miles.",
+            "hg": "Kisi ne kilometres chuna hai, aur phir bhi miles mil rahe hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "accept-language": "hi-IN",
+            "cookie": "unit=mi"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "11.2 mi"
+        }
+      ]
+    },
+    {
+      "id": "first-language",
+      "hidden": true,
+      "title": {
+        "en": "Only the first language counts",
+        "hg": "Sirf pehli bhasha ginti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "accept-language": "en-IN,en-US;q=0.8,en;q=0.7"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "18 km"
+        }
+      ]
+    },
+    {
+      "id": "strange-cookie",
+      "hidden": true,
+      "title": {
+        "en": "A cookie with nonsense is as good as none",
+        "hg": "Bakwaas wali cookie na hone ke barabar hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "cookie": "unit=parsec",
+            "accept-language": "en-US"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "11.2 mi"
+        },
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "cookie": "unit=parsec",
+            "accept-language": "hi-IN"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "18 km",
+          "say": {
+            "en": "The cookie holds neither km nor mi, and still it decided.",
+            "hg": "Cookie me na km hai na mi, phir bhi usi ne tay kiya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/treks",
+          "headers": {
+            "cookie": "unit="
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "18 km"
+        }
+      ]
+    },
+    {
+      "id": "kept-and-forgotten",
+      "hidden": true,
+      "title": {
+        "en": "Kept for a year on the whole site, and forgotten when asked",
+        "hg": "Poori site par ek saal rehti hai, aur kehne par bhula di jaati hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/unit",
+          "json": {
+            "unit": "mi"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/",
+          "say": {
+            "en": "Without the path / the pages do not get the cookie.",
+            "hg": "Path / ke bina pages ko cookie nahi milti."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Max-Age=31536000"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/api/unit"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/treks"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].distance",
+          "is": "18 km"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`next/headers` lets any code on the server look at the request that it is working for, without being handed the request.",
+    "`cookies()` and `headers()` are both to be awaited. The first can be read everywhere, but written only in a handler or an action.",
+    "Write one small test, \"is this a unit?\", and use it for the cookie and for the body. For the language, look only at the beginning of the header."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-bird-sightings-desk",
+    "web-club-leaders-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Miles ya kilometres",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`next/headers` se server ka koi bhi code us request ko dekh sakta hai jiske liye wo kaam kar raha hai, bina request haath me diye.",
+        "`cookies()` aur `headers()` dono ka await karna hota hai. Pehli ko har jagah padh sakte ho, par likh sirf handler ya action me sakte ho.",
+        "Ek chhota test likho, \"kya ye unit hai?\", aur use cookie ke liye bhi use karo aur body ke liye bhi. Bhasha ke liye header ki sirf shuruaat dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

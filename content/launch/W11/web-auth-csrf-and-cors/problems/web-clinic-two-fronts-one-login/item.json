@@ -1,0 +1,1174 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-two-fronts-one-login",
+  "version": 1,
+  "title": "Two fronts, one login",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "cors"
+    ],
+    "patterns": [
+      "cors",
+      "cors-credentials",
+      "vary"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, cache, checks and editorial; the public CORS and Vary rules are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A page that sends its cookie needs two headers on the answer, and * is not good enough for one of them. Which two?",
+    "Think as the cache does. It keeps one answer to /doctors and knows nothing of our list of fronts. What must stand on that answer, whoever asked, so that it is not given to the wrong one?",
+    "In forOurFronts, first add Origin to Vary for every caller, in a way that keeps what is there already. Then, for a listed origin alone, send that origin and allow credentials. In forEveryPage the star is enough."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "FRONTS": "https://patients.clinic.example,https://doctors.clinic.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "cors.js",
+        "content": {
+          "$file": "start/cors.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cache.js",
+        "content": {
+          "$file": "start/cache.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clinic.js",
+        "content": {
+          "$file": "start/clinic.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "cors.js",
+      "content": {
+        "$file": "reference/cors.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "star-for-the-fronts",
+      "why": "Sends * together with Access-Control-Allow-Credentials, which every browser refuses.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/star-for-the-fronts/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vary-with-permission-only",
+      "why": "Sets Vary only for a listed origin, so a copy made for a stranger is given to the fronts.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/vary-with-permission-only/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vary-overwritten",
+      "why": "Writes Vary: Origin over the Vary: Accept-Language that was there, so the cache mixes the languages.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/vary-overwritten/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-to-anyone",
+      "why": "Sends back whatever origin asks, with credentials: any site could read a logged-in visitor's list.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/back-to-anyone/cors.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "login-from-a-front",
+      "hidden": false,
+      "title": {
+        "en": "A front logs in and reads its own list",
+        "hg": "Front login karta hai aur apni list padhta hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/login",
+          "headers": {
+            "origin": "https://patients.clinic.example",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-methods",
+          "has": "POST"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-headers",
+          "has": "content-type"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          },
+          "json": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Kavita Joshi",
+            "list": [
+              {
+                "at": "2027-01-12T10:20",
+                "with": "Dr Meera Nair"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hours-for-all",
+      "hidden": false,
+      "title": {
+        "en": "The hours, for any page",
+        "hg": "Khulne ka samay, har page ke liye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/hours",
+          "headers": {
+            "origin": "https://bus-times.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": "Monday to Saturday, 9:00 to 19:00"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "*"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "/hours is for everyone and needs no cookie, so no credentials here.",
+            "hg": "/hours sabke liye hai aur cookie nahi chahiye, isliye yahan credentials nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/hours",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "*"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "one-front-after-the-other",
+      "hidden": false,
+      "title": {
+        "en": "Both fronts, through the cache",
+        "hg": "Dono fronts, cache ke raaste"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://doctors.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://doctors.clinic.example",
+          "say": {
+            "en": "The cache gave this front a copy made for somebody else. Does every answer tell the cache what it depends on?",
+            "hg": "Cache ne is front ko wo copy de di jo kisi aur ke liye bani thi. Kya har jawab cache ko batata hai ki wo kis par nirbhar hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true"
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-cache",
+          "is": "HIT",
+          "say": {
+            "en": "The same front asked again, and the cache could not help.",
+            "hg": "Usi front ne dobara poocha, aur cache kaam na aaya."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "The cache gave this front a copy made for somebody else. Does every answer tell the cache what it depends on?",
+            "hg": "Cache ne is front ko wo copy de di jo kisi aur ke liye bani thi. Kya har jawab cache ko batata hai ki wo kis par nirbhar hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-page",
+      "hidden": false,
+      "title": {
+        "en": "Another page gets no permission",
+        "hg": "Kisi aur page ko ijaazat nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://doctor-deals.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The answer stays as it is. Only the permission is missing.",
+            "hg": "Jawab waisa hi rehta hai. Sirf ijaazat nahi hoti."
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/login",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-stranger-first",
+      "hidden": true,
+      "title": {
+        "en": "A stranger asks first, then a front",
+        "hg": "Pehle koi anjaan, phir hamara front"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://doctors.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://doctors.clinic.example",
+          "say": {
+            "en": "The cache gave this front a copy made for somebody else. Does every answer tell the cache what it depends on?",
+            "hg": "Cache ne is front ko wo copy de di jo kisi aur ke liye bani thi. Kya har jawab cache ko batata hai ki wo kis par nirbhar hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true"
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://doctor-deals.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "The cache gave this front a copy made for somebody else. Does every answer tell the cache what it depends on?",
+            "hg": "Cache ne is front ko wo copy de di jo kisi aur ke liye bani thi. Kya har jawab cache ko batata hai ki wo kis par nirbhar hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-languages",
+      "hidden": true,
+      "title": {
+        "en": "Hindi and English, through the same cache",
+        "hg": "Hindi aur English, usi cache se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Children"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Skin"
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "accept-language"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example",
+            "accept-language": "hi"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "doctor": "Dr Meera Nair",
+              "for": "Bachche"
+            },
+            {
+              "doctor": "Dr Imran Shaikh",
+              "for": "Twacha"
+            }
+          ],
+          "say": {
+            "en": "This visitor asked for Hindi and got the English copy. What did Vary say before your function ran?",
+            "hg": "Is visitor ne Hindi maangi aur English copy mili. Aapke function se pehle Vary me kya tha?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "The cache gave this front a copy made for somebody else. Does every answer tell the cache what it depends on?",
+            "hg": "Cache ne is front ko wo copy de di jo kisi aur ke liye bani thi. Kya har jawab cache ko batata hai ki wo kis par nirbhar hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true"
+        },
+        {
+          "do": "request",
+          "path": "/hours",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "accept-language": "hi"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": "Somvaar se shanivaar, 9:00 se 19:00"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "*"
+        },
+        {
+          "do": "request",
+          "path": "/hours",
+          "headers": {
+            "origin": "https://doctors.clinic.example",
+            "accept-language": "en"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": "Monday to Saturday, 9:00 to 19:00"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "*"
+        }
+      ]
+    },
+    {
+      "id": "errors-can-be-read",
+      "hidden": true,
+      "title": {
+        "en": "Refusals, and look-alike origins",
+        "hg": "Mana kiye jawab, aur milte-julte origin"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://doctors.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://doctors.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          },
+          "json": {
+            "phone": "+91 90000 00012",
+            "pin": "0000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://patients.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "http://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example.other.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example:8443"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "null"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-setting",
+      "hidden": true,
+      "title": {
+        "en": "Two other fronts in the settings",
+        "hg": "Settings me do doosre fronts"
+      },
+      "cookies": true,
+      "env": {
+        "FRONTS": "https://tablet.clinic.example, http://localhost:5174"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/login",
+          "headers": {
+            "origin": "http://localhost:5174",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "http://localhost:5174",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "headers": {
+            "origin": "http://localhost:5174"
+          },
+          "json": {
+            "phone": "+91 90000 00056",
+            "pin": "1618"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "http://localhost:5174"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Dr Meera Nair"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "http://localhost:5174",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://tablet.clinic.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://tablet.clinic.example",
+          "say": {
+            "en": "A page that sends its cookie may read the answer only if its own origin stands here. With * the browser refuses.",
+            "hg": "Jo page apni cookie bhejta hai, wo jawab tabhi padh sakta hai jab yahan uska apna origin ho. * par browser mana kar deta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "is": "true",
+          "say": {
+            "en": "Without Access-Control-Allow-Credentials: true the browser hides the answer to a request that carried a cookie.",
+            "hg": "Access-Control-Allow-Credentials: true na ho to browser us request ka jawab chhupa leta hai jisme cookie gayi thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://patients.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in FRONTS, but it got the permission.",
+            "hg": "Ye origin FRONTS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "Access-Control-Allow-Credentials went to an origin that is not in FRONTS.",
+            "hg": "Access-Control-Allow-Credentials us origin ko mila jo FRONTS me nahi hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-app-asks-first",
+    "web-clinic-slots-on-other-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do fronts, ek login",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo page apni cookie bhejta hai, use jawab par do header chahiye, aur unme se ek ke liye * kaafi nahi hai. Kaunse do?",
+        "Cache ki tarah socho. Wo /doctors ka ek jawab rakh leta hai aur hamare fronts ki list ke baare me kuch nahi jaanta. Us jawab par kya likha ho, chahe kisi ne bhi poocha ho, ki wo galat page ko na mile?",
+        "forOurFronts me pehle har caller ke liye Vary me Origin jodo, aise ki jo pehle se hai wo bacha rahe. Phir sirf list wale origin ko wahi origin bhejo aur credentials ki ijaazat do. forEveryPage me star kaafi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

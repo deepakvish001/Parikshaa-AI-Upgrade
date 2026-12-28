@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-number-plates",
+  "version": 1,
+  "title": "Number plates for the food stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "safe-and-repeatable-methods"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, stalls, API, checks and editorial; the common idea of a PUT that makes or replaces is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which of today's addresses change something although their method only asks? Those have to go first.",
+    "The new stall is made from the address and the body alone. If you find yourself reading the old stall to build it, something old will stay behind.",
+    "Keep the stalls by plate. Ask whether the plate is there before you put the new stall in its place: that answer decides between 201 and 200."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stalls.js",
+        "content": {
+          "$file": "start/stalls.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "keeps-old-fields",
+      "why": "Lays the new body over the old stall, so a phone that was left out stays.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/keeps-old-fields/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plate-from-body",
+      "why": "Believes the plate in the body before the one in the address, so another stall is overwritten.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/plate-from-body/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "marked-as-gone",
+      "why": "Only marks a removed stall, and PUT forgets the mark: a stall made again is answered with 200.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/marked-as-gone/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "delete-says-done",
+      "why": "Answers DELETE with 200 and a message instead of 204 and no body.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/delete-says-done/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-plate",
+      "hidden": false,
+      "title": {
+        "en": "A new plate makes a stall",
+        "hg": "Nayi plate se stall banta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-31",
+          "json": {
+            "owner": "Nasreen Bano",
+            "food": "poha",
+            "tables": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-31",
+            "owner": "Nasreen Bano",
+            "food": "poha",
+            "phone": null,
+            "tables": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-31",
+            "owner": "Nasreen Bano",
+            "food": "poha",
+            "phone": null,
+            "tables": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "plate": "T-07",
+              "owner": "Kamla Meena",
+              "food": "kachori",
+              "phone": "98290 41177",
+              "tables": 4
+            },
+            {
+              "plate": "T-12",
+              "owner": "Harjeet Singh",
+              "food": "chole kulche",
+              "phone": null,
+              "tables": 2
+            },
+            {
+              "plate": "T-31",
+              "owner": "Nasreen Bano",
+              "food": "poha",
+              "phone": null,
+              "tables": 3
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "whole-new",
+      "hidden": false,
+      "title": {
+        "en": "A plate that is there gets a whole new stall",
+        "hg": "Jo plate hai, us par poora naya stall"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-07",
+          "json": {
+            "owner": "Kamla Meena",
+            "food": "mirchi vada"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-07",
+            "owner": "Kamla Meena",
+            "food": "mirchi vada",
+            "phone": null,
+            "tables": 0
+          },
+          "say": {
+            "en": "PUT sends the whole stall: phone and tables were left out, so they are null and 0 now, not the old ones.",
+            "hg": "PUT poora stall bhejta hai: phone aur tables nahi aaye, to wo ab null aur 0 hain, purane wale nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-07",
+            "owner": "Kamla Meena",
+            "food": "mirchi vada",
+            "phone": null,
+            "tables": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "hidden": false,
+      "title": {
+        "en": "Removed once, then 404",
+        "hg": "Ek baar hata, phir 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/stalls/T-12"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/stalls/T-12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "plate": "T-07",
+              "owner": "Kamla Meena",
+              "food": "kachori",
+              "phone": "98290 41177",
+              "tables": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only-looking",
+      "hidden": false,
+      "title": {
+        "en": "Looking changes nothing",
+        "hg": "Dekhne se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-07",
+            "owner": "Kamla Meena",
+            "food": "kachori",
+            "phone": "98290 41177",
+            "tables": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-07/remove"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stalls",
+          "json": {
+            "plate": "T-50",
+            "owner": "Nasreen Bano",
+            "food": "poha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A GET must never remove a stall.",
+            "hg": "GET se stall kabhi nahi hatna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-07",
+            "owner": "Kamla Meena",
+            "food": "kachori",
+            "phone": "98290 41177",
+            "tables": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "plate": "T-07",
+              "owner": "Kamla Meena",
+              "food": "kachori",
+              "phone": "98290 41177",
+              "tables": 4
+            },
+            {
+              "plate": "T-12",
+              "owner": "Harjeet Singh",
+              "food": "chole kulche",
+              "phone": null,
+              "tables": 2
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "sent-again",
+      "hidden": true,
+      "title": {
+        "en": "The same stall sent three times",
+        "hg": "Wahi stall teen baar bheja"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-20",
+          "json": {
+            "owner": "Biren Gogoi",
+            "food": "momo",
+            "phone": "94350 22816",
+            "tables": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-20",
+            "owner": "Biren Gogoi",
+            "food": "momo",
+            "phone": "94350 22816",
+            "tables": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-20",
+          "json": {
+            "owner": "Biren Gogoi",
+            "food": "momo",
+            "phone": "94350 22816",
+            "tables": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The plate is there already, so the second PUT is 200.",
+            "hg": "Plate pehle se hai, isliye doosra PUT 200 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-20",
+            "owner": "Biren Gogoi",
+            "food": "momo",
+            "phone": "94350 22816",
+            "tables": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-20",
+          "json": {
+            "owner": "Biren Gogoi",
+            "food": "momo",
+            "phone": "94350 22816",
+            "tables": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "plate": "T-07",
+              "owner": "Kamla Meena",
+              "food": "kachori",
+              "phone": "98290 41177",
+              "tables": 4
+            },
+            {
+              "plate": "T-12",
+              "owner": "Harjeet Singh",
+              "food": "chole kulche",
+              "phone": null,
+              "tables": 2
+            },
+            {
+              "plate": "T-20",
+              "owner": "Biren Gogoi",
+              "food": "momo",
+              "phone": "94350 22816",
+              "tables": 5
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "made-again",
+      "hidden": true,
+      "title": {
+        "en": "Removed, and then made again",
+        "hg": "Hataya, phir dobara banaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-07",
+          "json": {
+            "owner": "Savitri Oraon",
+            "food": "dhuska"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "After the DELETE nothing stands at this plate, so PUT makes a new stall: 201.",
+            "hg": "DELETE ke baad is plate par kuch nahi hai, isliye PUT naya stall banata hai: 201."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-07",
+            "owner": "Savitri Oraon",
+            "food": "dhuska",
+            "phone": null,
+            "tables": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-07"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "two-plates",
+      "hidden": true,
+      "title": {
+        "en": "Another plate in the body",
+        "hg": "Body me koi aur plate"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/stalls/T-44",
+          "json": {
+            "plate": "T-12",
+            "owner": "Prakash Gawde",
+            "food": "vada pav",
+            "tables": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-44",
+            "owner": "Prakash Gawde",
+            "food": "vada pav",
+            "phone": null,
+            "tables": 1
+          },
+          "say": {
+            "en": "The plate is the one in the address.",
+            "hg": "Plate wahi hai jo address me hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-12"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "plate": "T-12",
+            "owner": "Harjeet Singh",
+            "food": "chole kulche",
+            "phone": null,
+            "tables": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stalls/T-44"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.owner",
+          "is": "Prakash Gawde"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-meet-office-addresses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khaane ke stalls ki number plate",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aaj ke kaun se address kuch badal dete hain, jabki unka method sirf poochta hai? Pehle unhe hatana hai.",
+        "Naya stall sirf address aur body se banta hai. Agar use banane ke liye purana stall padh rahe ho, to kuch purana peeche reh jaayega.",
+        "Stalls ko plate ke hisaab se rakho. Naya stall rakhne se pehle poocho ki plate wahan hai ya nahi: usi jawab se 201 ya 200 tay hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

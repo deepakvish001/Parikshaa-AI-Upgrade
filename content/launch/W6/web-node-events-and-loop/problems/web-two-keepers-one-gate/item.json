@@ -1,0 +1,322 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-two-keepers-one-gate",
+  "version": 1,
+  "title": "Two keepers, one gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "async"
+    ],
+    "patterns": [
+      "no-await-between-check-and-set"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 6
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own gate, keepers, logbook, orders, checks and editorial; the common idea of a check and a take with no await between them is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Follow Asha's call line by line with a finger, until it stops for the first time. What has Bhim's call seen by then?",
+    "Up to its first await an async function runs without a break. Whatever must not be interrupted has to stand before it.",
+    "Look and take in two neighbouring lines, before the logbook. Everything after the taking goes into a try whose finally gives the gate back; the refusal stays outside it."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "gates.js",
+        "content": {
+          "$file": "start/gates.js"
+        }
+      },
+      {
+        "path": "logbook.js",
+        "content": {
+          "$file": "start/logbook.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "orders.txt",
+        "content": {
+          "$file": "start/orders.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "gates.js",
+      "content": {
+        "$file": "reference/gates.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-waits",
+      "why": "Writes the logbook between looking and taking, so both keepers find the gate free.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/looks-then-waits/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-after-a-failure",
+      "why": "Frees the gate only after good work, so one failure keeps it taken for ever.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/kept-after-a-failure/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-one-frees-it",
+      "why": "Refuses inside the try, so the finally of a refused keeper frees the gate of the one who has it.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/refused-one-frees-it/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logbook-outside-try",
+      "why": "Writes the logbook before the try, so a failing logbook leaves the gate taken.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/logbook-outside-try/gates.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-has-it",
+      "hidden": false,
+      "title": {
+        "en": "Two at the same moment: one has it, one is refused",
+        "hg": "Do ek hi pal me: ek ko milta hai, ek ko mana"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "orders.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Bhim: east is with Asha\nlogbook: Asha takes east\nAsha begins at east\nAsha: east is oiled\nlogbook: Bhim takes east\nBhim begins at east\nBhim: east is oiled\nthe day is over"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "two-gates",
+      "hidden": false,
+      "title": {
+        "en": "Two gates at the same time",
+        "hg": "Do gates ek saath"
+      },
+      "files": {
+        "two.txt": "east Asha, west Bhim\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "two.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "logbook: Asha takes east\nAsha begins at east\nlogbook: Bhim takes west\nBhim begins at west\nAsha: east is oiled\nBhim: west is oiled\nthe day is over",
+          "say": {
+            "en": "Work at east and at west goes on side by side.",
+            "hg": "East aur west ka kaam saath-saath chalta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "work-fails",
+      "hidden": false,
+      "title": {
+        "en": "The work fails and the gate is free again",
+        "hg": "Kaam fail hota hai aur gate phir khaali"
+      },
+      "files": {
+        "stuck.txt": "east Asha stuck\neast Bhim\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stuck.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "logbook: Asha takes east\nAsha begins at east\nAsha: the wheel is stuck [STUCK]\nlogbook: Bhim takes east\nBhim begins at east\nBhim: east is oiled\nthe day is over",
+          "say": {
+            "en": "The caller gets the work's own error, and the next keeper finds the gate free.",
+            "hg": "Caller ko kaam ka apna error milta hai, aur agle keeper ko gate khaali milta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three at the same moment",
+        "hg": "Teen ek hi pal me"
+      },
+      "files": {
+        "three.txt": "north Gita, north Hari, north Iqbal\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "three.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Hari: north is with Gita\nIqbal: north is with Gita\nlogbook: Gita takes north\nGita begins at north\nGita: north is oiled\nthe day is over",
+          "say": {
+            "en": "A refused keeper must leave the gate with the one who has it.",
+            "hg": "Jise mana kiya gaya, uske baad bhi gate usi ke paas rehna chahiye jiske paas tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "comes-in-the-middle",
+      "hidden": true,
+      "title": {
+        "en": "A keeper comes while the work goes on",
+        "hg": "Kaam ke beech me ek keeper aata hai"
+      },
+      "files": {
+        "middle.txt": "south Gita meets Hari\nsouth Hari\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "middle.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "logbook: Gita takes south\nGita begins at south\nHari: south is with Gita\nGita: south is oiled\nlogbook: Hari takes south\nHari begins at south\nHari: south is oiled\nthe day is over"
+        }
+      ]
+    },
+    {
+      "id": "logbook-fails",
+      "hidden": true,
+      "title": {
+        "en": "The logbook cannot be written",
+        "hg": "Logbook me likha nahi ja sakta"
+      },
+      "files": {
+        "dry.txt": "east Asha, east Bhim\neast Bhim\n",
+        "logbook.js": "// The first line of the day fails: the pen is dry.\nlet dry = true;\n\nexport async function write(line) {\n  await new Promise((resolve) => setTimeout(resolve, 20));\n  if (dry) {\n    dry = false;\n    throw Object.assign(new Error(\"the pen is dry\"), { code: \"DRY\" });\n  }\n  console.log(`logbook: ${line}`);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "dry.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "Asha begins",
+          "say": {
+            "en": "The logbook failed, so Asha's work must not begin.",
+            "hg": "Logbook fail hua, isliye Asha ka kaam shuru nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "Bhim: east is with Asha\nAsha: the pen is dry [DRY]\nlogbook: Bhim takes east\nBhim begins at east\nBhim: east is oiled\nthe day is over",
+          "say": {
+            "en": "The caller gets the logbook's own error, and the gate is free again.",
+            "hg": "Caller ko logbook ka apna error milta hai, aur gate phir khaali ho jaata hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do keepers, ek gate",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Asha ki call par ungli rakh kar line-by-line chalo, jab tak wo pehli baar na ruke. Tab tak Bhim ki call kya dekh chuki hai?",
+        "Async function apne pehle await tak bina ruke chalta hai. Jis kaam ke beech me koi na aaye, wo usse pehle hona chahiye.",
+        "Dekhna aur lena do lagi hui lines me karo, logbook se pehle. Lene ke baad ka sab kuch try me jaata hai jiska finally gate wapas deta hai; mana karna uske bahar rehta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

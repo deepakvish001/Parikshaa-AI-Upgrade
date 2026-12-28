@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-hall-door-screen",
+  "version": 1,
+  "title": "One slow number holds up the page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "caching"
+    ],
+    "patterns": [
+      "partial-prerendering",
+      "suspense-boundaries",
+      "cached-component"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/today/page.tsx",
+    "cache_components": true,
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/today/page.tsx",
+        "content": {
+          "$file": "start/app/today/page.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/hall.ts",
+        "content": {
+          "$file": "start/lib/hall.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/meanwhile/route.ts",
+        "content": {
+          "$file": "start/app/api/meanwhile/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/beds/route.ts",
+        "content": {
+          "$file": "start/app/api/beds/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/today/page.tsx",
+      "content": {
+        "$file": "reference/app/today/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-gap-for-two",
+      "why": "The greeting and the beds share one gap, so the greeting waits for the person who counts.",
+      "files": [
+        {
+          "path": "app/today/page.tsx",
+          "content": {
+            "$file": "wrong/one-gap-for-two/app/today/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beds-kept-too",
+      "why": "Keeps the number of beds as well. The page is quick and the number wrong.",
+      "files": [
+        {
+          "path": "app/today/page.tsx",
+          "content": {
+            "$file": "wrong/beds-kept-too/app/today/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-in-the-gap",
+      "why": "The heading stands in a gap of its own and is read for each visit, though it never changes.",
+      "files": [
+        {
+          "path": "app/today/page.tsx",
+          "content": {
+            "$file": "wrong/camp-in-the-gap/app/today/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guest-is-undefined",
+      "why": "Forgets the visitor who has no cookie yet, and greets them as undefined.",
+      "files": [
+        {
+          "path": "app/today/page.tsx",
+          "content": {
+            "$file": "wrong/guest-is-undefined/app/today/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "frame",
+      "hidden": false,
+      "title": {
+        "en": "While the beds are counted, everything else is there",
+        "hg": "Beds gine jaate waqt baaki sab dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/meanwhile?donor=Meher"
+        },
+        {
+          "expect": "json",
+          "at": "$.meanwhile",
+          "has": "Nashik",
+          "say": {
+            "en": "\"Nashik\" should be on the page before the beds are counted.",
+            "hg": "\"Nashik\" beds gine jaane se pehle page par hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.meanwhile",
+          "has": "Town Hall, Gangapur Road",
+          "say": {
+            "en": "\"Town Hall, Gangapur Road\" should be on the page before the beds are counted.",
+            "hg": "\"Town Hall, Gangapur Road\" beds gine jaane se pehle page par hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.meanwhile",
+          "has": "Meher",
+          "say": {
+            "en": "\"Meher\" should be on the page before the beds are counted.",
+            "hg": "\"Meher\" beds gine jaane se pehle page par hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.meanwhile",
+          "has": "Counting the beds…",
+          "say": {
+            "en": "\"Counting the beds…\" should be on the page before the beds are counted.",
+            "hg": "\"Counting the beds…\" beds gine jaane se pehle page par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The number of beds is counted for every visit",
+        "hg": "Beds har visit par gine jaate hain"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/today"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "6 beds are free"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/beds"
+        },
+        {
+          "do": "open",
+          "path": "/today"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "5 beds are free"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The camp itself is not read again",
+        "hg": "Camp khud dobara nahi padha jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "body",
+          "has": "Nashik"
+        },
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.camp",
+          "is": 0,
+          "say": {
+            "en": "The camp should have been read 0 time(s) since the site was started.",
+            "hg": "Site shuru hone ke baad camp 0 baar padha jaana chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "hidden": true,
+      "title": {
+        "en": "A donor is greeted by name, and the next one by theirs",
+        "hg": "Donor ko uske naam se, aur agle ko uske naam se greet kiya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/today",
+          "headers": {
+            "cookie": "donor=Asha"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Asha"
+        },
+        {
+          "do": "request",
+          "path": "/today",
+          "headers": {
+            "cookie": "donor=Ravi"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Ravi"
+        },
+        {
+          "expect": "body",
+          "lacks": "Asha"
+        },
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "body",
+          "has": "guest"
+        }
+      ]
+    },
+    {
+      "id": "gaps",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The first piece of the answer already holds the camp and both gaps",
+        "hg": "Jawab ke pehle tukde me hi camp aur dono gaps hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/today"
+        },
+        {
+          "expect": "body",
+          "has": "Counting the beds…"
+        },
+        {
+          "expect": "body",
+          "lacks": "Loading…"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.camp",
+          "is": 0,
+          "say": {
+            "en": "The camp should have been read 0 time(s) since the site was started.",
+            "hg": "Site shuru hone ke baad camp 0 baar padha jaana chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/beds"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/beds"
+        },
+        {
+          "do": "open",
+          "path": "/today"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "4 beds are free"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "hidden": true,
+      "title": {
+        "en": "Opened from the address bar the page ends up the same",
+        "hg": "Address bar se kholne par bhi page wahi banta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/today"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "is": "The camp in Nashik Town Hall, Gangapur Road Welcome, guest 6 beds are free"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "h1"
+          },
+          "is": 1
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "One component asks for three things of very different kinds. Give each of them a component of its own.",
+    "What never changes is kept and needs no fallback. What waits for the visitor stands in a gap, and each gap has its own fallback.",
+    "Two components inside one Suspense appear together, when the slower one is ready."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dheema number poore page ko rok deta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek component teen bilkul alag tarah ki cheezein maangta hai. Har ek ko apna component do.",
+        "Jo kabhi nahi badalta use rakh lo, use fallback nahi chahiye. Jo visitor ka intezaar karta hai wo ek gap me hota hai, aur har gap ka apna fallback hota hai.",
+        "Ek hi Suspense ke andar ke do components saath dikhte hain, jab dheema wala taiyaar ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

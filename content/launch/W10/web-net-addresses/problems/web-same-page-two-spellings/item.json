@@ -1,0 +1,533 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-same-page-two-spellings",
+  "version": 1,
+  "title": "The panchayat's list of saved links",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "url",
+      "strings"
+    ],
+    "patterns": [
+      "normalization",
+      "hashing",
+      "percent-encoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, links and tests; the rules are those of the standard for comparing web addresses.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of lists. Each list has a line with `n` and then `n` lines with one address each.",
+  "output_format": "For every list two lines: the `n` numbers with a space between them, then how many different addresses the list holds.",
+  "constraints": "- `1 ≤ t ≤ 200`, `1 ≤ n`, and all `n` together are at most `40000`\n- An address has at most `300` characters, and all together have at most `850000`\n- A host is made of letters, digits, `-` and `.`; a port is empty or a number from `1` to `65535` without extra zeros in front\n- Path, query and fragment use letters, digits, `- . _ ~ , ; = & + @ :` and `/`, and `%` only with two hex digits after it; query and fragment may also hold `?`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all lists"
+    },
+    {
+      "name": "address",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list always holds at least one address.",
+    "ties": "The first entry with the same address is named.",
+    "case": "Scheme and host compare without case; path and query with it."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-all-in-small-letters.js"
+      },
+      "expect": "WA",
+      "why": "Writes the whole address in small letters, so two paths that differ only in case count as one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-decodes-every-percent.js"
+      },
+      "expect": "WA",
+      "why": "Turns every %XX into its character, so %2F becomes a slash that was never one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-tidies-before-decoding.js"
+      },
+      "expect": "WA",
+      "why": "Takes out the dot pieces first and decodes afterwards, so %2E%2E is never seen as a dot piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-port-for-both.js"
+      },
+      "expect": "WA",
+      "why": "Drops 80 and 443 whatever the scheme is, though https on port 80 is another door."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-searches-the-whole-list.js"
+      },
+      "expect": "TLE",
+      "why": "Looks for each address from the front of the list again, which is far too slow when all entries differ."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nHTTP://Gram.Example:80/patra\nhttp://gram.example/patra#top\nhttp://gram.example/suchi\nhttp://gram.example/%70atra\n",
+          "expected": "1 1 3 1\n2\n",
+          "explanation": "`80` is the own port of `http`, `#top` is dropped, and `%70` is the letter `p`. So entries 1, 2 and 4 are one address."
+        },
+        {
+          "input": "2\n3\nhttps://zila.test\nhttps://zila.test:443/\nhttps://zila.test/?\n3\nhttp://zila.test/a/../b?x=%2f\nhttp://zila.test/b?x=%2F\nhttp://zila.test/b?x=/\n",
+          "expected": "1 1 3\n2\n1 1 3\n2\n",
+          "explanation": "An empty path is `/`, but a `?` with nothing behind it stays. In the second list `%2f` and `%2F` are the same, while a plain `/` is not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nhttp://k.test\n",
+          "note": "one entry"
+        },
+        {
+          "input": "1\n2\nhttps://k.test/a?b\nhttps://k.test/a?b\n",
+          "note": "two entries that agree letter by letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\nhttp://k.test\nhttp://k.test/\nhttp://k.test:/\nhttp://k.test:80\nhttp://k.test/..\nhttp://k.test#\nhttp://k.test?\n",
+          "note": "every way to write the top page"
+        },
+        {
+          "input": "1\n5\nhttp://k.test:1/\nhttp://k.test:65535/\nhttp://k.test:65535\nhttp://k.test:/\nhttp://k.test:1\n",
+          "note": "the smallest and the largest port"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\nhttp://k.test:443/\nhttps://k.test:443/\nhttps://k.test:80/\nhttp://k.test:80/\nhttps://k.test/\nhttp://k.test/\nhttps://k.test:/\nhttps://k.test:8080/\n",
+          "note": "the scheme's own port and the other one's"
+        },
+        {
+          "input": "1\n8\nhttp://k.test/a/%2e%2E/b\nhttp://k.test/b\nhttp://k.test/a%2Fb\nhttp://k.test/a/b\nhttp://k.test/a%2fb\nhttp://k.test/a/.%2e\nhttp://k.test/\nhttp://k.test/a%2F../b\n",
+          "note": "coded dots are dots, coded slashes are not slashes"
+        },
+        {
+          "input": "1\n6\nhttp://k.test/%2541\nhttp://k.test/%41\nhttp://k.test/A\nhttp://k.test/%25%34%31\nhttp://k.test/%2525\nhttp://k.test/%25\n",
+          "note": "read once only"
+        },
+        {
+          "input": "1\n7\nHTTP://K.TEST/Ab?Cd\nhttp://k.test/Ab?Cd\nhttp://k.test/ab?Cd\nhttp://k.test/Ab?cd\nhttp://k.test/%41b?%43d\nhttp://k.test/%61b?Cd\nhttp://k.test/Ab?Cd#XY\n",
+          "note": "capital letters in every part"
+        },
+        {
+          "input": "1\n11\nhttp://k.test/?a=1&b=2\nhttp://k.test?b=2&a=1\nhttp://k.test?a=1&b=2\nhttp://k.test/?a=1%26b=2\nhttp://k.test/?a+b\nhttp://k.test/?a%20b\nhttp://k.test/?a%2Bb\nhttp://k.test/?x/../y\nhttp://k.test/?y\nhttp://k.test/?x/%2e%2e/y\nhttp://k.test?#a\n",
+          "note": "queries: order, signs, dots, an empty one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n7\nhttp://k.test/a/\nhttp://k.test/a\nhttp://k.test/a//\nhttp://k.test/a/b/..\nhttp://k.test/a/.\nhttp://k.test/a//..\nhttp://k.test//a\n1\nhttps://k.test/#/a?b\n",
+          "note": "empty pieces and slashes at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          8,
+          "case"
+        ],
+        [
+          14,
+          20,
+          8,
+          "case"
+        ],
+        [
+          15,
+          20,
+          8,
+          "port"
+        ],
+        [
+          16,
+          20,
+          8,
+          "port"
+        ],
+        [
+          17,
+          20,
+          8,
+          "percent"
+        ],
+        [
+          18,
+          20,
+          8,
+          "percent"
+        ],
+        [
+          19,
+          20,
+          8,
+          "dots"
+        ],
+        [
+          20,
+          20,
+          8,
+          "dots"
+        ],
+        [
+          21,
+          20,
+          8,
+          "order"
+        ],
+        [
+          22,
+          20,
+          8,
+          "order"
+        ],
+        [
+          23,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          24,
+          40,
+          12,
+          "percent"
+        ],
+        [
+          25,
+          40,
+          12,
+          "dots"
+        ],
+        [
+          26,
+          40,
+          12,
+          "order"
+        ],
+        [
+          27,
+          40,
+          12,
+          "port"
+        ],
+        [
+          28,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          15000,
+          "large"
+        ],
+        [
+          32,
+          10,
+          1500,
+          "large"
+        ],
+        [
+          33,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          34,
+          200,
+          80,
+          "order"
+        ],
+        [
+          35,
+          3,
+          5000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          40000,
+          "distinct"
+        ],
+        [
+          42,
+          1,
+          39000,
+          "distinct"
+        ],
+        [
+          43,
+          200,
+          70,
+          "percent"
+        ],
+        [
+          44,
+          200,
+          70,
+          "order"
+        ],
+        [
+          45,
+          200,
+          80,
+          "port"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not compare two entries directly. Write a function that brings one address into one fixed form.",
+    "Cut the address into scheme, host, port, path and query first. Then each step touches only its own part.",
+    "`text.replace(/%([0-9a-fA-F]{2})/g, ...)` with a function does step 4 in one go. Then use the finished text as the key of a `Map` that remembers the first place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * L)",
+      "space": "O(n * L)",
+      "summary": "Bring all addresses into the fixed form and compare each entry with all entries before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * L)",
+      "space": "O(n * L)",
+      "summary": "Bring each address into the fixed form and look the text up in a Map from form to first place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two spellings of an address stand side by side, cut into scheme, host, port, path, query and fragment. Each step rewrites some cells, and at the end the rows that agree and the rows that differ are marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Pair","hi-Latn":"Jodi"},"values":["1","2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Two entries, cut into their parts. An empty cell means the part is not there.","hi-Latn":"Do entries, apne hisson mein kati hui. Khaali cell matlab wo hissa hai hi nahi."},"panels":[{"type":"cells","rows":[["HTTP","http"],["Om.test","om.TEST"],["80",null],["/a/../%62","/b"],["x=%7e1","x=~1"],["top",null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"0 of 6","tone":"main"}]},{"caption":{"en":"Scheme and host are written in small letters.","hi-Latn":"Scheme aur host small letters mein likhe gaye."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],["80",null],["/a/../%62","/b"],["x=%7e1","x=~1"],["top",null]],"tones":[["main",null],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"2 of 6","tone":"main"}]},{"caption":{"en":"A port that is empty or the scheme's own is dropped; any other stays.","hi-Latn":"Khaali port ya scheme ka apna port hata; koi aur ho to rehta hai."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a/../%62","/b"],["x=%7e1","x=~1"],["top",null]],"tones":[[null,null],[null,null],["main",null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"3 of 6","tone":"main"}]},{"caption":{"en":"The fragment is dropped: it is never sent to the server.","hi-Latn":"Fragment hata: wo server ko kabhi nahi bheja jaata."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a/../%62","/b"],["x=%7e1","x=~1"],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],["main",null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"4 of 6","tone":"main"}]},{"caption":{"en":"Each %XX becomes its plain character, or keeps its code in capitals.","hi-Latn":"Har %XX apna saada character banta hai, ya code capitals mein rehta hai."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a/../b","/b"],["x=~1","x=~1"],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],["main",null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"}]},{"caption":{"en":"The dot pieces are taken out of the path.","hi-Latn":"Path se dot wale pieces hata diye gaye."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/b","/b"],["x=~1","x=~1"],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"6 of 6","tone":"good"}]},{"caption":{"en":"Every part agrees: both entries are the same address.","hi-Latn":"Har hissa same hai: dono entries ek hi address hain."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/b","/b"],["x=~1","x=~1"],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"6 of 6","tone":"good"},{"label":"Result","value":"same","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two entries, cut into their parts. An empty cell means the part is not there.","hi-Latn":"Do entries, apne hisson mein kati hui. Khaali cell matlab wo hissa hai hi nahi."},"panels":[{"type":"cells","rows":[["https","HTTPS"],["Om.test","om.test"],["80","443"],[null,"/"],[null,null],[null,"map"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"1 of 6","tone":"main"}]},{"caption":{"en":"Scheme and host are written in small letters.","hi-Latn":"Scheme aur host small letters mein likhe gaye."},"panels":[{"type":"cells","rows":[["https","https"],["om.test","om.test"],["80","443"],[null,"/"],[null,null],[null,"map"]],"tones":[[null,"main"],["main",null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"3 of 6","tone":"main"}]},{"caption":{"en":"A port that is empty or the scheme's own is dropped; any other stays.","hi-Latn":"Khaali port ya scheme ka apna port hata; koi aur ho to rehta hai."},"panels":[{"type":"cells","rows":[["https","https"],["om.test","om.test"],["80",null],[null,"/"],[null,null],[null,"map"]],"tones":[[null,null],[null,null],[null,"main"],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"3 of 6","tone":"main"}]},{"caption":{"en":"The fragment is dropped: it is never sent to the server.","hi-Latn":"Fragment hata: wo server ko kabhi nahi bheja jaata."},"panels":[{"type":"cells","rows":[["https","https"],["om.test","om.test"],["80",null],[null,"/"],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,"main"]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"4 of 6","tone":"main"}]},{"caption":{"en":"An empty path becomes /.","hi-Latn":"Khaali path / ban jaata hai."},"panels":[{"type":"cells","rows":[["https","https"],["om.test","om.test"],["80",null],["/","/"],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"}]},{"caption":{"en":"The port still differs, so these are two addresses.","hi-Latn":"Port ab bhi alag hai, isliye ye do addresses hain."},"panels":[{"type":"cells","rows":[["https","https"],["om.test","om.test"],["80",null],["/","/"],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["bad","bad"],["good","good"],["good","good"],["good","good"]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"},{"label":"Result","value":"different","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Two entries, cut into their parts. An empty cell means the part is not there.","hi-Latn":"Do entries, apne hisson mein kati hui. Khaali cell matlab wo hissa hai hi nahi."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","OM.test"],[":","80"],["/a%2fb/.","/a/b/"],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"3 of 6","tone":"main"}]},{"caption":{"en":"Scheme and host are written in small letters.","hi-Latn":"Scheme aur host small letters mein likhe gaye."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[":","80"],["/a%2fb/.","/a/b/"],[null,null],[null,null]],"tones":[[null,null],[null,"main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"4 of 6","tone":"main"}]},{"caption":{"en":"A port that is empty or the scheme's own is dropped; any other stays.","hi-Latn":"Khaali port ya scheme ka apna port hata; koi aur ho to rehta hai."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a%2fb/.","/a/b/"],[null,null],[null,null]],"tones":[[null,null],[null,null],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"}]},{"caption":{"en":"Each %XX becomes its plain character, or keeps its code in capitals.","hi-Latn":"Har %XX apna saada character banta hai, ya code capitals mein rehta hai."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a%2Fb/.","/a/b/"],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"}]},{"caption":{"en":"The dot pieces are taken out of the path.","hi-Latn":"Path se dot wale pieces hata diye gaye."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a%2Fb/","/a/b/"],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],[null,null],[null,null]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"}]},{"caption":{"en":"The path still differs, so these are two addresses.","hi-Latn":"Path ab bhi alag hai, isliye ye do addresses hain."},"panels":[{"type":"cells","rows":[["http","http"],["om.test","om.test"],[null,null],["/a%2Fb/","/a/b/"],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["bad","bad"],["good","good"],["good","good"]],"rowNames":["scheme","host","port","path","query","fragment"],"colNames":["1st","2nd"]}],"readouts":[{"label":{"en":"Parts that agree","hi-Latn":"Milte hue hisse"},"value":"5 of 6","tone":"main"},{"label":"Result","value":"different","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When are two written web addresses surely the same address?",
+    "back": "When they agree after: scheme and host in small letters, own or empty port dropped, fragment dropped, `%XX` of a letter, digit or `-._~` decoded and other codes in capitals, empty path made `/`, dot pieces taken out."
+  },
+  "related": [
+    "web-next-page-from-this-page",
+    "web-dhaba-name-inside-link",
+    "web-which-door-of-the-server"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panchayat ki saved links ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, lists ki ginti. Har list mein ek line mein `n` hai aur phir `n` lines, har ek mein ek address.",
+      "output_format": "Har list ke liye do lines: `n` numbers, beech mein space, phir list mein kitne alag addresses hain.",
+      "constraints": "- `1 ≤ t ≤ 200`, `1 ≤ n`, aur saare `n` milkar zyada se zyada `40000`\n- Ek address zyada se zyada `300` characters ka hai, aur sab milkar `850000` ke\n- Host letters, digits, `-` aur `.` se bana hai; port khaali hai ya `1` se `65535` tak ka number, aage extra zero ke bina\n- Path, query aur fragment mein letters, digits, `- . _ ~ , ; = & + @ :` aur `/` hain, aur `%` sirf do hex digits ke saath; query aur fragment mein `?` bhi ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "List mein kam se kam ek address hamesha hota hai.",
+        "ties": "Same address wali pehli entry ka number aata hai.",
+        "case": "Scheme aur host mein capital aur small barabar hain; path aur query mein alag."
+      },
+      "hints": [
+        "Do entries ko seedha mat milao. Ek function likho jo ek address ko ek tay roop mein laaye.",
+        "Pehle address ko scheme, host, port, path aur query mein kaato. Phir har step sirf apne hisse ko chhuta hai.",
+        "`text.replace(/%([0-9a-fA-F]{2})/g, ...)` function ke saath step 4 ek baar mein kar deta hai. Phir taiyaar text ko ek `Map` ki key banao jo pehli jagah yaad rakhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare addresses ko tay roop mein laao aur har entry ko usse pehle ki saari entries se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har address ko tay roop mein laao aur us text ko Map mein dekho, jisme roop se pehli jagah milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`80` `http` ka apna port hai, `#top` hat jaata hai, aur `%70` letter `p` hai. Isliye entries 1, 2 aur 4 ek hi address hain."
+            },
+            {
+              "explanation": "Khaali path `/` hai, par akela `?` rehta hai. Doosri list mein `%2f` aur `%2F` same hain, par saada `/` alag hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek address ki do spellings paas paas hain, scheme, host, port, path, query aur fragment mein kati hui. Har step kuch cells ko dobara likhta hai, aur ant mein jo rows same hain aur jo alag hain, dono par nishaan lagta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do likhe hue web addresses pakka ek hi address kab hote hain?",
+        "back": "Jab in steps ke baad same hon: scheme aur host small letters mein, apna ya khaali port hata, fragment hata, letter, digit ya `-._~` ka `%XX` decode aur baaki codes capitals mein, khaali path `/`, dot pieces hate."
+      }
+    }
+  }
+}

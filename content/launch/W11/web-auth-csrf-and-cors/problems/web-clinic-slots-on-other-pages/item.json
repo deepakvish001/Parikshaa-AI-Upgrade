@@ -1,0 +1,602 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-slots-on-other-pages",
+  "version": 1,
+  "title": "Free slots on the chemist's page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "cors"
+    ],
+    "patterns": [
+      "cors",
+      "allow-list"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the public CORS rules of browsers are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The browser tells you who asks: look at the request's Origin header. Your answer needs one header, and it holds one origin, never a list.",
+    "Compare the whole origin with each one on the list. Scheme, host and port must all be the same; a part that looks alike is not enough.",
+    "The server refuses nobody. Mark every answer as depending on Origin, add the permission only when the origin is on the list, and let the request go on in every case."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "ALLOWED_ORIGINS": "https://gupta-chemist.example,https://city-lab.example:8443"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "cors.js",
+        "content": {
+          "$file": "start/cors.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slots.js",
+        "content": {
+          "$file": "start/slots.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "cors.js",
+      "content": {
+        "$file": "reference/cors.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reflects-all",
+      "why": "Sends back whatever origin came in, so every site is allowed.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/reflects-all/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turns-away",
+      "why": "Answers 403 to other origins, though it is the browser that keeps the answer from a page.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/turns-away/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-alike",
+      "why": "Compares with startsWith, so a longer name that begins like an allowed one passes.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/starts-alike/cors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-only",
+      "why": "Compares the host name alone, so http and other ports pass too.",
+      "files": [
+        {
+          "path": "cors.js",
+          "content": {
+            "$file": "wrong/name-only/cors.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "chemist-page",
+      "hidden": false,
+      "title": {
+        "en": "The chemist's page may read the slots",
+        "hg": "Chemist ka page slots padh sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-13",
+          "headers": {
+            "origin": "https://gupta-chemist.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://gupta-chemist.example"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-13",
+            "slots": [
+              {
+                "time": "17:00",
+                "doctor": "Dr Meera Nair"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lab-page",
+      "hidden": false,
+      "title": {
+        "en": "The lab's page too, with its own origin",
+        "hg": "Lab ka page bhi, uske apne origin ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://city-lab.example:8443"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://city-lab.example:8443"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-12",
+            "slots": [
+              {
+                "time": "10:20",
+                "doctor": "Dr Meera Nair"
+              },
+              {
+                "time": "11:40",
+                "doctor": "Dr Imran Shaikh"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=tomorrow",
+          "headers": {
+            "origin": "https://city-lab.example:8443"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://city-lab.example:8443",
+          "say": {
+            "en": "The page must be able to read an error of ours too: every answer to an allowed origin has the header.",
+            "hg": "Page ko hamari error bhi padhni hoti hai: allowed origin ke har jawab par ye header chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "some-other-page",
+      "hidden": false,
+      "title": {
+        "en": "Another page: the same answer, no permission",
+        "hg": "Koi aur page: wahi jawab, ijaazat nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://doctor-deals.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Our server answers everyone. It is the browser that keeps the answer from the page.",
+            "hg": "Hamara server sabko jawab deta hai. Page ko jawab dene se browser rokta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-12",
+            "slots": [
+              {
+                "time": "10:20",
+                "doctor": "Dr Meera Nair"
+              },
+              {
+                "time": "11:40",
+                "doctor": "Dr Imran Shaikh"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "doctor-deals.example is not on the list, but it was allowed to read.",
+            "hg": "doctor-deals.example list me nahi hai, phir bhi use padhne ki ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        }
+      ]
+    },
+    {
+      "id": "no-origin",
+      "hidden": false,
+      "title": {
+        "en": "No Origin at all is served as before",
+        "hg": "Origin na ho to pehle jaisa jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-12",
+            "slots": [
+              {
+                "time": "10:20",
+                "doctor": "Dr Meera Nair"
+              },
+              {
+                "time": "11:40",
+                "doctor": "Dr Imran Shaikh"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        }
+      ]
+    },
+    {
+      "id": "nearly-the-same",
+      "hidden": true,
+      "title": {
+        "en": "Nearly the same origin is another origin",
+        "hg": "Lagbhag waisa origin, alag origin hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://gupta-chemist.example.other.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "A name that only begins like the chemist's was allowed.",
+            "hg": "Jo naam sirf chemist jaisa shuru hota hai use ijaazat mil gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://my-gupta-chemist.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "A name that only ends like the chemist's was allowed.",
+            "hg": "Jo naam sirf chemist jaisa khatam hota hai use ijaazat mil gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "http://gupta-chemist.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "http is another origin than https.",
+            "hg": "http, https se alag origin hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://gupta-chemist.example:8443"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "Another port is another origin.",
+            "hg": "Alag port, alag origin."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://city-lab.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "Another port is another origin.",
+            "hg": "Alag port, alag origin."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://gupta-chemist.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://gupta-chemist.example"
+        }
+      ]
+    },
+    {
+      "id": "another-list",
+      "hidden": true,
+      "title": {
+        "en": "Another list in the settings",
+        "hg": "Settings me doosri list"
+      },
+      "env": {
+        "ALLOWED_ORIGINS": "http://localhost:5173, https://asha-diagnostics.example"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://asha-diagnostics.example"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://asha-diagnostics.example"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-12",
+            "slots": [
+              {
+                "time": "10:20",
+                "doctor": "Dr Meera Nair"
+              },
+              {
+                "time": "11:40",
+                "doctor": "Dr Imran Shaikh"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "http://localhost:5173"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "http://localhost:5173"
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "https://gupta-chemist.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "The chemist is no longer in the settings, but was allowed.",
+            "hg": "Chemist ab settings me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slots?day=2027-01-12",
+          "headers": {
+            "origin": "null"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "null is the origin of many unrelated pages. It is on no list.",
+            "hg": "null bahut se alag-alag page ka origin hai. Wo kisi list me nahi hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-app-asks-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chemist ke page par khaali slot",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Browser khud batata hai kaun pooch raha hai: request ka Origin header dekho. Jawab me ek header chahiye, aur usme ek hi origin hota hai, list kabhi nahi.",
+        "Poore origin ko list ke har origin se milao. Scheme, host aur port, teeno same hone chahiye; milta-julta hissa kaafi nahi.",
+        "Server kisi ko mana nahi karta. Har jawab par likho ki wo Origin par nirbhar hai, ijaazat tabhi jodo jab origin list me ho, aur request ko har haal me aage jaane do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

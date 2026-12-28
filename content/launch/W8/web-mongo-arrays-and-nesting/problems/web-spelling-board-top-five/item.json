@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-spelling-board-top-five",
+  "version": 1,
+  "title": "The spelling board by the door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "push-sort-slice"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not think about one new score, but about the whole list after it: what is its order, and where does it end? Who can do this work without the board leaving the database?",
+    "The operator that adds to a list can also order the list and cut it, in the same step. For that it wants the new values as a list.",
+    "Look up `$each`, `$sort` and `$slice`. A `$sort` may have two keys, and a `$slice` below zero counts from the end."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "boards": [
+        {
+          "_id": "7B",
+          "top": [
+            {
+              "name": "Tashi",
+              "score": 18
+            },
+            {
+              "name": "Meher",
+              "score": 15
+            }
+          ],
+          "last": [
+            "Meher",
+            "Tashi"
+          ]
+        },
+        {
+          "_id": "6A",
+          "top": [
+            {
+              "name": "Farida",
+              "score": 19
+            },
+            {
+              "name": "Gurpreet",
+              "score": 17
+            },
+            {
+              "name": "Hiral",
+              "score": 14
+            },
+            {
+              "name": "Jibin",
+              "score": 12
+            },
+            {
+              "name": "Ketaki",
+              "score": 9
+            }
+          ],
+          "last": [
+            "Jibin",
+            "Farida",
+            "Hiral"
+          ]
+        },
+        {
+          "_id": "8C",
+          "top": [],
+          "last": []
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "boards.js",
+        "content": {
+          "$file": "start/boards.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "boards.js",
+      "content": {
+        "$file": "reference/boards.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reads-then-writes",
+      "why": "Reads the board, changes it in JavaScript and writes it back, so scores of the same moment are lost.",
+      "files": [
+        {
+          "path": "boards.js",
+          "content": {
+            "$file": "wrong/reads-then-writes/boards.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-as-they-came",
+      "why": "Orders by score alone: equal scores stand as they came, not by name.",
+      "files": [
+        {
+          "path": "boards.js",
+          "content": {
+            "$file": "wrong/equal-as-they-came/boards.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-three-stay",
+      "why": "Cuts `last` from the wrong end: the oldest three names stay for ever.",
+      "files": [
+        {
+          "path": "boards.js",
+          "content": {
+            "$file": "wrong/first-three-stay/boards.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cut-without-order",
+      "why": "Cuts `top` to five without putting it in order first.",
+      "files": [
+        {
+          "path": "boards.js",
+          "content": {
+            "$file": "wrong/cut-without-order/boards.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-more-turn",
+      "hidden": false,
+      "title": {
+        "en": "Omkar's 16 on the board of 7B",
+        "hg": "7B ke board par Omkar ke 16"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/7B/scores",
+          "json": {
+            "name": "Omkar",
+            "score": 16
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "top": [
+              {
+                "name": "Tashi",
+                "score": 18
+              },
+              {
+                "name": "Omkar",
+                "score": 16
+              },
+              {
+                "name": "Meher",
+                "score": 15
+              }
+            ],
+            "last": [
+              "Meher",
+              "Tashi",
+              "Omkar"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-full-board",
+      "hidden": false,
+      "title": {
+        "en": "A full board: one gets on, one does not",
+        "hg": "Bhara hua board: ek chadhta hai, ek nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/6A/scores",
+          "json": {
+            "name": "Lalita",
+            "score": 18
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.top",
+          "is": [
+            {
+              "name": "Farida",
+              "score": 19
+            },
+            {
+              "name": "Lalita",
+              "score": 18
+            },
+            {
+              "name": "Gurpreet",
+              "score": 17
+            },
+            {
+              "name": "Hiral",
+              "score": 14
+            },
+            {
+              "name": "Jibin",
+              "score": 12
+            }
+          ],
+          "say": {
+            "en": "After Lalita's 18, `top` should be the best five, high to low, and Ketaki's 9 should be gone.",
+            "hg": "Lalita ke 18 ke baad `top` me sabse achhe paanch hone chahiye, bade se chhote, aur Ketaki ke 9 hat jaane chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.last",
+          "is": [
+            "Farida",
+            "Hiral",
+            "Lalita"
+          ],
+          "say": {
+            "en": "`last` should hold the last three names, the newest at the end.",
+            "hg": "`last` me aakhri teen naam hone chahiye, sabse naya ant me."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/6A/scores",
+          "json": {
+            "name": "Nikhil",
+            "score": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.top[-1]",
+          "is": {
+            "name": "Jibin",
+            "score": 12
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.last",
+          "is": [
+            "Hiral",
+            "Lalita",
+            "Nikhil"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": false,
+      "title": {
+        "en": "Eight scores at the same moment",
+        "hg": "Ek hi pal me aath scores"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Uma",
+                "score": 11
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Vinod",
+                "score": 20
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Wahida",
+                "score": 13
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Yash",
+                "score": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Zubin",
+                "score": 17
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Asmita",
+                "score": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Biren",
+                "score": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/boards/8C/scores",
+              "json": {
+                "name": "Charu",
+                "score": 19
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/boards/8C"
+        },
+        {
+          "expect": "json",
+          "at": "$.top",
+          "is": [
+            {
+              "name": "Vinod",
+              "score": 20
+            },
+            {
+              "name": "Charu",
+              "score": 19
+            },
+            {
+              "name": "Zubin",
+              "score": 17
+            },
+            {
+              "name": "Biren",
+              "score": 15
+            },
+            {
+              "name": "Wahida",
+              "score": 13
+            }
+          ],
+          "say": {
+            "en": "Eight scores came at the same moment. The best five of them should be in `top`: none may be lost.",
+            "hg": "Aath scores ek hi pal me aaye. Unme se sabse achhe paanch `top` me hone chahiye: koi khona nahi chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.last",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "no-such-class",
+      "hidden": false,
+      "title": {
+        "en": "A class without a board",
+        "hg": "Bina board wali class"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/11D/scores",
+          "json": {
+            "name": "Omkar",
+            "score": 16
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "boards",
+          "find": {
+            "_id": "11D"
+          },
+          "count": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/8C/scores",
+          "json": {
+            "name": "Omkar",
+            "score": 16
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "top": [
+              {
+                "name": "Omkar",
+                "score": 16
+              }
+            ],
+            "last": [
+              "Omkar"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-scores",
+      "hidden": true,
+      "title": {
+        "en": "Equal scores, also at the fifth place",
+        "hg": "Barabar scores, paanchvi jagah par bhi"
+      },
+      "seed": {
+        "boards": [
+          {
+            "_id": "9A",
+            "last": [
+              "Sarfaraz",
+              "Bhavesh",
+              "Wangmo"
+            ],
+            "top": [
+              {
+                "name": "Rukmini",
+                "score": 16
+              },
+              {
+                "name": "Sarfaraz",
+                "score": 14
+              },
+              {
+                "name": "Bhavesh",
+                "score": 10
+              },
+              {
+                "name": "Wangmo",
+                "score": 10
+              }
+            ]
+          },
+          {
+            "_id": "9B",
+            "last": [],
+            "top": []
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/9A/scores",
+          "json": {
+            "name": "Deepa",
+            "score": 14
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.top",
+          "is": [
+            {
+              "name": "Rukmini",
+              "score": 16
+            },
+            {
+              "name": "Deepa",
+              "score": 14
+            },
+            {
+              "name": "Sarfaraz",
+              "score": 14
+            },
+            {
+              "name": "Bhavesh",
+              "score": 10
+            },
+            {
+              "name": "Wangmo",
+              "score": 10
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/9A/scores",
+          "json": {
+            "name": "Elango",
+            "score": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.top",
+          "is": [
+            {
+              "name": "Rukmini",
+              "score": 16
+            },
+            {
+              "name": "Deepa",
+              "score": 14
+            },
+            {
+              "name": "Sarfaraz",
+              "score": 14
+            },
+            {
+              "name": "Bhavesh",
+              "score": 10
+            },
+            {
+              "name": "Elango",
+              "score": 10
+            }
+          ],
+          "say": {
+            "en": "Two have 10 and only one place is left. The name that comes first from A to Z should get it.",
+            "hg": "Do ke 10 hain aur ek hi jagah bachi hai. Wo us naam ko milni chahiye jo A se Z me pehle aata hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.last",
+          "is": [
+            "Wangmo",
+            "Deepa",
+            "Elango"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-same-student-again",
+      "hidden": true,
+      "title": {
+        "en": "The same student comes again, and zero is a score",
+        "hg": "Wahi student phir aata hai, aur zero bhi score hai"
+      },
+      "seed": {
+        "boards": [
+          {
+            "_id": "5D",
+            "top": [
+              {
+                "name": "Kiran",
+                "score": 6
+              }
+            ],
+            "last": [
+              "Kiran"
+            ]
+          },
+          {
+            "_id": "10C",
+            "top": [
+              {
+                "name": "Jhanvi",
+                "score": 9
+              }
+            ],
+            "last": [
+              "Jhanvi"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/10C/scores",
+          "json": {
+            "name": "Ibrahim",
+            "score": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/10C/scores",
+          "json": {
+            "name": "Ibrahim",
+            "score": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/boards/10C/scores",
+          "json": {
+            "name": "Ibrahim",
+            "score": 7
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "top": [
+              {
+                "name": "Ibrahim",
+                "score": 12
+              },
+              {
+                "name": "Jhanvi",
+                "score": 9
+              },
+              {
+                "name": "Ibrahim",
+                "score": 7
+              },
+              {
+                "name": "Ibrahim",
+                "score": 0
+              }
+            ],
+            "last": [
+              "Ibrahim",
+              "Ibrahim",
+              "Ibrahim"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/boards/5D"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "top": [
+              {
+                "name": "Kiran",
+                "score": 6
+              }
+            ],
+            "last": [
+              "Kiran"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Darwaze ke paas ka spelling board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek naye score ke baare me nahi, uske baad ki poori list ke baare me socho: uska kram kya hai, aur wo kahan khatam hoti hai? Board ko database se bahar laaye bina ye kaam kaun kar sakta hai?",
+        "Jo operator list me jodta hai, wo usi kadam me list ko kram me laga aur kaat bhi sakta hai. Uske liye use nayi values ek list me chahiye.",
+        "`$each`, `$sort` aur `$slice` dekho. `$sort` me do keys ho sakti hain, aur zero se kam `$slice` ant se ginta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

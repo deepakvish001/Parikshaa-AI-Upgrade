@@ -1,0 +1,689 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sorting-hub-status",
+  "version": 1,
+  "title": "Two questions for the sorting hub",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "deploy"
+    ],
+    "patterns": [
+      "health-and-ready"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common idea of a health and a readiness address is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each of the two addresses, ask what the gateway does when it hears no. Does that deed help when only the database is away?",
+    "Read the file from the top as Node does. Which line is never reached while the database is away?",
+    "One of the answers needs nobody else to be true. The other has to be asked for afresh on every request, and both ways it can end are an answer."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "database.js",
+        "content": {
+          "$file": "start/database.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "health-asks-the-database",
+      "why": "/health asks the database too, so a good copy is stopped while the database is away.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/health-asks-the-database/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ready-remembers",
+      "why": "Sets a flag when the database first comes and never asks again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ready-remembers/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-with-200",
+      "why": "Says ready false in the body, but with status 200.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-with-200/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sends-the-error",
+      "why": "Sends the database's own error, with its address and password.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sends-the-error/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-yes",
+      "hidden": false,
+      "title": {
+        "en": "The database is there: two times yes",
+        "hg": "Database hai: dono baar haan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/health"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/health is not 200, though the program lives. The gateway would now stop this copy.",
+            "hg": "/health 200 nahi hai, jabki program zinda hai. Gateway ab is copy ko band kar dega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The database answers, but /ready does not say yes.",
+            "hg": "Database jawab de raha hai, par /ready haan nahi keh raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/belts"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].town",
+          "is": [
+            "Nagpur",
+            "Wardha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "starts-without",
+      "hidden": false,
+      "title": {
+        "en": "The server starts, the database is away",
+        "hg": "Server start hota hai, database gaya hua hai"
+      },
+      "env": {
+        "DATABASE_AT_START": "away"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/health"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/health is not 200, though the program lives. The gateway would now stop this copy.",
+            "hg": "/health 200 nahi hai, jabki program zinda hai. Gateway ab is copy ko band kar dega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The database is away, but the status of /ready is not 503. The gateway goes on sending work.",
+            "hg": "Database gaya hua hai, par /ready ka status 503 nahi hai. Gateway kaam bhejta rahega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "night-owl",
+          "say": {
+            "en": "The database's password is in the answer.",
+            "hg": "Jawab me database ka password hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/health"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/health is not 200, though the program lives. The gateway would now stop this copy.",
+            "hg": "/health 200 nahi hai, jabki program zinda hai. Gateway ab is copy ko band kar dega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "comes-late",
+      "hidden": false,
+      "title": {
+        "en": "The database comes late",
+        "hg": "Database der se aata hai"
+      },
+      "env": {
+        "DATABASE_AT_START": "away"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The database is away, but the status of /ready is not 503. The gateway goes on sending work.",
+            "hg": "Database gaya hua hai, par /ready ka status 503 nahi hai. Gateway kaam bhejta rahega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "night-owl",
+          "say": {
+            "en": "The database's password is in the answer.",
+            "hg": "Jawab me database ka password hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/back"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The database answers, but /ready does not say yes.",
+            "hg": "Database jawab de raha hai, par /ready haan nahi keh raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/belts"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].town",
+          "is": [
+            "Nagpur",
+            "Wardha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-the-night",
+      "hidden": true,
+      "title": {
+        "en": "The database goes away in the night",
+        "hg": "Raat me database chala jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The database answers, but /ready does not say yes.",
+            "hg": "Database jawab de raha hai, par /ready haan nahi keh raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/away"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The database is away, but the status of /ready is not 503. The gateway goes on sending work.",
+            "hg": "Database gaya hua hai, par /ready ka status 503 nahi hai. Gateway kaam bhejta rahega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "night-owl",
+          "say": {
+            "en": "The database's password is in the answer.",
+            "hg": "Jawab me database ka password hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/health"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/health is not 200, though the program lives. The gateway would now stop this copy.",
+            "hg": "/health 200 nahi hai, jabki program zinda hai. Gateway ab is copy ko band kar dega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/belts"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        }
+      ]
+    },
+    {
+      "id": "away-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Away, back, away and back again",
+        "hg": "Gaya, aaya, gaya aur phir aaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/away"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The database is away, but the status of /ready is not 503. The gateway goes on sending work.",
+            "hg": "Database gaya hua hai, par /ready ka status 503 nahi hai. Gateway kaam bhejta rahega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "night-owl",
+          "say": {
+            "en": "The database's password is in the answer.",
+            "hg": "Jawab me database ka password hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/back"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The database answers, but /ready does not say yes.",
+            "hg": "Database jawab de raha hai, par /ready haan nahi keh raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/away"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/health"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "/health is not 200, though the program lives. The gateway would now stop this copy.",
+            "hg": "/health 200 nahi hai, jabki program zinda hai. Gateway ab is copy ko band kar dega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The database is away, but the status of /ready is not 503. The gateway goes on sending work.",
+            "hg": "Database gaya hua hai, par /ready ka status 503 nahi hai. Gateway kaam bhejta rahega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "night-owl",
+          "say": {
+            "en": "The database's password is in the answer.",
+            "hg": "Jawab me database ka password hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rehearsal/back"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The database answers, but /ready does not say yes.",
+            "hg": "Database jawab de raha hai, par /ready haan nahi keh raha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ready": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/belts"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].town",
+          "is": [
+            "Nagpur",
+            "Wardha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "many-ask",
+      "hidden": true,
+      "title": {
+        "en": "Many ask at once while it is away",
+        "hg": "Database gaya hua hai aur bahut log ek saath poochte hain"
+      },
+      "env": {
+        "DATABASE_AT_START": "away"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/ready"
+            },
+            {
+              "path": "/health"
+            },
+            {
+              "path": "/ready"
+            },
+            {
+              "path": "/health"
+            },
+            {
+              "path": "/ready"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 2
+        },
+        {
+          "expect": "json",
+          "of": 4,
+          "is": {
+            "ready": false
+          }
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "is": {
+            "status": "ok"
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-branch-office-settings",
+    "web-evening-closing-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sorting hub se do sawaal",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono address ke liye poocho ki na sunne par gateway kya karta hai. Sirf database gaya ho to kya us kaam se madad milti hai?",
+        "File ko upar se waise padho jaise Node padhta hai. Database gaya ho to kaun si line tak wo kabhi nahi pahunchta?",
+        "Ek jawab ko sach hone ke liye kisi aur ki zaroorat nahi. Doosra har request par naye sire se poochna padta hai, aur uske khatam hone ke dono tareeke ek-ek jawab hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-has-the-timetable-changed",
+  "version": 1,
+  "title": "Has the bus timetable changed?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "caching",
+      "http"
+    ],
+    "patterns": [
+      "conditional-requests",
+      "quoted-list-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the rules are those of conditional requests in HTTP.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Fast pages",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of timetables. Each one begins with a line `tag changed size q`. Then `q` requests follow: a line with the method and the number of its headers, and then one line `Name: value` for each header.",
+  "output_format": "For every request one line: the status and the number of bytes of the timetable that are sent.",
+  "constraints": "- `1 ≤ t ≤ 40`, and `1 ≤ q`; at most `4000` requests in one test\n- `0 ≤ changed, If-Modified-Since ≤ 1000000000`\n- `1 ≤ size ≤ 1000000`\n- a tag has `0` to `12` characters between its quotes, each a visible ASCII sign other than `\"`\n- a list has `1` to `10` tags; each header comes at most once in a request, in any order",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "at most 4000 over all timetables"
+    },
+    {
+      "name": "changed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one timetable and one request; a request without headers is simply done.",
+    "ties": "A last change at exactly the given time counts as not changed since then.",
+    "case": "Tags are compared with their capital and small letters as written."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-every-comma.js"
+      },
+      "expect": "WA",
+      "why": "Splits the list at commas, so a tag with a comma inside its quotes falls apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-weak-tags-pass-if-match.js"
+      },
+      "expect": "WA",
+      "why": "Uses the loose comparison for `If-Match` too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-time-as-well.js"
+      },
+      "expect": "WA",
+      "why": "Looks at the time although `If-None-Match` is there and has already said that the version is a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-searches-the-list-as-text.js"
+      },
+      "expect": "WA",
+      "why": "Looks for the timetable's tag as a piece of the whole list, across the borders of its tags."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-not-modified-for-every-method.js"
+      },
+      "expect": "WA",
+      "why": "Answers `304` to a `PUT` or `DELETE` whose tag matched."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-same-time-is-newer.js"
+      },
+      "expect": "WA",
+      "why": "Sends the timetable again when its last change is exactly the given time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n\"v7\" 500 1200 5\nGET 0\nGET 1\nIf-None-Match: \"v5\", \"v7\"\nGET 1\nIf-None-Match: \"v6\"\nPUT 1\nIf-Match: \"v6\"\nHEAD 1\nIf-Modified-Since: 499\n",
+          "expected": "200 1200\n304 0\n200 1200\n412 0\n200 0\n",
+          "explanation": "Without a condition the whole timetable is sent. `\"v7\"` is in the list, so the copy at home is good: 304. `\"v6\"` is old, so all 1200 bytes go out. The `PUT` wants to replace `\"v6\"`, which is no longer there: 412. The last change at 500 is later than 499, but a `HEAD` sends no bytes."
+        },
+        {
+          "input": "2\nW/\"a\" 40 9 2\nGET 1\nIf-None-Match: \"a\"\nPUT 1\nIf-Match: \"a\"\n\"b\" 40 9 3\nGET 1\nIf-Modified-Since: 50\nDELETE 2\nIf-Match: \"b\"\nIf-Modified-Since: 50\nPUT 1\nIf-None-Match: *\n",
+          "expected": "304 0\n412 0\n304 0\n204 0\n412 0\n",
+          "explanation": "The first tag is weak: loosely it equals `\"a\"`, strictly it equals nothing. In the second part nothing has changed since 50, so the `GET` gets 304. The `DELETE` matches `\"b\"` and does not look at the time. A `*` matches the timetable that is there, so the last `PUT` is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"a\" 0 1 1\nDELETE 0\n",
+          "note": "one request without headers"
+        },
+        {
+          "input": "1\n\"\" 0 1 2\nGET 1\nIf-None-Match: \"\"\nPUT 1\nIf-Match: \"\"\n",
+          "note": "an empty tag"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"abcdefghijkl\" 1000000000 1000000 4\nGET 1\nIf-Modified-Since: 1000000000\nGET 1\nIf-Modified-Since: 999999999\nGET 1\nIf-None-Match: \"abcdefghijkm\"\nHEAD 0\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n\"x\" 0 7 3\nGET 1\nIf-Modified-Since: 0\nGET 1\nIf-None-Match: \"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\",\"i\",\"x\"\nDELETE 1\nIf-Match: \"x\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\",\"i\",\"j\"\n",
+          "note": "time zero, and lists of ten tags"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n\"a,b\" 5 10 4\nGET 1\nIf-None-Match: \"a,b\"\nGET 1\nIf-None-Match: \"a\",\"b\"\nPUT 1\nIf-Match: \"c\" , \"a,b\"\nGET 1\nIf-None-Match: \"a\",\"a,b\"\n\"*\" 5 10 3\nGET 1\nIf-None-Match: \"*\"\nGET 1\nIf-None-Match: *\nPUT 1\nIf-Match: \"a\"\n",
+          "note": "commas and stars inside the quotes"
+        },
+        {
+          "input": "2\n\",\" 5 10 3\nGET 1\nIf-None-Match: \"a\",\"b\"\nGET 1\nIf-None-Match: \",\"\nPUT 1\nIf-Match: \"a\",\"b\"\n\"W/a\" 5 10 3\nGET 1\nIf-None-Match: W/\"a\"\nGET 1\nIf-None-Match: \"W/a\"\nPUT 1\nIf-Match: \"W/a\"\n",
+          "note": "a tag that looks like the border of a list"
+        },
+        {
+          "input": "2\n\"a\" 5 10 4\nPUT 1\nIf-Match: W/\"a\"\nPUT 1\nIf-Match: W/\"a\", \"a\"\nGET 1\nIf-None-Match: W/\"a\"\nDELETE 1\nIf-None-Match: W/\"a\"\nW/\"a\" 5 10 3\nPUT 1\nIf-Match: W/\"a\"\nPUT 1\nIf-Match: *\nGET 1\nIf-None-Match: W/\"a\"\n",
+          "note": "weak and not weak on both sides"
+        },
+        {
+          "input": "1\n\"b\" 50 10 7\nGET 2\nIf-None-Match: \"a\"\nIf-Modified-Since: 60\nGET 2\nIf-Modified-Since: 40\nIf-None-Match: \"b\"\nGET 2\nIf-None-Match: \"b\"\nIf-Match: \"a\"\nGET 2\nIf-Match: \"b\"\nIf-Modified-Since: 50\nPUT 2\nIf-Match: \"b\"\nIf-None-Match: \"b\"\nPUT 1\nIf-Modified-Since: 60\nHEAD 3\nIf-Match: \"b\"\nIf-None-Match: \"a\"\nIf-Modified-Since: 60\n",
+          "note": "several headers in one request"
+        },
+        {
+          "input": "1\n\"Ab\" 5 10 4\nGET 1\nIf-None-Match: \"ab\"\nGET 1\nIf-None-Match: \"AB\", \"Ab\"\nPUT 1\nIf-Match: \"ab\"\nPUT 1\nIf-Match: \"Ab\"\n",
+          "note": "capital letters matter in tags"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"q\" 9 77 5\nGET 0\nHEAD 0\nPUT 0\nGET 1\nIf-None-Match: \"q\"\nPUT 1\nIf-None-Match: \"q\"\n",
+          "note": "every answer once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          8,
+          "commas"
+        ],
+        [
+          6,
+          20,
+          8,
+          "commas"
+        ],
+        [
+          7,
+          20,
+          8,
+          "slash"
+        ],
+        [
+          8,
+          30,
+          8,
+          "slash"
+        ],
+        [
+          9,
+          20,
+          8,
+          "weak"
+        ],
+        [
+          10,
+          30,
+          8,
+          "weak"
+        ],
+        [
+          11,
+          20,
+          8,
+          "time"
+        ],
+        [
+          12,
+          30,
+          8,
+          "time"
+        ],
+        [
+          13,
+          20,
+          8,
+          "both"
+        ],
+        [
+          14,
+          30,
+          8,
+          "both"
+        ],
+        [
+          15,
+          20,
+          8,
+          "guard"
+        ],
+        [
+          16,
+          30,
+          8,
+          "guard"
+        ],
+        [
+          17,
+          20,
+          8,
+          "star"
+        ],
+        [
+          18,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "big"
+        ],
+        [
+          22,
+          4,
+          1000,
+          "big"
+        ],
+        [
+          23,
+          40,
+          100,
+          "big"
+        ],
+        [
+          24,
+          2,
+          2000,
+          "weak"
+        ],
+        [
+          25,
+          8,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          "commas"
+        ],
+        [
+          32,
+          40,
+          60,
+          "slash"
+        ],
+        [
+          33,
+          40,
+          60,
+          "weak"
+        ],
+        [
+          34,
+          40,
+          60,
+          "both"
+        ],
+        [
+          35,
+          40,
+          60,
+          "time"
+        ],
+        [
+          36,
+          40,
+          60,
+          "guard"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small helper that turns a list into an array of tags, and test it alone. What may stand between two quotes?",
+    "Give each tag two things: is it weak, and what is its quoted part. Then the strict and the loose comparison are one line each.",
+    "Read the list from quote to quote and never cut it at commas: a pattern for \"maybe `W/`, a quote, signs that are no quote, a quote\" finds the tags one by one. The third rule must look at whether `If-None-Match` is `null`, not at whether it matched."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L²)",
+      "space": "O(L)",
+      "summary": "Try every start and every end inside the list and test whether the part between them is a tag; L is the length of the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Read each list once from quote to quote, then go through the four rules in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A phone on the left and the bus depot on the right. Requests with a tag go over, and answers come back, with or without the timetable. Bars below compare the bytes sent this way with the bytes of sending everything each time.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"8 o'clock: the phone has no copy and asks without a tag.","hi-Latn":"8 baje: phone ke paas copy nahi hai, wo bina tag ke poochta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"GET","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[0,0],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"none","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"The depot answers 200 and sends v1 with 40 KB. The phone keeps it with its tag.","hi-Latn":"Depot 200 kehta hai aur v1 bhejta hai, 40 KB. Phone use tag ke saath rakhta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"GET","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"200, 40 KB","tone":"third"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"third"},{"from":"a","to":"p","text":"","tone":"third"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,40],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"9 o'clock: the phone asks and names its copy, v1.","hi-Latn":"9 baje: phone poochta hai aur apni copy v1 ka naam deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,40],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"The depot has v1 too: it answers 304 and sends 0 KB. The phone shows its own copy.","hi-Latn":"Depot ke paas bhi v1 hai: wo 304 kehta hai aur 0 KB bhejta hai. Phone apni copy dikhata hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"304, 0 KB","tone":"good"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"good"},{"from":"a","to":"p","text":"","tone":"good"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,80],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"12 o'clock: the phone asks and names its copy, v1.","hi-Latn":"12 baje: phone poochta hai aur apni copy v1 ka naam deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,80],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"The depot has v1 too: it answers 304 and sends 0 KB. The phone shows its own copy.","hi-Latn":"Depot ke paas bhi v1 hai: wo 304 kehta hai aur 0 KB bhejta hai. Phone apni copy dikhata hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"304, 0 KB","tone":"good"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"good"},{"from":"a","to":"p","text":"","tone":"good"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,120],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v1","tone":"second"}]},{"caption":{"en":"Between the visits the depot puts up a new timetable, v2. The phone does not know it.","hi-Latn":"Do visits ke beech depot naya timetable v2 lagata hai. Phone ko ye pata nahi."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"request","tone":"mute"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"mute"},{"from":"u","to":"d","text":"","tone":"mute"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,120],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v2","tone":"second"}]},{"caption":{"en":"15 o'clock: the phone asks and names its copy, v1.","hi-Latn":"15 baje: phone poochta hai aur apni copy v1 ka naam deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[40,120],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v1","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v2","tone":"second"}]},{"caption":{"en":"The depot answers 200 and sends v2 with 40 KB. The phone keeps it with its tag.","hi-Latn":"Depot 200 kehta hai aur v2 bhejta hai, 40 KB. Phone use tag ke saath rakhta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v1","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"200, 40 KB","tone":"third"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"third"},{"from":"a","to":"p","text":"","tone":"third"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[80,160],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v2","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v2","tone":"second"}]},{"caption":{"en":"18 o'clock: the phone asks and names its copy, v2.","hi-Latn":"18 baje: phone poochta hai aur apni copy v2 ka naam deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v2","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"answer","tone":"mute"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"mute"},{"from":"a","to":"p","text":"","tone":"mute"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[80,160],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v2","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v2","tone":"second"}]},{"caption":{"en":"The depot has v2 too: it answers 304 and sends 0 KB. The phone shows its own copy.","hi-Latn":"Depot ke paas bhi v2 hai: wo 304 kehta hai aur 0 KB bhejta hai. Phone apni copy dikhata hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.14,"y":0.5,"text":"phone","tone":"main"},{"id":"u","x":0.5,"y":0.16,"text":"have v2","tone":"main"},{"id":"a","x":0.5,"y":0.84,"text":"304, 0 KB","tone":"good"},{"id":"d","x":0.86,"y":0.5,"text":"depot","tone":"second"}],"edges":[{"from":"p","to":"u","text":"","tone":"main"},{"from":"u","to":"d","text":"","tone":"main"},{"from":"d","to":"a","text":"","tone":"good"},{"from":"a","to":"p","text":"","tone":"good"}],"title":{"en":"Request on top, answer below","hi-Latn":"Upar request, neeche jawab"}},{"type":"bars","names":["with tag","always all"],"values":[80,200],"range":[0,200],"tones":["good","mute"],"title":{"en":"KB sent so far","hi-Latn":"Ab tak bheje gaye KB"}}],"readouts":[{"label":{"en":"Copy at home","hi-Latn":"Ghar wali copy"},"value":"v2","tone":"main"},{"label":{"en":"At the depot","hi-Latn":"Depot par"},"value":"v2","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do `If-Match` and `If-None-Match` compare tags, and what do they answer?",
+    "back": "`If-Match` is strict: no weak tags, and no match gives 412. `If-None-Match` is loose: a match gives 304 for GET and HEAD, else 412. The time is read only without `If-None-Match`."
+  },
+  "related": [
+    "web-is-yesterdays-price-list-fresh",
+    "web-notice-board-that-answers",
+    "web-first-digit-of-the-answer",
+    "web-shelf-shared-by-the-colony"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya bus ka timetable badal gaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, timetables ki ginti. Har ek ki pehli line `tag changed size q` hai. Phir `q` requests aati hain: ek line mein method aur uske headers ki ginti, aur phir har header ke liye ek line `Name: value`.",
+      "output_format": "Har request ke liye ek line: status aur timetable ke kitne bytes bheje gaye.",
+      "constraints": "- `1 ≤ t ≤ 40`, aur `1 ≤ q`; ek test mein zyada se zyada `4000` requests\n- `0 ≤ changed, If-Modified-Since ≤ 1000000000`\n- `1 ≤ size ≤ 1000000`\n- tag ke quotes ke beech `0` se `12` characters hote hain, har ek dikhne wala ASCII sign, `\"` ke alawa\n- list mein `1` se `10` tags hote hain; ek request mein har header zyada se zyada ek baar aata hai, kisi bhi kram mein",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek timetable aur ek request hamesha hoti hai; bina headers ki request seedhe poori hoti hai.",
+        "ties": "Aakhri badlaav theek diye gaye time par ho to maana jaata hai ki tab se kuch nahi badla.",
+        "case": "Tags bade aur chhote letters ke saath waise hi compare hote hain jaise likhe hain."
+      },
+      "hints": [
+        "Ek chhota helper likho jo list ko tags ke array mein badle, aur use akele test karo. Do quotes ke beech kya kya aa sakta hai?",
+        "Har tag ki do baatein rakho: kya wo weak hai, aur uska quotes wala hissa kya hai. Phir strict aur loose comparison ek ek line ke hain.",
+        "List ko quote se quote tak padho aur use commas par kabhi mat kaato: \"shayad `W/`, ek quote, quote ke alawa signs, ek quote\" ka pattern tags ko ek ek karke dhoondh leta hai. Teesre rule ko dekhna hai ki `If-None-Match` `null` hai ya nahi, ye nahi ki wo match hua ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List ke andar har shuruaat aur har ant lo aur dekho ki beech ka hissa tag hai ya nahi; L list ki lambai hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har list ko ek baar quote se quote tak padho, phir chaaron rules kram se dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina shart ke poora timetable jaata hai. `\"v7\"` list mein hai, isliye ghar ki copy theek hai: 304. `\"v6\"` purana hai, isliye saare 1200 bytes jaate hain. `PUT` `\"v6\"` ko badalna chahta hai, jo ab wahan nahi hai: 412. 500 par hua aakhri badlaav 499 ke baad ka hai, par `HEAD` bytes nahi bhejta."
+            },
+            {
+              "explanation": "Pehla tag weak hai: loose tareeke se wo `\"a\"` ke barabar hai, strict tareeke se kisi ke nahi. Doosre hisse mein 50 ke baad kuch nahi badla, isliye `GET` ko 304 milta hai. `DELETE` ka `\"b\"` match karta hai aur wo time nahi dekhta. `*` us timetable se match karta hai jo wahan hai, isliye aakhri `PUT` mana ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein phone aur daayein bus depot. Tag ke saath requests jaati hain, aur jawab wapas aate hain, timetable ke saath ya uske bina. Neeche bars dikhate hain ki is tarah kitne bytes gaye aur har baar sab bhejne par kitne jaate."
+        }
+      ],
+      "revision_card": {
+        "front": "`If-Match` aur `If-None-Match` tags ko kaise compare karte hain, aur kya jawab dete hain?",
+        "back": "`If-Match` strict hai: weak tags nahi chalte, aur match na ho to 412. `If-None-Match` loose hai: match ho to GET aur HEAD ke liye 304, warna 412. Time sirf `If-None-Match` ke bina dekha jaata hai."
+      }
+    }
+  }
+}

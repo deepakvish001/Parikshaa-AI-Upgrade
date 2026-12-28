@@ -5,9 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { encodeWebFiles, type WebCheck, type WebFiles, type WebStep } from "@parikshaa/core";
-import type { RunRequest, TestResult } from "@parikshaa/runner";
-import { chromiumPath } from "./browser.js";
+import { runDirectory, type RunRequest, type TestResult } from "@parikshaa/runner";
+import type { Project } from "./build.js";
+import { chromiumPath, startBrowser } from "./browser.js";
+import { PageHung } from "./cdp.js";
 import { webJudge } from "./judge.js";
+import { openPage, type OpenPage } from "./page.js";
 
 /**
  * The web judge in a real Chromium. The second half is written as a hostile learner would write it: each test is one
@@ -33,7 +36,7 @@ afterAll(() => rm(workRoot, { recursive: true, force: true }));
 const words = (en: string) => ({ en, hg: en });
 const check = (...steps: WebStep[]): WebCheck => ({ title: words("a check"), steps });
 const judge = async (files: WebFiles, checks: readonly (WebCheck | string)[], stop?: RunRequest["stop"]): Promise<readonly TestResult[]> => {
-  const result = await webJudge(chromium!)(
+  const result = await webJudge(() => chromium!)(
     { language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i + 1}`, input: typeof c === "string" ? c : JSON.stringify(c), expected: "" })), ...(stop === undefined ? {} : { stop }) },
     { workRoot, slot },
   );
@@ -45,6 +48,111 @@ const message = (t: TestResult | undefined): string => (JSON.parse(t?.stdout ?? 
 const page = (body: string, head = "") => `<!doctype html><html lang="en"><head><title>T</title>${head}</head><body>${body}</body></html>`;
 
 describe.skipIf(chromium === null)("the web judge", { timeout: 60_000 }, () => {
+  it("waits for a page a link opens before it acts on it, and finds what the last page kept", async () => {
+    const files = {
+      "index.html": page(`<button onclick="localStorage.n = 'kept'">Keep</button><a href="two.html">Two</a>`),
+      "two.html": page(`<button id="b">Go</button><p></p>`, `<script defer src="slow.js"></script><script defer src="last.js"></script>`),
+      "slow.js": "const until = performance.now() + 150; while (performance.now() < until);",
+      "last.js": `b.onclick = () => { document.querySelector("p").textContent = localStorage.n; };`,
+    };
+    const go = check({ do: "click", on: { role: "button", name: "Keep" } }, { do: "click", on: { role: "link", name: "Two" } }, { do: "click", on: { css: "#b" } }, { expect: "text", on: { css: "p" }, is: "kept" });
+    expect(statuses(await judge(files, [go, go, go, go]))).toEqual(["passed", "passed", "passed", "passed"]);
+    // One that never stops loading itself holds nobody.
+    const again = await judge({ "index.html": page(`<button>Go</button><script>setTimeout(() => location.reload(), 5)</script>`) }, [check({ do: "click", on: { css: "button" } }, { expect: "count", on: { css: "button" }, is: 1 })]);
+    expect(again).toHaveLength(1);
+  });
+
+  describe("a page that goes away from under a question", () => {
+    const COUNTS = page(`<select><option>a</option><option>b</option></select><p></p><script>const say = () => { document.querySelector("p").textContent = sessionStorage.n ?? "0"; }; say(); document.querySelector("select").addEventListener("change", () => { sessionStorage.n = Number(sessionStorage.n ?? 0) + 1; say(); });</script>`);
+    /** The page open, and what comes between finding its world and asking there: `meanwhile` is given the way to load it anew, and the question itself. */
+    const opened = async (work: (page: OpenPage, between: (meanwhile: (anew: () => Promise<void>, ask: () => Promise<Record<string, any>>) => Promise<Record<string, any>>) => void) => Promise<void>) => {
+      const own = await runDirectory(workRoot, "web-", slot);
+      const browser = await startBrowser({ dir: own.dir, slot, path: chromium! });
+      try {
+        const { cdp } = browser;
+        const project: Project = { files: { "index.html": COUNTS }, modules: [], line: (_path, line) => line };
+        const it = await openPage(cdp, project, "index.html", { width: 800, height: 600 });
+        const real = cdp.send.bind(cdp);
+        await work(it, (meanwhile) => {
+          cdp.send = (method, params, options) => {
+            const ask = () => real(method, params, options);
+            if (method !== "Runtime.callFunctionOn") return ask();
+            const anew = async () => {
+              const cleared = new Promise<void>((resolve) => {
+                const off = cdp.on("Runtime.executionContextsCleared", () => (off(), resolve()));
+              });
+              await Promise.all([cleared, real("Page.reload", {}, options)]);
+            };
+            return meanwhile(anew, ask);
+          };
+        });
+        await it.close();
+      } finally {
+        await browser.stop();
+        await own.remove();
+      }
+    };
+    const count = async (it: OpenPage) => {
+      const seen = await it.probe({ op: "find", on: { css: "p" } });
+      return seen.kind === "found" ? seen.all[0]?.text : seen;
+    };
+
+    it("is asked again once the next one is there, however often it goes", async () => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          if (times < 6) await anew();
+          times += 1;
+          return ask();
+        });
+        expect(await count(it)).toBe("0");
+        expect(times).toBe(7);
+      });
+    });
+
+    it("is given a deed that never reached it, once", async () => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          // The first question of a deed is whether the page is there; the second is the deed.
+          if (++times === 2) await anew();
+          return ask();
+        });
+        expect(await it.act({ do: "select", on: { css: "select" }, value: "b" })).toBeNull();
+        expect(times).toBe(3);
+        expect(await count(it)).toBe("1");
+      });
+    });
+
+    it.each(["Execution context was destroyed.", "Inspected target navigated or closed"])("is not given twice a deed whose answer went with it: %s", async (lost) => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          const answer = await ask();
+          if (++times !== 2) return answer;
+          await anew();
+          throw new Error(lost);
+        });
+        expect(await it.act({ do: "select", on: { css: "select" }, value: "b" })).toBeNull();
+        expect(times).toBe(2);
+        expect(await count(it)).toBe("1");
+      });
+    });
+
+    it("is stopped, as a loop that never ends is, when it always goes", async () => {
+      await opened(async (it, between) => {
+        between(async (anew, ask) => (await anew(), ask()));
+        await expect(it.probe({ op: "page" })).rejects.toBeInstanceOf(PageHung);
+      });
+    });
+
+    it("hears any other fault as the fault it is", async () => {
+      await opened(async (it, between) => {
+        between(() => Promise.reject(new Error("Invalid parameters")));
+        await expect(it.probe({ op: "page" })).rejects.toThrow("Invalid parameters");
+      });
+    });
+  });
   it("clicks, types, presses and reads as a user does", async () => {
     const files = {
       "index.html": page(
@@ -104,13 +212,63 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
     expect(message(got[3])).toBe("No `#d` on the page.");
   });
 
+  it("names a field by its label's own words, not by what is in the field", async () => {
+    const files = { "index.html": page(`<label>Meal <select><option>Poha</option></select></label><label>Note <textarea>old words</textarea></label>`) };
+    expect(statuses(await judge(files, [check({ expect: "value", on: { label: "Meal" }, is: "Poha" }, { expect: "value", on: { label: "Note" }, is: "old words" })]))).toEqual(["passed"]);
+  });
+
+  it("knows a page that stays from one that sends a form, follows a link, goes by script or opens a window", async () => {
+    const files = {
+      "index.html": page(
+        `<form id="a"><input name="q"><button>Plain</button></form><form id="b" onsubmit="event.preventDefault(); n.textContent = 'kept'"><button>Kept</button></form>
+         <form method="post" action="https://x.example/in"><button>Post</button></form><form method="post" onsubmit="setTimeout(() => this.submit(), 50); return false"><button>Late</button></form>
+         <a href="#n">Down</a> <a href="two.html">Two</a> <a href="https://x.example/">Out</a> <a href="two.html" target="_blank">Tab</a><button onclick="location.href='two.html'">Go</button><button onclick="history.pushState({}, '', '?x=1')">State</button><p id="n">here</p>`,
+      ),
+      "two.html": page("<h1>Two</h1>"),
+    };
+    const press = (name: string, role = "button", ...then: WebStep[]) => check({ do: "click", on: { role, name } }, ...then, { expect: "stays" });
+    const got = await judge(files, [press("Kept", "button", { expect: "text", on: { css: "#n" }, is: "kept" }), press("Down", "link"), press("State"), press("Plain"), press("Post"), press("Late"), press("Two", "link"), press("Out", "link"), press("Tab", "link"), press("Go")]);
+    expect(statuses(got)).toEqual(["passed", "passed", "passed", ...Array<string>(7).fill("wrong_answer")]);
+    expect(got.slice(3).map((t) => /form was sent|followed a link|script went|another window/.exec(message(t))?.[0])).toEqual(["form was sent", "form was sent", "form was sent", "followed a link", "followed a link", "another window", "script went"]);
+    // What was sent changes nothing on the page: the steps after it still see it as it stood. A link to a page of the project goes there.
+    const after = await judge(files, [check({ do: "type", on: { css: "input" }, text: "x" }, { do: "click", on: { role: "button", name: "Plain" } }, { do: "wait", ms: 300 }, { expect: "value", on: { css: "input" }, is: "x" }), check({ do: "click", on: { role: "link", name: "Two" } }, { expect: "visible", on: { role: "heading", name: "Two" } })]);
+    expect(after.map((t) => t.stdout)).toEqual(["", ""]);
+  });
+
+  it("holds the pointer down, moves it and lets go: pointer events with capture, and a browser's own drag", async () => {
+    const files = {
+      "index.html": page(
+        `<ul id="l">${["A", "B", "C"].map((x) => `<li>${x}</li>`).join("")}</ul><p id="n"></p><p id="moves"></p><b id="card" draggable="true">Card</b><div id="box">Box</div><p id="log"></p>`,
+        `<style>*{margin:0} li{height:40px;touch-action:none} #card{display:block;height:30px;width:80px} #box{height:80px}</style><script src="a.js" defer></script>`,
+      ),
+      "a.js": `const l = document.querySelector("#l"); let item = null; let moves = 0;
+l.addEventListener("pointerdown", (e) => { item = e.target.closest("li"); item.setPointerCapture(e.pointerId); item.classList.add("held"); });
+l.addEventListener("pointermove", (e) => { if (!item) return; moves++; document.querySelector("#moves").textContent = moves > 5 && e.buttons === 1 && e.isTrusted ? "moved" : ""; const y = e.clientY; for (const o of l.children) { if (o === item) continue; const r = o.getBoundingClientRect(); if (y > r.top && y < r.bottom) { y < r.top + r.height / 2 ? o.before(item) : o.after(item); break; } } });
+l.addEventListener("pointerup", () => { item.classList.remove("held"); item = null; document.querySelector("#n").textContent = [...l.children].map((x) => x.textContent).join(""); });
+const log = document.querySelector("#log"); const box = document.querySelector("#box");
+document.querySelector("#card").addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", "card"); log.textContent += "start "; });
+box.addEventListener("dragover", (e) => e.preventDefault());
+box.addEventListener("drop", (e) => { e.preventDefault(); log.textContent += "drop:" + e.dataTransfer.getData("text/plain"); });`,
+    };
+    const li = (text: string) => ({ css: "li", text });
+    const got = await judge(files, [
+      check({ do: "pointerDown", on: li("A") }, { expect: "count", on: { css: "li.held" }, is: 1 }, { do: "pointerMove", to: li("C"), at: "bottom" }, { expect: "text", on: { css: "#moves" }, is: "moved" }, { expect: "count", on: { css: "li.held" }, is: 1 }, { do: "pointerUp" }, { expect: "text", on: { css: "#n" }, is: "BCA" }, { expect: "count", on: { css: "li.held" }, is: 0 }, { expect: "noErrors" }),
+      check({ do: "pointerDown", on: li("C") }, { do: "pointerMove", to: li("A"), x: 5, y: 5, steps: 12 }, { do: "pointerUp" }, { expect: "text", on: { css: "#n" }, is: "CAB" }),
+      check({ do: "pointerDown", on: { css: "#card" } }, { do: "pointerMove", to: { css: "#box" } }, { do: "pointerUp" }, { expect: "text", on: { css: "#log" }, is: "start drop:card" }),
+      check({ do: "pointerDown", on: li("A") }, { do: "pointerMove", to: { css: "#gone" } }, { do: "pointerUp" }, { expect: "fits" }),
+      // The press before was left where it stood: the next page knows nothing of it.
+      check({ do: "click", on: li("B") }, { expect: "text", on: { css: "#n" }, is: "ABC" }),
+    ]);
+    expect(got.map((t) => t.stdout)).toEqual(["", "", "", expect.stringContaining("No `#gone`") as string, ""]);
+  });
+
   it("says which script error stopped the page, with its file and line", async () => {
     const got = await judge({ "index.html": page("<p>x</p>", `<script src="app.js"></script>`), "app.js": "\nnope();" }, [check({ expect: "noErrors" })]);
     expect(message(got[0])).toContain("nope is not defined (app.js:2)");
   });
 
   it("refuses a project without a page and a check it cannot read", async () => {
-    expect((await webJudge(chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
+    expect((await webJudge(() => chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
     expect(statuses(await judge({ "index.html": page("") }, ["{}"]))).toEqual(["checker_error"]);
   });
 

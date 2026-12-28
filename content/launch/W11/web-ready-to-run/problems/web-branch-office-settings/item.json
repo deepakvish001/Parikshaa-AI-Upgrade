@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-branch-office-settings",
+  "version": 1,
+  "title": "Before the branch opens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "deploy"
+    ],
+    "patterns": [
+      "settings-at-the-start"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, settings, files, checks and editorial; the common idea of reading settings from the environment is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "A server ready for real people",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Every value in the environment is a text, or is not there at all. Ask three questions for each setting, in this order: is it given, is its form right, what value does it become?",
+    "Do not stop when you meet a wrong setting. Keep a list, go on to the next one, and decide only after the last.",
+    "Several ways to turn a text into a number accept more than digits, and any text that is not empty counts as true. So test the text itself before you change it, and write the rule in your line, never the text."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "office.js",
+    "start": "node office.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        }
+      },
+      {
+        "path": ".env.example",
+        "content": {
+          "$file": "start/env-example.txt"
+        }
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "settings.js",
+      "content": {
+        "$file": "reference/settings.js"
+      }
+    },
+    {
+      "path": ".env.example",
+      "content": {
+        "$file": "reference/env-example.txt"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-fault-only",
+      "why": "Ends the program at the first wrong setting, so the others are never named.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/first-fault-only/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-the-first-digits",
+      "why": "Uses parseInt, which reads 12abc as 12, so a wrong number of counters opens the office.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/reads-the-first-digits/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-text-is-true",
+      "why": "Turns SEND_SMS into yes or no with Boolean, and the text false counts as true.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/any-text-is-true/settings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shows-the-wrong-value",
+      "why": "Prints the wrong value beside the rule, and with it a key and a password.",
+      "files": [
+        {
+          "path": "settings.js",
+          "content": {
+            "$file": "wrong/shows-the-wrong-value/settings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "Five right settings, and the office opens",
+        "hg": "Paanch sahi settings, aur office khulta hai"
+      },
+      "env": {
+        "BRANCH_NAME": "Ratlam Station Road",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "sms-key-of-ratlam",
+        "COUNTERS": "7",
+        "SEND_SMS": "true"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Ratlam Station Road is open\n{\"counters\":7,\"sendSms\":true,\"databaseAt\":\"db.ratlam.example\",\"smsKeyLength\":17}"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "left-out",
+      "hidden": false,
+      "title": {
+        "en": "Two settings left out",
+        "hg": "Do settings di hi nahi"
+      },
+      "env": {
+        "BRANCH_NAME": "Dewas",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "sms-key-of-ratlam"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Dewas is open\n{\"counters\":4,\"sendSms\":false,\"databaseAt\":\"db.ratlam.example\",\"smsKeyLength\":17}"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "four-faults",
+      "hidden": false,
+      "title": {
+        "en": "Four faults, four lines, no office",
+        "hg": "Chaar galtiyan, chaar lines, office nahi"
+      },
+      "env": {
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "too-short",
+        "COUNTERS": "many",
+        "SEND_SMS": "yes"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "register.txt",
+          "absent": true,
+          "say": {
+            "en": "The office opened although a setting is wrong: its register is there.",
+            "hg": "Setting galat hai, phir bhi office khul gaya: uska register ban gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "BRANCH_NAME:",
+          "say": {
+            "en": "Standard error has no line that begins with BRANCH_NAME:",
+            "hg": "Standard error par BRANCH_NAME: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "SMS_KEY:",
+          "say": {
+            "en": "Standard error has no line that begins with SMS_KEY:",
+            "hg": "Standard error par SMS_KEY: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "COUNTERS:",
+          "say": {
+            "en": "Standard error has no line that begins with COUNTERS:",
+            "hg": "Standard error par COUNTERS: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "SEND_SMS:",
+          "say": {
+            "en": "Standard error has no line that begins with SEND_SMS:",
+            "hg": "Standard error par SEND_SMS: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "DATABASE_URL",
+          "say": {
+            "en": "DATABASE_URL is right here, but it is named as a fault.",
+            "hg": "DATABASE_URL yahan sahi hai, phir bhi galti me uska naam aaya."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "settings.js",
+          "say": {
+            "en": "The person at the branch sees Node's own error with its stack. Print only your lines.",
+            "hg": "Branch ke insaan ko Node ka apna error stack ke saath dikhta hai. Sirf apni lines print karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-file",
+      "hidden": false,
+      "title": {
+        "en": ".env.example: five names, no secret",
+        "hg": ".env.example: paanch naam, koi secret nahi"
+      },
+      "steps": [
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "has": "BRANCH_NAME=",
+          "say": {
+            "en": ".env.example has no line BRANCH_NAME=",
+            "hg": ".env.example me BRANCH_NAME= ki line nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "has": "DATABASE_URL=",
+          "say": {
+            "en": ".env.example has no line DATABASE_URL=",
+            "hg": ".env.example me DATABASE_URL= ki line nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "has": "SMS_KEY=",
+          "say": {
+            "en": ".env.example has no line SMS_KEY=",
+            "hg": ".env.example me SMS_KEY= ki line nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "has": "COUNTERS=",
+          "say": {
+            "en": ".env.example has no line COUNTERS=",
+            "hg": ".env.example me COUNTERS= ki line nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "has": "SEND_SMS=",
+          "say": {
+            "en": ".env.example has no line SEND_SMS=",
+            "hg": ".env.example me SEND_SMS= ki line nahi hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "lacks": "sms-key-of-indore",
+          "say": {
+            "en": "The real SMS key of Indore is still in the file that goes to Git.",
+            "hg": "Indore ki asli SMS key ab bhi us file me hai jo Git me jaati hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": ".env.example",
+          "lacks": "neem-tree-58",
+          "say": {
+            "en": "The real password of Indore's database is still in the file that goes to Git.",
+            "hg": "Indore ke database ka asli password ab bhi us file me hai jo Git me jaati hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-counter",
+      "hidden": true,
+      "title": {
+        "en": "A branch with 0 counters",
+        "hg": "0 counter wali branch"
+      },
+      "env": {
+        "BRANCH_NAME": "Sehore",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "sms-key-of-ratlam",
+        "COUNTERS": "0"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "register.txt",
+          "absent": true,
+          "say": {
+            "en": "The office opened although a setting is wrong: its register is there.",
+            "hg": "Setting galat hai, phir bhi office khul gaya: uska register ban gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "COUNTERS:",
+          "say": {
+            "en": "Standard error has no line that begins with COUNTERS:",
+            "hg": "Standard error par COUNTERS: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "SMS_KEY",
+          "say": {
+            "en": "SMS_KEY is right here, but it is named as a fault.",
+            "hg": "SMS_KEY yahan sahi hai, phir bhi galti me uska naam aaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "digits-only",
+      "hidden": true,
+      "title": {
+        "en": "COUNTERS that only begins like a number",
+        "hg": "COUNTERS jo sirf shuru me number jaisa hai"
+      },
+      "env": {
+        "BRANCH_NAME": "Sehore",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "sms-key-of-ratlam",
+        "COUNTERS": "12abc"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "register.txt",
+          "absent": true,
+          "say": {
+            "en": "The office opened although a setting is wrong: its register is there.",
+            "hg": "Setting galat hai, phir bhi office khul gaya: uska register ban gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "COUNTERS:",
+          "say": {
+            "en": "Standard error has no line that begins with COUNTERS:",
+            "hg": "Standard error par COUNTERS: se shuru hone wali line nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-edge",
+      "hidden": true,
+      "title": {
+        "en": "20 counters, a key of 16 characters, no SMS",
+        "hg": "20 counters, 16 characters ki key, SMS nahi"
+      },
+      "env": {
+        "BRANCH_NAME": "Mhow Cantt",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.mhow.example/parcels",
+        "SMS_KEY": "sms-key-for-mhow",
+        "COUNTERS": "20",
+        "SEND_SMS": "false"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Mhow Cantt is open\n{\"counters\":20,\"sendSms\":false,\"databaseAt\":\"db.mhow.example\",\"smsKeyLength\":16}"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "hidden": true,
+      "title": {
+        "en": "A wrong key and a wrong address are not shown",
+        "hg": "Galat key aur galat address dikhte nahi"
+      },
+      "env": {
+        "BRANCH_NAME": "Khandwa",
+        "DATABASE_URL": "mysql://desk:gulmohar-9@db.khandwa.example/parcels",
+        "SMS_KEY": "mango-42",
+        "COUNTERS": "21"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "register.txt",
+          "absent": true,
+          "say": {
+            "en": "The office opened although a setting is wrong: its register is there.",
+            "hg": "Setting galat hai, phir bhi office khul gaya: uska register ban gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "SMS_KEY:",
+          "say": {
+            "en": "Standard error has no line that begins with SMS_KEY:",
+            "hg": "Standard error par SMS_KEY: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "DATABASE_URL:",
+          "say": {
+            "en": "Standard error has no line that begins with DATABASE_URL:",
+            "hg": "Standard error par DATABASE_URL: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "COUNTERS:",
+          "say": {
+            "en": "Standard error has no line that begins with COUNTERS:",
+            "hg": "Standard error par COUNTERS: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "mango-42",
+          "say": {
+            "en": "The value of SMS_KEY is printed. Everyone who reads the log now has it.",
+            "hg": "SMS_KEY ki value print ho gayi. Ab log padhne wale har insaan ke paas wo hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "gulmohar",
+          "say": {
+            "en": "The value of DATABASE_URL is printed, and the password with it.",
+            "hg": "DATABASE_URL ki value print ho gayi, aur uske saath password bhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Settings that are empty or only spaces",
+        "hg": "Settings jo khaali hain ya jisme sirf spaces hain"
+      },
+      "env": {
+        "BRANCH_NAME": "   ",
+        "DATABASE_URL": "postgres://desk:lotus-31@db.ratlam.example/parcels",
+        "SMS_KEY": "sms-key-of-ratlam",
+        "COUNTERS": "",
+        "SEND_SMS": " "
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "file",
+          "path": "register.txt",
+          "absent": true,
+          "say": {
+            "en": "The office opened although a setting is wrong: its register is there.",
+            "hg": "Setting galat hai, phir bhi office khul gaya: uska register ban gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "BRANCH_NAME:",
+          "say": {
+            "en": "Standard error has no line that begins with BRANCH_NAME:",
+            "hg": "Standard error par BRANCH_NAME: se shuru hone wali line nahi hai."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "COUNTERS",
+          "say": {
+            "en": "COUNTERS is right here, but it is named as a fault.",
+            "hg": "COUNTERS yahan sahi hai, phir bhi galti me uska naam aaya."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "SEND_SMS",
+          "say": {
+            "en": "SEND_SMS is right here, but it is named as a fault.",
+            "hg": "SEND_SMS yahan sahi hai, phir bhi galti me uska naam aaya."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-sorting-hub-status",
+    "web-courier-desk-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch khulne se pehle",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Environment ki har value text hai, ya hai hi nahi. Har setting se isi order me teen sawaal poocho: di gayi hai, roop sahi hai, kaun si value banegi?",
+        "Galat setting milne par ruko mat. Ek list rakho, agli par jao, aur faisla aakhri ke baad karo.",
+        "Text ko number banane ke kai tareeke digits se zyada bhi maan lete hain, aur jo text khaali nahi wo true gina jaata hai. Isliye badalne se pehle text ko hi jaancho, aur apni line me rule likho, text kabhi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

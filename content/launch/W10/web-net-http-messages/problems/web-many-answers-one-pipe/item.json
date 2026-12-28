@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-many-answers-one-pipe",
+  "version": 1,
+  "title": "Answers out of one pipe",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "http",
+      "strings",
+      "simulation"
+    ],
+    "patterns": [
+      "incremental-parsing",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, texts and tests; the rules are how HTTP/1.1 marks the end of a message on an open connection.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r` and `p`. The second line holds the `r` methods. Then `p` lines follow, each one piece as a JSON string.",
+  "output_format": "For every returned answer one line: the number of the piece (from 1), the status, the body as a JSON string. At the end one line `answers` and how many there were.",
+  "constraints": "- `1 ≤ r ≤ 20000`, `1 ≤ p ≤ 150000`\n- All pieces together have at most 200000 letters\n- The method is `GET`, `HEAD`, `POST`, `PUT` or `DELETE`\n- The text follows the rules above; it never holds more answers than there are requests, not counting `100` to `199`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 150000
+    },
+    {
+      "name": "piece",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no answer ends, only the line `answers 0` is printed; feed returns an empty array for such a piece.",
+    "case": "Header names and the word chunked are read without case; bodies are kept as they are."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reads-again-from-the-start.js"
+      },
+      "expect": "TLE",
+      "why": "Tries the whole answer again from its status line after every piece, which is quadratic for many tiny pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-head-waits-for-letters.js"
+      },
+      "expect": "WA",
+      "why": "Believes the length in an answer to HEAD and eats the next answer as its body."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-news-uses-up-a-request.js"
+      },
+      "expect": "WA",
+      "why": "Counts a 1xx answer as the answer to a request, so all later methods are one place off."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-ends-at-the-zero.js"
+      },
+      "expect": "WA",
+      "why": "Ends the answer at the size line 0 and takes the trailer or the empty line for the next answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-length-before-chunks.js"
+      },
+      "expect": "WA",
+      "why": "Uses Content-Length although the answer is chunked."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-torn-line.js"
+      },
+      "expect": "WA",
+      "why": "Drops the beginning of a line that was torn between two pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sizes-in-tens.js"
+      },
+      "expect": "WA",
+      "why": "Reads the size of a chunk as a decimal number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\nGET GET POST\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 6\\r\\n\\r\\n2 ch\"\n\"aiHTTP/1.1 200 OK\\r\\nTransfer-Encoding: chu\"\n\"nked\\r\\n\\r\\n4\\r\\nmilk\\r\\n3\\r\\n, 2\\r\"\n\"\\n0\\r\\n\\r\\nHTTP/1.1 201 Created\\r\\ncontent-length: 0\\r\\n\\r\\n\"\n\"\"\n",
+          "expected": "2 200 \"2 chai\"\n4 200 \"milk, 2\"\n4 201 \"\"\nanswers 3\n",
+          "explanation": "The first body needs 6 letters and gets the last two in piece 2. The second has chunks of 4 and 3 letters, and ends in piece 4 after the `0` and an empty line. The third has length 0 and ends in the same piece."
+        },
+        {
+          "input": "3 2\nHEAD GET GET\n\"HTTP/1.1 103 Early Hints\\r\\nLink: /cup.css\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nContent-Length: 9\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\nA;cup=big\\r\\nginger tea\\r\\n0\\r\\nX-Sum: 12\\r\\n\\r\\nHTTP/1.1 304 Not Modi\"\n\"fied\\r\\nContent-Length: 5\\r\\n\\r\"\n",
+          "expected": "1 103 \"\"\n1 200 \"\"\n1 200 \"ginger tea\"\nanswers 3\n",
+          "explanation": "`103` uses up no request, so the first `200` answers `HEAD`: no body in spite of the length 9. `A` is ten letters; `;cup=big` and the trailer line are skipped. The last answer still misses its final `\\n`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nGET\n\"\"\n",
+          "note": "nothing came at all"
+        },
+        {
+          "input": "1 1\nGET\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 1\\r\\n\\r\\na\"\n",
+          "note": "one answer in one piece"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nGET GET\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 3\\r\\n\\r\\nte\"\n\"a\"\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 3\\r\\n\\r\\nte\"\n\"\"\n",
+          "note": "the last letter comes alone, and one answer lacks its last letter"
+        },
+        {
+          "input": "1 9\nGET\n\"HTTP/1.1 200 OK\\r\"\n\"\\nTransfer-Encoding: chunked\\r\"\n\"\\n\\r\"\n\"\\n3\\r\"\n\"\\ntea\\r\"\n\"\\n0\\r\"\n\"\\n\\r\"\n\"\\n\"\n\"\"\n",
+          "note": "cuts between every line end's two letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nGET GET\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 24\\r\\n\\r\\n0\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n7\\r\\n\\r\\n0\\r\\n\\r\\n\\r\\n0\\r\\n\\r\\n\"\n",
+          "note": "the body looks like chunks and like another answer"
+        },
+        {
+          "input": "5 2\nGET DELETE HEAD HEAD GET\n\"HTTP/1.1 304 Not Modified\\r\\nContent-Length: 50\\r\\n\\r\\nHTTP/1.1 204 No Content\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n\"\n\"HTTP/1.1 404 Not Found\\r\\nContent-Length: 4\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok\"\n",
+          "note": "answers without a body one behind the other, some with a length"
+        },
+        {
+          "input": "2 1\nHEAD GET\n\"HTTP/1.1 100 Continue\\r\\n\\r\\nHTTP/1.1 103 Early Hints\\r\\nLink: /a\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nContent-Length: 7\\r\\n\\r\\nHTTP/1.1 102 Processing\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nContent-Length: 3\\r\\n\\r\\ncup\"\n",
+          "note": "several 1xx answers before HEAD and before GET"
+        },
+        {
+          "input": "2 1\nGET GET\n\"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nTransfer-Encoding: Chunked\\r\\n\\r\\n0B;x=9\\r\\nhello world\\r\\n00\\r\\nContent-Length: 40\\r\\nA: b\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nCONTENT-LENGTH: 0\\r\\n\\r\\n\"\n",
+          "note": "both length headers: chunked wins; trailer lines that look like headers"
+        },
+        {
+          "input": "3 2\nGET POST PUT\n\"HTTP/1.1 200 \\r\\ntransfer-encoding: CHUNKED\\r\\n\\r\\n0\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n1a\\r\\nabcdefghijklmnopqrstuvwxyz\\r\\n1A\"\n\"\\r\\nABCDEFGHIJKLMNOPQRSTUVWXYZ\\r\\n0\\r\\n\\r\\nHTTP/1.1 500 Kettle Broken\\r\\nX-Content-Length: 9\\r\\nContent-Length: 1\\r\\n\\r\\n!\"\n",
+          "note": "a chunked body without any letters, no reason in the status line, sizes in both cases"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nGET GET\n\"HTTP/1.1 200 OK\\r\\nContent-\"\n\"Length: 100\\r\\n\\r\\nnot yet\"\n\" enough\"\n",
+          "note": "one unfinished answer: nothing to print but the count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          30,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          30,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          30,
+          -1,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          30,
+          0,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          40,
+          7,
+          "chunks"
+        ],
+        [
+          18,
+          6,
+          60,
+          12,
+          "chunks"
+        ],
+        [
+          19,
+          5,
+          40,
+          1,
+          "chunks"
+        ],
+        [
+          20,
+          6,
+          60,
+          -1,
+          "chunks"
+        ],
+        [
+          21,
+          4,
+          700,
+          50,
+          "chunks"
+        ],
+        [
+          22,
+          8,
+          20,
+          9,
+          "head"
+        ],
+        [
+          23,
+          9,
+          20,
+          1,
+          "head"
+        ],
+        [
+          24,
+          9,
+          20,
+          0,
+          "head"
+        ],
+        [
+          25,
+          6,
+          20,
+          9,
+          "news"
+        ],
+        [
+          26,
+          7,
+          20,
+          1,
+          "news"
+        ],
+        [
+          27,
+          6,
+          20,
+          0,
+          "news"
+        ],
+        [
+          28,
+          9,
+          25,
+          8,
+          "quiet"
+        ],
+        [
+          29,
+          9,
+          25,
+          -1,
+          "quiet"
+        ],
+        [
+          30,
+          6,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          31,
+          6,
+          30,
+          3,
+          "chunks"
+        ],
+        [
+          32,
+          9,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          33,
+          6,
+          40,
+          5,
+          "plain"
+        ],
+        [
+          34,
+          10,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          35,
+          7,
+          60,
+          -1,
+          "chunks"
+        ],
+        [
+          36,
+          8,
+          25,
+          4,
+          "news"
+        ],
+        [
+          37,
+          10,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          80,
+          40,
+          "mix"
+        ],
+        [
+          42,
+          500,
+          300,
+          1000,
+          "chunks"
+        ],
+        [
+          43,
+          1200,
+          60,
+          5,
+          "news"
+        ],
+        [
+          44,
+          1500,
+          50,
+          60,
+          "head"
+        ],
+        [
+          45,
+          20,
+          6000,
+          3000,
+          "mix"
+        ],
+        [
+          46,
+          1200,
+          50,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          21000,
+          1,
+          "ones"
+        ],
+        [
+          52,
+          1,
+          22000,
+          1,
+          "ones"
+        ],
+        [
+          53,
+          1,
+          14000,
+          1,
+          "onechunks"
+        ],
+        [
+          54,
+          1,
+          140000,
+          1,
+          "onelength"
+        ],
+        [
+          55,
+          1,
+          21000,
+          -1,
+          "ones"
+        ],
+        [
+          56,
+          900,
+          40,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the reader remember between two calls of `feed`? Imagine a piece that ends after the third letter of a header.",
+    "At any moment it waits for one of two things: the end of a line, or a known count of letters. Give each kind of line its own name: status, header, chunk size, line after a chunk, trailer.",
+    "Keep the unfinished line, the count of letters still missing, and the name of what comes next. Walk once over each new piece and never look at older letters again; collect the parts of a body in an array and join them at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p * L)",
+      "space": "O(L)",
+      "summary": "Glue every piece to what is left and try to read the whole answer again from its status line each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L + p)",
+      "space": "O(L)",
+      "summary": "A small machine remembers which kind of line or how many letters it waits for, so each of the L letters is handled once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Letters of a chunked body arrive piece by piece in a grid. Under them a second grid collects the letters that belong to the body, while a line says what the reader is waiting for at this moment, until the end of the answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"piece","kind":"choice","label":{"en":"Letters in a piece","hi-Latn":"Ek piece mein letters"},"values":["3","4","7"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The headers are read and said: chunked. The reader waits for a size line. CR and LF are the letters \\r and \\n.","hi-Latn":"Headers padh liye, unme likha tha: chunked. Reader size line ka wait karta hai. CR aur LF letters \\r aur \\n hain."},"panels":[{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"0"},{"label":"Body","value":"0","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"3 new, 0 of them for the body. Now waiting for: 6 letters.","hi-Latn":"3 naye, unmein 0 body ke. Ab wait hai: 6 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"3"},{"label":"Body","value":"0","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"6"}]},{"caption":{"en":"3 new, 3 of them for the body. Now waiting for: 3 letters.","hi-Latn":"3 naye, unmein 3 body ke. Ab wait hai: 3 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","","","","",""],["","","","","","","",""]],"tones":[["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"6"},{"label":"Body","value":"3","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"3"}]},{"caption":{"en":"3 new, 3 of them for the body. Now waiting for: line end.","hi-Latn":"3 naye, unmein 3 body ke. Ab wait hai: line ka ant."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","main","main"],["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","",""],["","","","","","","",""]],"tones":[["second","second","second","main","main","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"9"},{"label":"Body","value":"6","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"3 new, 0 of them for the body. Now waiting for: size line.","hi-Latn":"3 naye, unmein 0 body ke. Ab wait hai: size ki line."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","",""],["","","","","","","",""]],"tones":[["second","second","second","second","second","second",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"12"},{"label":"Body","value":"6","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"3 new, 1 of them for the body. Now waiting for: 5 letters.","hi-Latn":"3 naye, unmein 1 body ke. Ab wait hai: 5 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","main","main","main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_",""],["","","","","","","",""]],"tones":[["second","second","second","second","second","second","main",null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"15"},{"label":"Body","value":"7","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"5"}]},{"caption":{"en":"3 new, 3 of them for the body. Now waiting for: 2 letters.","hi-Latn":"3 naye, unmein 3 body ke. Ab wait hai: 2 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","main"],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","","","","","",""]],"tones":[["second","second","second","second","second","second","second","main"],["main","main",null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"18"},{"label":"Body","value":"10","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"2"}]},{"caption":{"en":"3 new, 2 of them for the body. Now waiting for: line end.","hi-Latn":"3 naye, unmein 2 body ke. Ab wait hai: line ka ant."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","main","main","main",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","main","main",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"21"},{"label":"Body","value":"12","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"3 new, 0 of them for the body. Now waiting for: size line.","hi-Latn":"3 naye, unmein 0 body ke. Ab wait hai: size ki line."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","LF","0","CR"],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","second","second","mute","main","main","main"],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","second","second",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"24"},{"label":"Body","value":"12","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"After the size 0 came the empty line. The answer ends here with 12 letters.","hi-Latn":"Size 0 ke baad khaali line aa gayi. Answer yahin 12 letters ke saath khatam hota hai."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","LF","0","CR"],["LF","CR","LF","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","second","second","mute","mute","mute","mute"],["main","main","main",null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"27"},{"label":"Body","value":"12","tone":"good"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]}]},{"frames":[{"caption":{"en":"The headers are read and said: chunked. The reader waits for a size line. CR and LF are the letters \\r and \\n.","hi-Latn":"Headers padh liye, unme likha tha: chunked. Reader size line ka wait karta hai. CR aur LF letters \\r aur \\n hain."},"panels":[{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"0"},{"label":"Body","value":"0","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"4 new, 1 of them for the body. Now waiting for: 5 letters.","hi-Latn":"4 naye, unmein 1 body ke. Ab wait hai: 5 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","","","","","","",""],["","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"4"},{"label":"Body","value":"1","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"5"}]},{"caption":{"en":"4 new, 4 of them for the body. Now waiting for: 1 letters.","hi-Latn":"4 naye, unmein 4 body ke. Ab wait hai: 1 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","main","main","main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","","",""],["","","","","","","",""]],"tones":[["second","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"8"},{"label":"Body","value":"5","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"1"}]},{"caption":{"en":"4 new, 1 of them for the body. Now waiting for: size line.","hi-Latn":"4 naye, unmein 1 body ke. Ab wait hai: size ki line."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","",""],["","","","","","","",""]],"tones":[["second","second","second","second","second","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"12"},{"label":"Body","value":"6","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"4 new, 2 of them for the body. Now waiting for: 4 letters.","hi-Latn":"4 naye, unmein 2 body ke. Ab wait hai: 4 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","main","main","main","main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["","","","","","","",""]],"tones":[["second","second","second","second","second","second","main","main"],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"16"},{"label":"Body","value":"8","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"4"}]},{"caption":{"en":"4 new, 4 of them for the body. Now waiting for: line end.","hi-Latn":"4 naye, unmein 4 body ke. Ab wait hai: line ka ant."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["main","main","main","main",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"20"},{"label":"Body","value":"12","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"4 new, 0 of them for the body. Now waiting for: size line.","hi-Latn":"4 naye, unmein 0 body ke. Ab wait hai: size ki line."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","LF","0","CR"],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","second","second","main","main","main","main"],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["second","second","second","second","second","second","second","second"],["second","second","second","second",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"24"},{"label":"Body","value":"12","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"After the size 0 came the empty line. The answer ends here with 12 letters.","hi-Latn":"Size 0 ke baad khaali line aa gayi. Answer yahin 12 letters ke saath khatam hota hai."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","LF","0","CR"],["LF","CR","LF","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","second","second","mute","mute","mute","mute"],["main","main","main",null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"27"},{"label":"Body","value":"12","tone":"good"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]}]},{"frames":[{"caption":{"en":"The headers are read and said: chunked. The reader waits for a size line. CR and LF are the letters \\r and \\n.","hi-Latn":"Headers padh liye, unme likha tha: chunked. Reader size line ka wait karta hai. CR aur LF letters \\r aur \\n hain."},"panels":[{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["","","","","","","",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"0"},{"label":"Body","value":"0","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"7 new, 4 of them for the body. Now waiting for: 2 letters.","hi-Latn":"7 naye, unmein 4 body ke. Ab wait hai: 2 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main","main","main","main","main","main","main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","","","",""],["","","","","","","",""]],"tones":[["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"7"},{"label":"Body","value":"4","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"2"}]},{"caption":{"en":"7 new, 2 of them for the body. Now waiting for: 6 letters.","hi-Latn":"7 naye, unmein 2 body ke. Ab wait hai: 6 letters."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","main"],["main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","",""],["","","","","","","",""]],"tones":[["second","second","second","second","main","main",null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"14"},{"label":"Body","value":"6","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"6"}]},{"caption":{"en":"7 new, 6 of them for the body. Now waiting for: line end.","hi-Latn":"7 naye, unmein 6 body ke. Ab wait hai: line ka ant."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","","",""],["","","","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","main","main"],["main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["second","second","second","second","second","second","main","main"],["main","main","main","main",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"21"},{"label":"Body","value":"12","tone":"second"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]},{"caption":{"en":"After the size 0 came the empty line. The answer ends here with 12 letters.","hi-Latn":"Size 0 ke baad khaali line aa gayi. Answer yahin 12 letters ke saath khatam hota hai."},"panels":[{"type":"cells","rows":[["6","CR","LF","2","_","c","h","a"],["i","CR","LF","6","CR","LF","_","1"],["_","b","u","n","CR","LF","0","CR"],["LF","CR","LF","","","","",""]],"tones":[["mute","mute","mute","second","second","second","second","second"],["second","mute","mute","mute","mute","mute","second","second"],["second","second","second","second","mute","main","main","main"],["main","main","main",null,null,null,null,null]],"title":{"en":"From the pipe (_ is a space)","hi-Latn":"Pipe se (_ matlab space)"}},{"type":"cells","rows":[["2","_","c","h","a","i","_","1"],["_","b","u","n","","","",""]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","good","good",null,null,null,null]],"title":{"en":"The body so far","hi-Latn":"Ab tak ki body"}}],"readouts":[{"label":{"en":"Arrived","hi-Latn":"Pahuncha"},"value":"27"},{"label":"Body","value":"12","tone":"good"},{"label":{"en":"Still to come","hi-Latn":"Abhi aana baaki"},"value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "On an open HTTP/1.1 connection, how does a reader know that a response is over?",
+    "back": "1xx, 204, 304 and answers to HEAD end at the empty line. Else chunked: hex sizes until 0, trailer lines, an empty line. Else `Content-Length` bytes. Else (not in our task) when the connection closes."
+  },
+  "related": [
+    "web-reply-with-its-length",
+    "web-canteen-order-as-text",
+    "web-two-ways-to-hear-commentary",
+    "web-letter-in-numbered-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek pipe se nikalte jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` aur `p` hain. Doosri line mein `r` methods hain. Phir `p` lines, har ek mein ek piece JSON string ke roop mein.",
+      "output_format": "Har return hue answer ke liye ek line: piece ka number (1 se), status, body JSON string ke roop mein. Ant mein ek line `answers` aur unki ginti.",
+      "constraints": "- `1 ≤ r ≤ 20000`, `1 ≤ p ≤ 150000`\n- Saare pieces milakar zyada se zyada 200000 letters hain\n- Method `GET`, `HEAD`, `POST`, `PUT` ya `DELETE` hai\n- Text upar ke rules par chalta hai; `100` se `199` ko chhod kar answers kabhi requests se zyada nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Koi answer khatam na ho to sirf line `answers 0` print hoti hai; aise piece par feed khaali array return karta hai.",
+        "case": "Header ke naam aur word chunked bina case ke padhe jaate hain; body jaisi hai waisi rehti hai."
+      },
+      "hints": [
+        "`feed` ki do calls ke beech reader ko kya yaad rakhna hai? Socho ek piece header ke teesre letter ke baad khatam ho gaya.",
+        "Kisi bhi pal wo do mein se ek cheez ka wait karta hai: line ka ant, ya letters ki pata ginti. Har tarah ki line ko apna naam do: status, header, chunk size, chunk ke baad wali line, trailer.",
+        "Adhoori line, kitne letters abhi baaki hain, aur aage kya aana hai uska naam rakho. Har naye piece par ek hi baar chalo aur purane letters ko dobara mat dekho; body ke hisse array mein jama karo aur ant mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ko bache hue text se jodo aur har baar poora answer uski status line se dobara padhne ki koshish karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chhoti machine yaad rakhti hai ki kis tarah ki line ya kitne letters ka wait hai, isliye L letters mein se har ek ek hi baar dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli body ko 6 letters chahiye aur aakhri do piece 2 mein milte hain. Doosri mein 4 aur 3 letters ke chunks hain, aur wo piece 4 mein `0` aur khaali line ke baad khatam hoti hai. Teesri ki length 0 hai aur wo usi piece mein khatam hoti hai."
+            },
+            {
+              "explanation": "`103` koi request use nahi karta, isliye pehla `200` `HEAD` ka answer hai: length 9 ke bawajood body nahi. `A` matlab das letters; `;cup=big` aur trailer line chhod di jaati hain. Aakhri answer ka aakhri `\\n` abhi nahi aaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chunked body ke letters piece piece karke ek grid mein aate hain. Neeche doosri grid body ke letters jama karti hai, aur ek line batati hai ki reader is waqt kiska wait kar raha hai, answer ke ant tak."
+        }
+      ],
+      "revision_card": {
+        "front": "Khule HTTP/1.1 connection par reader ko kaise pata chalta hai ki response khatam hua?",
+        "back": "1xx, 204, 304 aur HEAD ke answers khaali line par khatam. Warna chunked: hex sizes 0 tak, trailer lines, khaali line. Warna `Content-Length` bytes. Warna (hamare kaam mein nahi) jab connection band ho."
+      }
+    }
+  }
+}

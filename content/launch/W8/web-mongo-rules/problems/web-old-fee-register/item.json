@@ -1,0 +1,854 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-fee-register",
+  "version": 1,
+  "title": "New rules for an old register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "data-cleanup-before-index",
+      "validation-level",
+      "idempotent-startup"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write the steps of `prepare` on paper first. Which of them cannot work before another one is done? And what if the power goes between two of them?",
+    "Move a double by copying it first and deleting it afterwards, and copy it in a way that does not mind if the copy is there already. The rules come last.",
+    "`collMod` takes a `validationLevel` beside the validator: one of its values leaves documents alone that were broken before the update. For the list, the same schema can stand in a filter, and `$nor` turns it round."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "receipts": [
+        {
+          "_id": 1,
+          "receiptNo": "F-101",
+          "paidOn": "2026-04-06",
+          "cls": "6B",
+          "amount": 1200
+        },
+        {
+          "_id": 2,
+          "receiptNo": "F-102",
+          "paidOn": "2026-04-07",
+          "cls": "8A",
+          "amount": "1,200"
+        },
+        {
+          "_id": 3,
+          "receiptNo": "F-102",
+          "paidOn": "2026-04-09",
+          "cls": "8A",
+          "amount": "1,350"
+        },
+        {
+          "_id": 4,
+          "receiptNo": "F-103",
+          "paidOn": "2026-04-10",
+          "amount": "by cheque"
+        },
+        {
+          "_id": 5,
+          "receiptNo": "F-104",
+          "paidOn": "2026-04-11",
+          "amount": 900
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "register.js",
+      "content": {
+        "$file": "reference/register.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "rule-before-the-tidying",
+      "why": "Makes the index while the doubles are still there, and goes on without it when that fails.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/rule-before-the-tidying/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "throws-the-doubles-away",
+      "why": "Deletes the older receipts and keeps them nowhere.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/throws-the-doubles-away/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-with-the-old",
+      "why": "Leaves the validator at its usual level, so a receipt with two faults cannot be corrected in steps.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/strict-with-the-old/register.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-start",
+      "why": "Cannot start when a copy is in `doubles` already, after a start that was cut off.",
+      "files": [
+        {
+          "path": "register.js",
+          "content": {
+            "$file": "wrong/only-the-first-start/register.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-number-one-receipt",
+      "hidden": false,
+      "title": {
+        "en": "One number, one receipt, and amounts are numbers",
+        "hg": "Ek number, ek receipt, aur amounts number hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "receiptNo": "F-102"
+          },
+          "count": 1,
+          "say": {
+            "en": "F-102 should be in `receipts` once.",
+            "hg": "F-102 `receipts` me ek baar hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 3
+          },
+          "count": 1,
+          "say": {
+            "en": "Of F-102 the receipt with the latest `paidOn` should stay: the one with `_id` 3.",
+            "hg": "F-102 me se sabse baad ke `paidOn` wali receipt rehni chahiye: jiska `_id` 3 hai."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {
+            "_id": 2,
+            "receiptNo": "F-102",
+            "paidOn": "2026-04-07"
+          },
+          "count": 1,
+          "say": {
+            "en": "The older F-102, with `_id` 2, should be in `doubles`.",
+            "hg": "Purani F-102, jiska `_id` 2 hai, `doubles` me honi chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {},
+          "count": 1,
+          "say": {
+            "en": "Only one receipt was a double: `doubles` should hold one.",
+            "hg": "Sirf ek receipt double thi: `doubles` me ek honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-102",
+            "paidOn": "2026-06-01",
+            "cls": "8A",
+            "amount": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "F-102 is taken: the database should refuse a new receipt with this number.",
+            "hg": "F-102 liya hua hai: database ko is number ki nayi receipt mana karni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-105",
+            "paidOn": "2026-06-01",
+            "cls": "8A",
+            "amount": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 3,
+            "amount": 1350
+          },
+          "count": 1,
+          "say": {
+            "en": "The amount \"1,350\" should be the number 1350 now.",
+            "hg": "Amount \"1,350\" ab number 1350 hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 1,
+            "amount": 1200
+          },
+          "count": 1,
+          "say": {
+            "en": "The amount of F-101 was good and should stay 1200.",
+            "hg": "F-101 ka amount sahi tha aur 1200 hi rehna chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 4,
+            "amount": "by cheque"
+          },
+          "count": 1,
+          "say": {
+            "en": "\"by cheque\" is not digits and commas: it should stay.",
+            "hg": "\"by cheque\" digits aur commas nahi hai: ise waisa hi rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "step-by-step",
+      "hidden": false,
+      "title": {
+        "en": "Broken receipts are corrected in steps",
+        "hg": "Tooti receipts kadam dar kadam theek hoti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            "F-103",
+            "F-104"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/F-103",
+          "json": {
+            "cls": "7A"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "F-103 was broken before, so one step in the right direction is allowed, although its amount is still wrong.",
+            "hg": "F-103 pehle se tooti thi, isliye sahi disha me ek kadam chalega, chahe uska amount ab bhi galat ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            "F-103",
+            "F-104"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/F-103",
+          "json": {
+            "amount": 1100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            "F-104"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/F-104",
+          "json": {
+            "cls": "9C"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "new-ones-must-be-good",
+      "hidden": false,
+      "title": {
+        "en": "A new receipt must be good",
+        "hg": "Nayi receipt sahi honi chahiye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-106",
+            "paidOn": "2026-06-02",
+            "cls": "7A",
+            "amount": "1,200"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-106",
+            "paidOn": "2026-06-02",
+            "amount": 700
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-106",
+            "paidOn": "2026-06-02",
+            "cls": "7A",
+            "amount": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/F-101",
+          "json": {
+            "amount": "1,000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "F-101 is good: a change that breaks it should be refused.",
+            "hg": "F-101 sahi hai: use todne wala badlaav mana hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 1,
+            "amount": 1200
+          },
+          "count": 1,
+          "say": {
+            "en": "F-101 should still have 1200.",
+            "hg": "F-101 me ab bhi 1200 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "F-106",
+            "paidOn": "2026-06-02",
+            "cls": "7A",
+            "amount": 700
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "a-start-was-cut-off",
+      "hidden": true,
+      "title": {
+        "en": "The last start was cut off",
+        "hg": "Pichhla start beech me ruk gaya tha"
+      },
+      "seed": {
+        "receipts": [
+          {
+            "_id": 21,
+            "receiptNo": "G-7",
+            "paidOn": "2026-05-20",
+            "cls": "10B",
+            "amount": "1,25,000"
+          },
+          {
+            "_id": 22,
+            "receiptNo": "G-7",
+            "paidOn": "2026-05-02",
+            "cls": "10B",
+            "amount": "800"
+          },
+          {
+            "_id": 23,
+            "receiptNo": "G-8",
+            "paidOn": "2026-05-05",
+            "cls": "9A",
+            "amount": 640
+          },
+          {
+            "_id": 24,
+            "receiptNo": "G-8",
+            "paidOn": "2026-05-04",
+            "cls": "9A",
+            "amount": 640
+          },
+          {
+            "_id": 25,
+            "receiptNo": "G-9",
+            "paidOn": "2026-05-06",
+            "cls": "9A",
+            "amount": "half paid"
+          },
+          {
+            "_id": 20,
+            "receiptNo": "G-7",
+            "paidOn": "2026-04-30",
+            "cls": "10B",
+            "amount": "700"
+          }
+        ],
+        "doubles": [
+          {
+            "_id": 24,
+            "receiptNo": "G-8",
+            "paidOn": "2026-05-04",
+            "cls": "9A",
+            "amount": 640
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            "G-9"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {},
+          "count": 3,
+          "say": {
+            "en": "Three numbers are in the register, so `receipts` should hold three.",
+            "hg": "Register me teen numbers hain, isliye `receipts` me teen hone chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {},
+          "count": 3,
+          "say": {
+            "en": "Three receipts were doubles: `doubles` should hold each of them once.",
+            "hg": "Teen receipts double thi: `doubles` me har ek ek baar honi chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {
+            "_id": 21,
+            "receiptNo": "G-7",
+            "amount": 125000
+          },
+          "count": 1,
+          "say": {
+            "en": "Of G-7 the one with `_id` 21 is the latest, and its amount is 125000.",
+            "hg": "G-7 me `_id` 21 wali sabse baad ki hai, aur uska amount 125000 hai."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {
+            "receiptNo": "G-7"
+          },
+          "count": 2,
+          "say": {
+            "en": "Two older receipts of G-7 should be in `doubles`.",
+            "hg": "G-7 ki do purani receipts `doubles` me honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "G-8",
+            "paidOn": "2026-07-02",
+            "cls": "10B",
+            "amount": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "another-start",
+      "hidden": true,
+      "title": {
+        "en": "Another start changes nothing",
+        "hg": "Ek aur start se kuch nahi badalta"
+      },
+      "seed": {
+        "receipts": [
+          {
+            "_id": 33,
+            "receiptNo": "H-2",
+            "paidOn": "2026-06-03",
+            "amount": "in two parts"
+          },
+          {
+            "_id": 32,
+            "receiptNo": "H-1",
+            "paidOn": "2026-06-02",
+            "cls": "11A",
+            "amount": "2,000"
+          },
+          {
+            "_id": 31,
+            "receiptNo": "H-1",
+            "paidOn": "2026-06-01",
+            "cls": "11A",
+            "amount": 2000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/H-2",
+          "json": {
+            "cls": "11A"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "H-3",
+            "paidOn": "2026-07-01",
+            "cls": "12B",
+            "amount": 2500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            "H-2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "receipts",
+          "find": {},
+          "count": 3,
+          "say": {
+            "en": "`receipts` should still hold three.",
+            "hg": "`receipts` me ab bhi teen hone chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {},
+          "count": 1,
+          "say": {
+            "en": "`doubles` should still hold one.",
+            "hg": "`doubles` me ab bhi ek honi chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "doubles",
+          "find": {
+            "_id": 31
+          },
+          "count": 1,
+          "say": {
+            "en": "The older H-1, with `_id` 31, should be in `doubles`.",
+            "hg": "Purani H-1, jiska `_id` 31 hai, `doubles` me honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "H-3",
+            "paidOn": "2026-07-02",
+            "cls": "12B",
+            "amount": 300
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/receipts",
+          "json": {
+            "receiptNo": "H-4",
+            "paidOn": "2026-07-02",
+            "cls": "12B",
+            "amount": "300"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/receipts/H-2",
+          "json": {
+            "amount": 300
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/receipts/broken"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane register ke naye rules",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`prepare` ke kadam pehle kaagaz par likho. Kaun sa kadam kisi doosre ke poora hone se pehle chal hi nahi sakta? Aur agar do kadmon ke beech bijli chali jaaye to?",
+        "Double ko hatane ke liye pehle copy karo aur baad me delete, aur copy aise karo ki wo pehle se ho to bhi koi dikkat na aaye. Rules sabse aakhir me aate hain.",
+        "`collMod` validator ke saath `validationLevel` bhi leta hai: uski ek value un documents ko chhod deti hai jo update se pehle hi toote the. List ke liye wahi schema filter me bhi aa sakta hai, aur `$nor` use ulta kar deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

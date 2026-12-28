@@ -1,0 +1,952 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-owners-page-is-slow",
+  "version": 1,
+  "title": "The owner's page is slow. Why?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "find-the-cause",
+      "match-before-facet",
+      "group-not-loop",
+      "start-from-the-few"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, page, data, meter, checks and editorial; the common interview question of finding why a page is slow is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Slow queries made fast",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not begin with the code. Open the page once, then `/meter`, and go through the questions one at a time: which looks at most, which is longest, which comes again and again?",
+    "Two sums are made in one trip, and still everything is read. When does that question learn which week is meant? Then look at the list that is longer each month: from which side could you begin so that it stays short?",
+    "One count can serve all technicians, but who has nothing to do is missing from it. And for the oldest five, the index should already hold the waiting jobs in the order you want."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "env": {
+      "OLD": "500"
+    },
+    "seed": {
+      "jobs": [],
+      "calls": [],
+      "customers": [],
+      "technicians": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        }
+      },
+      {
+        "path": "indexes.js",
+        "content": {
+          "$file": "start/indexes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "week.js",
+        "content": {
+          "$file": "start/week.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "page.js",
+      "content": {
+        "$file": "reference/page.js"
+      }
+    },
+    {
+      "path": "indexes.js",
+      "content": {
+        "$file": "reference/indexes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "week-chosen-inside",
+      "why": "Has an index on `paidOn`, but still chooses the week inside $facet. No index reaches in there, so all jobs of all years are read.",
+      "files": [
+        {
+          "path": "page.js",
+          "content": {
+            "$file": "wrong/week-chosen-inside/page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-do-not-there",
+      "why": "Takes the team from the count of open jobs. A technician with none is in no group, and vanishes from the page.",
+      "files": [
+        {
+          "path": "page.js",
+          "content": {
+            "$file": "wrong/nothing-to-do-not-there/page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yesterdays-page",
+      "why": "Keeps the finished page in memory for the day. The second look is quick, and shows neither the payment nor the call made meanwhile.",
+      "files": [
+        {
+          "path": "page.js",
+          "content": {
+            "$file": "wrong/yesterdays-page/page.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyone-ever-phoned",
+      "why": "Still fetches the job of every call ever made and sends them all back in $nin. The question itself is longer each month.",
+      "files": [
+        {
+          "path": "page.js",
+          "content": {
+            "$file": "wrong/everyone-ever-phoned/page.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-page",
+      "hidden": false,
+      "title": {
+        "en": "The page of 14 March, as it was",
+        "hg": "14 March ka page, jaisa tha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/owner?day=2026-03-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "week": {
+              "jobs": 49,
+              "taken": 31820
+            },
+            "best": [
+              {
+                "name": "Joseph Nair",
+                "spent": 2840
+              },
+              {
+                "name": "Joseph Das",
+                "spent": 2410
+              },
+              {
+                "name": "Meenakshi Iyer",
+                "spent": 2360
+              }
+            ],
+            "team": [
+              {
+                "name": "Imran Qureshi",
+                "open": 42
+              },
+              {
+                "name": "Deepa Rawat",
+                "open": 21
+              },
+              {
+                "name": "Sanjib Boro",
+                "open": 21
+              },
+              {
+                "name": "Suresh Pillai",
+                "open": 22
+              },
+              {
+                "name": "Rina Tudu",
+                "open": 22
+              },
+              {
+                "name": "Arjun Meena",
+                "open": 22
+              }
+            ],
+            "oldest": [
+              {
+                "_id": "K-1647",
+                "gadget": "Table fan",
+                "takenOn": "2026-02-27T04:30:00.000Z"
+              },
+              {
+                "_id": "K-1624",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-02-27T07:30:00.000Z"
+              },
+              {
+                "_id": "K-1601",
+                "gadget": "Nokia 105",
+                "takenOn": "2026-02-27T10:30:00.000Z"
+              },
+              {
+                "_id": "K-1578",
+                "gadget": "Vivo Y28",
+                "takenOn": "2026-02-27T13:30:00.000Z"
+              },
+              {
+                "_id": "K-1555",
+                "gadget": "Redmi Note 13",
+                "takenOn": "2026-02-27T16:30:00.000Z"
+              }
+            ],
+            "toCall": [
+              "K-1700",
+              "K-1703",
+              "K-1706",
+              "K-1709",
+              "K-1712",
+              "K-1715",
+              "K-1718",
+              "K-1721"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-it-costs",
+      "hidden": false,
+      "title": {
+        "en": "At most 8 trips, 4000 bytes sent and 340 documents looked at",
+        "hg": "Zyada se zyada 8 chakkar, 4000 bytes bheje aur 340 documents dekhe"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/owner?day=2026-03-14"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": [
+            {
+              "name": "Imran Qureshi",
+              "open": 42
+            },
+            {
+              "name": "Deepa Rawat",
+              "open": 21
+            },
+            {
+              "name": "Sanjib Boro",
+              "open": 21
+            },
+            {
+              "name": "Suresh Pillai",
+              "open": 22
+            },
+            {
+              "name": "Rina Tudu",
+              "open": 22
+            },
+            {
+              "name": "Arjun Meena",
+              "open": 22
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 8,
+          "say": {
+            "en": "The page made more than 8 trips to the database.",
+            "hg": "Page ne database ke 8 se zyada chakkar lagaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sent",
+          "max": 4000,
+          "say": {
+            "en": "The page sent more than 4000 bytes of questions. Which question is so long?",
+            "hg": "Page ne 4000 bytes se zyada ke sawaal bheje. Kaun sa sawaal itna lamba hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 340,
+          "say": {
+            "en": "The database looked at more than 340 documents. See `queries` in /meter: which question looks at most?",
+            "hg": "Database ne 340 se zyada documents dekhe. /meter me `queries` dekho: kaun sa sawaal sabse zyada dekhta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-most-four-indexes",
+      "hidden": false,
+      "title": {
+        "en": "At most 4 indexes",
+        "hg": "Zyada se zyada 4 indexes"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.count",
+          "max": 4,
+          "say": {
+            "en": "There are more than 4 indexes. Each one is written again with every job.",
+            "hg": "4 se zyada indexes hain. Har job ke saath har index dobara likha jaata hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/owner?day=2026-03-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.oldest",
+          "is": [
+            {
+              "_id": "K-1647",
+              "gadget": "Table fan",
+              "takenOn": "2026-02-27T04:30:00.000Z"
+            },
+            {
+              "_id": "K-1624",
+              "gadget": "Philips mixer",
+              "takenOn": "2026-02-27T07:30:00.000Z"
+            },
+            {
+              "_id": "K-1601",
+              "gadget": "Nokia 105",
+              "takenOn": "2026-02-27T10:30:00.000Z"
+            },
+            {
+              "_id": "K-1578",
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-27T13:30:00.000Z"
+            },
+            {
+              "_id": "K-1555",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2026-02-27T16:30:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-small-shop",
+      "hidden": true,
+      "title": {
+        "en": "A technician with nothing to do, a quiet week, and equal customers",
+        "hg": "Ek technician jiske paas kaam nahi, ek shaant hafta, aur barabar customers"
+      },
+      "seed": {
+        "customers": [
+          {
+            "_id": "C-1",
+            "name": "Kavita Rao"
+          },
+          {
+            "_id": "C-2",
+            "name": "Mohit Jain"
+          },
+          {
+            "_id": "C-3",
+            "name": "Sunita Oraon"
+          },
+          {
+            "_id": "C-4",
+            "name": "Abdul Rahim"
+          }
+        ],
+        "technicians": [
+          {
+            "_id": "T-1",
+            "name": "Leela Menon"
+          },
+          {
+            "_id": "T-2",
+            "name": "Gopal Yadav"
+          },
+          {
+            "_id": "T-3",
+            "name": "Nisha Thapa"
+          }
+        ],
+        "calls": [
+          {
+            "job": "K-3"
+          },
+          {
+            "job": "K-3"
+          },
+          {
+            "job": "K-8"
+          }
+        ],
+        "jobs": [
+          {
+            "_id": "K-1",
+            "status": "done",
+            "customer": "C-4",
+            "technician": "T-2",
+            "gadget": "Juicer",
+            "price": 500,
+            "takenOn": {
+              "$date": "2026-01-02T06:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-10T06:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-2",
+            "status": "done",
+            "customer": "C-2",
+            "technician": "T-2",
+            "gadget": "Iron box",
+            "price": 500,
+            "takenOn": {
+              "$date": "2026-01-03T06:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-10T07:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-3",
+            "status": "done",
+            "customer": "C-1",
+            "technician": "T-1",
+            "gadget": "Oppo A18",
+            "price": 300,
+            "takenOn": {
+              "$date": "2026-01-04T06:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-04T10:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-4",
+            "status": "done",
+            "customer": "C-3",
+            "technician": "T-1",
+            "gadget": "Kettle",
+            "price": 700,
+            "takenOn": {
+              "$date": "2026-01-05T06:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-09T10:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-5",
+            "status": "done",
+            "customer": "C-1",
+            "technician": "T-1",
+            "gadget": "Moto G54",
+            "price": 200,
+            "takenOn": {
+              "$date": "2026-01-06T06:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-10T18:29:59.000Z"
+            }
+          },
+          {
+            "_id": "K-6",
+            "status": "done",
+            "customer": "C-1",
+            "technician": "T-1",
+            "gadget": "Toaster",
+            "price": 5000,
+            "takenOn": {
+              "$date": "2026-01-06T07:00:00.000Z"
+            },
+            "paidOn": {
+              "$date": "2026-01-10T18:30:00.000Z"
+            }
+          },
+          {
+            "_id": "K-7",
+            "status": "waiting",
+            "customer": "C-1",
+            "technician": "T-3",
+            "gadget": "Vivo Y28",
+            "takenOn": {
+              "$date": "2026-01-11T06:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-9",
+            "status": "ready",
+            "customer": "C-1",
+            "technician": "T-2",
+            "gadget": "Table fan",
+            "takenOn": {
+              "$date": "2026-01-08T06:00:00.000Z"
+            }
+          },
+          {
+            "_id": "K-8",
+            "status": "ready",
+            "customer": "C-2",
+            "technician": "T-2",
+            "gadget": "Mixer jar",
+            "takenOn": {
+              "$date": "2026-01-09T06:00:00.000Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/owner?day=2026-01-10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "week": {
+              "jobs": 5,
+              "taken": 2200
+            },
+            "best": [
+              {
+                "name": "Sunita Oraon",
+                "spent": 700
+              },
+              {
+                "name": "Kavita Rao",
+                "spent": 500
+              },
+              {
+                "name": "Mohit Jain",
+                "spent": 500
+              }
+            ],
+            "team": [
+              {
+                "name": "Leela Menon",
+                "open": 0
+              },
+              {
+                "name": "Gopal Yadav",
+                "open": 0
+              },
+              {
+                "name": "Nisha Thapa",
+                "open": 1
+              }
+            ],
+            "oldest": [
+              {
+                "_id": "K-7",
+                "gadget": "Vivo Y28",
+                "takenOn": "2026-01-11T06:00:00.000Z"
+              }
+            ],
+            "toCall": [
+              "K-9"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/owner?day=2026-02-20"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "week": {
+              "jobs": 0,
+              "taken": 0
+            },
+            "best": [],
+            "team": [
+              {
+                "name": "Leela Menon",
+                "open": 0
+              },
+              {
+                "name": "Gopal Yadav",
+                "open": 0
+              },
+              {
+                "name": "Nisha Thapa",
+                "open": 1
+              }
+            ],
+            "oldest": [
+              {
+                "_id": "K-7",
+                "gadget": "Vivo Y28",
+                "takenOn": "2026-01-11T06:00:00.000Z"
+              }
+            ],
+            "toCall": [
+              "K-9"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "some-years-on",
+      "hidden": true,
+      "title": {
+        "en": "An older shop: the same limits, and what happened meanwhile is on the page",
+        "hg": "Shop purani ho gayi: wahi limits, aur jo beech me hua wo page par hai"
+      },
+      "env": {
+        "OLD": "1100"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/owner?day=2026-03-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "week": {
+              "jobs": 49,
+              "taken": 31820
+            },
+            "best": [
+              {
+                "name": "Joseph Nair",
+                "spent": 2840
+              },
+              {
+                "name": "Joseph Das",
+                "spent": 2410
+              },
+              {
+                "name": "Meenakshi Iyer",
+                "spent": 2360
+              }
+            ],
+            "team": [
+              {
+                "name": "Imran Qureshi",
+                "open": 42
+              },
+              {
+                "name": "Deepa Rawat",
+                "open": 22
+              },
+              {
+                "name": "Sanjib Boro",
+                "open": 22
+              },
+              {
+                "name": "Suresh Pillai",
+                "open": 22
+              },
+              {
+                "name": "Rina Tudu",
+                "open": 21
+              },
+              {
+                "name": "Arjun Meena",
+                "open": 21
+              }
+            ],
+            "oldest": [
+              {
+                "_id": "K-2247",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-02-27T04:30:00.000Z"
+              },
+              {
+                "_id": "K-2224",
+                "gadget": "Nokia 105",
+                "takenOn": "2026-02-27T07:30:00.000Z"
+              },
+              {
+                "_id": "K-2201",
+                "gadget": "Vivo Y28",
+                "takenOn": "2026-02-27T10:30:00.000Z"
+              },
+              {
+                "_id": "K-2178",
+                "gadget": "Redmi Note 13",
+                "takenOn": "2026-02-27T13:30:00.000Z"
+              },
+              {
+                "_id": "K-2155",
+                "gadget": "Hand blender",
+                "takenOn": "2026-02-27T16:30:00.000Z"
+              }
+            ],
+            "toCall": [
+              "K-2300",
+              "K-2303",
+              "K-2306",
+              "K-2309",
+              "K-2312",
+              "K-2315",
+              "K-2318",
+              "K-2321"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 8,
+          "say": {
+            "en": "The page made more than 8 trips to the database.",
+            "hg": "Page ne database ke 8 se zyada chakkar lagaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sent",
+          "max": 4000,
+          "say": {
+            "en": "The page sent more than 4000 bytes of questions. Which question is so long?",
+            "hg": "Page ne 4000 bytes se zyada ke sawaal bheje. Kaun sa sawaal itna lamba hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 340,
+          "say": {
+            "en": "The database looked at more than 340 documents. See `queries` in /meter: which question looks at most?",
+            "hg": "Database ne 340 se zyada documents dekhe. /meter me `queries` dekho: kaun sa sawaal sabse zyada dekhta hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/paid",
+          "json": {
+            "job": "K-2300",
+            "price": 9000,
+            "paidOn": "2026-03-14T13:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/calls",
+          "json": {
+            "job": "K-2303"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/owner?day=2026-03-14"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "week": {
+              "jobs": 50,
+              "taken": 40820
+            },
+            "best": [
+              {
+                "name": "Kiran D'Souza",
+                "spent": 10420
+              },
+              {
+                "name": "Joseph Nair",
+                "spent": 2840
+              },
+              {
+                "name": "Joseph Das",
+                "spent": 2410
+              }
+            ],
+            "team": [
+              {
+                "name": "Imran Qureshi",
+                "open": 42
+              },
+              {
+                "name": "Deepa Rawat",
+                "open": 22
+              },
+              {
+                "name": "Sanjib Boro",
+                "open": 22
+              },
+              {
+                "name": "Suresh Pillai",
+                "open": 22
+              },
+              {
+                "name": "Rina Tudu",
+                "open": 21
+              },
+              {
+                "name": "Arjun Meena",
+                "open": 21
+              }
+            ],
+            "oldest": [
+              {
+                "_id": "K-2247",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-02-27T04:30:00.000Z"
+              },
+              {
+                "_id": "K-2224",
+                "gadget": "Nokia 105",
+                "takenOn": "2026-02-27T07:30:00.000Z"
+              },
+              {
+                "_id": "K-2201",
+                "gadget": "Vivo Y28",
+                "takenOn": "2026-02-27T10:30:00.000Z"
+              },
+              {
+                "_id": "K-2178",
+                "gadget": "Redmi Note 13",
+                "takenOn": "2026-02-27T13:30:00.000Z"
+              },
+              {
+                "_id": "K-2155",
+                "gadget": "Hand blender",
+                "takenOn": "2026-02-27T16:30:00.000Z"
+              }
+            ],
+            "toCall": [
+              "K-2306",
+              "K-2309",
+              "K-2312",
+              "K-2315",
+              "K-2318",
+              "K-2321"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Malik ka page dheema hai. Kyun?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Code se shuru mat karo. Page ek baar kholo, phir `/meter`, aur ek-ek sawaal dekho: kaun sabse zyada dekhta hai, kaun sabse lamba hai, kaun baar-baar aata hai?",
+        "Do sums ek hi chakkar me bante hain, phir bhi sab kuch padha jaata hai. Us sawaal ko kab pata chalta hai ki kaun sa hafta chahiye? Phir us list ko dekho jo har mahine lambi hoti hai: kis taraf se shuru karo ki wo chhoti rahe?",
+        "Ek hi ginti saare technicians ka kaam kar sakti hai, par jiske paas kaam nahi wo usme hota hi nahi. Aur sabse purane paanch ke liye index me waiting jobs pehle se us order me hone chahiye jo tumhe chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

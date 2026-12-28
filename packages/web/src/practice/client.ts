@@ -634,6 +634,11 @@ export class PracticeClient {
     return this.#request<Problem>(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`).then(runClock);
   }
 
+  /** How many are before one sent now to the judge this problem runs on. */
+  webQueue(slug: string): Promise<{ readonly ahead: number }> {
+    return this.#request(`/problems/${encodeURIComponent(slug)}/queue`);
+  }
+
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {
     return this.#post(`/problems/${encodeURIComponent(slug)}/run`, {
       language,

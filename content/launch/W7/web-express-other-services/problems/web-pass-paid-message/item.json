@@ -1,0 +1,911 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pass-paid-message",
+  "version": 1,
+  "title": "The message that a pass is paid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "webhook-signature",
+      "once-only"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, payment company, API, files, checks and editorial; the common ideas of a signed webhook and of handling an event once are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Talking to other services",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two separate jobs: first prove who wrote the message, then make sure that its work is done once. Begin with the first and answer 401.",
+    "The signature belongs to the bytes on the line, not to the object you make from them. Find out how this one route can get its body unread.",
+    "Keep a `Map` from event id to the promise of its work, and put the promise in before anything is awaited. A second delivery awaits the same promise. When the work fails, take the id out."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_SECRET": "put-the-key-here"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "payments.js",
+        "content": {
+          "$file": "start/payments.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "payment-company.js",
+        "content": {
+          "$file": "start/payment-company.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "passes.js",
+        "content": {
+          "$file": "start/passes.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "passes.json",
+        "content": {
+          "$file": "start/passes.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "payments.js",
+      "content": {
+        "$file": "reference/payments.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "signs-its-own-text",
+      "why": "Signs `JSON.stringify(req.body)`, which is another text as soon as the company writes a space.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/signs-its-own-text/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "marked-and-forgotten",
+      "why": "Marks the event before the work and leaves the mark when the work fails: the next delivery is a 200 without days.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/marked-and-forgotten/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "marked-after-the-work",
+      "why": "Looks, works, then marks: two deliveries at the same moment both find no mark.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/marked-after-the-work/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "throws-on-length",
+      "why": "Gives signatures of any length to `timingSafeEqual`, which throws: 500 in place of 401.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/throws-on-length/payments.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "paid",
+      "hidden": false,
+      "title": {
+        "en": "A payment adds its days",
+        "hg": "Payment se din judte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 32
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_502",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 7
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 39
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-from-them",
+      "hidden": false,
+      "title": {
+        "en": "A stranger's signature, a short one, none",
+        "hg": "Kisi aur ka signature, chhota, aur koi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "secret": "some-other-word"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "shorten": true
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "without": "X-Signature"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "without": "X-Timestamp"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-old",
+      "hidden": false,
+      "title": {
+        "en": "An old message, though its signature is right",
+        "hg": "Purana message, bhale signature sahi ho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "secondsAgo": 301
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "secondsAgo": 300
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "sent-again",
+      "hidden": false,
+      "title": {
+        "en": "The same event a little later",
+        "hg": "Wahi event thodi der baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "secondsAgo": 20
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 32
+          },
+          "say": {
+            "en": "The same event was counted more than once.",
+            "hg": "Ek hi event ek se zyada baar gina gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "byte-for-byte",
+      "hidden": true,
+      "title": {
+        "en": "A body with spaces and line breaks, and a changed one",
+        "hg": "Space aur line break wali body, aur ek badli hui"
+      },
+      "env": {
+        "PAY_SECRET": "kept-in-the-drawer"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "text": "{\n  \"id\": \"evt_610\",\n  \"type\": \"pass.paid\",\n  \"data\": { \"pass\": \"HYD-2077\", \"days\": 30.0, \"note\": \"Lakdi-ka-pul \\u20b9 1,300 \\/ month\" }\n}\n"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ],
+          "say": {
+            "en": "This body has spaces, line breaks and `30.0`. The signature is over exactly these bytes.",
+            "hg": "Is body me space, line break aur `30.0` hain. Signature theek inhi bytes ka hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2077"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2077",
+            "days": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_501",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-2041",
+                "days": 30
+              }
+            },
+            "swapText": "{\"id\": \"evt_501\", \"type\": \"pass.paid\", \"data\": {\"pass\": \"HYD-2041\", \"days\": 300}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 401,
+              "body": {
+                "error": "Not from the payment company"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Three deliveries at once, and another event with them",
+        "hg": "Ek saath teen deliveries, aur saath me doosra event"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/company/send",
+              "json": {
+                "event": {
+                  "id": "evt_501",
+                  "type": "pass.paid",
+                  "data": {
+                    "pass": "HYD-2041",
+                    "days": 30
+                  }
+                },
+                "times": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/company/send",
+              "json": {
+                "event": {
+                  "id": "evt_502",
+                  "type": "pass.paid",
+                  "data": {
+                    "pass": "HYD-2041",
+                    "days": 7
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            },
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            },
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ],
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ],
+          "of": 1
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-2041"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-2041",
+            "days": 39
+          },
+          "say": {
+            "en": "Three deliveries of one event and one of another came at the same moment. Each event counts once.",
+            "hg": "Ek event ki teen deliveries aur doosre ki ek, sab usi pal aayi. Har event ek baar ginta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-then-again",
+      "hidden": true,
+      "title": {
+        "en": "Adding fails, the event comes again, and a third time",
+        "hg": "Jodna fail hua, event phir aaya, aur teesri baar bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_700",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-3300",
+                "days": 90
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].status",
+          "is": 500,
+          "say": {
+            "en": "No days were added, so the company must not be told that all is well.",
+            "hg": "Koi din nahi juda, isliye company ko ye nahi kehna ki sab theek hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-3300"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-3300",
+            "days": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_700",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-3300",
+                "days": 90
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-3300"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-3300",
+            "days": 95
+          },
+          "say": {
+            "en": "The days never came: the event that failed was taken for one that is done.",
+            "hg": "Din kabhi nahi aaye: jo event fail hua tha use poora maan liya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_700",
+              "type": "pass.paid",
+              "data": {
+                "pass": "HYD-3300",
+                "days": 90
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-3300"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-3300",
+            "days": 95
+          },
+          "say": {
+            "en": "The same event was counted more than once.",
+            "hg": "Ek hi event ek se zyada baar gina gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/company/send",
+          "json": {
+            "event": {
+              "id": "evt_701",
+              "type": "pass.refund_asked",
+              "data": {
+                "pass": "HYD-3300",
+                "days": 10
+              }
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "status": 200,
+              "body": {
+                "received": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/passes/HYD-3300"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": "HYD-3300",
+            "days": 95
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-sms-that-did-not-go",
+    "web-lost-and-found-desk"
+  ],
+  "revision_card": {
+    "front": "A signed webhook comes twice at the same moment. What do you check, and what do you keep?",
+    "back": "HMAC over the timestamp and the raw bytes, lengths first, then `timingSafeEqual`. Keep the promise of the work under the event id before any `await`, and remove it if the work fails."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pass ka paisa mil gaya, ye message",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do alag kaam hain: pehle saabit karo ki message kisne likha, phir dekho ki uska kaam ek hi baar ho. Pehle wale se shuru karo aur 401 do.",
+        "Signature un bytes ka hai jo line par aaye, us object ka nahi jo aap unse banate ho. Pata karo ki is ek route ko body bina padhi hui kaise mile.",
+        "Event id se uske kaam ke promise tak ka ek `Map` rakho, aur kisi bhi await se pehle promise usme daal do. Doosri delivery usi promise ka intezaar karti hai. Kaam fail ho to id nikaal do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Signature wala webhook ek hi pal me do baar aata hai. Kya jaanchoge, aur kya rakhoge?",
+        "back": "Timestamp aur raw bytes ka HMAC, pehle lambai, phir `timingSafeEqual`. Kisi bhi `await` se pehle kaam ka promise event id ke naam par rakho, aur kaam fail ho to use hata do."
+      }
+    }
+  }
+}

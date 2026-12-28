@@ -1,0 +1,810 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-mess-complaint-board",
+  "version": 1,
+  "title": "Mess complaint board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "event-delegation",
+      "event-bubbling",
+      "closest"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of one listener for a list that grows is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "How an event travels",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A row that is pinned up later has buttons nobody listens to yet. Which element is there from the start and holds every row, old and new?",
+    "A click goes up from where it lands through all the parents. Listen on `#board`, and from the place of the click look upwards for a button.",
+    "If there is no button on the way up, leave. Otherwise see which of the two kinds it is, and find its row by going up once more. Keep the state in the row itself, and count the open rows afresh each time."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.js",
+        "content": {
+          "$file": "start/board.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "listeners-at-load",
+      "why": "Listens on the buttons that are there at the start, so a new complaint's buttons are dead.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/listeners-at-load/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-at-the-exact-part",
+      "why": "Tests `event.target` itself, but a mouse click lands on the word or the icon inside the button.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/looks-at-the-exact-part/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap-throws",
+      "why": "Uses what `closest` gives without a test, and a click on the text throws an error.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/gap-throws/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-flag-for-all",
+      "why": "Keeps one `pressed` for the whole board, so the second row takes 1 away.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/one-flag-for-all/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "me-too",
+      "hidden": false,
+      "title": {
+        "en": "Me too adds 1, and takes it back",
+        "hg": "Me too 1 jodta hai, aur wapas leta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "3 complaints open"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too .word"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "13",
+          "say": {
+            "en": "The number in the first row should be 13.",
+            "hg": "Pehli row me number 13 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "`Me too` in the first row should have aria-pressed=\"true\".",
+            "hg": "Pehli row ke `Me too` par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(2) .count"
+          },
+          "is": "3",
+          "say": {
+            "en": "The number in the second row should be 3.",
+            "hg": "Doosri row me number 3 hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too .count"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "12",
+          "say": {
+            "en": "The number in the first row should be 12.",
+            "hg": "Pehli row me number 12 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "`Me too` in the first row should have aria-pressed=\"false\".",
+            "hg": "Pehli row ke `Me too` par aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "solved",
+      "hidden": false,
+      "title": {
+        "en": "Solved closes the row",
+        "hg": "Solved row ko band karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(2) .solved .word"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li:nth-child(2).done"
+          },
+          "is": 1,
+          "say": {
+            "en": "The second row should have the class `done` and stay in its place.",
+            "hg": "Doosri row par class `done` honi chahiye, aur row apni jagah rehni chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(2) .me-too"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(2) .solved"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(2) .count"
+          },
+          "is": "3",
+          "say": {
+            "en": "The number in the second row should be 3.",
+            "hg": "Doosri row me number 3 hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "2 complaints open"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "13",
+          "say": {
+            "en": "The number in the first row should be 13.",
+            "hg": "Pehli row me number 13 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-row",
+      "hidden": false,
+      "title": {
+        "en": "The buttons of a new complaint work",
+        "hg": "Nayi shikayat ke buttons chalte hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your complaint"
+          },
+          "text": "Tea has no ginger",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pin it up"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .text"
+          },
+          "is": "Tea has no ginger"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "4 complaints open"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too .word"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "1",
+          "say": {
+            "en": "The number in the first row should be 1.",
+            "hg": "Pehli row me number 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "`Me too` in the first row should have aria-pressed=\"true\".",
+            "hg": "Pehli row ke `Me too` par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(2) .count"
+          },
+          "is": "12",
+          "say": {
+            "en": "The number in the second row should be 12.",
+            "hg": "Doosri row me number 12 hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .solved .word"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li:nth-child(1).done"
+          },
+          "is": 1,
+          "say": {
+            "en": "The first row should have the class `done` and stay in its place.",
+            "hg": "Pehli row par class `done` honi chahiye, aur row apni jagah rehni chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(1) .solved"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "3 complaints open"
+        }
+      ]
+    },
+    {
+      "id": "beside-the-buttons",
+      "hidden": true,
+      "title": {
+        "en": "A click beside the buttons does nothing",
+        "hg": "Buttons ke paas click se kuch nahi hota"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .text"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(3) .text"
+          }
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "12",
+          "say": {
+            "en": "The number in the first row should be 12.",
+            "hg": "Pehli row me number 12 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "`Me too` in the first row should have aria-pressed=\"false\".",
+            "hg": "Pehli row ke `Me too` par aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(3) .count"
+          },
+          "is": "0",
+          "say": {
+            "en": "The number in the third row should be 0.",
+            "hg": "Teesri row me number 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board .done"
+          },
+          "is": 0,
+          "say": {
+            "en": "A click on the text closed a complaint.",
+            "hg": "Text par click se ek shikayat band ho gayi."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "3 complaints open"
+        }
+      ]
+    },
+    {
+      "id": "each-for-itself",
+      "hidden": true,
+      "title": {
+        "en": "Each row counts for itself",
+        "hg": "Har row apna hisaab rakhti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too .word"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(2) .me-too svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "13",
+          "say": {
+            "en": "The number in the first row should be 13.",
+            "hg": "Pehli row me number 13 hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(2) .count"
+          },
+          "is": "4",
+          "say": {
+            "en": "The number in the second row should be 4.",
+            "hg": "Doosri row me number 4 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "`Me too` in the first row should have aria-pressed=\"true\".",
+            "hg": "Pehli row ke `Me too` par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(2) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "`Me too` in the second row should have aria-pressed=\"true\".",
+            "hg": "Doosri row ke `Me too` par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "12",
+          "say": {
+            "en": "The number in the first row should be 12.",
+            "hg": "Pehli row me number 12 hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(2) .count"
+          },
+          "is": "4",
+          "say": {
+            "en": "The number in the second row should be 4.",
+            "hg": "Doosri row me number 4 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#board li:nth-child(2) .me-too"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "`Me too` in the second row should have aria-pressed=\"true\".",
+            "hg": "Doosri row ke `Me too` par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "css": "#board li:nth-child(3) .me-too"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(3) .count"
+          },
+          "is": "1",
+          "say": {
+            "en": "The number in the third row should be 1.",
+            "hg": "Teesri row me number 1 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-one",
+      "hidden": true,
+      "title": {
+        "en": "All solved, then a new one",
+        "hg": "Sab solved, phir ek nayi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(3) .solved svg"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .solved svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "1 complaint open"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(2) .solved .word"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "No open complaints"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li:nth-child(1).done"
+          },
+          "is": 1,
+          "say": {
+            "en": "The first row should have the class `done` and stay in its place.",
+            "hg": "Pehli row par class `done` honi chahiye, aur row apni jagah rehni chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(1) .solved"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li:nth-child(2).done"
+          },
+          "is": 1,
+          "say": {
+            "en": "The second row should have the class `done` and stay in its place.",
+            "hg": "Doosri row par class `done` honi chahiye, aur row apni jagah rehni chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(2) .me-too"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(2) .solved"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#board li:nth-child(3).done"
+          },
+          "is": 1,
+          "say": {
+            "en": "The third row should have the class `done` and stay in its place.",
+            "hg": "Teesri row par class `done` honi chahiye, aur row apni jagah rehni chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(3) .me-too"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#board li:nth-child(3) .solved"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your complaint"
+          },
+          "text": "Fan over table 4 is broken",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pin it up"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .text"
+          },
+          "is": "Fan over table 4 is broken"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "1 complaint open"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#board li:nth-child(1) .me-too .word"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#board li:nth-child(1) .count"
+          },
+          "is": "1",
+          "say": {
+            "en": "The number in the first row should be 1.",
+            "hg": "Pehli row me number 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-antakshari-song-buttons",
+    "web-night-bus-seat-picker"
+  ],
+  "revision_card": {
+    "front": "How can one listener serve rows that are added later?",
+    "back": "Put it on the list. Clicks bubble up to it, and `event.target.closest(\"button\")` finds the button, or `null`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka complaint board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Baad me lagi row ke buttons ko abhi koi nahi sun raha. Kaunsa element shuru se maujood hai aur har row ko sambhalta hai, purani ho ya nayi?",
+        "Click jahan padta hai wahan se saare parents se hota hua upar jaata hai. `#board` par suno, aur click ki jagah se upar ki taraf button dhoondho.",
+        "Raaste me koi button na ho to laut jao. Warna dekho wo dono me se kaunsa hai, aur ek baar aur upar jaakar uski row dhoondho. State ko row me hi rakho, aur open rows har baar dobara gino."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek listener baad me aane wali rows ko kaise sambhal sakta hai?",
+        "back": "Use list par lagao. Clicks bubble hokar wahan tak aate hain, aur `event.target.closest(\"button\")` button deta hai, ya `null`."
+      }
+    }
+  }
+}

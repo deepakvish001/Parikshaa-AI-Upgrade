@@ -1,0 +1,1044 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-one-advance-paid-twice",
+  "version": 1,
+  "title": "One advance, taken twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "mongodb",
+      "debugging"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "check-then-act-race",
+      "state-lost-on-restart"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Lost, doubled and old",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two evenings in the report, and they are not alike. Make each of them happen on its own: two requests with the same key in one Promise.all, and two with a restart of the server between them. After each, look at the bank's list, not only at the receipts.",
+    "For each evening ask: at the moment when the second request arrives, what does the server know about the first one, and where does it keep that? What of it is still there one line later, 30 ms later, and after a restart?",
+    "The key has to be put down where a restart does not reach it, before the bank is asked, and in one step that tells you whether you were the first. Then think of the other two: the one who came second and needs an answer that is not there yet, and the one whom the bank refused."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "bookings": [
+        {
+          "_id": 1,
+          "no": 104,
+          "family": "Dubey",
+          "date": "2027-02-14",
+          "total": 180000
+        },
+        {
+          "_id": 2,
+          "no": 105,
+          "family": "Siddiqui",
+          "date": "2027-02-21",
+          "total": 240000
+        },
+        {
+          "_id": 3,
+          "no": 106,
+          "family": "Tripathi",
+          "date": "2027-03-05",
+          "total": 150000
+        }
+      ],
+      "payments": [
+        {
+          "_id": {
+            "$oid": "665f00000000000000000101"
+          },
+          "booking": 104,
+          "rupees": 20000,
+          "receipt": "AB-3E51D0A7"
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000102"
+          },
+          "booking": 105,
+          "rupees": 60000,
+          "receipt": "AB-90B7C2F4"
+        },
+        {
+          "_id": {
+            "$oid": "665f00000000000000000103"
+          },
+          "booking": 105,
+          "rupees": 60000,
+          "receipt": "AB-17DA68E2"
+        }
+      ],
+      "charges": [
+        {
+          "_id": 1,
+          "receipt": "AB-3E51D0A7",
+          "booking": 104,
+          "rupees": 20000
+        },
+        {
+          "_id": 2,
+          "receipt": "AB-90B7C2F4",
+          "booking": 105,
+          "rupees": 60000
+        },
+        {
+          "_id": 3,
+          "receipt": "AB-17DA68E2",
+          "booking": 105,
+          "rupees": 60000
+        }
+      ],
+      "lines_down": [
+        {
+          "_id": 1,
+          "booking": 106,
+          "tries": 1
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "routes/payments.js",
+        "content": {
+          "$file": "start/routes/payments.js"
+        }
+      },
+      {
+        "path": "data/bookings.js",
+        "content": {
+          "$file": "start/data/bookings.js"
+        }
+      },
+      {
+        "path": "data/db.js",
+        "content": {
+          "$file": "start/data/db.js"
+        }
+      },
+      {
+        "path": "lib/bank.js",
+        "content": {
+          "$file": "start/lib/bank.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/pay.js",
+        "content": {
+          "$file": "start/public/pay.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "data/bookings.js",
+      "content": {
+        "$file": "reference/data/bookings.js"
+      }
+    },
+    {
+      "path": "routes/payments.js",
+      "content": {
+        "$file": "reference/routes/payments.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "charged-then-noticed",
+      "why": "Keeps the key with the payment, under a unique index, and writes it after the bank was asked. There is one receipt, and the bank has taken the money twice.",
+      "files": [
+        {
+          "path": "data/bookings.js",
+          "content": {
+            "$file": "wrong/charged-then-noticed/data/bookings.js"
+          }
+        },
+        {
+          "path": "routes/payments.js",
+          "content": {
+            "$file": "wrong/charged-then-noticed/routes/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-in-memory",
+      "why": "Lets the second request wait for the first one's answer, but remembers it only while the server runs. After a restart the same payment is taken again.",
+      "files": [
+        {
+          "path": "routes/payments.js",
+          "content": {
+            "$file": "wrong/kept-in-memory/routes/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-for-ever",
+      "why": "Puts the key down before the bank is asked and leaves it there when the bank refuses. The family can never pay with that key.",
+      "files": [
+        {
+          "path": "routes/payments.js",
+          "content": {
+            "$file": "wrong/refused-for-ever/routes/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-the-amount",
+      "why": "Takes the same amount for the same booking as the same payment. A family that pays two equal parts has paid only one.",
+      "files": [
+        {
+          "path": "routes/payments.js",
+          "content": {
+            "$file": "wrong/by-the-amount/routes/payments.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-presses",
+      "hidden": false,
+      "title": {
+        "en": "Mr. Dubey presses twice: ₹25,000 is taken once",
+        "hg": "Dubey ji do baar dabate hain: ₹25,000 ek hi baar kat-te hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-friday"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 25000
+              },
+              "save": {
+                "first": "$.id"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-friday"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 25000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "{{first}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.rupees",
+          "is": 25000
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 104,
+            "rupees": 25000
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/104"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 45000
+        },
+        {
+          "expect": "json",
+          "at": "$.balance",
+          "is": 135000
+        },
+        {
+          "expect": "json",
+          "at": "$.payments[*].rupees",
+          "is": [
+            20000,
+            25000
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.payments[1].id",
+          "is": "{{first}}"
+        }
+      ]
+    },
+    {
+      "id": "tried-again-after-restart",
+      "hidden": false,
+      "title": {
+        "en": "The server restarts, the page tries again: ₹40,000 is taken once",
+        "hg": "Server restart hota hai, page phir try karta hai: ₹40,000 ek hi baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-sunday"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": 40000
+          },
+          "save": {
+            "first": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.receipt",
+          "type": "string"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-sunday"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": 40000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "{{first}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.booking",
+          "is": 104
+        },
+        {
+          "expect": "json",
+          "at": "$.rupees",
+          "is": 40000
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 104,
+            "rupees": 40000
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/104"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 60000
+        },
+        {
+          "expect": "json",
+          "at": "$.payments[*].rupees",
+          "is": [
+            20000,
+            40000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-quiet-day",
+      "hidden": false,
+      "title": {
+        "en": "Requests that cannot be, then one payment tried again on a quiet day",
+        "hg": "Jo request ho hi nahi sakti, phir aaram ke din ek payment dobara"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {},
+          "json": {
+            "booking": 104,
+            "rupees": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-odd"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-odd"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": "5000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "nobody"
+          },
+          "json": {
+            "booking": 999,
+            "rupees": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "tripathi-first"
+          },
+          "json": {
+            "booking": 106,
+            "rupees": 50000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/106"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.payments",
+          "is": []
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {},
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Pay advance"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/105"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.family",
+          "is": "Siddiqui"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 120000
+        },
+        {
+          "expect": "json",
+          "at": "$.balance",
+          "is": 120000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "siddiqui-monday"
+          },
+          "json": {
+            "booking": 105,
+            "rupees": 30000
+          },
+          "save": {
+            "first": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "siddiqui-monday"
+          },
+          "json": {
+            "booking": 105,
+            "rupees": 30000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "{{first}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "siddiqui-monday"
+          },
+          "json": {
+            "booking": 105,
+            "rupees": 35000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "siddiqui-monday"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": 30000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 105
+          },
+          "count": 3
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 104
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/105"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 150000
+        }
+      ]
+    },
+    {
+      "id": "the-line-is-back",
+      "hidden": true,
+      "title": {
+        "en": "The bank refuses once and the same key pays later; two equal parts are two payments",
+        "hg": "Bank ek baar mana karta hai aur wahi key baad me pay karti hai; do barabar hisse do payments hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "tripathi-first"
+          },
+          "json": {
+            "booking": 106,
+            "rupees": 50000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "tripathi-first"
+          },
+          "json": {
+            "booking": 106,
+            "rupees": 50000
+          },
+          "save": {
+            "first": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.rupees",
+          "is": 50000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "tripathi-first"
+          },
+          "json": {
+            "booking": 106,
+            "rupees": 50000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "{{first}}"
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 106
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/106"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 50000
+        },
+        {
+          "expect": "json",
+          "at": "$.balance",
+          "is": 100000
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "siddiqui-uncle"
+              },
+              "json": {
+                "booking": 105,
+                "rupees": 15000
+              },
+              "save": {
+                "uncle": "$.id"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "siddiqui-aunt"
+              },
+              "json": {
+                "booking": 105,
+                "rupees": 15000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "at": "$.id",
+          "not": "{{uncle}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "siddiqui-cousin"
+          },
+          "json": {
+            "booking": 105,
+            "rupees": 15000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 105,
+            "rupees": 15000
+          },
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/105"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 165000
+        },
+        {
+          "expect": "json",
+          "at": "$.payments",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "five-at-once",
+      "hidden": true,
+      "title": {
+        "en": "One key five times at once, then with another amount",
+        "hg": "Ek key paanch baar ek saath, phir doosre amount ke saath"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-phone"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 12000
+              },
+              "save": {
+                "first": "$.id"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-phone"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 12000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-phone"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 12000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-phone"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 12000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-phone"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 12000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": "{{first}}"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-tablet"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 7000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/payments",
+              "headers": {
+                "idempotency-key": "dubey-tablet"
+              },
+              "json": {
+                "booking": 104,
+                "rupees": 8000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "times": 1
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 104,
+            "rupees": 12000
+          },
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {
+            "booking": 104
+          },
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/104"
+        },
+        {
+          "expect": "json",
+          "at": "$.payments",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek advance, do baar kata",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Report me do shaamein hain, aur dono ek jaisi nahi hain. Dono ko alag-alag karke dikhao: ek Promise.all me ek hi key ki do requests, aur do requests jinke beech server restart ho. Har baar bank ki list dekho, sirf receipts nahi.",
+        "Har shaam ke liye poochho: jab doosri request aati hai, us pal server pehli ke baare me kya jaanta hai, aur use kahan rakhta hai? Ek line baad, 30 ms baad aur restart ke baad usme se kya bachta hai?",
+        "Key ko wahan likhna hai jahan restart ka asar na ho, bank se poochhne se pehle, aur ek hi step me jo bata de ki tum pehle the ya nahi. Phir baaki do ke baare me socho: jo doosra aaya aur jise aisa jawab chahiye jo abhi hai hi nahi, aur jise bank ne mana kiya."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

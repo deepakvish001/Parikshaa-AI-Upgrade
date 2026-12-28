@@ -53,6 +53,26 @@ for the keyboard [web-hostel-block-tabs](../../content/launch/W3/web-tabs/proble
 - **Wrong solutions**, 3 or 4: what people really send (a placeholder for a label, `change` for `input`, a list not cleared, a fixed width, works by mouse only, focus lost, the limit tested too early). Each passes most
   checks and is caught by one or two; at least one only by a hidden check.
 
+## TypeScript and React (W4, W5)
+
+How such a project is built, and what it may import, is in [WEB-PROBLEM.md](WEB-PROBLEM.md), "TypeScript and React". Four live examples:
+[web-parcel-desk](../../content/launch/W4/web-unions-and-narrowing/problems/web-parcel-desk) (a union), [web-sports-day-boards](../../content/launch/W4/web-generic-helpers/problems/web-sports-day-boards) (a generic helper),
+[web-print-shop-bill](../../content/launch/W5/web-react-state/problems/web-print-shop-bill) (`.jsx`, state) and [web-sunday-stall-order](../../content/launch/W5/web-react-lists/problems/web-sunday-stall-order) (`.tsx`, shared state and keys).
+
+- **In a TypeScript problem the types do the work.** The first error the learner reads points at a real bug (`shelf undefined` on the page), or stands in a read-only file and says that their function lost
+  something. A problem that would be the same in plain JavaScript belongs to W2. Give the data and its types in a read-only file, and a read-only `main.ts` that uses what the learner writes.
+- **In a React problem the page is the test, never the code.** Say what the page does; do not ask for a hook by name. `main` is read-only. Function components and hooks alone, but for an error boundary, which is still a class.
+- **Make the mistake visible.** Production React warns of nothing. Rows that move while a person types show a wrong `key`; a Clear button shows a copied state; a second visit shows a list that was sorted in place.
+- **Mistakes to aim at:** TypeScript: a truthy test that loses `0`, a missing optional field printed as `undefined`, `default` that swallows a case, `any` or `as` to silence an error.
+  React: a value kept in state that follows from other state, reading state right after setting it, `key={i}`, `useState(prop)`, changing the old array, an effect where a constant would do.
+- **What there is, and is not.** All of React 19.3 works here, `use`, `lazy` on a file of the project, `createPortal`, `useActionState`, `useOptimistic` and `useEffectEvent` too. There is no router, no store library, no test
+  library, no CSS in JS and no network. Data that takes time comes from a read-only `server.ts` that gives a promise after 50 to 300 ms, and fails when the problem needs it to; nothing by chance, no `Math.random`.
+- **Counting draws** (chapter "Drawing less"): a read-only row that counts its own draws and shows the number. Compare before and after one click, never the first number: React may draw twice at the start, as after an
+  error boundary has caught something.
+- **Cards that say a hook's name** say what the chapter teaches, for you. The statement still says only what the page does, unless the learner is asked to write that very hook.
+- In "Interview rounds" the starter is a page that nearly works, or a brief as an interviewer gives it: one screen of text, every rule that a check holds written down, solvable in 30 minutes.
+- In a second right solution use another hook (`useReducer`), another shape of state and other markup: the checks must not care.
+
 ## Before a problem is done
 
 PASS · looked at on a laptop and a phone · every number, text and code span the same in both languages · a second right solution passes · the reference has no console error · the easiest problem of a chapter

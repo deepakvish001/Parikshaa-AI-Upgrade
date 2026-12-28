@@ -35,6 +35,8 @@ const FLAGS = [
   "--font-render-hinting=none",
   "--lang=en-US",
   "--renderer-process-limit=2",
+  // One process for all the pages of a check: from one process to another, what a page has just put in its storage comes a moment late.
+  "--process-per-site",
   "--js-flags=--max-old-space-size=192",
   // No name resolves and no request leaves, whatever a page asks for: the namespace has no network either way.
   "--host-resolver-rules=MAP * ~NOTFOUND",
@@ -93,9 +95,12 @@ export interface Browser {
   stop(): Promise<void>;
 }
 
+/** Megabytes of the browser's own /tmp, where it keeps what its processes share, and of its other places (`sandboxed`). */
+const ROOM = { tmp: 192, small: 16 } as const;
+
 export async function startBrowser(options: { readonly dir: string; readonly slot: Slot | null; readonly path: string }): Promise<Browser> {
   const argv = [options.path, ...FLAGS, `--user-data-dir=${options.dir}/profile`, `--crash-dumps-dir=${options.dir}/crash`, "about:blank"];
-  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS });
+  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS, room: ROOM });
   const child: ChildProcess = spawn(command[0]!, command.slice(1), {
     cwd: options.dir,
     // Nothing of the judge's own environment, its token least of all.

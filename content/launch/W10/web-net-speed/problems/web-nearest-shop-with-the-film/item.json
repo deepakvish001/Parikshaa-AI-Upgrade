@@ -1,0 +1,607 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-nearest-shop-with-the-film",
+  "version": 1,
+  "title": "Film songs from the nearest shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "caching",
+      "http",
+      "simulation"
+    ],
+    "patterns": [
+      "lru-cache",
+      "nearest-server"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the ideas are a content delivery network and a cache that drops what was unused longest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Fast pages",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`, `s`, `room` and `q`. Then come `m` lines with `s` delays each, and one line with the `s` numbers of `origin`. Then `q` events follow, one a line: `get town song`, `open shop` or `close shop`. Towns and shops are counted from `0`.",
+  "output_format": "For every `get` one line: the shop, `hit` or `miss`, and the time in ms, or only `closed` when all shops are closed.",
+  "constraints": "- `1 ≤ m ≤ 50`\n- `1 ≤ s ≤ 20`\n- `1 ≤ room ≤ 30000`\n- `1 ≤ q ≤ 60000`, with at least one `get`\n- `1 ≤ delay, origin ≤ 1000`\n- `1 ≤ song ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "song",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request; when all shops are closed it prints closed and nothing changes.",
+    "ties": "Among open shops with the same delay the smaller number wins."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-looks-through-all-songs.js"
+      },
+      "expect": "TLE",
+      "why": "Searches all songs of a full shop for the oldest request at every miss."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-hit-changes-nothing.js"
+      },
+      "expect": "WA",
+      "why": "Leaves a song at its old place on a hit, so a song that is asked for often is thrown away early."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-closed-shop-forgets.js"
+      },
+      "expect": "WA",
+      "why": "Empties a shop when it closes."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-goes-where-the-song-is.js"
+      },
+      "expect": "WA",
+      "why": "Prefers an open shop that already has the song, although the nearest open shop must be asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-of-equal-shops.js"
+      },
+      "expect": "WA",
+      "why": "Takes the larger number among shops with the same delay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 2 6\n20 50\n60 30\n200 100\nget 0 7\nget 0 7\nget 1 7\nclose 0\nget 0 7\nget 0 8\n",
+          "expected": "0 miss 220\n0 hit 20\n1 miss 130\n1 hit 50\n1 miss 150\n",
+          "explanation": "Town 0 is nearest to shop 0: first 20 + 200, then the song is there. Town 1 is nearest to shop 1, which fetches song 7 for itself: 30 + 100. When shop 0 is closed, town 0 goes to shop 1. It has song 7 but not song 8."
+        },
+        {
+          "input": "1 1 2 9\n10\n100\nget 0 1\nget 0 2\nget 0 1\nget 0 3\nget 0 1\nget 0 2\nclose 0\nget 0 1\nopen 0\n",
+          "expected": "0 miss 110\n0 miss 110\n0 hit 10\n0 miss 110\n0 hit 10\n0 miss 110\nclosed\n",
+          "explanation": "There is room for two songs. When song 3 comes, song 2 has waited longer than song 1, so 2 is thrown away. Song 1 is still there, song 2 must be fetched again. At the end the only shop is closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\n1\n1\nget 0 1\n",
+          "note": "one request"
+        },
+        {
+          "input": "1 1 1 2\n5\n5\nclose 0\nget 0 1\n",
+          "note": "the only shop is closed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 6\n10\n100\nget 0 1\nget 0 1\nget 0 2\nget 0 1\nget 0 1000000000\nget 0 1000000000\n",
+          "note": "room for one song only"
+        },
+        {
+          "input": "1 2 30000 4\n1000 1000\n1000 1000\nget 0 1000000000\nget 0 1000000000\nclose 0\nget 0 1000000000\n",
+          "note": "the largest delays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 2 8\n7 5 5\n10 20 30\nget 0 4\nclose 1\nget 0 4\nclose 0\nget 0 4\nopen 1\nget 0 4\nget 0 4\n",
+          "note": "equal delays, and the smaller number closes and opens"
+        },
+        {
+          "input": "1 2 1 8\n1 2\n10 10\nclose 0\nclose 0\nget 0 1\nopen 0\nget 0 1\nopen 0\nget 0 1\nget 0 2\n",
+          "note": "closed twice, opened once"
+        },
+        {
+          "input": "1 2 2 11\n1 2\n10 10\nget 0 1\nget 0 2\nget 0 1\nclose 0\nget 0 2\nget 0 3\nopen 0\nget 0 3\nget 0 1\nget 0 2\nget 0 3\n",
+          "note": "the order of requests is kept while a shop is closed"
+        },
+        {
+          "input": "2 2 2 5\n1 9\n9 1\n500 500\nget 0 5\nget 1 5\nget 1 6\nget 0 6\nget 0 5\n",
+          "note": "the nearest shop does not have the song, a farther one does"
+        },
+        {
+          "input": "1 2 1 7\n1 90\n10 10\nget 0 3\nclose 0\nclose 1\nget 0 3\nopen 1\nget 0 3\nget 0 3\n",
+          "note": "all closed, then the far one opens"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 3 9\n2\n3\nget 0 1\nget 0 2\nget 0 3\nget 0 1\nget 0 4\nget 0 1\nget 0 2\nget 0 3\nget 0 1\n",
+          "note": "a song asked for between two others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          1,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          2,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          3,
+          2,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          4,
+          3,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          2,
+          3,
+          2,
+          60,
+          "tie"
+        ],
+        [
+          7,
+          4,
+          5,
+          2,
+          80,
+          "tie"
+        ],
+        [
+          8,
+          5,
+          4,
+          3,
+          100,
+          "tie"
+        ],
+        [
+          9,
+          1,
+          2,
+          2,
+          60,
+          "gates"
+        ],
+        [
+          10,
+          3,
+          3,
+          2,
+          100,
+          "gates"
+        ],
+        [
+          11,
+          4,
+          3,
+          3,
+          120,
+          "gates"
+        ],
+        [
+          12,
+          2,
+          2,
+          2,
+          60,
+          "dark"
+        ],
+        [
+          13,
+          3,
+          3,
+          2,
+          100,
+          "dark"
+        ],
+        [
+          14,
+          1,
+          1,
+          4,
+          60,
+          "hot"
+        ],
+        [
+          15,
+          2,
+          2,
+          6,
+          120,
+          "hot"
+        ],
+        [
+          16,
+          1,
+          1,
+          5,
+          60,
+          "cycle"
+        ],
+        [
+          17,
+          1,
+          2,
+          5,
+          60,
+          "just"
+        ],
+        [
+          18,
+          5,
+          5,
+          4,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          20,
+          1000,
+          60000,
+          "mix"
+        ],
+        [
+          22,
+          50,
+          20,
+          30000,
+          50000,
+          "wide"
+        ],
+        [
+          23,
+          20,
+          5,
+          3000,
+          60000,
+          "hot"
+        ],
+        [
+          24,
+          10,
+          3,
+          10000,
+          60000,
+          "mix"
+        ],
+        [
+          25,
+          50,
+          20,
+          500,
+          60000,
+          "gates"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1,
+          30000,
+          60000,
+          "cycle"
+        ],
+        [
+          32,
+          5,
+          1,
+          29000,
+          60000,
+          "cycle"
+        ],
+        [
+          33,
+          1,
+          1,
+          30000,
+          60000,
+          "just"
+        ],
+        [
+          34,
+          10,
+          6,
+          200,
+          60000,
+          "hot"
+        ],
+        [
+          35,
+          50,
+          20,
+          200,
+          60000,
+          "tie"
+        ],
+        [
+          36,
+          10,
+          4,
+          400,
+          60000,
+          "dark"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Choosing the shop and looking after one shop's songs are two separate jobs. Which of them depends on the song?",
+    "With at most 20 shops you may look at all of them for each request. A shop's songs are up to 30000, so there you need the song that waits longest without a search.",
+    "A JavaScript `Map` goes through its keys in the order they were put in. If you delete a song and put it in again at every request, the first key is always the one to throw away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (s + room))",
+      "space": "O(s · room)",
+      "summary": "Write down for each song when it was last asked for, and search all songs of a full shop for the smallest time at every miss."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · s)",
+      "space": "O(s · room)",
+      "summary": "Keep each shop's songs in the order of their last request, so that the one to throw away is always at the front."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A town on the left, two shops in the middle and the main server on the right. Each request lights up its way, and a table shows which songs each shop keeps. One shop closes for a while and opens again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Both shops are open and empty. Each has room for 2 songs.","hi-Latn":"Dono shops khuli aur khaali hain. Har ek mein 2 gaanon ki jagah hai."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"mute"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"mute"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"mute"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[[null,null],[null,null]],"tones":[[null,null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"-"},{"label":"Time","value":"-"}]},{"caption":{"en":"The town asks for Rang. Shop 0 fetches it: 20 + 200 = 220 ms.","hi-Latn":"Town Rang maangta hai. Shop 0 use laati hai: 20 + 200 = 220 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"second"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"second"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang",null],[null,null]],"tones":[["second",null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"miss","tone":"second"},{"label":"Time","value":"220 ms","tone":"second"}]},{"caption":{"en":"The town asks for Dhun. Shop 0 fetches it: 20 + 200 = 220 ms.","hi-Latn":"Town Dhun maangta hai. Shop 0 use laati hai: 20 + 200 = 220 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"second"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"second"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Dhun"],[null,null]],"tones":[[null,"second"],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"miss","tone":"second"},{"label":"Time","value":"220 ms","tone":"second"}]},{"caption":{"en":"The town asks for Rang. Shop 0 has it: 20 ms.","hi-Latn":"Town Rang maangta hai. Shop 0 ke paas hai: 20 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Dhun"],[null,null]],"tones":[["good",null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"hit","tone":"good"},{"label":"Time","value":"20 ms","tone":"good"}]},{"caption":{"en":"The town asks for Geet. Shop 0 fetches it: 20 + 200 = 220 ms. Dhun has waited the longest and goes.","hi-Latn":"Town Geet maangta hai. Shop 0 use laati hai: 20 + 200 = 220 ms. Dhun sabse der se ruka tha, wo hat jaata hai."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"second"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"second"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],[null,null]],"tones":[[null,"second"],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"miss","tone":"second"},{"label":"Time","value":"220 ms","tone":"second"}]},{"caption":{"en":"Shop 0 closes. Its songs stay on its shelf.","hi-Latn":"Shop 0 band hoti hai. Uske gaane shelf par rehte hain."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"mute"},{"id":"s0","x":0.5,"y":0.18,"text":"closed","tone":"bad"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"mute"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],[null,null]],"tones":[[null,null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"-"},{"label":"Time","value":"-"}]},{"caption":{"en":"The town asks for Rang. Shop 1 fetches it: 50 + 120 = 170 ms.","hi-Latn":"Town Rang maangta hai. Shop 1 use laati hai: 50 + 120 = 170 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"closed","tone":"bad"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"main"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"second"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"mute"},{"from":"t","to":"s1","text":"50","tone":"main"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"second"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],["Rang",null]],"tones":[[null,null],["second",null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"miss","tone":"second"},{"label":"Time","value":"170 ms","tone":"second"}]},{"caption":{"en":"The town asks for Rang. Shop 1 has it: 50 ms.","hi-Latn":"Town Rang maangta hai. Shop 1 ke paas hai: 50 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"closed","tone":"bad"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"main"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"mute"},{"from":"t","to":"s1","text":"50","tone":"main"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],["Rang",null]],"tones":[[null,null],["good",null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"hit","tone":"good"},{"label":"Time","value":"50 ms","tone":"good"}]},{"caption":{"en":"Shop 0 opens again, with the songs it had before.","hi-Latn":"Shop 0 phir khulti hai, unhi gaanon ke saath jo pehle the."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"mute"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"mute"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"mute"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],["Rang",null]],"tones":[[null,null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"-"},{"label":"Time","value":"-"}]},{"caption":{"en":"The town asks for Rang. Shop 0 has it: 20 ms.","hi-Latn":"Town Rang maangta hai. Shop 0 ke paas hai: 20 ms."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"mute"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"mute"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Geet"],["Rang",null]],"tones":[["good",null],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"hit","tone":"good"},{"label":"Time","value":"20 ms","tone":"good"}]},{"caption":{"en":"The town asks for Dhun. Shop 0 fetches it: 20 + 200 = 220 ms. Geet has waited the longest and goes.","hi-Latn":"Town Dhun maangta hai. Shop 0 use laati hai: 20 + 200 = 220 ms. Geet sabse der se ruka tha, wo hat jaata hai."},"panels":[{"type":"net","nodes":[{"id":"t","x":0.02,"y":0.5,"text":"town","tone":"main"},{"id":"s0","x":0.5,"y":0.18,"text":"shop 0","tone":"main"},{"id":"s1","x":0.5,"y":0.82,"text":"shop 1","tone":"mute"},{"id":"o","x":0.98,"y":0.5,"text":"main","tone":"second"}],"edges":[{"from":"t","to":"s0","text":"20","tone":"main"},{"from":"t","to":"s1","text":"50","tone":"mute"},{"from":"s0","to":"o","text":"200","tone":"second"},{"from":"s1","to":"o","text":"120","tone":"mute"}],"title":{"en":"The way of the request, in ms","hi-Latn":"Request ka raasta, ms mein"}},{"type":"cells","rows":[["Rang","Dhun"],["Rang",null]],"tones":[[null,"second"],[null,null]],"rowNames":["shop 0","shop 1"],"colNames":["place 1","place 2"],"title":{"en":"Songs kept","hi-Latn":"Rakhe hue gaane"}}],"readouts":[{"label":{"en":"Answer","hi-Latn":"Jawab"},"value":"miss","tone":"second"},{"label":"Time","value":"220 ms","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a cache throw away the song that was unused longest without a search?",
+    "back": "Keep the songs in the order of their last request. Every request moves its song to the end, so the front is always the one to throw away. A JavaScript `Map` does this with delete and set."
+  },
+  "related": [
+    "web-is-yesterdays-price-list-fresh",
+    "web-remember-the-address-for-a-while",
+    "web-shelf-shared-by-the-colony",
+    "web-parcel-through-the-hops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ki dukaan se film ke gaane",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m`, `s`, `room` aur `q` hain. Phir `m` lines aati hain, har ek mein `s` delays, aur ek line mein `origin` ke `s` numbers. Phir `q` events hain, ek line mein ek: `get town song`, `open shop` ya `close shop`. Towns aur shops `0` se gine jaate hain.",
+      "output_format": "Har `get` ke liye ek line: shop, `hit` ya `miss`, aur ms mein time, ya saari shops band hon to sirf `closed`.",
+      "constraints": "- `1 ≤ m ≤ 50`\n- `1 ≤ s ≤ 20`\n- `1 ≤ room ≤ 30000`\n- `1 ≤ q ≤ 60000`, kam se kam ek `get` ke saath\n- `1 ≤ delay, origin ≤ 1000`\n- `1 ≤ song ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai; saari shops band hon to closed print hota hai aur kuch nahi badalta.",
+        "ties": "Barabar delay wali khuli shops mein chhota number jeetta hai."
+      },
+      "hints": [
+        "Shop chunna aur ek shop ke gaanon ko sambhaalna do alag kaam hain. Inmein se kaunsa gaane par depend karta hai?",
+        "Shops zyada se zyada 20 hain, to har request par sabko dekh sakte ho. Ek shop ke gaane 30000 tak ho sakte hain, isliye wahan sabse der se ruka gaana bina dhoondhe milna chahiye.",
+        "JavaScript ka `Map` apni keys ko usi kram mein deta hai jisme wo daali gayi thi. Har request par gaana delete karke phir se daalo, to pehli key hamesha wahi hai jise hataana hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gaane ke saath likho ki wo aakhri baar kab maanga gaya, aur bhari shop mein har miss par saare gaanon mein sabse chhota time dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shop ke gaane unki aakhri request ke kram mein rakho, taaki hataane wala gaana hamesha sabse aage ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Town 0 ke sabse paas shop 0 hai: pehle 20 + 200, phir gaana wahan hai. Town 1 ke sabse paas shop 1 hai, jo gaana 7 apne liye laati hai: 30 + 100. Shop 0 band ho to town 0 shop 1 par jaata hai. Uske paas gaana 7 hai par gaana 8 nahi."
+            },
+            {
+              "explanation": "Do gaanon ki jagah hai. Jab gaana 3 aata hai, gaana 2 gaane 1 se zyada der se ruka hai, isliye 2 hataya jaata hai. Gaana 1 abhi bhi hai, gaana 2 phir se laana padta hai. Ant mein akeli shop band hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek town, beech mein do shops aur daayein main server. Har request ka raasta chamakta hai, aur ek table dikhati hai ki har shop kaunse gaane rakhti hai. Ek shop kuch der ke liye band hoti hai aur phir khulti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Cache sabse der se use na hue gaane ko bina dhoondhe kaise hataati hai?",
+        "back": "Gaanon ko unki aakhri request ke kram mein rakho. Har request apne gaane ko ant mein le jaati hai, isliye sabse aage wala hi hataane wala hai. JavaScript ka `Map` ye delete aur set se kar deta hai."
+      }
+    }
+  }
+}

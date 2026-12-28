@@ -1,0 +1,1216 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-library-book-finder",
+  "version": 1,
+  "title": "The library's book finder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "accessibility"
+    ],
+    "patterns": [
+      "combobox",
+      "stale-responses",
+      "discriminated-union"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public ideas of the combobox pattern and of dropping late answers are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Components for everyone",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Type a short text and go on at once. Which answer arrives last, and what should the page do with it?",
+    "Typing, Escape and reserving all change the text. Let all three go through one function that says: everything asked before is old now.",
+    "Give each change a number and remember the newest one outside the drawing. An answer or a failure may change the page only if its number is still the newest."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "reserved-list.tsx",
+        "content": {
+          "$file": "start/reserved-list.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "finder.tsx",
+        "content": {
+          "$file": "start/finder.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "finder.tsx",
+      "content": {
+        "$file": "reference/finder.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "any-answer",
+      "why": "Only asks whether the field is empty, so the slow answer for a short text replaces the books of the newest one.",
+      "files": [
+        {
+          "path": "finder.tsx",
+          "content": {
+            "$file": "wrong/any-answer/finder.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-failure",
+      "why": "Drops old answers but not old failures, so the failure of `atlas` closes the list of `atlas of`.",
+      "files": [
+        {
+          "path": "finder.tsx",
+          "content": {
+            "$file": "wrong/late-failure/finder.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reset-forgets",
+      "why": "Emptying the field does not make the last search old, so its answer opens the list under an empty field.",
+      "files": [
+        {
+          "path": "finder.tsx",
+          "content": {
+            "$file": "wrong/reset-forgets/finder.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "active-kept",
+      "why": "Keeps the active place when the text changes, so `Enter` reserves a book that nobody picked.",
+      "files": [
+        {
+          "path": "finder.tsx",
+          "content": {
+            "$file": "wrong/active-kept/finder.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Find a book and reserve it by keyboard",
+        "hg": "Keyboard se book dhoondho aur reserve karo"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "the"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 3
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "3 books found"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "listbox"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-controls",
+          "is": "books"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "absent": true,
+          "say": {
+            "en": "No option should be active now: aria-activedescendant should be absent.",
+            "hg": "Abhi koi option active nahi hona chahiye: aria-activedescendant nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "is": "book-b3"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#book-b3"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"option\"][aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one option should have aria-selected=\"true\".",
+            "hg": "Theek ek option par aria-selected=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "combobox"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reserved li"
+          },
+          "has": "The Last Ferry"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list of books should be closed now.",
+            "hg": "Books ki list abhi band honi chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Reserved: The Last Ferry"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-answer",
+      "hidden": false,
+      "title": {
+        "en": "The slow answer for r comes last",
+        "hg": "r ka dheema jawab sabse baad me aata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "river"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 books found"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2,
+          "say": {
+            "en": "Only the 2 books for river should be listed. A late answer for a shorter text must be dropped.",
+            "hg": "Sirf river ki 2 books list me honi chahiye. Chhote text ka der se aaya jawab chhod do."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 books found"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "option",
+            "nth": 0
+          },
+          "has": "River Songs"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "option",
+            "nth": 1
+          },
+          "has": "Riverside Cricket"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "hidden": false,
+      "title": {
+        "en": "The status line tells what happens",
+        "hg": "Status line batati hai kya ho raha hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Type a title or a writer"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "k"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Searching…"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "6 books found"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "kites",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 book found"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 1
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "zebra",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "No book found for zebra"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list of books should be closed now.",
+            "hg": "Books ki list abhi band honi chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Type a title or a writer"
+        }
+      ]
+    },
+    {
+      "id": "failure",
+      "hidden": false,
+      "title": {
+        "en": "A failed search, and going on",
+        "hg": "Fail hui search, aur aage badhna"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "atlas"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "The search failed. Change the text to try again."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list of books should be closed now.",
+            "hg": "Books ki list abhi band honi chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "tara",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 books found"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "listbox"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "click",
+      "hidden": false,
+      "title": {
+        "en": "A click reserves and keeps the focus",
+        "hg": "Click se reserve, focus field me"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "river"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "text": "Riverside Cricket"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reserved li"
+          },
+          "has": "Riverside Cricket"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "combobox"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Reserved: Riverside Cricket"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "kabir"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "option",
+            "text": "Old Forts"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 2
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reserved li",
+            "nth": 1
+          },
+          "has": "Old Forts, New Roads"
+        }
+      ]
+    },
+    {
+      "id": "old-failure",
+      "hidden": true,
+      "title": {
+        "en": "An old failure changes nothing",
+        "hg": "Purana failure kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "atlas of"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 book found"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 book found",
+          "say": {
+            "en": "The late failure of atlas must not replace the answer for atlas of.",
+            "hg": "atlas ka der se aaya failure atlas of ke jawab ko na hataye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "listbox"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "option"
+          },
+          "has": "Atlas of Monsoon Clouds"
+        }
+      ]
+    },
+    {
+      "id": "emptied",
+      "hidden": true,
+      "title": {
+        "en": "Nothing opens once the field is emptied",
+        "hg": "Field khaali hone ke baad kuch nahi khulta"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "r"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list opened again: an old answer arrived after the field was emptied.",
+            "hg": "List phir khul gayi: field khaali hone ke baad purana jawab aa gaya."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Type a title or a writer"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "m"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Slow answers now"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list opened again: an old answer arrived after the field was emptied.",
+            "hg": "List phir khul gayi: field khaali hone ke baad purana jawab aa gaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Type a title or a writer"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "tara"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "listbox"
+          },
+          "say": {
+            "en": "The list of books should be closed now.",
+            "hg": "Books ki list abhi band honi chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "combobox"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arrows",
+      "hidden": true,
+      "title": {
+        "en": "Arrows pass through none, and a new text starts there",
+        "hg": "Arrows koi nahi se guzarte hain, naya text wahin se shuru"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "meera"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "is": "book-b5"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "absent": true,
+          "say": {
+            "en": "No option should be active now: aria-activedescendant should be absent.",
+            "hg": "Abhi koi option active nahi hona chahiye: aria-activedescendant nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "is": "book-b3"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "absent": true,
+          "say": {
+            "en": "No option should be active now: aria-activedescendant should be absent.",
+            "hg": "Abhi koi option active nahi hona chahiye: aria-activedescendant nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "is": "book-b5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "tara",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 books found"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "absent": true,
+          "say": {
+            "en": "No option should be active now: aria-activedescendant should be absent.",
+            "hg": "Abhi koi option active nahi hona chahiye: aria-activedescendant nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Enter with no active option should reserve nothing.",
+            "hg": "Koi option active na ho to Enter kuch reserve na kare."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": "tara"
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": true,
+      "title": {
+        "en": "A reserved book cannot be taken again",
+        "hg": "Reserved book dobara nahi li ja sakti"
+      },
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "kabir"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Reserved: Stories from the Night Train"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Title or writer"
+          },
+          "text": "kabir"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "option"
+          },
+          "is": 2
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#book-b6"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#book-b6"
+          },
+          "has": "Reserved"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#book-b10"
+          },
+          "lacks": "Reserved"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "combobox"
+          },
+          "name": "aria-activedescendant",
+          "is": "book-b6"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "value",
+          "on": {
+            "role": "combobox"
+          },
+          "is": "kabir"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "listbox"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#book-b6"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 1
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#reserved li"
+          },
+          "is": 2
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reserved li",
+            "nth": 1
+          },
+          "has": "Old Forts, New Roads"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A field asks a server at every letter. How do you keep a late answer from replacing a newer one?",
+    "back": "Give every change of the text a number and keep the newest in a ref. Books and failures are shown only if their number is still the newest; emptying the field counts as a change too."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka book finder",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek chhota text likho aur turant aage likhte raho. Kaunsa jawab sabse aakhir me aata hai, aur page uska kya kare?",
+        "Likhna, Escape aur reserve karna, teeno text badalte hain. Teeno ko ek hi function se jaane do jo kahe: pehle jo poocha tha wo ab purana hai.",
+        "Har badlav ko ek number do aur sabse naya number drawing ke bahar yaad rakho. Jawab ya failure page ko tabhi badle jab uska number ab bhi sabse naya ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek field har letter par server se poochta hai. Der se aaya jawab naye jawab ki jagah na le, ye kaise karoge?",
+        "back": "Text ke har badlav ko number do aur sabse naya ref me rakho. Books aur failures tabhi dikhao jab unka number ab bhi sabse naya ho; field khaali karna bhi ek badlav hai."
+      }
+    }
+  }
+}

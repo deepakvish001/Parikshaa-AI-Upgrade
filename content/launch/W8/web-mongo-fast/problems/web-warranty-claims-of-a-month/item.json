@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-warranty-claims-of-a-month",
+  "version": 1,
+  "title": "The claims of one month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "range-not-function",
+      "match-first",
+      "cursor"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, claims, file, data, meter, checks and editorial; the common ideas of a date range an index can use and of walking a cursor are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Slow queries made fast",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The index is sorted by date. Can it help with a text that is worked out from the date? Ask the other way round: which two moments does the month lie between?",
+    "A name is needed only for claims that are in the file, so first choose, then join. And a claim whose part is gone must live through the join.",
+    "A loop over a cursor holds one batch, not one document. Look up how big the first batch is when you say nothing, and what limits the second. You may choose the size yourself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "claims": [],
+      "parts": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "claims.js",
+        "content": {
+          "$file": "start/claims.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "csv.js",
+        "content": {
+          "$file": "start/csv.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "claims.js",
+      "content": {
+        "$file": "reference/claims.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "month-worked-out",
+      "why": "Chooses the brand first, but still makes a text of each date. The index can only help with the brand, so every claim that brand ever had is looked at.",
+      "files": [
+        {
+          "path": "claims.js",
+          "content": {
+            "$file": "wrong/month-worked-out/claims.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-of-greenwich",
+      "why": "Lets the month begin at midnight UTC, half past five in the morning at the shop. What was closed late at night goes into the wrong month.",
+      "files": [
+        {
+          "path": "claims.js",
+          "content": {
+            "$file": "wrong/month-of-greenwich/claims.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "batches-by-default",
+      "why": "Walks the cursor but says nothing about its batches. The first holds 101 claims, and the second all the rest of the month.",
+      "files": [
+        {
+          "path": "claims.js",
+          "content": {
+            "$file": "wrong/batches-by-default/claims.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-part-no-claim",
+      "why": "Opens the joined list with a plain $unwind, so a claim whose part is no longer kept falls out of the file, and nobody pays for it.",
+      "files": [
+        {
+          "path": "claims.js",
+          "content": {
+            "$file": "wrong/no-part-no-claim/claims.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "four-lines",
+      "hidden": false,
+      "title": {
+        "en": "A brand with few claims",
+        "hg": "Kam claims wala brand"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Bajaj&month=2025-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\nW-1462,2025-12-01,Bikash Das,Charging board 14,275\nW-2099,2025-12-08,Farida Shaikh,Battery 3,550\nW-1202,2025-12-15,Tenzin Dolma,Folder display 9,825\nW-1839,2025-12-22,\"Ramesh \"\"Appu\"\" Gowda\",Battery 15,1100\nW-2476,2025-12-29,Joseph D'Souza,Mixer jar 4,375\n"
+        }
+      ]
+    },
+    {
+      "id": "few-looked-at-few-held",
+      "hidden": false,
+      "title": {
+        "en": "216 lines: few claims looked at, never more than 100 in the hand",
+        "hg": "216 lines: kam claims dekhe, haath me kabhi 100 se zyada nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=2026-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "has": "claim,day,customer,part,amount\nW-2425,2026-02-01,Farida Shaikh,Charging board 10,150\nW-2432,2026-02-01,Joseph D'Souza,Battery 11,175\nW-2439,2026-02-01,Harpreet Kaur,Mixer jar 12,200\nW-2460,2026-02-01,Bikash Das,Battery 15,275\nW-2467,2026-02-01,\"Ramesh \"\"Appu\"\" Gowda\",Mixer jar 16,300\nW-2474,2026-02-01,Lalrinpuii,Folder display 17,325\nW-2495,2026-02-01,Harpreet Kaur,Battery 3,400\nW-2502,2026-02-01,Tenzin Dolma,Mixer jar 4,425\nW-2509,2026-02-02,\"Iyer, Meenakshi\",Folder display 5,450\nW-2530,2026-02-02,Lalrinpuii,Mixer jar 8,525\nW-1003,2026-02-02,Farida Shaikh,Folder display 9,550\nW-1010,2026-02-02,Joseph D'Souza,Charging board 10,575\n"
+        },
+        {
+          "expect": "body",
+          "has": "W-2011,2026-02-13,Farida Shaikh,Folder display 17,150\nW-2018,2026-02-13,Joseph D'Souza,Folder display 1,175\nW-2025,2026-02-13,Harpreet Kaur,Charging board 2,200\nW-2046,2026-02-13,Bikash Das,Folder display 5,275\nW-2053,2026-02-13,\"Ramesh \"\"Appu\"\" Gowda\",Charging board 6,300\nW-2060,2026-02-13,Lalrinpuii,Battery 7,325\nW-2081,2026-02-14,Harpreet Kaur,Charging board 10,400\nW-2088,2026-02-14,Tenzin Dolma,Battery 11,425\nW-2095,2026-02-14,\"Iyer, Meenakshi\",Mixer jar 12,450\nW-2116,2026-02-14,Lalrinpuii,Battery 15,525\nW-2123,2026-02-14,Farida Shaikh,Mixer jar 16,550\nW-2130,2026-02-14,Joseph D'Souza,Folder display 17,575\n"
+        },
+        {
+          "expect": "body",
+          "has": "W-1772,2026-02-27,Joseph D'Souza,Battery 15,775\nW-1779,2026-02-27,Harpreet Kaur,Mixer jar 16,800\nW-1786,2026-02-27,Tenzin Dolma,Folder display 17,825\nW-1807,2026-02-28,\"Ramesh \"\"Appu\"\" Gowda\",Battery 3,900\nW-1814,2026-02-28,Lalrinpuii,Mixer jar 4,925\nW-1821,2026-02-28,Farida Shaikh,Folder display 5,950\nW-1842,2026-02-28,Tenzin Dolma,Mixer jar 8,1025\nW-1849,2026-02-28,\"Iyer, Meenakshi\",Folder display 9,1050\nW-1856,2026-02-28,Bikash Das,Charging board 10,1075\nW-1877,2026-02-28,Farida Shaikh,Folder display 13,150\nW-1884,2026-02-28,Joseph D'Souza,Charging board 14,175\nW-1891,2026-02-28,Harpreet Kaur,Battery 15,200\n"
+        },
+        {
+          "expect": "body",
+          "has": "\n",
+          "times": 217
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 442,
+          "say": {
+            "en": "The file has 216 lines. With the parts joined to them, at most 442 documents may be looked at, and there were more.",
+            "hg": "File me 216 lines hain. Unse jude parts milakar zyada se zyada 442 documents dekhe ja sakte hain, aur usse zyada dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.held",
+          "max": 100,
+          "say": {
+            "en": "The program held more than 100 claims at one time.",
+            "hg": "Program ne ek waqt me 100 se zyada claims pakde rakhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 20,
+          "say": {
+            "en": "The file took more than 20 trips to the database.",
+            "hg": "File me database ke 20 se zyada chakkar lage."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-a-month",
+      "hidden": false,
+      "title": {
+        "en": "What is not a month",
+        "hg": "Jo mahina hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=2026-13"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=2026-2"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=feb"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=2026-00"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Bajaj&month=2025-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "round-midnight",
+      "hidden": true,
+      "title": {
+        "en": "Claims round midnight, the turn of the year, and parts no longer kept",
+        "hg": "Aadhi raat ke claims, saal ka badalna, aur parts jo ab nahi rakhe jaate"
+      },
+      "seed": {
+        "claims": [
+          {
+            "_id": "W-9",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2026-02-28T18:30:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-4",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2026-02-28T18:29:59.999Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-3",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2026-01-31T18:30:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-2",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2026-01-31T18:29:59.999Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-8",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2025-12-31T18:29:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-7",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2025-12-31T18:30:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-6",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2025-12-05T06:00:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "W-5",
+            "brand": "Nokia",
+            "closedOn": {
+              "$date": "2025-11-30T18:30:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "X-3",
+            "brand": "Oppo",
+            "closedOn": {
+              "$date": "2026-02-03T06:00:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "X-2",
+            "brand": "Oppo",
+            "closedOn": {
+              "$date": "2026-02-02T06:00:00Z"
+            },
+            "customer": "Patel, Kiran",
+            "part": "P-77",
+            "amount": 400
+          },
+          {
+            "_id": "X-1",
+            "brand": "Oppo",
+            "closedOn": {
+              "$date": "2026-02-02T06:00:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-1",
+            "amount": 400
+          },
+          {
+            "_id": "X-4",
+            "brand": "Oppo",
+            "closedOn": {
+              "$date": "2026-02-04T06:00:00Z"
+            },
+            "customer": "Zoya Mir",
+            "part": "P-78",
+            "amount": 400
+          }
+        ],
+        "parts": [
+          {
+            "_id": "P-1",
+            "name": "Keypad"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Nokia&month=2026-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\nW-3,2026-02-01,Zoya Mir,Keypad,400\nW-4,2026-02-28,Zoya Mir,Keypad,400\n"
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Nokia&month=2025-12"
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\nW-5,2025-12-01,Zoya Mir,Keypad,400\nW-6,2025-12-05,Zoya Mir,Keypad,400\nW-8,2025-12-31,Zoya Mir,Keypad,400\n"
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Nokia&month=2026-01"
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\nW-7,2026-01-01,Zoya Mir,Keypad,400\nW-2,2026-01-31,Zoya Mir,Keypad,400\n"
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Oppo&month=2026-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\nX-1,2026-02-02,Zoya Mir,Keypad,400\nX-2,2026-02-02,\"Patel, Kiran\",,400\nX-3,2026-02-03,Zoya Mir,Keypad,400\nX-4,2026-02-04,Zoya Mir,,400\n"
+        }
+      ]
+    },
+    {
+      "id": "empty-month",
+      "hidden": true,
+      "title": {
+        "en": "A month without claims",
+        "hg": "Bina claims ka mahina"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Vivo&month=2026-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\n"
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The file has 0 lines. With the parts joined to them, at most 10 documents may be looked at, and there were more.",
+            "hg": "File me 0 lines hain. Unse jude parts milakar zyada se zyada 10 documents dekhe ja sakte hain, aur usse zyada dekhe gaye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/claims.csv?brand=Oppo&month=2026-02"
+        },
+        {
+          "expect": "body",
+          "is": "claim,day,customer,part,amount\n"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek mahine ke claims",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Index date se sorted hai. Date se banaye gaye text me kya wo madad kar sakta hai? Ulta poocho: mahina kin do palon ke beech hai?",
+        "Naam sirf un claims ka chahiye jo file me hain, isliye pehle chuno, phir jodo. Aur jis claim ka part ab nahi hai, use jodne ke baad bhi bachna chahiye.",
+        "Cursor par loop ek document nahi, ek batch pakadta hai. Dekho ki kuch na kaho to pehla batch kitna bada hota hai, aur doosre ki limit kya hai. Size tum khud bhi chun sakte ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

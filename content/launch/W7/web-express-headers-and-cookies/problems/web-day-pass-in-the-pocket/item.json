@@ -1,0 +1,689 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-day-pass-in-the-pocket",
+  "version": 1,
+  "title": "A day pass without a login",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "cookies"
+    ],
+    "patterns": [
+      "signed-cookie",
+      "secret-rotation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a signed cookie and of changing a secret in two steps are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Headers and cookies",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask of each fact (the rides, the phone, which pass it is): may others read it, and does it change? That tells where it lives.",
+    "A signature shows who wrote a cookie, not when. So the cookie should hold only something that stays the same for the whole day and tells a reader nothing.",
+    "Let one function stand before both later routes: it finds the pass by a signed random id, clears the cookie if there is none, and otherwise sends the cookie again. `cookie-parser` accepts a list of secrets."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "COOKIE_SECRETS": "kept-in-the-new-drawer,kept-in-the-old-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "day-pass.js",
+        "content": {
+          "$file": "start/day-pass.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cookie-desk.js",
+        "content": {
+          "$file": "start/cookie-desk.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "day-pass.js",
+      "content": {
+        "$file": "reference/day-pass.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "rides-in-the-cookie",
+      "why": "Keeps the rides left in the signed cookie, so an older copy brings used rides back.",
+      "files": [
+        {
+          "path": "day-pass.js",
+          "content": {
+            "$file": "wrong/rides-in-the-cookie/day-pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsigned-is-fine-too",
+      "why": "Falls back to the unsigned cookie, so one written by hand is a pass.",
+      "files": [
+        {
+          "path": "day-pass.js",
+          "content": {
+            "$file": "wrong/unsigned-is-fine-too/day-pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-is-the-id",
+      "why": "Uses the phone number as the id: the cookie is signed, and anyone can read the number in it.",
+      "files": [
+        {
+          "path": "day-pass.js",
+          "content": {
+            "$file": "wrong/phone-is-the-id/day-pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-signed-anew",
+      "why": "Accepts a cookie signed with an old secret and leaves it so: it dies when that secret is taken away.",
+      "files": [
+        {
+          "path": "day-pass.js",
+          "content": {
+            "$file": "wrong/never-signed-anew/day-pass.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "buy-and-ride",
+      "hidden": false,
+      "title": {
+        "en": "A pass is bought, one ride is used",
+        "hg": "Pass kharida, ek ride kharch hui"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9829012345"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 4,
+            "phoneEnds": "2345"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "dayPass="
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Max-Age=86400"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 3,
+            "phoneEnds": "2345"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 3,
+            "phoneEnds": "2345"
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-and-no-more",
+      "hidden": false,
+      "title": {
+        "en": "Four rides, then 409",
+        "hg": "Chaar rides, phir 409"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "982901234"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9414055210"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 0,
+            "phoneEnds": "5210"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 0,
+            "phoneEnds": "5210"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-changed-cookie",
+      "hidden": false,
+      "title": {
+        "en": "A changed cookie: 401, and it is cleared",
+        "hg": "Badli hui cookie: 401, aur wo hat jaati hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9829012345"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cookie-desk/change"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass",
+          "is": null,
+          "say": {
+            "en": "The browser still has the changed cookie after the 401. Does the answer clear it, with the same path?",
+            "hg": "401 ke baad bhi badli hui cookie browser me hai. Kya jawab use usi path ke saath hataata hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-secret",
+      "hidden": false,
+      "title": {
+        "en": "Signed with the old secret: good, and signed anew",
+        "hg": "Purane secret se signed: sahi hai, aur naye se sign hoti hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9829012345"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cookie-desk/sign-with-last"
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass.signedWith",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 4,
+            "phoneEnds": "2345"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass.signedWith",
+          "is": 1,
+          "say": {
+            "en": "The cookie is still signed with the old secret. The answer should have sent it again, signed with the first one.",
+            "hg": "Cookie ab bhi purane secret se signed hai. Jawab ko use pehle secret se sign karke dobara bhejna tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-older-copy",
+      "hidden": true,
+      "title": {
+        "en": "An older copy brings no ride back",
+        "hg": "Purani copy se ride wapas nahi aati"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9829012345"
+          },
+          "save": {
+            "first": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides",
+          "headers": {
+            "cookie": "{{first}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides",
+          "headers": {
+            "cookie": "{{first}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 2,
+            "phoneEnds": "2345"
+          },
+          "say": {
+            "en": "The first cookie was sent twice, and the second ride was not counted from what was left.",
+            "hg": "Pehli cookie do baar bheji gayi, aur doosri ride bachi hui rides me se nahi kati."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/day-pass",
+          "headers": {
+            "cookie": "{{first}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 2,
+            "phoneEnds": "2345"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-can-be-read",
+      "hidden": true,
+      "title": {
+        "en": "No phone number in the cookie, and no pass without a signature",
+        "hg": "Cookie me phone number nahi, aur signature ke bina pass nahi"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "7737204918"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass.signedWith",
+          "is": 1
+        },
+        {
+          "expect": "body",
+          "lacks": "7737204918",
+          "say": {
+            "en": "The phone number can be read in the cookie. A signature hides nothing.",
+            "hg": "Cookie me phone number padha ja sakta hai. Signature kuch chhupata nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cookie-desk/unsign"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The cookie had no signature, so anyone can write such a one. It must get 401.",
+            "hg": "Cookie par signature nahi tha, aisi koi bhi likh sakta hai. Use 401 milna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "three-secrets",
+      "hidden": true,
+      "title": {
+        "en": "Three secrets, and a pass nobody knows",
+        "hg": "Teen secrets, aur ek anjaan pass"
+      },
+      "cookies": true,
+      "env": {
+        "COOKIE_SECRETS": "hung-up-in-march,hung-up-in-february,hung-up-in-january"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9414055210"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cookie-desk/sign-with-last"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass/rides"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 3,
+            "phoneEnds": "5210"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass.signedWith",
+          "is": 1
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/cookie-desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.dayPass",
+          "is": null
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/day-pass",
+          "json": {
+            "phone": "9829012345"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/day-pass"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ridesLeft": 4,
+            "phoneEnds": "2345"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-counter-shift-open-close",
+    "web-lost-and-found-desk"
+  ],
+  "revision_card": {
+    "front": "What does a signed cookie promise, and what not? What do you put into it?",
+    "back": "It was written by us and not changed. It can still be read, and an older copy sent again. So: only a random id; what is private or changes stays on the server."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina login ka day pass",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har baat ke baare me poochho (rides, phone, ye kaun sa pass hai): kya doosre ise padh sakte hain, aur kya ye badalti hai? Isi se pata chalega ki wo kahan rahegi.",
+        "Signature batata hai ki cookie kisne likhi, kab likhi ye nahi. Isliye cookie me sirf wo cheez ho jo poore din same rahe aur padhne wale ko kuch na bataye.",
+        "Baad ke dono routes se pehle ek function lagao: wo signed random id se pass dhoondhe, na mile to cookie hataye, warna cookie dobara bheje. `cookie-parser` secrets ki list bhi leta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Signed cookie kya pakka karti hai, aur kya nahi? Usme kya rakhoge?",
+        "back": "Use hamne likha aur kisi ne badla nahi. Phir bhi use padha ja sakta hai, aur purani copy dobara bheji ja sakti hai. Isliye: sirf ek random id; jo niji hai ya badalta hai wo server par."
+      }
+    }
+  }
+}

@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-cover-scan-for-the-listing",
+  "version": 1,
+  "title": "A cover scan for the listing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "raw-body-upload",
+      "file-signature"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of telling a file's kind by its first bytes is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The phone tells a name, a type and sometimes a length. Which of these can you find out for yourself from the bytes?",
+    "Express can collect a body as bytes, with a top that it also counts while they come in. Tell it to take every type, not only its usual one.",
+    "First read, then find the kind from the first twelve bytes, then make a name that needs no memory, with an ending from the kind, and only then write. Going over the top arrives as an error in a function with four parameters."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "covers.js",
+        "content": {
+          "$file": "start/covers.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "covers.js",
+      "content": {
+        "$file": "reference/covers.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trusts-the-length",
+      "why": "Tests only the `Content-Length` header, so a chunked body of any size is taken.",
+      "files": [
+        {
+          "path": "covers.js",
+          "content": {
+            "$file": "wrong/trusts-the-length/covers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "riff-is-enough",
+      "why": "Takes everything that begins with `RIFF` for a WebP picture, a `.wav` sound too.",
+      "files": [
+        {
+          "path": "covers.js",
+          "content": {
+            "$file": "wrong/riff-is-enough/covers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-from-one",
+      "why": "Names the files by a counter in memory, so after a restart a new cover is written over an old one.",
+      "files": [
+        {
+          "path": "covers.js",
+          "content": {
+            "$file": "wrong/counts-from-one/covers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-first",
+      "why": "Writes the body to the disk and looks at it afterwards; what is refused stays in the folder.",
+      "files": [
+        {
+          "path": "covers.js",
+          "content": {
+            "$file": "wrong/writes-first/covers.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-gif-and-back",
+      "hidden": false,
+      "title": {
+        "en": "A cover goes up and comes back",
+        "hg": "Cover upar jaata hai aur wapas aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF89a front of the book",
+          "save": {
+            "name": "$.name",
+            "at": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "{{name}}",
+            "type": "image/gif",
+            "bytes": 24
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/covers/{{name}}"
+        },
+        {
+          "do": "request",
+          "path": "{{at}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/gif"
+        },
+        {
+          "expect": "body",
+          "is": "GIF89a front of the book"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "bytes-not-words",
+      "hidden": false,
+      "title": {
+        "en": "The bytes count, not the phone's words",
+        "hg": "Bytes maayne rakhte hain, phone ki baat nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif",
+            "x-file-name": "front.gif"
+          },
+          "body": "%PDF-1.7 a scan of the cover",
+          "save": {
+            "at": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": "application/pdf",
+          "at": "$.type"
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "lacks": "front"
+        },
+        {
+          "do": "request",
+          "path": "{{at}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/pdf"
+        },
+        {
+          "expect": "body",
+          "is": "%PDF-1.7 a scan of the cover"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "body": "RIFF1234WEBPVP8 back cover",
+          "save": {
+            "at": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": "image/webp",
+          "at": "$.type"
+        },
+        {
+          "do": "request",
+          "path": "{{at}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/webp"
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": false,
+      "title": {
+        "en": "Refused, and nothing is left behind",
+        "hg": "Mana, aur peeche kuch nahi bachta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "Front cover, slightly torn"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": ""
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too big"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "Something is left on the disk after a refused body.",
+            "hg": "Mana ki hui body ke baad disk par kuch reh gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF87a an old scan"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "at-the-limit",
+      "hidden": true,
+      "files": {
+        "settings.js": "import path from \"node:path\";\n\nexport const LIMIT = 64;\nexport const folder = path.resolve(\"covers\");\n"
+      },
+      "title": {
+        "en": "Exactly the limit, and one byte more",
+        "hg": "Theek limit, aur ek byte zyada"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": 64,
+          "at": "$.bytes"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too big"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "image/gif"
+          },
+          "body": "GIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "image/gif"
+          },
+          "body": "GIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too big"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2,
+          "say": {
+            "en": "Something is left on the disk after a refused body.",
+            "hg": "Mana ki hui body ke baad disk par kuch reh gaya hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "look-alikes",
+      "hidden": true,
+      "title": {
+        "en": "Files that only look like a cover",
+        "hg": "Files jo bas cover jaisi dikhti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/webp"
+          },
+          "body": "RIFF1234WAVEfmt a song"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/gif"
+          },
+          "body": "GIF88a not a gif"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "application/pdf"
+          },
+          "body": "see %PDF-1.7"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "headers": {
+            "content-type": "image/webp"
+          },
+          "body": "RIFF"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a cover"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "Something is left on the disk after a refused body.",
+            "hg": "Mana ki hui body ke baad disk par kuch reh gaya hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "Old covers stay as they were after a restart",
+        "hg": "Restart ke baad purane cover waise hi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "body": "GIF89a Godan",
+          "save": {
+            "name": "$.name",
+            "at": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "body": "GIF89a Rail exam guide"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "not": "{{name}}",
+          "say": {
+            "en": "After the restart a new cover got an old cover's name.",
+            "hg": "Restart ke baad naye cover ko purane cover ka naam mil gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{at}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "image/gif"
+        },
+        {
+          "expect": "body",
+          "is": "GIF89a Godan"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "other-names",
+      "hidden": true,
+      "title": {
+        "en": "The same cover twice, and names of nobody",
+        "hg": "Wahi cover do baar, aur aise naam jo kisi ke nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "body": "GIF89a same",
+          "save": {
+            "name": "$.name"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/covers",
+          "body": "GIF89a same"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "not": "{{name}}"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "path": "/covers/nothing.gif"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such cover"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/covers/..%2fsettings.js"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such cover"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Listing ke liye cover ka scan",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Phone naam, type aur kabhi-kabhi length batata hai. Inme se kya aap bytes se khud pata kar sakte ho?",
+        "Express body ko bytes me jama kar sakta hai, ek had ke saath jise wo bytes aate waqt bhi ginta hai. Use har type lene ko kaho, sirf uska apna aam type nahi.",
+        "Pehle padho, phir pehle barah bytes se type pata karo, phir aisa naam banao jise yaad na rakhna pade, ending type se lo, aur tab jaakar likho. Had paar hona char parameters wale function me error bankar aata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,629 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-book-wish-box",
+  "version": 1,
+  "title": "The wish box for new books",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "request-body",
+      "body-limit"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, slow line, files, checks and editorial; the common idea of collecting a request's body and refusing one that is too big is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do it in three steps that know nothing of each other: collect the body, make a wish of the text, answer. Each of the first two can say \"this is not possible\".",
+    "A Hindi letter is three bytes, and a piece ends after five. Keep the pieces as they are, and make text once, at the end. Count bytes while they come, not letters and not what a header promises.",
+    "Buffer.concat joins the list of pieces. When the count passes 500, stop collecting and answer 413, but leave the request open. Put JSON.parse in a try, and ask whether the result is null before you look at its title."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "wishes.js",
+        "content": {
+          "$file": "start/wishes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slow-line.js",
+        "content": {
+          "$file": "start/slow-line.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "wishes.js",
+      "content": {
+        "$file": "reference/wishes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-piece-by-piece",
+      "why": "Makes text of every piece by itself, so a Hindi letter cut between two pieces is broken for good.",
+      "files": [
+        {
+          "path": "wishes.js",
+          "content": {
+            "$file": "wrong/text-piece-by-piece/wishes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-the-length",
+      "why": "Looks only at the header content-length, which a caller may leave out.",
+      "files": [
+        {
+          "path": "wishes.js",
+          "content": {
+            "$file": "wrong/believes-the-length/wishes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-has-no-title",
+      "why": "Takes the title from whatever JSON came, and null has no fields: the server falls.",
+      "files": [
+        {
+          "path": "wishes.js",
+          "content": {
+            "$file": "wrong/null-has-no-title/wishes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hangs-up",
+      "why": "Destroys the request when it is too big, so the line is cut before the 413 is sent.",
+      "files": [
+        {
+          "path": "wishes.js",
+          "content": {
+            "$file": "wrong/hangs-up/wishes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-wishes",
+      "hidden": false,
+      "title": {
+        "en": "Two wishes go into the box",
+        "hg": "Box me do wishes jaati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wishes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "json": {
+            "title": "Train to Kanpur",
+            "author": "Imran Qureshi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Train to Kanpur",
+            "author": "Imran Qureshi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "json": {
+            "author": "Leela Nair",
+            "title": "Boats of Kerala"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/wishes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Train to Kanpur",
+              "author": "Imran Qureshi"
+            },
+            {
+              "id": 2,
+              "title": "Boats of Kerala",
+              "author": "Leela Nair"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-hindi-title",
+      "hidden": false,
+      "title": {
+        "en": "A Hindi title arrives whole",
+        "hg": "Hindi title poora pahunchta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "json": {
+            "title": "गाँव की पुरानी नहर",
+            "author": "सरोज यादव"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "body",
+          "lacks": "�",
+          "say": {
+            "en": "Some letters came out as �. A Hindi letter is three bytes, and the line cuts between them.",
+            "hg": "Kuch letters � ban gaye. Hindi ka letter teen bytes ka hota hai, aur line unke beech me kaat deti hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "गाँव की पुरानी नहर",
+            "author": "सरोज यादव"
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-json",
+      "hidden": false,
+      "title": {
+        "en": "A broken body is refused, and the box goes on",
+        "hg": "Toota body mana hota hai, aur box chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\": \"Half a wi"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "json": {
+            "title": "A whole wish",
+            "author": "Asha"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "too-big",
+      "hidden": false,
+      "title": {
+        "en": "A body that is too big gets 413",
+        "hg": "Bahut bade body ko 413 milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\":\"And then aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"author\":\"Bilal\"}",
+          "say": {
+            "en": "The caller must get a 413. A closed connection is no answer.",
+            "hg": "Bhejne wale ko 413 milna chahiye. Band connection koi jawab nahi hai."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 413,
+          "say": {
+            "en": "The caller must get a 413. A closed connection is no answer.",
+            "hg": "Bhejne wale ko 413 milna chahiye. Band connection koi jawab nahi hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/wishes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "at-the-limit",
+      "hidden": true,
+      "title": {
+        "en": "500 bytes pass, 501 do not",
+        "hg": "500 bytes chalte hain, 501 nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\":\"The long road aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"author\":\"Meera Joshi\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\":\"The long road aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"author\":\"Meera Joshi\"}"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\":\"लंबी कहानीकककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककककa\",\"author\":\"सरोज यादव\"}"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "do": "request",
+          "path": "/wishes"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "no-length-given",
+      "hidden": true,
+      "title": {
+        "en": "Too big, and the caller does not say how long it is",
+        "hg": "Bahut bada, aur bhejne wala lambai nahi batata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"title\":\"On and on aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"author\":\"Chetan\"}"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"title\":\"Short\",\"author\":\"Chetan\"}"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "not-a-wish",
+      "hidden": true,
+      "title": {
+        "en": "JSON that is not a wish",
+        "hg": "JSON jo wish nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "null"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[]"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "7"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\": \"No author\"}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\": 12, \"author\": \"Asha\"}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/wishes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"title\": \"\", \"author\": \"Asha\"}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/wishes"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi kitaabon ka wish box",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ise teen kadam me karo jo ek doosre ke baare me kuch nahi jaante: body jama karo, text se wish banao, jawab do. Pehle do me se har ek keh sakta hai \"ye nahi ho sakta\".",
+        "Hindi ka letter teen bytes ka hota hai, aur tukda paanch ke baad khatam ho jaata hai. Tukdon ko waisa hi rakho, aur text ek hi baar banao, end me. Bytes ko aate-aate gino, letters ko nahi, aur header ke vaade ko bhi nahi.",
+        "Buffer.concat tukdon ki list ko jodta hai. Ginti 500 se aage jaaye to jama karna roko aur 413 do, par request ko khula chhod do. JSON.parse ko try me rakho, aur title dekhne se pehle poocho ki result null to nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

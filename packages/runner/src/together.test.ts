@@ -27,6 +27,7 @@ const cases: Readonly<Record<string, { readonly source: string; readonly inputs:
   "words on stderr": { source: "import sys\nprint(input())\nprint('note', file=sys.stderr)", inputs: ["1", "2"] },
   "an input of a megabyte echoed": { source: "import sys\nsys.stdout.write(sys.stdin.read())", inputs: ["ab\n".repeat(300_000), "z"] },
   "ends before its input is read": { source: "print('done')", inputs: ["q".repeat(900_000), "1"] },
+  "its own source changed, folders left, and the folder shut": { source: "import os\nprint(sorted(os.listdir('.')), len(open('main.py').read()))\nos.makedirs('a/b')\nopen('a/b/c', 'w').close()\nos.chmod('a', 0)\nopen('main.py', 'a').write('#more')\nos.chmod('.', 0o500)", inputs: ["1", "2", "3"] },
   "a file left for the next test": { source: "import os\nprint(os.path.exists('left'))\nopen('left', 'w').close()", inputs: ["1", "2", "3"] },
   "what only the process knows: its own names, a clean start": { source: "import sys\nprint(len(sys.argv), sys.argv[0], __name__, 'json' in sys.modules, sys.flags.isolated, sys.dont_write_bytecode)", inputs: ["", ""] },
   "a crash in the middle": { source: "n = int(input())\nprint(10 // n)", inputs: ["5", "2", "0", "1"] },

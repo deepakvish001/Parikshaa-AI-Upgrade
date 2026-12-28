@@ -1,0 +1,1869 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-entry-bundle",
+  "version": 1,
+  "title": "A school's entries in one bundle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "bulk-requests",
+      "all-or-nothing",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, API, checks and editorial; the common idea of a bulk request with a status for each item is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not judge and save in the same loop. First find a result for every entry without writing anything, then decide what to save.",
+    "Whoever is accepted must be seen by the entries after it. Keep for each event who is in it, begin with the saved ones, and add each good entry at once. Then doubles and last seats need no rule of their own.",
+    "Reading the register and saving take time, and a second bundle may read in between. Let the whole work of one bundle, from reading to saving, begin only when the bundle before it has ended."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meet.json",
+        "content": {
+          "$file": "start/meet.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "both-find-the-seat",
+      "why": "Reads, judges and saves without a line, so two bundles at once both take the last seat.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/both-find-the-seat/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seats-counted-once",
+      "why": "Counts the free seats once, before the bundle, so more athletes get in than there are seats.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/seats-counted-once/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "saves-then-says-no",
+      "why": "Saves the good entries first and looks at ?all=true afterwards, so a refused bundle is half saved.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/saves-then-says-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-every-entry",
+      "why": "Takes it for granted that every entry is an object, so a null in the bundle is a 500 for all.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/believes-every-entry/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "some-good-some-bad",
+      "hidden": false,
+      "title": {
+        "en": "Each entry gets its own result",
+        "hg": "Har entry ka apna result"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Mina Hansda",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Rohit Besra",
+                "event": "chess"
+              },
+              {
+                "athlete": "Parvati Soren"
+              },
+              {
+                "athlete": "Imtiaz Ansari",
+                "event": "long-jump"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207,
+          "say": {
+            "en": "The results differ from entry to entry, so the status of the whole answer is 207.",
+            "hg": "Har entry ka result alag ho sakta hai, isliye poore jawab ka status 207 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "count": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 3,
+              "athlete": "Mina Hansda",
+              "event": "javelin"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].index",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].index",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3]",
+          "is": {
+            "index": 3,
+            "status": 201,
+            "entry": {
+              "id": 4,
+              "athlete": "Imtiaz Ansari",
+              "event": "long-jump"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon",
+            "Mina Hansda",
+            "Imtiaz Ansari"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-it-already",
+      "hidden": false,
+      "title": {
+        "en": "The same athlete twice in one event",
+        "hg": "Ek event me wahi athlete do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Salma Khatoon",
+                "event": "long-jump"
+              },
+              {
+                "athlete": "Salma Khatoon",
+                "event": "archery"
+              },
+              {
+                "athlete": "Etwa Tirkey",
+                "event": "archery"
+              },
+              {
+                "athlete": "Etwa Tirkey",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].index",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1]",
+          "is": {
+            "index": 1,
+            "status": 201,
+            "entry": {
+              "id": 3,
+              "athlete": "Salma Khatoon",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2]",
+          "is": {
+            "index": 2,
+            "status": 201,
+            "entry": {
+              "id": 4,
+              "athlete": "Etwa Tirkey",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].index",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].status",
+          "is": 409,
+          "say": {
+            "en": "This athlete and event came earlier in the same bundle, so the second one is 409.",
+            "hg": "Yahi athlete aur event isi bundle me pehle aa chuka hai, isliye doosra wala 409 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].entry",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon",
+            "Salma Khatoon",
+            "Etwa Tirkey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last-seats",
+      "hidden": false,
+      "title": {
+        "en": "The last seats go to the first",
+        "hg": "Aakhri seats pehle walon ko"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Mina Hansda",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Etwa Tirkey",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Rohit Besra",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Rohit Besra",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 3,
+              "athlete": "Mina Hansda",
+              "event": "javelin"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1]",
+          "is": {
+            "index": 1,
+            "status": 201,
+            "entry": {
+              "id": 4,
+              "athlete": "Etwa Tirkey",
+              "event": "javelin"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].index",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].status",
+          "is": 409,
+          "say": {
+            "en": "Two of the three javelin seats were free, and entries 0 and 1 took them.",
+            "hg": "Javelin ki teen me se do seats khaali thi, aur entry 0 aur 1 ne le li."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3]",
+          "is": {
+            "index": 3,
+            "status": 201,
+            "entry": {
+              "id": 5,
+              "athlete": "Rohit Besra",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon",
+            "Mina Hansda",
+            "Etwa Tirkey",
+            "Rohit Besra"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "hidden": false,
+      "title": {
+        "en": "With ?all=true: all or nothing",
+        "hg": "?all=true: sab ya kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle?all=true",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Mina Hansda",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Rohit Besra",
+                "event": "chess"
+              },
+              {
+                "athlete": "Etwa Tirkey",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].index",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].entry",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle?all=true",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Mina Hansda",
+                "event": "javelin"
+              },
+              {
+                "athlete": "Etwa Tirkey",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "count": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 3,
+              "athlete": "Mina Hansda",
+              "event": "javelin"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1]",
+          "is": {
+            "index": 1,
+            "status": 201,
+            "entry": {
+              "id": 4,
+              "athlete": "Etwa Tirkey",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon",
+            "Mina Hansda",
+            "Etwa Tirkey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-a-bundle",
+      "hidden": false,
+      "title": {
+        "en": "The bundle itself is wrong",
+        "hg": "Bundle hi galat hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": {
+              "athlete": "Mina Hansda",
+              "event": "javelin"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Runner 1",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 2",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 3",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 4",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 5",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 6",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 7",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 8",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 9",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 10",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 11",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 12",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 13",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 14",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 15",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 16",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 17",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 18",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 19",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 20",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 21",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 22",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 23",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 24",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 25",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 26",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 27",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 28",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 29",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 30",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 31",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 32",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 33",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 34",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 35",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 36",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 37",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 38",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 39",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 40",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 41",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 42",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 43",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 44",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 45",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 46",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 47",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 48",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 49",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 50",
+                "event": "archery"
+              },
+              {
+                "athlete": "One More",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle?all=true",
+          "json": {
+            "entries": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Anand Murmu",
+            "Salma Khatoon"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Mina Hansda",
+                "event": "javelin"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        }
+      ]
+    },
+    {
+      "id": "fifty-and-odd-ones",
+      "hidden": true,
+      "title": {
+        "en": "A bundle of fifty, and entries that are no entries",
+        "hg": "Pachaas ka bundle, aur entries jo entries hi nahi"
+      },
+      "files": {
+        "meet.json": "{\"events\": [{\"id\": \"archery\", \"seats\": 60}], \"entries\": []}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Runner 1",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 2",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 3",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 4",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 5",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 6",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 7",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 8",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 9",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 10",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 11",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 12",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 13",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 14",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 15",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 16",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 17",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 18",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 19",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 20",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 21",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 22",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 23",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 24",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 25",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 26",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 27",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 28",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 29",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 30",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 31",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 32",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 33",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 34",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 35",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 36",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 37",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 38",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 39",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 40",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 41",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 42",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 43",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 44",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 45",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 46",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 47",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 48",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 49",
+                "event": "archery"
+              },
+              {
+                "athlete": "Runner 50",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "count": 50
+        },
+        {
+          "expect": "json",
+          "at": "$.results[49]",
+          "is": {
+            "index": 49,
+            "status": 201,
+            "entry": {
+              "id": 50,
+              "athlete": "Runner 50",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              null,
+              7,
+              {
+                "athlete": "",
+                "event": "archery"
+              },
+              {
+                "athlete": [
+                  "Lakhan"
+                ],
+                "event": "archery"
+              },
+              {
+                "athlete": "Lakhan Hembrom",
+                "event": ""
+              },
+              {
+                "athlete": "Lakhan Hembrom",
+                "event": "rowing"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "count": 6
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].index",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].index",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].index",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[2].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].index",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[3].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[4].index",
+          "is": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.results[4].status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.results[4].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[4].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.results[5].index",
+          "is": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.results[5].status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.results[5].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[5].entry",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Lakhan Hembrom",
+                "event": "archery"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 51,
+              "athlete": "Lakhan Hembrom",
+              "event": "archery"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 51
+        }
+      ]
+    },
+    {
+      "id": "all-with-many-faults",
+      "hidden": true,
+      "title": {
+        "en": "All or nothing, with three faults",
+        "hg": "Sab ya kuch nahi, teen galtiyon ke saath"
+      },
+      "files": {
+        "meet.json": "{\"events\": [{\"id\": \"kabaddi\", \"seats\": 2}, {\"id\": \"kho-kho\", \"seats\": 9}], \"entries\": [{\"id\": 1, \"athlete\": \"Philip Toppo\", \"event\": \"kabaddi\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle?all=true",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Ganesh Bedia",
+                "event": "kabaddi"
+              },
+              {
+                "athlete": "Ganesh Bedia",
+                "event": "kabaddi"
+              },
+              {
+                "athlete": "Nutan Ekka",
+                "event": "kabaddi"
+              },
+              {
+                "athlete": "Nutan Ekka",
+                "event": "kho-kho"
+              },
+              {
+                "athlete": "Asrita Lakra",
+                "event": "kho-kho"
+              },
+              {
+                "athlete": "Jitu Oraon",
+                "event": "carrom"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].index",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[0].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[1].index",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[1].status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[1].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[1].entry",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[2].index",
+          "is": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[2].status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[2].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults[2].entry",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Philip Toppo"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle?all=true",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Ganesh Bedia",
+                "event": "kabaddi"
+              },
+              {
+                "athlete": "Nutan Ekka",
+                "event": "kho-kho"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 2,
+              "athlete": "Ganesh Bedia",
+              "event": "kabaddi"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1]",
+          "is": {
+            "index": 1,
+            "status": 201,
+            "entry": {
+              "id": 3,
+              "athlete": "Nutan Ekka",
+              "event": "kho-kho"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/entries/bundle",
+          "json": {
+            "entries": [
+              {
+                "athlete": "Asrita Lakra",
+                "event": "kho-kho"
+              },
+              {
+                "athlete": "Asrita Lakra",
+                "event": "kabaddi"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "expect": "json",
+          "at": "$.results[0]",
+          "is": {
+            "index": 0,
+            "status": 201,
+            "entry": {
+              "id": 4,
+              "athlete": "Asrita Lakra",
+              "event": "kho-kho"
+            }
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].index",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.results[1].entry",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].athlete",
+          "is": [
+            "Philip Toppo",
+            "Ganesh Bedia",
+            "Nutan Ekka",
+            "Asrita Lakra"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-bundles-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two schools and one last seat",
+        "hg": "Do school aur ek aakhri seat"
+      },
+      "files": {
+        "meet.json": "{\"events\": [{\"id\": \"kabaddi\", \"seats\": 2}, {\"id\": \"kho-kho\", \"seats\": 9}, {\"id\": \"carrom\", \"seats\": 3}], \"entries\": [{\"id\": 1, \"athlete\": \"Philip Toppo\", \"event\": \"kabaddi\"}]}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/entries/bundle",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Ganesh Bedia",
+                    "event": "kabaddi"
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries/bundle",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Nutan Ekka",
+                    "event": "kabaddi"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 2,
+          "say": {
+            "en": "One seat was free and two bundles came at once: only one athlete may be added.",
+            "hg": "Ek seat khaali thi aur do bundle saath aaye: sirf ek athlete judna chahiye."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/entries/bundle",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Asrita Lakra",
+                    "event": "kho-kho"
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries/bundle",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Asrita Lakra",
+                    "event": "kho-kho"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 207
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 3,
+          "say": {
+            "en": "The same athlete came for the same event in two bundles at once: only one may be added.",
+            "hg": "Wahi athlete usi event ke liye do bundles me saath aaya: ek hi baar judna chahiye."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/entries/bundle?all=true",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Jitu Oraon",
+                    "event": "carrom"
+                  },
+                  {
+                    "athlete": "Sima Kujur",
+                    "event": "carrom"
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/entries/bundle?all=true",
+              "json": {
+                "entries": [
+                  {
+                    "athlete": "Dilip Minz",
+                    "event": "carrom"
+                  },
+                  {
+                    "athlete": "Roshni Bara",
+                    "event": "carrom"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-track-kit-orders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek school ki entries, ek bundle me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Parakhna aur save karna ek hi loop me mat karo. Pehle kuch likhe bina har entry ka result nikaalo, phir tay karo ki kya save karna hai.",
+        "Jo entry maan li gayi, wo baad wali entries ko dikhni chahiye. Har event ke liye rakho ki usme kaun hai, save kiye huon se shuru karo, aur har sahi entry turant jodo. Phir duplicate aur aakhri seat ke liye alag niyam nahi chahiye.",
+        "Register padhne aur save karne me waqt lagta hai, aur beech me doosra bundle padh sakta hai. Ek bundle ka poora kaam, padhne se save karne tak, tabhi shuru ho jab usse pehle wala bundle khatam ho jaaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

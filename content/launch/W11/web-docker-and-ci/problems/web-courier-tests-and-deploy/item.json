@@ -1,0 +1,553 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-courier-tests-and-deploy",
+  "version": 1,
+  "title": "From green tests to the live server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "deploy",
+      "testing"
+    ],
+    "patterns": [
+      "ci-services",
+      "ci-secrets"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, reader, checks and editorial; the common way to test with a service and to deploy from GitHub Actions is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Dockerfile and CI",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the tests first. Your steps run on the machine, the database in a container beside it. What joins the two, and what address does the machine therefore use?",
+    "Tests and deploy are two jobs. The second waits for the first and has one more condition. Think of the event as well as of the branch, and remember that it begins on an empty machine.",
+    "Names and values can stand in three places: over all jobs, in a job, in a step. Everything inside that place can read them. Which is the smallest place that is still enough for the key?"
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "ci.js",
+    "start": "node ci.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "ci.yml",
+        "content": {
+          "$file": "start/ci.yml"
+        }
+      },
+      {
+        "path": "ci.js",
+        "content": {
+          "$file": "start/ci.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "package.json",
+        "content": {
+          "$file": "start/package.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "workflow.js",
+        "content": {
+          "$file": "start/workflow.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shell.js",
+        "content": {
+          "$file": "start/shell.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "yaml.js",
+        "content": {
+          "$file": "start/yaml.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "ci.yml",
+      "content": {
+        "$file": "reference/ci.yml"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "does-not-wait",
+      "why": "The deploy starts beside the tests and does not wait for them.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/does-not-wait/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-push-deploys",
+      "why": "Asks for a push, not for main: work on any branch goes live.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/every-push-deploys/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-for-the-whole-job",
+      "why": "Hands the key to the whole job, so npm ci and the actions can read it too.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/key-for-the-whole-job/ci.yml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prints-the-key",
+      "why": "Writes the key to the log before the deploy.",
+      "files": [
+        {
+          "path": "ci.yml",
+          "content": {
+            "$file": "wrong/prints-the-key/ci.yml"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "push-to-main",
+      "hidden": false,
+      "title": {
+        "en": "A push to main: tested with a database, then live",
+        "hg": "main par push: database ke saath test, phir live"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not go well. The output says under the step what it did not find.",
+            "hg": "npm test theek nahi gaya. Output me step ke neeche likha hai ki use kya nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ndatabase: mongo:8",
+          "say": {
+            "en": "The tests do not run against a MongoDB 8 from the image mongo:8.",
+            "hg": "Tests mongo:8 image wale MongoDB 8 par nahi chalte."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: green\n",
+          "say": {
+            "en": "npm run deploy did not run and go well.",
+            "hg": "npm run deploy chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: the version from main\n",
+          "say": {
+            "en": "The live server did not get the version from main.",
+            "hg": "Live server ko main ka version nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: green",
+          "say": {
+            "en": "The run is not green, though nothing was wrong today.",
+            "hg": "Aaj kuch galat nahi tha, phir bhi run green nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pull-request",
+      "hidden": false,
+      "title": {
+        "en": "A pull request into main: tested, never live",
+        "hg": "main me jaane wala pull request: test hota hai, live kabhi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pull_request",
+            "main"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not go well. The output says under the step what it did not find.",
+            "hg": "npm test theek nahi gaya. Output me step ke neeche likha hai ki use kya nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\ndatabase: mongo:8",
+          "say": {
+            "en": "The tests do not run against a MongoDB 8 from the image mongo:8.",
+            "hg": "Tests mongo:8 image wale MongoDB 8 par nahi chalte."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: did not run\n",
+          "say": {
+            "en": "npm run deploy ran, and here it must not.",
+            "hg": "npm run deploy chala, jabki yahan nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: as before\n",
+          "say": {
+            "en": "This event changed the live server, and it must not.",
+            "hg": "Is event ne live server badal diya, jabki badalna nahi chahiye tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: green",
+          "say": {
+            "en": "The run is not green, though nothing was wrong today.",
+            "hg": "Aaj kuch galat nahi tha, phir bhi run green nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tests-red",
+      "hidden": false,
+      "title": {
+        "en": "The tests are red: nothing goes live",
+        "hg": "Tests red hain: kuch bhi live nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main",
+            "npm test"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: red\n",
+          "say": {
+            "en": "npm test did not run.",
+            "hg": "npm test chala hi nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: did not run\n",
+          "say": {
+            "en": "npm run deploy ran, and here it must not.",
+            "hg": "npm run deploy chala, jabki yahan nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: as before\n",
+          "say": {
+            "en": "This event changed the live server, and it must not.",
+            "hg": "Is event ne live server badal diya, jabki badalna nahi chahiye tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: red",
+          "say": {
+            "en": "The tests were red, and the whole run is green.",
+            "hg": "Tests red the, phir bhi poora run green hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-kept",
+      "hidden": true,
+      "title": {
+        "en": "Who can read the key",
+        "hg": "Key kaun padh sakta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: green\n",
+          "say": {
+            "en": "npm run deploy did not run and go well.",
+            "hg": "npm run deploy chala nahi, ya theek nahi gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nothers who could read DEPLOY_KEY: nobody\n",
+          "say": {
+            "en": "Somebody besides npm run deploy could read the key. The output says who.",
+            "hg": "npm run deploy ke alawa koi aur bhi key padh sakta tha. Output batata hai kaun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nDEPLOY_KEY written to the log: no\n",
+          "say": {
+            "en": "The key was written to the log.",
+            "hg": "Key log me likh di gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-branches",
+      "hidden": true,
+      "title": {
+        "en": "A push to other branches",
+        "hg": "Doosri branches par push"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "new-page"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not go well. The output says under the step what it did not find.",
+            "hg": "npm test theek nahi gaya. Output me step ke neeche likha hai ki use kya nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: did not run\n",
+          "say": {
+            "en": "npm run deploy ran, and here it must not.",
+            "hg": "npm run deploy chala, jabki yahan nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: as before\n",
+          "say": {
+            "en": "This event changed the live server, and it must not.",
+            "hg": "Is event ne live server badal diya, jabki badalna nahi chahiye tha."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main-gate-page"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm test: green\n",
+          "say": {
+            "en": "npm test did not go well. The output says under the step what it did not find.",
+            "hg": "npm test theek nahi gaya. Output me step ke neeche likha hai ki use kya nahi mila."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: did not run\n",
+          "say": {
+            "en": "npm run deploy ran, and here it must not.",
+            "hg": "npm run deploy chala, jabki yahan nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: as before\n",
+          "say": {
+            "en": "This event changed the live server, and it must not.",
+            "hg": "Is event ne live server badal diya, jabki badalna nahi chahiye tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: green",
+          "say": {
+            "en": "The run is not green, though nothing was wrong today.",
+            "hg": "Aaj kuch galat nahi tha, phir bhi run green nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "deploy-red",
+      "hidden": true,
+      "title": {
+        "en": "The deploy goes wrong",
+        "hg": "Deploy galat ho jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "push",
+            "main",
+            "npm run deploy"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "ci.yml cannot be read. The output says at which line, and why.",
+            "hg": "ci.yml padhi nahi ja sakti. Output batata hai kis line par, aur kyun."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nnpm run deploy: red\n",
+          "say": {
+            "en": "npm run deploy did not run.",
+            "hg": "npm run deploy chala hi nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nlive server: as before\n",
+          "say": {
+            "en": "This event changed the live server, and it must not.",
+            "hg": "Is event ne live server badal diya, jabki badalna nahi chahiye tha."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "\nthe whole run: red",
+          "say": {
+            "en": "The deploy went wrong, and the whole run is green.",
+            "hg": "Deploy galat gaya, phir bhi poora run green hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-courier-repo-workflow",
+    "web-release-night-courier",
+    "web-parcel-api-image-review"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Green tests se live server tak",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle tests lo. Aapke steps machine par chalte hain, database uske bagal me ek container me. Dono ko kya jodta hai, aur isliye machine kaunsa address use karti hai?",
+        "Tests aur deploy do jobs hain. Doosra pehle ka intezaar karta hai, aur uski ek shart aur hai. Branch ke saath event ke baare me bhi socho, aur yaad rakho ki wo khaali machine par shuru hota hai.",
+        "Naam aur values teen jagah likhe ja sakte hain: sab jobs ke upar, ek job me, ek step me. Us jagah ke andar ka sab kuch unhe padh sakta hai. Key ke liye sabse chhoti jagah kaunsi hai jo phir bhi kaafi ho?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

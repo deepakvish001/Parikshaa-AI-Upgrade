@@ -1,0 +1,874 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-five-hundred-passes-to-print",
+  "version": 1,
+  "title": "The printer needs twenty minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "streaming"
+    ],
+    "patterns": [
+      "accepted-202",
+      "server-sent-events"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, printer, API, files, checks and editorial; the common ideas of 202 for a long job and of server-sent events are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Talking to other services",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "An answer need not be finished in one go. Which method of the response writes a piece and leaves the rest open?",
+    "Send the present state first, then add a listener that looks whether the progress belongs to this print. Think of a print that was done before the page came.",
+    "Every listener you add has to go again, whether the print is done or the page was closed. The response tells you of both with the same event."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "prints.js",
+        "content": {
+          "$file": "start/prints.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "printer.js",
+        "content": {
+          "$file": "start/printer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "prints.js",
+      "content": {
+        "$file": "reference/prints.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "page-never-forgotten",
+      "why": "Takes its listener away when the print is done, but not when the page leaves before that.",
+      "files": [
+        {
+          "path": "prints.js",
+          "content": {
+            "$file": "wrong/page-never-forgotten/prints.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-news",
+      "why": "Sends nothing until the printer moves on, so a page that opens in the middle stays empty.",
+      "files": [
+        {
+          "path": "prints.js",
+          "content": {
+            "$file": "wrong/only-the-news/prints.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-on-a-finished-print",
+      "why": "Opens the stream of a finished print and waits for progress that never comes.",
+      "files": [
+        {
+          "path": "prints.js",
+          "content": {
+            "$file": "wrong/waits-on-a-finished-print/prints.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hears-every-print",
+      "why": "Passes on every progress of the printer, also that of another school's print.",
+      "files": [
+        {
+          "path": "prints.js",
+          "content": {
+            "$file": "wrong/hears-every-print/prints.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "accepted-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Accepted at once, with an address to ask",
+        "hg": "Turant liya, aur poochhne ka address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Navjivan School",
+            "printed": 0,
+            "total": 500,
+            "done": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 200
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Navjivan School",
+            "printed": 200,
+            "total": 500,
+            "done": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/prints/7/events"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "now-and-then-news",
+      "hidden": false,
+      "title": {
+        "en": "First the print as it is, then each step, then the end",
+        "hg": "Pehle print jaisa abhi hai, phir har kadam, phir ant"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 500
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 100
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/office",
+          "json": {
+            "print": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/office?events=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.type",
+          "has": "text/event-stream"
+        },
+        {
+          "expect": "json",
+          "at": "$.cache",
+          "is": "no-cache"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 100,
+              "total": 500,
+              "done": false
+            }
+          ],
+          "say": {
+            "en": "A page opened the stream when 100 passes were ready. It should see that at once, as one event.",
+            "hg": "Jab 100 pass taiyaar the tab ek page ne stream kholi. Use ye turant, ek event me dikhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 250
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 150
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/office?events=3&ended=true"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 100,
+              "total": 500,
+              "done": false
+            },
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 350,
+              "total": 500,
+              "done": false
+            },
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 500,
+              "total": 500,
+              "done": true
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.ended",
+          "is": true,
+          "say": {
+            "en": "The print is done, but the answer was not ended.",
+            "hg": "Print poora ho gaya, par jawab khatam nahi hua."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-page-leaves",
+      "hidden": false,
+      "title": {
+        "en": "A page that leaves is forgotten, the print goes on",
+        "hg": "Jo page chala gaya use bhool jaao, print chalta rahe"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 500
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/office",
+          "json": {
+            "print": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/office?events=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 0,
+              "total": 500,
+              "done": false
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 50
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pages/office"
+        },
+        {
+          "do": "request",
+          "path": "/printer"
+        },
+        {
+          "expect": "json",
+          "at": "$.listeners",
+          "is": 0,
+          "say": {
+            "en": "The page has left, but its listener is still on the printer.",
+            "hg": "Page ja chuka hai, par uska listener ab bhi printer par hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 50
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Navjivan School",
+            "printed": 100,
+            "total": 500,
+            "done": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-when-done",
+      "hidden": true,
+      "title": {
+        "en": "The stream of a finished print",
+        "hg": "Poore ho chuke print ki stream"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Sabarmati Vidyalaya",
+            "passes": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/late",
+          "json": {
+            "print": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/late?events=1&ended=true"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 1,
+              "school": "Sabarmati Vidyalaya",
+              "printed": 60,
+              "total": 60,
+              "done": true
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.ended",
+          "is": true,
+          "say": {
+            "en": "The print was done before the page came. One event, and then the answer must end.",
+            "hg": "Page ke aane se pehle print poora tha. Ek event, aur phir jawab khatam hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printer"
+        },
+        {
+          "expect": "json",
+          "at": "$.listeners",
+          "is": 0,
+          "say": {
+            "en": "The print is done, yet a listener is still on the printer.",
+            "hg": "Print poora hai, phir bhi ek listener printer par hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-schools",
+      "hidden": true,
+      "title": {
+        "en": "Two prints, three pages",
+        "hg": "Do prints, teen pages"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 500
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Maninagar Girls School",
+            "passes": 80
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/2"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/a",
+          "json": {
+            "print": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/b",
+          "json": {
+            "print": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pages/c",
+          "json": {
+            "print": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 2,
+            "passes": 80
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/c?events=2&ended=true"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 2,
+              "school": "Maninagar Girls School",
+              "printed": 0,
+              "total": 80,
+              "done": false
+            },
+            {
+              "id": 2,
+              "school": "Maninagar Girls School",
+              "printed": 80,
+              "total": 80,
+              "done": true
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/pages/a"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 300
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/more",
+          "json": {
+            "print": 1,
+            "passes": 200
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pages/b?events=3&ended=true"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": [
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 0,
+              "total": 500,
+              "done": false
+            },
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 300,
+              "total": 500,
+              "done": false
+            },
+            {
+              "id": 1,
+              "school": "Navjivan School",
+              "printed": 500,
+              "total": 500,
+              "done": true
+            }
+          ],
+          "say": {
+            "en": "This page follows print 1. It should see each step of that print, and nothing of print 2.",
+            "hg": "Ye page print 1 ko dekh raha hai. Use us print ka har kadam dikhna chahiye, aur print 2 ka kuch nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ended",
+          "is": true
+        }
+      ]
+    },
+    {
+      "id": "cannot-be-printed",
+      "hidden": true,
+      "title": {
+        "en": "What cannot be printed gets 400",
+        "hg": "Jo chhap nahi sakta use 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "passes": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "   ",
+            "passes": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": "40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 2.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 2001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "school": "Navjivan School",
+            "passes": 2000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Navjivan School",
+            "printed": 0,
+            "total": 2000,
+            "done": false
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-pass-paid-message",
+    "web-trip-page-two-offices"
+  ],
+  "revision_card": {
+    "front": "A job takes twenty minutes. What do you answer at once, and how do you send news of it?",
+    "back": "`202` with a `Location` to ask at. News as server-sent events: the state now, then each change, end at done. On the response's `close`, take the listener away."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Printer ko bees minute lagte hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab ek hi baar me poora karna zaroori nahi. Response ka kaun sa method ek tukda likhta hai aur baaki khula chhodta hai?",
+        "Pehle abhi ki haalat bhejo, phir ek listener lagao jo dekhe ki progress isi print ki hai ya nahi. Us print ke baare me bhi socho jo page ke aane se pehle poora ho gaya.",
+        "Jo bhi listener lagaya use hatna bhi hai, chahe print poora hua ho ya page band hua ho. Response dono baar ek hi event se batata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kaam bees minute ka hai. Turant kya jawab doge, aur uski khabar kaise bhejoge?",
+        "back": "`202` aur poochhne ke liye `Location`. Khabar server-sent events se: abhi ki haalat, phir har badlaav, poora hone par ant. Response ke `close` par listener hata do."
+      }
+    }
+  }
+}

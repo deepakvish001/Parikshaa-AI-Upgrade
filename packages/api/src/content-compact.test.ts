@@ -71,6 +71,13 @@ describe("the compact form of a DSA problem", () => {
     expect(() => compact.patched("a a", "<<<\na\n---\nb\n>>>", "wrong x")).toThrow("2 times");
   });
 
+  it("asks for a picture in a problem of ML and of Web Problems, and in no other language chapter", async () => {
+    const text = readFileSync(join(ROOT, "docs", "content", "compact-example-ml.txt"), "utf8").replace(/^=== viz\n[\s\S]*?(?=^=== )/m, "");
+    const place = (family?: string) => ({ ...PLACE, language: "python", library: "numpy", of: { prefix: "ml-", ...(family === undefined ? {} : { family }) } });
+    for (const family of ["ml", "web"]) expect(() => compact.make(text, place(family), { runSamples: false }), family).toThrow('no "=== viz" part');
+    expect(compact.make(text, place(), { runSamples: false }).slug).toBe("ml-upi-alarm-cheapest-line");
+  });
+
   it("reads a chapter's card, and names a stage's modules in both languages", () => {
     expect(compact.card("heap-internals")).toMatchObject({ stage: "S6", module: "Binary trees" });
     expect(compact.shortCard("heap-internals")).not.toMatch(/lesson sections|quiz/);

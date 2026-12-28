@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-heavy-member-register",
+  "version": 1,
+  "title": "The heavy member register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "caching"
+    ],
+    "patterns": [
+      "react-cache",
+      "request-memoization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "lib/members.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lib/members.ts",
+        "content": {
+          "$file": "start/lib/members.ts"
+        }
+      },
+      {
+        "path": "lib/register.ts",
+        "content": {
+          "$file": "start/lib/register.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/members/[id]/layout.tsx",
+        "content": {
+          "$file": "start/app/members/[id]/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/members/[id]/page.tsx",
+        "content": {
+          "$file": "start/app/members/[id]/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/member-line.tsx",
+        "content": {
+          "$file": "start/components/member-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/members.ts",
+      "content": {
+        "$file": "reference/lib/members.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "remembers-for-ever",
+      "why": "Keeps the answers in a variable of the file, which lives as long as the server: a corrected name never shows.",
+      "files": [
+        {
+          "path": "lib/members.ts",
+          "content": {
+            "$file": "wrong/remembers-for-ever/lib/members.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-cache-each-time",
+      "why": "Wraps a new function on every call, and each starts with an empty memory.",
+      "files": [
+        {
+          "path": "lib/members.ts",
+          "content": {
+            "$file": "wrong/new-cache-each-time/lib/members.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-with-an-object",
+      "why": "Hands the cached function a new object each time; objects are compared by identity, so none is the same as another.",
+      "files": [
+        {
+          "path": "lib/members.ts",
+          "content": {
+            "$file": "wrong/asked-with-an-object/lib/members.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-who",
+      "why": "Keeps one answer for the whole visit, whoever was asked for, so partners get each other's names.",
+      "files": [
+        {
+          "path": "lib/members.ts",
+          "content": {
+            "$file": "wrong/forgets-who/lib/members.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "once",
+      "hidden": false,
+      "title": {
+        "en": "One visit opens the register once for a member",
+        "hg": "Ek visit me ek member ke liye register ek baar khulta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {}
+        },
+        {
+          "do": "request",
+          "path": "/members/m-31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Joseph Kujur"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 1,
+          "say": {
+            "en": "The register was not opened exactly once for a page about one member.",
+            "hg": "Ek hi member wale page ke liye register theek ek baar nahi khula."
+          }
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "hidden": false,
+      "title": {
+        "en": "The card shows the member and their partner",
+        "hg": "Card member aur uske saathi ko dikhata hai"
+      },
+      "path": "/members/m-07",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Devika Thapa"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "12 treks, from Sarola",
+            "Walks with Farhan Lone",
+            "Card of Devika Thapa"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "each-visit",
+      "hidden": false,
+      "title": {
+        "en": "Each visit looks again",
+        "hg": "Har visit phir se dekhti hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {}
+        },
+        {
+          "do": "request",
+          "path": "/members/m-31"
+        },
+        {
+          "do": "request",
+          "path": "/members/m-31"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 2,
+          "say": {
+            "en": "Two visits need two looks, one each.",
+            "hg": "Do visits ko do baar dekhna chahiye, har ek ko ek baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-members",
+      "hidden": true,
+      "title": {
+        "en": "A page about two members opens it twice",
+        "hg": "Do members wale page par wo do baar khulta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {}
+        },
+        {
+          "do": "request",
+          "path": "/members/m-07"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "corrected",
+      "hidden": true,
+      "title": {
+        "en": "A corrected name shows on the next visit",
+        "hg": "Theek kiya hua naam agli visit par dikhta hai"
+      },
+      "fresh": true,
+      "path": "/members/m-12",
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/m-12"
+        },
+        {
+          "expect": "body",
+          "has": "Farhan Lone"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "id": "m-12",
+            "name": "Farhan Ahmed Lone"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Farhan Ahmed Lone"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:last-child"
+          },
+          "is": "Card of Farhan Ahmed Lone"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "hidden": true,
+      "title": {
+        "en": "An unknown number is looked up once too",
+        "hg": "Anjaan number bhi ek hi baar dekha jaata hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {}
+        },
+        {
+          "do": "request",
+          "path": "/members/m-99"
+        },
+        {
+          "expect": "body",
+          "has": "No such member"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two visitors at the same moment",
+        "hg": "Ek hi pal me do visitors"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {}
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/members/m-31"
+            },
+            {
+              "path": "/members/m-31"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 2
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The answer has to be remembered, but only as long as one page is being drawn. How long does a variable of the file live?",
+    "React has a function made for server components: it wraps another function and remembers its results for one request.",
+    "Wrap the function that opens the register once, at the top of the file, and call it with the number itself, not with an object around it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-jeep-to-the-valley",
+    "web-pass-waiting-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Members ka bhaari register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab yaad rakhna hai, par sirf utni der jitni der me ek page draw hota hai. File ka ek variable kitni der jeeta hai?",
+        "React me server components ke liye bana ek function hai: wo doosre function ko lapet leta hai aur uske results ek request tak yaad rakhta hai.",
+        "Register kholne wale function ko ek hi baar lapeto, file ke upar, aur use seedha number do, uske aas-paas object banakar nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

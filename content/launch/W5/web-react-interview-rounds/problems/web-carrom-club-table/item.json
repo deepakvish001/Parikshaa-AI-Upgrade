@@ -1,0 +1,892 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-carrom-club-table",
+  "version": 1,
+  "title": "The carrom club's evening table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "events"
+    ],
+    "patterns": [
+      "find-the-fault",
+      "list-keys",
+      "stale-closure",
+      "immutable-update",
+      "effect-dependencies"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, faults, data, checks and editorial; the public ideas of list keys, old values in listeners and effect dependencies are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Interview rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the complaints one at a time, and make each happen yourself before you touch the code. Each has its own small cause.",
+    "Ask of each value: from which drawing of the page is it? The key listener lives longer than one drawing, and the question to the office is a new object in every drawing.",
+    "A row needs a name of its own that stays when others go. Sort a copy. Let the listener start again when another board is chosen and always work from the newest points. Let the office be asked again only when the day itself changes."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "boards.ts",
+        "content": {
+          "$file": "start/boards.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.ts",
+        "content": {
+          "$file": "start/office.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "club-table.tsx",
+        "content": {
+          "$file": "start/club-table.tsx"
+        }
+      },
+      {
+        "path": "board-row.tsx",
+        "content": {
+          "$file": "start/board-row.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "club-table.tsx",
+      "content": {
+        "$file": "reference/club-table.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "listener-stays-on",
+      "why": "The key listener is added after every drawing and never taken off, so one press counts many times.",
+      "files": [
+        {
+          "path": "club-table.tsx",
+          "content": {
+            "$file": "wrong/listener-stays-on/club-table.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keys-know-one-board",
+      "why": "The points are always the newest, but the listener still remembers the board chosen when the page opened.",
+      "files": [
+        {
+          "path": "club-table.tsx",
+          "content": {
+            "$file": "wrong/keys-know-one-board/club-table.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted-list-saved",
+      "why": "The sorted list is saved over the entered one, so As entered cannot bring the old order back.",
+      "files": [
+        {
+          "path": "club-table.tsx",
+          "content": {
+            "$file": "wrong/sorted-list-saved/club-table.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-answer-shown",
+      "why": "The repaired question lost its tidying up, so a slow answer for the earlier day replaces the right one.",
+      "files": [
+        {
+          "path": "club-table.tsx",
+          "content": {
+            "$file": "wrong/late-answer-shown/club-table.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "note-stays",
+      "hidden": false,
+      "title": {
+        "en": "A note stays with its board",
+        "hg": "Note apne board ke saath rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Meenu and Tariq"
+          },
+          "text": "New striker"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take away Farida and Joy"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Meenu and Tariq"
+          },
+          "is": "New striker",
+          "say": {
+            "en": "The note should still stand at Meenu and Tariq's board after another board is taken away.",
+            "hg": "Doosra board hatne ke baad bhi note Meenu and Tariq ke board par hi hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Gopal and Nisha"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Imran and Lata"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "heading",
+            "name": "Boards tonight"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keys-chosen-board",
+      "hidden": false,
+      "title": {
+        "en": "The keys change the chosen board",
+        "hg": "Keys chune hue board ko badalti hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Imran and Lata"
+          }
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "10",
+            "19",
+            "7"
+          ],
+          "say": {
+            "en": "Three presses of + should give 3 points to Imran and Lata, and none to another board.",
+            "hg": "+ teen baar dabane par Imran and Lata ko 3 points milne chahiye, aur kisi doosre board ko nahi."
+          }
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "9",
+            "19",
+            "7"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Points for Imran and Lata: keys + and -"
+        }
+      ]
+    },
+    {
+      "id": "both-orders",
+      "hidden": false,
+      "title": {
+        "en": "Both orders, there and back",
+        "hg": "Dono order, jaana aur lautna"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Most points first"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Meenu and Tariq",
+            "Farida and Joy",
+            "Imran and Lata",
+            "Gopal and Nisha"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "As entered"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Farida and Joy",
+            "Imran and Lata",
+            "Meenu and Tariq",
+            "Gopal and Nisha"
+          ],
+          "say": {
+            "en": "As entered should bring back the order in which the boards were entered.",
+            "hg": "As entered se wahi order lautna chahiye jisme boards likhe gaye the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-question",
+      "hidden": false,
+      "title": {
+        "en": "One question for one day",
+        "hg": "Ek din ke liye ek sawaal"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "₹20 a board, open till 9:30 pm"
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asks"
+          },
+          "is": "Asked the club office: 1 time",
+          "say": {
+            "en": "The page keeps asking the club office. One day needs one question.",
+            "hg": "Page club office se poochhta hi rehta hai. Ek din ke liye ek sawaal chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sunday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "₹30 a board, open till 10 pm"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asks"
+          },
+          "is": "Asked the club office: 2 times"
+        }
+      ]
+    },
+    {
+      "id": "work-asks-nothing",
+      "hidden": true,
+      "title": {
+        "en": "Working at the boards asks nothing",
+        "hg": "Boards par kaam karne se koi sawaal nahi"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "₹20 a board, open till 9:30 pm"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Imran and Lata"
+          },
+          "text": "tea"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Most points first"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take away Meenu and Tariq"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asks"
+          },
+          "is": "Asked the club office: 1 time"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "14",
+            "7",
+            "7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chosen-taken-away",
+      "hidden": true,
+      "title": {
+        "en": "The chosen board is taken away",
+        "hg": "Chuna hua board hata diya"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take away Farida and Joy"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "No board chosen: keys + and -"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Imran and Lata",
+            "Meenu and Tariq",
+            "Gopal and Nisha"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "7",
+            "19",
+            "7"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Gopal and Nisha"
+          }
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "7",
+            "19",
+            "8"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "order-follows",
+      "hidden": true,
+      "title": {
+        "en": "The order follows the points",
+        "hg": "Order points ke saath chalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Most points first"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Gopal and Nisha"
+          },
+          "text": "Left hand"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Gopal and Nisha"
+          }
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Meenu and Tariq",
+            "Farida and Joy",
+            "Gopal and Nisha",
+            "Imran and Lata"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Meenu and Tariq",
+            "Farida and Joy",
+            "Imran and Lata",
+            "Gopal and Nisha"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pair"
+          },
+          "are": [
+            "Meenu and Tariq",
+            "Gopal and Nisha",
+            "Farida and Joy",
+            "Imran and Lata"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Gopal and Nisha"
+          },
+          "is": "Left hand"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Imran and Lata"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "As entered"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "7",
+            "19",
+            "13"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Gopal and Nisha"
+          },
+          "is": "Left hand"
+        }
+      ]
+    },
+    {
+      "id": "late-answer",
+      "hidden": true,
+      "title": {
+        "en": "The answer is for the day shown",
+        "hg": "Jawab usi din ka jo dikh raha hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Saturday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "Asking the club office…"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Day"
+          },
+          "value": "Sunday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "₹30 a board, open till 10 pm"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fee"
+          },
+          "is": "₹30 a board, open till 10 pm",
+          "say": {
+            "en": "Sunday is chosen, but Saturday's slower answer has replaced its fee.",
+            "hg": "Sunday chuna hai, par Saturday ke der se aaye jawab ne uski fee badal di."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asks"
+          },
+          "is": "Asked the club office: 3 times"
+        }
+      ]
+    },
+    {
+      "id": "note-and-zero",
+      "hidden": true,
+      "title": {
+        "en": "Writing a note, and no points below 0",
+        "hg": "Note likhna, aur 0 se neeche points nahi"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "press",
+          "key": "+",
+          "on": {
+            "label": "Note for Imran and Lata"
+          }
+        },
+        {
+          "do": "press",
+          "key": "-",
+          "on": {
+            "label": "Note for Imran and Lata"
+          }
+        },
+        {
+          "do": "press",
+          "key": "-",
+          "on": {
+            "label": "Note for Imran and Lata"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "7",
+            "19",
+            "7"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Imran and Lata"
+          }
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "0",
+            "19",
+            "7"
+          ]
+        },
+        {
+          "do": "press",
+          "key": "+"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".points"
+          },
+          "are": [
+            "12",
+            "1",
+            "19",
+            "7"
+          ]
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A key listener is added once, in an effect with an empty list. Why does it act on old state?",
+    "back": "It keeps the values of the drawing that made it. Name what it reads in the list and take the old listener off, and set new state from the newest one: `setX((now) => …)`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Carrom club ki shaam ki table",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Complaints ek-ek karke lo, aur code chhoone se pehle har ek ko khud karke dekho. Har ek ki apni chhoti si wajah hai.",
+        "Har value ke baare me poochho: ye page ki kaunsi drawing ki hai? Key listener ek drawing se zyada jeeta hai, aur office ka sawaal har drawing me ek naya object hai.",
+        "Row ko apna ek naam chahiye jo doosron ke jaane par bhi wahi rahe. Copy ko sort karo. Doosra board chuna jaaye to listener phir se shuru ho aur hamesha sabse naye points se kaam kare. Office se dobara tabhi poochho jab din khud badle."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Key listener ek hi baar lagta hai, khaali list wale effect me. Wo purani state par kaam kyun karta hai?",
+        "back": "Uske paas usi drawing ki values rehti hain jisme wo bana tha. Jo wo padhta hai use list me likho aur purana listener hatao, aur nayi state sabse nayi se banao: `setX((now) => …)`."
+      }
+    }
+  }
+}

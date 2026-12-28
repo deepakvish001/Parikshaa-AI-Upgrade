@@ -1,0 +1,1636 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-plan-reopened",
+  "version": 1,
+  "title": "The tiffin plan, opened again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "old-data-from-storage",
+      "type-guard",
+      "migrate-then-save"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of `unknown` and of functions that check a value are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Data that comes from outside",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "List the ways the page can open: nothing saved, this year's plan, last year's plan, anything else. Each of them needs a plan, a sentence, and an answer to what is written back.",
+    "Write one function that takes the raw text or `null` and always gives a plan, with a word for how it was found. It holds two functions that look at an `unknown`: one for each year's shape.",
+    "Keep the raw text from the first line on, and set it aside before you save anything. For last year's days, go through `week` and keep the days whose name is in the text: the order comes right, and unknown names fall away."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "plan.ts",
+        "content": {
+          "$file": "start/plan.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "open.ts",
+        "content": {
+          "$file": "start/open.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "open.ts",
+      "content": {
+        "$file": "reference/open.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-cut-text-is-broken",
+      "why": "Trusts everything that parses and says version 2: a plan with `\"2\"` tiffins or an unknown day comes on the page as if it were whole.",
+      "files": [
+        {
+          "path": "open.ts",
+          "content": {
+            "$file": "wrong/only-cut-text-is-broken/open.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-text-overwritten",
+      "why": "Saves the usual plan first and sets aside what is in the storage then, so the text the person had is lost.",
+      "files": [
+        {
+          "path": "open.ts",
+          "content": {
+            "$file": "wrong/broken-text-overwritten/open.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-pause-becomes-one",
+      "why": "Fills in with `||`, so a plan paused at 0 tiffins starts the cook again with 1.",
+      "files": [
+        {
+          "path": "open.ts",
+          "content": {
+            "$file": "wrong/a-pause-becomes-one/open.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-it-is-a-plan",
+      "why": "Silences the types with `as`: whatever has days passes, and the days of last year's text are counted letter by letter.",
+      "files": [
+        {
+          "path": "open.ts",
+          "content": {
+            "$file": "wrong/says-it-is-a-plan/open.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "nothing-saved",
+      "hidden": false,
+      "title": {
+        "en": "Someone new gets the usual plan",
+        "hg": "Naye insaan ko usual plan milta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "New plan."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "1"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "(nothing)"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "last-year",
+      "hidden": false,
+      "title": {
+        "en": "Last year's plan is brought over and saved",
+        "hg": "Pichhle saal ka plan laaya aur save kiya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open last year's save"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Last year's plan was brought over."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "2"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": "less oil"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 6"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"version\":2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Your plan is back."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "2"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": "less oil"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 6"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "broken",
+      "hidden": false,
+      "title": {
+        "en": "A broken save is set aside",
+        "hg": "Toota hua save alag rakha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open a broken save"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "1"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\",\"Tue\"],\"tiff"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"version\":2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Your plan is back."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "1"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\",\"Tue\"],\"tiff"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "changes-stay",
+      "hidden": false,
+      "title": {
+        "en": "Changes are there when the page opens again",
+        "hg": "Page dobara khulne par badlaav wahin hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "value": "3"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "text": "no onion",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Your plan is back."
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "3"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": "no onion"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 15"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "last-year-odd",
+      "hidden": true,
+      "title": {
+        "en": "Last year's days in any order, and a pause",
+        "hg": "Pichhle saal ke din kisi bhi kram me, aur pause"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"perDay\":0,\"days\":\"Sat,Holi , Mon,Sat\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Last year's plan was brought over."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "(nothing)"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Your plan is back."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"days\":\"Sun,Tue\",\"perDay\":4}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Last year's plan was brought over."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 8"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "other-json",
+      "hidden": true,
+      "title": {
+        "en": "JSON that is no plan",
+        "hg": "Aisa JSON jo plan nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "null",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "null"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "[]",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "[]"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "7"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"days\":\"Mon\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"days\":\"Mon\"}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"days\":[\"Mon\"],\"perDay\":2}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"days\":[\"Mon\"],\"perDay\":2}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "wrong-inside",
+      "hidden": true,
+      "title": {
+        "en": "This year's shape, wrong inside",
+        "hg": "Is saal ki shape, andar se galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"version\":2,\"days\":[\"Mon\"],\"tiffins\":\"2\",\"note\":\"\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\"],\"tiffins\":\"2\",\"note\":\"\"}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"version\":2,\"days\":[\"Mon\",\"Holi\"],\"tiffins\":2,\"note\":\"\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\",\"Holi\"],\"tiffins\":2,\"note\":\"\"}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"version\":2,\"days\":\"Mon\",\"tiffins\":2,\"note\":\"\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":\"Mon\",\"tiffins\":2,\"note\":\"\"}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Saved text"
+          },
+          "text": "{\"version\":2,\"days\":[\"Mon\"],\"tiffins\":2,\"note\":null}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with this text"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "The saved plan could not be read. This is the usual one."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\"],\"tiffins\":2,\"note\":null}"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "after-a-broken-one",
+      "hidden": true,
+      "title": {
+        "en": "Life goes on after a broken save",
+        "hg": "Toote save ke baad bhi kaam chalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open a broken save"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 4"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "value": "0"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "Your plan is back."
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#set-aside"
+          },
+          "is": "{\"version\":2,\"days\":[\"Mon\",\"Tue\"],\"tiff"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open with nothing saved"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "New plan."
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Mon"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Tue"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Wed"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Thu"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Fri"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sat"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Sun"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tiffins a day"
+          },
+          "is": "1"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for the cook"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#plan .sum"
+          },
+          "is": "Tiffins a week: 5"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "Nothing silences the types",
+        "hg": "Types ko kuch chup nahi karata"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in open.ts: look at the value instead.",
+            "hg": "open.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "open.ts",
+          "has": ": unknown",
+          "say": {
+            "en": "Keep what `JSON.parse` gives as `unknown` in open.ts.",
+            "hg": "open.ts me `JSON.parse` jo deta hai use `unknown` rakho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Your page changes the shape it saves. What must it do with what is already in localStorage?",
+    "back": "Read it as `unknown`, ask for the new shape, then for the old one, remake the old one and save it at once. Set aside what is neither, and start with a default."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin plan phir se khula",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ke khulne ke tareeke gino: kuch save nahi, is saal ka plan, pichhle saal ka plan, kuch aur. Har ek ko ek plan, ek vaakya, aur ye jawab chahiye ki wapas kya likha jaaye.",
+        "Ek function likho jo raw text ya `null` leta hai aur hamesha plan deta hai, saath me ek shabd ki wo kaise mila. Usme do functions hain jo `unknown` ko dekhte hain: har saal ki shape ke liye ek.",
+        "Raw text ko pehli line se sambhal kar rakho, aur kuch bhi save karne se pehle use alag rakho. Pichhle saal ke din ke liye `week` par chalo aur wahi din rakho jinka naam text me hai: kram sahi aata hai, aur anjaan naam hat jaate hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Tumhara page save ki shape badalta hai. localStorage me jo pehle se hai uska kya kare?",
+        "back": "Use `unknown` ki tarah padho, pehle nayi shape poochho, phir purani; purani ko naya banao aur turant save karo. Jo dono nahi, use alag rakho aur default se shuru karo."
+      }
+    }
+  }
+}

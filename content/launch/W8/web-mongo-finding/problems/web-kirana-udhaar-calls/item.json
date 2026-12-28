@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-udhaar-calls",
+  "version": 1,
+  "title": "Whom do we call about udhaar?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "and-or-not",
+      "null-or-missing"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, slips, rules, data, checks and editorial; the common ideas of joining conditions and telling null from a missing field are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Sort the slips on paper first: paid, looked at and not paid, never looked at. What does paidOn hold in each of the three?",
+    "A plain comparison with null also finds documents that lack the field. There are operators that ask for the type of a value, and whether a field is there at all.",
+    "For the calls, write what must always be true as plain lines of the filter, and only the two reasons that may take each other's place as a list. For not over, turn the question \"is it over?\" around."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "slips": [
+        {
+          "customer": "Meena",
+          "givenOn": {
+            "$date": "2026-09-10T05:30:00.000Z"
+          },
+          "paise": 75000,
+          "phone": "55500 44444",
+          "paidOn": {
+            "$date": "2026-10-02T05:30:00.000Z"
+          }
+        },
+        {
+          "customer": "Farida",
+          "givenOn": {
+            "$date": "2026-09-05T05:30:00.000Z"
+          },
+          "paise": 18000,
+          "phone": "55500 11111",
+          "paidOn": null
+        },
+        {
+          "customer": "Gupta ji",
+          "givenOn": {
+            "$date": "2026-03-02T05:30:00.000Z"
+          },
+          "paise": 56000,
+          "phone": "55500 55555"
+        },
+        {
+          "customer": "Kavita",
+          "givenOn": {
+            "$date": "2026-10-22T05:30:00.000Z"
+          },
+          "phone": "55500 66666",
+          "paidOn": null
+        },
+        {
+          "customer": "Ramesh",
+          "givenOn": {
+            "$date": "2026-10-12T05:30:00.000Z"
+          },
+          "paise": 62000,
+          "phone": "55500 22222",
+          "paidOn": null
+        },
+        {
+          "customer": "Savita",
+          "givenOn": {
+            "$date": "2026-08-15T05:30:00.000Z"
+          },
+          "paise": 31000,
+          "paidOn": null
+        },
+        {
+          "customer": "Joseph",
+          "givenOn": {
+            "$date": "2026-10-20T05:30:00.000Z"
+          },
+          "paise": 9000,
+          "phone": "55500 33333",
+          "paidOn": null
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slips.js",
+        "content": {
+          "$file": "start/slips.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slips.js",
+      "content": {
+        "$file": "reference/slips.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-slips-too",
+      "why": "Compares paidOn with null alone, which also finds the slips that have no such field.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/old-slips-too/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "amount-needed",
+      "why": "Asks for at most the limit, and so loses the slips whose amount is still open.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/amount-needed/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-phone-let-in",
+      "why": "Asks only whether the field phone is there, so a phone that is null passes.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/no-phone-let-in/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-on-one-side",
+      "why": "Asks for a phone only with the old slips, so big ones without a number are let in.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/phone-on-one-side/slips.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "unpaid",
+      "hidden": false,
+      "title": {
+        "en": "Slips that are not paid",
+        "hg": "Slips jinka paisa nahi aaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/unpaid"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Farida",
+            "Kavita",
+            "Ramesh",
+            "Savita",
+            "Joseph"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Not paid are Farida, Kavita, Ramesh, Savita and Joseph. Nobody has looked at Gupta ji's slip, and Meena has paid.",
+            "hg": "Farida, Kavita, Ramesh, Savita aur Joseph ka paisa nahi aaya. Gupta ji ki slip kisi ne dekhi nahi, aur Meena de chuki hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unchecked",
+      "hidden": false,
+      "title": {
+        "en": "Slips nobody has looked at",
+        "hg": "Slips jinhe kisi ne nahi dekha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/unchecked"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Gupta ji"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only Gupta ji's slip has no paidOn field.",
+            "hg": "Sirf Gupta ji ki slip me paidOn field nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "calls",
+      "hidden": false,
+      "title": {
+        "en": "Whom to call on the first round",
+        "hg": "Pehle round me kise call karna hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/calls?before=2026-10-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Farida",
+            "Ramesh"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Call Farida, whose slip is old, and Ramesh, who owes over ₹500. Savita has no phone, and Gupta ji's slip is not checked.",
+            "hg": "Farida ko call karo, jinki slip purani hai, aur Ramesh ko, jin par ₹500 se upar hai. Savita ka phone nahi hai, aur Gupta ji ki slip kisi ne nahi dekhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-over",
+      "hidden": false,
+      "title": {
+        "en": "Slips that are not over ₹200",
+        "hg": "Slips jo ₹200 se upar nahi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/not-over/200"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Farida",
+            "Joseph",
+            "Kavita"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Not over ₹200 are Farida, Joseph and also Kavita, whose amount is still open.",
+            "hg": "Farida, Joseph aur Kavita bhi ₹200 se upar nahi hain; Kavita ki rakam abhi tay nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-number",
+      "hidden": true,
+      "title": {
+        "en": "Slips without a phone number",
+        "hg": "Bina phone number wali slips"
+      },
+      "seed": {
+        "slips": [
+          {
+            "customer": "Anil",
+            "givenOn": {
+              "$date": "2026-10-15T05:30:00.000Z"
+            },
+            "paise": 90000,
+            "phone": null,
+            "paidOn": null
+          },
+          {
+            "customer": "Rukhsana",
+            "givenOn": {
+              "$date": "2026-07-01T05:30:00.000Z"
+            },
+            "paise": 12000,
+            "phone": null,
+            "paidOn": null
+          },
+          {
+            "customer": "Peter",
+            "givenOn": {
+              "$date": "2026-10-15T05:30:00.000Z"
+            },
+            "paise": 90000,
+            "paidOn": null
+          },
+          {
+            "customer": "Lata",
+            "givenOn": {
+              "$date": "2026-10-15T05:30:00.000Z"
+            },
+            "paise": 90000,
+            "phone": "55500 77777",
+            "paidOn": null
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/calls?before=2026-10-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Lata"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Only Lata has a phone number. A phone that is null, or not there, cannot be called, however big or old the slip is.",
+            "hg": "Sirf Lata ka phone number hai. phone null ho ya ho hi nahi, to call nahi ho sakta, slip kitni bhi badi ya purani ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "just-at-the-line",
+      "hidden": true,
+      "title": {
+        "en": "Exactly ₹500, exactly on the date, and an open amount",
+        "hg": "Theek ₹500, theek usi date par, aur rakam jo tay nahi"
+      },
+      "seed": {
+        "slips": [
+          {
+            "customer": "Bina",
+            "givenOn": {
+              "$date": "2026-11-20T05:30:00.000Z"
+            },
+            "paise": 50000,
+            "phone": "1",
+            "paidOn": null
+          },
+          {
+            "customer": "Chetan",
+            "givenOn": {
+              "$date": "2026-11-20T05:30:00.000Z"
+            },
+            "paise": 50001,
+            "phone": "2",
+            "paidOn": null
+          },
+          {
+            "customer": "Divya",
+            "givenOn": {
+              "$date": "2026-10-31T18:30:00.000Z"
+            },
+            "paise": 4000,
+            "phone": "3",
+            "paidOn": null
+          },
+          {
+            "customer": "Eshan",
+            "givenOn": {
+              "$date": "2026-10-31T18:29:59.000Z"
+            },
+            "paise": 4000,
+            "phone": "4",
+            "paidOn": null
+          },
+          {
+            "customer": "Fatima",
+            "givenOn": {
+              "$date": "2026-06-01T05:30:00.000Z"
+            },
+            "phone": "5",
+            "paidOn": null
+          },
+          {
+            "customer": "Gopal",
+            "givenOn": {
+              "$date": "2026-06-01T05:30:00.000Z"
+            },
+            "paise": 88000,
+            "phone": "6",
+            "paidOn": null
+          },
+          {
+            "customer": "Harpreet",
+            "givenOn": {
+              "$date": "2026-06-01T05:30:00.000Z"
+            },
+            "paise": 88000,
+            "phone": "7",
+            "paidOn": {
+              "$date": "2026-07-01T05:30:00.000Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/calls?before=2026-11-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Chetan",
+            "Eshan",
+            "Fatima",
+            "Gopal"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/not-over/40"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Divya",
+            "Eshan",
+            "Fatima"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "A slip of exactly the limit is not over it, and an open amount is not over it either.",
+            "hg": "Theek limit jitni slip upar nahi hai, aur jiski rakam tay nahi wo bhi upar nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-paid",
+      "hidden": true,
+      "title": {
+        "en": "Everybody has paid",
+        "hg": "Sabne paisa de diya"
+      },
+      "seed": {
+        "slips": [
+          {
+            "customer": "Irfan",
+            "givenOn": {
+              "$date": "2026-05-01T05:30:00.000Z"
+            },
+            "paise": 70000,
+            "phone": "8",
+            "paidOn": {
+              "$date": "2026-05-09T05:30:00.000Z"
+            }
+          },
+          {
+            "customer": "Jaya",
+            "givenOn": {
+              "$date": "2026-05-02T05:30:00.000Z"
+            },
+            "paise": 15000,
+            "phone": null,
+            "paidOn": {
+              "$date": "2026-05-03T05:30:00.000Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/unpaid"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nobody owes anything, so /unpaid is [].",
+            "hg": "Kisi par kuch baaki nahi, isliye /unpaid [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/unchecked"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Every slip has been looked at, so /unchecked is [].",
+            "hg": "Har slip dekhi ja chuki hai, isliye /unchecked [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/calls?before=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "Nobody has to be called, so /calls is [].",
+            "hg": "Kisi ko call nahi karna, isliye /calls [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/not-over/200"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].customer",
+          "is": [
+            "Jaya"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "/not-over holds paid slips too, so Jaya's slip of ₹150 is in it.",
+            "hg": "/not-over me wo slips bhi aati hain jinka paisa aa gaya, isliye Jaya ki ₹150 wali slip isme hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `{ paidOn: null }` find, and how do you find only the documents that hold null?",
+    "back": "It finds null **and** a missing field. Only null: `{ paidOn: { $type: \"null\" } }`. Only missing: `{ paidOn: { $exists: false } }`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Udhaar ke liye kise call karein?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle slips ko kaagaz par chhaanto: paisa aa gaya, dekhi hui par paisa nahi aaya, aur kabhi dekhi hi nahi. Teeno me paidOn me kya hai?",
+        "null ke saath seedhi tulna un documents ko bhi dhoondh leti hai jinme field hai hi nahi. Aise operators hain jo value ka type poochte hain, aur ye ki field hai bhi ya nahi.",
+        "Calls ke liye jo hamesha sach hona chahiye use filter ki seedhi lines me likho, aur sirf un do wajahon ko list me daalo jinme se ek bhi kaafi hai. Upar nahi ke liye \"kya ye upar hai?\" sawaal ko ulta karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`{ paidOn: null }` kya dhoondhta hai, aur sirf null wale documents kaise milte hain?",
+        "back": "Ye null **aur** bina field wale, dono dhoondhta hai. Sirf null: `{ paidOn: { $type: \"null\" } }`. Sirf bina field wale: `{ paidOn: { $exists: false } }`."
+      }
+    }
+  }
+}

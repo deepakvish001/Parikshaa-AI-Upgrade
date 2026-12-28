@@ -1,0 +1,567 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-which-form-of-the-menu",
+  "version": 1,
+  "title": "The mess menu in the form you like",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "http",
+      "strings"
+    ],
+    "patterns": [
+      "content-negotiation",
+      "header-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, types and tests; the rules are those of the HTTP Accept header.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: the value of `Accept`, maybe empty; then the server's media types, separated by spaces.",
+  "output_format": "For every case one line: the chosen media type or `406`.",
+  "constraints": "- `1 ≤ t ≤ 300`; each case has 1 to 200 media types and 0 to 200 ranges\n- Types and subtypes have letters, digits, `+`, `-` and `.`; `*` stands only in ranges, never as `*/subtype`\n- No range stands twice in a header and no media type twice in a list, also not in another case\n- `q=` has no spaces around `=`, and every range is well formed\n- One test has at most 300000 characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "accept",
+      "type": "string"
+    },
+    {
+      "name": "forms",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty header the server's first form is sent.",
+    "ties": "Of forms with the same weight, the one that comes first in the server's list.",
+    "no_answer": "`406` when no form is acceptable.",
+    "case": "Letters are compared without case; the answer is written as in the server's list."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-largest-matching-weight.js"
+      },
+      "expect": "WA",
+      "why": "Gives a form the largest weight of all ranges that match it, so a wide range beats an exact one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-falls-through.js"
+      },
+      "expect": "WA",
+      "why": "Uses `||`, so an exact range with weight 0 is passed over and a wider range lets the form in."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-header-order-breaks-ties.js"
+      },
+      "expect": "WA",
+      "why": "On equal weights takes the form whose range comes first in the header and not the first of the server."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals.js"
+      },
+      "expect": "WA",
+      "why": "Changes the choice on an equal weight too, so the server's last form wins a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-compares-with-case.js"
+      },
+      "expect": "WA",
+      "why": "Leaves the header as it is written, so `TEXT/*` never matches `text/plain`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\ntext/html;q=0.8, application/json\ntext/html application/json\ntext/*, text/html;q=0.3, */*;q=0.5\ntext/html image/png\nimage/*\ntext/html text/plain\n",
+          "expected": "application/json\nimage/png\n406\n",
+          "explanation": "In case 1 the data has weight 1 and the page 0.8. In case 2 the page has the weight 0.3 of its own range, so the picture with 0.5 is ahead. In case 3 no form is a picture."
+        },
+        {
+          "input": "4\n\nText/Plain text/html\n*/*, image/png;q=0\nimage/png image/webp\nIMAGE/PNG;Q=0.50 , text/csv; q=0.5\ntext/csv image/png\ntext/plain;q=0.000\ntext/plain\n",
+          "expected": "Text/Plain\nimage/webp\ntext/csv\n406\n",
+          "explanation": "An empty header takes the first form. `image/png` has weight 0 in spite of `*/*`. Two weights of one half: the server's first form goes. In the last case the only form is not acceptable."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n*/*\ntext/html\n",
+          "note": "one form, everything welcome"
+        },
+        {
+          "input": "1\ntext/plain\ntext/html\n",
+          "note": "one form, another one wanted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na/x;q=0.499, a/y;q=0.5, a/z;q=0.501\na/x a/y a/z\na/x;q=0.001, */*;q=0\na/y a/x\na/x;q=0.999, a/y;q=1.000\na/x a/y\n",
+          "note": "weights that differ in the third digit only"
+        },
+        {
+          "input": "2\na/x;q=0.099,a/y;q=0.10\na/x a/y\na/x;q=0.19,a/y;q=0.2\na/x a/y\n",
+          "note": "a weight like 0.10 is larger than 0.099, and 0.2 larger than 0.19"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n*/*;q=0.9, text/*;q=0.5, text/html;q=0.1\ntext/html text/plain\ntext/html;q=0.1, text/*;q=0.5, */*;q=0.9\ntext/html text/plain image/png\n",
+          "note": "three ranges match, the exact one is the smallest"
+        },
+        {
+          "input": "4\nimage/svg\nimage/svg+xml\ntext/*\ntextile/x\nimage/svg+xml;q=0.5, image/*;q=0.2\nimage/svg image/svg+xml\ntex/*;q=1, text/*;q=0.3\ntext/plain tex/plain\n",
+          "note": "names that only begin alike"
+        },
+        {
+          "input": "2\nimage/*;q=0, image/webp;q=0.2, */*;q=0.1\nimage/png text/html image/webp\n*/*;q=0, text/*;q=0\ntext/html image/png\n",
+          "note": "weight 0 for a whole family, one member let in"
+        },
+        {
+          "input": "3\na/y, a/x\na/x a/y\n*/*, a/y\na/x a/y\na/*;q=0.7, b/z;q=0.70\nc/c b/z a/x\n",
+          "note": "ties follow the server and not the header"
+        },
+        {
+          "input": "3\nTEXT/*;Q=0.4,Image/PNG;q=0.6\ntext/HTML IMAGE/png\n*/*;q=0.5 , text/html ; q=0.2\nText/Html Text/Csv\nApplication/LD+JSON\napplication/json application/Ld+Json\n",
+          "note": "other letter cases on both sides, the answer as the server writes it"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na/b;q=0\na/b\nc/*\na/b d/c\na/b;q=0.0, */*;q=0.00\na/b a/c\n",
+          "note": "only 406 in a row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          5,
+          6,
+          "tight"
+        ],
+        [
+          14,
+          60,
+          6,
+          8,
+          "tight"
+        ],
+        [
+          15,
+          40,
+          4,
+          8,
+          "zero"
+        ],
+        [
+          16,
+          60,
+          6,
+          9,
+          "zero"
+        ],
+        [
+          17,
+          40,
+          4,
+          8,
+          "ties"
+        ],
+        [
+          18,
+          60,
+          7,
+          9,
+          "ties"
+        ],
+        [
+          19,
+          40,
+          4,
+          6,
+          "close"
+        ],
+        [
+          20,
+          60,
+          6,
+          9,
+          "close"
+        ],
+        [
+          21,
+          40,
+          4,
+          6,
+          "case"
+        ],
+        [
+          22,
+          60,
+          5,
+          9,
+          "case"
+        ],
+        [
+          23,
+          40,
+          3,
+          4,
+          "none"
+        ],
+        [
+          24,
+          60,
+          5,
+          5,
+          "none"
+        ],
+        [
+          25,
+          100,
+          2,
+          4,
+          "tight"
+        ],
+        [
+          26,
+          100,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          27,
+          100,
+          3,
+          6,
+          "zero"
+        ],
+        [
+          28,
+          100,
+          8,
+          12,
+          "mix"
+        ],
+        [
+          29,
+          100,
+          1,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          200,
+          200,
+          "large"
+        ],
+        [
+          32,
+          50,
+          150,
+          200,
+          "large"
+        ],
+        [
+          33,
+          300,
+          12,
+          14,
+          "mix"
+        ],
+        [
+          34,
+          300,
+          12,
+          14,
+          "ties"
+        ],
+        [
+          35,
+          300,
+          14,
+          12,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          300,
+          9,
+          12,
+          "zero"
+        ],
+        [
+          42,
+          300,
+          9,
+          12,
+          "tight"
+        ],
+        [
+          43,
+          300,
+          9,
+          12,
+          "ties"
+        ],
+        [
+          44,
+          300,
+          9,
+          12,
+          "case"
+        ],
+        [
+          45,
+          45,
+          200,
+          200,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one form and one header. Which ranges speak about this form, and which one of them has the last word?",
+    "Turn the header into a small table from range to weight first. For a form there are only three texts to look up in it.",
+    "Look up `a/b`, then `a/*`, then `*/*`, and stop at the first that is there, even when its weight is 0. Walk through the server's list and change the choice only for a strictly larger weight; start from 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f * r)",
+      "space": "O(r)",
+      "summary": "For each form look at all ranges, keep the most exact one that matches, and compare the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L + f)",
+      "space": "O(r)",
+      "summary": "Read the header of L letters once into a map; each of the f forms then needs at most three look-ups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of ranges with their weights, and bars for the four forms of a menu. For one form after another the matching ranges light up, one of them is picked, and its weight grows as a bar; at the end the longest bar is marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"header","kind":"choice","label":{"en":"Header","hi-Latn":"Header"},"values":[{"en":"no pictures","hi-Latn":"bina pictures"},{"en":"sound first","hi-Latn":"pehle awaaz"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The header has 4 ranges, the server has 4 forms.","hi-Latn":"Header mein 4 ranges hain, server ke paas 4 roop."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}]},{"caption":{"en":"text/plain: matching ranges are */*, text/*, text/plain.","hi-Latn":"text/plain: match karne wale ranges */*, text/*, text/plain."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["second","second"],["second","second"],["second","second"],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/plain"}]},{"caption":{"en":"The most exact one is text/plain: weight 0.4.","hi-Latn":"Sabse sateek text/plain hai: weight 0.4."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["mute","mute"],["mute","mute"],["main","main"],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/plain"},{"label":"Weight","value":"0.4","tone":"second"}]},{"caption":{"en":"image/png: matching ranges are */*, image/*.","hi-Latn":"image/png: match karne wale ranges */*, image/*."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["second","second"],[null,null],[null,null],["second","second"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"image/png"}]},{"caption":{"en":"The most exact one is image/*: weight 0. Not acceptable.","hi-Latn":"Sabse sateek image/* hai: weight 0. Acceptable nahi."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["mute","mute"],[null,null],[null,null],["main","main"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0,0],"range":[0,1],"tones":["second","bad","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"image/png"},{"label":"Weight","value":"0","tone":"bad"}]},{"caption":{"en":"text/csv: matching ranges are */*, text/*.","hi-Latn":"text/csv: match karne wale ranges */*, text/*."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["second","second"],["second","second"],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0,0],"range":[0,1],"tones":["second","bad","main","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/csv"}]},{"caption":{"en":"The most exact one is text/*: weight 0.6.","hi-Latn":"Sabse sateek text/* hai: weight 0.6."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["mute","mute"],["main","main"],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0.6,0],"range":[0,1],"tones":["second","bad","second","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/csv"},{"label":"Weight","value":"0.6","tone":"second"}]},{"caption":{"en":"audio/mpeg: matching ranges are */*.","hi-Latn":"audio/mpeg: match karne wale ranges */*."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["second","second"],[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0.6,0],"range":[0,1],"tones":["second","bad","second","main"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"audio/mpeg"}]},{"caption":{"en":"The most exact one is */*: weight 0.3.","hi-Latn":"Sabse sateek */* hai: weight 0.3."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0.6,0.3],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"audio/mpeg"},{"label":"Weight","value":"0.3","tone":"second"}]},{"caption":{"en":"The largest weight is 0.6. The server sends text/csv.","hi-Latn":"Sabse bada weight 0.6 hai. Server text/csv bhejta hai."},"panels":[{"type":"cells","rows":[["*/*","0.3"],["text/*","0.6"],["text/plain","0.4"],["image/*","0"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.4,0,0.6,0.3],"range":[0,1],"tones":["second","bad","good","second"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Sent","hi-Latn":"Bheje"},"value":"text/csv","tone":"good"}]}]},{"frames":[{"caption":{"en":"The header has 3 ranges, the server has 4 forms.","hi-Latn":"Header mein 3 ranges hain, server ke paas 4 roop."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}]},{"caption":{"en":"text/plain: matching ranges are text/*, */*.","hi-Latn":"text/plain: match karne wale ranges text/*, */*."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],["second","second"],["second","second"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/plain"}]},{"caption":{"en":"The most exact one is text/*: weight 0.2.","hi-Latn":"Sabse sateek text/* hai: weight 0.2."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],["main","main"],["mute","mute"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/plain"},{"label":"Weight","value":"0.2","tone":"second"}]},{"caption":{"en":"image/png: matching ranges are */*.","hi-Latn":"image/png: match karne wale ranges */*."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],[null,null],["second","second"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"image/png"}]},{"caption":{"en":"The most exact one is */*: weight 0.7.","hi-Latn":"Sabse sateek */* hai: weight 0.7."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],[null,null],["main","main"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0,0],"range":[0,1],"tones":["second","second","mute","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"image/png"},{"label":"Weight","value":"0.7","tone":"second"}]},{"caption":{"en":"text/csv: matching ranges are text/*, */*.","hi-Latn":"text/csv: match karne wale ranges text/*, */*."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],["second","second"],["second","second"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/csv"}]},{"caption":{"en":"The most exact one is text/*: weight 0.2.","hi-Latn":"Sabse sateek text/* hai: weight 0.2."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],["main","main"],["mute","mute"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0.2,0],"range":[0,1],"tones":["second","second","second","mute"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"text/csv"},{"label":"Weight","value":"0.2","tone":"second"}]},{"caption":{"en":"audio/mpeg: matching ranges are audio/mpeg, */*.","hi-Latn":"audio/mpeg: match karne wale ranges audio/mpeg, */*."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[["second","second"],[null,null],["second","second"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0.2,0],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"audio/mpeg"}]},{"caption":{"en":"The most exact one is audio/mpeg: weight 0.9.","hi-Latn":"Sabse sateek audio/mpeg hai: weight 0.9."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[["main","main"],[null,null],["mute","mute"]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0.2,0.9],"range":[0,1],"tones":["second","second","second","second"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Form","hi-Latn":"Roop"},"value":"audio/mpeg"},{"label":"Weight","value":"0.9","tone":"second"}]},{"caption":{"en":"The largest weight is 0.9. The server sends audio/mpeg.","hi-Latn":"Sabse bada weight 0.9 hai. Server audio/mpeg bhejta hai."},"panels":[{"type":"cells","rows":[["audio/mpeg","0.9"],["text/*","0.2"],["*/*","0.7"]],"tones":[[null,null],[null,null],[null,null]],"colNames":["range","weight"],"title":{"en":"Accept","hi-Latn":"Accept"}},{"type":"bars","names":["text/plain","image/png","text/csv","audio/mpeg"],"values":[0.2,0.7,0.2,0.9],"range":[0,1],"tones":["second","second","second","good"],"title":{"en":"Weight of each form","hi-Latn":"Har roop ka weight"}}],"readouts":[{"label":{"en":"Sent","hi-Latn":"Bheje"},"value":"audio/mpeg","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does an `Accept` header give a weight to one media type?",
+    "back": "Only the most exact matching range counts: `type/subtype`, then `type/*`, then `*/*`. Its `q` is the weight (1 when missing), and 0 means \"not this one\", even beside a friendly `*/*`."
+  },
+  "related": [
+    "web-labels-on-the-envelope",
+    "web-reply-with-its-length",
+    "web-song-with-copy-marks",
+    "web-mela-form-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka menu, jis roop mein chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `Accept` ki value, jo khaali bhi ho sakti hai; phir server ke media types, spaces se alag.",
+      "output_format": "Har case ke liye ek line: chuna hua media type ya `406`.",
+      "constraints": "- `1 ≤ t ≤ 300`; har case mein 1 se 200 media types aur 0 se 200 ranges\n- Type aur subtype mein letters, digits, `+`, `-` aur `.` hain; `*` sirf ranges mein hota hai, `*/subtype` kabhi nahi\n- Koi range header mein do baar nahi aur koi media type list mein do baar nahi, alag case mein bhi nahi\n- `q=` ke `=` ke aas paas space nahi hota, aur har range sahi likha hai\n- Ek test mein zyada se zyada 300000 characters hain",
+      "statement_rules": {
+        "output_when_empty": "Header khaali ho to server ka pehla roop jaata hai.",
+        "ties": "Barabar weight wale roopon mein wo jo server ki list mein pehle aata hai.",
+        "no_answer": "Koi roop acceptable na ho to `406`.",
+        "case": "Letters bina case ke compare hote hain; jawab waisa hi likha jaata hai jaisa server ki list mein hai."
+      },
+      "hints": [
+        "Ek roop aur ek header lo. Kaunse ranges is roop ke baare mein bolte hain, aur unmein se aakhri baat kiski chalti hai?",
+        "Pehle header ko range se weight ki chhoti table bana lo. Ek roop ke liye usme sirf teen texts dekhne hote hain.",
+        "`a/b` dekho, phir `a/*`, phir `*/*`, aur jo pehla mile wahin ruk jao, chahe uska weight 0 ho. Server ki list par chalo aur choice tabhi badlo jab weight sach mein bada ho; 0 se shuru karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har roop ke liye saare ranges dekho, match karne wala sabse sateek rakho, aur weights ko compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "L letters ka header ek baar map mein padh lo; phir f roopon mein se har ek ko zyada se zyada teen look-ups chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein data ka weight 1 hai aur page ka 0.8. Case 2 mein page ko apne range ka weight 0.3 milta hai, isliye 0.5 wali picture aage hai. Case 3 mein koi roop picture nahi hai."
+            },
+            {
+              "explanation": "Khaali header par pehla roop jaata hai. `*/*` ke bawajood `image/png` ka weight 0 hai. Do barabar aadhe weights: server ka pehla roop jaata hai. Aakhri case mein ek hi roop hai aur wo acceptable nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ranges aur unke weights ki table, aur menu ke chaar roopon ke bars. Ek ek roop ke liye match karne wale ranges chamakte hain, unmein se ek chuna jaata hai, aur uska weight bar ban kar badhta hai; ant mein sabse lamba bar nishaan paata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`Accept` header kisi ek media type ko weight kaise deta hai?",
+        "back": "Sirf sabse sateek match karne wala range ginta hai: `type/subtype`, phir `type/*`, phir `*/*`. Uska `q` weight hai (na ho to 1), aur 0 ka matlab \"ye nahi\", chahe saath mein `*/*` ho."
+      }
+    }
+  }
+}

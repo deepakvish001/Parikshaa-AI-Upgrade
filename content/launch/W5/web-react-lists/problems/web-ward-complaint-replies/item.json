@@ -1,0 +1,803 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ward-complaint-replies",
+  "version": 1,
+  "title": "Replies to ward complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react"
+    ],
+    "patterns": [
+      "lifting-state",
+      "one-open-at-a-time",
+      "state-placement"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; only the public idea of shared state in React is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Lists and state they share",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A card cannot close another card. Who can see all of them?",
+    "Let the board remember which one card is open, or none. That is one answer for the whole board, not one yes or no in each card.",
+    "Look at what goes away when a box closes: everything the box itself remembered. Keep each card's text in something that stays on the page."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "complaints.js",
+        "content": {
+          "$file": "start/complaints.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.jsx",
+        "content": {
+          "$file": "start/board.jsx"
+        }
+      },
+      {
+        "path": "complaint-card.jsx",
+        "content": {
+          "$file": "start/complaint-card.jsx"
+        }
+      },
+      {
+        "path": "reply-box.jsx",
+        "content": {
+          "$file": "start/reply-box.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.jsx",
+      "content": {
+        "$file": "reference/board.jsx"
+      }
+    },
+    {
+      "path": "complaint-card.jsx",
+      "content": {
+        "$file": "reference/complaint-card.jsx"
+      }
+    },
+    {
+      "path": "reply-box.jsx",
+      "content": {
+        "$file": "reference/reply-box.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "each-card-opens-itself",
+      "why": "Each card still has its own open flag, so two reply boxes can be open together.",
+      "files": [
+        {
+          "path": "complaint-card.jsx",
+          "content": {
+            "$file": "wrong/each-card-opens-itself/complaint-card.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-draft-for-all",
+      "why": "The board keeps a single draft, and the text for one person stands in the box of the next.",
+      "files": [
+        {
+          "path": "board.jsx",
+          "content": {
+            "$file": "wrong/one-draft-for-all/board.jsx"
+          }
+        },
+        {
+          "path": "complaint-card.jsx",
+          "content": {
+            "$file": "wrong/one-draft-for-all/complaint-card.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft-stays-after-send",
+      "why": "The draft is not emptied, so the sent text is there again when the card is opened.",
+      "files": [
+        {
+          "path": "complaint-card.jsx",
+          "content": {
+            "$file": "wrong/draft-stays-after-send/complaint-card.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-are-sent",
+      "why": "Only an empty field is refused; a field with spaces adds an empty reply.",
+      "files": [
+        {
+          "path": "reply-box.jsx",
+          "content": {
+            "$file": "wrong/spaces-are-sent/reply-box.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-open",
+      "hidden": false,
+      "title": {
+        "en": "One box at a time",
+        "hg": "Ek waqt me ek hi box"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Your reply"
+          },
+          "say": {
+            "en": "No reply box should be open now.",
+            "hg": "Ab koi reply box khula nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": 1,
+          "say": {
+            "en": "Only one reply box should be open.",
+            "hg": "Sirf ek reply box khula hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": 1,
+          "say": {
+            "en": "Only one reply box should be open.",
+            "hg": "Sirf ek reply box khula hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Your reply"
+          },
+          "say": {
+            "en": "No reply box should be open now.",
+            "hg": "Ab koi reply box khula nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "draft-waits",
+      "hidden": false,
+      "title": {
+        "en": "A half-written reply waits",
+        "hg": "Aadha likha jawab rukta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "A team comes at 4",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Street light is out"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 1,
+          "say": {
+            "en": "`Draft kept` should stand on 1 card now.",
+            "hg": "Ab `Draft kept` 1 card par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".complaint",
+            "text": "Drain is blocked"
+          },
+          "has": "Draft kept"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": "A team comes at 4"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 0,
+          "say": {
+            "en": "`Draft kept` should stand on 0 cards now.",
+            "hg": "Ab `Draft kept` 0 card par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "hidden": false,
+      "title": {
+        "en": "Send puts the reply under the card",
+        "hg": "Send jawab ko card me daalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Street light is out"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "New bulb by tonight",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".replies li"
+          },
+          "are": [
+            "New bulb by tonight"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".complaint",
+            "text": "Street light is out"
+          },
+          "has": "New bulb by tonight"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to Street light is out"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Your reply"
+          },
+          "say": {
+            "en": "No reply box should be open now.",
+            "hg": "Ab koi reply box khula nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "drafts-apart",
+      "hidden": true,
+      "title": {
+        "en": "Each card has its own draft",
+        "hg": "Har card ka apna draft"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "Pump is on the way",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "Second tanker at 2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 2,
+          "say": {
+            "en": "`Draft kept` should stand on 2 cards now.",
+            "hg": "Ab `Draft kept` 2 card par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Drain is blocked"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": "Pump is on the way"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".replies li"
+          },
+          "are": [
+            "Pump is on the way"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 1,
+          "say": {
+            "en": "`Draft kept` should stand on 1 card now.",
+            "hg": "Ab `Draft kept` 1 card par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": "Second tanker at 2"
+        }
+      ]
+    },
+    {
+      "id": "after-send",
+      "hidden": true,
+      "title": {
+        "en": "The box is empty after Send",
+        "hg": "Send ke baad box khaali"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "Carpenter is told",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 0,
+          "say": {
+            "en": "`Draft kept` should stand on 0 cards now.",
+            "hg": "Ab `Draft kept` 0 card par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to Bench is broken"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your reply"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "  New planks on Friday ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".replies li"
+          },
+          "are": [
+            "Carpenter is told",
+            "New planks on Friday"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".complaint",
+            "text": "Bench is broken"
+          },
+          "has": "New planks on Friday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".complaint",
+            "text": "Drain is blocked"
+          },
+          "lacks": "New planks on Friday"
+        }
+      ]
+    },
+    {
+      "id": "blank",
+      "hidden": true,
+      "title": {
+        "en": "Nothing to say, nothing sent",
+        "hg": "Kuch likha nahi to kuch gaya nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".replies li"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your reply"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".replies li"
+          },
+          "is": 0,
+          "say": {
+            "en": "A reply of spaces alone should not be sent.",
+            "hg": "Sirf spaces wala jawab nahi jaana chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reply to No water since morning"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Draft kept"
+          },
+          "is": 0,
+          "say": {
+            "en": "`Draft kept` should stand on 0 cards now.",
+            "hg": "Ab `Draft kept` 0 card par hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Your reply"
+          },
+          "say": {
+            "en": "No reply box should be open now.",
+            "hg": "Ab koi reply box khula nahi hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Of many cards only one may be open. What is the state?",
+    "back": "One id in the component above the cards, or `null` for none. A yes or no in each card would allow two open at once."
+  },
+  "related": [
+    "web-tempo-hire",
+    "web-shagun-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward ki shikayaton ke jawab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek card doosre card ko band nahi kar sakta. Sabko kaun dekh sakta hai?",
+        "Board ko yaad rakhne do ki kaunsa ek card khula hai, ya koi nahi. Ye poore board ka ek jawab hai, har card ka alag haan ya na nahi.",
+        "Dekho ki box band hone par kya chala jaata hai: jo kuch box ne khud yaad rakha tha. Har card ka text kisi aisi cheez me rakho jo page par bani rehti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Bahut saare cards me se ek hi khul sakta hai. State kya hai?",
+        "back": "Cards ke upar wale component me ek id, ya koi na khula ho to `null`. Har card me haan ya na rakhoge to do saath khul sakte hain."
+      }
+    }
+  }
+}

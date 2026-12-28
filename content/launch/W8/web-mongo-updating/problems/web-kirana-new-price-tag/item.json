@@ -1,0 +1,572 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-new-price-tag",
+  "version": 1,
+  "title": "A new price tag",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "set-one-field",
+      "matched-and-modified"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, routes, cards, checks and editorial; the common task of changing one field of a document is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "You need not read the card first. A collection has a method that finds one document by a filter and changes it.",
+    "There are two ways: put a whole new card in place of the old one, or write only some fields and leave the others. You need the second.",
+    "The method gives back a report, not the card. One number says how many cards the filter found, another how many really became different. The first tells you about `null`, the second about `changed`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0081",
+          "name": "Parle-G 100 g",
+          "price": 10,
+          "stock": 60,
+          "onShelf": true
+        },
+        {
+          "_id": "0417",
+          "name": "Toor dal 1 kg",
+          "price": 168,
+          "stock": 24,
+          "onShelf": true
+        },
+        {
+          "_id": "0230",
+          "name": "Tata Salt 1 kg",
+          "price": 28,
+          "stock": 0,
+          "onShelf": false
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "prices.js",
+        "content": {
+          "$file": "start/prices.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "prices.js",
+      "content": {
+        "$file": "reference/prices.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "replaces-the-card",
+      "why": "Puts { price } in place of the whole card, so name, stock and onShelf are lost.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/replaces-the-card/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-price-is-404",
+      "why": "Takes modifiedCount 0 for \"no such item\", so an item that already has the price gets a 404.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/same-price-is-404/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-404",
+      "why": "Never looks at matchedCount, so an unknown code is answered with changed: false.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/no-404/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer-always-changed",
+      "why": "setOffer says changed: true for every card that it finds, even when the offer was already there.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/offer-always-changed/prices.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-price",
+      "hidden": false,
+      "title": {
+        "en": "Only the price of the toor dal changes",
+        "hg": "Toor dal ka sirf price badalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0417",
+          "json": {
+            "price": 172
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0417"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0417",
+            "name": "Toor dal 1 kg",
+            "price": 172,
+            "stock": 24,
+            "onShelf": true
+          },
+          "say": {
+            "en": "Only the field that was sent should change. The card should still have all its other fields.",
+            "hg": "Sirf bheja hua field badalna chahiye. Card ke baaki saare fields waise hi hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-price",
+      "hidden": false,
+      "title": {
+        "en": "The same price again changes nothing",
+        "hg": "Wahi price dobara, kuch nahi badla"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0417",
+          "json": {
+            "price": 172
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0417",
+          "json": {
+            "price": 172
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": false
+          },
+          "say": {
+            "en": "The card already has the price 172, so the answer should be {\"changed\": false}.",
+            "hg": "Card par price 172 pehle se hai, isliye jawab {\"changed\": false} hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-code",
+      "hidden": false,
+      "title": {
+        "en": "A code that no card has gets a 404",
+        "hg": "Jis code ka card nahi, use 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0999",
+          "json": {
+            "price": 45
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such item"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 3,
+          "say": {
+            "en": "An unknown code should not make a new card. There were 3 cards before.",
+            "hg": "Anjaan code se naya card nahi banna chahiye. Pehle 3 cards the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-offer",
+      "hidden": false,
+      "title": {
+        "en": "An offer is added to a card that had none",
+        "hg": "Jis card par offer nahi tha, us par offer judta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/products/0417/offer",
+          "json": {
+            "offer": "2 for ₹330"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0417"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0417",
+            "name": "Toor dal 1 kg",
+            "price": 168,
+            "stock": 24,
+            "onShelf": true,
+            "offer": "2 for ₹330"
+          },
+          "say": {
+            "en": "Only the field that was sent should change. The card should still have all its other fields.",
+            "hg": "Sirf bheja hua field badalna chahiye. Card ke baaki saare fields waise hi hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer-again",
+      "hidden": true,
+      "title": {
+        "en": "The same offer, another offer, and an unknown code",
+        "hg": "Wahi offer, doosra offer, aur anjaan code"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0512",
+            "name": "Lux soap 100 g",
+            "price": 36,
+            "stock": 18,
+            "offer": "3 for ₹100"
+          },
+          {
+            "_id": "0513",
+            "name": "Lifebuoy 125 g",
+            "price": 38,
+            "stock": 7
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/products/0512/offer",
+          "json": {
+            "offer": "3 for ₹100"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": false
+          },
+          "say": {
+            "en": "The card already has exactly this offer, so the answer should be {\"changed\": false}.",
+            "hg": "Card par theek yahi offer pehle se hai, isliye jawab {\"changed\": false} hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/products/0512/offer",
+          "json": {
+            "offer": "4 for ₹130"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0512"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0512",
+            "name": "Lux soap 100 g",
+            "price": 36,
+            "stock": 18,
+            "offer": "4 for ₹130"
+          },
+          "say": {
+            "en": "Only the field that was sent should change. The card should still have all its other fields.",
+            "hg": "Sirf bheja hua field badalna chahiye. Card ke baaki saare fields waise hi hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/products/0514/offer",
+          "json": {
+            "offer": "1 free"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "other-cards",
+      "hidden": true,
+      "title": {
+        "en": "Other fields and other cards are not touched",
+        "hg": "Baaki fields aur baaki cards ko koi nahi chhuta"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0702",
+            "name": "Atta 5 kg",
+            "price": 245,
+            "stock": 9,
+            "bin": {
+              "row": "B",
+              "number": 4
+            }
+          },
+          {
+            "_id": "0701",
+            "name": "Atta 1 kg",
+            "price": 52,
+            "stock": 30
+          },
+          {
+            "_id": "0703",
+            "name": "Match box",
+            "price": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0702",
+          "json": {
+            "price": 239.5
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/products/0703",
+          "json": {
+            "price": 0
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "changed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0702"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0702",
+            "name": "Atta 5 kg",
+            "price": 239.5,
+            "stock": 9,
+            "bin": {
+              "row": "B",
+              "number": 4
+            }
+          },
+          "say": {
+            "en": "Only the field that was sent should change. The card should still have all its other fields.",
+            "hg": "Sirf bheja hua field badalna chahiye. Card ke baaki saare fields waise hi hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0703"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0703",
+            "name": "Match box",
+            "price": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0701"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0701",
+            "name": "Atta 1 kg",
+            "price": 52,
+            "stock": 30
+          },
+          "say": {
+            "en": "The card 0701 was never sent, so it should not change.",
+            "hg": "Card 0701 ke liye koi request nahi gayi, isliye wo badalna nahi chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "After `updateOne`, how do you tell \"no such document\" from \"it already had this value\"?",
+    "back": "`matchedCount` is 0 when the filter found nothing. `matchedCount` 1 with `modifiedCount` 0 means that it is there and already had the value."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naya price tag",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle card padhna zaroori nahi. Collection ke paas ek method hai jo filter se ek document dhoondhta hai aur use badal deta hai.",
+        "Do raaste hain: purane card ki jagah poora naya card rakhna, ya sirf kuch fields likhna aur baaki chhod dena. Tumhe doosra chahiye.",
+        "Method card nahi, ek report lautata hai. Ek number batata hai ki filter ko kitne cards mile, doosra ki kitne sach me badle. Pehla `null` ke baare me batata hai, doosra `changed` ke baare me."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`updateOne` ke baad kaise pata chale ki document hai hi nahi, ya usme yahi value pehle se thi?",
+        "back": "Filter ko kuch na mile to `matchedCount` 0 hota hai. `matchedCount` 1 aur `modifiedCount` 0 ka matlab: document hai aur value pehle se yahi thi."
+      }
+    }
+  }
+}

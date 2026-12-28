@@ -1,0 +1,303 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-reading-room-door-notice",
+  "version": 1,
+  "title": "The notice on the reading room's door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "http-response"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, notice, files, checks and editorial; the common idea of a first server that gives every caller the same text is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Only the two lines inside the function need a change. The first one says how it went and what is coming, the second one gives the text.",
+    "The first call takes two things: the number of the status, and an object with the header's name and value. The name has a hyphen, so it needs quotes.",
+    "Write the head with 200 and an object whose \"content-type\" is \"text/plain; charset=utf-8\". Then end the answer with the imported notice instead of the old sentence."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "notice.js",
+        "content": {
+          "$file": "start/notice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-charset",
+      "why": "Says text/plain and not in which charset, so ₹ and Hindi may show as broken signs.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-charset/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-front-page",
+      "why": "Gives the notice at / alone; every other address gets 404.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-front-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "words-typed-in",
+      "why": "Types the notice into server.js, so a new notice in notice.js never reaches the door.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/words-typed-in/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closes-after-one",
+      "why": "Closes the server after the first answer, as if it were a program that ends.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/closes-after-one/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-notice",
+      "hidden": false,
+      "title": {
+        "en": "The door shows the notice",
+        "hg": "Darwaze par notice dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Reading room: open 9 am to 7 pm.\nReading is free. A locker costs ₹5 a day."
+        }
+      ]
+    },
+    {
+      "id": "plain-text-utf8",
+      "hidden": false,
+      "title": {
+        "en": "The answer says that it is text, in UTF-8",
+        "hg": "Jawab batata hai ki wo text hai, UTF-8 me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "charset=utf-8",
+          "say": {
+            "en": "The content-type does not say charset=utf-8, so a browser may show ₹ as â‚¹.",
+            "hg": "Content-type me charset=utf-8 nahi hai, isliye browser ₹ ko â‚¹ dikha sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-twice",
+      "hidden": false,
+      "title": {
+        "en": "The second caller gets it too",
+        "hg": "Doosre ko bhi notice milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "₹5 a day"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Reading room: open 9 am to 7 pm.\nReading is free. A locker costs ₹5 a day."
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "another-address",
+      "hidden": true,
+      "title": {
+        "en": "Every address shows the same notice",
+        "hg": "Har address par wahi notice"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Reading room: open 9 am to 7 pm.\nReading is free. A locker costs ₹5 a day."
+        },
+        {
+          "do": "request",
+          "path": "/lockers/7?floor=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Reading room: open 9 am to 7 pm.\nReading is free. A locker costs ₹5 a day."
+        }
+      ]
+    },
+    {
+      "id": "another-notice",
+      "hidden": true,
+      "title": {
+        "en": "The librarian hangs up another notice",
+        "hg": "Librarian doosra notice laga deti hai"
+      },
+      "files": {
+        "notice.js": "export const notice = \"रविवार को वाचनालय बंद है।\\nLate fee: ₹2 a day\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "रविवार को वाचनालय बंद है।\nLate fee: ₹2 a day"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "charset=utf-8",
+          "say": {
+            "en": "The content-type does not say charset=utf-8, so a browser may show ₹ as â‚¹.",
+            "hg": "Content-type me charset=utf-8 nahi hai, isliye browser ₹ ko â‚¹ dikha sakta hai."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading room ke darwaze ka notice",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Function ke andar ki sirf do lines badalni hain. Pehli batati hai ki kaisa raha aur kya aa raha hai, doosri text deti hai.",
+        "Pehli call do cheezein leti hai: status ka number, aur ek object jisme header ka naam aur value ho. Naam me hyphen hai, isliye use quotes chahiye.",
+        "Head me 200 likho aur ek object do jisme \"content-type\" ki value \"text/plain; charset=utf-8\" ho. Phir purane sentence ki jagah import kiye hue notice se jawab khatam karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

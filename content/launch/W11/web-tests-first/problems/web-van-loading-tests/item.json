@@ -1,0 +1,337 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-van-loading-tests",
+  "version": 1,
+  "title": "Tests for the evening van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "testing",
+      "node"
+    ],
+    "patterns": [
+      "boundary-cases"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own van, limits, planted bugs, checks and editorial; the common idea of testing at the limits with a table of cases is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "First tests",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the rules one at a time. For each, write one line in cases that would go wrong if just that rule were broken.",
+    "A limit has two sides. Which weights and which numbers of parcels are the last that go, and the first that wait?",
+    "You need at least: no parcels, exactly 100 kilos, 101 kilos in one parcel and together, six parcels, and a light parcel after a heavy one that waits."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "load-test.js",
+    "start": "node load-test.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "load-test.js",
+        "content": {
+          "$file": "start/load-test.js"
+        }
+      },
+      {
+        "path": "load.js",
+        "content": {
+          "$file": "start/load.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "load-test.js",
+      "content": {
+        "$file": "reference/load-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "far-past-the-limit",
+      "why": "Tries 130 and 150 kilos but never 101, so a limit that is a little too high is not seen.",
+      "files": [
+        {
+          "path": "load-test.js",
+          "content": {
+            "$file": "wrong/far-past-the-limit/load-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-exactly",
+      "why": "Has 101 kilos, but no case that weighs exactly 100.",
+      "files": [
+        {
+          "path": "load-test.js",
+          "content": {
+            "$file": "wrong/never-exactly/load-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "goes-only",
+      "why": "Compares only the list goes, so a missing list waits is not seen.",
+      "files": [
+        {
+          "path": "load-test.js",
+          "content": {
+            "$file": "wrong/goes-only/load-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-later-parcel",
+      "why": "Has no parcel that still fits after one that waits.",
+      "files": [
+        {
+          "path": "load-test.js",
+          "content": {
+            "$file": "wrong/no-later-parcel/load-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "right-code",
+      "hidden": false,
+      "title": {
+        "en": "Green with the right load.js",
+        "hg": "Sahi load.js ke saath green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red, and this code keeps every rule. Read which test failed, and compare what it expects with the rules.",
+            "hg": "Tumhare tests red ho gaye, jabki ye code har rule maanta hai. Dekho kaunsa test fail hua, aur uski ummeed ko rules se milao."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": false,
+      "title": {
+        "en": "Red when a sixth parcel goes",
+        "hg": "Red, jab chhatha parcel bhi jaata hai"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 100;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = goes.length <= MOST_PARCELS && kilos + parcel.kilos <= MOST_KILOS;\n    if (fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy the van takes six parcels, and your tests stayed green. Give it more than five light ones.",
+            "hg": "Is copy me van chhe parcels le leti hai, aur tumhare tests green rahe. Use paanch se zyada halke parcels do."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": false,
+      "title": {
+        "en": "Red when everything after a waiting parcel waits too",
+        "hg": "Red, jab rukne wale parcel ke baad sab ruk jaate hain"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 100;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = waits.length === 0 && goes.length < MOST_PARCELS && kilos + parcel.kilos <= MOST_KILOS;\n    if (fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy no parcel goes after the first one that waits, and your tests stayed green. The rules say that the next ones are still tried.",
+            "hg": "Is copy me pehle rukne wale parcel ke baad koi parcel nahi jaata, aur tumhare tests green rahe. Rules kehte hain ki agle phir bhi dekhe jaate hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-code",
+      "hidden": true,
+      "title": {
+        "en": "The same rules, written in another way",
+        "hg": "Wahi rules, doosre tareeke se likhe hue"
+      },
+      "files": {
+        "load.js": "export function loadVan(parcels) {\n  let places = 5;\n  let kilosLeft = 100;\n  const onVan = new Set();\n\n  parcels.forEach(({ kilos }, at) => {\n    if (places === 0 || kilos > kilosLeft) return;\n    onVan.add(at);\n    places -= 1;\n    kilosLeft -= kilos;\n  });\n\n  const ids = (wanted) => parcels.filter((_, at) => onVan.has(at) === wanted).map((parcel) => parcel.id);\n  return { waits: ids(false), goes: ids(true) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red on code that keeps every rule but is written in another way. Compare only what the rules promise.",
+            "hg": "Tumhare tests aise code par red hue jo har rule maanta hai, bas doosre tareeke se likha hai. Sirf wahi compare karo jo rules me likha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 100;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = goes.length < MOST_PARCELS && kilos + parcel.kilos < MOST_KILOS;\n    if (fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the rule about kilos.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Kilos wala rule dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 105;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = goes.length < MOST_PARCELS && kilos + parcel.kilos <= MOST_KILOS;\n    if (fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the rule about kilos.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Kilos wala rule dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-e",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 100;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  if (parcels.length === 0) return { goes: [] };\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = goes.length < MOST_PARCELS && kilos + parcel.kilos <= MOST_KILOS;\n    if (fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the rule about the two lists.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Dono lists wala rule dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-f",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "load.js": "const MOST_PARCELS = 5;\nconst MOST_KILOS = 100;\n\n// parcels: [{ id: \"P1\", kilos: 40 }, { id: \"P2\", kilos: 12 }]\nexport function loadVan(parcels) {\n  const goes = [];\n  const waits = [];\n  let kilos = 0;\n  for (const parcel of parcels) {\n    const fits = goes.length < MOST_PARCELS && kilos + parcel.kilos <= MOST_KILOS;\n    if (goes.length === 0 || fits) {\n      goes.push(parcel.id);\n      kilos += parcel.kilos;\n    } else {\n      waits.push(parcel.id);\n    }\n  }\n  return { goes, waits };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the rule about an empty van.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Khaali van wala rule dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-booking-slip-tests",
+    "web-pin-code-desk-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaam ki van ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Rules ko ek-ek karke lo. Har rule ke liye cases me ek aisi line likho jo sirf us rule ke tootne par galat ho jaaye.",
+        "Limit ki do sides hoti hain. Kaunsa weight aur kitne parcels aakhri hain jo jaate hain, aur pehle jo rukte hain?",
+        "Kam se kam ye chahiye: koi parcel nahi, bilkul 100 kilos, 101 kilos ek parcel me aur milkar, chhe parcels, aur rukne wale bhaari parcel ke baad ek halka parcel."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

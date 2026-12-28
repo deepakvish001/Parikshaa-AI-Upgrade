@@ -23,7 +23,7 @@ async function ask(button) {
   again.hidden = true;
   show(`Asking the ${bus} bus…`);
 
-  const seats = await Promise.race([askSeats(bus), noAnswer(2000)]);
+  const seats = await Promise.race([askSeats(bus), noAnswer(10000)]);
   if (chosen.dataset.bus !== bus) return;
 
   if (seats === null) {

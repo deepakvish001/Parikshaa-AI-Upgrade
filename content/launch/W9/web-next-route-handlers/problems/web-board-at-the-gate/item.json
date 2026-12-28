@@ -1,0 +1,327 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-board-at-the-gate",
+  "version": 1,
+  "title": "The board at the gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "json"
+    ],
+    "patterns": [
+      "route-handler",
+      "json-response"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/next-trek/route.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/api/next-trek/route.ts",
+        "content": {
+          "$file": "start/app/api/next-trek/route.ts"
+        }
+      },
+      {
+        "path": "lib/next-trek.ts",
+        "content": {
+          "$file": "start/lib/next-trek.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/gate-board.tsx",
+        "content": {
+          "$file": "start/components/gate-board.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/next-trek/route.ts",
+      "content": {
+        "$file": "reference/app/api/next-trek/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "forgot-to-wait",
+      "why": "Turns the promise into JSON in place of the trek, and a promise becomes {}.",
+      "files": [
+        {
+          "path": "app/api/next-trek/route.ts",
+          "content": {
+            "$file": "wrong/forgot-to-wait/app/api/next-trek/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-text",
+      "why": "Sends the right letters but calls them plain text, so the board does not read them as JSON.",
+      "files": [
+        {
+          "path": "app/api/next-trek/route.ts",
+          "content": {
+            "$file": "wrong/plain-text/app/api/next-trek/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "written-by-hand",
+      "why": "Writes today's trek into the file, so the board is wrong after the next booking.",
+      "files": [
+        {
+          "path": "app/api/next-trek/route.ts",
+          "content": {
+            "$file": "wrong/written-by-hand/app/api/next-trek/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-sentence",
+      "why": "Answers with a sentence for people; a program has to be told which part is the name.",
+      "files": [
+        {
+          "path": "app/api/next-trek/route.ts",
+          "content": {
+            "$file": "wrong/a-sentence/app/api/next-trek/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "answer",
+      "hidden": false,
+      "title": {
+        "en": "The address answers with the next trek",
+        "hg": "Address agle trek ke saath jawab deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/next-trek"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Moonal Ridge",
+            "day": "Sunday",
+            "seats": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "json",
+      "hidden": false,
+      "title": {
+        "en": "The answer says that it is JSON",
+        "hg": "Jawab batata hai ki wo JSON hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/next-trek"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The content-type of the answer is not application/json.",
+            "hg": "Jawab ka content-type application/json nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "hidden": false,
+      "title": {
+        "en": "The board at the gate shows it",
+        "hg": "Gate wala board use dikhata hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Moonal Ridge, Sunday, 4 seats"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "NO SIGNAL"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "booked",
+      "hidden": true,
+      "title": {
+        "en": "After a booking the board shows the new number",
+        "hg": "Booking ke baad board naya number dikhata hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "seats": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/next-trek"
+        },
+        {
+          "expect": "json",
+          "at": "$.seats",
+          "is": 3
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Moonal Ridge, Sunday, 3 seats"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-trek",
+      "hidden": true,
+      "title": {
+        "en": "Next week it is another trek",
+        "hg": "Agle hafte doosra trek hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/next-trek"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "name": "Kesar Meadow",
+            "day": "Saturday",
+            "seats": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/next-trek"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Kesar Meadow",
+            "day": "Saturday",
+            "seats": 0
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "A file `route.ts` answers for the address of its folder. The function `GET` returns the answer, and yours returns a greeting.",
+    "`nextTrek()` gives a promise. The function is `async`, so it can wait for the trek.",
+    "`Response` has a ready helper that turns an object into JSON and writes the right header too."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-beds-at-the-hut",
+    "web-club-leaders-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate wala board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`route.ts` file apne folder ke address ke liye jawab deti hai. `GET` function jawab return karta hai, aur tumhara greeting return kar raha hai.",
+        "`nextTrek()` promise deta hai. Function `async` hai, isliye wo trek ka wait kar sakta hai.",
+        "`Response` me ek taiyaar helper hai jo object ko JSON banata hai aur sahi header bhi likhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

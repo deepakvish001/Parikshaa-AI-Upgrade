@@ -1,0 +1,1396 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-roof-garden-plots",
+  "version": 1,
+  "title": "The roof garden map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "roving-tabindex",
+      "dataset",
+      "instanceof",
+      "possibly-undefined"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of the DOM and its types are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types and the page",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before you write a listener, turn each button into an object with real numbers for its row, column and area. The errors about `dataset` then have one place to be solved.",
+    "A click and an arrow both end in the same step: this plot gets the focus and becomes the one that Tab reaches. Write it once. And remember what a button does by itself for Enter and Space.",
+    "For an arrow keep the plots of the same row or column, then those that lie on the right side of the one you are on, and take the nearest. If there is none, stay. No plot and no key of the map are cases of their own."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "texts.ts",
+        "content": {
+          "$file": "start/texts.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "map.ts",
+        "content": {
+          "$file": "start/map.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "map.ts",
+      "content": {
+        "$file": "reference/map.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "enter-counts-twice",
+      "why": "Handles Enter and Space on keydown although the button sends a click for them too, so the plot is chosen and let go at once.",
+      "files": [
+        {
+          "path": "map.ts",
+          "content": {
+            "$file": "wrong/enter-counts-twice/map.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stuck-at-the-tank",
+      "why": "Looks only at the next place on the grid, so an arrow stops in front of the water tank, the stairs and the pump.",
+      "files": [
+        {
+          "path": "map.ts",
+          "content": {
+            "$file": "wrong/stuck-at-the-tank/map.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tab-stop-stays-behind",
+      "why": "Moves the focus but not the `tabindex`, so Tab after an arrow goes to a plot instead of out of the map, and the way back leads to A1.",
+      "files": [
+        {
+          "path": "map.ts",
+          "content": {
+            "$file": "wrong/tab-stop-stays-behind/map.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sure-it-is-a-plot",
+      "why": "Claims with `as` that a plot has the focus and that the event is a KeyboardEvent. The page works today, and nobody is warned when one of the two is no longer so.",
+      "files": [
+        {
+          "path": "map.ts",
+          "content": {
+            "$file": "wrong/sure-it-is-a-plot/map.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "choose",
+      "hidden": false,
+      "title": {
+        "en": "Plots are chosen and let go",
+        "hg": "Plots chune aur chhode jaate hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "C2: 3 m², 9 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "C2 should have aria-pressed=\"true\" now.",
+            "hg": "C2 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"B1\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "B1, C2: 5 m², 7 m² left."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "B1: 2 m², 10 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "C2 should have aria-pressed=\"false\" now.",
+            "hg": "C2 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"B1\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "B1 should have aria-pressed=\"true\" now.",
+            "hg": "B1 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-big",
+      "hidden": false,
+      "title": {
+        "en": "A plot that does not fit is refused",
+        "hg": "Jo plot nahi samata use mana hota hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"B5\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A2 has 6 m², only 4 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "A2 should have aria-pressed=\"false\" now.",
+            "hg": "A2 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"B5\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "B5 should have aria-pressed=\"true\" now.",
+            "hg": "B5 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"B4\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "B4, B5: 12 m², 0 m² left."
+        }
+      ]
+    },
+    {
+      "id": "arrows",
+      "hidden": false,
+      "title": {
+        "en": "Arrows go to the next plot, over a gap",
+        "hg": "Arrows agle plot par jaate hain, gap ke paar"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "say": {
+            "en": "The focus should be on A1 now.",
+            "hg": "Focus ab A1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          },
+          "say": {
+            "en": "The focus should be on A2 now.",
+            "hg": "Focus ab A2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          },
+          "say": {
+            "en": "The focus should be on C2 now.",
+            "hg": "Focus ab C2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          },
+          "say": {
+            "en": "The focus should be on D2 now.",
+            "hg": "Focus ab D2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D4\"]"
+          },
+          "say": {
+            "en": "The focus should be on D4 now.",
+            "hg": "Focus ab D4 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          },
+          "say": {
+            "en": "The focus should be on D2 now.",
+            "hg": "Focus ab D2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C2\"]"
+          },
+          "say": {
+            "en": "The focus should be on C2 now.",
+            "hg": "Focus ab C2 par hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-stop",
+      "hidden": false,
+      "title": {
+        "en": "Tab enters the map once and leaves it",
+        "hg": "Tab map me ek baar aata hai aur nikal jaata hai"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one plot should have tabindex 0.",
+            "hg": "Theek ek plot par tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"-1\"]"
+          },
+          "is": 16,
+          "say": {
+            "en": "The other 16 plots should have tabindex -1.",
+            "hg": "Baaki 16 plots par tabindex -1 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "name": "tabindex",
+          "is": "0",
+          "say": {
+            "en": "A1 should be the plot with tabindex 0.",
+            "hg": "tabindex 0 wala plot A1 hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "say": {
+            "en": "The focus should be on A1 now.",
+            "hg": "Focus ab A1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "Rules of the roof"
+          },
+          "say": {
+            "en": "Tab should leave the map and go to the link below it.",
+            "hg": "Tab ko map se nikal kar neeche ke link par jaana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "hidden": true,
+      "title": {
+        "en": "At the edge the focus stays; Home and End",
+        "hg": "Kinare par focus rehta hai; Home aur End"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": "[data-plot=\"A3\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A6\"]"
+          },
+          "say": {
+            "en": "The focus should be on A6 now.",
+            "hg": "Focus ab A6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A6\"]"
+          },
+          "say": {
+            "en": "The focus should be on A6 now.",
+            "hg": "Focus ab A6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A6\"]"
+          },
+          "say": {
+            "en": "The focus should be on A6 now.",
+            "hg": "Focus ab A6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B6\"]"
+          },
+          "say": {
+            "en": "The focus should be on B6 now.",
+            "hg": "Focus ab B6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D6\"]"
+          },
+          "say": {
+            "en": "The focus should be on D6 now.",
+            "hg": "Focus ab D6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D6\"]"
+          },
+          "say": {
+            "en": "The focus should be on D6 now.",
+            "hg": "Focus ab D6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          },
+          "say": {
+            "en": "The focus should be on D2 now.",
+            "hg": "Focus ab D2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          },
+          "say": {
+            "en": "The focus should be on D2 now.",
+            "hg": "Focus ab D2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"D6\"]"
+          },
+          "say": {
+            "en": "The focus should be on D6 now.",
+            "hg": "Focus ab D6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B6\"]"
+          },
+          "say": {
+            "en": "The focus should be on B6 now.",
+            "hg": "Focus ab B6 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B1\"]"
+          },
+          "say": {
+            "en": "The focus should be on B1 now.",
+            "hg": "Focus ab B1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C1\"]"
+          },
+          "say": {
+            "en": "The focus should be on C1 now.",
+            "hg": "Focus ab C1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C1\"]"
+          },
+          "say": {
+            "en": "The focus should be on C1 now.",
+            "hg": "Focus ab C1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C5\"]"
+          },
+          "say": {
+            "en": "The focus should be on C5 now.",
+            "hg": "Focus ab C5 par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "No plot chosen, 12 m² left."
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "enter-and-space",
+      "hidden": true,
+      "title": {
+        "en": "Enter and Space choose and let go",
+        "hg": "Enter aur Space chunte aur chhodte hain"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A2: 6 m², 6 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "A2 should have aria-pressed=\"true\" now.",
+            "hg": "A2 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          },
+          "say": {
+            "en": "The focus should be on A2 now.",
+            "hg": "Focus ab A2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A1, A2: 10 m², 2 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "A1 should have aria-pressed=\"true\" now.",
+            "hg": "A1 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A2: 6 m², 6 m² left."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "A1 should have aria-pressed=\"false\" now.",
+            "hg": "A1 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop-moves",
+      "hidden": true,
+      "title": {
+        "en": "Tab comes back to the last plot",
+        "hg": "Tab aakhri plot par laut-ta hai"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B1\"]"
+          },
+          "say": {
+            "en": "The focus should be on B1 now.",
+            "hg": "Focus ab B1 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B6\"]"
+          },
+          "say": {
+            "en": "The focus should be on B6 now.",
+            "hg": "Focus ab B6 par hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one plot should have tabindex 0.",
+            "hg": "Theek ek plot par tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"-1\"]"
+          },
+          "is": 16,
+          "say": {
+            "en": "The other 16 plots should have tabindex -1.",
+            "hg": "Baaki 16 plots par tabindex -1 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"B6\"]"
+          },
+          "name": "tabindex",
+          "is": "0",
+          "say": {
+            "en": "B6 should be the plot with tabindex 0.",
+            "hg": "tabindex 0 wala plot B6 hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "Rules of the roof"
+          },
+          "say": {
+            "en": "Tab should leave the map and go to the link below it.",
+            "hg": "Tab ko map se nikal kar neeche ke link par jaana chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"B6\"]"
+          },
+          "say": {
+            "en": "The focus should be on B6 now.",
+            "hg": "Focus ab B6 par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"C3\"]"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C3\"]"
+          },
+          "say": {
+            "en": "The focus should be on C3 now.",
+            "hg": "Focus ab C3 par hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one plot should have tabindex 0.",
+            "hg": "Theek ek plot par tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"-1\"]"
+          },
+          "is": 16,
+          "say": {
+            "en": "The other 16 plots should have tabindex -1.",
+            "hg": "Baaki 16 plots par tabindex -1 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"C3\"]"
+          },
+          "name": "tabindex",
+          "is": "0",
+          "say": {
+            "en": "C3 should be the plot with tabindex 0.",
+            "hg": "tabindex 0 wala plot C3 hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"C4\"]"
+          },
+          "say": {
+            "en": "The focus should be on C4 now.",
+            "hg": "Focus ab C4 par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": true,
+      "title": {
+        "en": "Taken, too big, and no plot at all",
+        "hg": "Liya hua, bahut bada, aur plot hi nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#map .block",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "No plot chosen, 12 m² left."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one plot should have tabindex 0.",
+            "hg": "Theek ek plot par tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#map [tabindex=\"-1\"]"
+          },
+          "is": 16,
+          "say": {
+            "en": "The other 16 plots should have tabindex -1.",
+            "hg": "Baaki 16 plots par tabindex -1 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "name": "tabindex",
+          "is": "0",
+          "say": {
+            "en": "A1 should be the plot with tabindex 0.",
+            "hg": "tabindex 0 wala plot A1 hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A2\"]"
+          },
+          "say": {
+            "en": "The focus should be on A2 now.",
+            "hg": "Focus ab A2 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-plot=\"A3\"]"
+          },
+          "say": {
+            "en": "The focus should be on A3 now.",
+            "hg": "Focus ab A3 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A3 is taken."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A3\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "A3 should have aria-pressed=\"false\" now.",
+            "hg": "A3 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "A1 should have aria-pressed=\"true\" now.",
+            "hg": "A1 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "D2 has 10 m², only 8 m² left."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"C4\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "A1, C4: 6 m², 6 m² left."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"C5\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "C5 is taken."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"A1\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-plot=\"D2\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#said"
+          },
+          "is": "C4, D2: 12 m², 0 m² left."
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No type error is silenced",
+        "hg": "Koi type error chup nahi karaya gaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "= <HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "(<HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "map.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in map.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "map.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A map of buttons is one Tab stop. What must happen when an arrow moves the focus?",
+    "back": "The new button gets `tabindex=\"0\"` and all others `-1`, then `focus()`. A click goes through the same function. Enter and Space already come as a click from a `button`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhat ke garden ka map",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Listener likhne se pehle har button ko ek object banao jisme row, column aur area asli numbers hon. Tab `dataset` ke errors ek hi jagah suljhenge.",
+        "Click aur arrow dono ek hi kadam par khatam hote hain: is plot ko focus milta hai aur Tab isi tak pahunchta hai. Use ek baar likho. Aur yaad rakho ki Enter aur Space par button khud kya karta hai.",
+        "Arrow ke liye usi row ya column ke plots rakho, phir wo jo sahi taraf hain, aur sabse paas wala lo. Koi na ho to wahin raho. Plot na hona aur map ki key na hona alag cases hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Buttons ka map ek hi Tab stop hai. Arrow focus hile to kya hona chahiye?",
+        "back": "Naye button ko `tabindex=\"0\"` aur baaki sab ko `-1`, phir `focus()`. Click bhi usi function se jaata hai. Enter aur Space `button` se pehle hi click ban kar aate hain."
+      }
+    }
+  }
+}

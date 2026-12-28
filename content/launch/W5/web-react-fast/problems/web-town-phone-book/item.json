@@ -1,0 +1,838 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-town-phone-book",
+  "version": 1,
+  "title": "The town phone book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "performance"
+    ],
+    "patterns": [
+      "deferred-value",
+      "memo",
+      "stable-callback"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own town, names, page, meter, rules, checks and editorial; the public ideas of a deferred value and a remembered component are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Drawing less",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The field and the list read the same text, so they can only change together. What if the list were allowed to be a moment behind?",
+    "Give the list a text of its own that follows the field's. Then the list must also skip the round in which only the field changed. The panel's `Lists drawn` tells you whether it does.",
+    "The list can sit out a round only if everything handed to it is the same as before, the function for `Note` too. That function should not look at the pad itself. As for the mark: the list is old when the two texts differ."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.ts",
+        "content": {
+          "$file": "start/people.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter.ts",
+        "content": {
+          "$file": "start/meter.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "name-field.tsx",
+        "content": {
+          "$file": "start/name-field.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "name-list.tsx",
+        "content": {
+          "$file": "start/name-list.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phone-book.tsx",
+        "content": {
+          "$file": "start/phone-book.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "phone-book.tsx",
+      "content": {
+        "$file": "reference/phone-book.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "list-drawn-with-letter",
+      "why": "The list's text runs behind, but the list itself is still drawn with every letter.",
+      "files": [
+        {
+          "path": "phone-book.tsx",
+          "content": {
+            "$file": "wrong/list-drawn-with-letter/phone-book.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-mark",
+      "why": "The letters come first, but nothing says that the list below is an old one.",
+      "files": [
+        {
+          "path": "phone-book.tsx",
+          "content": {
+            "$file": "wrong/no-mark/phone-book.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-function-each-note",
+      "why": "The function for Note is made again whenever the pad changes, so each note draws every name.",
+      "files": [
+        {
+          "path": "phone-book.tsx",
+          "content": {
+            "$file": "wrong/new-function-each-note/phone-book.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-pad",
+      "why": "The function for Note is kept for ever and remembers the empty pad, so the second note throws away the first.",
+      "files": [
+        {
+          "path": "phone-book.tsx",
+          "content": {
+            "$file": "wrong/old-pad/phone-book.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "letters-first",
+      "hidden": false,
+      "title": {
+        "en": "Letters come before the list",
+        "hg": "Letters list se pehle aate hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "meera",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Look for a name"
+          },
+          "is": "meera"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "30 of 1500 names"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#waited"
+          },
+          "is": "0",
+          "say": {
+            "en": "A letter came on the page only together with its list. The letter has to come first.",
+            "hg": "Letter page par apni list ke saath hi aaya. Letter ko pehle aana hai."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-list-marked",
+      "hidden": false,
+      "title": {
+        "en": "An old list is marked",
+        "hg": "Purani list par nishaan hai"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#results"
+          },
+          "name": "aria-busy",
+          "is": "false",
+          "say": {
+            "en": "The right list is there, so #results should have aria-busy=\"false\".",
+            "hg": "Sahi list aa chuki hai, isliye #results par aria-busy=\"false\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "rao",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "50 of 1500 names"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#unmarked"
+          },
+          "is": "0",
+          "say": {
+            "en": "The list was still for older letters, and #results did not have aria-busy=\"true\".",
+            "hg": "List abhi purane letters ki thi, aur #results par aria-busy=\"true\" nahi tha."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#results"
+          },
+          "name": "aria-busy",
+          "is": "false",
+          "say": {
+            "en": "The right list is there, so #results should have aria-busy=\"false\".",
+            "hg": "Sahi list aa chuki hai, isliye #results par aria-busy=\"false\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "hidden": false,
+      "title": {
+        "en": "A note does not draw the list",
+        "hg": "Note karne se list draw nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "meera",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "30 of 1500 names"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Meera Rao"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#pad li"
+          },
+          "are": [
+            "Meera Rao 22871"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "0",
+          "say": {
+            "en": "The whole list was drawn again, though its names did not change.",
+            "hg": "Poori list phir draw hui, jabki uske naam nahi badle."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-letter",
+      "hidden": false,
+      "title": {
+        "en": "One letter draws the list once",
+        "hg": "Ek letter list ko ek baar draw karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "z",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "30 of 1500 names"
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "1",
+          "say": {
+            "en": "One letter should draw the list exactly once.",
+            "hg": "Ek letter list ko theek ek baar draw kare."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#waited"
+          },
+          "is": "0",
+          "say": {
+            "en": "A letter came on the page only together with its list. The letter has to come first.",
+            "hg": "Letter page par apni list ke saath hi aaya. Letter ko pehle aana hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#unmarked"
+          },
+          "is": "0",
+          "say": {
+            "en": "The list was still for older letters, and #results did not have aria-busy=\"true\".",
+            "hg": "List abhi purane letters ki thi, aur #results par aria-busy=\"true\" nahi tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-notes",
+      "hidden": true,
+      "title": {
+        "en": "Two notes, and one of them twice",
+        "hg": "Do notes, aur ek do baar"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "kiran nai",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "2 of 1500 names"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Kiran Nair"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Kiran Naidu"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Kiran Nair"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#pad li .number"
+          },
+          "are": [
+            "22936",
+            "22259"
+          ],
+          "say": {
+            "en": "Two different names were noted, so both stay on the pad, in that order and once each.",
+            "hg": "Do alag naam note hue, isliye dono pad par rehte hain, usi order me aur ek ek baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rub-out",
+      "hidden": true,
+      "title": {
+        "en": "Rub all out does not draw the list",
+        "hg": "Rub all out se list draw nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "rao",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "50 of 1500 names"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Tara Rao"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Usha Rao"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Rub all out"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#pad li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Nothing noted yet"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Look for a name"
+          },
+          "is": "rao"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drawn"
+          },
+          "is": "0",
+          "say": {
+            "en": "The whole list was drawn again, though its names did not change.",
+            "hg": "Poori list phir draw hui, jabki uske naam nahi badle."
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-and-all",
+      "hidden": true,
+      "title": {
+        "en": "No name found, then all again",
+        "hg": "Koi naam nahi, phir saare"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "qx",
+          "clear": true
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "No such name in the book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "0 of 1500 names"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#results"
+          },
+          "name": "aria-busy",
+          "is": "false",
+          "say": {
+            "en": "The right list is there, so #results should have aria-busy=\"false\".",
+            "hg": "Sahi list aa chuki hai, isliye #results par aria-busy=\"false\" hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": " ",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Look for a name"
+          },
+          "is": " "
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "1500 of 1500 names"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#results"
+          },
+          "name": "aria-busy",
+          "is": "false",
+          "say": {
+            "en": "The right list is there, so #results should have aria-busy=\"false\".",
+            "hg": "Sahi list aa chuki hai, isliye #results par aria-busy=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#waited"
+          },
+          "is": "0",
+          "say": {
+            "en": "A letter came on the page only together with its list. The letter has to come first.",
+            "hg": "Letter page par apni list ke saath hi aaya. Letter ko pehle aana hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#unmarked"
+          },
+          "is": "0",
+          "say": {
+            "en": "The list was still for older letters, and #results did not have aria-busy=\"true\".",
+            "hg": "List abhi purane letters ki thi, aur #results par aria-busy=\"true\" nahi tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "write-after-note",
+      "hidden": true,
+      "title": {
+        "en": "Writing goes on after a note",
+        "hg": "Note ke baad likhna chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "tara",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "30 of 1500 names"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Tara Rao"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Count from here"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "  KHAN ",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Look for a name"
+          },
+          "is": "  KHAN "
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#found"
+          },
+          "is": "50 of 1500 names"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#results"
+          },
+          "name": "aria-busy",
+          "is": "false",
+          "say": {
+            "en": "The right list is there, so #results should have aria-busy=\"false\".",
+            "hg": "Sahi list aa chuki hai, isliye #results par aria-busy=\"false\" hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#pad li"
+          },
+          "are": [
+            "Tara Rao 22331"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#waited"
+          },
+          "is": "0",
+          "say": {
+            "en": "A letter came on the page only together with its list. The letter has to come first.",
+            "hg": "Letter page par apni list ke saath hi aaya. Letter ko pehle aana hai."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#unmarked"
+          },
+          "is": "0",
+          "say": {
+            "en": "The list was still for older letters, and #results did not have aria-busy=\"true\".",
+            "hg": "List abhi purane letters ki thi, aur #results par aria-busy=\"true\" nahi tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Everything fits a phone",
+        "hg": "Phone par sab samaata hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Look for a name"
+          },
+          "text": "zoya",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Note Zoya Khan"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#pad li"
+          },
+          "are": [
+            "Zoya Khan 23314"
+          ]
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A field lags because a long list is drawn with every letter. Which two things does the list need?",
+    "back": "A value of its own that may be late (`useDeferredValue`), and `memo` with props that stay the same, so that it skips the urgent round."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheher ki phone book",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Field aur list ek hi text padhte hain, isliye dono saath hi badal sakte hain. Agar list ko thoda peeche rehne diya jaaye to?",
+        "List ko uska apna text do jo field ke text ke peeche chale. Phir list ko wo round bhi chhodna hai jisme sirf field badla. Panel ka `Lists drawn` bata deta hai ki wo chhodti hai ya nahi.",
+        "List round tabhi chhod sakti hai jab use di gayi har cheez pehle wali hi ho, `Note` ka function bhi. Us function ko khud pad nahi dekhna chahiye. Aur nishaan: list tab purani hai jab dono texts alag hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Field atakta hai kyunki har letter ke saath lambi list draw hoti hai. List ko kaun si do cheezein chahiye?",
+        "back": "Apni ek value jo der se aa sake (`useDeferredValue`), aur `memo` jiske props wahi rahein, taaki wo jaldi wala round chhod de."
+      }
+    }
+  }
+}

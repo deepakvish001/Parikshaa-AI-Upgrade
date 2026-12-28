@@ -1,0 +1,819 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-app-asks-first",
+  "version": 1,
+  "title": "The desk's app asks first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "cors"
+    ],
+    "patterns": [
+      "cors",
+      "preflight",
+      "middleware-order"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the public CORS rules of browsers are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the order in app.js. A browser's OPTIONS request never carries the token: which line answers it today?",
+    "Two kinds of answers need headers. The answer to OPTIONS says what may be sent; the answer to every other request says who may read it, and which extra headers.",
+    "Write one middleware and put it before all the others. It marks the answer as depending on Origin, adds the permission for a listed origin, ends the request there if the method is OPTIONS, and otherwise lets it go on."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "WEB_APPS": "https://desk.clinic.example",
+      "DESK_TOKEN": "token-of-the-morning-desk"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "appointments.js",
+        "content": {
+          "$file": "start/appointments.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app.js",
+      "content": {
+        "$file": "reference/app.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lets-options-go-on",
+      "why": "Sets all the headers and calls next() for OPTIONS too, so the login answers 401 and the browser gives up.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/lets-options-go-on/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-when-asked",
+      "why": "Puts the permission on the answer to OPTIONS alone, so the real answers cannot be read.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/only-when-asked/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "for-everyone",
+      "why": "Gives the permission to whatever origin asks.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/for-everyone/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-the-parser",
+      "why": "Stands after express.json(), so the answer to a broken body goes out without the headers.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/after-the-parser/app.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-question",
+      "hidden": false,
+      "title": {
+        "en": "The browser's question is answered without a token",
+        "hg": "Browser ke sawaal ka jawab, token ke bina"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/2",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "access-control-request-method": "PUT",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "The browser sends OPTIONS without a token. Is it answered before the login is asked for?",
+            "hg": "Browser OPTIONS bina token ke bhejta hai. Kya uska jawab login maangne se pehle diya jaata hai?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-methods",
+          "has": "PUT"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-methods",
+          "has": "DELETE"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-headers",
+          "has": "authorization"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-headers",
+          "has": "content-type"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-max-age",
+          "is": "600"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "No cookie is used here, so Access-Control-Allow-Credentials is not needed.",
+            "hg": "Yahan koi cookie nahi hai, isliye Access-Control-Allow-Credentials nahi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-request-after-it",
+      "hidden": false,
+      "title": {
+        "en": "Then the change itself",
+        "hg": "Uske baad asli badlaav"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/appointments/2",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          },
+          "json": {
+            "at": "2027-01-12T12:20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "expect": "json",
+          "at": "$.at",
+          "is": "2027-01-12T12:20"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/appointments/2",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-credentials",
+          "absent": true,
+          "say": {
+            "en": "No cookie is used here, so Access-Control-Allow-Credentials is not needed.",
+            "hg": "Yahan koi cookie nahi hai, isliye Access-Control-Allow-Credentials nahi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments/2",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "headers-to-read",
+      "hidden": false,
+      "title": {
+        "en": "The app may read two headers of ours",
+        "hg": "App hamare do header padh sakti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "header",
+          "name": "x-total-count",
+          "is": "3"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-expose-headers",
+          "has": "x-total-count"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          },
+          "json": {
+            "patient": "Asha Pillai",
+            "at": "2027-01-14T09:40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments/4"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-expose-headers",
+          "has": "location"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example"
+        }
+      ]
+    },
+    {
+      "id": "errors-too",
+      "hidden": false,
+      "title": {
+        "en": "Errors can be read as well",
+        "hg": "Errors bhi padhi ja sakti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://desk.clinic.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "path": "/appointments/77",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-origin",
+      "hidden": true,
+      "title": {
+        "en": "Another origin gets no permission",
+        "hg": "Doosre origin ko ijaazat nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/1",
+          "headers": {
+            "origin": "https://desk.clinic.example.other.example",
+            "access-control-request-method": "DELETE",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in WEB_APPS, but it got the permission.",
+            "hg": "Ye origin WEB_APPS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/1",
+          "headers": {
+            "origin": "http://desk.clinic.example",
+            "access-control-request-method": "PUT",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in WEB_APPS, but it got the permission.",
+            "hg": "Ye origin WEB_APPS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments",
+          "headers": {
+            "origin": "null",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in WEB_APPS, but it got the permission.",
+            "hg": "Ye origin WEB_APPS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://doctor-deals.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The token decides who is served. The origin only decides which page may read.",
+            "hg": "Kise jawab mile ye token tay karta hai. Origin sirf ye ki kaunsa page padh sakta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in WEB_APPS, but it got the permission.",
+            "hg": "Ye origin WEB_APPS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "origin"
+        }
+      ]
+    },
+    {
+      "id": "broken-body",
+      "hidden": true,
+      "title": {
+        "en": "Every error, at every address",
+        "hg": "Har error, har address par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk",
+            "content-type": "application/json"
+          },
+          "body": "{\"patient\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The body is not JSON"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          },
+          "json": {
+            "patient": "Asha Pillai"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://desk.clinic.example",
+          "say": {
+            "en": "Without this header the browser hides the answer, the error too, and the web app only sees that something failed.",
+            "hg": "Is header ke bina browser jawab chhupa leta hai, error bhi, aur web app ko bas itna pata chalta hai ki kuch gadbad hui."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-door-stays-shut",
+      "hidden": true,
+      "title": {
+        "en": "Only the question goes without a token",
+        "hg": "Token ke bina sirf sawaal"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/appointments/1",
+          "headers": {
+            "origin": "https://desk.clinic.example"
+          },
+          "json": {
+            "at": "2027-01-20T10:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/appointments/1",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "authorization": "Bearer guess"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/1",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "access-control-request-method": "DELETE",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/appointments/1",
+          "headers": {
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.at",
+          "is": "2027-01-12T10:20"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "another-app",
+      "hidden": true,
+      "title": {
+        "en": "Two other apps in the settings",
+        "hg": "Settings me do doosri apps"
+      },
+      "env": {
+        "WEB_APPS": "https://tablet.clinic.example, http://localhost:5173"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments",
+          "headers": {
+            "origin": "http://localhost:5173",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type,x-debug"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "http://localhost:5173"
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-headers",
+          "lacks": "x-debug",
+          "say": {
+            "en": "The list of headers is ours. It is not whatever the browser asked for.",
+            "hg": "Headers ki list hamari hai. Browser ne jo maanga wahi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/3",
+          "headers": {
+            "origin": "https://tablet.clinic.example",
+            "access-control-request-method": "PUT",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://tablet.clinic.example"
+        },
+        {
+          "do": "request",
+          "path": "/appointments/3",
+          "headers": {
+            "origin": "https://tablet.clinic.example",
+            "authorization": "Bearer token-of-the-morning-desk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "is": "https://tablet.clinic.example"
+        },
+        {
+          "do": "request",
+          "method": "OPTIONS",
+          "path": "/appointments/3",
+          "headers": {
+            "origin": "https://desk.clinic.example",
+            "access-control-request-method": "PUT",
+            "access-control-request-headers": "authorization,content-type"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "access-control-allow-origin",
+          "absent": true,
+          "say": {
+            "en": "This origin is not in WEB_APPS, but it got the permission.",
+            "hg": "Ye origin WEB_APPS me nahi hai, phir bhi use ijaazat mil gayi."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-slots-on-other-pages",
+    "web-clinic-links-that-cancel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Desk ki app pehle poochti hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "app.js me kram dekho. Browser ki OPTIONS request me token kabhi nahi hota: aaj uska jawab kaunsi line deti hai?",
+        "Do tarah ke jawab ko header chahiye. OPTIONS ka jawab batata hai ki kya bheja ja sakta hai; baaki har request ka jawab batata hai ki kaun padh sakta hai, aur kaunse extra header.",
+        "Ek middleware likho aur use baaki sabse pehle rakho. Wo jawab par likhta hai ki wo Origin par nirbhar hai, list wale origin ko ijaazat deta hai, method OPTIONS ho to request wahin khatam karta hai, warna aage jaane deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

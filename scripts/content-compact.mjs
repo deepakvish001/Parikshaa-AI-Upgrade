@@ -727,7 +727,7 @@ export function make(text, place, { runSamples = true } = {}) {
   const related = meta.related === "auto" ? relatedOf(chapters.length > 0 ? chapters : bad('meta: "related: auto" needs "chapters:"'), meta.level) : list(meta.related);
   const steps = one("dry", place.language !== undefined);
   const visual = steps === null ? null : dryRun(steps, `${meta.slug.slice(0, 30).replace(/-+$/, "")}-run`);
-  const drawn = one("viz", place.of?.family !== "ml");
+  const drawn = one("viz", !["ml", "web"].includes(place.of?.family));
   const picture = drawn === null ? null : sceneOf(drawn, place.library, meta.slug);
   const visuals = [...(visual === null ? [] : [visual.en]), ...(picture === null ? [] : [{ id: "scene", kind: "scene", alt: picture.en, data: SCENE_PLACE }])];
   const visualsHg = [...(visual === null ? [] : [visual.hg]), ...(picture === null ? [] : [{ id: "scene", alt: picture.hg }])];
@@ -840,7 +840,7 @@ export function trackManifest(folder) {
     ...like,
     manifest: {
       ...like.manifest,
-      ...(track.family === "web" ? WEB_MANIFEST : {}),
+      ...(track.language === "web" ? WEB_MANIFEST : {}),
       bundle_id: track.slug,
       title: track.family === "web" ? `Web problems: ${track.title}` : track.title,
       created_on: "2026-12-28",

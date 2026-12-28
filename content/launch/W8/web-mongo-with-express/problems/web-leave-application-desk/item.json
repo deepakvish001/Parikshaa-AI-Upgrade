@@ -1,0 +1,1869 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-leave-application-desk",
+  "version": 1,
+  "title": "Interview: the leave desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "conditional-update",
+      "soft-delete",
+      "keyset-pagination"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before you write a route, find what the routes share. Which question about an application does nearly every one of them ask?",
+    "Two teachers decide at the same moment. If you read first and write later, both have read the same thing. How can the write itself make sure that the application is still waiting?",
+    "Put the state you expect into the filter of the update. If nothing was found, look once more to choose between `409` and `404`. For the list, ask for one application more than you send."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "leaves": [
+        {
+          "_id": {
+            "$oid": "66c000000000000000000001"
+          },
+          "roll": 31,
+          "from": "2026-07-06",
+          "to": "2026-07-07",
+          "reason": "Fever",
+          "state": "granted"
+        },
+        {
+          "_id": {
+            "$oid": "66c000000000000000000002"
+          },
+          "roll": 12,
+          "from": "2026-07-09",
+          "to": "2026-07-09",
+          "reason": "Visit to the bank",
+          "state": "waiting"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-decides",
+      "why": "Reads the state, then writes: teachers of the same moment all get 200.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-then-decides/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-but-decided",
+      "why": "A deleted application can still be changed and decided.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/withdrawn-but-decided/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-without-a-page",
+      "why": "Gives a `next` whenever the page is full, though nothing follows.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/next-without-a-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-is-409",
+      "why": "Says 409 for an application that does not exist.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nobody-is-409/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "apply",
+      "hidden": false,
+      "title": {
+        "en": "Apply, look, and look again after a restart",
+        "hg": "Apply karo, dekho, aur restart ke baad phir dekho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "{{id}}",
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding",
+            "state": "waiting"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/leaves/{{id}}"
+        },
+        {
+          "do": "request",
+          "path": "/leaves/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "{{id}}",
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding",
+            "state": "waiting"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/leaves/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.reason",
+          "is": "Sister's wedding"
+        },
+        {
+          "do": "request",
+          "path": "/leaves"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            "{{id}}",
+            "66c000000000000000000002",
+            "66c000000000000000000001"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "decide-and-delete",
+      "hidden": false,
+      "title": {
+        "en": "Decided once, and deleted but kept",
+        "hg": "Faisla ek baar, aur delete ke baad bhi rakhi hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000002",
+          "json": {
+            "reason": "Bank and post office",
+            "to": "2026-07-10"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "66c000000000000000000002",
+            "roll": 12,
+            "from": "2026-07-09",
+            "to": "2026-07-10",
+            "reason": "Bank and post office",
+            "state": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000002/decision",
+          "json": {
+            "decision": "refused"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "refused"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000002/decision",
+          "json": {
+            "decision": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "It was refused already: expected 409.",
+            "hg": "Ye pehle hi refuse ho chuki hai: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000002",
+          "json": {
+            "reason": "Please"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "`PATCH` after the decision: expected 409.",
+            "hg": "Faisle ke baad `PATCH`: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves/66c000000000000000000002"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "66c000000000000000000002",
+            "roll": 12,
+            "from": "2026-07-09",
+            "to": "2026-07-10",
+            "reason": "Bank and post office",
+            "state": "refused"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000099/decision",
+          "json": {
+            "decision": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Nobody has this id: expected 404.",
+            "hg": "Ye id kisi ki nahi: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000099",
+          "json": {
+            "reason": "Fever"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Nobody has this id: expected 404.",
+            "hg": "Ye id kisi ki nahi: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves/66c000000000000000000099"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Nobody has this id: expected 404.",
+            "hg": "Ye id kisi ki nahi: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000002"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/leaves/66c000000000000000000002"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            "66c000000000000000000001"
+          ],
+          "say": {
+            "en": "A deleted application must not be in the list.",
+            "hg": "Delete ki gayi application list me nahi honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000002"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "leaves",
+          "find": {
+            "_id": {
+              "$oid": "66c000000000000000000002"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The document must stay in the collection `leaves`.",
+            "hg": "Document collection `leaves` me rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-values",
+      "hidden": false,
+      "title": {
+        "en": "Wrong values",
+        "hg": "Galat values"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": "27",
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`roll` is text: expected 400.",
+            "hg": "`roll` text hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-13",
+            "reason": "Sister's wedding"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`to` is before `from`: expected 400.",
+            "hg": "`to` `from` se pehle hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "14-07-2026",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`from` has another form: expected 400.",
+            "hg": "`from` ka roop alag hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There is no `reason`: expected 400.",
+            "hg": "`reason` nahi hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves/hello"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`hello` is not an id: expected 400.",
+            "hg": "`hello` id nahi hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000002/decision",
+          "json": {
+            "decision": "maybe"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`maybe` is no decision: expected 400.",
+            "hg": "`maybe` koi decision nahi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves?state=lost"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`lost` is no state: expected 400.",
+            "hg": "`lost` koi state nahi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/leaves?roll=abc"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`roll=abc` is no whole number: expected 400.",
+            "hg": "`roll=abc` poora number nahi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "leaves",
+          "find": {},
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000002/decision",
+          "json": {
+            "decision": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "many-teachers",
+      "hidden": true,
+      "title": {
+        "en": "Deleted ones stay away, and many teachers at the same moment",
+        "hg": "Delete ki gayi door rehti hain, aur bahut se teachers ek hi pal me"
+      },
+      "seed": {
+        "leaves": [
+          {
+            "_id": {
+              "$oid": "66c000000000000000000052"
+            },
+            "roll": 3,
+            "from": "2026-11-10",
+            "to": "2026-11-12",
+            "reason": "Chhath at home",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000051"
+            },
+            "roll": 4,
+            "from": "2026-11-10",
+            "to": "2026-11-10",
+            "reason": "Fever",
+            "state": "refused"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000042"
+            },
+            "roll": 8,
+            "from": "2026-09-01",
+            "to": "2026-09-04",
+            "reason": "Harvest at home",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000044"
+            },
+            "roll": 22,
+            "from": "2026-09-03",
+            "to": "2026-09-03",
+            "reason": "Passport office",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000041"
+            },
+            "roll": 19,
+            "from": "2026-09-02",
+            "to": "2026-09-02",
+            "reason": "Eye test",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000043"
+            },
+            "roll": 8,
+            "from": "2026-09-07",
+            "to": "2026-09-07",
+            "reason": "Bus strike",
+            "state": "waiting"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000052"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000052/decision",
+          "json": {
+            "decision": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A decision on a deleted application: expected 404.",
+            "hg": "Delete ki gayi application par decision: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000052",
+          "json": {
+            "reason": "Changed my mind"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "`PATCH` of a deleted application: expected 404.",
+            "hg": "Delete ki gayi application par `PATCH`: 404 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/leaves/66c000000000000000000051"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/leaves/66c000000000000000000051"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "leaves",
+          "find": {},
+          "count": 6
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/leaves/66c000000000000000000041"
+            },
+            {
+              "path": "/leaves/66c000000000000000000042"
+            },
+            {
+              "path": "/leaves/66c000000000000000000043"
+            },
+            {
+              "path": "/leaves/66c000000000000000000044"
+            },
+            {
+              "path": "/leaves/66c000000000000000000041"
+            },
+            {
+              "path": "/leaves/66c000000000000000000042"
+            },
+            {
+              "path": "/leaves/66c000000000000000000043"
+            },
+            {
+              "path": "/leaves/66c000000000000000000044"
+            },
+            {
+              "path": "/leaves/66c000000000000000000041"
+            },
+            {
+              "path": "/leaves/66c000000000000000000042"
+            },
+            {
+              "path": "/leaves/66c000000000000000000043"
+            },
+            {
+              "path": "/leaves/66c000000000000000000044"
+            },
+            {
+              "path": "/leaves/66c000000000000000000041"
+            },
+            {
+              "path": "/leaves/66c000000000000000000042"
+            },
+            {
+              "path": "/leaves/66c000000000000000000043"
+            },
+            {
+              "path": "/leaves/66c000000000000000000044"
+            },
+            {
+              "path": "/leaves/66c000000000000000000041"
+            },
+            {
+              "path": "/leaves/66c000000000000000000042"
+            },
+            {
+              "path": "/leaves/66c000000000000000000043"
+            },
+            {
+              "path": "/leaves/66c000000000000000000044"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000041/decision",
+              "json": {
+                "decision": "granted"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Sixteen teachers decided on one application at the same moment: exactly one of them should get 200.",
+            "hg": "Solah teachers ne ek hi pal me ek application par faisla kiya: theek ek ko 200 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 15
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000042/decision",
+              "json": {
+                "decision": "granted"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Sixteen teachers decided on one application at the same moment: exactly one of them should get 200.",
+            "hg": "Solah teachers ne ek hi pal me ek application par faisla kiya: theek ek ko 200 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 15
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000043/decision",
+              "json": {
+                "decision": "granted"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Sixteen teachers decided on one application at the same moment: exactly one of them should get 200.",
+            "hg": "Solah teachers ne ek hi pal me ek application par faisla kiya: theek ek ko 200 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 15
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "refused"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/leaves/66c000000000000000000044/decision",
+              "json": {
+                "decision": "granted"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1,
+          "say": {
+            "en": "Sixteen teachers decided on one application at the same moment: exactly one of them should get 200.",
+            "hg": "Solah teachers ne ek hi pal me ek application par faisla kiya: theek ek ko 200 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 15
+        },
+        {
+          "do": "request",
+          "path": "/leaves?state=waiting"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [],
+            "next": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "hidden": true,
+      "title": {
+        "en": "Filters, pages and odd bodies",
+        "hg": "Filters, pages aur ajeeb bodies"
+      },
+      "seed": {
+        "leaves": [
+          {
+            "_id": {
+              "$oid": "66c000000000000000000070"
+            },
+            "roll": 6,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000067"
+            },
+            "roll": 6,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000061"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000064"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000072"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000065"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000063"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "granted"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000069"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000062"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000066"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000071"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000068"
+            },
+            "roll": 5,
+            "from": "2026-08-03",
+            "to": "2026-08-03",
+            "reason": "Family visit",
+            "state": "waiting"
+          },
+          {
+            "_id": {
+              "$oid": "66c000000000000000000002"
+            },
+            "roll": 12,
+            "from": "2026-07-09",
+            "to": "2026-07-09",
+            "reason": "Visit to the bank",
+            "state": "waiting"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/leaves?roll=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            "66c000000000000000000072",
+            "66c000000000000000000071",
+            "66c000000000000000000069",
+            "66c000000000000000000068",
+            "66c000000000000000000066"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": "66c000000000000000000066"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 5,
+            "from": "2026-10-01",
+            "to": "2026-10-01",
+            "reason": "Dentist"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/leaves?roll=5&after=66c000000000000000000066"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            "66c000000000000000000065",
+            "66c000000000000000000064",
+            "66c000000000000000000063",
+            "66c000000000000000000062",
+            "66c000000000000000000061"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null,
+          "say": {
+            "en": "These five are the last ones: `next` should be null.",
+            "hg": "Ye paanch aakhri hain: `next` null hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/leaves?state=granted&roll=5"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "66c000000000000000000063",
+                "roll": 5,
+                "from": "2026-08-03",
+                "to": "2026-08-03",
+                "reason": "Family visit",
+                "state": "granted"
+              }
+            ],
+            "next": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/leaves?state=refused"
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/leaves?after=page-2"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`page-2` is not an id: expected 400.",
+            "hg": "`page-2` id nahi hai: 400 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": {
+              "$ne": null
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`reason` is an object: expected 400.",
+            "hg": "`reason` object hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`reason` is empty: expected 400.",
+            "hg": "`reason` khaali hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There is no body: expected 400.",
+            "hg": "Body nahi hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "body": "{\"roll\": 27,",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The JSON is broken: expected 400.",
+            "hg": "JSON toota hua hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000002",
+          "json": {
+            "to": "2026-07-08"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The new `to` is before `from`: expected 400.",
+            "hg": "Naya `to` `from` se pehle hai: 400 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000002",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Neither `to` nor `reason` was sent: expected 400.",
+            "hg": "Na `to` bheja gaya, na `reason`: 400 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves/66c000000000000000000002/decision",
+          "json": {
+            "decision": {
+              "$ne": "x"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`decision` is an object: expected 400.",
+            "hg": "`decision` object hai: 400 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/leaves",
+          "json": {
+            "roll": 27,
+            "from": "2026-07-14",
+            "to": "2026-07-16",
+            "reason": "Sister's wedding",
+            "state": "granted"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "waiting",
+          "say": {
+            "en": "A new application is always waiting, whatever was sent.",
+            "hg": "Nayi application hamesha waiting hoti hai, chahe jo bheja gaya ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/leaves/66c000000000000000000002",
+          "json": {
+            "reason": "Bank"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.to",
+          "is": "2026-07-09"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Interview: leave ki desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route likhne se pehle dekho ki routes me kya common hai. Application ke baare me kaun sa sawaal lagbhag har route poochhta hai?",
+        "Do teachers ek hi pal me faisla karte hain. Pehle padho aur baad me likho to dono ne ek hi cheez padhi hogi. Write khud kaise pakka kare ki application ab bhi waiting hai?",
+        "Jis state ki ummeed hai use update ke filter me daalo. Kuch nahi mila to `409` aur `404` me se chunne ke liye ek baar aur dekho. List ke liye jitni bhejni hain usse ek application zyada maango."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

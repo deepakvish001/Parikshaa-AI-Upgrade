@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-homework-slip-by-id",
+  "version": 1,
+  "title": "The homework slip a parent opens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "objectid",
+      "response-shape"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the type of `_id` in the table, then at the type of `req.params.id`. Can the two ever be equal?",
+    "There are three ways it can end: the text cannot be an id, the id is good but nobody's, or there is a slip. Decide them in this order, each with its own answer.",
+    "`ObjectId` comes from `mongodb`. It can say whether a text is a valid id, and it makes an id from a text. For the answer, write one small function that builds the four fields, and use it in both routes."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "slips": [
+        {
+          "_id": {
+            "$oid": "6a4b00000000000000000011"
+          },
+          "title": "Learn the table of 17",
+          "cls": "6C",
+          "dueOn": {
+            "$date": "2026-07-14T00:00:00.000Z"
+          },
+          "savedBy": "office-2"
+        },
+        {
+          "_id": {
+            "$oid": "6a4b00000000000000000012"
+          },
+          "title": "Draw a map of the school garden",
+          "cls": "5A",
+          "dueOn": {
+            "$date": "2026-07-16T00:00:00.000Z"
+          },
+          "savedBy": "office-1"
+        },
+        {
+          "_id": {
+            "$oid": "6a4b00000000000000000013"
+          },
+          "title": "Bring three kinds of leaves",
+          "cls": "6C",
+          "dueOn": {
+            "$date": "2026-08-01T00:00:00.000Z"
+          },
+          "savedBy": "office-2"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slips.js",
+        "content": {
+          "$file": "start/slips.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slips.js",
+      "content": {
+        "$file": "reference/slips.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "id-as-text",
+      "why": "Looks for the id as text, but in the collection it is an ObjectId: nothing is ever found.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/id-as-text/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-check",
+      "why": "Makes an ObjectId of any text: one that is no id throws, and the answer is 500.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/no-check/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-length",
+      "why": "Counts 24 characters and looks no further, so 24 letters that are no id give a 500.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/only-the-length/slips.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-one-field-out",
+      "why": "Takes out `savedBy` and sends the rest, so every other field of the office goes out too.",
+      "files": [
+        {
+          "path": "slips.js",
+          "content": {
+            "$file": "wrong/takes-one-field-out/slips.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-slip",
+      "hidden": false,
+      "title": {
+        "en": "A parent opens one slip",
+        "hg": "Parent ek slip kholte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000011"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "6a4b00000000000000000011",
+            "title": "Learn the table of 17",
+            "cls": "6C",
+            "dueOn": "2026-07-14"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000013"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "6a4b00000000000000000013",
+            "title": "Bring three kinds of leaves",
+            "cls": "6C",
+            "dueOn": "2026-08-01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-slips",
+      "hidden": false,
+      "title": {
+        "en": "The list has the same shape",
+        "hg": "List me bhi wahi shape"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "id": "6a4b00000000000000000011",
+              "title": "Learn the table of 17",
+              "cls": "6C",
+              "dueOn": "2026-07-14"
+            },
+            {
+              "id": "6a4b00000000000000000012",
+              "title": "Draw a map of the school garden",
+              "cls": "5A",
+              "dueOn": "2026-07-16"
+            },
+            {
+              "id": "6a4b00000000000000000013",
+              "title": "Bring three kinds of leaves",
+              "cls": "6C",
+              "dueOn": "2026-08-01"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "no-slip",
+      "hidden": false,
+      "title": {
+        "en": "No id, and an id that no slip has",
+        "hg": "Jo id nahi hai, aur id jo kisi slip ki nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slips/hello"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000012"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b000000000000000000ff"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000012"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "almost-an-id",
+      "hidden": true,
+      "title": {
+        "en": "Texts that are nearly an id, and no slips at all",
+        "hg": "Text jo lagbhag id hain, aur ek bhi slip nahi"
+      },
+      "seed": {
+        "slips": []
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slips/6a4b0000000000000000001"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An id with 23 characters: expected 400.",
+            "hg": "23 characters ki id: 400 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b0000000000000000001g"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "24 characters, but one of them is a `g`: expected 400.",
+            "hg": "24 characters, par ek `g` hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/slips/class-teacher"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/slips/table-of-17x"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000011"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "There is no slip at all: the list should be empty.",
+            "hg": "Ek bhi slip nahi hai: list khaali honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-slips",
+      "hidden": true,
+      "title": {
+        "en": "Other slips, with more fields for the office",
+        "hg": "Doosri slips, office ke aur fields ke saath"
+      },
+      "seed": {
+        "slips": [
+          {
+            "cls": "3B",
+            "_id": {
+              "$oid": "6a4baf00000000000000c0de"
+            },
+            "savedBy": "office-3",
+            "remark": "Copies are late again",
+            "dueOn": {
+              "$date": "2027-01-31T00:00:00.000Z"
+            },
+            "title": "Read chapter 4 aloud"
+          },
+          {
+            "dueOn": {
+              "$date": "2026-12-01T00:00:00.000Z"
+            },
+            "title": "Write five lines on rain",
+            "printed": 41,
+            "_id": {
+              "$oid": "6a4baf00000000000000beef"
+            },
+            "cls": "9A",
+            "savedBy": "office-1"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/slips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "id": "6a4baf00000000000000c0de",
+              "title": "Read chapter 4 aloud",
+              "cls": "3B",
+              "dueOn": "2027-01-31"
+            },
+            {
+              "id": "6a4baf00000000000000beef",
+              "title": "Write five lines on rain",
+              "cls": "9A",
+              "dueOn": "2026-12-01"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4baf00000000000000c0de"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "6a4baf00000000000000c0de",
+            "title": "Read chapter 4 aloud",
+            "cls": "3B",
+            "dueOn": "2027-01-31"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/slips/6A4BAF00000000000000BEEF"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The same id in capital letters is the same slip: expected 200.",
+            "hg": "Wahi id bade letters me wahi slip hai: 200 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.title",
+          "is": "Write five lines on rain"
+        },
+        {
+          "do": "request",
+          "path": "/slips/6a4b00000000000000000011"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Homework slip jo parent kholte hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table me `_id` ka type dekho, phir `req.params.id` ka type. Kya ye dono kabhi barabar ho sakte hain?",
+        "Ant teen tarah ka ho sakta hai: text id ho hi nahi sakta, id sahi hai par kisi ki nahi, ya slip mil gayi. Isi kram me tay karo, har ek ka apna jawab.",
+        "`ObjectId` `mongodb` se aata hai. Wo bata sakta hai ki text sahi id hai ya nahi, aur text se id bhi banata hai. Jawab ke liye ek chhota function likho jo chaar fields banaye, aur use dono routes me lagao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-staff-counter",
+  "version": 1,
+  "title": "The staff counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "middleware-for-a-path",
+      "middleware-for-a-route"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of one guard function hung before a path or a single route is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The same question is asked in two places. Write it once as a function with a name.",
+    "A function can stand before a whole part of the addresses, or before one single route. You need both here.",
+    "Give `app.use` the address `/kitchen` and your function, above the kitchen's routes. In the DELETE route, write the function's name between the address and the last function."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "STAFF_KEY": "hing-jeera-27"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tour-locked",
+      "why": "Looks only at the first letters of the address, so the public kitchen tour asks for a key.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tour-locked/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-spelling",
+      "why": "Compares the address letter by letter, so `/Kitchen/Stock` opens the stock without a key.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-spelling/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "known-routes-only",
+      "why": "Guards each kitchen route by itself, so an address below `/kitchen` without a route says 404 to a stranger.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/known-routes-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "orders-locked",
+      "why": "Guards all of `/orders`, so customers can no longer see their own order.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/orders-locked/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "stock",
+      "hidden": false,
+      "title": {
+        "en": "The stock list, without a key and with it",
+        "hg": "Stock list, bina key aur key ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen/stock"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/stock",
+          "headers": {
+            "x-staff-key": "hing-jeera"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/stock",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "rice": 40,
+            "toorDal": 12,
+            "ghee": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyone",
+      "hidden": false,
+      "title": {
+        "en": "What everyone may see",
+        "hg": "Jo sab dekh sakte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen-tour"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "Sunday",
+            "from": "11:00",
+            "price": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/21"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "building": "Magarpatta Tower 3",
+            "state": "packed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "hidden": false,
+      "title": {
+        "en": "Only staff delete an order",
+        "hg": "Order sirf staff delete karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/21"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/21"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "building": "Magarpatta Tower 3",
+            "state": "packed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/21",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/orders/21"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/orders/22"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "no-route",
+      "hidden": false,
+      "title": {
+        "en": "An address without a route",
+        "hg": "Bina route wala address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen/attic"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/attic",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/attic"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-kitchen",
+      "hidden": true,
+      "title": {
+        "en": "Every door of the kitchen",
+        "hg": "Kitchen ka har darwaza"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/shifts"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/Kitchen/Stock"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/KITCHEN"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/Kitchen/Stock",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "rice": 40,
+            "toorDal": 12,
+            "ghee": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stock",
+          "is": {
+            "rice": 40,
+            "toorDal": 12,
+            "ghee": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/shifts",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].cook",
+          "is": [
+            "Shobha",
+            "Ganesh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-key",
+      "hidden": true,
+      "title": {
+        "en": "A new key and other orders",
+        "hg": "Nayi key aur doosre orders"
+      },
+      "env": {
+        "STAFF_KEY": "kokum-88"
+      },
+      "files": {
+        "data.js": "export const kitchen = {\n  stock: { poha: 9, jaggery: 5 },\n  shifts: [{ cook: \"Mukta\", from: \"05:45\" }],\n};\n\nexport const orders = new Map([[\"305\", { id: 305, building: \"NIBM Annexe\", state: \"packed\" }]]);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen/stock",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/stock",
+          "headers": {
+            "x-staff-key": "kokum-88"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "poha": 9,
+            "jaggery": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/305",
+          "headers": {
+            "x-staff-key": "hing-jeera-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/99"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Staff only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/99",
+          "headers": {
+            "x-staff-key": "kokum-88"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/305"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.building",
+          "is": "NIBM Annexe"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/305",
+          "headers": {
+            "x-staff-key": "kokum-88"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/305",
+          "headers": {
+            "x-staff-key": "kokum-88"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Staff counter",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek hi sawaal do jagah poochha jaata hai. Use ek baar likho, naam wale function me.",
+        "Function addresses ke poore ek hisse ke aage lag sakta hai, ya sirf ek route ke aage. Yahan dono chahiye.",
+        "`app.use` ko address `/kitchen` aur apna function do, kitchen ke routes ke upar. DELETE route me address aur aakhri function ke beech apne function ka naam likho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

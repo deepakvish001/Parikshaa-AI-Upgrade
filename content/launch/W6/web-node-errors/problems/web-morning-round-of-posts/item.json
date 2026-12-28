@@ -1,0 +1,333 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-morning-round-of-posts",
+  "version": 1,
+  "title": "The morning round of the posts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "errors",
+      "promises"
+    ],
+    "patterns": [
+      "error-cause"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: the hill posts, their lines, the round's report and the checks are our own; causes and gathered errors are part of the language.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Errors in a program",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run tuesday.json with the starter. Which line of round.js is waiting at the moment Kalgaon fails, and who is listening to Kalgaon's promise then?",
+    "Wait for all the calls in one place, in a way that brings back every end, good or bad, in the order of the posts. Look at the bad ones afterwards.",
+    "Each failure becomes a new Error with the post's name; its second argument can hold the old error as cause. The language has an error class made to carry a list of errors together with one message."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "round.js",
+        "content": {
+          "$file": "start/round.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "posts.js",
+        "content": {
+          "$file": "start/posts.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "monday.json",
+        "content": {
+          "$file": "start/monday.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tuesday.json",
+        "content": {
+          "$file": "start/tuesday.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "round.js",
+      "content": {
+        "$file": "reference/round.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tells-only-the-first",
+      "why": "Uses Promise.all, which knows only the first failure and does not wait for the rest.",
+      "files": [
+        {
+          "path": "round.js",
+          "content": {
+            "$file": "wrong/tells-only-the-first/round.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loses-the-cause",
+      "why": "Makes a new error and drops the line's own, so nobody learns why the post was silent.",
+      "files": [
+        {
+          "path": "round.js",
+          "content": {
+            "$file": "wrong/loses-the-cause/round.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-after-another",
+      "why": "Calls the next post only when the one before has answered.",
+      "files": [
+        {
+          "path": "round.js",
+          "content": {
+            "$file": "wrong/one-after-another/round.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-of-failing",
+      "why": "Collects the failures as they happen, not in the order of the posts.",
+      "files": [
+        {
+          "path": "round.js",
+          "content": {
+            "$file": "wrong/order-of-failing/round.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-answer",
+      "hidden": false,
+      "title": {
+        "en": "Monday: every post answers",
+        "hg": "Monday: har post jawab deta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Tungi: 12 mm\nKalgaon: 0 mm\nDhauli: 7.5 mm\nRohni Pass: 21 mm\nreadings: 4"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "two-fail",
+      "hidden": false,
+      "title": {
+        "en": "Tuesday: two posts fail, both are told",
+        "hg": "Tuesday: do posts fail, dono bataye jaate hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "tuesday.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2,
+          "say": {
+            "en": "The program ended by itself: a promise was rejected while nobody was listening to it.",
+            "hg": "Program apne aap khatam ho gaya: ek promise reject hua aur use koi sun nahi raha tha."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "round failed: 2 of 4 posts did not answer\n- no answer from Kalgaon\n  because: connect to 10.4.0.2 (ECONNREFUSED)\n- no answer from Rohni Pass\n  because: connect to 10.4.0.4 (EHOSTUNREACH)"
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": false,
+      "title": {
+        "en": "All posts are asked at once",
+        "hg": "Saare posts ek saath poochhe jaate hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday.json",
+            "--lines"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "most lines open together: 4"
+        },
+        {
+          "expect": "output",
+          "has": "lines open at the end: 0"
+        }
+      ]
+    },
+    {
+      "id": "last-fails-first",
+      "hidden": true,
+      "title": {
+        "en": "The last post fails first, the list keeps the posts' order",
+        "hg": "Aakhri post pehle fail, list posts ke order me"
+      },
+      "files": {
+        "wednesday.json": "[\n  {\n    \"name\": \"Simal\",\n    \"afterMs\": 70,\n    \"at\": \"10.7.0.1\",\n    \"fails\": \"ETIMEDOUT\"\n  },\n  {\n    \"name\": \"Tungi\",\n    \"afterMs\": 90,\n    \"mm\": 4\n  },\n  {\n    \"name\": \"Barkot Ridge\",\n    \"afterMs\": 40,\n    \"at\": \"10.7.0.3\",\n    \"fails\": \"ECONNRESET\"\n  },\n  {\n    \"name\": \"Dhauli\",\n    \"afterMs\": 20,\n    \"mm\": 0\n  },\n  {\n    \"name\": \"Old Dam\",\n    \"afterMs\": 5,\n    \"at\": \"10.7.0.5\",\n    \"fails\": \"ECONNREFUSED\"\n  }\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "wednesday.json",
+            "--lines"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2,
+          "say": {
+            "en": "The program ended by itself: a promise was rejected while nobody was listening to it.",
+            "hg": "Program apne aap khatam ho gaya: ek promise reject hua aur use koi sun nahi raha tha."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "round failed: 3 of 5 posts did not answer\n- no answer from Simal\n  because: connect to 10.7.0.1 (ETIMEDOUT)\n- no answer from Barkot Ridge\n  because: connect to 10.7.0.3 (ECONNRESET)\n- no answer from Old Dam\n  because: connect to 10.7.0.5 (ECONNREFUSED)\nmost lines open together: 5\nlines open at the end: 0"
+        }
+      ]
+    },
+    {
+      "id": "one-fails",
+      "hidden": true,
+      "title": {
+        "en": "One post of three fails",
+        "hg": "Teen me se ek post fail"
+      },
+      "files": {
+        "thursday.json": "[\n  {\n    \"name\": \"Tungi\",\n    \"afterMs\": 50,\n    \"mm\": 8\n  },\n  {\n    \"name\": \"Simal\",\n    \"afterMs\": 30,\n    \"mm\": 2\n  },\n  {\n    \"name\": \"Old Dam\",\n    \"afterMs\": 5,\n    \"at\": \"10.7.0.5\",\n    \"fails\": \"EHOSTUNREACH\"\n  }\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "thursday.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2,
+          "say": {
+            "en": "The program ended by itself: a promise was rejected while nobody was listening to it.",
+            "hg": "Program apne aap khatam ho gaya: ek promise reject hua aur use koi sun nahi raha tha."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "round failed: 1 of 3 posts did not answer\n- no answer from Old Dam\n  because: connect to 10.7.0.5 (EHOSTUNREACH)"
+        }
+      ]
+    },
+    {
+      "id": "no-posts",
+      "hidden": true,
+      "title": {
+        "en": "A round without posts",
+        "hg": "Bina posts ka round"
+      },
+      "files": {
+        "winter.json": "[]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "winter.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "readings: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Posts ka subah ka round",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ko tuesday.json ke saath chalao. Jis pal Kalgaon fail hota hai, round.js ki kaunsi line ruki hui hai, aur Kalgaon ke promise ko tab kaun sun raha hai?",
+        "Saari calls ka intezaar ek hi jagah karo, is tarah ki har ant, achha ya bura, posts ke order me wapas mile. Bure wale baad me dekho.",
+        "Har failure ek naya Error banta hai jisme post ka naam hai; uske doosre argument me purana error cause ban kar rah sakta hai. Language me ek error class hai jo errors ki list aur ek message saath le jaane ke liye hi bani hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-shelf-filter",
+  "version": 1,
+  "title": "Boxes to tick",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "build-a-filter",
+      "optional-conditions"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, shop page, data, checks and editorial; the common idea of building a filter from optional parts of an address is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Begin with an empty filter object, which holds nothing back. Then look at the four names one after the other and add to the object only what was asked.",
+    "Was it asked? That is a question about being there, not about being true. Think of max=0. And a value that is one text or a list of texts is easier when you always make a list of it.",
+    "Four small steps, each only when its name is there: a list of categories, a list of brands, a price at most the number, a stock above 0 or exactly 0. Before them, refuse unknown names; inside them, a max or an inStock without sense."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0801",
+          "name": "Toor dal 1 kg",
+          "category": "dal",
+          "brand": "Tata",
+          "price": 168,
+          "stock": 24
+        },
+        {
+          "_id": "0802",
+          "name": "Loose masoor 500 g",
+          "category": "dal",
+          "price": 55,
+          "stock": 8
+        },
+        {
+          "_id": "0803",
+          "name": "Chana dal 500 g",
+          "category": "dal",
+          "brand": "Tata",
+          "price": 62,
+          "stock": 0
+        },
+        {
+          "_id": "0804",
+          "name": "Sona rice 1 kg",
+          "category": "rice",
+          "brand": "Daawat",
+          "price": 100,
+          "stock": 15
+        },
+        {
+          "_id": "0805",
+          "name": "Basmati rice 1 kg",
+          "category": "rice",
+          "brand": "Fortune",
+          "price": 145,
+          "stock": 0
+        },
+        {
+          "_id": "0806",
+          "name": "Loose rice 1 kg",
+          "category": "rice",
+          "price": 48,
+          "stock": 40
+        },
+        {
+          "_id": "0807",
+          "name": "Diwali calendar",
+          "category": "gift",
+          "price": 0,
+          "stock": 30
+        },
+        {
+          "_id": "0808",
+          "name": "Mustard oil 1 l",
+          "category": "oil",
+          "brand": "Fortune",
+          "price": 172,
+          "stock": 6
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "filter.js",
+        "content": {
+          "$file": "start/filter.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "filter.js",
+      "content": {
+        "$file": "reference/filter.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-is-nothing",
+      "why": "Adds the price only when the number is truthy, so max=0 holds nothing back.",
+      "files": [
+        {
+          "path": "filter.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/filter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unasked-brand-too",
+      "why": "Always puts brand in, and an undefined value finds only items without a brand.",
+      "files": [
+        {
+          "path": "filter.js",
+          "content": {
+            "$file": "wrong/unasked-brand-too/filter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-category-only",
+      "why": "Compares category with what came, so a list of two finds nothing.",
+      "files": [
+        {
+          "path": "filter.js",
+          "content": {
+            "$file": "wrong/one-category-only/filter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-means-all",
+      "why": "Knows only inStock=yes, so inStock=no gives everything.",
+      "files": [
+        {
+          "path": "filter.js",
+          "content": {
+            "$file": "wrong/no-means-all/filter.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-tick",
+      "hidden": false,
+      "title": {
+        "en": "Nothing asked: the whole shop. Then one category, sold out",
+        "hg": "Kuch nahi poocha: poori dukaan. Phir ek category, khatam ho chuki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 8,
+          "say": {
+            "en": "Without any tick all 8 items come.",
+            "hg": "Ek bhi tick na ho to saare 8 items aate hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products?category=rice&inStock=no"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "0805",
+              "name": "Basmati rice 1 kg",
+              "category": "rice",
+              "brand": "Fortune",
+              "price": 145,
+              "stock": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-categories",
+      "hidden": false,
+      "title": {
+        "en": "Dal or rice, up to 100 rupees, in stock",
+        "hg": "Dal ya rice, 100 rupaye tak, jo maujood hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products?category=dal&category=rice&max=100&inStock=yes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Loose masoor 500 g",
+            "Sona rice 1 kg",
+            "Loose rice 1 kg"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Dal or rice, at most ₹100 and in stock: loose masoor (₹55), Sona rice (exactly ₹100) and loose rice (₹48).",
+            "hg": "Dal ya rice, zyada se zyada ₹100 aur stock me: loose masoor (₹55), Sona rice (theek ₹100) aur loose rice (₹48)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-sense",
+      "hidden": false,
+      "title": {
+        "en": "Questions without sense get 400",
+        "hg": "Bina matlab ke sawaal par 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products?colour=red"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "colour is not in the table, so the answer is 400.",
+            "hg": "colour table me nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/products?brand=Tata&max=cheap"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "cheap is no number, so the answer is 400.",
+            "hg": "cheap number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/products?brand=Tata&max=100"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Chana dal 500 g"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "max-zero",
+      "hidden": true,
+      "title": {
+        "en": "max=0 finds only the free gift, max= is refused",
+        "hg": "max=0 se sirf muft gift milta hai, max= mana hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products?max=0"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Diwali calendar"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "max=0 was asked, so only the free calendar may come.",
+            "hg": "max=0 poocha gaya, isliye sirf muft calendar aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products?max="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An empty max is no number, so the answer is 400.",
+            "hg": "Khaali max number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "brands-sold-out",
+      "hidden": true,
+      "title": {
+        "en": "Two brands, and what is sold out",
+        "hg": "Do brands, aur jo khatam ho chuka"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products?brand=Fortune&brand=Tata&inStock=no"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Chana dal 500 g",
+            "Basmati rice 1 kg"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/products?brand=Fortune&brand=Tata&category=oil"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Mustard oil 1 l"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/products?brand=Fortune&brand=Tata&inStock=maybe"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "inStock is yes or no; maybe gets 400.",
+            "hg": "inStock yes ya no hota hai; maybe par 400."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "another-shop",
+      "hidden": true,
+      "title": {
+        "en": "Another shop",
+        "hg": "Doosri dukaan"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "1",
+            "name": "Neem soap",
+            "category": "soap",
+            "brand": "Himalaya",
+            "price": 45.5,
+            "stock": 3
+          },
+          {
+            "_id": "2",
+            "name": "Loose soap",
+            "category": "soap",
+            "price": 20,
+            "stock": 0
+          },
+          {
+            "_id": "3",
+            "name": "Pickle 200 g",
+            "category": "food",
+            "brand": "Nilon",
+            "price": 45,
+            "stock": 1
+          },
+          {
+            "_id": "4",
+            "name": "Papad",
+            "category": "food",
+            "price": 60,
+            "stock": 12
+          },
+          {
+            "_id": "5",
+            "name": "Bucket",
+            "category": "home",
+            "brand": "Milton",
+            "price": 45,
+            "stock": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/products?max=45.5&brand=Himalaya&brand=Nilon"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Neem soap",
+            "Pickle 200 g"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/products?category=food&category=home&category=toys&brand=Milton"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Bucket"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/products?category=toys"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The shop has no toys, so the answer is [].",
+            "hg": "Dukaan me toys nahi hain, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products?category=soap&size=big"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "size is not in the table, so the answer is 400, even beside a good category.",
+            "hg": "size table me nahi hai, isliye jawab 400 hai, chahe saath me sahi category ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you build a filter out of conditions that may be missing?",
+    "back": "Begin with `{}` and add a field only when it was asked: `if (max !== undefined) filter.price = { $lte: Number(max) }`. Never `if (max)`, and never an `undefined` value."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tick karne ke boxes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Khaali filter object se shuru karo, jo kisi ko nahi rokta. Phir chaaron naam ek-ek karke dekho aur object me sirf wahi jodo jo poocha gaya.",
+        "Poocha gaya tha kya? Ye sawaal hone ka hai, true hone ka nahi. max=0 ke baare me socho. Aur jo value kabhi ek text hai aur kabhi texts ki list, wo tab aasaan hai jab tum hamesha uski list bana lo.",
+        "Chaar chhote kadam, har ek tabhi jab uska naam ho: categories ki list, brands ki list, price zyada se zyada wo number, stock 0 se upar ya theek 0. Unse pehle anjaan naam mana karo; unke andar bina matlab ka max ya inStock."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jo conditions ho bhi sakti hain aur nahi bhi, unse filter kaise banate ho?",
+        "back": "`{}` se shuru karo aur field tabhi jodo jab poocha gaya ho: `if (max !== undefined) filter.price = { $lte: Number(max) }`. Kabhi `if (max)` nahi, aur kabhi `undefined` value nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,802 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-booking-not-working",
+  "version": 1,
+  "title": "Booking not working pls fix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "reading-a-log",
+      "number-is-a-name",
+      "one-cleaner-for-both-roads"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Interview rounds",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Booking does work, for some. Go through the log and make two lists: who got `201`, and who was refused although their name had come on the screen.",
+    "Look at what the refused people typed. There are two kinds of them, and in both kinds the first form was content. Send one of each yourself and compare what the two forms make of it.",
+    "The second form reads the consumer number as an amount, so zeros in front are lost, and it leaves 91 or 0 in front of the phone. The first form keeps the one and drops the other."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "forms.js",
+        "content": {
+          "$file": "start/forms.js"
+        }
+      },
+      {
+        "path": "connections.js",
+        "content": {
+          "$file": "start/connections.js"
+        }
+      },
+      {
+        "path": "bookings.js",
+        "content": {
+          "$file": "start/bookings.js"
+        }
+      },
+      {
+        "path": "log.js",
+        "content": {
+          "$file": "start/log.js"
+        }
+      },
+      {
+        "path": "connections.json",
+        "content": {
+          "$file": "start/connections.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bookings.json",
+        "content": {
+          "$file": "start/bookings.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "desk-log.txt",
+        "content": {
+          "$file": "start/desk-log.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "forms.js",
+      "content": {
+        "$file": "reference/forms.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "padded",
+      "why": "Keeps reading a number and puts zeros back up to four places, so home 417 can no longer book.",
+      "files": [
+        {
+          "path": "forms.js",
+          "content": {
+            "$file": "wrong/padded/forms.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-as-numbers",
+      "why": "Compares consumer numbers as amounts, so 0288 and 288, two homes with one phone, become one.",
+      "files": [
+        {
+          "path": "forms.js",
+          "content": {
+            "$file": "wrong/same-as-numbers/forms.js"
+          }
+        },
+        {
+          "path": "connections.js",
+          "content": {
+            "$file": "wrong/same-as-numbers/connections.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zeros-only",
+      "why": "Finds the first kind of people in the log and stops: whoever types +91 or 0 before the phone is still refused.",
+      "files": [
+        {
+          "path": "forms.js",
+          "content": {
+            "$file": "wrong/zeros-only/forms.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking-only",
+      "why": "Repairs the route that books and not the one that cancels, which reads the same form.",
+      "files": [
+        {
+          "path": "forms.js",
+          "content": {
+            "$file": "wrong/booking-only/forms.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/booking-only/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shabnam",
+      "hidden": false,
+      "title": {
+        "en": "Shabnam Bee, who called at 10:20, can book",
+        "hg": "Shabnam Bee, jinka call 10:20 par aaya, book kar pati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "0417",
+            "phone": "9893027741"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Shabnam Bee"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "0417",
+            "phone": "9893027741",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Her name comes, and the booking is still refused.",
+            "hg": "Naam aata hai, par booking phir bhi mana ho rahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "id": 3306,
+            "consumerNo": "0417",
+            "cylinders": 1,
+            "toPay": 905,
+            "round": "Monday and Thursday",
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "0417",
+            "phone": "9893027741"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.booking.id",
+          "is": 3306
+        }
+      ]
+    },
+    {
+      "id": "farida",
+      "hidden": false,
+      "title": {
+        "en": "Those who could book still can",
+        "hg": "Jo book kar paate the, ab bhi kar paate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "52134",
+            "phone": "98260-14520"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.booking",
+          "is": null
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "52134",
+            "phone": "98260-14520",
+            "cylinders": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 1810
+        },
+        {
+          "expect": "json",
+          "at": "$.round",
+          "is": "Tuesday and Friday"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3306/cancel",
+          "json": {
+            "consumerNo": "52134",
+            "phone": "9826014520"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": "cancelled"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "52134",
+            "phone": "9826014520",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3307
+        }
+      ]
+    },
+    {
+      "id": "refusals",
+      "hidden": false,
+      "title": {
+        "en": "Rightly refused is still refused",
+        "hg": "Jinhe mana hona chahiye, unhe ab bhi mana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "52199",
+            "phone": "9303318604",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "60118",
+            "phone": "9407725119",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3304
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "61002",
+            "phone": "9425011873",
+            "cylinders": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "",
+            "phone": "9425011873",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "61002",
+            "phone": "",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "rest-of-the-log",
+      "hidden": true,
+      "title": {
+        "en": "Others who are refused like those in Monday's log",
+        "hg": "Baaki log jinhe Monday ke log jaisa mana hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "0093",
+            "phone": "9753310286"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "0093",
+            "phone": "9753310286",
+            "cylinders": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.consumerNo",
+          "is": "0093"
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 1810
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "52210",
+            "phone": "+91 98114 52067",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Raghav Tiwari's booking is refused, though the first form knew him.",
+            "hg": "Raghav Tiwari ki booking mana ho rahi hai, jabki pehla form unhe pehchaan gaya tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3307
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "61002",
+            "phone": "09425011873",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 1780
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "61 230",
+            "phone": "+91-91799-62203",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "two-homes",
+      "hidden": true,
+      "title": {
+        "en": "Two homes whose numbers look alike",
+        "hg": "Do ghar jinke number milte-julte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "417",
+            "phone": "9826077305",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Home 417 cannot book.",
+            "hg": "417 wala ghar book nahi kar pa raha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.consumerNo",
+          "is": "417"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "0417",
+            "phone": "9826077305",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "0417 was booked with the phone of another home, 417.",
+            "hg": "0417 ki booking doosre ghar, 417, ke phone se ho gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "288",
+            "phone": "9669040812",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.consumerNo",
+          "is": "288"
+        },
+        {
+          "expect": "json",
+          "at": "$.round",
+          "is": "Wednesday and Saturday"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "0288",
+            "phone": "9669040812",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.consumerNo",
+          "is": "0288"
+        },
+        {
+          "expect": "json",
+          "at": "$.round",
+          "is": "Monday and Thursday"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "0288",
+            "phone": "9669040812"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Savitri Patel"
+        },
+        {
+          "expect": "json",
+          "at": "$.booking.id",
+          "is": 3308
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/connection",
+          "json": {
+            "consumerNo": "288",
+            "phone": "9669040812"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Vikas Patel"
+        },
+        {
+          "expect": "json",
+          "at": "$.booking.id",
+          "is": 3307
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "hidden": true,
+      "title": {
+        "en": "Cancelling, for the same people",
+        "hg": "Booking cancel karna, unhi logon ke liye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3302/cancel",
+          "json": {
+            "consumerNo": "00120",
+            "phone": "9826500034"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The Gurudwara kitchen cannot cancel its own booking.",
+            "hg": "Gurudwara kitchen apni hi booking cancel nahi kar pa raha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": "cancelled"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3304/cancel",
+          "json": {
+            "consumerNo": "0093",
+            "phone": "9753310286"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3304/cancel",
+          "json": {
+            "consumerNo": "60118",
+            "phone": "09407725119"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/3304/cancel",
+          "json": {
+            "consumerNo": "60118",
+            "phone": "+91 9407725119"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumerNo": "00120",
+            "phone": "9826500034",
+            "cylinders": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3306
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-homestay-wrong-printer",
+    "web-gas-deposit-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking nahi ho rahi pls fix",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Booking hoti hai, par kuch logon ki. Log padh kar do list banao: kise `201` mila, aur kise mana hua jabki uska naam screen par aa chuka tha.",
+        "Dekho ki mana hue logon ne kya type kiya. Wo do tarah ke hain, aur dono me pehla form raazi tha. Dono me se ek-ek khud bhejo aur dekho ki dono form us se kya banate hain.",
+        "Doosra form consumer number ko ek rakam ki tarah padhta hai, isliye aage ke zero kho jaate hain, aur phone ke aage ka 91 ya 0 chhod deta hai. Pehla form ek ko rakhta hai aur doosre ko hataata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

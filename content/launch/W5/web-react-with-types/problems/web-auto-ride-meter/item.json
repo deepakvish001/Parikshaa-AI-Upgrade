@@ -1,0 +1,1438 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-auto-ride-meter",
+  "version": 1,
+  "title": "The auto's meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript"
+    ],
+    "patterns": [
+      "reducer",
+      "discriminated-union",
+      "immutable-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, states, fares, checks and editorial; the public idea of a reducer over a union is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "React with types",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Why does the page show NaN? A ride was started without its km, and the type did not mind. Which facts does each state always have?",
+    "Write one shape for each state and one for each action, told apart by one word. Once you have asked for the word, the facts of that shape are known.",
+    "In each case of the action, ask first whether the ride is in the right state. If yes, build a new object from the old one; if no, give back the ride you were given."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter-page.tsx",
+        "content": {
+          "$file": "start/meter-page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "fare.ts",
+        "content": {
+          "$file": "start/fare.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "meter.ts",
+        "content": {
+          "$file": "start/meter.ts"
+        }
+      },
+      {
+        "path": "uses.tsx",
+        "content": {
+          "$file": "start/uses.tsx"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "meter.ts",
+      "content": {
+        "$file": "reference/meter.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "changed-in-place",
+      "why": "Adds the km to the old ride before copying it, so Undo goes back to a ride that has them already.",
+      "files": [
+        {
+          "path": "meter.ts",
+          "content": {
+            "$file": "wrong/changed-in-place/meter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy-for-nothing",
+      "why": "Gives a copy when the action makes no sense, so Undo gets steps in which nothing happened.",
+      "files": [
+        {
+          "path": "meter.ts",
+          "content": {
+            "$file": "wrong/copy-for-nothing/meter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-halt-forgets",
+      "why": "Sets the waiting minutes instead of adding them, so a second halt wipes out the first.",
+      "files": [
+        {
+          "path": "meter.ts",
+          "content": {
+            "$file": "wrong/second-halt-forgets/meter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "actions-are-any",
+      "why": "Takes the action as `any`, so a misspelt fact would pass without a word.",
+      "files": [
+        {
+          "path": "meter.ts",
+          "content": {
+            "$file": "wrong/actions-are-any/meter.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "A ride with one halt",
+        "hg": "Ek halt wali ride"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Free",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Free\".",
+            "hg": "Raju ka auto: meter par \"Free\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the km should be 0.",
+            "hg": "Raju ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Next km",
+            "nth": 0
+          },
+          "value": "2.5"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "6.5",
+          "say": {
+            "en": "Raju's auto: the km should be 6.5.",
+            "hg": "Raju ka auto: km 6.5 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Waiting, came from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Waiting, came from Station Road\".",
+            "hg": "Raju ka auto: meter par \"Waiting, came from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .minutes"
+          },
+          "is": "5",
+          "say": {
+            "en": "Raju's auto: the waiting minutes should be 5.",
+            "hg": "Raju ka auto: waiting ke minutes 5 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "To pay: ₹144",
+          "say": {
+            "en": "Raju's auto: the meter should say \"To pay: ₹144\".",
+            "hg": "Raju ka auto: meter par \"To pay: ₹144\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "hidden": false,
+      "title": {
+        "en": "Undo goes back one step at a time",
+        "hg": "Undo ek-ek step wapas jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "8",
+          "say": {
+            "en": "Raju's auto: the km should be 8.",
+            "hg": "Raju ka auto: km 8 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 3",
+          "say": {
+            "en": "Raju's auto: there should be 3 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 3 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "4",
+          "say": {
+            "en": "Raju's auto: the km should be 4.",
+            "hg": "Raju ka auto: km 4 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 2",
+          "say": {
+            "en": "Raju's auto: there should be 2 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 2 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the km should be 0.",
+            "hg": "Raju ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Free",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Free\".",
+            "hg": "Raju ka auto: meter par \"Free\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 0",
+          "say": {
+            "en": "Raju's auto: there should be 0 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 0 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "hidden": false,
+      "title": {
+        "en": "No km, paid, and free again",
+        "hg": "0 km, paise mile, aur phir free"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Place",
+            "nth": 0
+          },
+          "value": "Bus Stand"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "To pay: ₹30",
+          "say": {
+            "en": "Raju's auto: the meter should say \"To pay: ₹30\".",
+            "hg": "Raju ka auto: meter par \"To pay: ₹30\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the km should be 0.",
+            "hg": "Raju ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Paid",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Free",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Free\".",
+            "hg": "Raju ka auto: meter par \"Free\" hona chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Place",
+            "nth": 0
+          },
+          "value": "Gandhi Chowk"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Gandhi Chowk",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Gandhi Chowk\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Gandhi Chowk\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the km should be 0.",
+            "hg": "Raju ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .minutes"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the waiting minutes should be 0.",
+            "hg": "Raju ka auto: waiting ke minutes 0 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-sense",
+      "hidden": true,
+      "title": {
+        "en": "An action that makes no sense changes nothing",
+        "hg": "Jis action ka matlab nahi wo kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Paid",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Free",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Free\".",
+            "hg": "Raju ka auto: meter par \"Free\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 0",
+          "say": {
+            "en": "Raju's auto: there should be 0 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 0 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Place",
+            "nth": 0
+          },
+          "value": "Bus Stand"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Paid",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .minutes"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the waiting minutes should be 0.",
+            "hg": "Raju ka auto: waiting ke minutes 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 1",
+          "say": {
+            "en": "Raju's auto: there should be 1 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 1 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Paid",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Waiting, came from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Waiting, came from Station Road\".",
+            "hg": "Raju ka auto: meter par \"Waiting, came from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Raju's auto: the km should be 0.",
+            "hg": "Raju ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 2",
+          "say": {
+            "en": "Raju's auto: there should be 2 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 2 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "To pay: ₹40",
+          "say": {
+            "en": "Raju's auto: the meter should say \"To pay: ₹40\".",
+            "hg": "Raju ka auto: meter par \"To pay: ₹40\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .steps"
+          },
+          "is": "Steps to undo: 4",
+          "say": {
+            "en": "Raju's auto: there should be 4 steps to undo. An action that makes no sense gives back the very same ride; any other gives a new one.",
+            "hg": "Raju ka auto: undo ke 4 steps hone chahiye. Jis action ka matlab nahi wo wahi ka wahi ride deta hai; baaki naya ride."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-halts",
+      "hidden": true,
+      "title": {
+        "en": "All waiting counts",
+        "hg": "Saara intezaar ginta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Minutes waited",
+            "nth": 0
+          },
+          "value": "12"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .minutes"
+          },
+          "is": "17",
+          "say": {
+            "en": "Raju's auto: the waiting minutes should be 17.",
+            "hg": "Raju ka auto: waiting ke minutes 17 hone chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Minutes waited",
+            "nth": 0
+          },
+          "value": "0"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "Waiting, came from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"Waiting, came from Station Road\".",
+            "hg": "Raju ka auto: meter par \"Waiting, came from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go on",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .minutes"
+          },
+          "is": "17",
+          "say": {
+            "en": "Raju's auto: the waiting minutes should be 17.",
+            "hg": "Raju ka auto: waiting ke minutes 17 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "4",
+          "say": {
+            "en": "Raju's auto: the km should be 4.",
+            "hg": "Raju ka auto: km 4 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "To pay: ₹128",
+          "say": {
+            "en": "Raju's auto: the meter should say \"To pay: ₹128\".",
+            "hg": "Raju ka auto: meter par \"To pay: ₹128\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-autos",
+      "hidden": true,
+      "title": {
+        "en": "Two autos, by keyboard, on a phone",
+        "hg": "Do autos, keyboard se, phone par"
+      },
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Drive",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#salma .state"
+          },
+          "is": "Free",
+          "say": {
+            "en": "Salma's auto: the meter should say \"Free\".",
+            "hg": "Salma ka auto: meter par \"Free\" hona chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Place",
+            "nth": 1
+          },
+          "value": "Bus Stand"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Start",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#salma .state"
+          },
+          "is": "On a ride from Bus Stand",
+          "say": {
+            "en": "Salma's auto: the meter should say \"On a ride from Bus Stand\".",
+            "hg": "Salma ka auto: meter par \"On a ride from Bus Stand\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#salma .km"
+          },
+          "is": "0",
+          "say": {
+            "en": "Salma's auto: the km should be 0.",
+            "hg": "Salma ka auto: km 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "4",
+          "say": {
+            "en": "Raju's auto: the km should be 4.",
+            "hg": "Raju ka auto: km 4 hone chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Halt",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#salma .state"
+          },
+          "is": "Waiting, came from Bus Stand",
+          "say": {
+            "en": "Salma's auto: the meter should say \"Waiting, came from Bus Stand\".",
+            "hg": "Salma ka auto: meter par \"Waiting, came from Bus Stand\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#salma .state"
+          },
+          "is": "On a ride from Bus Stand",
+          "say": {
+            "en": "Salma's auto: the meter should say \"On a ride from Bus Stand\".",
+            "hg": "Salma ka auto: meter par \"On a ride from Bus Stand\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Finish",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "To pay: ₹94",
+          "say": {
+            "en": "Raju's auto: the meter should say \"To pay: ₹94\".",
+            "hg": "Raju ka auto: meter par \"To pay: ₹94\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .state"
+          },
+          "is": "On a ride from Station Road",
+          "say": {
+            "en": "Raju's auto: the meter should say \"On a ride from Station Road\".",
+            "hg": "Raju ka auto: meter par \"On a ride from Station Road\" hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#raju .km"
+          },
+          "is": "4",
+          "say": {
+            "en": "Raju's auto: the km should be 4.",
+            "hg": "Raju ka auto: km 4 hone chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": ", any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as unknown",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as never",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as ride",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as action",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as {",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as typeof",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as \"",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as number",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "as string",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "meter.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` notes in meter.ts: let the types show what is wrong.",
+            "hg": "meter.ts me `any`, `as` aur `@ts-` notes mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A state can be one of a few kinds, and each kind has other facts. How do you type it, and what does the reducer give back when an action makes no sense?",
+    "back": "One shape per kind, told apart by a fixed word, with every fact needed; no bag of optional fields. A senseless action gives back the very same object, any other a new one."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Auto ka meter",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page NaN kyun dikhata hai? Ride bina km ke start hui, aur type ne kuch nahi kaha. Har state me kaunse facts hamesha hote hain?",
+        "Har state ke liye ek shape likho aur har action ke liye ek, jo ek shabd se alag hon. Shabd poochh liya to us shape ke facts pata hain.",
+        "Action ke har case me pehle poochho ki ride sahi state me hai ya nahi. Haan to purane se naya object banao; nahi to jo ride mili thi wahi wapas do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "State kuch hi kinds me se ek ho sakti hai, aur har kind ke facts alag hain. Iski type kaise likhoge, aur jis action ka matlab nahi us par reducer kya deta hai?",
+        "back": "Har kind ki ek shape, ek pakke shabd se alag, har fact zaroori; optional fields ka thaila nahi. Bematlab action wahi ka wahi object deta hai, baaki sab naya."
+      }
+    }
+  }
+}

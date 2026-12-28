@@ -1,0 +1,590 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-my-usual-stop",
+  "version": 1,
+  "title": "The board that knows my stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "cookies",
+      "validation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, stops, API, files, checks and editorial; only the standard cookie of HTTP is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Headers and cookies",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Your server keeps nothing. It writes a small note on one answer, and the browser brings it back with later requests. `cookie-parser` has already read that note for you.",
+    "Look at the options of `res.cookie`: one says how long, in milliseconds, and one says for which addresses. A browser knows a cookie by its name and its path together, also when you clear it.",
+    "Write one function that takes any value and gives the board or `null`, and use it for the body and for the cookie. It must ask whether `stops` has this code as its own, since every object also knows names like `constructor`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stops.js",
+        "content": {
+          "$file": "start/stops.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cleared-elsewhere",
+      "why": "Clears the cookie without its path, so the browser keeps the one at `/board`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cleared-elsewhere/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-name-will-do",
+      "why": "Looks with `stops[code]`, which also finds what every object has, such as `constructor`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/any-name-will-do/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cookie-is-believed",
+      "why": "Checks the stop only when it is chosen; an old or hand-written cookie makes `GET /board` crash with a 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cookie-is-believed/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seconds-for-milliseconds",
+      "why": "Gives `maxAge` in seconds, so the browser forgets the stop after four hours.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/seconds-for-milliseconds/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "remembered",
+      "hidden": false,
+      "title": {
+        "en": "The browser brings my stop back",
+        "hg": "Browser mera stop wapas laata hai"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "dadar-tt"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "dadar-tt",
+            "name": "Dadar TT",
+            "buses": [
+              "27",
+              "85",
+              "172"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "dadar-tt",
+            "name": "Dadar TT",
+            "buses": [
+              "27",
+              "85",
+              "172"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-cookie",
+      "hidden": false,
+      "title": {
+        "en": "The cookie: value, age and path",
+        "hg": "Cookie: value, umar aur path"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "dadar-tt"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "myStop=dadar-tt;"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Max-Age=15552000",
+          "say": {
+            "en": "The cookie should live 180 days: `Max-Age=15552000` in the header `Set-Cookie`.",
+            "hg": "Cookie 180 din rehni chahiye: header `Set-Cookie` me `Max-Age=15552000`."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/board"
+        }
+      ]
+    },
+    {
+      "id": "forgotten",
+      "hidden": false,
+      "title": {
+        "en": "After `DELETE` the stop is gone",
+        "hg": "`DELETE` ke baad stop bhool gaya"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "sion-circle"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "sion-circle",
+            "name": "Sion Circle",
+            "buses": [
+              "7",
+              "302"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/board/my-stop"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          },
+          "say": {
+            "en": "The browser still sends the cookie after `DELETE`. Is it the same cookie that you clear?",
+            "hg": "`DELETE` ke baad bhi browser cookie bhej raha hai. Kya aap wahi cookie hata rahe hain?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/board/my-stop"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        }
+      ]
+    },
+    {
+      "id": "not-a-stop",
+      "hidden": false,
+      "title": {
+        "en": "No such stop: 400, and no cookie",
+        "hg": "Aisa stop nahi: 400, aur cookie nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "pune-station"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "change-of-mind",
+      "hidden": true,
+      "title": {
+        "en": "Another stop, then a wrong one",
+        "hg": "Doosra stop, phir ek galat"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "dadar-tt"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "worli-naka"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "worli-naka",
+            "name": "Worli Naka",
+            "buses": [
+              "28",
+              "33",
+              "154"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "worli-naka",
+            "name": "Worli Naka",
+            "buses": [
+              "28",
+              "33",
+              "154"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "nowhere"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "worli-naka",
+            "name": "Worli Naka",
+            "buses": [
+              "28",
+              "33",
+              "154"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board",
+          "headers": {
+            "cookie": "theme=dark"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          },
+          "say": {
+            "en": "Another person, without the cookie, sees a stop. The stop belongs in the browser, not in the server.",
+            "hg": "Bina cookie wale doosre insaan ko bhi stop dikh raha hai. Stop browser me rehta hai, server me nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-cookie",
+      "hidden": true,
+      "title": {
+        "en": "A cookie with a stop that is no more",
+        "hg": "Cookie me aisa stop jo ab nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board",
+          "headers": {
+            "cookie": "myStop=old-depot"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board",
+          "headers": {
+            "cookie": "myStop=sion-circle"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": "sion-circle",
+            "name": "Sion Circle",
+            "buses": [
+              "7",
+              "302"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "built-in-names",
+      "hidden": true,
+      "title": {
+        "en": "Words that are no stop of ours",
+        "hg": "Shabd jo hamare stop nahi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/board/my-stop",
+          "json": {
+            "stop": "constructor"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/board",
+          "headers": {
+            "cookie": "myStop=__proto__"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/board",
+          "headers": {
+            "cookie": "myStop=toString"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stop": null
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "You set a cookie with `path: \"/board\"`. How do you make the browser forget it?",
+    "back": "`res.clearCookie` with the same name and the same `path`. A browser knows a cookie by both; another path is another cookie."
+  },
+  "related": [
+    "web-stop-board-many-languages",
+    "web-counter-shift-open-close",
+    "web-day-pass-in-the-pocket"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board jo mera stop jaanta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aapka server kuch nahi rakhta. Wo ek jawab par chhoti si parchi likhta hai, aur browser use agli requests ke saath wapas laata hai. `cookie-parser` wo parchi aapke liye padh chuka hai.",
+        "`res.cookie` ke options dekho: ek batata hai kitni der, milliseconds me, aur ek batata hai kin addresses ke liye. Browser cookie ko naam aur path dono se pehchaanta hai, hataate waqt bhi.",
+        "Ek function likho jo koi bhi value le aur board ya `null` de, aur use body aur cookie dono ke liye chalao. Wo poochhe ki ye code `stops` ka apna hai ya nahi, kyunki har object `constructor` jaise naam bhi jaanta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Cookie `path: \"/board\"` ke saath set ki thi. Browser use kaise bhoole?",
+        "back": "`res.clearCookie` usi naam aur usi `path` ke saath. Browser cookie ko dono se pehchaanta hai; path alag to cookie alag."
+      }
+    }
+  }
+}

@@ -1,0 +1,2328 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-live-wire",
+  "version": 1,
+  "title": "The live wire on race day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "pagination",
+      "state"
+    ],
+    "patterns": [
+      "cursor-pagination",
+      "derived-state",
+      "live-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Interview rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/live-wire.tsx",
+    "allow_new": true,
+    "files": [
+      {
+        "path": "components/live-wire.tsx",
+        "content": {
+          "$file": "start/components/live-wire.tsx"
+        }
+      },
+      {
+        "path": "app/wire/page.tsx",
+        "content": {
+          "$file": "start/app/wire/page.tsx"
+        }
+      },
+      {
+        "path": "app/api/wire/route.ts",
+        "content": {
+          "$file": "start/app/api/wire/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/wire/bell/route.ts",
+        "content": {
+          "$file": "start/app/api/wire/bell/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/wire/room/route.ts",
+        "content": {
+          "$file": "start/app/api/wire/room/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/wire-bell.ts",
+        "content": {
+          "$file": "start/lib/wire-bell.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/wire.ts",
+        "content": {
+          "$file": "start/lib/wire.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/wire-room.ts",
+        "content": {
+          "$file": "start/lib/wire-room.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/report-line.tsx",
+        "content": {
+          "$file": "start/components/report-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/wire/page.tsx",
+      "content": {
+        "$file": "reference/app/wire/page.tsx"
+      }
+    },
+    {
+      "path": "components/live-wire.tsx",
+      "content": {
+        "$file": "reference/components/live-wire.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-from-the-top",
+      "why": "Asks for older reports by how many are on the page. New ones push all down, so some come twice.",
+      "files": [
+        {
+          "path": "components/live-wire.tsx",
+          "content": {
+            "$file": "wrong/counts-from-the-top/components/live-wire.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "each-press-a-load",
+      "why": "Nothing stops a second press while a load runs, so the same five are loaded and shown twice.",
+      "files": [
+        {
+          "path": "components/live-wire.tsx",
+          "content": {
+            "$file": "wrong/each-press-a-load/components/live-wire.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-is-the-end",
+      "why": "Never looks at the status of the answer, so a failed load is taken for the end of the wire.",
+      "files": [
+        {
+          "path": "components/live-wire.tsx",
+          "content": {
+            "$file": "wrong/failure-is-the-end/components/live-wire.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-of-a-moment-ago",
+      "why": "Adds the older reports to the list as it was at the press, so new ones shown meanwhile are lost.",
+      "files": [
+        {
+          "path": "components/live-wire.tsx",
+          "content": {
+            "$file": "wrong/list-of-a-moment-ago/components/live-wire.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-new-at-most",
+      "why": "Shows only the first answer of new reports, so after a busy minute some are still missing.",
+      "files": [
+        {
+          "path": "components/live-wire.tsx",
+          "content": {
+            "$file": "wrong/five-new-at-most/components/live-wire.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-part",
+      "hidden": false,
+      "title": {
+        "en": "The newest five, from the server",
+        "hg": "Sabse nayi paanch, server se"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "lacks": "That is the whole wire"
+        },
+        {
+          "do": "request",
+          "path": "/wire"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": ">The white boat of Tekdi leads at the second bend<",
+          "say": {
+            "en": "The HTML that the server sends does not hold the first five reports.",
+            "hg": "Server jo HTML bhejta hai, usme pehli paanch reports nahi hain."
+          }
+        },
+        {
+          "expect": "body",
+          "has": ">Two extra trains bring visitors from the hills<"
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 0,
+          "say": {
+            "en": "The wire room should have been asked for older reports 0 times by now.",
+            "hg": "Wire room se purani reports ab tak 0 baar maangi jaani chahiye thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-to-the-end",
+      "hidden": false,
+      "title": {
+        "en": "Older reports, down to the end",
+        "hg": "Purani reports, end tak"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "lacks": "That is the whole wire"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "lacks": "That is the whole wire"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2",
+            "The parking ground behind the station is full",
+            "Good morning from the river"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "That is the whole wire"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 3,
+          "say": {
+            "en": "The wire room should have been asked for older reports 3 times by now.",
+            "hg": "Wire room se purani reports ab tak 3 baar maangi jaani chahiye thi."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "new-wait-above",
+      "hidden": false,
+      "title": {
+        "en": "New reports wait until the reader asks",
+        "hg": "Nayi reports reader ke poochne tak rukti hain"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Tekdi wins by half a boat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 new report"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The list should not change before Show new reports is pressed.",
+            "hg": "Show new reports dabane se pehle list nahi badalni chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The rain has reached the ghat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:12",
+            "ward": "Ghat",
+            "text": "A drummer fell in and is laughing"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "3 new reports"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The list should not change before Show new reports is pressed.",
+            "hg": "Show new reports dabane se pehle list nahi badalni chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "older-after-new",
+      "hidden": false,
+      "title": {
+        "en": "Older reports, after new ones have come",
+        "hg": "Nayi aane ke baad purani reports"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Tekdi wins by half a boat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The rain has reached the ghat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 new reports"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 new reports"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2",
+            "The parking ground behind the station is full",
+            "Good morning from the river"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "That is the whole wire"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-load-fails",
+      "hidden": false,
+      "title": {
+        "en": "A load fails, and Try again",
+        "hg": "Load fail hota hai, phir Try again"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "fail": 1
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Could not load older reports"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "lacks": "That is the whole wire"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "alert"
+          },
+          "is": 0
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 3,
+          "say": {
+            "en": "The wire room should have been asked for older reports 3 times by now.",
+            "hg": "Wire room se purani reports ab tak 3 baar maangi jaani chahiye thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-quick-presses",
+      "hidden": false,
+      "title": {
+        "en": "Two quick presses, one load",
+        "hg": "Do tez presses, ek load"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 1,
+          "say": {
+            "en": "The wire room should have been asked for older reports 1 time by now.",
+            "hg": "Wire room se purani reports ab tak 1 baar maangi jaani chahiye thi."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 2,
+          "say": {
+            "en": "The wire room should have been asked for older reports 2 times by now.",
+            "hg": "Wire room se purani reports ab tak 2 baar maangi jaani chahiye thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-ends-at-once",
+      "hidden": true,
+      "title": {
+        "en": "New ones are shown while older ones are on the way",
+        "hg": "Purani raaste me hain, tab nayi dikhti hain"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "hold": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Tekdi wins by half a boat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The rain has reached the ghat"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "2 new reports"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "hold": false
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 1,
+          "say": {
+            "en": "The wire room should have been asked for older reports 1 time by now.",
+            "hg": "Wire room se purani reports ab tak 1 baar maangi jaani chahiye thi."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-busy-minute",
+      "hidden": true,
+      "title": {
+        "en": "Twelve new reports at once",
+        "hg": "Ek saath baarah nayi reports"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Tekdi wins by half a boat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The rain has reached the ghat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:12",
+            "ward": "Ghat",
+            "text": "A drummer fell in and is laughing"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:13",
+            "ward": "Ghat",
+            "text": "Prizes at two, under the big tent"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:14",
+            "ward": "Ghat",
+            "text": "The bridge opens an hour early"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:15",
+            "ward": "Ghat",
+            "text": "The second race is called off"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:16",
+            "ward": "Ghat",
+            "text": "Hot soup for all rowers at Gate 2"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:17",
+            "ward": "Ghat",
+            "text": "The river rises by a hand"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:18",
+            "ward": "Ghat",
+            "text": "Lost: one left shoe, size nine"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:19",
+            "ward": "Ghat",
+            "text": "The band plays on under the roof"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:20",
+            "ward": "Ghat",
+            "text": "Boats are tied up for the night"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:21",
+            "ward": "Ghat",
+            "text": "Good night from the river"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "12 new reports"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "Good night from the river",
+            "Boats are tied up for the night",
+            "The band plays on under the roof",
+            "Lost: one left shoe, size nine",
+            "The river rises by a hand",
+            "Hot soup for all rowers at Gate 2",
+            "The second race is called off",
+            "The bridge opens an hour early",
+            "Prizes at two, under the big tent",
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:40",
+            "ward": "Ghat",
+            "text": "All nine boats are home"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 new report"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "Good night from the river",
+            "Boats are tied up for the night",
+            "The band plays on under the roof",
+            "Lost: one left shoe, size nine",
+            "The river rises by a hand",
+            "Hot soup for all rowers at Gate 2",
+            "The second race is called off",
+            "The bridge opens an hour early",
+            "Prizes at two, under the big tent",
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "All nine boats are home",
+            "Good night from the river",
+            "Boats are tied up for the night",
+            "The band plays on under the roof",
+            "Lost: one left shoe, size nine",
+            "The river rises by a hand",
+            "Hot soup for all rowers at Gate 2",
+            "The second race is called off",
+            "The bridge opens an hour early",
+            "Prizes at two, under the big tent",
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "All nine boats are home",
+            "Good night from the river",
+            "Boats are tied up for the night",
+            "The band plays on under the roof",
+            "Lost: one left shoe, size nine",
+            "The river rises by a hand",
+            "Hot soup for all rowers at Gate 2",
+            "The second race is called off",
+            "The bridge opens an hour early",
+            "Prizes at two, under the big tent",
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-with-a-full-part",
+      "hidden": true,
+      "title": {
+        "en": "The end is said with the last report",
+        "hg": "End aakhri report ke saath bataya jaata hai"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Tekdi wins by half a boat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The rain has reached the ghat"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:12",
+            "ward": "Ghat",
+            "text": "A drummer fell in and is laughing"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/wire"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "lacks": "That is the whole wire"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "A drummer fell in and is laughing",
+            "The rain has reached the ghat",
+            "Tekdi wins by half a boat",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2",
+            "The parking ground behind the station is full",
+            "Good morning from the river"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "That is the whole wire"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 3,
+          "say": {
+            "en": "The wire room should have been asked for older reports 3 times by now.",
+            "hg": "Wire room se purani reports ab tak 3 baar maangi jaani chahiye thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fails-again",
+      "hidden": true,
+      "title": {
+        "en": "It fails twice, and a new report comes between",
+        "hg": "Do baar fail, aur beech me ek nayi report"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "fail": 2
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Could not load older reports"
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 2,
+          "say": {
+            "en": "The wire room should have been asked for older reports 2 times by now.",
+            "hg": "Wire room se purani reports ab tak 2 baar maangi jaani chahiye thi."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Prizes at two, under the big tent"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 new report"
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 3,
+          "say": {
+            "en": "The wire room should have been asked for older reports 3 times by now.",
+            "hg": "Wire room se purani reports ab tak 3 baar maangi jaani chahiye thi."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Could not load older reports"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "Prizes at two, under the big tent",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "Prizes at two, under the big tent",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one",
+            "The bridge is closed for cars until three",
+            "The school band warms up near the clock house",
+            "The river stands at two metres and forty",
+            "The first boats are in the water",
+            "Free tea for the rowers at Gate 2"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "alert"
+          },
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/wire/room"
+        },
+        {
+          "expect": "json",
+          "at": "$.olderAsked",
+          "is": 4,
+          "say": {
+            "en": "The wire room should have been asked for older reports 4 times by now.",
+            "hg": "Wire room se purani reports ab tak 4 baar maangi jaani chahiye thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opened-later",
+      "hidden": true,
+      "title": {
+        "en": "A reader who comes later",
+        "hg": "Jo reader baad me aata hai"
+      },
+      "path": "/wire",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "The bridge opens an hour early"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/wire"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The bridge opens an hour early",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour"
+          ],
+          "say": {
+            "en": "Opened now, the page should begin with the newest report.",
+            "hg": "Abhi khole to page sabse nayi report se shuru hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "",
+          "say": {
+            "en": "No report is waiting, so the element with role status should be empty.",
+            "hg": "Koi report intezaar me nahi hai, isliye role status wala element khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show new reports"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:11",
+            "ward": "Ghat",
+            "text": "The second race is called off"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 new report"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The bridge opens an hour early",
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wire"
+        },
+        {
+          "expect": "body",
+          "has": ">The second race is called off<"
+        }
+      ]
+    },
+    {
+      "id": "on-a-phone",
+      "hidden": true,
+      "title": {
+        "en": "On a phone",
+        "hg": "Phone par"
+      },
+      "path": "/wire",
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire/room",
+          "json": {
+            "reset": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Older reports"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li p"
+          },
+          "are": [
+            "The white boat of Tekdi leads at the second bend",
+            "All nine boats are past the temple steps",
+            "The race has begun",
+            "The start is moved by a quarter of an hour",
+            "Two extra trains bring visitors from the hills",
+            "The sweet shops are sold out of jalebi",
+            "Life jackets are checked on every boat",
+            "The mill lets the early shift go at noon",
+            "Light rain on the hill, none in the town",
+            "The oldest rower is seventy one"
+          ],
+          "say": {
+            "en": "The reports on the page are not the right ones, or not in the right order.",
+            "hg": "Page par reports sahi nahi hain, ya sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/wire",
+          "json": {
+            "time": "12:10",
+            "ward": "Ghat",
+            "text": "Hot soup for all rowers at Gate 2"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "1 new report"
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "names"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Write down on paper what the page must remember, and only that. Which report stands at the top, and which at the bottom, can be read from the list. What can change while an answer is on its way?",
+    "The list grows at two ends. Below, go on from the last report you have, not from a number of reports: numbers shift when something new comes on top. A failed load must leave everything as it was.",
+    "When an answer comes, add it to the list as it is now, not as it was at the press. New reports may need several answers: ask on from the newest one you got until there is no more. A count of new ones belongs to the report from which it was counted."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-classifieds-finder",
+    "web-next-morning-front-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Race ke din ka live wire",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaagaz par likho ki page ko kya yaad rakhna hai, aur sirf wahi. Sabse upar aur sabse neeche kaunsi report hai, ye list se padha ja sakta hai. Jawab raaste me ho tab kya kya badal sakta hai?",
+        "List do siron par badhti hai. Neeche apni aakhri report se aage badho, reports ki ginti se nahi: upar kuch naya aate hi ginti khisak jaati hai. Fail hua load sab kuch waisa hi chhod de.",
+        "Jawab aaye to use list me jodo jaisi wo abhi hai, na ki jaisi press ke waqt thi. Nayi reports ke liye kai jawab lag sakte hain: jo sabse nayi mili us se aage poochte raho, jab tak aur na bache. Nayi reports ki ginti us report ki hoti hai jahan se gini gayi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

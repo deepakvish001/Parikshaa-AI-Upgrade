@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
-import { chmod, chown, mkdtemp, open, rm, writeFile, type FileHandle } from "node:fs/promises";
+import { chmod, chown, lstat, mkdir, mkdtemp, open, readdir, readFile, rm, rmdir, writeFile, type FileHandle } from "node:fs/promises";
 import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
@@ -15,8 +15,12 @@ import { SPECS, WEB, type Language } from "./languages.js";
  * outermost first, in:
  *
  *   unshare   a fresh network namespace (no interfaces but a dead loopback),
- *             and fresh IPC, UTS and PID namespaces. `--kill-child` ties the
- *             candidate's process tree to the wrapper's lifetime.
+ *             and fresh mount, IPC, UTS and PID namespaces. `--kill-child` ties
+ *             the candidate's process tree to the wrapper's lifetime.
+ *   room      in the new mount namespace, an empty place of the run's own over
+ *             each one that every run could otherwise write in (/tmp, /var/tmp,
+ *             /dev/shm, …), its own directory put back at its path, and a /proc
+ *             of its own processes (ROOM, below). Gone with the run.
  *   prlimit   CPU seconds, process count, file size, open files and — where the
  *             language allows it — address space.
  *   setpriv   drop from root to this slot's own unprivileged uid, with no
@@ -310,6 +314,14 @@ export const clampLimits = (limits: Partial<Limits> | undefined): Limits => ({
 export const truncate = (text: string, cap = REPORT_CAP): string =>
   text.length <= cap ? text : `${text.slice(0, cap)}\n… (${text.length - cap} more characters)`;
 
+/** The run could not be given places of its own (ROOM), so its program was not started: the runner's fault, never the program's. */
+export class NoRoom extends Error {
+  constructor(said: string) {
+    super(`The run was not started: ${said}`);
+    this.name = "NoRoom";
+  }
+}
+
 interface Outcome {
   /** The program's exit code; null when a signal ended it. */
   readonly exitCode: number | null;
@@ -324,6 +336,9 @@ interface Outcome {
   readonly timedOut: boolean;
   readonly outputExceeded: boolean;
 }
+
+/** Before a program's command, for the meter: read its peak memory as it ends, not what the kernel says after. */
+const PEAK = "--peak";
 
 /**
  * The meter: the innermost wrapper of a test run. It starts the program as its
@@ -344,37 +359,73 @@ interface Outcome {
  * report holds in every case, so `contained` takes how the program ended from
  * it (`meterReport`), and from the wrapper's own status when there is none.
  *
+ * The kernel's peak for a child starts at what the meter itself held when it
+ * forked: 8 MB, and 36 as gVisor counts, so a small C program was always said to
+ * use that. With PEAK the meter traces the program for one thing alone, a stop
+ * as its first thread ends, and reads the peak of the program's own memory there
+ * (VmHWM, which exec starts anew). What it could not see it reports as 0, never
+ * as its own.
+ *
  * The program runs as the meter's own uid, so the meter makes itself
  * undumpable before it starts it: the program can then neither trace the
  * meter nor take a copy of its descriptor 3 (pidfd_getfd, which the run's
  * filter allows), and so cannot write a report of its own. Python's own
  * SIGINT handler goes too: without a handler, process 1 of a namespace cannot
  * be signalled from inside it, so the program cannot stop the meter before it
- * reports. (The program itself gets the default SIGINT either way: exec
- * resets a handler.)
+ * reports. gVisor lets it: so the meter ignores every signal a program might
+ * send it that can be ignored, and gives each back its default for the program.
  */
 const METER = [
   "import ctypes, os, sys, time, resource, signal",
   "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
   "# PR_SET_DUMPABLE (4) to 0: exec makes the program dumpable again, as ever.",
   "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
-  "signal.signal(signal.SIGINT, signal.SIG_DFL)",
+  "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
+  "for s in deaf: signal.signal(s, signal.SIG_IGN)",
   "argv = sys.argv[1:]",
+  `peak = argv[0] == '${PEAK}'`,
+  "if peak:",
+  "    argv = argv[1:]",
+  "    trace = ctypes.CDLL(None).ptrace",
+  "    trace.restype, trace.argtypes = ctypes.c_long, [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]",
+  "floor = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss + 1024",
   "t0 = time.monotonic()",
   "pid = os.fork()",
   "if pid == 0:",
+  "    if peak: trace(0, 0, None, None)",
+  "    for s in deaf: signal.signal(s, signal.SIG_DFL)",
   "    os.close(3)",
   "    try:",
   "        os.execvp(argv[0], argv)",
   "    except OSError as e:",
   "        os.write(2, (str(e) + '\\n').encode())",
   "        os._exit(127)",
-  "_, status, usage = os.wait4(pid, 0)",
+  "held, begun = 0, False",
+  "while True:",
+  "    _, status, usage = os.wait4(pid, 0)",
+  "    if not os.WIFSTOPPED(status):",
+  "        break",
+  "    pass_on = os.WSTOPSIG(status)",
+  "    if not begun:",
+  "        # The stop of its exec: from here, only the end (PTRACE_O_TRACEEXIT), and it goes when the meter does (EXITKILL).",
+  "        begun, pass_on = True, 0",
+  "        trace(0x4200, pid, None, 0x100040)",
+  "    elif status >> 16 == 6:",
+  "        pass_on = 0",
+  "        try:",
+  "            with open('/proc/%d/status' % pid) as f:",
+  "                held = max([int(line.split()[1]) for line in f if line.startswith('VmHWM:')] or [0])",
+  "        except (OSError, ValueError):",
+  "            pass",
+  "    trace(7, pid, None, pass_on)",
+  "# What it started and waited for counts too, where that is more than the meter's own share.",
+  "most = usage.ru_maxrss if not peak or usage.ru_maxrss > floor else 0",
+  "held = max(held, most)",
   "elapsed = int((time.monotonic() - t0) * 1000)",
   "cpu = int((usage.ru_utime + usage.ru_stime) * 1000)",
   "sig = os.WTERMSIG(status) if os.WIFSIGNALED(status) else 0",
   "code = 128 + sig if sig else os.WEXITSTATUS(status)",
-  "os.write(3, ('%d %d %d %d %d\\n' % (usage.ru_maxrss, elapsed, cpu, code, sig)).encode())",
+  "os.write(3, ('%d %d %d %d %d\\n' % (held, elapsed, cpu, code, sig)).encode())",
   "os._exit(code)",
 ].join("\n");
 
@@ -387,14 +438,17 @@ const METER = [
  * descriptor 3, which no program gets, a frame a test: a line `<place> <stdout bytes> <stderr bytes> <peak KiB> <ms>`,
  * then the two streams. A test that exits other than with 0, runs out of time or writes past the cap gets no frame and
  * is the last: the runner takes it from there. After each test everything it left behind is killed, as the end of its
- * own namespace did: all but this process where it is process 1, else (development, without root) its process group.
- * Undumpable and without a SIGINT handler, as the meter.
+ * own namespace did: all but this process where it is process 1, else (development, without root) its process group; and
+ * each file it left in the run's directory or, in a slot, in the run's own places goes, and the source is put back, so
+ * each test starts as in a sandbox of its own. What cannot be cleared away ends it there: the rest get their own.
+ * Undumpable and deaf to signals, as the meter.
  */
 const TOGETHER = [
   "import ctypes, json, os, resource, select, signal, sys, time",
   "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
   "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
-  "signal.signal(signal.SIGINT, signal.SIG_DFL)",
+  "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
+  "for s in deaf: signal.signal(s, signal.SIG_IGN)",
   "job = json.loads(sys.stdin.buffer.read())",
   "argv, limit, cap = job['argv'], job['timeMs'] / 1000, job['cap']",
   "def leftovers(pid):",
@@ -402,12 +456,32 @@ const TOGETHER = [
   "        os.kill(-1, signal.SIGKILL) if os.getpid() == 1 else os.killpg(pid, signal.SIGKILL)",
   "    except (ProcessLookupError, PermissionError):",
   "        pass",
+  "import stat",
+  "places = ['.'] + ([p for p in ('/tmp', '/var/tmp', '/dev/shm', '/run/lock', '/run/shm') if os.path.isdir(p) and not os.path.islink(p)] if os.getpid() == 1 else [])",
+  "source = {n: (open(n, 'rb').read(), os.stat(n).st_mode & 0o777) for n in os.listdir('.')}",
+  "def drop(path):",
+  "    if stat.S_ISDIR(os.lstat(path).st_mode):",
+  "        os.chmod(path, 0o700)",
+  "        for n in os.listdir(path): drop(path + '/' + n)",
+  "        os.rmdir(path)",
+  "    else:",
+  "        os.unlink(path)",
+  "def fresh():",
+  "    os.chmod('.', 0o700)",
+  "    for place in places:",
+  "        for n in os.listdir(place):",
+  "            # Not the run's own (the way to its directory): root's.",
+  "            if os.lstat(place + '/' + n).st_uid == os.getuid(): drop(place + '/' + n)",
+  "    for n, (data, mode) in source.items():",
+  "        with open(n, 'xb') as f: f.write(data)",
+  "        os.chmod(n, mode)",
   "def one(data):",
   "    (in_r, in_w), (out_r, out_w), (err_r, err_w) = os.pipe(), os.pipe(), os.pipe()",
   "    began = time.monotonic()",
   "    pid = os.fork()",
   "    if pid == 0:",
   "        try:",
+  "            for s in deaf: signal.signal(s, signal.SIG_DFL)",
   "            os.setsid()",
   "            os.dup2(in_r, 0), os.dup2(out_w, 1), os.dup2(err_w, 2)",
   "            os.close(3)",
@@ -467,6 +541,7 @@ const TOGETHER = [
   "        except ChildProcessError:",
   "            pass",
   "for at, text in enumerate(job['inputs']):",
+  "    if at > 0: fresh()",
   "    made = one(text.encode())",
   "    if made is None:",
   "        break",
@@ -483,7 +558,7 @@ const signalName = (signal: number): string =>
 
 /** The meter's line on one run. */
 export interface MeterReport {
-  /** Peak resident memory, KiB. */
+  /** Peak resident memory, KiB; 0 when the meter could not tell it from its own. */
   readonly maxRssKb: number;
   /** Time the program ran, ms. */
   readonly ranMs: number;
@@ -558,6 +633,181 @@ const NO_NAMESPACES = [
   "_filter()",
 ].join("\n");
 
+/** The exit code of a run that ROOM refused. */
+const NO_ROOM = 125;
+
+/**
+ * A run's own places: each run, and each build, has a private /tmp of its own, and the like.
+ *
+ * First inside the run's new mount namespace, still as root, before anything of the candidate's: an empty tmpfs over
+ * each place everyone may write in, with a size and a number of files it cannot pass (each one's megabytes are the
+ * arguments); the run's directory, which stood under one of them, put back at the same path; the message queues' mount
+ * shut; everything else that is mounted for writing, for reading alone; and a /proc that has only the run's own processes. The mounts are this namespace's alone and end with it, so
+ * there is nothing to clean, and nothing for a run beside this one to see. exec stays: a compiled program runs from its
+ * directory, and may from /tmp.
+ *
+ * Whatever cannot be done ends the run here, before its program starts (NO_ROOM): no private place, no run. What is in
+ * the lists and not on the machine is passed over. That nothing else can be written in is the start-up test's to see
+ * (selftest.ts), in the very container the runs will have.
+ */
+const ROOM = [
+  "import ctypes, os, sys",
+  "def room(tmp, small):",
+  "    NOSUID, NODEV, NOEXEC, RDONLY, BIND = 2, 4, 8, 1, 4096",
+  "    libc = ctypes.CDLL(None, use_errno=True)",
+  "    def mount(source, target, kind, flags, data=None):",
+  "        if libc.mount(source.encode(), target.encode(), kind.encode(), ctypes.c_ulong(flags), data and data.encode()) != 0:",
+  "            raise OSError(ctypes.get_errno(), 'could not mount %s on %s: %s' % (kind or 'the run\\'s directory', target, os.strerror(ctypes.get_errno())))",
+  "    here = os.getcwd()",
+  "    shared = [('/tmp', tmp), ('/var/tmp', small), ('/dev/shm', small), ('/run/lock', 1), ('/run/shm', 1)]",
+  "    # Other runs' directories go from this namespace's list of mounts too: covered, they would still be named there.",
+  "    with open('/proc/self/mounts') as f:",
+  "        stood = [(line.split(' ')[1], line.split(' ')[3].split(',')) for line in f]",
+  "    for at, _ in reversed(stood):",
+  "        if not (here + '/').startswith(at + '/') and any(at.startswith(place + '/') for place, _ in shared) and libc.umount2(at.encode(), 2) != 0:",
+  "            raise OSError(ctypes.get_errno(), 'could not let go of %s: %s' % (at, os.strerror(ctypes.get_errno())))",
+  "    # '.' still is the run's directory, whatever covers its path.",
+  "    for place, megabytes in shared:",
+  "        if os.path.realpath(place) != place or not os.path.isdir(place):",
+  "            continue",
+  "        mount('tmpfs', place, 'tmpfs', NOSUID | NODEV, 'size=%dm,nr_inodes=%d,mode=1777' % (megabytes, 256 * megabytes))",
+  "        if here.startswith(place + '/'):",
+  "            old = os.umask(0o066)",
+  "            os.makedirs(here)",
+  "            os.umask(old)",
+  "            mount('.', here, '', BIND)",
+  "            os.chdir(here)",
+  "    # Whatever else is mounted for writing is for reading here, so a place nobody thought of is shared by no two runs.",
+  "    kept = [('nosuid', NOSUID), ('nodev', NODEV), ('noexec', NOEXEC)]",
+  "    for at, how in stood:",
+  "        if 'ro' in how or at == '/dev/mqueue' or any((at + '/').startswith(place + '/') for place in ['/proc', '/sys'] + [p for p, _ in shared]):",
+  "            continue",
+  "        mount('', at.encode().decode('unicode_escape'), '', 32 | BIND | RDONLY | sum(flag for name, flag in kept if name in how))",
+  "    if os.path.isdir('/dev/mqueue'):",
+  "        mount('tmpfs', '/dev/mqueue', 'tmpfs', NOSUID | NODEV | NOEXEC | RDONLY, 'size=4k,mode=555')",
+  "    mount('proc', '/proc', 'proc', NOSUID | NODEV | NOEXEC)",
+  "try:",
+  "    room(int(sys.argv[1]), int(sys.argv[2]))",
+  "    os.execvp(sys.argv[3], sys.argv[3:])",
+  "except BaseException as e:",
+  `    os.write(2, ('room: %s\\n' % (e,)).encode())`,
+  `    os._exit(${NO_ROOM})`,
+].join("\n");
+
+/** Megabytes of a run's own /tmp, and of /var/tmp and /dev/shm each. */
+const ROOM_MB = { tmp: 64, small: 32 } as const;
+/** What making the places takes (20 to 60 ms under gVisor), given back to the program's time, which the clock counts from the wrapper's start. */
+const ROOM_MS = 50;
+/** Megabytes of a run's own directory: its source, what is built from it, and what the program writes there. */
+const DIRECTORY_MB = 128;
+
+/**
+ * A directory for one run under the work root, of its slot's uid: with a slot, a file system of its own, so a program
+ * can neither fill the others' nor see how full they are. The run gets it at the same path among its own places (ROOM).
+ * `remove` takes both away; call it once nothing of the slot runs any more (`sweep`).
+ */
+export async function runDirectory(workRoot: string, prefix: string, slot: Slot | null, megabytes: number = DIRECTORY_MB): Promise<{ readonly dir: string; readonly remove: () => Promise<void> }> {
+  const dir = await mkdtemp(join(workRoot, prefix));
+  if (slot === null)
+    return {
+      dir,
+      remove: async () => {
+        await emptied(dir).catch(() => undefined);
+        await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+      },
+    };
+  // Traversable but not listable: a slot uid can reach its own run directory by name, but cannot discover anyone else's.
+  await chmod(workRoot, 0o711);
+  const made = spawnSync("mount", ["-t", "tmpfs", "-o", `size=${megabytes}m,nr_inodes=${megabytes * 256},mode=0700,uid=${slot.uid},gid=${slot.gid},nosuid,nodev`, "tmpfs", dir], { encoding: "utf8" });
+  if (made.status !== 0) {
+    await rmdir(dir);
+    throw new NoRoom(`could not make its directory: ${(made.stderr || made.error?.message || "mount failed").trim()}`);
+  }
+  return {
+    dir,
+    remove: async () => {
+      // Lazily if it must: the files are gone for everyone either way, and the mount with its last user.
+      if (spawnSync("umount", [dir]).status !== 0) spawnSync("umount", ["-l", dir]);
+      await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+    },
+  };
+}
+
+/**
+ * Takes away all that is in a run's directory. Not by node's own rm, which works by whole paths: folders in folders can be
+ * deeper than a path may be long. Without root (development, and CI's first pass) a folder the program shut to its owner
+ * is opened first, each before what is in it is looked at.
+ */
+async function emptied(dir: string): Promise<void> {
+  const find = (...args: string[]) =>
+    new Promise<void>((done, failed) =>
+      spawn("find", [dir, ...args], { stdio: "ignore" })
+        .on("error", failed)
+        .on("close", (code) => (code === 0 ? done() : failed(new Error("the run's directory cannot be cleared")))),
+    );
+  if (process.getuid?.() !== 0) {
+    await chmod(dir, 0o700);
+    await find("-mindepth", "1", "-type", "d", "!", "-perm", "-u=rwx", "-execdir", "chmod", "u+rwx", "{}", ";");
+  }
+  await find("-mindepth", "1", "-delete");
+}
+
+/**
+ * Everything in a directory, by path from it, the directory itself as "": a folder before what is in it. With `known`,
+ * it stops at the first path not among them: a program may leave any number.
+ */
+async function entriesOf(dir: string, known?: { has(path: string): boolean }): Promise<Map<string, { readonly folder: boolean; readonly file: boolean; readonly mode: number; readonly uid: number; readonly gid: number; readonly mark: string }>> {
+  const found = new Map<string, { folder: boolean; file: boolean; mode: number; uid: number; gid: number; mark: string }>();
+  const walk = async (path: string): Promise<void> => {
+    if (known !== undefined && !known.has(path)) throw new Error("not what was built");
+    const at = join(dir, path);
+    const s = await lstat(at, { bigint: true });
+    const folder = s.isDirectory();
+    // The change time is the kernel's own word: no program can set it back.
+    found.set(path, { folder, file: s.isFile(), mode: Number(s.mode & 0o7777n), uid: Number(s.uid), gid: Number(s.gid), mark: `${s.ino} ${s.size} ${s.ctimeNs}` });
+    if (folder) for (const name of await readdir(at)) await walk(join(path, name));
+  };
+  await walk("");
+  return found;
+}
+
+/**
+ * A run's directory as it is now, with the source and what was built, to go back to: every test starts from the built
+ * files alone. The function it gives does that, once nothing of the run's is alive (`sweep`). It looks first, and where
+ * nothing has changed, as after most programs, it writes nothing.
+ */
+export async function keepBuilt(dir: string): Promise<() => Promise<void>> {
+  let built = await entriesOf(dir);
+  const contents = new Map<string, Buffer>();
+  // Files and folders only: a link is not followed, and does not stay.
+  for (const [path, entry] of built) {
+    if (entry.file) contents.set(path, await readFile(join(dir, path)));
+    else if (!entry.folder) built.delete(path);
+  }
+  const marks = (entries: typeof built) => JSON.stringify([...entries].map(([path, e]) => [path, e.mode, e.uid, e.mark]).sort());
+  let before = marks(built);
+  const root = process.getuid?.() === 0;
+  return async () => {
+    let now: string | null = null;
+    try {
+      now = marks(await entriesOf(dir, built));
+    } catch {
+      // Something new, or shut to us (without root): put back.
+    }
+    if (now === before) return;
+    await emptied(dir);
+    for (const [path, entry] of built) {
+      const at = join(dir, path);
+      if (path !== "" && entry.folder) await mkdir(at);
+      else if (path !== "") await writeFile(at, contents.get(path)!, { flag: "wx" });
+      if (root) await chown(at, entry.uid, entry.gid);
+      await chmod(at, entry.mode);
+    }
+    built = await entriesOf(dir);
+    before = marks(built);
+  };
+}
+
 /** After the filter, the program itself, when the meter does not start it. */
 const EXEC = [
   "argv = sys.argv[1:]",
@@ -598,6 +848,14 @@ export interface WrapOptions {
   readonly driver?: string;
   /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
   readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
+  /**
+   * Join the namespaces of this process, mounts too, in place of making new ones: the web judge's servers
+   * (packages/webjudge). Two are new each time: IPC, for a shared memory segment outlives whoever made it, and processes
+   * (inside the joined ones), so that ending the first ends all it started at once, however many.
+   */
+  readonly join?: number;
+  /** Megabytes of the run's own /tmp, and of its /var/tmp and /dev/shm each, where ROOM_MB does not do. */
+  readonly room?: { readonly tmp: number; readonly small: number };
 }
 
 /**
@@ -611,7 +869,15 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
   const meter = options.driver ?? METER;
   const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
   return [
-    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
+    ...(slot === null
+      ? []
+      : options.join !== undefined
+        ? // Whoever made the joined namespaces has made their places too, as ROOM does.
+          ["nsenter", "-t", String(options.join), "--mount", "--net", "--uts", "--pid", "--", "unshare", "--ipc", "--pid", "--fork", "--"]
+        : [
+            ...["unshare", "--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"],
+            ...["python3", "-I", "-S", "-c", ROOM, String((options.room ?? ROOM_MB).tmp), String((options.room ?? ROOM_MB).small)],
+          ]),
     "prlimit",
     `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,
     `--fsize=${own.fileBytes}`,
@@ -700,9 +966,9 @@ function contained(
 ): Promise<Outcome> {
   const { limits, slot } = options;
   const measure = options.measure === true && canMeasure();
-  const wrapper = sandboxed(argv, { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
+  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
     const child = spawn(wrapper[0]!, wrapper.slice(1), {
       cwd: options.cwd,
@@ -736,13 +1002,14 @@ function contained(
     // not ended a while later: unshare had not started that process yet, or it would not die.
     let ended = false;
     child.once("close", () => (ended = true));
-    let stopped = false;
+    /** How much the program had said on stderr when its run was stopped. */
+    let stoppedAt: number | null = null;
     const stopNamespace = () => {
       if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
     };
     const killGroup = () => {
       if (slot === null) return killWhole();
-      stopped = true;
+      stoppedAt ??= stderr.length;
       stopNamespace();
       setTimeout(() => {
         if (ended) return;
@@ -754,16 +1021,14 @@ function contained(
     const timer = setTimeout(() => {
       timedOut = true;
       killGroup();
-    }, options.wallMs ?? limits.timeMs);
+    }, options.wallMs ?? limits.timeMs + (slot === null ? 0 : ROOM_MS));
 
     // A letter of several bytes may come in two chunks: each stream keeps the start of one for the next.
     const letters = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
     const collect = (which: "stdout" | "stderr") => (chunk: Buffer) => {
       const text = letters[which].write(chunk);
       if (which === "stdout") stdout += text;
-      // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
-      // the SIGKILL on) is no part of the program's output.
-      else stderr += stopped ? text.replace(/(^|\n)unshare: [^\n]*\n?/g, "$1") : text;
+      else stderr += text;
       if (stdout.length + stderr.length > OUTPUT_CAP && !outputExceeded) {
         outputExceeded = true;
         killGroup();
@@ -784,7 +1049,16 @@ function contained(
       clearTimeout(timer);
       stdout += letters.stdout.end();
       stderr += letters.stderr.end();
+      // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
+      // the SIGKILL on, written in pieces) is no part of the program's output.
+      if (stoppedAt !== null) stderr = stderr.slice(0, stoppedAt) + stderr.slice(stoppedAt).replace(/(^|\n)unshare: [^\n]*\n?/g, "$1");
       const wall = Number((process.hrtime.bigint() - started) / 1_000_000n);
+      // Nothing of the candidate's ran: the meter, which reports on whatever it started, was never reached. A build has
+      // no meter, and a compiler that ends so says no such thing.
+      if (slot !== null && exitCode === NO_ROOM && reported.length === 0 && stderr.startsWith("room: ")) {
+        reject(new NoRoom(stderr.trim()));
+        return;
+      }
       const whole = Buffer.concat(reported);
       options.report?.(whole);
       const report = measure && options.driver === undefined ? meterReport(whole.toString("utf8"), exitCode, signal) : null;
@@ -801,7 +1075,7 @@ function contained(
         // The meter's own clock leaves out the wrappers' start-up.
         timeMs: report.ranMs,
         cpuMs: report.cpuMs,
-        memoryKb: report.maxRssKb,
+        memoryKb: report.maxRssKb === 0 ? null : report.maxRssKb,
         timedOut,
         outputExceeded,
       });
@@ -839,9 +1113,19 @@ const atCpuLimit = (outcome: Outcome, limits: Limits): boolean =>
  * its peak resident memory, or its fixed-size data, which C and C++ map whole
  * under the address-space limit before main runs. Such a program can fail in
  * the loader or at its first allocation having touched little of its arrays.
+ *
+ * Only for a language whose address space is limited (`capped`). Java's and
+ * JavaScript's own process holds a lot whatever the program does (212 and 126 MB
+ * before it does anything, as gVisor counts), and each says so itself when its
+ * heap is full: a crash of theirs that says something else is that, unless the
+ * kernel killed it. Of 64 MB or more, the last ten count as nearly all: what is
+ * taken in whole pieces, or counted a little low, stops short of nine tenths.
  */
-const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null): boolean =>
-  Math.max(outcome.memoryKb ?? 0, fixedKb ?? 0) >= limits.memoryMb * 1024 * 0.9;
+const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null, capped: boolean): boolean => {
+  const cap = limits.memoryMb * 1024;
+  const from = limits.memoryMb >= 64 ? Math.min(cap * 0.9, cap - 10 * 1024) : cap * 0.9;
+  return (capped || outcome.signal === "SIGKILL") && Math.max(outcome.memoryKb ?? 0, fixedKb ?? 0) >= from;
+};
 
 /**
  * How a run ended, before its output is judged; null when it ended normally.
@@ -851,11 +1135,11 @@ const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null): bool
  * an abort, a segfault) is a runtime error, or a memory limit when the program
  * said it ran out of memory or held nearly all it may.
  */
-function failure(outcome: Outcome, limits: Limits, fixedKb: number | null): TestStatus | null {
+function failure(outcome: Outcome, limits: Limits, fixedKb: number | null, capped: boolean): TestStatus | null {
   if (outcome.outputExceeded) return "output_limit";
   if (outcome.timedOut || atCpuLimit(outcome, limits)) return "time_limit";
   if (outcome.exitCode === 0 && outcome.signal === null) return null;
-  return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb));
+  return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb, capped));
 }
 
 /** KiB as whole MB, for a learner's note. */
@@ -922,7 +1206,7 @@ const SIGNAL_MEANING: Readonly<Record<string, string>> = {
  * instead of what the signal usually means: a SIGSEGV there is a failed
  * allocation, not a bad index. Empty for every other end.
  */
-function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null): string {
+function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null, capped: boolean): string {
   if (outcome.timedOut || outcome.outputExceeded) return "";
   if (status === "time_limit") return `Stopped at the processor-time limit of ${cpuSeconds(limits)} s (${outcome.signal ?? "killed"}).`;
   if (status === "memory_limit") {
@@ -932,7 +1216,7 @@ function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: 
       return `${ended}: the program's global and static arrays take ${megabytes(fixedKb)} MB of the ${limit} MB memory limit, which leaves too little for the rest of the program.`;
     }
     // A crash with no word of its own (malloc gave NULL, and the program used it): memory, not an index.
-    if (outcome.signal !== null && nearCap(outcome, limits, fixedKb)) {
+    if (outcome.signal !== null && nearCap(outcome, limits, fixedKb, capped)) {
       return `${ended} after using nearly all of the ${limit} MB memory limit: it most likely ran out of memory.`;
     }
   }
@@ -1024,6 +1308,55 @@ async function check(
   }
 }
 
+/**
+ * What a runtime holds of its own files, KiB by language: Python's, Node's or Java's program and libraries, mapped to be
+ * read. They are no memory of the learner's program, and one copy serves every run, but the kernel's peak counts them,
+ * and gVisor's counts them whole (30, 112 and 165 MB). Measured once, by `measureRuntimes`; none until then.
+ */
+const runtimes = new Map<string, number>();
+/** A run's memory as a learner reads it: without its runtime's own files. */
+const ownKb = (language: string, memoryKb: number | null): number | null => (memoryKb === null ? null : Math.max(0, memoryKb - (runtimes.get(language) ?? 0)));
+
+/** For each language, a program that does nothing but print how its own memory is mapped. */
+const MAPPED: Readonly<Record<Language, string>> = {
+  python: "print(open('/proc/self/smaps').read())",
+  javascript: "process.stdout.write(require('fs').readFileSync('/proc/self/smaps', 'utf8'));",
+  java: "public class Main{public static void main(String[] a)throws Exception{System.out.write(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(\"/proc/self/smaps\")));System.out.flush();}}",
+  c: '#include <stdio.h>\nint main(void){FILE*f=fopen("/proc/self/smaps","r");int c;while((c=getc(f))!=EOF)putchar(c);return 0;}',
+  cpp: '#include <fstream>\n#include <iostream>\nint main(){std::ifstream f("/proc/self/smaps");std::cout<<f.rdbuf();}',
+  bash: "mapfile -t all </proc/self/smaps; printf '%s\\n' \"${all[@]}\"",
+  sql: "",
+};
+
+/** The KiB of a process's memory that are files mapped to be read, from its smaps, leaving out those under `/tmp` (a run's own). */
+export function readOnlyFilesKb(smaps: string): number {
+  let counts = false;
+  let kb = 0;
+  for (const line of smaps.split("\n")) {
+    const mapping = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+\s*(.*)$/.exec(line);
+    if (mapping !== null) counts = !mapping[1]!.includes("w") && mapping[2]!.startsWith("/") && !mapping[2]!.startsWith("/tmp/");
+    else if (counts) kb += Number(/^Rss:\s+(\d+) kB/.exec(line)?.[1] ?? 0);
+  }
+  return kb;
+}
+
+/** Measures what each runtime holds of its own files, for the memory every run after shows. One it cannot measure keeps none. */
+export async function measureRuntimes(options: SandboxOptions): Promise<Readonly<Record<string, number>>> {
+  for (const [language, source] of Object.entries(MAPPED) as [Language, string][]) {
+    if (source === "") continue;
+    try {
+      const r = await execute({ language, source, tests: [{ id: "mapped", input: "", expected: "" }], limits: { timeMs: 10_000, memoryMb: 256 }, fullOutput: true }, options);
+      const kb = r.compiled ? readOnlyFilesKb(r.tests[0]?.stdout ?? "") : 0;
+      if (kb > 0) runtimes.set(language, kb);
+    } catch {
+      // As it was: the memory shown counts the runtime too.
+    }
+  }
+  const python = runtimes.get("python");
+  if (python !== undefined) runtimes.set("sql", python);
+  return Object.fromEntries(runtimes);
+}
+
 /** Build the program, then run it against each test in turn. */
 export async function execute(request: RunRequest, options: SandboxOptions): Promise<RunResult> {
   // `stop.wallMs` counts from here: the compile is part of what the learner waits for.
@@ -1031,17 +1364,11 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
   if (request.language === WEB) throw new Error("The code runner does not run web projects: the web judge does");
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
-  if (options.slot !== null) {
-    // Traversable but not listable: a slot uid can reach its own run directory
-    // by name, but cannot discover anyone else's.
-    await chmod(options.workRoot, 0o711);
-  }
-  const dir = await mkdtemp(join(options.workRoot, "run-"));
+  const { dir, remove } = await runDirectory(options.workRoot, "run-", options.slot);
 
   try {
     await writeFile(join(dir, spec.file), request.source, { mode: 0o600 });
     if (options.slot !== null) {
-      await chown(dir, options.slot.uid, options.slot.gid);
       await chown(join(dir, spec.file), options.slot.uid, options.slot.gid);
     }
 
@@ -1086,6 +1413,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       };
     }
     const tests: TestResult[] = [];
+    const backToBuilt = request.tests.length > 1 ? await keepBuilt(dir) : async () => undefined;
     const ms = (): number => Number(process.hrtime.bigint() / 1_000_000n);
     const stop = request.stop === undefined ? null : new StopTracker(request.stop, ms, { started: Number(began / 1_000_000n), testMs: limits.timeMs });
     if (request.together === true && request.language === "python" && request.fullOutput === true && request.tests.length > 1 && checker.kind === "exact" && marker === undefined && stop === null) {
@@ -1095,7 +1423,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
           id: test.id,
           status: accepts(checker, test.expected, made.stdout) ? "passed" : "wrong_answer",
           timeMs: made.timeMs,
-          memoryKb: made.memoryKb,
+          memoryKb: ownKb(request.language, made.memoryKb),
           stdout: made.stdout,
           stderr: withNote(made.stderr, ""),
         });
@@ -1107,7 +1435,8 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       const step = stop?.next(index) ?? "run";
       if (step === "stop") break;
       if (step === "skip") continue;
-      const outcome = await contained(spec.run(limits.memoryMb), {
+      await backToBuilt(); // Before the first too: running together may have got nowhere.
+      const outcome = await contained(spec.binary === undefined && request.language !== "bash" ? spec.run(limits.memoryMb) : [PEAK, ...spec.run(limits.memoryMb)], {
         cwd: dir,
         stdin: test.input,
         limits,
@@ -1119,7 +1448,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
 
       const { printed, result } = marker === undefined ? { printed: outcome.stdout, result: null } : splitResult(outcome.stdout, marker);
       const judged = marker === undefined ? outcome.stdout : result;
-      let status = failure(outcome, limits, fixedKb);
+      let status = failure(outcome, limits, fixedKb, spec.addressSpaceLimit);
       let checkerMessage: string | undefined;
       if (status === null) {
         if (judged === null) status = "wrong_answer";
@@ -1133,9 +1462,9 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         id: test.id,
         status,
         timeMs: outcome.timeMs,
-        memoryKb: outcome.memoryKb,
+        memoryKb: ownKb(request.language, outcome.memoryKb),
         stdout: request.fullOutput === true ? printed : truncate(printed),
-        stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb)),
+        stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb, spec.addressSpaceLimit)),
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });
@@ -1145,6 +1474,6 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     return { compiled: true, tests, stoppedEarly: stop.stoppedEarly, ...(stop.stopped === undefined ? {} : { stopped: stop.stopped }) };
   } finally {
     await sweep(options.slot);
-    await rm(dir, { recursive: true, force: true });
+    await remove();
   }
 }

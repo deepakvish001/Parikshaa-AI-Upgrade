@@ -1,0 +1,953 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sweet-shop-offer-box",
+  "version": 1,
+  "title": "The sweet shop's offer box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "click-outside",
+      "composed-path",
+      "stop-propagation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a small box that closes with a click outside is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "How an event travels",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down which clicks close the box and which do not. One place on the page hears them all, and `visits.js` uses it already.",
+    "For each click, ask if it went through the box or through the button. Think of `Next offer`: when your listener asks, is that button still in the page?",
+    "The event can give you the list of all elements it passes, and that list is fixed when the click starts. Close only if neither the box nor the button is in it. For `Escape`, first look if the box is open."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "offer-card.js",
+        "content": {
+          "$file": "start/offer-card.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.js",
+        "content": {
+          "$file": "start/visits.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "stops-the-click",
+      "why": "Keeps the box open with `stopPropagation`, so `visits.js` misses those clicks.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/stops-the-click/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-too-late",
+      "why": "Asks `box.contains(event.target)` after `Next offer` was thrown away, so the box closes.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/asks-too-late/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "button-counts-as-outside",
+      "why": "Treats the button as outside, so the click that opens the box closes it at once.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/button-counts-as-outside/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-always-takes-focus",
+      "why": "Moves the focus to the button on `Escape` even when the box is closed.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/escape-always-takes-focus/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "button",
+      "hidden": false,
+      "title": {
+        "en": "The button opens and closes the box",
+        "hg": "Button box ko kholta aur band karta hai"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#offer-box"
+          },
+          "has": "Kaju katli"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "outside",
+      "hidden": false,
+      "title": {
+        "en": "Outside closes, inside does not",
+        "hg": "Bahar click band karta hai, andar nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-box .deal"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "h1"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "next-offer",
+      "hidden": false,
+      "title": {
+        "en": "Next offer leaves the box open",
+        "hg": "Next offer ke baad box khula rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#offer-box"
+          },
+          "has": "Motichoor laddu"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#offer-box"
+          },
+          "has": "Rasgulla"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "h1"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": false,
+      "title": {
+        "en": "Escape closes and gives the focus back",
+        "hg": "Escape band karke focus lautata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#offer-button"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-click-counted",
+      "hidden": true,
+      "title": {
+        "en": "Every click is still counted",
+        "hg": "Har click ab bhi gina jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#visits"
+          },
+          "is": "Clicks on this page: 1",
+          "say": {
+            "en": "`#visits` should say 1 by now: `visits.js` did not hear every click.",
+            "hg": "`#visits` me ab tak 1 hona chahiye: `visits.js` ne har click nahi suna."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-box .deal"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#visits"
+          },
+          "is": "Clicks on this page: 2",
+          "say": {
+            "en": "`#visits` should say 2 by now: `visits.js` did not hear every click.",
+            "hg": "`#visits` me ab tak 2 hona chahiye: `visits.js` ne har click nahi suna."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#visits"
+          },
+          "is": "Clicks on this page: 3",
+          "say": {
+            "en": "`#visits` should say 3 by now: `visits.js` did not hear every click.",
+            "hg": "`#visits` me ab tak 3 hona chahiye: `visits.js` ne har click nahi suna."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "h1"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#visits"
+          },
+          "is": "Clicks on this page: 4",
+          "say": {
+            "en": "`#visits` should say 4 by now: `visits.js` did not hear every click.",
+            "hg": "`#visits` me ab tak 4 hona chahiye: `visits.js` ne har click nahi suna."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "h1"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#visits"
+          },
+          "is": "Clicks on this page: 5",
+          "say": {
+            "en": "`#visits` should say 5 by now: `visits.js` did not hear every click.",
+            "hg": "`#visits` me ab tak 5 hona chahiye: `visits.js` ne har click nahi suna."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-while-closed",
+      "hidden": true,
+      "title": {
+        "en": "Escape does nothing while the box is closed",
+        "hg": "Box band ho to Escape kuch nahi karta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "link",
+            "name": "Back to the counter"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "Back to the counter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-round",
+      "hidden": true,
+      "title": {
+        "en": "By keyboard, and a second time",
+        "hg": "Keyboard se, aur doosri baar"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "css": "#offer-button"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#offer-box"
+          },
+          "has": "Motichoor laddu"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".sweets li"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#offer-button span"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#offer-box"
+          },
+          "has": "Motichoor laddu"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next offer"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be open now, and it is closed.",
+            "hg": "Offer box abhi khula hona chahiye, par band hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#offer-box"
+          },
+          "say": {
+            "en": "The offer box should be closed now, and it is open.",
+            "hg": "Offer box abhi band hona chahiye, par khula hai."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#offer-button"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#offer-button"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-mess-complaint-board",
+    "web-bus-route-peek"
+  ],
+  "revision_card": {
+    "front": "Why can `box.contains(event.target)` be wrong in a listener on `document`?",
+    "back": "An earlier listener may have removed the clicked element. `event.composedPath()` still holds the whole way of the click."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mithai ki dukaan ka offer box",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likh lo ki kaunse clicks box band karte hain aur kaunse nahi. Page par ek jagah hai jo sabko sunti hai, aur `visits.js` use pehle se istemaal karta hai.",
+        "Har click ke liye poochho ki wo box se ya button se hokar gaya ya nahi. `Next offer` ke baare me socho: jab aapka listener poochhta hai, kya wo button ab bhi page me hai?",
+        "Event aapko un saare elements ki list de sakta hai jinse wo guzarta hai, aur wo list click shuru hote hi tay ho jaati hai. Tabhi band karo jab usme na box ho na button. `Escape` ke liye pehle dekho ki box khula hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`document` ke listener me `box.contains(event.target)` galat kyun ho sakta hai?",
+        "back": "Pehle chale kisi listener ne click wala element hata diya ho sakta hai. `event.composedPath()` me click ka poora raasta phir bhi hota hai."
+      }
+    }
+  }
+}

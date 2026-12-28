@@ -1,0 +1,36 @@
+import express from "express";
+import { countBooks, sliceBooks } from "./books.js";
+
+const app = express();
+
+const TOP_LIMIT = 50;
+
+// Gives { value } or { problem }, never a guess.
+function wholeNumber(sent, { fallback, top = Infinity }) {
+  if (sent === undefined) return { value: fallback };
+
+  const value = parseInt(sent, 10);
+  if (Number.isNaN(value)) return { problem: "Not a number" };
+  if (value < 1) return { problem: "The smallest is 1" };
+  if (value > top) return { problem: `The largest is ${top}` };
+  return { value };
+}
+
+app.get("/books", (req, res) => {
+  const page = wholeNumber(req.query.page, { fallback: 1 });
+  const limit = wholeNumber(req.query.limit, { fallback: 10, top: TOP_LIMIT });
+
+  const errors = {};
+  if (page.problem) errors.page = page.problem;
+  if (limit.problem) errors.limit = limit.problem;
+  if (page.problem || limit.problem) return res.status(400).json({ errors });
+
+  res.json({
+    items: sliceBooks((page.value - 1) * limit.value, limit.value),
+    page: page.value,
+    limit: limit.value,
+    total: countBooks(),
+  });
+});
+
+app.listen(process.env.PORT);

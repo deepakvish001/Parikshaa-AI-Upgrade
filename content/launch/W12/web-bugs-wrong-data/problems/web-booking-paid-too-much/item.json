@@ -1,0 +1,852 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-booking-paid-too-much",
+  "version": 1,
+  "title": "The wedding that paid too much",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "double-unwind-multiplies",
+      "missing-field-in-old-documents"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Right page, wrong data",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the ledger's JSON before you trust the page. Is the amount of the two oldest weddings really 0 there? And how many times too large is what the Khans paid?",
+    "Cut the ledger's query short and look at the documents after each step. How many are there for one wedding, and in how many of them does each payment stand? For the old weddings, open the document itself and lay it beside a new one.",
+    "Taking two lists of one booking apart gives a document for every pair, so each payment is there once for each extra. Add up each list for itself, while the booking is still one document. And a sum with a field that is not there is null: say what counts in its place."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "bookings": [
+        {
+          "_id": 1,
+          "no": 104,
+          "family": "Khan",
+          "date": "2026-12-12",
+          "plates": 300,
+          "rate": 450,
+          "extras": [
+            {
+              "name": "Stage flowers",
+              "rupees": 18000
+            },
+            {
+              "name": "Welcome drinks",
+              "rupees": 9000
+            },
+            {
+              "name": "Ice cream counter",
+              "rupees": 12000
+            }
+          ],
+          "discount": 4000
+        },
+        {
+          "_id": 2,
+          "no": 101,
+          "family": "Tiwari",
+          "date": "2026-11-21",
+          "plates": 250,
+          "rate": 400,
+          "extras": [
+            {
+              "name": "Tandoor on the lawn",
+              "rupees": 15000
+            }
+          ]
+        },
+        {
+          "_id": 3,
+          "no": 103,
+          "family": "Mishra",
+          "date": "2026-12-04",
+          "plates": 350,
+          "rate": 420,
+          "extras": [
+            {
+              "name": "Live jalebi",
+              "rupees": 8000
+            }
+          ],
+          "discount": 5000
+        },
+        {
+          "_id": 4,
+          "no": 102,
+          "family": "Siddiqui",
+          "date": "2026-11-27",
+          "plates": 400,
+          "rate": 380,
+          "extras": []
+        },
+        {
+          "_id": 5,
+          "no": 105,
+          "family": "Verma",
+          "date": "2027-01-22",
+          "plates": 200,
+          "rate": 500,
+          "extras": [],
+          "discount": 0
+        },
+        {
+          "_id": 6,
+          "no": 106,
+          "family": "Gupta",
+          "date": "2027-02-05",
+          "plates": 500,
+          "rate": 430,
+          "extras": [
+            {
+              "name": "Chaat counter",
+              "rupees": 14000
+            },
+            {
+              "name": "Paan stall",
+              "rupees": 6000
+            }
+          ],
+          "discount": 10000
+        }
+      ],
+      "payments": [
+        {
+          "_id": 1,
+          "booking": 101,
+          "rupees": 40000,
+          "on": "2026-09-02"
+        },
+        {
+          "_id": 2,
+          "booking": 102,
+          "rupees": 60000,
+          "on": "2026-09-10"
+        },
+        {
+          "_id": 3,
+          "booking": 104,
+          "rupees": 50000,
+          "on": "2026-10-05"
+        },
+        {
+          "_id": 4,
+          "booking": 103,
+          "rupees": 75000,
+          "on": "2026-10-09"
+        },
+        {
+          "_id": 5,
+          "booking": 104,
+          "rupees": 30000,
+          "on": "2026-11-16"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "data/ledger.js",
+        "content": {
+          "$file": "start/data/ledger.js"
+        }
+      },
+      {
+        "path": "data/db.js",
+        "content": {
+          "$file": "start/data/db.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/ledger.js",
+        "content": {
+          "$file": "start/public/ledger.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "data/ledger.js",
+      "content": {
+        "$file": "reference/data/ledger.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "each-amount-once",
+      "why": "Keeps only different amounts before adding. It is right for the Khans, and two payments of ₹20,000 become one.",
+      "files": [
+        {
+          "path": "data/ledger.js",
+          "content": {
+            "$file": "wrong/each-amount-once/data/ledger.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-paid",
+      "why": "Adds the payments up before the lists are taken apart, but not the extras: the total still grows with every payment.",
+      "files": [
+        {
+          "path": "data/ledger.js",
+          "content": {
+            "$file": "wrong/only-the-paid/data/ledger.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-for-nothing",
+      "why": "Puts 0 where total and balance were null. The JSON now says what the page wrongly showed: nothing to pay.",
+      "files": [
+        {
+          "path": "data/ledger.js",
+          "content": {
+            "$file": "wrong/zero-for-nothing/data/ledger.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-those-who-paid",
+      "why": "Begins with the payments. The sums are right, and weddings without a payment are gone from the ledger.",
+      "files": [
+        {
+          "path": "data/ledger.js",
+          "content": {
+            "$file": "wrong/only-those-who-paid/data/ledger.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "khan-wedding",
+      "hidden": false,
+      "title": {
+        "en": "The Khan wedding: ₹80,000 paid, ₹90,000 to come",
+        "hg": "Khan wedding: ₹80,000 mile, ₹90,000 baaki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 6
+        },
+        {
+          "expect": "json",
+          "at": "$[3]",
+          "is": {
+            "no": 104,
+            "family": "Khan",
+            "date": "2026-12-12",
+            "total": 170000,
+            "paid": 80000,
+            "balance": 90000
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-two-oldest",
+      "hidden": false,
+      "title": {
+        "en": "The two oldest weddings have a total and a balance",
+        "hg": "Do sabse purani weddings ka total aur balance"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "no": 101,
+            "family": "Tiwari",
+            "date": "2026-11-21",
+            "total": 115000,
+            "paid": 40000,
+            "balance": 75000
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "no": 102,
+            "family": "Siddiqui",
+            "date": "2026-11-27",
+            "total": 152000,
+            "paid": 60000,
+            "balance": 92000
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-other-weddings",
+      "hidden": false,
+      "title": {
+        "en": "The other weddings and the booking's own page are as before",
+        "hg": "Baaki weddings aur booking ka apna page pehle jaisa"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].family",
+          "is": [
+            "Tiwari",
+            "Siddiqui",
+            "Mishra",
+            "Khan",
+            "Verma",
+            "Gupta"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[2]",
+          "is": {
+            "no": 103,
+            "family": "Mishra",
+            "date": "2026-12-04",
+            "total": 150000,
+            "paid": 75000,
+            "balance": 75000
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[4]",
+          "is": {
+            "no": 105,
+            "family": "Verma",
+            "date": "2027-01-22",
+            "total": 100000,
+            "paid": 0,
+            "balance": 100000
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[5]",
+          "is": {
+            "no": 106,
+            "family": "Gupta",
+            "date": "2027-02-05",
+            "total": 225000,
+            "paid": 0,
+            "balance": 225000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/104"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 104,
+            "family": "Khan",
+            "date": "2026-12-12",
+            "plates": 300,
+            "rate": 450,
+            "extras": [
+              {
+                "name": "Stage flowers",
+                "rupees": 18000
+              },
+              {
+                "name": "Welcome drinks",
+                "rupees": 9000
+              },
+              {
+                "name": "Ice cream counter",
+                "rupees": 12000
+              }
+            ],
+            "discount": 4000,
+            "payments": [
+              {
+                "rupees": 50000,
+                "on": "2026-10-05"
+              },
+              {
+                "rupees": 30000,
+                "on": "2026-11-16"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Wedding ledger"
+        }
+      ]
+    },
+    {
+      "id": "a-new-payment",
+      "hidden": false,
+      "title": {
+        "en": "A payment is added, a wrong one is refused",
+        "hg": "Payment judta hai, galat wala mana hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/105/payments",
+          "json": {
+            "rupees": 35000,
+            "on": "2026-12-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 105,
+            "family": "Verma",
+            "date": "2027-01-22",
+            "total": 100000,
+            "paid": 35000,
+            "balance": 65000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/105/payments",
+          "json": {
+            "rupees": 0,
+            "on": "2026-12-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/105/payments",
+          "json": {
+            "rupees": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/999/payments",
+          "json": {
+            "rupees": 500,
+            "on": "2026-12-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "json",
+          "at": "$[4].paid",
+          "is": 35000
+        }
+      ]
+    },
+    {
+      "id": "same-amount-again",
+      "hidden": true,
+      "title": {
+        "en": "Two more payments, both of ₹20,000",
+        "hg": "Do aur payments, dono ₹20,000 ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/104/payments",
+          "json": {
+            "rupees": 20000,
+            "on": "2026-12-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 104,
+            "family": "Khan",
+            "date": "2026-12-12",
+            "total": 170000,
+            "paid": 100000,
+            "balance": 70000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/104/payments",
+          "json": {
+            "rupees": 20000,
+            "on": "2026-12-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 104,
+            "family": "Khan",
+            "date": "2026-12-12",
+            "total": 170000,
+            "paid": 120000,
+            "balance": 50000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings/101/payments",
+          "json": {
+            "rupees": 40000,
+            "on": "2026-11-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 101,
+            "family": "Tiwari",
+            "date": "2026-11-21",
+            "total": 115000,
+            "paid": 80000,
+            "balance": 35000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].paid",
+          "is": [
+            80000,
+            60000,
+            75000,
+            120000,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last-season",
+      "hidden": true,
+      "title": {
+        "en": "The ledger of another season",
+        "hg": "Doosre season ki ledger"
+      },
+      "seed": {
+        "bookings": [
+          {
+            "_id": 1,
+            "no": 7,
+            "family": "Rizvi",
+            "date": "2026-03-08",
+            "plates": 100,
+            "rate": 350,
+            "extras": [
+              {
+                "name": "Tea",
+                "rupees": 2500
+              },
+              {
+                "name": "Lights",
+                "rupees": 2500
+              }
+            ]
+          },
+          {
+            "_id": 2,
+            "no": 9,
+            "family": "Dubey",
+            "date": "2026-03-08",
+            "plates": 80,
+            "rate": 600,
+            "extras": [],
+            "discount": 3000
+          },
+          {
+            "_id": 3,
+            "no": 8,
+            "family": "Saxena",
+            "date": "2026-04-19",
+            "plates": 120,
+            "rate": 500,
+            "extras": [
+              {
+                "name": "Kulfi",
+                "rupees": 6000
+              },
+              {
+                "name": "Tent",
+                "rupees": 6000
+              },
+              {
+                "name": "Fans",
+                "rupees": 1500
+              }
+            ],
+            "discount": 1500
+          },
+          {
+            "_id": 4,
+            "no": 12,
+            "family": "Pathak",
+            "date": "2026-02-15",
+            "plates": 60,
+            "rate": 500,
+            "extras": [
+              {
+                "name": "Cake",
+                "rupees": 3000
+              }
+            ]
+          }
+        ],
+        "payments": [
+          {
+            "_id": 1,
+            "booking": 8,
+            "rupees": 20000,
+            "on": "2026-01-10"
+          },
+          {
+            "_id": 2,
+            "booking": 9,
+            "rupees": 15000,
+            "on": "2026-01-12"
+          },
+          {
+            "_id": 3,
+            "booking": 8,
+            "rupees": 20000,
+            "on": "2026-02-10"
+          },
+          {
+            "_id": 4,
+            "booking": 9,
+            "rupees": 15000,
+            "on": "2026-02-12"
+          },
+          {
+            "_id": 5,
+            "booking": 9,
+            "rupees": 18000,
+            "on": "2026-03-01"
+          },
+          {
+            "_id": 6,
+            "booking": 8,
+            "rupees": 5000,
+            "on": "2026-03-10"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/ledger"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": 12,
+              "family": "Pathak",
+              "date": "2026-02-15",
+              "total": 33000,
+              "paid": 0,
+              "balance": 33000
+            },
+            {
+              "no": 7,
+              "family": "Rizvi",
+              "date": "2026-03-08",
+              "total": 40000,
+              "paid": 0,
+              "balance": 40000
+            },
+            {
+              "no": 9,
+              "family": "Dubey",
+              "date": "2026-03-08",
+              "total": 45000,
+              "paid": 48000,
+              "balance": -3000
+            },
+            {
+              "no": 8,
+              "family": "Saxena",
+              "date": "2026-04-19",
+              "total": 72000,
+              "paid": 45000,
+              "balance": 27000
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wedding jisne zyada paise de diye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page par bharosa karne se pehle ledger ka JSON padho. Do sabse purani weddings ki rakam wahan sach me 0 hai? Aur Khan family ne jo diya wo kitne guna zyada dikhta hai?",
+        "Ledger ki query ko beech me kaato aur har step ke baad documents dekho. Ek wedding ke kitne hain, aur har payment unme se kitno me hai? Purani weddings ke liye document hi kholo aur ek naye ke saath rakho.",
+        "Ek booking ki do lists ko khol do to har jodi ka ek document banta hai, isliye har payment har extra ke saath ek baar aata hai. Har list ko alag jodo, jab booking abhi ek hi document hai. Aur jo field nahi hai uske saath kiya hisaab null hota hai: batao ki uski jagah kya ginna hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

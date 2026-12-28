@@ -1,0 +1,522 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-library-card-for-an-hour",
+  "version": 1,
+  "title": "The day card of the reading room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "cookies",
+      "security",
+      "simulation"
+    ],
+    "patterns": [
+      "session-expiry",
+      "map-with-lazy-checks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a login session with an idle and an absolute time limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `idle` and `total`. Then `n` lines follow, one event each:\n\n- `login time user id oldId`, where `oldId` is `-` when there is none\n- `visit time id`\n- `logout time id`",
+  "output_format": "For every `visit` one line: the user's name or `login again`.",
+  "constraints": "- `1 ≤ n ≤ 30000`; at least one event is a visit\n- `1 ≤ idle ≤ total ≤ 10^9`\n- `0 ≤ time ≤ 10^9`; the times never fall\n- names and ids hold 1 to 12 letters and digits; their capital and small letters matter",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "idle",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "user",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one visit.",
+    "no_answer": "An id that is unknown, logged out, replaced or ended by a limit gives `login again`.",
+    "case": "Two ids that differ only in capital and small letters are different."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-old-card-lives-on.js"
+      },
+      "expect": "WA",
+      "why": "Starts the new session but forgets to end the one whose id the browser still had."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-second-too-long.js"
+      },
+      "expect": "WA",
+      "why": "Lets the session live at the very second at which a limit is reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-every-visit-starts-anew.js"
+      },
+      "expect": "WA",
+      "why": "Moves the time of the login with every visit, so a busy session never reaches its second limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-knocking-wakes-it-up.js"
+      },
+      "expect": "WA",
+      "why": "Counts a refused visit as a use, so the next one finds the ended session awake again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-card-for-a-reader.js"
+      },
+      "expect": "WA",
+      "why": "Ends every other session of the same user at a login, though the reader may use two devices."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 100 250\nlogin 0 asha k1 -\nvisit 60 k1\nvisit 150 k1\nlogin 155 ravi m7 -\nvisit 200 m7\nvisit 240 k1\nvisit 260 k1\nvisit 280 m7\nvisit 390 m7\n",
+          "expected": "asha\nasha\nravi\nasha\nlogin again\nravi\nlogin again\n",
+          "explanation": "Asha uses `k1` often, but at 260 more than 250 seconds have passed since her login at 0. Ravi's `m7` was last used at 280; at 390 that is 110 seconds ago, more than the idle limit of 100."
+        },
+        {
+          "input": "12 50 200\nlogin 10 om a1 -\nlogin 20 om a2 -\nvisit 30 a1\nlogin 40 om a3 a1\nvisit 41 a1\nvisit 42 a2\nvisit 90 a3\nvisit 91 a2\nvisit 92 a3\nlogin 95 zoya b1 a3\nlogout 96 b1\nvisit 97 b1\n",
+          "expected": "om\nlogin again\nom\nlogin again\nom\nlogin again\nlogin again\n",
+          "explanation": "At 40 `om` logs in again in the browser that had `a1`, so `a1` ends, but `a2` goes on. `a3` was used at 40, so at 90 its 50 idle seconds are over; the refused visit does not help it, and at 92 it is still ended. `a2` was used at 42 and is let in at 91. The logout ends `b1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 5\nvisit 0 k1\n",
+          "note": "a visit with no login at all"
+        },
+        {
+          "input": "2 1 1\nlogin 7 asha k1 -\nvisit 7 k1\n",
+          "note": "login and visit in the same second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1\nlogin 0 asha k1 -\nvisit 0 k1\nvisit 0 k1\nvisit 1 k1\n",
+          "note": "limits of one second"
+        },
+        {
+          "input": "4 1000000000 1000000000\nlogin 0 asha k1 -\nlogin 1 ravi k2 -\nvisit 1000000000 k1\nvisit 1000000000 k2\n",
+          "note": "the largest limits and times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 10 100\nlogin 0 asha k1 -\nlogin 0 ravi k2 -\nvisit 9 k1\nvisit 10 k2\nvisit 18 k1\nvisit 28 k1\nvisit 29 k1\n",
+          "note": "exactly at the idle limit, and one second before it"
+        },
+        {
+          "input": "8 10 30\nlogin 5 asha k1 -\nvisit 14 k1\nvisit 23 k1\nvisit 32 k1\nvisit 34 k1\nvisit 35 k1\nvisit 35 k1\nvisit 36 k1\n",
+          "note": "busy all the time until the total limit"
+        },
+        {
+          "input": "6 10 100\nlogin 0 asha k1 -\nvisit 10 k1\nvisit 11 k1\nvisit 12 k1\nvisit 21 k1\nvisit 22 k1\n",
+          "note": "refused visits, again and again"
+        },
+        {
+          "input": "9 10 100\nlogin 0 asha k1 none\nvisit 1 k1\nlogin 2 ravi k2 k1\nvisit 3 k1\nvisit 3 k2\nlogin 20 ravi k3 k2\nvisit 21 k3\nlogin 22 asha k4 k1\nvisit 23 k3\n",
+          "note": "an old id that is unknown, already ended, or owned by somebody else"
+        },
+        {
+          "input": "5 10 100\nvisit 0 k5\nlogout 1 k5\nlogin 2 meena k5 -\nvisit 3 k5\nvisit 3 K5\n",
+          "note": "an id that is guessed first and given out later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 9\nvisit 0 a\nlogin 1 om b -\nlogout 1 b\nvisit 1 b\nvisit 2 B\nvisit 3 om\n",
+          "note": "every visit is refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          4,
+          9,
+          "edge"
+        ],
+        [
+          4,
+          12,
+          8,
+          20,
+          "edge"
+        ],
+        [
+          5,
+          14,
+          10,
+          30,
+          "busy"
+        ],
+        [
+          6,
+          16,
+          6,
+          25,
+          "busy"
+        ],
+        [
+          7,
+          14,
+          9,
+          40,
+          "swap"
+        ],
+        [
+          8,
+          18,
+          12,
+          60,
+          "swap"
+        ],
+        [
+          9,
+          20,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          10,
+          25,
+          "edge"
+        ],
+        [
+          11,
+          25,
+          7,
+          70,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          20,
+          100,
+          "busy"
+        ],
+        [
+          13,
+          30,
+          5,
+          40,
+          "swap"
+        ],
+        [
+          14,
+          40,
+          15,
+          45,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          300,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          40,
+          5000,
+          "busy"
+        ],
+        [
+          23,
+          30000,
+          9000,
+          20000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          60,
+          600,
+          "edge"
+        ],
+        [
+          32,
+          30000,
+          1000,
+          100000,
+          "swap"
+        ],
+        [
+          33,
+          30000,
+          20,
+          400,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the server remember about one session so that it can decide about any later second?",
+    "Keep a map from the id to the user, the time of the login and the time of the last use. Nobody needs to watch the clock: it is enough to look when the id is shown.",
+    "In `visit`, first check both limits: `time - lastUse >= idle` or `time - start >= total` means that the session has ended, so delete it. Only a visit that passes both changes `lastUse`, and nothing ever changes `start`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Before every event walk over all sessions and throw out those whose time is over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Look only at the session whose id is shown. Its start and its last use tell at once whether it is still going on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plot of the seconds left on one session. The idle line falls and jumps up again at every visit; the total line only falls. When the first of them reaches zero the card has ended. A table below shows which visits were let in.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"idle","kind":"choice","label":{"en":"Idle limit","hi-Latn":"Idle limit"},"values":["14","10"],"start":0}],"marks":[{"type":"line","points":[[0,45],[45,0]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,0,0,50]],"tone":"main"},{"type":"dots","points":[[0,45]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[0,14]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[3,42]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11]],"tone":"second"},{"type":"segments","pairs":[[3,0,3,50]],"tone":"main"},{"type":"dots","points":[[3,42]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[3,11]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[6,39]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14]],"tone":"second"},{"type":"segments","pairs":[[6,0,6,50]],"tone":"main"},{"type":"dots","points":[[6,39]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[6,14]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[9,36]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11]],"tone":"second"},{"type":"segments","pairs":[[9,0,9,50]],"tone":"main"},{"type":"dots","points":[[9,36]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[9,11]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[12,33]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8]],"tone":"second"},{"type":"segments","pairs":[[12,0,12,50]],"tone":"main"},{"type":"dots","points":[[12,33]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[12,8]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[15,30]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5]],"tone":"second"},{"type":"segments","pairs":[[15,0,15,50]],"tone":"main"},{"type":"dots","points":[[15,30]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[15,5]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[18,27]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14]],"tone":"second"},{"type":"segments","pairs":[[18,0,18,50]],"tone":"main"},{"type":"dots","points":[[18,27]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[18,14]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[21,24]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11]],"tone":"second"},{"type":"segments","pairs":[[21,0,21,50]],"tone":"main"},{"type":"dots","points":[[21,24]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[21,11]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[24,21]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8]],"tone":"second"},{"type":"segments","pairs":[[24,0,24,50]],"tone":"main"},{"type":"dots","points":[[24,21]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[24,8]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[27,18]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5]],"tone":"second"},{"type":"segments","pairs":[[27,0,27,50]],"tone":"main"},{"type":"dots","points":[[27,18]],"tone":"third","big":true,"labels":["total"]},{"type":"dots","points":[[27,5]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[30,15]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14]],"tone":"second"},{"type":"segments","pairs":[[30,0,30,50]],"tone":"main"},{"type":"dots","points":[[30,15]],"tone":"third","big":true},{"type":"dots","points":[[30,14]],"tone":"second","big":true},{"type":"line","points":[[0,45],[33,12]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14],[33,11]],"tone":"second"},{"type":"segments","pairs":[[33,0,33,50]],"tone":"main"},{"type":"dots","points":[[33,12]],"tone":"third","big":true},{"type":"dots","points":[[33,11]],"tone":"second","big":true},{"type":"line","points":[[0,45],[36,9]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14],[33,11],[36,8]],"tone":"second"},{"type":"segments","pairs":[[36,0,36,50]],"tone":"main"},{"type":"dots","points":[[36,9]],"tone":"third","big":true},{"type":"dots","points":[[36,8]],"tone":"second","big":true},{"type":"line","points":[[0,45],[39,6]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14],[33,11],[36,8],[39,5],[39,14]],"tone":"second"},{"type":"segments","pairs":[[39,0,39,50]],"tone":"main"},{"type":"dots","points":[[39,6]],"tone":"third","big":true},{"type":"dots","points":[[39,14]],"tone":"second","big":true},{"type":"line","points":[[0,45],[42,3]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14],[33,11],[36,8],[39,5],[39,14],[42,11]],"tone":"second"},{"type":"segments","pairs":[[42,0,42,50]],"tone":"main"},{"type":"dots","points":[[42,3]],"tone":"third","big":true},{"type":"dots","points":[[42,11]],"tone":"second","big":true},{"type":"line","points":[[0,45],[45,0]],"tone":"third"},{"type":"line","points":[[0,14],[0,14],[3,11],[6,8],[6,14],[9,11],[12,8],[15,5],[18,2],[18,14],[21,11],[24,8],[27,5],[30,2],[30,14],[33,11],[36,8],[39,5],[39,14],[42,11],[45,8]],"tone":"second"},{"type":"segments","pairs":[[45,0,45,50]],"tone":"main"},{"type":"dots","points":[[45,0]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[48,0,48,50]],"tone":"main"},{"type":"dots","points":[[0,10]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,10],[0,10],[3,7]],"tone":"second"},{"type":"dots","points":[[3,7]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,10],[0,10],[3,7],[6,4],[6,10]],"tone":"second"},{"type":"dots","points":[[6,10]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,10],[0,10],[3,7],[6,4],[6,10],[9,7]],"tone":"second"},{"type":"dots","points":[[9,7]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,10],[0,10],[3,7],[6,4],[6,10],[9,7],[12,4]],"tone":"second"},{"type":"dots","points":[[12,4]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,10],[0,10],[3,7],[6,4],[6,10],[9,7],[12,4],[15,1]],"tone":"second"},{"type":"dots","points":[[15,1]],"tone":"second","big":true,"labels":["idle"]},{"type":"line","points":[[0,45],[16,29]],"tone":"third"},{"type":"line","points":[[0,10],[0,10],[3,7],[6,4],[6,10],[9,7],[12,4],[15,1],[16,0]],"tone":"second"},{"type":"dots","points":[[16,0]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Login at 0. The idle limit is 14 seconds, the total limit 45. Both begin to run down.","hi-Latn":"Login 0 par. Idle limit 14 seconds hai, total limit 45. Dono ghatna shuru karti hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,1,2,3],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"14","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"45","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 3. The last use was at 0, so 11 idle seconds are left.","hi-Latn":"Abhi 3 hai. Aakhri use 0 par tha, isliye 11 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,4,5,6,7,8],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"11","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"42","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 6 is let in. The idle limit is full again: 14. The total limit has 39 left.","hi-Latn":"6 par visit andar aayi. Idle limit phir poori: 14. Total limit mein 39 bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,9,10,11,12,13],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[["main",null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"14","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"39","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 9. The last use was at 6, so 11 idle seconds are left.","hi-Latn":"Abhi 9 hai. Aakhri use 6 par tha, isliye 11 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,14,15,16,17,18],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"11","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"36","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 12. The last use was at 6, so 8 idle seconds are left.","hi-Latn":"Abhi 12 hai. Aakhri use 6 par tha, isliye 8 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,19,20,21,22,23],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"8","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"33","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 15. The last use was at 6, so 5 idle seconds are left.","hi-Latn":"Abhi 15 hai. Aakhri use 6 par tha, isliye 5 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,24,25,26,27,28],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"5","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"30","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 18 is let in. The idle limit is full again: 14. The total limit has 27 left.","hi-Latn":"18 par visit andar aayi. Idle limit phir poori: 14. Total limit mein 27 bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,29,30,31,32,33],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in",null,null,null]],"tones":[[null,"main",null,null,null],["good","good",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"14","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"27","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 21. The last use was at 18, so 11 idle seconds are left.","hi-Latn":"Abhi 21 hai. Aakhri use 18 par tha, isliye 11 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,34,35,36,37,38],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in",null,null,null]],"tones":[[null,null,null,null,null],["good","good",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"11","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"24","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 24. The last use was at 18, so 8 idle seconds are left.","hi-Latn":"Abhi 24 hai. Aakhri use 18 par tha, isliye 8 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,39,40,41,42,43],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in",null,null,null]],"tones":[[null,null,null,null,null],["good","good",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"8","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"21","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 27. The last use was at 18, so 5 idle seconds are left.","hi-Latn":"Abhi 27 hai. Aakhri use 18 par tha, isliye 5 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,44,45,46,47,48],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in",null,null,null]],"tones":[[null,null,null,null,null],["good","good",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"5","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"18","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 30 is let in. The idle limit is full again: 14. The total limit has 15 left.","hi-Latn":"30 par visit andar aayi. Idle limit phir poori: 14. Total limit mein 15 bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,49,50,51,52,53],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in",null,null]],"tones":[[null,null,"main",null,null],["good","good","good",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"14","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"15","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 33. The last use was at 30, so 11 idle seconds are left.","hi-Latn":"Abhi 33 hai. Aakhri use 30 par tha, isliye 11 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,54,55,56,57,58],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in",null,null]],"tones":[[null,null,null,null,null],["good","good","good",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"11","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"12","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 36. The last use was at 30, so 8 idle seconds are left.","hi-Latn":"Abhi 36 hai. Aakhri use 30 par tha, isliye 8 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,59,60,61,62,63],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in",null,null]],"tones":[[null,null,null,null,null],["good","good","good",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"8","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"9","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 39 is let in. The idle limit is full again: 14. The total limit has 6 left.","hi-Latn":"39 par visit andar aayi. Idle limit phir poori: 14. Total limit mein 6 bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,64,65,66,67,68],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in","in",null]],"tones":[[null,null,null,"main",null],["good","good","good","good",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"14","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"6","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 42. The last use was at 39, so 11 idle seconds are left.","hi-Latn":"Abhi 42 hai. Aakhri use 39 par tha, isliye 11 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,69,70,71,72,73],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in","in",null]],"tones":[[null,null,null,null,null],["good","good","good","good",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"11","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"3","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 45. The total limit reached zero at 45, and the card ended.","hi-Latn":"Abhi 45 hai. Total limit 45 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,74,75,76,77],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in","in",null]],"tones":[[null,null,null,null,null],["good","good","good","good",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"A visit at 48 is refused: login again. The card ended at 45.","hi-Latn":"48 par visit ko mana kiya gaya: login again. Card 45 par khatam ho chuka tha."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,74,75,78,77],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","in","in","in","no"]],"tones":[[null,null,null,null,"main"],["good","good","good","good","bad"]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Login at 0. The idle limit is 10 seconds, the total limit 45. Both begin to run down.","hi-Latn":"Login 0 par. Idle limit 10 seconds hai, total limit 45. Dono ghatna shuru karti hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,1,2,79],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"10","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"45","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 3. The last use was at 0, so 7 idle seconds are left.","hi-Latn":"Abhi 3 hai. Aakhri use 0 par tha, isliye 7 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,4,80,6,7,81],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"7","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"42","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 6 is let in. The idle limit is full again: 10. The total limit has 39 left.","hi-Latn":"6 par visit andar aayi. Idle limit phir poori: 10. Total limit mein 39 bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,9,82,11,12,83],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[["main",null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"10","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"39","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 9. The last use was at 6, so 7 idle seconds are left.","hi-Latn":"Abhi 9 hai. Aakhri use 6 par tha, isliye 7 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,14,84,16,17,85],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"7","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"36","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 12. The last use was at 6, so 4 idle seconds are left.","hi-Latn":"Abhi 12 hai. Aakhri use 6 par tha, isliye 4 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,19,86,21,22,87],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"4","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"33","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"It is 15. The last use was at 6, so 1 idle seconds are left.","hi-Latn":"Abhi 15 hai. Aakhri use 6 par tha, isliye 1 idle seconds bache hain."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,24,88,26,27,89],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in",null,null,null,null]],"tones":[[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"1","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"30","tone":"third"},{"label":"Card","value":"works","tone":"good"}]},{"caption":{"en":"A visit at 18 is refused: login again. The card ended at 16.","hi-Latn":"18 par visit ko mana kiya gaya: login again. Card 16 par khatam ho chuka tha."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,31,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no",null,null,null]],"tones":[[null,"main",null,null,null],["good","bad",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 21. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 21 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,36,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no",null,null,null]],"tones":[[null,null,null,null,null],["good","bad",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 24. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 24 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,41,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no",null,null,null]],"tones":[[null,null,null,null,null],["good","bad",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 27. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 27 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,46,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no",null,null,null]],"tones":[[null,null,null,null,null],["good","bad",null,null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"A visit at 30 is refused: login again. The card ended at 16.","hi-Latn":"30 par visit ko mana kiya gaya: login again. Card 16 par khatam ho chuka tha."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,51,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no",null,null]],"tones":[[null,null,"main",null,null],["good","bad","bad",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 33. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 33 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,56,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no",null,null]],"tones":[[null,null,null,null,null],["good","bad","bad",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 36. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 36 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,61,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no",null,null]],"tones":[[null,null,null,null,null],["good","bad","bad",null,null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"A visit at 39 is refused: login again. The card ended at 16.","hi-Latn":"39 par visit ko mana kiya gaya: login again. Card 16 par khatam ho chuka tha."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,66,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no","no",null]],"tones":[[null,null,null,"main",null],["good","bad","bad","bad",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 42. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 42 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,71,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no","no",null]],"tones":[[null,null,null,null,null],["good","bad","bad","bad",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"It is 45. The idle limit reached zero at 16, and the card ended.","hi-Latn":"Abhi 45 hai. Idle limit 16 par zero ho gayi, aur card khatam ho gaya."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,76,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no","no",null]],"tones":[[null,null,null,null,null],["good","bad","bad","bad",null]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]},{"caption":{"en":"A visit at 48 is refused: login again. The card ended at 16.","hi-Latn":"48 par visit ko mana kiya gaya: login again. Card 16 par khatam ho chuka tha."},"panels":[{"type":"plot","x":[0,50],"y":[0,50],"marks":[0,90,91,78,92],"xLabel":{"en":"seconds since login","hi-Latn":"login ke baad seconds"},"yLabel":{"en":"seconds left","hi-Latn":"seconds baaki"},"title":{"en":"Seconds left of each limit","hi-Latn":"Har limit ke bache seconds"}},{"type":"cells","rows":[["6","18","30","39","48"],["in","no","no","no","no"]],"tones":[[null,null,null,null,"main"],["good","bad","bad","bad","bad"]],"rowNames":["visit at","let in?"],"title":{"en":"The visits","hi-Latn":"Visits"}}],"readouts":[{"label":{"en":"Idle left","hi-Latn":"Khaali samay baaki"},"value":"-","tone":"second"},{"label":{"en":"Total left","hi-Latn":"Kul baaki"},"value":"-","tone":"third"},{"label":"Card","value":"ended","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which two limits end a login session, and what does a visit change?",
+    "back": "The idle limit counts from the last use, the total limit from the login. A visit that is let in moves only the last use. At the limit itself the session has ended."
+  },
+  "related": [
+    "web-gate-pass-in-the-header",
+    "web-cookie-jar-over-a-day",
+    "web-remember-the-address-for-a-while"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading room ka day card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `idle` aur `total` hain. Phir `n` lines, har ek mein ek event:\n\n- `login time user id oldId`, jisme `oldId` na ho to `-` hai\n- `visit time id`\n- `logout time id`",
+      "output_format": "Har `visit` ke liye ek line: user ka naam ya `login again`.",
+      "constraints": "- `1 ≤ n ≤ 30000`; kam se kam ek event visit hai\n- `1 ≤ idle ≤ total ≤ 10^9`\n- `0 ≤ time ≤ 10^9`; times kabhi ghatte nahi\n- names aur ids mein 1 se 12 letters aur digits hain; bade chhote letters alag maane jaate hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek visit hamesha hoti hai.",
+        "no_answer": "Jo id anjaan hai, logout ho chuki hai, badli ja chuki hai ya limit se khatam hai, uske liye `login again`.",
+        "case": "Sirf bade chhote letters mein alag do ids bhi alag hain."
+      },
+      "hints": [
+        "Server ek session ke baare mein kya yaad rakhe ki wo baad ke kisi bhi second ke liye faisla kar sake?",
+        "Id se user, login ka time aur aakhri use ka time batane wala map rakho. Ghadi par nazar rakhne ki zaroorat nahi: jab id dikhayi jaaye tabhi dekhna kaafi hai.",
+        "`visit` mein pehle dono limits dekho: `time - lastUse >= idle` ya `time - start >= total` ka matlab session khatam hai, isliye use delete karo. Sirf dono se paas hui visit `lastUse` badalti hai, aur `start` ko kabhi kuch nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event se pehle saare sessions dekho aur jinka time khatam hai unhe hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf us session ko dekho jiska id dikhaya gaya. Uska start aur aakhri use turant bata dete hain ki wo chal raha hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha `k1` ko baar baar use karti hai, par 260 par uske 0 wale login ko 250 se zyada seconds ho gaye. Ravi ka `m7` aakhri baar 280 par use hua; 390 par us baat ko 110 seconds ho gaye, idle limit 100 se zyada."
+            },
+            {
+              "explanation": "40 par `om` usi browser mein phir login karta hai jisme `a1` tha, isliye `a1` khatam, par `a2` chalta rehta hai. `a3` 40 par use hua tha, isliye 90 par uske 50 idle seconds poore ho gaye; mana ki gayi visit se use fayda nahi hota, aur 92 par bhi wo khatam hai. `a2` 42 par use hua tha aur 91 par andar aata hai. Logout `b1` ko khatam karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek session ke bache hue seconds ka plot. Idle ki line girti hai aur har visit par phir upar uchhalti hai; total ki line sirf girti hai. Jo pehle zero par pahunche, wahi card ko khatam karti hai. Neeche table dikhati hai ki kaunsi visits andar aayi."
+        }
+      ],
+      "revision_card": {
+        "front": "Login session ko kaunsi do limits khatam karti hain, aur visit kya badalti hai?",
+        "back": "Idle limit aakhri use se ginti hai, total limit login se. Andar aayi visit sirf aakhri use badalti hai. Limit wale second par session khatam ho chuka hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,963 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-heat-called-off",
+  "version": 1,
+  "title": "A heat is called off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "state-changes",
+      "event-as-resource"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, heats, API, checks and editorial; the common idea of a small state machine behind a PATCH is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A word that is never a status is one kind of fault. A good word at the wrong moment is another. The two have different numbers.",
+    "Write down, as data, which status follows which. A status with nothing after it is an end, and that also tells you whether a heat can still be called off.",
+    "Ask everything before you write anything: is there such a heat, does the body make sense, does it fit the heat as it is now. Keep each cancellation by the id of its heat, so that there is something to read later."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "heats.js",
+        "content": {
+          "$file": "start/heats.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-ends",
+      "why": "Forbids a change only when the heat is over, so a planned heat jumps straight to finished.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-ends/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancelled-by-patch",
+      "why": "Lets a PATCH write cancelled, so a heat is called off without a reason.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cancelled-by-patch/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-reason-wins",
+      "why": "Refuses only a finished heat, so a second cancellation writes over the first reason.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/last-reason-wins/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "state-before-body",
+      "why": "Looks at the state of the heat before the body, so a missing reason is told as a conflict.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/state-before-body/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "step-by-step",
+      "hidden": false,
+      "title": {
+        "en": "From planned to running to finished",
+        "hg": "Planned se running, phir finished"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1",
+          "json": {
+            "status": "running"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "running"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "running"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "finished"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "finished"
+          }
+        }
+      ]
+    },
+    {
+      "id": "called-off",
+      "hidden": false,
+      "title": {
+        "en": "A heat is called off, with its reason",
+        "hg": "Heat cancel hui, wajah ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/heats/h3/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h3/cancellation",
+          "json": {
+            "reason": "Track under water"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/heats/h3/cancellation"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "h3",
+            "reason": "Track under water"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h3/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "h3",
+            "reason": "Track under water"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h3",
+            "event": "400 m, girls",
+            "status": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-jumping",
+      "hidden": false,
+      "title": {
+        "en": "No step is left out, none goes back",
+        "hg": "Koi kadam chhoota nahi, koi peeche nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "A planned heat cannot be finished before it has run. The word is right, but not now: 409.",
+            "hg": "Planned heat daude bina finished nahi ho sakti. Shabd sahi hai, par abhi nahi: 409."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "planned"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "planned"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h2",
+            "event": "100 m, boys",
+            "status": "running"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "not-understood",
+      "hidden": false,
+      "title": {
+        "en": "A status or a reason that makes no sense",
+        "hg": "Status ya wajah jiska matlab nahi banta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1",
+          "json": {
+            "status": "paused"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A PATCH does not know the word cancelled: only a cancellation, with its reason, calls a heat off.",
+            "hg": "PATCH cancelled shabd nahi jaanta: heat sirf cancellation se cancel hoti hai, wajah ke saath."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h1/cancellation",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h1/cancellation",
+          "json": {
+            "reason": "   "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "planned"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h1/cancellation",
+          "json": {
+            "reason": "Starting blocks missing"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "over-is-over",
+      "hidden": true,
+      "title": {
+        "en": "A heat that is over stays as it is",
+        "hg": "Khatam ho chuki heat waisi hi rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h4",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h4",
+          "json": {
+            "status": "running"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h4/cancellation",
+          "json": {
+            "reason": "Rain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h4/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h4",
+            "event": "Hurdles, boys",
+            "status": "finished"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h2/cancellation",
+          "json": {
+            "reason": "Lightning near the ground"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "h2",
+            "reason": "Lightning near the ground"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "running"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h2",
+            "event": "100 m, boys",
+            "status": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sent-twice",
+      "hidden": true,
+      "title": {
+        "en": "The same thing sent twice",
+        "hg": "Wahi cheez do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "running"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The heat has this status already. That is no conflict: 200, and nothing changes.",
+            "hg": "Heat ka status pehle se yahi hai. Ye takraav nahi hai: 200, aur kuch nahi badalta."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h2",
+            "event": "100 m, boys",
+            "status": "running"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h2",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h2",
+            "event": "100 m, boys",
+            "status": "finished"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h1/cancellation",
+          "json": {
+            "reason": "Heavy rain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h1/cancellation",
+          "json": {
+            "reason": "No officials"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "heat": "h1",
+            "reason": "Heavy rain"
+          },
+          "say": {
+            "en": "The second cancellation was refused, so the first reason must still stand.",
+            "hg": "Doosri cancellation mana hui thi, isliye pehli wajah hi rehni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/heats/h1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h1",
+            "event": "100 m, girls",
+            "status": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-comes-first",
+      "hidden": true,
+      "title": {
+        "en": "Two things wrong, and heats that are not there",
+        "hg": "Do galtiyan ek saath, aur jo heat hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h9",
+          "json": {
+            "status": "paused"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h9/cancellation",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h9/cancellation"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h4",
+          "json": {
+            "status": "finished"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/heats/h4/cancellation",
+          "json": {
+            "reason": " "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/heats/h4",
+          "json": {
+            "status": "over"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/heats/h4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h4",
+            "event": "Hurdles, boys",
+            "status": "finished"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cancelHeat?id=h3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/heats/h3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "h3",
+            "event": "400 m, girls",
+            "status": "planned"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-certificate-print-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Heat cancel ho gayi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo shabd kabhi status hota hi nahi, wo ek tarah ki galti hai. Sahi shabd galat waqt par, wo doosri tarah ki. Dono ke number alag hain.",
+        "Kis status ke baad kaunsa aata hai, ise data ki tarah likh lo. Jiske baad kuch nahi, wahan raasta khatam, aur isi se pata chalta hai ki heat ab bhi cancel ho sakti hai ya nahi.",
+        "Kuch bhi likhne se pehle sab pooch lo: aisi heat hai, body ka matlab banta hai, aur wo heat ki abhi ki haalat me baithti hai. Har cancellation ko uski heat ke id se rakho, taaki baad me padhne ko kuch ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

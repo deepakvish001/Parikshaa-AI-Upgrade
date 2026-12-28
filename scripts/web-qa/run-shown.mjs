@@ -13,8 +13,9 @@
  * A difference is seen twice before it is told; one seen only once is told as FLAKY. A check with a `hover` step is left
  * to Submit by Studio itself: it is counted ("Submit only"), not a difference. Exit code 1 when anything differs.
  *
- * Studio must be at b40500916 or later (a `runChecks` that takes the compiled page). A project that needs Studio's compiler
- * (React, TypeScript) is told as an error: this script does not build it.
+ * TypeScript and React projects are compiled first, as Studio does it (packages/studio-kit). One that does not build, or has
+ * a type error, gets no check on Submit, and Studio shows the same errors under Problems: "same" when both refuse it, a
+ * difference (`build`) when only one does. Studio must be new enough to have that compiler: else name one with --repo.
  *
  * For our own content on a machine that can be thrown away: as root the judge uses a slot's uid, but there is no gVisor.
  * Chromium is found as the judge finds it (CHROMIUM_PATH when it is not found). The folders may lie outside the repo.
@@ -39,10 +40,12 @@ if (args.length === 0 || args.some((a) => a.startsWith("--")) || !Number.isInteg
 }
 
 const { encodeWebFiles, needsBuild } = await import(pathToFileURL(join(root, "packages/core/dist/index.js")).href);
-if (needsBuild === undefined) throw new Error(`${root} has a Studio older than b40500916: name a newer checkout with --repo`);
+if (needsBuild === undefined) throw new Error(`${root} has a Studio without its compiler: name a newer checkout with --repo`);
 const { chromiumPath, webJudge } = await import(pathToFileURL(join(root, "packages/webjudge/dist/index.js")).href);
 const web = createRequire(join(root, "packages/web/package.json"));
 const { build } = await import(pathToFileURL(join(dirname(web.resolve("vite/package.json")), "dist/node/index.js")).href);
+const kit = (name) => join(root, "packages/studio-kit", name);
+const { errorLines, makeCompiler, reactModules, usesReact } = await import(pathToFileURL(kit("dist/index.js")).href);
 const { chromium } = createRequire(join(root, "packages/e2e/package.json"))("@playwright/test");
 
 /** Studio's Run, bundled from its source as it stands. */
@@ -81,6 +84,22 @@ async function studioPage(browser) {
 const read = async (dir, list) =>
   Object.fromEntries(await Promise.all(list.map(async (f) => [f.path, typeof f.content === "string" ? f.content : await readFile(join(dir, f.content.$file), "utf8")])));
 
+let compiler;
+/** The page Studio's compiler makes of a project (compile-serve.ts does the same in a worker), or why there is none. */
+async function compiled(files) {
+  if (!needsBuild(files)) return { page: { files, lines: {}, modules: [] } };
+  compiler ??= (async () => {
+    const [{ default: ts }, ...parts] = await Promise.all([import(pathToFileURL(kit("kit/compiler.js")).href), ...["types", "react-types", "react"].map(async (n) => JSON.parse(await readFile(kit(`kit/${n}.json`), "utf8")))]);
+    return [makeCompiler(ts), ...parts];
+  })();
+  const [{ build: make, check }, types, reactTypes, react] = await compiler;
+  const built = make(files);
+  const withReact = usesReact(built.files);
+  const errors = built.errors.length > 0 ? built.errors : check(files, { ...types, ...(withReact ? reactTypes : {}) });
+  if (errors.length > 0) return { errors: errorLines(errors) };
+  return { page: { files: built.files, lines: built.lines, modules: withReact ? reactModules(react) : [] } };
+}
+
 async function problem(path) {
   const file = resolve(path.endsWith(".json") ? path : join(path, "item.json"));
   const dir = dirname(file);
@@ -89,19 +108,20 @@ async function problem(path) {
   const reference = { ...starter, ...(await read(dir, item.reference)) };
   const solutions = [["reference", reference], ["starter", starter]];
   for (const w of item.wrong) solutions.push([`wrong/${w.id}`, { ...reference, ...(await read(dir, w.files)) }]);
-  if (solutions.some(([, files]) => needsBuild(files))) throw new Error("it needs Studio's compiler, which this script does not run");
   return { slug: item.slug, entry: item.setup.entry, shown: item.checks.filter((c) => !c.hidden), solutions };
 }
 
-/** In Studio: `passed`, `failed` or `judge` (only Submit can tell) for each check. */
+/** In Studio: `passed`, `failed` or `judge` (only Submit can tell) for each check, or `broken` where it does not build. */
 async function byRun(page, checks, files, entry) {
+  const made = await compiled(files);
+  if (made.errors !== undefined) return { broken: made.errors };
   const seen = await page.evaluate(
-    async ([checks, files, entry]) => {
+    async ([checks, files, made, entry]) => {
       const out = [];
-      await window.runChecks(checks, files, { files, lines: {}, modules: [] }, entry, (i, result) => (out[i] = result));
+      await window.runChecks(checks, files, made, entry, (i, result) => (out[i] = result));
       return out;
     },
-    [checks, files, entry],
+    [checks, files, made.page, entry],
   );
   return checks.map((_, i) => ({ state: seen[i]?.state ?? "failed", why: seen[i]?.message?.en ?? "" }));
 }
@@ -119,7 +139,7 @@ async function bySubmit(lane, checks, files) {
     { language: "web", source: encodeWebFiles(files), tests, stop: { wallMs: 90_000, timeLimits: 99 } },
     { workRoot, slot: process.getuid?.() === 0 ? { uid, gid: uid } : null },
   );
-  if (!result.compiled) throw new Error(result.compileOutput);
+  if (!result.compiled) return { broken: result.compileOutput };
   return checks.map(({ id }) => {
     const t = result.tests.find((x) => x.id === id);
     if (t === undefined) return { state: "failed", why: "the judge gave no answer" };
@@ -139,18 +159,26 @@ await Promise.all(
         const { slug, entry, shown, solutions } = await problem(next.path);
         const found = [];
         const both = async (files) => Promise.all([byRun(page, shown, files, entry), bySubmit(lane, shown, files)]);
-        const apart = ([run, submit]) => shown.flatMap((c, i) => (run[i].state !== "judge" && run[i].state !== submit[i].state ? [{ check: c.id, run: run[i], submit: submit[i] }] : []));
+        const verdict = (side) => (side.broken === undefined ? { state: "builds", why: "" } : { state: "does not build", why: side.broken.split("\n")[0] });
+        const apart = ([run, submit]) =>
+          run.broken !== undefined || submit.broken !== undefined
+            ? (run.broken === undefined) === (submit.broken === undefined)
+              ? []
+              : [{ check: "build", run: verdict(run), submit: verdict(submit) }]
+            : shown.flatMap((c, i) => (run[i].state !== "judge" && run[i].state !== submit[i].state ? [{ check: c.id, run: run[i], submit: submit[i] }] : []));
         let submitOnly = 0;
+        const refused = [];
         for (const [solution, files] of solutions) {
           const first = await both(files);
-          if (solution === "reference") submitOnly = first[0].filter((r) => r.state === "judge").length;
+          if (first[0].broken !== undefined && first[1].broken !== undefined) refused.push(solution);
+          if (solution === "reference" && first[0].broken === undefined) submitOnly = first[0].filter((r) => r.state === "judge").length;
           const differ = apart(first);
           if (differ.length === 0) continue;
           const again = new Set(apart(await both(files)).map((d) => d.check));
           for (const d of differ) found.push({ solution, ...d, flaky: !again.has(d.check) });
         }
-        report[next.i] = { slug, path: next.path, shown: shown.length, submitOnly, differences: found };
-        process.stdout.write(`${found.length === 0 ? "same" : "DIFF"} ${slug}: ${shown.length} shown checks, ${solutions.length} solutions${submitOnly === 0 ? "" : `, ${submitOnly} Submit only`}\n`);
+        report[next.i] = { slug, path: next.path, shown: shown.length, submitOnly, refused, differences: found };
+        process.stdout.write(`${found.length === 0 ? "same" : "DIFF"} ${slug}: ${shown.length} shown checks, ${solutions.length} solutions${submitOnly === 0 ? "" : `, ${submitOnly} Submit only`}${refused.length === 0 ? "" : `, no build: ${refused.join(" ")}`}\n`);
         for (const d of found) process.stdout.write(`  ${d.flaky ? "FLAKY" : "DIFF"} ${slug} ${d.solution} ${d.check}: Run ${d.run.state}${d.run.why && ` (${d.run.why})`}, Submit ${d.submit.state}${d.submit.why && ` (${d.submit.why})`}\n`);
       } catch (error) {
         broken = true;

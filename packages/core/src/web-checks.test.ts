@@ -46,6 +46,7 @@ const host = (...answers: WebProbeAnswer[]): WebHost & { slept: number } => {
     act: () => Promise.resolve(null),
     resize: () => Promise.resolve(),
     errors: () => [],
+    left: () => null,
     async sleep(ms) {
       this.slept += ms;
     },
@@ -70,6 +71,17 @@ describe("a check as data", () => {
     expect(onlyOnJudge(check({ do: "hover", on: { css: "p" } }, { expect: "fits" }))).toBe(true);
   });
 
+  it("takes a pointer's press in order, and leaves it to the judge", () => {
+    const on = { css: "li" };
+    const drag = check({ do: "pointerDown", on }, { do: "pointerMove", to: { css: "ul" }, at: "bottom", steps: 5 }, { expect: "visible", on }, { do: "pointerMove", to: { css: "ul" }, x: 4, y: 9 }, { do: "pointerUp" }, { expect: "visible", on });
+    expect(webCheckProblems(drag)).toEqual([]);
+    expect(onlyOnJudge(drag)).toBe(true);
+    const bad = (...steps: unknown[]) => webCheckProblems({ title: { en: "t", hg: "t" }, steps: [...steps, { expect: "fits" }] }).length;
+    for (const steps of [[{ do: "pointerUp" }], [{ do: "pointerMove", to: on }], [{ do: "pointerDown", on }, { do: "click", on }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, x: 1 }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, at: "left" }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, x: 1, y: 1, at: "top" }], [{ do: "pointerDown", on }, { do: "pointerMove" }]]) {
+      expect(bad(...steps), JSON.stringify(steps)).toBeGreaterThan(0);
+    }
+  });
+
   it("gives an expectation time to come true, and no more", async () => {
     const late = host(found([]), found([]), found([seen()]));
     expect(await runWebCheck(check({ expect: "visible", on: { css: "p" } }), late, {})).toEqual({ ok: true });
@@ -82,6 +94,15 @@ describe("a check as data", () => {
   it("stops at the first step that fails, in the author's words when there are some", async () => {
     const out = await runWebCheck(check({ expect: "count", on: { css: "p" } }, { expect: "text", on: { css: "p" }, is: "bye", say: { en: "Say bye.", hg: "Bye likho." } }, { expect: "fits" }), host(found([seen()])), {}, 0);
     expect(out).toEqual({ ok: false, step: 1, message: { en: "Say bye.", hg: "Bye likho." } });
+  });
+
+  it("holds that the page stays: a moment is given for it to leave, and what it did is not taken back by waiting", async () => {
+    const page = host(found([seen()]));
+    expect(await runWebCheck(check({ expect: "stays" }), page, {})).toEqual({ ok: true });
+    expect(page.slept).toBe(200);
+    const gone = { ...host(found([seen()])), left: () => ({ how: "form" as const, to: "" }) };
+    expect((await runWebCheck(check({ expect: "stays" }), gone, {})).message?.en).toContain("preventDefault()");
+    expect(webCheckProblems(check({ expect: "stays" }))).toEqual([]);
   });
 
   it("reads texts, styles, rows, columns, grids and gaps", async () => {
@@ -105,6 +126,10 @@ describe("a check as data", () => {
     expect(await says({ expect: "source", file: "a.js", lacks: "innerHTML" }, found([]))).toBe("ok");
     expect(await says({ expect: "source", file: "a.js", has: "'http://x'" }, found([]))).toBe("ok");
     expect(await says({ expect: "source", file: "s.css", lacks: "300PX" }, found([]))).toBe("s.css should not use 300PX.");
+    expect(await says({ expect: "source", file: "a.js", lacks: " el " }, found([]))).toBe("ok");
+    expect(await says({ expect: "source", file: "a.js", has: "@ts-ignore" }, found([]))).toBe("a.js should use @ts-ignore.");
+    expect((await runWebCheck(check({ expect: "source", file: "b.ts", lacks: "@ts-ignore" }), host(), { "b.ts": "// @ts-ignore\nx" }, 0)).ok).toBe(false);
+    expect((await runWebCheck(check({ expect: "source", file: "b.ts", lacks: " as " }), host(), { "b.ts": "const last = lassi; class A {}" }, 0)).ok).toBe(true);
     expect(await says({ expect: "source", file: "s.css", lacks: "float" }, found([]))).toBe("ok");
   });
 

@@ -1,0 +1,355 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-office-printer-busy",
+  "version": 1,
+  "title": "The office printer is busy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "promises"
+    ],
+    "patterns": [
+      "retry-with-pause"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, printer, files, checks and editorial; only the common idea of trying again after a pause is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Promises and await",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what must happen after a ring that fails: which failures end it at once, and which lead to another ring?",
+    "A loop of at most 3 rounds, with a try and a catch inside. The catch can see the failure only if the program waits for the job inside the try.",
+    "In the catch, throw the same error again if its code is not BUSY or if this was the third round. Otherwise wait 50 ms with the setTimeout from node:timers/promises, and let the loop go round."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "print.js",
+    "start": "node print.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "retry.js",
+        "content": {
+          "$file": "start/retry.js"
+        }
+      },
+      {
+        "path": "print.js",
+        "content": {
+          "$file": "start/print.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "printer.js",
+        "content": {
+          "$file": "start/printer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "answers.js",
+        "content": {
+          "$file": "start/answers.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "retry.js",
+      "content": {
+        "$file": "reference/retry.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "return-without-await",
+      "why": "Returns the job's promise without await, so its failure passes by the catch and nothing is tried again.",
+      "files": [
+        {
+          "path": "retry.js",
+          "content": {
+            "$file": "wrong/return-without-await/retry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-set-timeout",
+      "why": "Awaits the ordinary setTimeout, which gives no promise, so the next ring comes without a pause.",
+      "files": [
+        {
+          "path": "retry.js",
+          "content": {
+            "$file": "wrong/other-set-timeout/retry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-lost",
+      "why": "Lets the loop run out after three failures, so the caller gets undefined instead of the error.",
+      "files": [
+        {
+          "path": "retry.js",
+          "content": {
+            "$file": "wrong/error-lost/retry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pause-at-the-end",
+      "why": "Pauses after the last try as well, so the caller hears of the failure too late.",
+      "files": [
+        {
+          "path": "retry.js",
+          "content": {
+            "$file": "wrong/pause-at-the-end/retry.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "second-ring",
+      "hidden": false,
+      "title": {
+        "en": "Busy once, then it prints",
+        "hg": "Ek baar busy, phir print"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "notice.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 2 jobs waiting\nRing 2: printing\nnotice.txt: 4 sheets"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "first-ring",
+      "hidden": false,
+      "title": {
+        "en": "Free at once",
+        "hg": "Pehli hi ring par free"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "menu.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: printing\nmenu.txt: 2 sheets"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "always-busy",
+      "hidden": false,
+      "title": {
+        "en": "Busy three times",
+        "hg": "Teeno baar busy"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "rooms.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 9 jobs waiting\nRing 2: busy, 8 jobs waiting\nRing 3: busy, 7 jobs waiting"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "rooms.txt: busy, 7 jobs waiting"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "no-paper",
+      "hidden": false,
+      "title": {
+        "en": "No paper",
+        "hg": "Paper khatam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "fees.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: no paper"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "fees.txt: no paper"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "title": {
+        "en": "Other pages on another day",
+        "hg": "Kisi aur din ke doosre pages"
+      },
+      "files": {
+        "answers.js": "export const answers = {\n  \"exam.txt\": [{ busy: \"busy, 5 jobs waiting\" }, { busy: \"busy, 1 job waiting\" }, { sheets: 20 }],\n  \"bus.txt\": [{ busy: \"busy, 3 jobs waiting\" }, { fault: \"paper stuck\" }, { sheets: 2 }],\n  \"blank.txt\": [{ busy: \"busy, 6 jobs waiting\" }, { sheets: 0 }, { sheets: 1 }],\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "exam.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 5 jobs waiting\nRing 2: busy, 1 job waiting\nRing 3: printing\nexam.txt: 20 sheets"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "do": "run",
+          "args": [
+            "bus.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 3 jobs waiting\nRing 2: paper stuck"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "bus.txt: paper stuck"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "do": "run",
+          "args": [
+            "blank.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 6 jobs waiting\nRing 2: printing\nblank.txt: 0 sheets"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "news-for-tenzin",
+      "hidden": true,
+      "title": {
+        "en": "When Tenzin hears of it",
+        "hg": "Tenzin ko kab pata chalta hai"
+      },
+      "files": {
+        "print.js": "import { ring } from \"./printer.js\";\nimport { tryAgain } from \"./retry.js\";\n\nconst [page] = process.argv.slice(2);\nlet calls = 0;\nlet when = \"at once\";\n\ntry {\n  await tryAgain(() => {\n    calls += 1;\n    if (calls === 3) setTimeout(() => (when = \"late\"), 25);\n    return ring(page);\n  });\n  console.log(\"Told nothing\");\n} catch (error) {\n  console.log(`Told ${when}: ${error.message}`);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "rooms.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Ring 1: busy, 9 jobs waiting\nRing 2: busy, 8 jobs waiting\nRing 3: busy, 7 jobs waiting\nTold at once: busy, 7 jobs waiting",
+          "say": {
+            "en": "After the third busy ring, the error of that ring must go on to the caller at once.",
+            "hg": "Teesri busy ring ke baad usi ring ka error turant caller ko jaana chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-laundry-old-scale",
+    "web-blocks-dinner-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office ka printer busy hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki ring fail hone ke baad kya hona chahiye: kaun se failures par turant rukna hai, aur kin par ek aur ring jaani hai?",
+        "Zyada se zyada 3 rounds ka loop, uske andar try aur catch. Failure catch ko tabhi dikhta hai jab program job ka intezaar try ke andar hi kare.",
+        "catch me wahi error dobara throw karo agar uska code BUSY nahi hai ya ye teesra round tha. Warna node:timers/promises wale setTimeout se 50 ms ruko, aur loop ko ghoomne do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

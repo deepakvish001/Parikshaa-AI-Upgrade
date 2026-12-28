@@ -1,0 +1,337 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pin-code-desk-tests",
+  "version": 1,
+  "title": "Tests for the pin code desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "testing",
+      "node"
+    ],
+    "patterns": [
+      "testing-errors"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own pin code desk, error codes, planted bugs, checks and editorial; the common idea of testing thrown errors and rejected promises is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "First tests",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For every test ask: if the code did nothing at all here, or gave an ordinary answer, would this test turn red?",
+    "assert has one function for code that throws and another for a promise that rejects. Both can also be told which error you expect.",
+    "Give assert.throws a function that makes the call. In an async test, await assert.rejects, and await the branch before you compare it. Expect the code each time, and nothing about the message."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "pin-desk-test.js",
+    "start": "node pin-desk-test.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pin-desk-test.js",
+        "content": {
+          "$file": "start/pin-desk-test.js"
+        }
+      },
+      {
+        "path": "pin-desk.js",
+        "content": {
+          "$file": "start/pin-desk.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pin-desk-test.js",
+      "content": {
+        "$file": "reference/pin-desk-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "try-without-fail",
+      "why": "Compares the code inside catch, so nothing is compared when the promise does not reject.",
+      "files": [
+        {
+          "path": "pin-desk-test.js",
+          "content": {
+            "$file": "wrong/try-without-fail/pin-desk-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "promise-not-awaited",
+      "why": "Gives the promise itself to assert.ok, and a promise is always true.",
+      "files": [
+        {
+          "path": "pin-desk-test.js",
+          "content": {
+            "$file": "wrong/promise-not-awaited/pin-desk-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-error",
+      "why": "Is content with any rejection and does not look at its code.",
+      "files": [
+        {
+          "path": "pin-desk-test.js",
+          "content": {
+            "$file": "wrong/any-error/pin-desk-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-words",
+      "why": "Compares the message of the error, which the rules do not promise.",
+      "files": [
+        {
+          "path": "pin-desk-test.js",
+          "content": {
+            "$file": "wrong/exact-words/pin-desk-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "right-code",
+      "hidden": false,
+      "title": {
+        "en": "Green with the right pin-desk.js",
+        "hg": "Sahi pin-desk.js ke saath green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red, and this code keeps every rule. Read which test failed, and compare what it expects with the rules.",
+            "hg": "Tumhare tests red ho gaye, jabki ye code har rule maanta hai. Dekho kaunsa test fail hua, aur uski ummeed ko rules se milao."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": false,
+      "title": {
+        "en": "Red when cleanPin gives null for a wrong text",
+        "hg": "Red, jab cleanPin galat text par null deta hai"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^[1-9]\\d{5}$/.test(pin)) return null;\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = await lookUp(pin);\n  if (branch === undefined) throw new PinError(\"NO_BRANCH\", `no branch for ${pin}`);\n  return branch;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy cleanPin gives null and never throws, and your tests stayed green. A test must fail when the error does not come.",
+            "hg": "Is copy me cleanPin null deta hai aur kabhi throw nahi karta, aur tumhare tests green rahe. Error na aaye to test fail hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": false,
+      "title": {
+        "en": "Red when 781001 is not refused",
+        "hg": "Red, jab 781001 ko mana nahi kiya jaata"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^[1-9]\\d{5}$/.test(pin)) throw new PinError(\"BAD_PIN\", `\"${text}\" is not a pin code`);\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = lookUp(pin);\n  if (branch === undefined) throw new PinError(\"NO_BRANCH\", `no branch for ${pin}`);\n  return branch;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy findBranch resolves to undefined for a pin code without a branch, and your tests stayed green. A test must fail when the promise does not reject.",
+            "hg": "Is copy me bina branch wale pin code par findBranch undefined par resolve hota hai, aur tumhare tests green rahe. Promise reject na ho to test fail hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-code",
+      "hidden": true,
+      "title": {
+        "en": "The same rules, written in another way",
+        "hg": "Wahi rules, doosre tareeke se likhe hue"
+      },
+      "files": {
+        "pin-desk.js": "const register = { 452001: \"Rajwada\", 462001: \"New Market\" };\n\nfunction refuse(code) {\n  return Object.assign(new TypeError(`The desk says no (${code})`), { code, at: \"pin desk\" });\n}\n\nexport function cleanPin(text) {\n  const digits = text.split(\" \").join(\"\");\n  const right = digits.length === 6 && digits[0] !== \"0\" && [...digits].every((c) => c >= \"0\" && c <= \"9\");\n  if (!right) throw refuse(\"BAD_PIN\");\n  return digits;\n}\n\nexport function findBranch(text) {\n  return new Promise((resolve, reject) => {\n    const pin = cleanPin(text);\n    setTimeout(() => {\n      if (Object.hasOwn(register, pin)) resolve(register[pin]);\n      else reject(refuse(\"NO_BRANCH\"));\n    }, 5);\n  });\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red on code that keeps every rule but is written in another way. Compare only what the rules promise.",
+            "hg": "Tumhare tests aise code par red hue jo har rule maanta hai, bas doosre tareeke se likha hai. Sirf wahi compare karo jo rules me likha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^[1-9]\\d{5}$/.test(pin)) throw new PinError(\"BAD_PIN\", `\"${text}\" is not a pin code`);\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = await lookUp(pin);\n  if (branch === undefined) throw new PinError(\"BAD_PIN\", `no branch for ${pin}`);\n  return branch;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the table of findBranch.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? findBranch ki table dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^[1-9]\\d{5}$/.test(pin)) throw new Error(`\"${text}\" is not a pin code`);\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = await lookUp(pin);\n  if (branch === undefined) throw new PinError(\"NO_BRANCH\", `no branch for ${pin}`);\n  return branch;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what the rules promise about an error.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Dekho ki rules error ke baare me kya pakka batate hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-e",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^\\d{6}$/.test(pin)) throw new PinError(\"BAD_PIN\", `\"${text}\" is not a pin code`);\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = await lookUp(pin);\n  if (branch === undefined) throw new PinError(\"NO_BRANCH\", `no branch for ${pin}`);\n  return branch;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what makes a text a pin code.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Dekho ki text pin code kab hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-f",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pin-desk.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\nconst branches = new Map([\n  [\"462001\", \"New Market\"],\n  [\"452001\", \"Rajwada\"],\n]);\n\nclass PinError extends Error {\n  constructor(code, message) {\n    super(message);\n    this.code = code;\n  }\n}\n\nexport function cleanPin(text) {\n  const pin = text.replaceAll(\" \", \"\");\n  if (!/^[1-9]\\d{5}$/.test(pin)) throw new PinError(\"BAD_PIN\", `\"${text}\" is not a pin code`);\n  return pin;\n}\n\nasync function lookUp(pin) {\n  await wait(20);\n  return branches.get(pin);\n}\n\nexport async function findBranch(text) {\n  const pin = cleanPin(text);\n  const branch = await lookUp(pin);\n  if (branch === undefined) throw new PinError(\"NO_BRANCH\", `no branch for ${pin}`);\n  return pin;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the table of findBranch.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? findBranch ki table dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-van-loading-tests",
+    "web-parcel-shelf-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pin code desk ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har test ke liye poocho: agar code yahan kuch na kare, ya koi aam jawab de de, to kya ye test red hoga?",
+        "assert me ek function throw karne wale code ke liye hai aur doosra reject hone wale promise ke liye. Dono ko bata sakte ho ki kaunsa error chahiye.",
+        "assert.throws ko ek function do jo call kare. Async test me assert.rejects ko await karo, aur compare karne se pehle branch ko await karo. Har baar code ki ummeed likho, message ke baare me kuch nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

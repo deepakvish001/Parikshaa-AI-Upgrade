@@ -8,11 +8,24 @@ export type FromFrame =
   /** An uncaught error of the page's own script. */
   | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
   | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
-  /** A link to another page of the project. */
-  | { readonly kind: "open"; readonly path: string };
+  /** A link to another page of the project, and what goes there with it. */
+  | { readonly kind: "open"; readonly path: string; readonly arrive: Arrival }
+  /** The page would have gone somewhere: for the check `stays`. */
+  | { readonly kind: "left"; readonly how: "form" | "link" | "script" | "window"; readonly to: string };
+
+type Kept = readonly (readonly [string, string])[];
+/** What a browser takes from one page of a site to the next: the end of the address (`?…#…`), and both storages. */
+export interface Arrival {
+  readonly at: string;
+  readonly local: Kept;
+  readonly session: Kept;
+}
 
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
+
+/** Set on a field where a browser would match `:user-invalid` or `:user-valid`; build.ts lets the page's sheets see it. */
+export const USED = "data-parikshaa-used";
 
 export interface ShimSetup {
   readonly id: string;
@@ -21,6 +34,14 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
+  /** A check's page, not the live preview. */
+  readonly check: boolean;
+  /** Where the page was opened from another: null for the first. */
+  readonly arrive: Arrival | null;
+  /** The mark of a field its user has been through (`USED`). */
+  readonly used: string;
+  /** Our own modules' addresses (React): never named to the learner as a file. */
+  readonly kit: readonly string[];
 }
 
 /**
@@ -30,13 +51,14 @@ export interface ShimSetup {
  * console says, answers a check's questions through the probe, and stops a loop that never ends. It protects nothing:
  * the sandbox, the frame's own policy and Studio's checks on each message do that, whatever this page does to it.
  */
-export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProbeAnswer, blobs: Readonly<Record<string, string>>): void {
+export function previewShim(setup: ShimSetup, probe: ((op: WebProbeOp) => WebProbeAnswer) | null, blobs: Readonly<Record<string, string>>): void {
   const studio = window.parent;
   const post = studio.postMessage.bind(studio);
   const later = window.setTimeout.bind(window);
+  const frames = window.requestAnimationFrame.bind(window);
   const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
   const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
-  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? url);
+  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? (setup.kit.includes(url) ? "react" : url));
 
   let logs = 0;
   const log = (level: string, text: string): void => {
@@ -118,9 +140,20 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     },
   });
 
-  // No storage in the sandbox (reading it throws): one that lasts this load.
-  const storage = (): Storage => {
-    const kept = new Map<string, string>();
+  // The address the link named. A history entry, not `location.hash`: a page that opens with one hears no hashchange.
+  if (setup.arrive !== null && setup.arrive.at !== "") {
+    try {
+      history.replaceState(null, "", setup.arrive.at);
+    } catch {
+      // A browser that lets a sandboxed page change nothing but the part after `#`.
+      location.hash = setup.arrive.at.replace(/^[^#]*/, "");
+    }
+  }
+
+  // No storage in the sandbox (reading it throws): one that lasts from page to page of the project, until the page is made afresh.
+  const local = new Map<string, string>(setup.arrive?.local);
+  const session = new Map<string, string>(setup.arrive?.session);
+  const storage = (kept: Map<string, string>): Storage => {
     const api = {
       getItem: (k: string) => kept.get(String(k)) ?? null,
       setItem: (k: string, v: string) => void kept.set(String(k), String(v)),
@@ -137,7 +170,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       getOwnPropertyDescriptor: (_t, k) => (kept.has(String(k)) ? { value: kept.get(String(k)), enumerable: true, configurable: true, writable: true } : undefined),
     });
   };
-  for (const name of ["localStorage", "sessionStorage"]) Object.defineProperty(window, name, { value: storage(), configurable: true });
+  Object.defineProperty(window, "localStorage", { value: storage(local), configurable: true });
+  Object.defineProperty(window, "sessionStorage", { value: storage(session), configurable: true });
 
   window.alert = (text?: unknown) => log("info", `alert: ${String(text ?? "")}`);
   window.confirm = (text?: string) => (log("info", `confirm: ${String(text ?? "")} (the preview answers OK)`), true);
@@ -151,22 +185,37 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     return () => stopped || event.defaultPrevented;
   };
   // The sandbox refuses a form before its submit event is made, so the page would never hear it: made here instead.
+  const mark = (field: Element) => field.setAttribute(setup.used, "");
+  // A check's typing says `change` as a field is left; a hand's marks the field by itself.
+  window.addEventListener("change", (event) => !event.isTrusted && event.target instanceof Element && event.target.matches("input, select, textarea") && mark(event.target), true);
+  window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
+  const sent = (form: HTMLFormElement, by: HTMLElement | null) => tell({ kind: "left", how: "form", to: by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "" });
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
+    // A browser calls every field used once its form is asked to go, checked or not.
+    for (const field of [...form.elements]) mark(field);
     const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
-    if (!free && !form.reportValidity()) return;
+    if (!free) {
+      // `minlength` speaks only of what a hand has typed, and a check's typing is a script's: held here in its place.
+      const short = ([...form.elements] as HTMLInputElement[]).filter((el) => el.minLength > 0 && el.type !== "number" && el.value !== "" && el.value.length < el.minLength && el.validity.valid && el.willValidate);
+      for (const el of short) el.setCustomValidity(`Please use at least ${el.minLength} characters.`);
+      const fine = form.reportValidity();
+      for (const el of short) el.setCustomValidity("");
+      if (!fine) return;
+    }
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
-    if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
-    else log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+    if (method === "dialog") form.closest("dialog")?.close(by?.getAttribute("value") ?? undefined);
+    else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
   HTMLFormElement.prototype.requestSubmit = function (by) {
     submit(this, by ?? null, now());
   };
   HTMLFormElement.prototype.submit = function () {
+    sent(this, null);
     log("info", `The form would be sent now (${(this.getAttribute("method") ?? "get").toUpperCase()} ${this.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener(
@@ -178,7 +227,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       if (button !== null && /^(submit|image)$/.test(button.type) && button.form !== null && !button.disabled) {
         const stopped = watched(event);
         const form = button.form;
-        later(() => stopped() || submit(form, button, asked), 0);
+        // As a browser: a button the page has disabled meanwhile sends nothing, so a double click does not send twice.
+        later(() => stopped() || button.disabled || submit(form, button, asked), 0);
         return;
       }
       const link = at?.closest<HTMLAnchorElement>("a[href]") ?? null;
@@ -186,12 +236,33 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       const href = (link.getAttribute("href") ?? "").trim();
       if (href.startsWith("#") || /^javascript:/i.test(href)) return;
       Event.prototype.preventDefault.call(event);
+      // Whether the page stopped it itself: by the method, or by an `onclick` that returns false.
       let own = false;
       Object.defineProperty(event, "preventDefault", { value: () => (own = true), configurable: true });
+      Object.defineProperty(event, "defaultPrevented", { get: () => own, configurable: true });
+      const handlers: (() => void)[] = [];
+      for (const node of event.composedPath() as HTMLElement[]) {
+        const was = node.onclick;
+        if (typeof was !== "function") continue;
+        const now = function (this: HTMLElement, e: PointerEvent): unknown {
+          const said: unknown = was.call(this, e);
+          if (said === false) own = true;
+          return said;
+        } as typeof was;
+        node.onclick = now;
+        handlers.push(() => node.onclick === now && (node.onclick = was));
+      }
       later(() => {
+        for (const back of handlers) back();
         if (own) return;
         const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
-        if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
+        const at = /[?#].*$/.exec(href)?.[0] ?? "";
+        // To a place on this same page: a browser stays, and says `hashchange`.
+        if (path === setup.entry && at.startsWith("#") && location.search === "" && link.target !== "_blank") return void (location.hash = at);
+        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
+        if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path, arrive: { at, local: [...local], session: [...session] } });
+        // In a check the page is left for good, as it is on the judge; the live preview only says so.
+        else if (setup.check && link.target !== "_blank") document.documentElement.replaceChildren();
         else log("info", `The link would open ${href}. The preview stays on this page.`);
       }, 0);
     },
@@ -205,6 +276,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       const form = field.form;
       // With a submit button the browser clicks it itself.
       if ([...form.elements].some((el) => /^(submit|image)$/.test((el as HTMLButtonElement).type))) return;
+      // Without one, Enter sends a form of a single field alone.
+      if ([...form.elements].filter((el) => el instanceof HTMLInputElement && /^(text|search|tel|url|email|password|date|month|week|time|datetime-local|number)$/.test(el.type)).length > 1) return;
       const stopped = watched(event);
       const asked = now();
       later(() => stopped() || submit(form, null, asked), 0);
@@ -229,10 +302,18 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     if (event.source !== studio || typeof ask !== "object" || ask === null || ask.p !== setup.id) return;
     event.stopImmediatePropagation();
     if (ask.kind === "ping") tell({ kind: "pong", n: ask.n });
-    if (ask.kind === "ask" && ask.op !== undefined) {
+    if (ask.kind === "ask" && ask.op !== undefined && probe !== null) {
       const answer = probe(ask.op);
       // A picture's or a sheet's address as the file says it, not as this frame loads it.
-      tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
+      const say = () => tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
+      // After what a deed brings about here (a form sent, a link followed, both a moment later): or the next deed would be asked of a page already left.
+      // And after a frame: no hand is faster, and what the browser itself has queued (a dialog's `close`) comes first.
+      if (ask.op.op === "act") {
+        let done = false;
+        const once = () => done || ((done = true), say());
+        frames(() => later(once, 0));
+        later(once, 100);
+      } else say();
     }
   });
   window.addEventListener("load", () => tell({ kind: "loaded" }));

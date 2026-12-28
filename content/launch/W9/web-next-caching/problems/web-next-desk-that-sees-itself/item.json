@@ -1,0 +1,589 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-desk-that-sees-itself",
+  "version": 1,
+  "title": "Saved, but where is it?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "caching",
+      "forms"
+    ],
+    "patterns": [
+      "unstable-cache",
+      "update-tag",
+      "revalidate-path-layout"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/desk/actions.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/desk/actions.ts",
+        "content": {
+          "$file": "start/app/desk/actions.ts"
+        }
+      },
+      {
+        "path": "app/desk/page.tsx",
+        "content": {
+          "$file": "start/app/desk/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/camp-list.tsx",
+        "content": {
+          "$file": "start/components/camp-list.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/rules/page.tsx",
+        "content": {
+          "$file": "start/app/rules/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/book.ts",
+        "content": {
+          "$file": "start/lib/book.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/camp-list.tsx",
+      "content": {
+        "$file": "reference/components/camp-list.tsx"
+      }
+    },
+    {
+      "path": "app/desk/actions.ts",
+      "content": {
+        "$file": "reference/app/desk/actions.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tag-forgotten",
+      "why": "The action says that \"camps\" is old, and no kept answer carries that tag. Nothing changes, and nothing complains.",
+      "files": [
+        {
+          "path": "components/camp-list.tsx",
+          "content": {
+            "$file": "wrong/tag-forgotten/components/camp-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-change-later",
+      "why": "Marks the list as old but still good to show. The person who moved the camp sees the old day and moves it again.",
+      "files": [
+        {
+          "path": "app/desk/actions.ts",
+          "content": {
+            "$file": "wrong/own-change-later/app/desk/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-is-not-all",
+      "why": "Takes \"/\" for the whole site. Without the second argument it is the home page alone.",
+      "files": [
+        {
+          "path": "app/desk/actions.ts",
+          "content": {
+            "$file": "wrong/home-is-not-all/app/desk/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everything-each-time",
+      "why": "Has the whole site drawn again when a camp is moved, the rules too, which have no camp in them.",
+      "files": [
+        {
+          "path": "app/desk/actions.ts",
+          "content": {
+            "$file": "wrong/everything-each-time/app/desk/actions.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "move",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The desk sees its own change at once",
+        "hg": "Desk apna badlav turant dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Camp"
+          },
+          "value": "nashik"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New day"
+          },
+          "text": "24 January",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Nashik: 24 January",
+            "Alibag: 17 January"
+          ]
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "visitors",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The next visitor of the home page sees it too",
+        "hg": "Home page ka agla visitor bhi use dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Camp"
+          },
+          "value": "alibag"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New day"
+          },
+          "text": "31 January",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Alibag: 31 January"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Alibag: 31 January"
+        },
+        {
+          "expect": "body",
+          "lacks": "17 January"
+        }
+      ]
+    },
+    {
+      "id": "helpline",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The new helpline is on the desk and on the home page",
+        "hg": "Naya helpline desk par aur home page par hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpline"
+          },
+          "text": "1800 555 000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "header"
+          },
+          "is": "Raktdaan Camp, helpline 1800 555 000"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "helpline 1800 555 000"
+        }
+      ]
+    },
+    {
+      "id": "everywhere",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The new helpline is on every page, by a link and from the address bar",
+        "hg": "Naya helpline har page par hai, link se bhi aur address bar se bhi"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/rules"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "header"
+          },
+          "is": "Raktdaan Camp, helpline 1800 200 104"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "The desk"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Helpline"
+          },
+          "text": "1800 111 222",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "header"
+          },
+          "is": "Raktdaan Camp, helpline 1800 111 222"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Before you come"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Before you come"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "header"
+          },
+          "is": "Raktdaan Camp, helpline 1800 111 222"
+        },
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "expect": "body",
+          "has": "helpline 1800 111 222"
+        },
+        {
+          "expect": "body",
+          "lacks": "1800 200 104"
+        }
+      ]
+    },
+    {
+      "id": "no-more",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Moving a camp leaves the rules alone",
+        "hg": "Camp ka din badalne se rules nahi chhede jaate"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Camp"
+          },
+          "value": "nashik"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New day"
+          },
+          "text": "7 February",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Nashik: 7 February"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "do": "request",
+          "path": "/rules"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "at": "$.rules",
+          "is": 0,
+          "say": {
+            "en": "The rules have no camp in them, and still their page was drawn again.",
+            "hg": "Rules me koi camp nahi hai, phir bhi unka page dobara bana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two changes, one after the other",
+        "hg": "Ek ke baad ek, do badlav"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/desk"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Camp"
+          },
+          "value": "nashik"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New day"
+          },
+          "text": "1 March",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Nashik: 1 March"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Camp"
+          },
+          "value": "alibag"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New day"
+          },
+          "text": "8 March",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Nashik: 1 March",
+            "Alibag: 8 March"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Nashik: 1 March",
+            "Alibag: 8 March"
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Ask of each change: where does it show, and who must see it first? An action can speak of a kept answer only when that answer carries a tag.",
+    "The mark that is set now says that the old list may be shown once more. Actions have a function for the person who has just saved and must see it.",
+    "The number is not in a page but in the layout around all pages. The function for paths takes a second word that says so."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Save to hua, par dikhta kahan hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har badlav ke liye poochho: ye kahan dikhta hai, aur ise sabse pehle kisko dikhna chahiye? Action rakhe hue jawab ki baat tabhi kar sakta hai jab uspar tag ho.",
+        "Abhi jo mark lagta hai wo kehta hai ki purani list ek baar aur dikh sakti hai. Actions ke paas us insaan ke liye ek function hai jisne abhi save kiya aur jise wo dikhna hi chahiye.",
+        "Number page me nahi, saare pages ke aas-paas ke layout me hai. Paths wala function ek doosra shabd leta hai jo yahi kehta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

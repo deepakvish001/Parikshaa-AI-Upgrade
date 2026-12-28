@@ -1,0 +1,685 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-order-form",
+  "version": 1,
+  "title": "Orders from a plain page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "request-body",
+      "forms"
+    ],
+    "patterns": [
+      "urlencoded-body",
+      "text-to-values",
+      "redirect-after-post"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, API, checks and editorial; the common ideas of reading a form's body and of 303 after a POST are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Bodies: make, change, delete",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `req.body` for the example. It stays `undefined`: which reader does this kind of body need?",
+    "Every value of a form is text. Look at `extras` in the log when one box is ticked, when two are, and when none is. The order must hold a list each time.",
+    "Use `express.urlencoded()`. Test the text of `rotis` for digits before you make it a number, compare `spicy` with `on`, wrap `extras` into a list, and answer with `res.redirect` and 303."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "order.html",
+        "content": {
+          "$file": "start/order.html"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-extra-is-text",
+      "why": "Keeps `extras` as it comes, so a single extra is a text and not a list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-extra-is-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tick-stays-text",
+      "why": "Keeps the word `on` for a ticked box in place of `true`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tick-stays-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-zero",
+      "why": "Checks only with `Number`, so an empty field becomes an order for 0 rotis.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-zero/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-refused",
+      "why": "Takes 0 for a missing number, so an order without rotis is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-refused/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-extra",
+      "hidden": false,
+      "title": {
+        "en": "The example: spicy, with papad",
+        "hg": "Example: teekha, papad ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Asha+Kelkar&rotis=4&spicy=on&extras=papad"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Asha Kelkar",
+            "rotis": 4,
+            "spicy": true,
+            "extras": [
+              "papad"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-ticked",
+      "hidden": false,
+      "title": {
+        "en": "No box is ticked",
+        "hg": "Koi box tick nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Imtiaz+Pathan&rotis=6"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Imtiaz Pathan",
+            "rotis": 6,
+            "spicy": false,
+            "extras": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-extras",
+      "hidden": false,
+      "title": {
+        "en": "Two extras are ticked",
+        "hg": "Do extras tick hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Leela+Rao&rotis=3&extras=papad&extras=curd"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Leela Rao",
+            "rotis": 3,
+            "spicy": false,
+            "extras": [
+              "papad",
+              "curd"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rotis-left-empty",
+      "hidden": false,
+      "title": {
+        "en": "The rotis are left empty, then the form is sent again",
+        "hg": "Rotis khaali chhodi, phir form dobara bheja"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip+Kamble&rotis=&extras=achar"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write the rotis as a number"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip+Kamble&rotis=5&extras=achar"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Dilip Kamble",
+            "rotis": 5,
+            "spicy": false,
+            "extras": [
+              "achar"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-digits",
+      "hidden": true,
+      "title": {
+        "en": "Rotis written in other ways",
+        "hg": "Rotis kisi aur tarah likhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip&rotis=four"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write the rotis as a number"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip&rotis=4.5"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write the rotis as a number"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip&rotis=-2"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write the rotis as a number"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip&rotis=1e1"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Write the rotis as a number"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Dilip&rotis=10"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Dilip",
+            "rotis": 10,
+            "spicy": false,
+            "extras": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-rice",
+      "hidden": true,
+      "title": {
+        "en": "0 rotis, and a name with & and + in it",
+        "hg": "0 rotis, aur naam me & aur +"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Ren%C3%A9e+%26+Omkar+%2B1&rotis=0&spicy=on"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Renée & Omkar +1",
+            "rotis": 0,
+            "spicy": true,
+            "extras": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-busy-hour",
+      "hidden": true,
+      "title": {
+        "en": "Three orders one after another",
+        "hg": "Ek ke baad ek teen order"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Order a tiffin"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Asha&rotis=2&extras=curd&extras=achar&extras=papad"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "extras=curd&rotis=12&name=Bharat"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/2"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "name=Chitra&spicy=on&rotis=1"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/orders/3"
+        },
+        {
+          "do": "request",
+          "path": "/orders/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Bharat",
+            "rotis": 12,
+            "spicy": false,
+            "extras": [
+              "curd"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Asha",
+            "rotis": 2,
+            "spicy": false,
+            "extras": [
+              "curd",
+              "achar",
+              "papad"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Chitra",
+            "rotis": 1,
+            "spicy": true,
+            "extras": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/4"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Seedhe page se order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Example ke liye `req.body` print karo. Wo `undefined` hi rehta hai: is tarah ki body ko kaun sa reader chahiye?",
+        "Form ki har value text hoti hai. Log me `extras` ko dekho jab ek box tick ho, jab do hon, aur jab ek bhi na ho. Order me har baar list honi chahiye.",
+        "`express.urlencoded()` use karo. `rotis` ko number banane se pehle uske text me digits check karo, `spicy` ko `on` se compare karo, `extras` ko list me rakho, aur `res.redirect` ke saath 303 do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

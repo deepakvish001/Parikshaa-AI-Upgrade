@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-scanned-pages-few-hands",
+  "version": 1,
+  "title": "Scanned pages and three hands",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "node",
+      "threads"
+    ],
+    "patterns": [
+      "worker-pool",
+      "transfer-list"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, scanner, page reader, files, checks and editorial; the common idea of a small pool of worker threads is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Workers and child processes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not think of eight pages, think of one hand: it takes a page, waits for the answer, writes it down, takes the next. If this is one function, how often do you have to call it?",
+    "Take the next place and move the counter on before the first await, and write the result at that place, not at the end of the list. The bytes of the whole order you must add up before anything is handed over.",
+    "postMessage takes a list as its second argument: put the buffer of the dots into it. once from node:events waits for \"message\" and is rejected by \"error\"; after that, forget the hand and hire another only when you have a page for it. At the end call terminate."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "scan.js",
+    "start": "node scan.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pool.js",
+        "content": {
+          "$file": "start/pool.js"
+        }
+      },
+      {
+        "path": "scan.js",
+        "content": {
+          "$file": "start/scan.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hands.js",
+        "content": {
+          "$file": "start/hands.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hand.js",
+        "content": {
+          "$file": "start/hand.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "reader.js",
+        "content": {
+          "$file": "start/reader.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "scanner.js",
+        "content": {
+          "$file": "start/scanner.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "order.json",
+        "content": {
+          "$file": "start/order.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pool.js",
+      "content": {
+        "$file": "reference/pool.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "a-hand-for-each-page",
+      "why": "Hires a hand for every page, all at the same moment.",
+      "files": [
+        {
+          "path": "pool.js",
+          "content": {
+            "$file": "wrong/a-hand-for-each-page/pool.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-the-order-of-the-hands",
+      "why": "Adds each result at the end of the list as it comes, so a short page stands before a long one.",
+      "files": [
+        {
+          "path": "pool.js",
+          "content": {
+            "$file": "wrong/in-the-order-of-the-hands/pool.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copies-the-dots",
+      "why": "Sends the dots without a transfer list, so each page is copied and stays in memory twice.",
+      "files": [
+        {
+          "path": "pool.js",
+          "content": {
+            "$file": "wrong/copies-the-dots/pool.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-after-an-error",
+      "why": "Lets a hand's place stay empty after an error. When three pages are torn, nobody reads the rest.",
+      "files": [
+        {
+          "path": "pool.js",
+          "content": {
+            "$file": "wrong/nobody-after-an-error/pool.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "eight-pages",
+      "hidden": false,
+      "title": {
+        "en": "The eight pages of order.json",
+        "hg": "order.json ke aath pages"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: 90 lines\npage-2: 12 lines\npage-3: 31 lines\npage-4: 8 lines\npage-5: 25 lines\npage-6: 14 lines\npage-7: 40 lines\npage-8: 5 lines\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands at once: 3",
+          "say": {
+            "en": "Three hands should be at work at once: not more, not fewer.",
+            "hg": "Teen hands ek saath kaam par hone chahiye: na zyada, na kam."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands hired: 3",
+          "say": {
+            "en": "Three hands are enough for the whole order. A free hand takes the next page.",
+            "hg": "Poore order ke liye teen hands kaafi hain. Khaali hand agla page leta hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Pages handed over: 8",
+          "say": {
+            "en": "Some dots are still in our own memory. They were copied to the worker, not handed over.",
+            "hg": "Kuch dots abhi bhi hamari memory me hain. Worker ko unki copy gayi, wo saunpe nahi gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-torn-page",
+      "hidden": false,
+      "files": {
+        "order.json": "[\n  {\n    \"name\": \"page-1\",\n    \"lines\": 30\n  },\n  {\n    \"name\": \"page-2\",\n    \"lines\": 22,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-3\",\n    \"lines\": 18,\n    \"tilt\": 5\n  },\n  {\n    \"name\": \"page-4\",\n    \"lines\": 9\n  },\n  {\n    \"name\": \"page-5\",\n    \"lines\": 27\n  }\n]"
+      },
+      "title": {
+        "en": "One page is torn, the others are read",
+        "hg": "Ek page phata hai, baaki padhe jaate hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: 30 lines\npage-2: the page is torn\npage-3: 18 lines\npage-4: 9 lines\npage-5: 27 lines\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands at once: 3",
+          "say": {
+            "en": "Three hands should be at work at once: not more, not fewer.",
+            "hg": "Teen hands ek saath kaam par hone chahiye: na zyada, na kam."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Pages handed over: 5",
+          "say": {
+            "en": "Some dots are still in our own memory. They were copied to the worker, not handed over.",
+            "hg": "Kuch dots abhi bhi hamari memory me hain. Worker ko unki copy gayi, wo saunpe nahi gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "a-small-order",
+      "hidden": false,
+      "files": {
+        "order.json": "[\n  {\n    \"name\": \"page-1\",\n    \"lines\": 6\n  },\n  {\n    \"name\": \"page-2\",\n    \"lines\": 11,\n    \"tilt\": 3\n  },\n  {\n    \"name\": \"page-3\",\n    \"lines\": 4\n  }\n]"
+      },
+      "title": {
+        "en": "Nobody is hired for a small order",
+        "hg": "Chhote order ke liye koi hire nahi hota"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: 6 lines\npage-2: 11 lines\npage-3: 4 lines\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands hired: 0",
+          "say": {
+            "en": "The whole order has fewer than 100,000 bytes, and still a hand was hired.",
+            "hg": "Poore order me 100,000 bytes se kam hain, phir bhi ek hand hire hua."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "many-torn-pages",
+      "hidden": true,
+      "files": {
+        "order.json": "[\n  {\n    \"name\": \"page-1\",\n    \"lines\": 12,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-2\",\n    \"lines\": 20,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-3\",\n    \"lines\": 9,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-4\",\n    \"lines\": 35,\n    \"tilt\": -6\n  },\n  {\n    \"name\": \"page-5\",\n    \"lines\": 7,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-6\",\n    \"lines\": 16\n  },\n  {\n    \"name\": \"page-7\",\n    \"lines\": 28\n  },\n  {\n    \"name\": \"page-8\",\n    \"lines\": 10,\n    \"torn\": true\n  }\n]"
+      },
+      "title": {
+        "en": "More torn pages than hands",
+        "hg": "Hands se zyada phate pages"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: the page is torn\npage-2: the page is torn\npage-3: the page is torn\npage-4: 35 lines\npage-5: the page is torn\npage-6: 16 lines\npage-7: 28 lines\npage-8: the page is torn\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands at once: 3",
+          "say": {
+            "en": "Three hands should be at work at once: not more, not fewer.",
+            "hg": "Teen hands ek saath kaam par hone chahiye: na zyada, na kam."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Pages handed over: 8",
+          "say": {
+            "en": "Some dots are still in our own memory. They were copied to the worker, not handed over.",
+            "hg": "Kuch dots abhi bhi hamari memory me hain. Worker ko unki copy gayi, wo saunpe nahi gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "just-big-enough",
+      "hidden": true,
+      "files": {
+        "order.json": "[\n  {\n    \"name\": \"page-1\",\n    \"lines\": 33,\n    \"tilt\": 2\n  },\n  {\n    \"name\": \"page-2\",\n    \"lines\": 17\n  }\n]"
+      },
+      "title": {
+        "en": "Two pages, exactly 100,000 bytes",
+        "hg": "Do pages, poore 100,000 bytes"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: 33 lines\npage-2: 17 lines\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands hired: 2"
+        },
+        {
+          "expect": "output",
+          "has": "Pages handed over: 2",
+          "say": {
+            "en": "Some dots are still in our own memory. They were copied to the worker, not handed over.",
+            "hg": "Kuch dots abhi bhi hamari memory me hain. Worker ko unki copy gayi, wo saunpe nahi gaye."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "small-and-torn",
+      "hidden": true,
+      "files": {
+        "order.json": "[\n  {\n    \"name\": \"page-1\",\n    \"lines\": 20\n  },\n  {\n    \"name\": \"page-2\",\n    \"lines\": 15,\n    \"torn\": true\n  },\n  {\n    \"name\": \"page-3\",\n    \"lines\": 14,\n    \"tilt\": -3\n  }\n]"
+      },
+      "title": {
+        "en": "A torn page in a small order",
+        "hg": "Chhote order me phata page"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "has": "page-1: 20 lines\npage-2: the page is torn\npage-3: 14 lines\n"
+        },
+        {
+          "expect": "output",
+          "has": "Hands hired: 0",
+          "say": {
+            "en": "The whole order has fewer than 100,000 bytes, and still a hand was hired.",
+            "hg": "Poore order me 100,000 bytes se kam hain, phir bhi ek hand hire hua."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "Hands still here: 0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scan kiye pages aur teen hands",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aath pages mat socho, ek hand socho: wo page leta hai, jawab ka intezaar karta hai, use likhta hai, agla leta hai. Agar ye ek function hai, to use kitni baar call karna hoga?",
+        "Pehle await se pehle agli jagah lo aur counter badhao, aur result usi jagah likho, list ke end me nahi. Poore order ke bytes kuch bhi saunpne se pehle jodne honge.",
+        "postMessage ka doosra argument ek list hai: usme dots ka buffer daalo. node:events ka once \"message\" ka intezaar karta hai aur \"error\" par reject hota hai; uske baad us hand ko bhool jao aur naya tabhi hire karo jab uske liye page ho. End me terminate call karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

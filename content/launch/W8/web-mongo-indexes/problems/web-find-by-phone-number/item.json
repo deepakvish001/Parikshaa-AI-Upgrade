@@ -1,0 +1,890 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-find-by-phone-number",
+  "version": 1,
+  "title": "Which jobs has this customer?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "single-field-index",
+      "index-for-sort"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, data, screens, meter, checks and editorial; the common idea of an index on the field that is asked for is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open the two screens and then the meter. Which field does each question use to pick or to order its jobs?",
+    "A collection has a method that makes an index. You give it an object with the field's name and a direction, 1 for up or -1 for down.",
+    "A list sorted by phone does not help to find the newest job, so each question needs a list of its own. If an index changes nothing, compare its field name with the document, letter by letter."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "jobs": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "indexes.js",
+        "content": {
+          "$file": "start/indexes.js"
+        }
+      },
+      {
+        "path": "jobs.js",
+        "content": {
+          "$file": "start/jobs.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "indexes.js",
+      "content": {
+        "$file": "reference/indexes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-for-both",
+      "why": "Puts both fields into one index. It is sorted by phone first, so the newest jobs lie scattered all over it.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/one-for-both/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-name-nobody-has",
+      "why": "Makes the index on `phoneNumber`. MongoDB makes it without a word, and no question ever uses it.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/a-name-nobody-has/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-for-each-field",
+      "why": "Makes an index on every field to be safe. All screens are quick, and each new job is written into two lists that nobody reads.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/one-for-each-field/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-phone",
+      "why": "Helps the customer at the counter and forgets that an order needs an index as well.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/only-the-phone/indexes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "by-phone",
+      "hidden": false,
+      "title": {
+        "en": "The jobs of one phone, and no others looked at",
+        "hg": "Ek phone ke jobs, aur koi doosra nahi dekha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs?phone=9820010756"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0162",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-06-12T19:25:00.000Z"
+            },
+            {
+              "_id": "K-1084",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-12T15:15:00.000Z"
+            },
+            {
+              "_id": "K-0773",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-07-23T02:50:00.000Z"
+            },
+            {
+              "_id": "K-1095",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-13T08:40:00.000Z"
+            },
+            {
+              "_id": "K-0462",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-02T14:25:00.000Z"
+            },
+            {
+              "_id": "K-0784",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-23T20:15:00.000Z"
+            },
+            {
+              "_id": "K-0151",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Table fan",
+              "takenOn": "2025-06-12T02:00:00.000Z"
+            },
+            {
+              "_id": "K-0473",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Table fan",
+              "takenOn": "2025-07-03T07:50:00.000Z"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 8,
+          "say": {
+            "en": "The database looked at more jobs than this customer has.",
+            "hg": "Database ne is customer ke jobs se zyada jobs dekhe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "newest",
+      "hidden": false,
+      "title": {
+        "en": "The 10 newest, only 10 looked at",
+        "hg": "10 sabse naye, sirf 10 dekhe"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/newest"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-1200",
+              "phone": "9820011113",
+              "name": "Pema Lhamo",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-20T06:55:00.000Z"
+            },
+            {
+              "_id": "K-1199",
+              "phone": "9820011750",
+              "name": "Sudha Reddy",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-08-20T05:20:00.000Z"
+            },
+            {
+              "_id": "K-1198",
+              "phone": "9820010224",
+              "name": "Chetan Solanki",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-08-20T03:45:00.000Z"
+            },
+            {
+              "_id": "K-1197",
+              "phone": "9820010889",
+              "name": "Gurpreet Singh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-08-20T02:10:00.000Z"
+            },
+            {
+              "_id": "K-1196",
+              "phone": "9820011568",
+              "name": "Arjun Mahato",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-20T00:35:00.000Z"
+            },
+            {
+              "_id": "K-1195",
+              "phone": "9820010084",
+              "name": "Biren Hazarika",
+              "gadget": "Samsung M15",
+              "takenOn": "2025-08-19T23:00:00.000Z"
+            },
+            {
+              "_id": "K-1194",
+              "phone": "9820010791",
+              "name": "Chetan Solanki",
+              "gadget": "Table fan",
+              "takenOn": "2025-08-19T21:25:00.000Z"
+            },
+            {
+              "_id": "K-1193",
+              "phone": "9820011512",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-19T19:50:00.000Z"
+            },
+            {
+              "_id": "K-1192",
+              "phone": "9820010070",
+              "name": "Gurpreet Singh",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-08-19T18:15:00.000Z"
+            },
+            {
+              "_id": "K-1191",
+              "phone": "9820010819",
+              "name": "Farida Shaikh",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-08-19T16:40:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more than 10 jobs to find the newest 10.",
+            "hg": "Sabse naye 10 jobs ke liye database ne 10 se zyada jobs dekhe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-job",
+      "hidden": false,
+      "title": {
+        "en": "One job by its number",
+        "hg": "Ek job, apne number se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/K-0118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "K-0118",
+            "phone": "9820010035",
+            "name": "Chetan Solanki",
+            "gadget": "Hand blender",
+            "takenOn": "2025-06-09T21:45:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 1,
+          "say": {
+            "en": "One job by its _id made the database look at more than one.",
+            "hg": "Ek job uske _id se maanga, phir bhi database ne ek se zyada dekhe."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-job",
+      "hidden": true,
+      "title": {
+        "en": "A new job, and at most two indexes",
+        "hg": "Naya job, aur zyada se zyada do indexes"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-5001",
+            "phone": "9820010756",
+            "name": "Farida Shaikh",
+            "gadget": "Bajaj mixer",
+            "takenOn": "2026-03-04T05:10:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/jobs?phone=9820010756"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0162",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-06-12T19:25:00.000Z"
+            },
+            {
+              "_id": "K-1084",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-12T15:15:00.000Z"
+            },
+            {
+              "_id": "K-0773",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-07-23T02:50:00.000Z"
+            },
+            {
+              "_id": "K-1095",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-13T08:40:00.000Z"
+            },
+            {
+              "_id": "K-0462",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-02T14:25:00.000Z"
+            },
+            {
+              "_id": "K-0784",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-23T20:15:00.000Z"
+            },
+            {
+              "_id": "K-0151",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Table fan",
+              "takenOn": "2025-06-12T02:00:00.000Z"
+            },
+            {
+              "_id": "K-0473",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Table fan",
+              "takenOn": "2025-07-03T07:50:00.000Z"
+            },
+            {
+              "_id": "K-5001",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-03-04T05:10:00.000Z"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 9,
+          "say": {
+            "en": "The database looked at more jobs than this customer has.",
+            "hg": "Database ne is customer ke jobs se zyada jobs dekhe."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/newest"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-5001",
+              "phone": "9820010756",
+              "name": "Farida Shaikh",
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-03-04T05:10:00.000Z"
+            },
+            {
+              "_id": "K-1200",
+              "phone": "9820011113",
+              "name": "Pema Lhamo",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-20T06:55:00.000Z"
+            },
+            {
+              "_id": "K-1199",
+              "phone": "9820011750",
+              "name": "Sudha Reddy",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-08-20T05:20:00.000Z"
+            },
+            {
+              "_id": "K-1198",
+              "phone": "9820010224",
+              "name": "Chetan Solanki",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-08-20T03:45:00.000Z"
+            },
+            {
+              "_id": "K-1197",
+              "phone": "9820010889",
+              "name": "Gurpreet Singh",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-08-20T02:10:00.000Z"
+            },
+            {
+              "_id": "K-1196",
+              "phone": "9820011568",
+              "name": "Arjun Mahato",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-20T00:35:00.000Z"
+            },
+            {
+              "_id": "K-1195",
+              "phone": "9820010084",
+              "name": "Biren Hazarika",
+              "gadget": "Samsung M15",
+              "takenOn": "2025-08-19T23:00:00.000Z"
+            },
+            {
+              "_id": "K-1194",
+              "phone": "9820010791",
+              "name": "Chetan Solanki",
+              "gadget": "Table fan",
+              "takenOn": "2025-08-19T21:25:00.000Z"
+            },
+            {
+              "_id": "K-1193",
+              "phone": "9820011512",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-19T19:50:00.000Z"
+            },
+            {
+              "_id": "K-1192",
+              "phone": "9820010070",
+              "name": "Gurpreet Singh",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-08-19T18:15:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more than 10 jobs to find the newest 10.",
+            "hg": "Sabse naye 10 jobs ke liye database ne 10 se zyada jobs dekhe."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "type": "array"
+        },
+        {
+          "expect": "json",
+          "at": "$[2]",
+          "absent": true,
+          "say": {
+            "en": "There are more than two indexes besides the one on _id.",
+            "hg": "_id wale ke alawa do se zyada indexes hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-bigger-shop",
+      "hidden": true,
+      "title": {
+        "en": "A bigger shop, and a number that nobody has",
+        "hg": "Badi shop, aur ek number jo kisi ka nahi"
+      },
+      "env": {
+        "JOBS": "1900"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs?phone=9820011365"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0092",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-06-08T04:35:00.000Z"
+            },
+            {
+              "_id": "K-1776",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Samsung M15",
+              "takenOn": "2025-09-27T06:55:00.000Z"
+            },
+            {
+              "_id": "K-1465",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-09-06T18:30:00.000Z"
+            },
+            {
+              "_id": "K-1647",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-09-18T18:40:00.000Z"
+            },
+            {
+              "_id": "K-1154",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-17T06:05:00.000Z"
+            },
+            {
+              "_id": "K-1336",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Hand blender",
+              "takenOn": "2025-08-29T06:15:00.000Z"
+            },
+            {
+              "_id": "K-0843",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-07-27T17:40:00.000Z"
+            },
+            {
+              "_id": "K-1025",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-08-08T17:50:00.000Z"
+            },
+            {
+              "_id": "K-0532",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-07T05:15:00.000Z"
+            },
+            {
+              "_id": "K-0714",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-07-19T05:25:00.000Z"
+            },
+            {
+              "_id": "K-0221",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Table fan",
+              "takenOn": "2025-06-16T16:50:00.000Z"
+            },
+            {
+              "_id": "K-0403",
+              "phone": "9820011365",
+              "name": "Pema Lhamo",
+              "gadget": "Table fan",
+              "takenOn": "2025-06-28T17:00:00.000Z"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 12,
+          "say": {
+            "en": "The database looked at more jobs than this customer has.",
+            "hg": "Database ne is customer ke jobs se zyada jobs dekhe."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/newest"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-1900",
+              "phone": "9820011092",
+              "name": "Biren Hazarika",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-10-05T11:15:00.000Z"
+            },
+            {
+              "_id": "K-1899",
+              "phone": "9820010637",
+              "name": "Gurpreet Singh",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-10-05T09:40:00.000Z"
+            },
+            {
+              "_id": "K-1898",
+              "phone": "9820010196",
+              "name": "Gurpreet Singh",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-10-05T08:05:00.000Z"
+            },
+            {
+              "_id": "K-1897",
+              "phone": "9820011946",
+              "name": "Arjun Mahato",
+              "gadget": "Electric kettle",
+              "takenOn": "2025-10-05T06:30:00.000Z"
+            },
+            {
+              "_id": "K-1896",
+              "phone": "9820011533",
+              "name": "Biren Hazarika",
+              "gadget": "Hand blender",
+              "takenOn": "2025-10-05T04:55:00.000Z"
+            },
+            {
+              "_id": "K-1895",
+              "phone": "9820011134",
+              "name": "Farida Shaikh",
+              "gadget": "Samsung M15",
+              "takenOn": "2025-10-05T03:20:00.000Z"
+            },
+            {
+              "_id": "K-1894",
+              "phone": "9820010749",
+              "name": "Arjun Mahato",
+              "gadget": "Table fan",
+              "takenOn": "2025-10-05T01:45:00.000Z"
+            },
+            {
+              "_id": "K-1893",
+              "phone": "9820010378",
+              "name": "Farida Shaikh",
+              "gadget": "Nokia 105",
+              "takenOn": "2025-10-05T00:10:00.000Z"
+            },
+            {
+              "_id": "K-1892",
+              "phone": "9820010021",
+              "name": "Biren Hazarika",
+              "gadget": "Philips mixer",
+              "takenOn": "2025-10-04T22:35:00.000Z"
+            },
+            {
+              "_id": "K-1891",
+              "phone": "9820011855",
+              "name": "Nasreen Khan",
+              "gadget": "Redmi Note 13",
+              "takenOn": "2025-10-04T21:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more than 10 jobs to find the newest 10.",
+            "hg": "Sabse naye 10 jobs ke liye database ne 10 se zyada jobs dekhe."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs?phone=9000000001"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "The database looked at more jobs than this customer has.",
+            "hg": "Database ne is customer ke jobs se zyada jobs dekhe."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Is customer ke kaun se jobs hain?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono screens kholo aur phir meter dekho. Har sawaal apne jobs chunne ya order me lagane ke liye kaun si field use karta hai?",
+        "Collection ka ek method index banata hai. Use ek object do jisme field ka naam aur direction ho, 1 upar ke liye ya -1 neeche ke liye.",
+        "Phone se sorted list sabse naya job dhoondhne me madad nahi karti, isliye har sawaal ko apni list chahiye. Agar index se kuch nahi badla, to uski field ka naam document se milao, ek-ek akshar."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

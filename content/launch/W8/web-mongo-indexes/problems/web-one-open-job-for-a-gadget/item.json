@@ -1,0 +1,668 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-one-open-job-for-a-gadget",
+  "version": 1,
+  "title": "One open job for one gadget",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "partial-unique-index",
+      "ttl-index",
+      "duplicate-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, jobs, pickup codes, meter, checks and editorial; the common ideas of a rule for some documents only and of documents that expire are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Looking first and writing afterwards leaves a gap, and the second counter steps into it. Who can hold a rule for all counters at the same moment?",
+    "The rule is about open jobs only. An index can be told which documents it holds; then it knows nothing of the others. It is used for a question only if the question itself says that it wants just those.",
+    "For the codes there are two jobs: the database clears up, but late, and nobody may use an old code meanwhile. The field already says the moment of the end. How long after that moment should the sweep wait?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "jobs": [],
+      "codes": [
+        {
+          "_id": "4417",
+          "job": "K-0031",
+          "expiresAt": {
+            "$date": "2026-03-04T06:00:00Z"
+          }
+        },
+        {
+          "_id": "2086",
+          "job": "K-0301",
+          "expiresAt": {
+            "$date": "2099-01-01T00:00:00Z"
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "look.js",
+        "content": {
+          "$file": "start/look.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "far.js",
+        "content": {
+          "$file": "start/far.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "desk.js",
+      "content": {
+        "$file": "reference/desk.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "look-first",
+      "why": "Looks for an open job and then writes. All five requests look before the first one has written, so the gadget is taken in several times.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/look-first/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "serial-and-open",
+      "why": "Makes the pair of serial and open unique. That allows one open job, but also only one closed: the second time it cannot be closed.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/serial-and-open/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-the-sweep",
+      "why": "Leaves old codes to the database alone. Until the sweep comes, a code past its time still opens the shelf.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/trusts-the-sweep/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-an-hour-twice",
+      "why": "Writes the end into the document and gives the index half an hour as well, so a code stays for an hour.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/half-an-hour-twice/desk.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-open",
+      "hidden": false,
+      "title": {
+        "en": "A gadget that is here already",
+        "hg": "Gadget jo pehle se yahan hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1301",
+            "serial": "SN-9001",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "K-1301",
+            "serial": "SN-9001",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z",
+            "open": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1302",
+            "serial": "SN-9001",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1303",
+            "serial": "SN-0307",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1304",
+            "serial": "SN-0007",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "open": true
+          },
+          "count": 17
+        }
+      ]
+    },
+    {
+      "id": "open-list",
+      "hidden": false,
+      "title": {
+        "en": "The open jobs, and nothing else looked at",
+        "hg": "Open jobs, aur kuch nahi dekha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-0301",
+            "K-0305",
+            "K-0309",
+            "K-0313",
+            "K-0302",
+            "K-0306",
+            "K-0310",
+            "K-0314",
+            "K-0303",
+            "K-0307",
+            "K-0311",
+            "K-0315",
+            "K-0304",
+            "K-0308",
+            "K-0312"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-0301",
+            "serial": "SN-0301",
+            "gadget": "Redmi Note 13",
+            "takenOn": "2026-01-16T05:00:00.000Z",
+            "open": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 15,
+          "say": {
+            "en": "15 jobs are open. The list looked at more documents than that.",
+            "hg": "15 jobs open hain. List ne isse zyada documents dekhe."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "json",
+          "at": "$.largest",
+          "max": 15,
+          "say": {
+            "en": "15 jobs are open. An index on jobs holds more than those.",
+            "hg": "15 jobs open hain. jobs ka ek index isse zyada rakhta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "codes",
+      "hidden": false,
+      "title": {
+        "en": "A code, and what the sweep leaves",
+        "hg": "Ek code, aur sweep ke baad kya bachta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/codes",
+          "json": {
+            "code": "7350",
+            "job": "K-0304"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/codes/7350"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "job": "K-0304"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sweep?minutes=29"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            "2086",
+            "7350"
+          ],
+          "say": {
+            "en": "Codes 2086 and 7350 are still good in 29 minutes, 4417 is not. The sweep would leave others.",
+            "hg": "29 minute baad code 2086 aur 7350 chalte hain, 4417 nahi. Sweep se kuch aur hi bachega."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sweep?minutes=31"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            "2086"
+          ],
+          "say": {
+            "en": "In 31 minutes only code 2086 is still good. The sweep would leave others.",
+            "hg": "31 minute baad sirf code 2086 chalta hai. Sweep se kuch aur hi bachega."
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-press",
+      "hidden": true,
+      "title": {
+        "en": "Five times at the same moment; a code past its time",
+        "hg": "Ek hi pal me paanch baar; time nikla code"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/jobs",
+              "json": {
+                "_id": "K-1401",
+                "serial": "SN-0250",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-03-04T05:30:00.000Z"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/jobs",
+              "json": {
+                "_id": "K-1402",
+                "serial": "SN-0250",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-03-04T05:30:00.000Z"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/jobs",
+              "json": {
+                "_id": "K-1403",
+                "serial": "SN-0250",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-03-04T05:30:00.000Z"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/jobs",
+              "json": {
+                "_id": "K-1404",
+                "serial": "SN-0250",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-03-04T05:30:00.000Z"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/jobs",
+              "json": {
+                "_id": "K-1405",
+                "serial": "SN-0250",
+                "gadget": "Philips mixer",
+                "takenOn": "2026-03-04T05:30:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 4
+        },
+        {
+          "expect": "db",
+          "in": "jobs",
+          "find": {
+            "serial": "SN-0250",
+            "open": true
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/codes/4417"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/codes/2086"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "job": "K-0301"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/codes/1111"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/sweep?minutes=0"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            "2086"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comes-again",
+      "hidden": true,
+      "title": {
+        "en": "The same gadget, again and again",
+        "hg": "Wahi gadget, baar baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1501",
+            "serial": "SN-0012",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/K-1501/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "K-1501",
+            "serial": "SN-0012",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z",
+            "open": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1502",
+            "serial": "SN-0012",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/K-1502/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1503",
+            "serial": "SN-0012",
+            "gadget": "Philips mixer",
+            "takenOn": "2024-12-30T05:00:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-1504",
+            "serial": "SN-0012",
+            "gadget": "Philips mixer",
+            "takenOn": "2026-03-04T05:30:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/jobs/open"
+        },
+        {
+          "expect": "json",
+          "count": 16
+        },
+        {
+          "expect": "json",
+          "at": "$[0]._id",
+          "is": "K-1503"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/K-9999/close"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek gadget ka ek hi open job",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle dekhna aur baad me likhna beech me ek gap chhodta hai, aur doosra counter usi me ghus jaata hai. Ek hi pal me saare counters ke liye niyam kaun sambhal sakta hai?",
+        "Niyam sirf open jobs ka hai. Index ko bataya ja sakta hai ki wo kaun se documents rakhe; phir baaki ka use pata hi nahi hota. Kisi sawaal ke liye wo tabhi use hota hai jab sawaal khud kahe ki use bas wahi chahiye.",
+        "Codes ke do kaam hain: database safai karta hai, par der se, aur tab tak purana code koi use na kar paaye. Field pehle se khatam hone ka pal batati hai. Us pal ke kitni der baad sweep ko rukna chahiye?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,872 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-homestay-shared-tablet",
+  "version": 1,
+  "title": "The tablet at the reception",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "cookies",
+      "debugging"
+    ],
+    "patterns": [
+      "cookie-path",
+      "end-the-session"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the food first. In the Network tab, put the request that brings the bill beside the one that brings the orders. What does the first one carry that the second one does not?",
+    "A copy of the tablet still holds what it held at noon. So do as the copy does: note what the browser sends, sign out, and send the same again. Who still believes it?",
+    "The cookie is limited to one part of the site, so the browser never sends it to the kitchen. And Sign out only asks the browser to forget: the server must also strike that one sign-in, and no other, from its own list."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        }
+      },
+      {
+        "path": "guests.js",
+        "content": {
+          "$file": "start/guests.js"
+        }
+      },
+      {
+        "path": "routes/stay.js",
+        "content": {
+          "$file": "start/routes/stay.js"
+        }
+      },
+      {
+        "path": "routes/kitchen.js",
+        "content": {
+          "$file": "start/routes/kitchen.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/guests.json",
+        "content": {
+          "$file": "start/data/guests.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/menu.json",
+        "content": {
+          "$file": "start/data/menu.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sessions.js",
+      "content": {
+        "$file": "reference/sessions.js"
+      }
+    },
+    {
+      "path": "routes/stay.js",
+      "content": {
+        "$file": "reference/routes/stay.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-cookie",
+      "why": "Sends the cookie to the whole site, but Sign out still only clears the browser, so an old copy is let in.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/only-the-cookie/sessions.js"
+          }
+        },
+        {
+          "path": "routes/stay.js",
+          "content": {
+            "$file": "wrong/only-the-cookie/routes/stay.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-sign-out",
+      "why": "Ends the sign-in on the server, but the cookie still never reaches the kitchen.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/only-the-sign-out/sessions.js"
+          }
+        },
+        {
+          "path": "routes/stay.js",
+          "content": {
+            "$file": "wrong/only-the-sign-out/routes/stay.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-room-out",
+      "why": "Signing out on the tablet ends every sign-in of the room, the guest's own phone too.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/whole-room-out/sessions.js"
+          }
+        },
+        {
+          "path": "routes/stay.js",
+          "content": {
+            "$file": "wrong/whole-room-out/routes/stay.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-in-a-cookie",
+      "why": "Gives the kitchen a second cookie with the plain room number, which anyone can write and which a copy keeps.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/room-in-a-cookie/sessions.js"
+          }
+        },
+        {
+          "path": "routes/stay.js",
+          "content": {
+            "$file": "wrong/room-in-a-cookie/routes/stay.js"
+          }
+        },
+        {
+          "path": "routes/kitchen.js",
+          "content": {
+            "$file": "wrong/room-in-a-cookie/routes/kitchen.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-noon-copy",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Room 4 signs out, then the noon copy comes back",
+        "hg": "Room 4 sign out karta hai, phir dopahar wali copy wapas aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "4",
+            "code": "7412"
+          },
+          "save": {
+            "noon": "cookie:stay"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 9640
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-out"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill",
+          "headers": {
+            "cookie": "stay={{noon}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The guest signed out. A copy of the tablet from before that should get 401, and it was let in.",
+            "hg": "Guest sign out kar chuka hai. Usse pehle ki tablet ki copy ko 401 milna chahiye, par wo andar aa gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stay/me",
+          "headers": {
+            "cookie": "stay={{noon}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The guest signed out. A copy of the tablet from before that should get 401, and it was let in.",
+            "hg": "Guest sign out kar chuka hai. Usse pehle ki tablet ki copy ko 401 milna chahiye, par wo andar aa gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-food",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Room 4 signs in once and orders chai",
+        "hg": "Room 4 ek baar sign in karke chai order karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "4",
+            "code": "7412"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "chai",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "has": {
+            "dish": "Ginger chai",
+            "plates": 2,
+            "amount": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "food": 1280,
+            "total": 9680
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-and-out",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Signing in, the bill, signing out",
+        "hg": "Sign in, bill, sign out"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "2",
+            "code": "7412"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "2",
+            "code": "3096"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "room": "2",
+            "name": "Joseph Mathew"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "room": "2",
+            "name": "Joseph Mathew",
+            "nights": 2,
+            "rate": 2400,
+            "food": 40,
+            "total": 4840
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-out"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "copy-in-the-kitchen",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "An old copy goes to the kitchen",
+        "hg": "Purani copy kitchen me jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "7",
+            "code": "5581"
+          },
+          "save": {
+            "copy": "cookie:stay"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "khichdi",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-out"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders",
+          "headers": {
+            "cookie": "stay={{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The guest signed out. A copy of the tablet from before that should get 401, and it was let in.",
+            "hg": "Guest sign out kar chuka hai. Usse pehle ki tablet ki copy ko 401 milna chahiye, par wo andar aa gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "thali",
+            "plates": 5
+          },
+          "headers": {
+            "cookie": "stay={{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The guest signed out. A copy of the tablet from before that should get 401, and it was let in.",
+            "hg": "Guest sign out kar chuka hai. Usse pehle ki tablet ki copy ko 401 milna chahiye, par wo andar aa gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "7",
+            "code": "5581"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.food",
+          "is": 120
+        }
+      ]
+    },
+    {
+      "id": "the-guests-phone",
+      "hidden": true,
+      "title": {
+        "en": "Signed out on the tablet, still signed in on the phone",
+        "hg": "Tablet par sign out, phone par ab bhi signed in"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "4",
+            "code": "7412"
+          },
+          "save": {
+            "tablet": "cookie:stay"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "4",
+            "code": "7412"
+          },
+          "save": {
+            "phone": "cookie:stay"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-out",
+          "headers": {
+            "cookie": "stay={{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill",
+          "headers": {
+            "cookie": "stay={{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The guest signed out. A copy of the tablet from before that should get 401, and it was let in.",
+            "hg": "Guest sign out kar chuka hai. Usse pehle ki tablet ki copy ko 401 milna chahiye, par wo andar aa gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill",
+          "headers": {
+            "cookie": "stay={{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Room 4 signed out on the tablet, and that signed out their own phone too.",
+            "hg": "Room 4 ne tablet par sign out kiya, aur unka apna phone bhi sign out ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders",
+          "headers": {
+            "cookie": "stay={{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Room 4 signed out on the tablet, and that signed out their own phone too.",
+            "hg": "Room 4 ne tablet par sign out kiya, aur unka apna phone bhi sign out ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-next-guest",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "One guest after another on the tablet",
+        "hg": "Tablet par ek ke baad ek guest"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "4",
+            "code": "7412"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "poha",
+            "plates": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-out"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stay/sign-in",
+          "json": {
+            "room": "2",
+            "code": "3096"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].dish",
+          "is": [
+            "Ginger chai"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "thali",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "room": "2",
+            "food": 260,
+            "total": 5060
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "pizza",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "written-by-hand",
+      "hidden": true,
+      "title": {
+        "en": "Nobody signed in, and a cookie written by hand",
+        "hg": "Kisi ne sign in nahi kiya, aur haath se likhi cookie"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/kitchen/orders"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/orders",
+          "json": {
+            "dish": "chai",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/orders",
+          "headers": {
+            "cookie": "stay=4; room=4; guest=4"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/stay/bill",
+          "headers": {
+            "cookie": "stay=4; room=4; guest=4"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-gas-forgotten-pin",
+    "web-neighbours-gas-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reception ka tablet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle khaane wali baat lo. Network tab me bill laane wali request ko orders laane wali request ke saath rakho. Pehli apne saath kya le jaati hai jo doosri nahi le jaati?",
+        "Tablet ki copy me ab bhi wahi hai jo dopahar me tha. To wahi karo jo copy karti hai: browser jo bhejta hai use likh lo, sign out karo, aur wahi phir se bhejo. Us par ab bhi kaun yakeen karta hai?",
+        "Cookie site ke ek hisse tak seemit hai, isliye browser use kitchen ko bhejta hi nahi. Aur Sign out sirf browser se bhoolne ko kehta hai: server ko bhi apni list se wahi ek sign in kaatna hoga, aur koi doosra nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

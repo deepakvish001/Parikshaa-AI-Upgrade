@@ -1,0 +1,670 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-bus-stop-list",
+  "version": 1,
+  "title": "New stops, old stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "array-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "None of the three jobs needs the old list in your program. Tell the database what should happen to the list, and let it do the work.",
+    "MongoDB has an update operator for each job: one adds only what is missing, one takes out by value, one takes from an end. When several names are to be added, the operator must be told that they are several.",
+    "Give the list of new names inside `$each`. For the ends, one side is the number 1 and the other is -1: look up which is which. And ask the result how many routes were found."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "routes": [
+        {
+          "_id": "Route 2",
+          "stops": [
+            "School",
+            "Rice Mill",
+            "Old Bridge",
+            "Hanuman Mandir"
+          ]
+        },
+        {
+          "_id": "Route 5",
+          "stops": [
+            "School",
+            "Post Office",
+            "Cinema Road"
+          ]
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes.js",
+      "content": {
+        "$file": "reference/routes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "adds-twice",
+      "why": "Puts every name at the end, also those that are there already.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/adds-twice/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-in-the-list",
+      "why": "Adds the whole list as one element.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/list-in-the-list/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-end",
+      "why": "Cuts the last stop for the first and the other way round.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/wrong-end/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-changed-404",
+      "why": "Says 404 when the route is there but nothing had to change.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/nothing-changed-404/routes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "add-new-ones",
+      "hidden": false,
+      "title": {
+        "en": "Two new stops at the end",
+        "hg": "Do naye stops, aakhir me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%205/stops",
+          "json": {
+            "stops": [
+              "Fish Market",
+              "Lake View"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.route",
+          "is": "Route 5"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops[0]",
+          "is": "School"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops[1]",
+          "is": "Post Office"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops[2]",
+          "is": "Cinema Road"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": [
+            "School",
+            "Post Office",
+            "Cinema Road",
+            "Fish Market",
+            "Lake View"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "routes",
+          "find": {
+            "_id": "Route 2",
+            "stops": [
+              "School",
+              "Rice Mill",
+              "Old Bridge",
+              "Hanuman Mandir"
+            ]
+          },
+          "count": 1,
+          "say": {
+            "en": "Route 2 was not asked for, and must stay as it was.",
+            "hg": "Route 2 ke baare me poocha hi nahi gaya, use waisa hi rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "some-are-there",
+      "hidden": false,
+      "title": {
+        "en": "One of the names is there already",
+        "hg": "Ek naam pehle se maujood hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%202/stops",
+          "json": {
+            "stops": [
+              "Rice Mill",
+              "Water Tank"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 2",
+            "stops": [
+              "School",
+              "Rice Mill",
+              "Old Bridge",
+              "Hanuman Mandir",
+              "Water Tank"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "remove-by-name",
+      "hidden": false,
+      "title": {
+        "en": "One stop goes, by its name, and a route that is not there",
+        "hg": "Ek stop jaata hai, apne naam se, aur jo route hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/routes/Route%202/stops/Old%20Bridge"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 2",
+            "stops": [
+              "School",
+              "Rice Mill",
+              "Hanuman Mandir"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/routes/Route%205/stops/School"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 5",
+            "stops": [
+              "Post Office",
+              "Cinema Road"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%209/stops",
+          "json": {
+            "stops": [
+              "Temple Gate"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/routes/Route%209/stops/School"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%209/cut",
+          "json": {
+            "end": "last"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "routes",
+          "find": {},
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%205/cut",
+          "json": {
+            "end": "last"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 5",
+            "stops": [
+              "Post Office"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cut-an-end",
+      "hidden": false,
+      "title": {
+        "en": "The first or the last stop goes",
+        "hg": "Pehla ya aakhri stop jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%202/cut",
+          "json": {
+            "end": "last"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 2",
+            "stops": [
+              "School",
+              "Rice Mill",
+              "Old Bridge"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%202/cut",
+          "json": {
+            "end": "first"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 2",
+            "stops": [
+              "Rice Mill",
+              "Old Bridge"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-do",
+      "hidden": true,
+      "title": {
+        "en": "The route is there, but nothing has to change",
+        "hg": "Route hai, par badalna kuch nahi"
+      },
+      "seed": {
+        "routes": [
+          {
+            "_id": "Route 3",
+            "stops": []
+          },
+          {
+            "_id": "Route 1",
+            "stops": [
+              "School",
+              "Tea Garden"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%201/stops",
+          "json": {
+            "stops": [
+              "Tea Garden",
+              "School"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Both stops are on the route already. The route is there, so the answer is 200.",
+            "hg": "Dono stops route par pehle se hain. Route maujood hai, isliye jawab 200 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": [
+            "School",
+            "Tea Garden"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/routes/Route%201/stops/Rice%20Mill"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This stop is not on the route. The route is there, so the answer is 200.",
+            "hg": "Ye stop route par nahi hai. Route maujood hai, isliye jawab 200 hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": [
+            "School",
+            "Tea Garden"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%203/cut",
+          "json": {
+            "end": "first"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The route is there and has no stops. The answer is 200 and an empty list.",
+            "hg": "Route maujood hai aur uske koi stops nahi hain. Jawab 200 aur khaali list hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "a-new-term",
+      "hidden": true,
+      "title": {
+        "en": "One route, changed four times",
+        "hg": "Ek route, chaar baar badla"
+      },
+      "seed": {
+        "routes": [
+          {
+            "_id": "Route 7",
+            "stops": [
+              "Ferry Ghat",
+              "Stadium"
+            ]
+          },
+          {
+            "_id": "Route 8",
+            "stops": []
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%208/stops",
+          "json": {
+            "stops": [
+              "Airport Gate"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 8",
+            "stops": [
+              "Airport Gate"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%208/stops",
+          "json": {
+            "stops": [
+              "Stadium",
+              "Airport Gate",
+              "Ferry Ghat"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stops[0]",
+          "is": "Airport Gate"
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": [
+            "Airport Gate",
+            "Stadium",
+            "Ferry Ghat"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/routes/Route%208/cut",
+          "json": {
+            "end": "first"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stops",
+          "is": [
+            "Stadium",
+            "Ferry Ghat"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/routes/Route%208/stops/Ferry%20Ghat"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "Route 8",
+            "stops": [
+              "Stadium"
+            ]
+          }
+        },
+        {
+          "expect": "db",
+          "in": "routes",
+          "find": {
+            "_id": "Route 7",
+            "stops": [
+              "Ferry Ghat",
+              "Stadium"
+            ]
+          },
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye stops, purane stops",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teeno me se kisi kaam ke liye purani list aapke program me laane ki zaroorat nahi. Database ko batao ki list ke saath kya hona chahiye, aur kaam use karne do.",
+        "Har kaam ke liye MongoDB me ek update operator hai: ek sirf wahi jodta hai jo nahi hai, ek value se nikaalta hai, ek kinare se nikaalta hai. Jab kai naam jodne hon, to operator ko batana padta hai ki wo kai hain.",
+        "Naye naamon ki list `$each` ke andar do. Kinaron ke liye ek taraf number 1 hai aur doosri taraf -1: dekh lo kaunsa kiska hai. Aur result se poocho ki kitne routes mile."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,1044 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-train-passenger-rows",
+  "version": 1,
+  "title": "The train passenger rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "forms"
+    ],
+    "patterns": [
+      "repeated-fields",
+      "unique-ids"
+    ],
+    "extra": [
+      "form-data",
+      "focus-management"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of adding and removing rows of a form is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Forms with a script",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not draw the rows again. Add one row, or take one away, and leave the others alone. Then nobody loses what they typed.",
+    "After each add and remove, walk once over the rows that are there now: that gives the numbers, the disabled buttons and the line about the limit.",
+    "The passenger number is no good for the `id`, because it changes. Keep a second number that only goes up, and use it for the `id` and the label of each new row."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "rows-from-scratch",
+      "why": "Draws all rows again from a count, so everything typed is lost with each add and remove.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/rows-from-scratch/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ids-from-the-count",
+      "why": "Makes the id from the number of rows, so after a remove and an add the same id is there twice.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/ids-from-the-count/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers-with-a-gap",
+      "why": "Numbers a row once, when it is made, so after a remove Passenger 1 is followed by Passenger 3.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/numbers-with-a-gap/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-button-stays-off",
+      "why": "Switches the add button off at 6 rows and never on again.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/add-button-stays-off/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "add",
+      "hidden": false,
+      "title": {
+        "en": "Add puts an empty row at the end",
+        "hg": "Add aakhir me khaali row jodta hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "text": "Asha"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "say": {
+            "en": "After Add passenger the focus should be in the Name field of the new row.",
+            "hg": "Add passenger ke baad focus nayi row ke Name field me hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "is": "Asha",
+          "say": {
+            "en": "What was typed in the first row should still be there.",
+            "hg": "Pehli row me jo type hua tha wo wahin rehna chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Name"
+          },
+          "is": 2
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Age"
+          },
+          "is": 2
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#rows select"
+          },
+          "is": 2
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids",
+          "say": {
+            "en": "An id stands twice on the page, so a label points to the field of another row.",
+            "hg": "Page par ek id do baar hai, isliye ek label kisi doosri row ke field ko pakadta hai."
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels",
+          "say": {
+            "en": "A field in one of the rows has no label of its own.",
+            "hg": "Kisi row ke ek field ka apna label nahi hai."
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#limit"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "hidden": false,
+      "title": {
+        "en": "Remove: numbers close up, typed text stays",
+        "hg": "Remove: numbers jud jaate hain, text rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "text": "Asha"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 0
+          },
+          "text": "34"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "text": "Ravi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 1
+          },
+          "text": "36"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 2
+          },
+          "text": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 2
+          },
+          "text": "8"
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#rows select",
+            "nth": 2
+          },
+          "value": "Upper"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2",
+            "Passenger 3"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "is": "Asha"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "is": "Meena"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Age",
+            "nth": 1
+          },
+          "is": "8"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "css": "#rows select",
+            "nth": 1
+          },
+          "is": "Upper"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          },
+          "say": {
+            "en": "After Remove the focus should be on Add passenger.",
+            "hg": "Remove ke baad focus Add passenger par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "is": "Meena"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          },
+          "say": {
+            "en": "Remove should be disabled when one row is left.",
+            "hg": "Ek hi row bachi ho to Remove disabled hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "hidden": false,
+      "title": {
+        "en": "The list has all rows in order",
+        "hg": "List me saari rows order me hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "text": "Asha"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 0
+          },
+          "text": "34"
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#rows select",
+            "nth": 0
+          },
+          "value": "Lower"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "text": "Ravi"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Make the list"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ticket li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Ravi's age is empty, so there should be no list yet.",
+            "hg": "Ravi ki age khaali hai, isliye abhi list nahi honi chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 1
+          },
+          "text": "36"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Make the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ticket li"
+          },
+          "are": [
+            "1. Asha, 34, Lower",
+            "2. Ravi, 36, No choice"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "is": "Asha"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Make the list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ticket li"
+          },
+          "are": [
+            "1. Ravi, 36, No choice"
+          ]
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "six-rows",
+      "hidden": true,
+      "title": {
+        "en": "Six rows are the most, and then five",
+        "hg": "Chhe rows sabse zyada, phir paanch"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#limit"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2",
+            "Passenger 3",
+            "Passenger 4",
+            "Passenger 5",
+            "Passenger 6"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#limit"
+          },
+          "is": "One ticket holds 6 passengers at most"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Name",
+            "nth": 5
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 2
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2",
+            "Passenger 3",
+            "Passenger 4",
+            "Passenger 5"
+          ]
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          },
+          "say": {
+            "en": "With 5 rows, Add passenger should work again.",
+            "hg": "5 rows hon to Add passenger phir chalna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#limit"
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          },
+          "say": {
+            "en": "After Remove the focus should be on Add passenger, also when there were 6 rows.",
+            "hg": "Remove ke baad focus Add passenger par hona chahiye, 6 rows ke baad bhi."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2",
+            "Passenger 3",
+            "Passenger 4",
+            "Passenger 5",
+            "Passenger 6"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "add-after-remove",
+      "hidden": true,
+      "title": {
+        "en": "No id twice after remove and add",
+        "hg": "Remove aur add ke baad bhi koi id do baar nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 2
+          },
+          "text": "Zoya"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rows legend"
+          },
+          "are": [
+            "Passenger 1",
+            "Passenger 2",
+            "Passenger 3"
+          ]
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids",
+          "say": {
+            "en": "An id stands twice on the page, so a label points to the field of another row.",
+            "hg": "Page par ek id do baar hai, isliye ek label kisi doosri row ke field ko pakadta hai."
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels",
+          "say": {
+            "en": "A field in one of the rows has no label of its own.",
+            "hg": "Kisi row ke ek field ka apna label nahi hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Name"
+          },
+          "is": 3
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 1
+          },
+          "is": "Zoya"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Name",
+            "nth": 2
+          },
+          "is": ""
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Name",
+            "nth": 2
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 1
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove",
+            "nth": 0
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add passenger"
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids",
+          "say": {
+            "en": "An id stands twice on the page, so a label points to the field of another row.",
+            "hg": "Page par ek id do baar hai, isliye ek label kisi doosri row ke field ko pakadta hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Name"
+          },
+          "is": 3
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "plain-names",
+      "hidden": true,
+      "title": {
+        "en": "Names stay text, and the list is new each time",
+        "hg": "Naam text rehte hain, list har baar nayi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name",
+            "nth": 0
+          },
+          "text": "<b>Ravi</b>"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Age",
+            "nth": 0
+          },
+          "text": "40"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Age",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ticket li"
+          },
+          "are": [
+            "1. <b>Ravi</b>, 40, No choice"
+          ],
+          "say": {
+            "en": "The name should be shown exactly as typed, tags too.",
+            "hg": "Naam waisa hi dikhna chahiye jaisa type hua, tags bhi."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#ticket b"
+          },
+          "is": 0
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#rows select",
+            "nth": 0
+          },
+          "value": "Side lower"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Age",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ticket li"
+          },
+          "are": [
+            "1. <b>Ravi</b>, 40, Side lower"
+          ]
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Rows can be added and removed. Why not build a field's `id` from the number of rows?",
+    "back": "After a remove the same number comes again, and with it the same `id`. Use a counter that only goes up."
+  },
+  "related": [
+    "web-lost-found-slip",
+    "web-hostel-admission-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train passengers ki rows",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Rows dobara mat banao. Ek row jodo ya ek hatao, aur baaki ko mat chhuo. Phir kisi ka type kiya hua text nahi khota.",
+        "Har add aur remove ke baad, abhi jo rows hain un par ek baar chalo: numbers, disabled buttons aur limit wali line, sab wahin se milta hai.",
+        "`id` ke liye passenger number kaam ka nahi, kyunki wo badalta hai. Ek alag number rakho jo sirf badhta hai, aur har nayi row ke `id` aur label me wahi lagao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Rows jodi aur hatayi ja sakti hain. Field ki `id` rows ki ginti se kyun na banayein?",
+        "back": "Remove ke baad wahi number phir aata hai, aur uske saath wahi `id`. Aisa counter lo jo sirf badhta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,982 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-town-events-guide",
+  "version": 1,
+  "title": "The town's events guide",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "routing"
+    ],
+    "patterns": [
+      "small-site-from-a-brief",
+      "dynamic-routes",
+      "not-found",
+      "active-link"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Interview rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": true,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "app/events/[slug]/page.tsx",
+        "content": {
+          "$file": "start/app/events/[slug]/page.tsx"
+        }
+      },
+      {
+        "path": "app/wards/[ward]/page.tsx",
+        "content": {
+          "$file": "start/app/wards/[ward]/page.tsx"
+        }
+      },
+      {
+        "path": "app/not-found.tsx",
+        "content": {
+          "$file": "start/app/not-found.tsx"
+        }
+      },
+      {
+        "path": "components/ward-nav.tsx",
+        "content": {
+          "$file": "start/components/ward-nav.tsx"
+        }
+      },
+      {
+        "path": "lib/events.ts",
+        "content": {
+          "$file": "start/lib/events.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/events/[slug]/page.tsx",
+      "content": {
+        "$file": "reference/app/events/[slug]/page.tsx"
+      }
+    },
+    {
+      "path": "app/not-found.tsx",
+      "content": {
+        "$file": "reference/app/not-found.tsx"
+      }
+    },
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    },
+    {
+      "path": "app/wards/[ward]/page.tsx",
+      "content": {
+        "$file": "reference/app/wards/[ward]/page.tsx"
+      }
+    },
+    {
+      "path": "components/event-list.tsx",
+      "content": {
+        "$file": "reference/components/event-list.tsx"
+      }
+    },
+    {
+      "path": "components/ward-nav.tsx",
+      "content": {
+        "$file": "reference/components/ward-nav.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "any-ward-opens",
+      "why": "A ward that does not exist gets a page with an empty list and status 200.",
+      "files": [
+        {
+          "path": "app/wards/[ward]/page.tsx",
+          "content": {
+            "$file": "wrong/any-ward-opens/app/wards/[ward]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-always-current",
+      "why": "Marks a link when the address only begins with it, so All events is marked on every page.",
+      "files": [
+        {
+          "path": "components/ward-nav.tsx",
+          "content": {
+            "$file": "wrong/home-always-current/components/ward-nav.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted-by-day-only",
+      "why": "Sorts by the date alone, so the events of one day stand in the order of the file.",
+      "files": [
+        {
+          "path": "components/event-list.tsx",
+          "content": {
+            "$file": "wrong/sorted-by-day-only/components/event-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-anchors",
+      "why": "Uses plain anchors in the row on top, so each click loads the whole site again.",
+      "files": [
+        {
+          "path": "components/ward-nav.tsx",
+          "content": {
+            "$file": "wrong/plain-anchors/components/ward-nav.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "home-days",
+      "hidden": false,
+      "title": {
+        "en": "The home page has one heading for each day, in order",
+        "hg": "Home page par har din ki ek heading hai, sahi order me"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Nadipur"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main h2"
+          },
+          "are": [
+            "Thursday 14 January 2027",
+            "Saturday 16 January 2027",
+            "Sunday 17 January 2027",
+            "Saturday 23 January 2027"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "home-events",
+      "hidden": false,
+      "title": {
+        "en": "All events stand by time, with time and ward",
+        "hg": "Saare events time ke order me hain, time aur ward ke saath"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li a"
+          },
+          "are": [
+            "Kite morning on the steps",
+            "Lamps on the river",
+            "Free blood pressure camp",
+            "Second hand book table",
+            "Old coins & letters",
+            "Cooking with the stall owners",
+            "Cleaning the long steps",
+            "Kabaddi final of the wards",
+            "An evening of tabla"
+          ],
+          "say": {
+            "en": "The events in the page's list items are not the right ones, or not in the order of time. The first should be the earliest.",
+            "hg": "Page ki list items me sahi events nahi hain, ya time ke order me nahi hain. Sabse pehle wala event upar hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Kite morning"
+          },
+          "has": "07:30, Ghat"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Cooking with"
+          },
+          "has": "17:30, Station Road"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 9
+        }
+      ]
+    },
+    {
+      "id": "event-page",
+      "hidden": false,
+      "title": {
+        "en": "An event opens with day, time, place and ward",
+        "hg": "Event din, time, jagah aur ward ke saath khulta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Kite morning on the steps"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/events/kite-morning"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Kite morning on the steps"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "Thursday 14 January 2027, 07:30"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "Long steps"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "Paper kites only, with cotton thread."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "main a",
+            "text": "Ghat"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/wards/ghat"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Ghat"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "ward-page",
+      "hidden": false,
+      "title": {
+        "en": "A ward's page has its own events, by time",
+        "hg": "Ward ke page par uske apne events hain, time ke order me"
+      },
+      "path": "/wards/old-bazaar",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Old Bazaar"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li a"
+          },
+          "are": [
+            "Second hand book table",
+            "Old coins & letters",
+            "An evening of tabla"
+          ],
+          "say": {
+            "en": "The events in the page's list items are not the right ones, or not in the order of time. The first should be the earliest.",
+            "hg": "Page ki list items me sahi events nahi hain, ya time ke order me nahi hain. Sabse pehle wala event upar hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "text": "Second hand"
+          },
+          "has": "Saturday 16 January 2027, 10:30"
+        }
+      ]
+    },
+    {
+      "id": "empty-ward",
+      "hidden": false,
+      "title": {
+        "en": "A ward without events says so",
+        "hg": "Jis ward me event nahi, wo yahi batata hai"
+      },
+      "path": "/wards/tekdi",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Tekdi"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "No events in Tekdi yet"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        },
+        {
+          "do": "request",
+          "path": "/wards/tekdi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "row-of-links",
+      "hidden": false,
+      "title": {
+        "en": "The row on top marks the page one is on",
+        "hg": "Upar ki line khule hue page ko mark karti hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "nav[aria-label=\"Wards\"] a"
+          },
+          "are": [
+            "All events",
+            "Ghat",
+            "Station Road",
+            "Mill Colony",
+            "Old Bazaar",
+            "Tekdi"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "One link of the row on top should have aria-current=\"page\" here: All events.",
+            "hg": "Yahan upar ki line me ek hi link par aria-current=\"page\" hona chahiye: All events."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": "All events"
+        },
+        {
+          "do": "open",
+          "path": "/wards/mill-colony"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "One link of the row on top should have aria-current=\"page\" here: Mill Colony.",
+            "hg": "Yahan upar ki line me ek hi link par aria-current=\"page\" hona chahiye: Mill Colony."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": "Mill Colony"
+        }
+      ]
+    },
+    {
+      "id": "own-titles",
+      "hidden": false,
+      "title": {
+        "en": "Each page has its own title",
+        "hg": "Har page ka apna title hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/kite-morning"
+        },
+        {
+          "expect": "body",
+          "has": "<title>Kite morning on the steps | Nadipur Today</title>",
+          "say": {
+            "en": "The title of /events/kite-morning should be: Kite morning on the steps | Nadipur Today",
+            "hg": "/events/kite-morning ka title ye hona chahiye: Kite morning on the steps | Nadipur Today"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wards/old-bazaar"
+        },
+        {
+          "expect": "body",
+          "has": "<title>Events in Old Bazaar | Nadipur Today</title>",
+          "say": {
+            "en": "The title of /wards/old-bazaar should be: Events in Old Bazaar | Nadipur Today",
+            "hg": "/wards/old-bazaar ka title ye hona chahiye: Events in Old Bazaar | Nadipur Today"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "<title>Nadipur Today</title>",
+          "say": {
+            "en": "The title of / should be: Nadipur Today",
+            "hg": "/ ka title ye hona chahiye: Nadipur Today"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-event",
+      "hidden": false,
+      "title": {
+        "en": "An unknown event is not found",
+        "hg": "Anjaan event nahi milta"
+      },
+      "path": "/events/moon-landing",
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/moon-landing"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "We could not find this page"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "See all events"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Nadipur"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-addresses",
+      "hidden": true,
+      "title": {
+        "en": "Unknown wards and other addresses are not found",
+        "hg": "Anjaan wards aur baaki galat addresses nahi milte"
+      },
+      "path": "/wards/sunder-nagar",
+      "steps": [
+        {
+          "do": "request",
+          "path": "/wards/sunder-nagar"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/wards/Ghat"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/events/ghat"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/timetable"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "open",
+          "path": "/wards/sunder-nagar"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "We could not find this page"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Here no link of the row on top is the page one is on, so none should have aria-current.",
+            "hg": "Yahan upar ki line ka koi link khula hua page nahi hai, isliye aria-current kisi par nahi hona chahiye."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/timetable"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "We could not find this page"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Here no link of the row on top is the page one is on, so none should have aria-current.",
+            "hg": "Yahan upar ki line ka koi link khula hua page nahi hai, isliye aria-current kisi par nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mark-moves",
+      "hidden": true,
+      "title": {
+        "en": "The mark moves along, without a new load",
+        "hg": "Mark saath chalta hai, page dobara load hue bina"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "nav[aria-label=\"Wards\"] a",
+            "text": "Station Road"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Station Road"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "One link of the row on top should have aria-current=\"page\" here: Station Road.",
+            "hg": "Yahan upar ki line me ek hi link par aria-current=\"page\" hona chahiye: Station Road."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": "Station Road"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "main a",
+            "text": "Cooking with"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Cooking with the stall owners"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Here no link of the row on top is the page one is on, so none should have aria-current.",
+            "hg": "Yahan upar ki line ka koi link khula hua page nahi hai, isliye aria-current kisi par nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "nav[aria-label=\"Wards\"] a",
+            "text": "Tekdi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Tekdi"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "One link of the row on top should have aria-current=\"page\" here: Tekdi.",
+            "hg": "Yahan upar ki line me ek hi link par aria-current=\"page\" hona chahiye: Tekdi."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": "Tekdi"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "nav[aria-label=\"Wards\"] a",
+            "text": "All events"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Nadipur"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "One link of the row on top should have aria-current=\"page\" here: All events.",
+            "hg": "Yahan upar ki line me ek hi link par aria-current=\"page\" hona chahiye: All events."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "nav [aria-current=\"page\"]"
+          },
+          "is": "All events"
+        },
+        {
+          "expect": "stays",
+          "say": {
+            "en": "A click on a link loaded the whole site again.",
+            "hg": "Link par click karne se poori site dobara load ho gayi."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "other-event",
+      "hidden": true,
+      "title": {
+        "en": "Another event and other wards are right too",
+        "hg": "Doosra event aur doosre wards bhi sahi hain"
+      },
+      "path": "/events/old-coins",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Old coins & letters"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "Saturday 16 January 2027, 11:00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main"
+          },
+          "has": "Reading room"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "main a",
+            "text": "Old Bazaar"
+          },
+          "name": "href",
+          "is": "/wards/old-bazaar"
+        },
+        {
+          "do": "request",
+          "path": "/events/old-coins"
+        },
+        {
+          "expect": "body",
+          "has": "<title>Old coins &amp; letters | Nadipur Today</title>",
+          "say": {
+            "en": "The title of /events/old-coins should be: Old coins & letters | Nadipur Today",
+            "hg": "/events/old-coins ka title ye hona chahiye: Old coins & letters | Nadipur Today"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/wards/tekdi"
+        },
+        {
+          "expect": "body",
+          "has": "<title>Events in Tekdi | Nadipur Today</title>",
+          "say": {
+            "en": "The title of /wards/tekdi should be: Events in Tekdi | Nadipur Today",
+            "hg": "/wards/tekdi ka title ye hona chahiye: Events in Tekdi | Nadipur Today"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/wards/ghat"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li a"
+          },
+          "are": [
+            "Kite morning on the steps",
+            "Lamps on the river",
+            "Cleaning the long steps"
+          ],
+          "say": {
+            "en": "The events in the page's list items are not the right ones, or not in the order of time. The first should be the earliest.",
+            "hg": "Page ki list items me sahi events nahi hain, ya time ke order me nahi hain. Sabse pehle wala event upar hona chahiye."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/wards/mill-colony"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li a"
+          },
+          "are": [
+            "Free blood pressure camp",
+            "Kabaddi final of the wards"
+          ],
+          "say": {
+            "en": "The events in the page's list items are not the right ones, or not in the order of time. The first should be the earliest.",
+            "hg": "Page ki list items me sahi events nahi hain, ya time ke order me nahi hain. Sabse pehle wala event upar hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-a-phone",
+      "hidden": true,
+      "width": 375,
+      "height": 740,
+      "title": {
+        "en": "Nothing scrolls sideways on a phone",
+        "hg": "Phone par kuch sideways scroll nahi hota"
+      },
+      "steps": [
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "open",
+          "path": "/events/stall-cooking"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Cooking with the stall owners"
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "open",
+          "path": "/wards/ghat"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Events in Ghat"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Start with one path from end to end: the home page, one event, the way back. Then look at the data file again: is it in order, and does every ward have an event?",
+    "An unknown ward and a ward without events both give an empty list, so the list cannot tell them apart. Look for the ward itself first. Next.js has a function that ends a page as not found.",
+    "The layout stays when one moves from page to page. So the row of links has to ask for the address in the browser, with a hook of Next.js, and compare the whole address with each link."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-letters-to-the-editor",
+    "web-next-classifieds-finder",
+    "web-next-old-story-links"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Town ki events guide",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle ek raasta shuru se end tak banao: home page, ek event, wapas aana. Phir data file dobara dekho: kya wo order me hai, aur kya har ward me event hai?",
+        "Anjaan ward aur bina events wala ward, dono me list khaali aati hai, isliye list se fark nahi dikhta. Pehle ward ko hi dhoondho. Next.js me ek function hai jo page ko not found karke khatam karta hai.",
+        "Ek page se doosre page jaate waqt layout wahi rehta hai. Isliye links ki line ko browser me address poochna hoga, Next.js ke ek hook se, aur poora address har link se compare karna hoga."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

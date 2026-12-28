@@ -7,7 +7,7 @@ name: Staging admin
 # Learn page on for the owner's review and back again (learn-review-cli), work out
 # the streaks of learners from before the streak ledger (learn-streak-cli), or give
 # the days ahead a problem of the day (learn-potd-cli). Three more run on the machine
-# itself: Code Studio's web judge on, off, or how it stands (scripts/web-judge-vm.sh,
+# itself: Code Studio's web judge and the learners' servers in it on, off, or how they stand (scripts/web-judge-vm.sh,
 # which refuses any machine but staging's; on and off restart the API, as a deploy does). Nothing
 # else can be run from here: every input is checked against a strict pattern.
 #
@@ -19,7 +19,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off]
       site:
         description: Practice site
         default: demo
@@ -58,7 +58,7 @@ on:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
       dry_run:
-        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on and web-judge-off (web-judge-status changes nothing either way); any other command has no dry run and refuses to start while this is ticked"
+        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on and web-page-off (web-judge-status changes nothing either way); any other command has no dry run and refuses to start while this is ticked"
         type: boolean
         default: true
 
@@ -111,7 +111,7 @@ jobs:
           [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
           mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
           case "$COMMAND" in
-            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off) ;;
+            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off) ;;
             *) [[ "$DRY_RUN" == false ]] || die "$COMMAND has no dry run, so it did nothing: untick dry_run to run it." ;;
           esac
           # What runs: a command inside the API's container (cli), or a script on the machine itself (script).
@@ -157,8 +157,11 @@ jobs:
             web-judge-status)
               script="web-judge-vm.sh status"
               ;;
-            web-judge-on|web-judge-off)
+            web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off)
               script="web-judge-vm.sh ${COMMAND#web-judge-} $mode"
+              ;;
+            ml-page-on|ml-page-off|web-page-on|web-page-off)
+              cli="learn-family-page-cli.js --site '$SITE' --family ${COMMAND%%-*} --${COMMAND##*-} $mode"
               ;;
             *) die "Unknown command." ;;
           esac

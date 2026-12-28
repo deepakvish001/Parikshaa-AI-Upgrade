@@ -18,6 +18,9 @@
 #   --config-only   write the settings file and the Caddyfile, and stop
 #   --check-runner  only check that the code runner is up, as the end of a
 #                   setup does (docs/STAGING.md, "Code runner"), and stop
+#   --try-runner    only build the code runner and have it try its sandbox in a
+#                   container of its own, as a setup does before it replaces
+#                   the one that runs, and stop
 #
 # Without questions (every value from the environment):
 #
@@ -46,11 +49,13 @@ ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 CONFIG_ONLY=false
 CHECK_RUNNER=false
+TRY_RUNNER=false
 for arg in "$@"; do
   case "$arg" in
     --config-only) CONFIG_ONLY=true ;;
     --check-runner) CHECK_RUNNER=true ;;
-    -h | --help) sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --try-runner) TRY_RUNNER=true ;;
+    -h | --help) sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -79,14 +84,30 @@ check_runner() {
   die "The code runner is not up (its log is above), so every code run would fail. See docs/STAGING.md, \"Code runner\"."
 }
 
-if [[ "$CHECK_RUNNER" == true ]]; then
+# The new code runner's image, asked to try its sandbox before the container
+# that runs is replaced: in a throwaway container with the very settings the
+# service has (runtime, capabilities, read-only, /tmp). When it cannot run a
+# program there and an older runner is serving, the setup, and so the deploy,
+# stops here with everything as it was. On a machine with none running there is
+# nothing to keep, and the check at the end says what is wrong.
+try_runner() {
+  say "Trying the new code runner before it replaces the one that runs"
+  "${compose[@]}" build runner
+  if "${compose[@]}" run --rm --no-deps -T runner node packages/runner/dist/main.js --self-test </dev/null; then return 0; fi
+  if [[ -n "$("${compose[@]}" ps -q --status running runner)" ]]; then
+    die "The new code runner cannot run a program (above), so nothing was replaced: the API and the runner from before still serve. See docs/STAGING.md, \"Code runner\"."
+  fi
+  echo "The new code runner cannot run a program (above). None is running here to keep, so the setup goes on." >&2
+}
+
+if [[ "$CHECK_RUNNER" == true || "$TRY_RUNNER" == true ]]; then
   [[ -r "$ENV_FILE" ]] || die "$ENV_FILE is missing: set the machine up first."
   compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
   # As the setup starts it: the API and the runner alone when the database is Supabase's.
   if grep -q "^DATABASE_URL='postgres" "$ENV_FILE"; then
     compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
   fi
-  check_runner
+  if [[ "$TRY_RUNNER" == true ]]; then try_runner; else check_runner; fi
   exit 0
 fi
 
@@ -161,7 +182,7 @@ OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
   SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
-  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE STUDIO_PREVIEW_ORIGIN)
+  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE WEB_JUDGE_SERVERS STUDIO_PREVIEW_ORIGIN)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
@@ -172,6 +193,11 @@ done
 
 # Code Studio's web judge (docs/learn/WEB-STUDIO.md): a second sandboxed container, off unless WEB_JUDGE=on.
 [[ "$WEB_JUDGE" == "" || "$WEB_JUDGE" == on || "$WEB_JUDGE" == off ]] || die "WEB_JUDGE is on or off, not $WEB_JUDGE."
+# Whether that judge also runs learners' servers (docs/content/SERVER-PROBLEM.md): off unless on.
+[[ "$WEB_JUDGE_SERVERS" == "" || "$WEB_JUDGE_SERVERS" == on || "$WEB_JUDGE_SERVERS" == off ]] || die "WEB_JUDGE_SERVERS is on or off, not $WEB_JUDGE_SERVERS."
+# With servers a submission may hold a browser, a program and a database at once: more than the 1 GB pages alone need.
+WEB_JUDGE_MEMORY=1g
+[[ "$WEB_JUDGE_SERVERS" != on ]] || WEB_JUDGE_MEMORY=1536m
 [[ "$STUDIO_PREVIEW_ORIGIN" =~ ^(https://[a-z0-9.-]+)?$ ]] || die "STUDIO_PREVIEW_ORIGIN should be https:// and a domain, with nothing after it, not $STUDIO_PREVIEW_ORIGIN."
 WEB_RUNNER_URL=""
 [[ "$WEB_JUDGE" != on ]] || WEB_RUNNER_URL="http://webjudge:4000"
@@ -227,6 +253,7 @@ umask 077
   echo
   echo "# Code Studio's web judge: WEB_JUDGE=on starts it, and its address follows"
   echo "WEB_RUNNER_URL='$WEB_RUNNER_URL'"
+  echo "WEB_JUDGE_MEMORY='$WEB_JUDGE_MEMORY'"
   echo
   echo "# The model"
   echo "ANTHROPIC_API_KEY='$ANTHROPIC_API_KEY'"
@@ -381,10 +408,12 @@ else
   "${compose[@]}" --profile webjudge rm --stop --force webjudge >/dev/null 2>&1 || true
 fi
 if [[ -z "$DATABASE_URL" ]]; then
+  try_runner
   "${compose[@]}" up -d --build
 else
   # The database is Supabase's: only the API and the runner run here.
   compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
+  try_runner
   "${compose[@]}" up -d --build "${services[@]}"
 fi
 

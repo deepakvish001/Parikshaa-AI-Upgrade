@@ -1,0 +1,595 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-stopwatch-box",
+  "version": 1,
+  "title": "The old stopwatch box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "errors-in-callbacks"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, stopwatch box, API, checks and editorial; the common fact that a throw inside a callback reaches no handler is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The function you give to read is called later, by a timer. By then your route has long ended. Who is there to catch what is thrown inside it?",
+    "Express hears of an error in two ways only: the route throws it or its promise is rejected, or someone calls next with it. So bring the box's answer back into the route, as a promise. A promise also counts only its first end.",
+    "Wrap read, and nothing else, in a new Promise that is resolved with the text or rejected with the error. Wait for it, and turn the text into a time after the wait, outside the callback. For the list, catch the fault of each lane by itself before you wait for all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stopwatch.js",
+        "content": {
+          "$file": "start/stopwatch.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lanes.json",
+        "content": {
+          "$file": "start/lanes.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "try-around-the-call",
+      "why": "Puts try around read, but the callback throws later, when that try is long over.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/try-around-the-call/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-inside-the-callback",
+      "why": "Makes a promise, but turns the text into a time inside the callback, where a throw still ends the process.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/reads-inside-the-callback/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-bad-lane-for-all",
+      "why": "Waits for all lanes in one go, so one bad lane spoils the whole list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-bad-lane-for-all/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answers-twice",
+      "why": "Answers inside the callback, so a clock that calls twice makes it answer twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/answers-twice/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-lane",
+      "hidden": false,
+      "title": {
+        "en": "The time of one lane",
+        "hg": "Ek lane ka time"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 12480
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 2,
+            "timeMs": 62350
+          }
+        }
+      ]
+    },
+    {
+      "id": "loose-cable",
+      "hidden": false,
+      "title": {
+        "en": "The box reports a fault",
+        "hg": "Box gadbad batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes/4"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 12480
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes/4"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "no-time",
+      "hidden": false,
+      "title": {
+        "en": "A text that is no time",
+        "hg": "Text jo time nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes/3"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 5,
+            "timeMs": 13070
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "all-lanes",
+      "hidden": false,
+      "title": {
+        "en": "All lanes in one list",
+        "hg": "Saari lanes ek list me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "lane": 1,
+              "timeMs": 12480
+            },
+            {
+              "lane": 2,
+              "timeMs": 62350
+            },
+            {
+              "lane": 3,
+              "timeMs": null
+            },
+            {
+              "lane": 4,
+              "timeMs": null
+            },
+            {
+              "lane": 5,
+              "timeMs": 13070
+            }
+          ]
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "no-such-lane",
+      "hidden": true,
+      "title": {
+        "en": "A lane the box does not have",
+        "hg": "Lane jo box me hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/abc"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 12480
+          }
+        }
+      ]
+    },
+    {
+      "id": "sticking-button",
+      "hidden": true,
+      "files": {
+        "lanes.json": "{\"1\":{\"text\":\"58.90\",\"sticks\":true},\"2\":{\"fault\":\"No power\",\"sticks\":true},\"6\":{\"text\":\"2:10.05\"},\"7\":{\"text\":\"\",\"sticks\":true},\"8\":{\"text\":\"9.8s\"}}"
+      },
+      "title": {
+        "en": "A clock that calls twice",
+        "hg": "Ghadi jo do baar call karti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 58900
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes/6"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 6,
+            "timeMs": 130050
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes/2"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/7"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 58900
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "lane": 1,
+              "timeMs": 58900
+            },
+            {
+              "lane": 2,
+              "timeMs": null
+            },
+            {
+              "lane": 6,
+              "timeMs": 130050
+            },
+            {
+              "lane": 7,
+              "timeMs": null
+            },
+            {
+              "lane": 8,
+              "timeMs": null
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/lanes/6"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 6,
+            "timeMs": 130050
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "files": {
+        "lanes.json": "{\"1\":{\"text\":\"58.90\",\"sticks\":true},\"2\":{\"fault\":\"No power\",\"sticks\":true},\"6\":{\"text\":\"2:10.05\"},\"7\":{\"text\":\"\",\"sticks\":true},\"8\":{\"text\":\"9.8s\"}}"
+      },
+      "title": {
+        "en": "Good and bad lanes at the same moment",
+        "hg": "Sahi aur kharab lanes ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/lanes/6"
+            },
+            {
+              "path": "/lanes/8"
+            },
+            {
+              "path": "/lanes/2"
+            },
+            {
+              "path": "/lanes/6"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "of": 0,
+          "is": 200
+        },
+        {
+          "expect": "status",
+          "of": 1,
+          "is": 502
+        },
+        {
+          "expect": "status",
+          "of": 2,
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "of": 3,
+          "is": {
+            "lane": 6,
+            "timeMs": 130050
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lanes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lane": 1,
+            "timeMs": 58900
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-lane-draw-save",
+    "web-scoreboard-bad-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana stopwatch box",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo function aap read ko dete ho, use baad me ek timer call karta hai. Tab tak aapka route kab ka khatam ho chuka hota hai. Uske andar throw ki hui cheez pakadne wala kaun hai?",
+        "Express ko error do hi tareeke se pata chalta hai: route use throw kare ya uska promise reject ho, ya koi next ko wo error de. Isliye box ka jawab promise bana kar route me wapas lao. Aur promise sirf apna pehla ant ginta hai.",
+        "Sirf read ko ek new Promise me lapeto, jo text se resolve ho ya error se reject. Uska intezaar karo, aur text ko time me intezaar ke baad badlo, callback ke bahar. List ke liye har lane ki gadbad alag se pakdo, phir sabka intezaar karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

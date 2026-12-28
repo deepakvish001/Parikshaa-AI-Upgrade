@@ -1,0 +1,798 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-batch-list-shows-old",
+  "version": 1,
+  "title": "Kabir stands in the old batch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "fetch",
+      "debugging"
+    ],
+    "patterns": [
+      "stale-cache",
+      "late-answer-wins"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Lost, doubled and old",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things go wrong, and they are not of one kind. For Kabir, move him and then ask the server for him and for the morning list. For the quick clicks, watch the network panel: which answer comes first, and which last?",
+    "The server gives two answers about Kabir, and only one is of today. A new student is in the list at once: compare what the server does after a new student with what it does after a move. On the page, ask which answer decides what is drawn.",
+    "What is kept has to be thrown away when it is no longer true, and one move makes two lists untrue. And an answer that comes back to the page should be drawn only if it is still the one that is wanted."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/batches.js",
+        "content": {
+          "$file": "start/routes/batches.js"
+        }
+      },
+      {
+        "path": "routes/students.js",
+        "content": {
+          "$file": "start/routes/students.js"
+        }
+      },
+      {
+        "path": "lib/lists.js",
+        "content": {
+          "$file": "start/lib/lists.js"
+        }
+      },
+      {
+        "path": "data/register.js",
+        "content": {
+          "$file": "start/data/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/students.json",
+        "content": {
+          "$file": "start/data/students.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/batches.js",
+        "content": {
+          "$file": "start/public/batches.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "public/batches.js",
+      "content": {
+        "$file": "reference/public/batches.js"
+      }
+    },
+    {
+      "path": "routes/students.js",
+      "content": {
+        "$file": "reference/routes/students.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-list-forgotten",
+      "why": "Throws away the list of the batch that was left. The other list, if somebody had looked at it before, still misses the student.",
+      "files": [
+        {
+          "path": "routes/students.js",
+          "content": {
+            "$file": "wrong/one-list-forgotten/routes/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-kept",
+      "why": "Keeps no list at all any more. Everything is right, and every look goes to the slow register again.",
+      "files": [
+        {
+          "path": "lib/lists.js",
+          "content": {
+            "$file": "wrong/nothing-kept/lib/lists.js"
+          }
+        },
+        {
+          "path": "routes/students.js",
+          "content": {
+            "$file": "wrong/nothing-kept/routes/students.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-a-little",
+      "why": "Asks only 150 ms after the last click. Two quick clicks are fine; a second click a moment later meets the late answer again.",
+      "files": [
+        {
+          "path": "public/batches.js",
+          "content": {
+            "$file": "wrong/waits-a-little/public/batches.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-click-at-a-time",
+      "why": "Takes no click while a list is on its way. The batch that was clicked last is never shown.",
+      "files": [
+        {
+          "path": "public/batches.js",
+          "content": {
+            "$file": "wrong/one-click-at-a-time/public/batches.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "kabir-on-the-page",
+      "hidden": false,
+      "title": {
+        "en": "Kabir is moved on the page, and both lists are right",
+        "hg": "Kabir page par move hota hai, aur dono lists sahi hain"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning batch"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Kabir Khanna"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "New batch for Kabir Khanna"
+          },
+          "value": "Evening batch"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move Kabir Khanna"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Saved: Kabir Khanna, Evening batch"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "New batch for Kabir Khanna"
+          },
+          "is": 0
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Bilal Ansari"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening batch"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Kabir Khanna"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Gauri Sawant"
+          }
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/morning/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Asha Kulkarni",
+            "Bilal Ansari",
+            "Mary Fernandes"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Kabir Khanna",
+            "Deven Patil",
+            "Gauri Sawant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-quick-clicks",
+      "hidden": false,
+      "env": {
+        "MORNING_MS": "300"
+      },
+      "title": {
+        "en": "Morning, then quickly Evening",
+        "hg": "Morning, phir turant Evening"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning batch"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening batch"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Evening batch"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Morning batch"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Evening batch"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Deven Patil"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Gauri Sawant"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "New batch for Asha Kulkarni"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "register-is-spared",
+      "hidden": false,
+      "title": {
+        "en": "An unchanged list is read once, and a new student is in it at once",
+        "hg": "Jo list nahi badli wo ek hi baar padhi jaati hai, aur naya student turant usme hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Deven Patil",
+            "Gauri Sawant"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Deven Patil",
+            "Gauri Sawant"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "do": "request",
+          "path": "/api/health"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "reads": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Harpreet Gill"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "do": "request",
+          "path": "/api/health"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "reads": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Harpreet Gill"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/batches/weekend/students",
+          "json": {
+            "name": " Nida Siddiqui "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 8,
+            "name": "Nida Siddiqui",
+            "batch": "weekend"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 7,
+              "name": "Harpreet Gill"
+            },
+            {
+              "roll": 8,
+              "name": "Nida Siddiqui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Moves that are refused, then there and back with both lists seen before",
+        "hg": "Jo move mana hue, phir jaana aur wapas aana, dono lists pehle dekhi hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/students/40/batch",
+          "json": {
+            "batch": "weekend"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/students/6/batch",
+          "json": {
+            "batch": "night"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Deven Patil",
+            "Gauri Sawant"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/night/students"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/students/6"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 6,
+            "name": "Gauri Sawant",
+            "batch": "evening"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Harpreet Gill"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/students/6/batch",
+          "json": {
+            "batch": "weekend"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 6,
+            "name": "Gauri Sawant",
+            "batch": "weekend"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Gauri Sawant",
+            "Harpreet Gill"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Deven Patil"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/students/6/batch",
+          "json": {
+            "batch": "evening"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/weekend/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Harpreet Gill"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Deven Patil",
+            "Gauri Sawant"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/batches/evening/students"
+        },
+        {
+          "do": "request",
+          "path": "/api/health"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "reads": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-click-a-moment-later",
+      "hidden": true,
+      "env": {
+        "MORNING_MS": "500"
+      },
+      "title": {
+        "en": "The second click comes a moment later",
+        "hg": "Doosra click ek pal baad aata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning batch"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 200
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Weekend batch"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Weekend batch"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Harpreet Gill"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "New batch for Asha Kulkarni"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Morning batch"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Asha Kulkarni"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New batch for Kabir Khanna"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "New batch for Harpreet Gill"
+          },
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kabir purane batch me khada hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do cheezein bigadti hain, aur dono ek kism ki nahi. Kabir ke liye: use move karo, phir server se use bhi maango aur morning list bhi. Jaldi wale clicks ke liye network panel dekho: kaun sa jawab pehle aata hai, kaun sa aakhir me?",
+        "Server Kabir ke baare me do jawab deta hai, aur aaj ka sirf ek hai. Naya student turant list me hota hai: milao ki naye student ke baad server kya karta hai aur move ke baad kya. Page par poochho ki kaun sa jawab tay karta hai ki kya dikhega.",
+        "Jo rakha hua hai use tab phenkna padta hai jab wo sach na rahe, aur ek move do lists ko jhooth bana deta hai. Aur jo jawab page par lautta hai use tabhi dikhao jab ab bhi wahi chahiye ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

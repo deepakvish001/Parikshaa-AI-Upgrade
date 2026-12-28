@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-jeep-to-the-valley",
+  "version": 1,
+  "title": "The jeep to the valley",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "async"
+    ],
+    "patterns": [
+      "parallel-data",
+      "dependent-data"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/treks/[slug]/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/treks/[slug]/page.tsx",
+        "content": {
+          "$file": "start/app/treks/[slug]/page.tsx"
+        }
+      },
+      {
+        "path": "lib/valley.ts",
+        "content": {
+          "$file": "start/lib/valley.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/treks/[slug]/page.tsx",
+      "content": {
+        "$file": "reference/app/treks/[slug]/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "leader-first",
+      "why": "Asks for the leader alone and only then for the other two, so the jeep goes three times.",
+      "files": [
+        {
+          "path": "app/treks/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/leader-first/app/treks/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-in-one-await",
+      "why": "Puts the awaits inside the list of Promise.all, so each question still waits for the one before it.",
+      "files": [
+        {
+          "path": "app/treks/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/all-in-one-await/app/treks/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-fails-all-fail",
+      "why": "One question without an answer makes the whole Promise.all fail, and the page with it.",
+      "files": [
+        {
+          "path": "app/treks/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/one-fails-all-fail/app/treks/[slug]/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-for-every-trek",
+      "why": "Waits for the other answers before it looks whether the trek exists, so an unknown address costs a second trip.",
+      "files": [
+        {
+          "path": "app/treks/[slug]/page.tsx",
+          "content": {
+            "$file": "wrong/asks-for-every-trek/app/treks/[slug]/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "facts",
+      "hidden": false,
+      "title": {
+        "en": "The page tells about the trek",
+        "hg": "Page trek ke baare me batata hai"
+      },
+      "path": "/treks/chandni-pass",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Chandni Pass"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "3 days, from Sarola"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Leader: Kamla Negi",
+            "Weather: light snow",
+            "Bus: 6:15 in the morning"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-trips",
+      "hidden": false,
+      "title": {
+        "en": "Two trips of the jeep are enough for a page",
+        "hg": "Ek page ke liye jeep ke do chakkar kaafi hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk"
+        },
+        {
+          "do": "request",
+          "path": "/treks/chandni-pass"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": 2,
+          "say": {
+            "en": "The jeep went more often than twice for one page: something waits that need not wait.",
+            "hg": "Ek page ke liye jeep do baar se zyada gayi: kuch aisa ruk raha hai jise rukna zaroori nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-post",
+      "hidden": false,
+      "title": {
+        "en": "A village without a weather post does not spoil the page",
+        "hg": "Jis gaon me weather post nahi wahan bhi page chalta hai"
+      },
+      "path": "/treks/barfila-lake",
+      "steps": [
+        {
+          "do": "request",
+          "path": "/treks/barfila-lake"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Leader: Tashi Dorje",
+            "Weather: not known",
+            "Bus: Tuesdays only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-trek",
+      "hidden": true,
+      "title": {
+        "en": "Another trek, and still two trips",
+        "hg": "Doosra trek, aur phir bhi do hi chakkar"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk"
+        },
+        {
+          "do": "request",
+          "path": "/treks/moonal-ridge"
+        },
+        {
+          "expect": "body",
+          "has": "Asha Rawat"
+        },
+        {
+          "expect": "body",
+          "has": "clear"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk"
+        },
+        {
+          "do": "request",
+          "path": "/treks/barfila-lake"
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "hidden": true,
+      "title": {
+        "en": "A trek that nobody knows is a 404, after one trip",
+        "hg": "Jis trek ko koi nahi jaanta wo 404 hai, ek hi chakkar ke baad"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk"
+        },
+        {
+          "do": "request",
+          "path": "/treks/neel-valley"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": 1,
+          "say": {
+            "en": "For a trek that does not exist one trip is enough.",
+            "hg": "Jo trek hai hi nahi uske liye ek chakkar kaafi hai."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Write down for each question what it needs to know before it can be asked. Which ones need another question's answer?",
+    "A question is asked when its function is called, not when its answer is awaited. So several can be on their way before you wait for any.",
+    "Await the trek and check it. Then call the other three inside one `Promise.all`, and give the weather question its own answer for the case that it fails."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-hut-bookings-tonight",
+    "web-heavy-member-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghaati wali jeep",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har sawaal ke liye likho ki use poochhne se pehle kya pata hona chahiye. Kin sawaalon ko kisi doosre sawaal ka jawab chahiye?",
+        "Sawaal tab poocha jaata hai jab uska function call hota hai, tab nahi jab uske jawab ka await hota hai. Isliye kisi ka bhi wait karne se pehle kai sawaal raaste me ho sakte hain.",
+        "Trek ka await karo aur use jaancho. Phir baaki teeno ko ek `Promise.all` ke andar call karo, aur weather wale sawaal ko fail hone par apna ek jawab do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

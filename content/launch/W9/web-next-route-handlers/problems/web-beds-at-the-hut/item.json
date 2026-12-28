@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-beds-at-the-hut",
+  "version": 1,
+  "title": "Beds at the hut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "typescript"
+    ],
+    "patterns": [
+      "route-params",
+      "query-string",
+      "status-codes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/huts/[hut]/beds/route.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/api/huts/[hut]/beds/route.ts",
+        "content": {
+          "$file": "start/app/api/huts/[hut]/beds/route.ts"
+        }
+      },
+      {
+        "path": "lib/huts.ts",
+        "content": {
+          "$file": "start/lib/huts.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/huts/[hut]/beds/route.ts",
+      "content": {
+        "$file": "reference/app/api/huts/[hut]/beds/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-becomes-one",
+      "why": "Takes 1 whenever the number makes no sense, so \"0\", \"abc\" and an empty value get a friendly wrong answer.",
+      "files": [
+        {
+          "path": "app/api/huts/[hut]/beds/route.ts",
+          "content": {
+            "$file": "wrong/zero-becomes-one/app/api/huts/[hut]/beds/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-the-front",
+      "why": "parseInt reads as far as it can, so \"3x\" and \"2.5\" pass for numbers.",
+      "files": [
+        {
+          "path": "app/api/huts/[hut]/beds/route.ts",
+          "content": {
+            "$file": "wrong/reads-the-front/app/api/huts/[hut]/beds/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-is-missing",
+      "why": "Tests the free beds in place of the hut, so a hut that is full does not exist.",
+      "files": [
+        {
+          "path": "app/api/huts/[hut]/beds/route.ts",
+          "content": {
+            "$file": "wrong/full-is-missing/app/api/huts/[hut]/beds/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-with-200",
+      "why": "Puts the error into the body but leaves the status at 200, so an app thinks it has an answer.",
+      "files": [
+        {
+          "path": "app/api/huts/[hut]/beds/route.ts",
+          "content": {
+            "$file": "wrong/error-with-200/app/api/huts/[hut]/beds/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "beds",
+      "hidden": false,
+      "title": {
+        "en": "Each hut answers for itself",
+        "hg": "Har hut apne liye jawab deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Deodar Hut",
+            "free": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/lake/beds"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Lake Hut",
+            "free": 3
+          },
+          "say": {
+            "en": "The answer is about another hut: read the hut from the address.",
+            "hg": "Jawab kisi aur hut ka hai: hut ko address se padho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "enough",
+      "hidden": false,
+      "title": {
+        "en": "With people=4 it says whether the beds are enough",
+        "hg": "people=4 ke saath wo batata hai ki bistar kaafi hain ya nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/lake/beds?people=4"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Lake Hut",
+            "free": 3,
+            "enough": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=4"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Deodar Hut",
+            "free": 8,
+            "enough": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-hut",
+      "hidden": false,
+      "title": {
+        "en": "A hut that the club has not is a 404",
+        "hg": "Jo hut club ke paas nahi wo 404 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/palace/beds"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "not-a-number",
+      "hidden": false,
+      "title": {
+        "en": "people=abc is a 400",
+        "hg": "people=abc 400 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=abc"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "odd-numbers",
+      "hidden": true,
+      "title": {
+        "en": "Other values that are not a number of people",
+        "hg": "Aur values jo logon ki ginti nahi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=0"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "people=0 is not a whole number from 1 up, so the answer is 400.",
+            "hg": "people=0 1 se upar ka poora number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=-2"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "people=-2 is not a whole number from 1 up, so the answer is 400.",
+            "hg": "people=-2 1 se upar ka poora number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=2.5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "people=2.5 is not a whole number from 1 up, so the answer is 400.",
+            "hg": "people=2.5 1 se upar ka poora number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people=3x"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "people=3x is not a whole number from 1 up, so the answer is 400.",
+            "hg": "people=3x 1 se upar ka poora number nahi hai, isliye jawab 400 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/deodar/beds?people="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "people= is not a whole number from 1 up, so the answer is 400.",
+            "hg": "people= 1 se upar ka poora number nahi hai, isliye jawab 400 hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-hut",
+      "hidden": true,
+      "title": {
+        "en": "A full hut is still a hut",
+        "hg": "Bhara hua hut bhi hut hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/saddle/beds"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Saddle Hut",
+            "free": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/saddle/beds?people=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.enough",
+          "is": false
+        }
+      ]
+    },
+    {
+      "id": "exactly",
+      "hidden": true,
+      "title": {
+        "en": "Exactly as many beds as people",
+        "hg": "Theek utne hi bistar jitne log"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/huts/lake/beds?people=3"
+        },
+        {
+          "expect": "json",
+          "at": "$.enough",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/api/huts/palace/beds?people=abc"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The function gets two things from Next.js: the request, and an object with the parts of the address that stand in square brackets.",
+    "`params` is a promise. What comes after the `?` is not in it; that is in the request's address, and `URL` takes it apart.",
+    "`searchParams.get(\"people\")` gives a text, or `null` when it is not there. An empty text is not `null`. Test the whole text before you make a number of it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-board-at-the-gate",
+    "web-bird-sightings-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hut me bistar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Function ko Next.js se do cheezein milti hain: request, aur ek object jisme address ke wo hisse hain jo square brackets me hain.",
+        "`params` ek promise hai. `?` ke baad jo aata hai wo usme nahi hota; wo request ke address me hai, aur `URL` use alag-alag karta hai.",
+        "`searchParams.get(\"people\")` text deta hai, ya `null` jab wo ho hi nahi. Khaali text `null` nahi hota. Number banane se pehle poore text ko jaancho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

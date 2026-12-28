@@ -1,6 +1,7 @@
-import type { WebAction, WebFiles, WebHost, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
+import type { Built } from "@parikshaa/studio-kit";
+import type { WebDeed, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
-import type { FromFrame, ToFrame } from "./shim.ts";
+import type { Arrival, FromFrame, ToFrame } from "./shim.ts";
 
 /**
  * A preview frame: a learner's page in `sandbox="allow-scripts"`, an origin of its own that is nobody's. It cannot read
@@ -23,6 +24,23 @@ const OPEN_MS = 10_000;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown, most: number): string | null => (typeof v === "string" ? v.slice(0, most) : null);
 
+/** What a page may leave for the next one, of both storages together: characters. */
+const KEPT_MOST = 200_000;
+
+/** What a page says goes with a link. Only ever given back to a page of the same learner's, in the same sandbox. */
+export function readArrival(data: unknown): Arrival {
+  const from = isRecord(data) ? data : {};
+  const at = text(from["at"], 2000) ?? "";
+  let room = KEPT_MOST;
+  const kept = (list: unknown): [string, string][] =>
+    (Array.isArray(list) ? list : []).flatMap((pair: unknown) => {
+      if (!Array.isArray(pair) || typeof pair[0] !== "string" || typeof pair[1] !== "string") return [];
+      room -= pair[0].length + pair[1].length;
+      return room < 0 ? [] : [[pair[0], pair[1]] as [string, string]];
+    });
+  return { at: /^[?#]/.test(at) ? at : "", local: kept(from["local"]), session: kept(from["session"]) };
+}
+
 /** A message of the load `id`, as it is known here; null for anything else. */
 export function readMessage(data: unknown, id: string): FromFrame | null {
   if (!isRecord(data) || data["p"] !== id) return null;
@@ -44,15 +62,31 @@ export function readMessage(data: unknown, id: string): FromFrame | null {
     }
     case "open": {
       const path = text(data["path"], 80);
-      return path === null ? null : { kind: "open", path };
+      return path === null ? null : { kind: "open", path, arrive: readArrival(data["arrive"]) };
+    }
+    case "left": {
+      const to = text(data["to"], 80);
+      const how = data["how"];
+      return to !== null && (how === "form" || how === "link" || how === "script" || how === "window") ? { kind: "left", how, to } : null;
     }
     case "answer": {
       const answer = data["answer"];
-      return Number.isInteger(n) && isRecord(answer) && ["found", "page", "a11y", "point", "done", "error"].includes(String(answer["kind"])) ? { kind: "answer", n: n as number, answer: answer as unknown as WebProbeAnswer } : null;
+      return Number.isInteger(n) && isRecord(answer) && ["found", "page", "a11y", "point", "place", "done", "error"].includes(String(answer["kind"])) ? { kind: "answer", n: n as number, answer: answer as unknown as WebProbeAnswer } : null;
     }
     default:
       return null;
   }
+}
+
+/**
+ * A message with the learner's own lines in it: a built script's lines are the compiler's. An error's text names them too,
+ * in its stack (`app.tsx:12:5`); the column is dropped there, as it is not theirs.
+ */
+export function ownLines(message: FromFrame, lines: Built["lines"]): FromFrame {
+  if (message.kind !== "log" && message.kind !== "crash") return message;
+  const own = (path: string, line: number): number => (Object.hasOwn(lines, path) ? (lines[path]![line - 1] ?? line) : line);
+  const text = message.text.replace(/([\w./-]+\.(?:tsx?|jsx?)):(\d+)(?::\d+)?/g, (all, path: string, line: string) => (Object.hasOwn(lines, path) ? `${path}:${own(path, Number(line))}` : all));
+  return message.kind === "log" ? { ...message, text } : { ...message, text, line: own(message.file, message.line) };
 }
 
 export interface PreviewFrame {
@@ -60,6 +94,7 @@ export interface PreviewFrame {
   readonly loaded: Promise<void>;
   ask(op: WebProbeOp): Promise<WebProbeAnswer>;
   errors(): readonly string[];
+  left(): WebLeaving | null;
   close(): void;
 }
 
@@ -73,18 +108,25 @@ export class PageStuck extends Error {
 export function openFrame(options: {
   readonly into: HTMLElement;
   readonly files: WebFiles;
+  /** What the compiler made beside the files: where each line came from, and our React. */
+  readonly lines?: Built["lines"];
+  readonly modules?: readonly (readonly [string, string])[];
   readonly entry: string;
+  /** What came with the link that opened this page. */
+  readonly arrive?: Arrival | undefined;
   readonly title: string;
   readonly width?: number;
   readonly height?: number;
   /** A check's frame: its script may move the focus. In the live preview it may not until the learner is in it, or an `autofocus` would take them out of the editor. */
   readonly focus?: boolean;
+  /** With `ask`: what answers in the page (core's `webProbeSource`). Without it nothing does. */
+  readonly probe?: string;
   readonly hear?: (message: FromFrame) => void;
   /** The frame has been taken away: it stopped answering. */
   readonly stuck?: () => void;
 }): PreviewFrame {
   const id = crypto.randomUUID();
-  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry });
+  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true, probe: options.probe, arrive: options.arrive }, options.modules);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");
@@ -95,6 +137,7 @@ export function openFrame(options: {
   frame.src = previewAddress();
 
   const errors: string[] = [];
+  let left: WebLeaving | null = null;
   const asked = new Map<number, { readonly done: (a: WebProbeAnswer) => void; readonly fail: (e: Error) => void }>();
   let n = 0;
   let closed = false;
@@ -115,10 +158,12 @@ export function openFrame(options: {
       send({ kind: "load", html: page.html, assets: page.assets });
       return;
     }
-    const message = readMessage(event.data, id);
-    if (message === null) return;
+    const told = readMessage(event.data, id);
+    if (told === null) return;
+    const message = options.lines === undefined ? told : ownLines(told, options.lines);
     heard = Date.now();
     if (message.kind === "loaded") settle.done();
+    else if (message.kind === "left") left ??= { how: message.how, to: message.to };
     else if (message.kind === "crash") errors.push(message.text);
     else if (message.kind === "answer") {
       asked.get(message.n)?.done(message.answer);
@@ -162,6 +207,7 @@ export function openFrame(options: {
             send({ kind: "ask", n, op });
           }),
     errors: () => errors,
+    left: () => left,
     close,
   };
 }
@@ -170,7 +216,9 @@ export function openFrame(options: {
 export function frameHost(frame: PreviewFrame, box: { width(px: number): void }): WebHost {
   return {
     probe: (op) => frame.ask(op),
-    act: async (action: Extract<WebAction, { on?: unknown }>) => {
+    act: async (action: WebDeed) => {
+      // The judge's alone (`onlyOnJudge`): Run leaves such a check.
+      if (action.do === "pointerDown" || action.do === "pointerMove" || action.do === "pointerUp") return { kind: "error", why: "selector", detail: "only the judge has a pointer" };
       const answer = await frame.ask(
         action.do === "select"
           ? { op: "select", on: action.on, value: action.value }
@@ -189,6 +237,7 @@ export function frameHost(frame: PreviewFrame, box: { width(px: number): void })
       await new Promise((r) => setTimeout(r, 50));
     },
     errors: () => frame.errors(),
+    left: () => frame.left(),
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   };
 }

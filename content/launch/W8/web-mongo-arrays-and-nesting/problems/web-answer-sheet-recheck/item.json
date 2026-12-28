@@ -1,0 +1,883 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-answer-sheet-recheck",
+  "version": 1,
+  "title": "The answer sheets are checked again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "positional-update",
+      "array-filters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The three functions differ in one thing only: which rows they touch. Say it in words for each: one row, all rows, some rows.",
+    "The way to a field can go into a list. Between the name of the list and the name of the field stands a sign that says which rows are meant, and there is one sign for each of the three cases.",
+    "The signs are `$`, `$[]` and `$[name]`. The first needs the row in the filter; the last needs a rule for `name` in the option `arrayFilters`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "papers": [
+        {
+          "_id": "7B Maths",
+          "rows": [
+            {
+              "roll": 4,
+              "marks": 31
+            },
+            {
+              "roll": 9,
+              "absent": true
+            },
+            {
+              "roll": 11,
+              "marks": 15
+            },
+            {
+              "roll": 12,
+              "marks": 8
+            },
+            {
+              "roll": 17,
+              "marks": 14
+            },
+            {
+              "roll": 20,
+              "marks": 17
+            }
+          ]
+        },
+        {
+          "_id": "7B Science",
+          "rows": [
+            {
+              "roll": 4,
+              "marks": 15
+            },
+            {
+              "roll": 9,
+              "marks": 22
+            }
+          ]
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "papers.js",
+        "content": {
+          "$file": "start/papers.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "papers.js",
+      "content": {
+        "$file": "reference/papers.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "nothing-new-not-found",
+      "why": "Asks whether something changed, so the same marks once more look like a student who is not there.",
+      "files": [
+        {
+          "path": "papers.js",
+          "content": {
+            "$file": "wrong/nothing-new-not-found/papers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-row",
+      "why": "Uses the sign for one row where all or some are meant: only the first row is changed.",
+      "files": [
+        {
+          "path": "papers.js",
+          "content": {
+            "$file": "wrong/only-the-first-row/papers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lifts-everybody",
+      "why": "Lifts all marks below `to`, also those below `from`, and gives marks to the absent.",
+      "files": [
+        {
+          "path": "papers.js",
+          "content": {
+            "$file": "wrong/lifts-everybody/papers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-all-rows-back",
+      "why": "Reads the paper and writes all rows back, so corrections of the same moment are lost.",
+      "files": [
+        {
+          "path": "papers.js",
+          "content": {
+            "$file": "wrong/writes-all-rows-back/papers.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-correction",
+      "hidden": false,
+      "title": {
+        "en": "Roll 11 gets other marks",
+        "hg": "Roll 11 ko doosre marks"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/7B%20Maths/rows/11",
+          "json": {
+            "marks": 26
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 11,
+            "marks": 26
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Maths"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 31
+            },
+            {
+              "roll": 9,
+              "absent": true
+            },
+            {
+              "roll": 11,
+              "marks": 26
+            },
+            {
+              "roll": 12,
+              "marks": 8
+            },
+            {
+              "roll": 17,
+              "marks": 14
+            },
+            {
+              "roll": 20,
+              "marks": 17
+            }
+          ],
+          "say": {
+            "en": "Only roll 11 should have other marks now: 26. All other rows stay.",
+            "hg": "Ab sirf roll 11 ke marks alag hone chahiye: 26. Baaki saari rows waisi hi rehti hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Science"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 15
+            },
+            {
+              "roll": 9,
+              "marks": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shown-to-all",
+      "hidden": false,
+      "title": {
+        "en": "The marks are shown to all",
+        "hg": "Marks sabko dikhaye jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/7B%20Maths/show"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 31,
+              "shown": true
+            },
+            {
+              "roll": 9,
+              "absent": true,
+              "shown": true
+            },
+            {
+              "roll": 11,
+              "marks": 15,
+              "shown": true
+            },
+            {
+              "roll": 12,
+              "marks": 8,
+              "shown": true
+            },
+            {
+              "roll": 17,
+              "marks": 14,
+              "shown": true
+            },
+            {
+              "roll": 20,
+              "marks": 17,
+              "shown": true
+            }
+          ],
+          "say": {
+            "en": "Every row of the paper should have `shown: true`, and nothing else should change.",
+            "hg": "Paper ki har row me `shown: true` hona chahiye, aur kuch aur nahi badalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Science"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 15
+            },
+            {
+              "roll": 9,
+              "marks": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grace-marks",
+      "hidden": false,
+      "title": {
+        "en": "From 14 up to 17 becomes 17",
+        "hg": "14 se 17 tak ab 17"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/7B%20Maths/grace",
+          "json": {
+            "from": 14,
+            "to": 17
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 31
+            },
+            {
+              "roll": 9,
+              "absent": true
+            },
+            {
+              "roll": 11,
+              "marks": 17
+            },
+            {
+              "roll": 12,
+              "marks": 8
+            },
+            {
+              "roll": 17,
+              "marks": 17
+            },
+            {
+              "roll": 20,
+              "marks": 17
+            }
+          ],
+          "say": {
+            "en": "Rolls 11 and 17 should have 17 now. Roll 12 has 8, below 14, and stays; roll 9 was absent and gets no marks.",
+            "hg": "Roll 11 aur 17 ke ab 17 hone chahiye. Roll 12 ke 8 hain, 14 se kam, wo waise hi rehte hain; roll 9 absent tha, use marks nahi milte."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Science"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 15
+            },
+            {
+              "roll": 9,
+              "marks": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-there",
+      "hidden": false,
+      "title": {
+        "en": "No such paper, no such roll",
+        "hg": "Aisa paper nahi, aisa roll nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/7B%20Maths/rows/40",
+          "json": {
+            "marks": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/7B%20Hindi/rows/4",
+          "json": {
+            "marks": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Maths"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 4,
+              "marks": 31
+            },
+            {
+              "roll": 9,
+              "absent": true
+            },
+            {
+              "roll": 11,
+              "marks": 15
+            },
+            {
+              "roll": 12,
+              "marks": 8
+            },
+            {
+              "roll": 17,
+              "marks": 14
+            },
+            {
+              "roll": 20,
+              "marks": 17
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/7B%20Hindi/show"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/papers/7B%20Hindi"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/7B%20Maths/rows/4",
+          "json": {
+            "marks": 33
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "many-corrections",
+      "hidden": true,
+      "title": {
+        "en": "The same marks once more, and six corrections at once",
+        "hg": "Wahi marks dobara, aur ek saath chhe sudhaar"
+      },
+      "seed": {
+        "papers": [
+          {
+            "_id": "9C Hindi",
+            "rows": [
+              {
+                "roll": 6,
+                "marks": 0,
+                "page": 3
+              },
+              {
+                "roll": 2,
+                "marks": 19
+              },
+              {
+                "roll": 1,
+                "absent": true
+              }
+            ]
+          },
+          {
+            "_id": "10A English",
+            "rows": [
+              {
+                "roll": 26,
+                "marks": 10
+              },
+              {
+                "roll": 25,
+                "marks": 10
+              },
+              {
+                "roll": 24,
+                "marks": 10
+              },
+              {
+                "roll": 23,
+                "marks": 10
+              },
+              {
+                "roll": 22,
+                "marks": 10
+              },
+              {
+                "roll": 21,
+                "marks": 10
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/9C%20Hindi/rows/6",
+          "json": {
+            "marks": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This student has these marks already. The row is there, so the answer is 200, not 404.",
+            "hg": "Is student ke yahi marks pehle se hain. Row maujood hai, isliye jawab 200 hai, 404 nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/9C%20Hindi/rows/2",
+          "json": {
+            "marks": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/papers/9C%20Hindi/rows/2",
+          "json": {
+            "marks": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/papers/9C%20Hindi"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 6,
+              "marks": 0,
+              "page": 3
+            },
+            {
+              "roll": 2,
+              "marks": 24
+            },
+            {
+              "roll": 1,
+              "absent": true
+            }
+          ]
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/21",
+              "json": {
+                "marks": 40
+              }
+            },
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/22",
+              "json": {
+                "marks": 41
+              }
+            },
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/23",
+              "json": {
+                "marks": 42
+              }
+            },
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/24",
+              "json": {
+                "marks": 43
+              }
+            },
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/25",
+              "json": {
+                "marks": 44
+              }
+            },
+            {
+              "method": "PATCH",
+              "path": "/papers/10A%20English/rows/26",
+              "json": {
+                "marks": 45
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/papers/10A%20English"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 26,
+              "marks": 45
+            },
+            {
+              "roll": 25,
+              "marks": 44
+            },
+            {
+              "roll": 24,
+              "marks": 43
+            },
+            {
+              "roll": 23,
+              "marks": 42
+            },
+            {
+              "roll": 22,
+              "marks": 41
+            },
+            {
+              "roll": 21,
+              "marks": 40
+            }
+          ],
+          "say": {
+            "en": "Six teachers corrected six rows at the same moment. Every correction should be there.",
+            "hg": "Chhe teachers ne ek hi pal me chhe rows theek ki. Har sudhaar wahan hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-limits",
+      "hidden": true,
+      "title": {
+        "en": "Other limits, nobody near, no rows",
+        "hg": "Doosri seema, koi paas nahi, koi row nahi"
+      },
+      "seed": {
+        "papers": [
+          {
+            "_id": "6D Maths",
+            "rows": []
+          },
+          {
+            "_id": "6C Maths",
+            "rows": [
+              {
+                "roll": 8,
+                "marks": 29
+              },
+              {
+                "roll": 3,
+                "marks": 30
+              },
+              {
+                "roll": 5,
+                "absent": true,
+                "note": "fever"
+              },
+              {
+                "roll": 1,
+                "marks": 32
+              },
+              {
+                "roll": 2,
+                "marks": 48
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/6C%20Maths/grace",
+          "json": {
+            "from": 30,
+            "to": 33
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 8,
+              "marks": 29
+            },
+            {
+              "roll": 3,
+              "marks": 33
+            },
+            {
+              "roll": 5,
+              "absent": true,
+              "note": "fever"
+            },
+            {
+              "roll": 1,
+              "marks": 33
+            },
+            {
+              "roll": 2,
+              "marks": 48
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/6C%20Maths/grace",
+          "json": {
+            "from": 34,
+            "to": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "roll": 8,
+              "marks": 29
+            },
+            {
+              "roll": 3,
+              "marks": 33
+            },
+            {
+              "roll": 5,
+              "absent": true,
+              "note": "fever"
+            },
+            {
+              "roll": 1,
+              "marks": 33
+            },
+            {
+              "roll": 2,
+              "marks": 48
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/6D%20Maths/show"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/papers/6D%20Maths/grace",
+          "json": {
+            "from": 10,
+            "to": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Answer sheets ki dobara checking",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teenon functions me ek hi baat alag hai: wo kaun si rows ko chhoote hain. Har ek ke liye shabdon me kaho: ek row, saari rows, kuch rows.",
+        "Field tak ka raasta list ke andar ja sakta hai. List ke naam aur field ke naam ke beech ek nishaan hota hai jo batata hai ki kaun si rows, aur teenon cases ke liye ek ek nishaan hai.",
+        "Nishaan hain `$`, `$[]` aur `$[name]`. Pehle ko row filter me chahiye; aakhri ko `arrayFilters` option me `name` ka niyam chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

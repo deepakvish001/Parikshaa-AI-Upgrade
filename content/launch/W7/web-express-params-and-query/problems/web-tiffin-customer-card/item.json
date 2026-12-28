@@ -1,0 +1,338 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-customer-card",
+  "version": 1,
+  "title": "One customer's card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "routes"
+    ],
+    "patterns": [
+      "route-params"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a route parameter is text is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `typeof req.params.id` and `typeof customers[0].id` in the route, and look at the log.",
+    "Everything in an address is text. Bring both sides to the same kind before you compare them.",
+    "Compare the whole text of the address with each customer's id written as text. If nobody is found, answer 404 with the error, and stop there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "customers.js",
+        "content": {
+          "$file": "start/customers.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "digits-at-the-front",
+      "why": "Reads the id with `parseInt`, so `12abc` shows the card of customer 12.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/digits-at-the-front/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-place",
+      "why": "Takes the id for a place in the list, so other customers get the wrong card or none.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/by-place/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-ok",
+      "why": "Sends the error with status 200, so the caller believes that all is well.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-ok/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-card",
+      "hidden": false,
+      "title": {
+        "en": "The card of customer 12",
+        "hg": "Customer 12 ka card"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/customers/12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 12,
+            "name": "Imran Shaikh",
+            "area": "Camp",
+            "rotis": 6
+          },
+          "say": {
+            "en": "GET /customers/12 did not answer Imran Shaikh's card.",
+            "hg": "GET /customers/12 ka jawab Imran Shaikh ka card nahi tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": false,
+      "title": {
+        "en": "An id that nobody has",
+        "hg": "Aisa id jo kisi ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/customers/8"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such customer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-an-id",
+      "hidden": false,
+      "title": {
+        "en": "A text that only begins like an id",
+        "hg": "Text jo sirf shuru me id jaisa hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/customers/12abc"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such customer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-and-last",
+      "hidden": true,
+      "title": {
+        "en": "The first and the last customer, and the list",
+        "hg": "Pehla aur aakhri customer, aur list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/customers/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Meera Joshi"
+        },
+        {
+          "do": "request",
+          "path": "/customers/31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Joseph D'Souza"
+        },
+        {
+          "do": "request",
+          "path": "/customers/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such customer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            7,
+            12,
+            15,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-customers",
+      "hidden": true,
+      "title": {
+        "en": "Other customers in the list",
+        "hg": "List me doosre customer"
+      },
+      "files": {
+        "customers.js": "export const customers = [\n  { id: 104, name: \"Farida Khan\", area: \"Hadapsar\", rotis: 2 },\n  { id: 3, name: \"Suresh Nair\", area: \"Baner\", rotis: 0 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/customers/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Suresh Nair",
+            "area": "Baner",
+            "rotis": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/customers/104"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.area",
+          "is": "Hadapsar"
+        },
+        {
+          "do": "request",
+          "path": "/customers/12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such customer"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek customer ka card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route me `typeof req.params.id` aur `typeof customers[0].id` print karo, aur log dekho.",
+        "Address ki har cheez text hoti hai. Compare karne se pehle dono taraf ek jaisi cheez banao.",
+        "Address ke poore text ko har customer ke id se compare karo, id ko text bana kar. Koi na mile to error ke saath 404 do, aur wahin ruk jao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

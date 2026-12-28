@@ -1,0 +1,756 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-canteen-ask-panel",
+  "version": 1,
+  "title": "The canteen asks first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom",
+      "accessibility"
+    ],
+    "patterns": [
+      "function-overloads",
+      "promise-from-events",
+      "focus-return"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, panel rules, checks and editorial; the public idea of overloads and of a question that gives a promise is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Functions as values",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The two calls give different things. Can you write the type of each call on its own line, above the function?",
+    "Write two lines without a body, then one function that serves both. Give it a single way to end: remove the panel, give the focus back, resolve.",
+    "Keep a function outside `ask` that closes the open question. When `ask` is called, first note `document.activeElement`, then call that function, then draw the new panel."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.ts",
+        "content": {
+          "$file": "start/data.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ask.ts",
+        "content": {
+          "$file": "start/ask.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "ask.ts",
+      "content": {
+        "$file": "reference/ask.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "asker-read-too-late",
+      "why": "Reads the focused element after the open question was closed, so the focus ends on the button that asked first.",
+      "files": [
+        {
+          "path": "ask.ts",
+          "content": {
+            "$file": "wrong/asker-read-too-late/ask.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-question-forgotten",
+      "why": "Empties `#ask` for the second question, so the first promise never gets an answer.",
+      "files": [
+        {
+          "path": "ask.ts",
+          "content": {
+            "$file": "wrong/first-question-forgotten/ask.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "panel-with-no-choices",
+      "why": "Opens a panel with only `Close` when the list of choices is empty.",
+      "files": [
+        {
+          "path": "ask.ts",
+          "content": {
+            "$file": "wrong/panel-with-no-choices/ask.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-answer",
+      "why": "Promises `any` for both calls, so a wrong use of the answer is no longer found.",
+      "files": [
+        {
+          "path": "ask.ts",
+          "content": {
+            "$file": "wrong/any-answer/ask.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "yes-or-no",
+      "hidden": false,
+      "title": {
+        "en": "A yes or no question",
+        "hg": "Haan ya na wala sawaal"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel lunch for Thursday?"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "dialog"
+          },
+          "has": "Cancel lunch for Thursday?"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Yes"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Yes"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Cancel lunch: yes"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "No"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Cancel lunch: yes",
+            "Cancel lunch: no"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-of-three",
+      "hidden": false,
+      "title": {
+        "en": "One of three dishes",
+        "hg": "Teen me se ek dish"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change dish"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Which dish instead?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#ask button"
+          },
+          "are": [
+            "Rajma chawal",
+            "Veg biryani",
+            "Curd rice",
+            "Close"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Rajma chawal"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Curd rice"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Dish: CURD RICE"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change dish"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "hidden": false,
+      "title": {
+        "en": "Closed without a choice",
+        "hg": "Bina chune band kiya"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change dish"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Dish: nothing chosen"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change dish"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "Enter opens, Escape closes",
+        "hg": "Enter se khule, Escape se band"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Add a drink"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Buttermilk"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Lemon tea"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Drink: nothing chosen"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Add a drink"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Yes"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Drink: nothing chosen",
+            "Cancel lunch: no"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-question",
+      "hidden": true,
+      "title": {
+        "en": "A second question while one is open",
+        "hg": "Ek khula ho aur doosra sawaal aaye"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel lunch"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add a drink"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 1
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Which drink?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Cancel lunch: no"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Buttermilk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Lemon tea"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Cancel lunch: no",
+            "Drink: LEMON TEA"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Add a drink"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-choices",
+      "hidden": true,
+      "title": {
+        "en": "Nothing to choose from",
+        "hg": "Chunne ko kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add a sweet"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#answers li"
+          },
+          "are": [
+            "Sweet: nothing chosen"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "dialog"
+          },
+          "is": 0
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Add a sweet"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "on-a-phone",
+      "hidden": true,
+      "title": {
+        "en": "The panel fits a phone",
+        "hg": "Panel phone par aa jaata hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change dish"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Which dish instead?"
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "names"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "ask.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in ask.ts: let the types show what is wrong.",
+            "hg": "ask.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "When do you write overloads, and when is a union parameter enough?",
+    "back": "Overloads when the type of the answer depends on how the function is called. If the answer has one type for every call, a union parameter is simpler."
+  },
+  "related": [
+    "web-ropeway-seats-enquiry",
+    "web-turnstile-gate-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen pehle poochhta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono calls alag cheez dete hain. Kya har call ka type function ke upar apni alag line me likh sakte ho?",
+        "Do lines bina body ke likho, phir ek function jo dono ka kaam kare. Khatam hone ka ek hi raasta rakho: panel hatao, focus lautao, promise ko jawab do.",
+        "`ask` ke bahar ek function rakho jo khula sawaal band kare. `ask` bulaya jaaye to pehle `document.activeElement` note karo, phir wo function bulao, phir naya panel banao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Overloads kab likhte hain, aur union parameter kab kaafi hai?",
+        "back": "Overloads tab jab jawab ka type is par ho ki function kaise bulaya gaya. Har call ke jawab ka type ek hi ho to union parameter zyada seedha hai."
+      }
+    }
+  }
+}

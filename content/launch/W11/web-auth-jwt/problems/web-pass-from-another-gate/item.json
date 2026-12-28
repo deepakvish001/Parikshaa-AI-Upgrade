@@ -1,0 +1,1363 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pass-from-another-gate",
+  "version": 1,
+  "title": "A pass from another gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "jwt",
+      "crypto"
+    ],
+    "patterns": [
+      "algorithm-fixed-by-the-server",
+      "issuer-and-audience"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the line that chooses how a pass is checked. Who wrote the word it goes by?",
+    "The gate knows one way to sign, so it needs one way to check. After that a good signature still leaves three questions: who gave the pass, for which place, and until when.",
+    "`jwt.verify(pass, publicKey, options)` can ask everything: `algorithms: [\"RS256\"]`, `issuer`, `audience`, and `clockTimestamp` in whole seconds. Put it into a `try`, return `null` in `catch`, and look at the end whether there is an `exp` at all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "jsonwebtoken"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "check.js",
+        "content": {
+          "$file": "start/check.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "check.js",
+      "content": {
+        "$file": "reference/check.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "believes-the-header",
+      "why": "Refuses none, but still lets the header choose HS256, and then the public key's text is the secret.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/believes-the-header/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-place-will-do",
+      "why": "Never looks at aud, so a pass for the pool opens the gate.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/any-place-will-do/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-office-will-do",
+      "why": "Never looks at iss, so whatever the same key signs for somebody else is taken too.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/any-office-will-do/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-place-only",
+      "why": "Compares aud with one text, so an honest pass for the gate and the pool is refused.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/one-place-only/check.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-gate-opens",
+      "hidden": false,
+      "title": {
+        "en": "Two passes for the gate",
+        "hg": "Gate ke do passes"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "nafisa": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "A-311",
+            "name": "Gurpreet",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "gurpreet": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "C-105",
+            "name": "Nafisa"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 200
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{gurpreet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-311",
+            "name": "Gurpreet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "for-the-pool",
+      "hidden": false,
+      "title": {
+        "en": "A pass for the pool stays at the pool",
+        "hg": "Pool ka pass pool par hi chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "E-008",
+            "name": "Mary",
+            "places": [
+              "pool"
+            ]
+          },
+          "save": {
+            "pool": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pool}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "E-008",
+            "name": "Mary",
+            "places": [
+              "parking"
+            ]
+          },
+          "save": {
+            "parking": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{parking}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "E-008",
+            "name": "Mary",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "E-008",
+            "name": "Mary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "written-at-home",
+      "hidden": false,
+      "title": {
+        "en": "Passes written at home, junk, and none",
+        "hg": "Ghar par likhe passes, kachra, aur kuch bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "C-105",
+              "name": "Nafisa",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "nobody"
+          },
+          "save": {
+            "bare": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{bare}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody signed this pass. It only says about itself that it needs no signature.",
+            "hg": "Is pass ko kisi ne sign nahi kiya. Wo bas apne baare me kehta hai ki use signature ki zaroorat nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "Nobody signed this pass. It only says about itself that it needs no signature.",
+            "hg": "Is pass ko kisi ne sign nahi kiya. Wo bas apne baare me kehta hai ki use signature ki zaroorat nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "C-105",
+              "name": "Nafisa",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "stranger"
+          },
+          "save": {
+            "strange": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{strange}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass was signed with a stranger's key, not with the office's.",
+            "hg": "Yeh pass kisi anjaan ki key se sign hua hai, office ki key se nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass was signed with a stranger's key, not with the office's.",
+            "hg": "Yeh pass kisi anjaan ki key se sign hua hai, office ki key se nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer open.the.gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer C-105"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "C-105",
+            "name": "Nafisa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "until-when",
+      "hidden": false,
+      "title": {
+        "en": "One second before the end, and the end",
+        "hg": "End se ek second pehle, aur theek end par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "A-311",
+            "name": "Gurpreet",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 479,
+            "seconds": 59
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-311",
+            "name": "Gurpreet"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "A-311",
+            "name": "Gurpreet",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-311",
+            "name": "Gurpreet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-key-for-everybody",
+      "hidden": true,
+      "title": {
+        "en": "What the header says about itself",
+        "hg": "Header apne baare me jo kehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "E-008",
+              "name": "Mary",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "public-key"
+          },
+          "save": {
+            "clever": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{clever}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody took the public key's text as a secret, signed with HS256 and wrote that into the header. Your gate did as the header said.",
+            "hg": "Kisi ne public key ke text ko secret maan kar HS256 se sign kiya aur header me yahi likh diya. Aapke gate ne header ki baat maan li."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "Somebody took the public key's text as a secret, signed with HS256 and wrote that into the header. Your gate did as the header said.",
+            "hg": "Kisi ne public key ke text ko secret maan kar HS256 se sign kiya aur header me yahi likh diya. Aapke gate ne header ki baat maan li."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "E-008",
+              "name": "Mary",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "public-key",
+            "alg": "RS256"
+          },
+          "save": {
+            "claims": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{claims}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass was signed with a stranger's key, not with the office's.",
+            "hg": "Yeh pass kisi anjaan ki key se sign hua hai, office ki key se nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass was signed with a stranger's key, not with the office's.",
+            "hg": "Yeh pass kisi anjaan ki key se sign hua hai, office ki key se nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "E-008",
+              "name": "Mary",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "nobody",
+            "alg": "toString"
+          },
+          "save": {
+            "odd": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{odd}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass has no signature, only an odd word as alg in its header. The header must not decide how a pass is checked.",
+            "hg": "Is pass me signature hai hi nahi, sirf header ke alg me ek ajeeb word hai. Pass kaise check hoga, yeh header tay nahi karta."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass has no signature, only an odd word as alg in its header. The header must not decide how a pass is checked.",
+            "hg": "Is pass me signature hai hi nahi, sirf header ke alg me ek ajeeb word hai. Pass kaise check hoga, yeh header tay nahi karta."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "E-008",
+              "name": "Mary",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "nobody",
+            "alg": "RS256"
+          },
+          "save": {
+            "bare": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{bare}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody signed this pass. It only says about itself that it needs no signature.",
+            "hg": "Is pass ko kisi ne sign nahi kiya. Wo bas apne baare me kehta hai ki use signature ki zaroorat nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "Nobody signed this pass. It only says about itself that it needs no signature.",
+            "hg": "Is pass ko kisi ne sign nahi kiya. Wo bas apne baare me kehta hai ki use signature ki zaroorat nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "E-008",
+            "name": "Mary",
+            "places": [
+              "gate"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "E-008",
+            "name": "Mary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "several-places",
+      "hidden": true,
+      "title": {
+        "en": "A list of places, and a name that looks alike",
+        "hg": "Kai jagah ki list, aur milta-julta naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "parking",
+              "gate"
+            ]
+          },
+          "save": {
+            "both": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{both}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This pass is for several places and the gate is one of them. aud may be a list.",
+            "hg": "Yeh pass kai jagah ke liye hai aur gate unme se ek hai. aud list bhi ho sakti hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "C-105",
+            "name": "Nafisa"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "pool",
+              "parking"
+            ]
+          },
+          "save": {
+            "other": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{other}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "back-gate"
+            ]
+          },
+          "save": {
+            "back": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{back}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes",
+          "json": {
+            "flat": "C-105",
+            "name": "Nafisa",
+            "places": [
+              "back-gate",
+              "pool"
+            ]
+          },
+          "save": {
+            "backs": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{backs}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass is real, but it was given for another place. Its aud does not say gate.",
+            "hg": "Yeh pass asli hai, par kisi aur jagah ke liye diya gaya tha. Uske aud me gate nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-builders-office",
+      "hidden": true,
+      "title": {
+        "en": "The right key, but not our pass",
+        "hg": "Key sahi, par pass hamara nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "builder-office",
+              "aud": "gate",
+              "sub": "A-311",
+              "name": "Gurpreet",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "office"
+          },
+          "save": {
+            "builder": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{builder}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The signature is right, but builder-office gave this pass, not society-office.",
+            "hg": "Signature sahi hai, par yeh pass builder-office ne diya hai, society-office ne nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "The signature is right, but builder-office gave this pass, not society-office.",
+            "hg": "Signature sahi hai, par yeh pass builder-office ne diya hai, society-office ne nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "aud": "gate",
+              "sub": "A-311",
+              "name": "Gurpreet",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "office"
+          },
+          "save": {
+            "unnamed": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{unnamed}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The signature is right, but builder-office gave this pass, not society-office.",
+            "hg": "Signature sahi hai, par yeh pass builder-office ne diya hai, society-office ne nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "The signature is right, but builder-office gave this pass, not society-office.",
+            "hg": "Signature sahi hai, par yeh pass builder-office ne diya hai, society-office ne nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "A-311",
+              "name": "Gurpreet",
+              "iat": 1770003000
+            },
+            "by": "office"
+          },
+          "save": {
+            "endless": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{endless}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass has no exp, so it would open the gate for ever.",
+            "hg": "Is pass me exp nahi hai, yaani yeh gate hamesha kholta rahega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This pass does not open the gate"
+          },
+          "say": {
+            "en": "This pass has no exp, so it would open the gate for ever.",
+            "hg": "Is pass me exp nahi hai, yaani yeh gate hamesha kholta rahega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "iss": "society-office",
+              "aud": "gate",
+              "sub": "A-311",
+              "name": "Gurpreet",
+              "iat": 1770003000,
+              "exp": 1770006600
+            },
+            "by": "office"
+          },
+          "save": {
+            "ours": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "headers": {
+            "authorization": "Bearer {{ours}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-311",
+            "name": "Gurpreet"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosre gate ka pass",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wo line dekho jo tay karti hai ki pass kaise check hoga. Wo jis word par chalti hai, use likha kisne?",
+        "Gate sign karne ka ek hi tareeka maanta hai, isliye check karne ka bhi ek hi chahiye. Uske baad sahi signature par bhi teen sawaal bachte hain: pass kisne diya, kis jagah ke liye, aur kab tak.",
+        "`jwt.verify(pass, publicKey, options)` sab pooch sakta hai: `algorithms: [\"RS256\"]`, `issuer`, `audience`, aur poore seconds me `clockTimestamp`. Use `try` me rakho, `catch` me `null` do, aur aakhir me dekho ki `exp` hai bhi ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

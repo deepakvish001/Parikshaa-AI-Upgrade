@@ -1,0 +1,945 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-read-the-visitor-pass",
+  "version": 1,
+  "title": "Read the visitor's pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "login",
+      "jwt"
+    ],
+    "patterns": [
+      "read-a-jwt-by-hand",
+      "nothing-private-in-a-token"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Nothing in the first two parts is secret. They are only written in another alphabet, and Node can turn them back into bytes and then into text.",
+    "Take one part at a time: base64url to bytes, bytes to text as UTF-8, text to an object with `JSON.parse`. The last step throws when the text is not JSON.",
+    "`Buffer.from(part, \"base64url\").toString(\"utf8\")` gives the JSON text. Put both parts into one `try`, give back `null` in `catch`, and also `null` for a list, for `null` and when there are not three parts. For the second function, filter `Object.keys(payload)`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "read.js",
+        "content": {
+          "$file": "start/read.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "private.js",
+        "content": {
+          "$file": "start/private.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "read.js",
+      "content": {
+        "$file": "reference/read.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "broken-letters",
+      "why": "Uses atob and takes each byte for a letter, so every name that is not in English letters is broken.",
+      "files": [
+        {
+          "path": "read.js",
+          "content": {
+            "$file": "wrong/broken-letters/read.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first",
+      "why": "Changes only the first - and the first _ back before atob, so a pass with more of them is refused.",
+      "files": [
+        {
+          "path": "read.js",
+          "content": {
+            "$file": "wrong/only-the-first/read.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "crashes-on-junk",
+      "why": "Lets JSON.parse throw, so a text that is no pass gets 500.",
+      "files": [
+        {
+          "path": "read.js",
+          "content": {
+            "$file": "wrong/crashes-on-junk/read.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-json-will-do",
+      "why": "Takes a list, null or a number for a payload.",
+      "files": [
+        {
+          "path": "read.js",
+          "content": {
+            "$file": "wrong/any-json-will-do/read.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "read-a-pass",
+      "hidden": false,
+      "title": {
+        "en": "The header and the payload of a pass",
+        "hg": "Pass ka header aur payload"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Kabir",
+              "flat": "B-204",
+              "phone": "00000 12345"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.header",
+          "is": {
+            "alg": "HS256",
+            "typ": "JWT"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "name": "Kabir",
+            "flat": "B-204",
+            "phone": "00000 12345"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [
+            "phone"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "says-too-much",
+      "hidden": false,
+      "title": {
+        "en": "One pass says too much, another does not",
+        "hg": "Ek pass zyada bolta hai, doosra nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "doorCode": "4417",
+              "name": "Ruksar",
+              "birthday": "12 August",
+              "flat": "A-110",
+              "phone": "00000 54321"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [
+            "doorCode",
+            "birthday",
+            "phone"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Ruksar",
+              "flat": "A-110",
+              "guests": 2
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "name": "Ruksar",
+            "flat": "A-110",
+            "guests": 2
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "not-a-pass",
+      "hidden": false,
+      "title": {
+        "en": "A text that is not a pass",
+        "hg": "Text jo pass nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Pema",
+              "flat": "D-007"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "B-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "let.me.in"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}.more"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Four parts are not a pass.",
+            "hg": "Chaar parts wala text pass nahi hota."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": 4417
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.payload.name",
+          "is": "Pema"
+        }
+      ]
+    },
+    {
+      "id": "a-wrong-signature",
+      "hidden": false,
+      "title": {
+        "en": "A wrong signature is not looked at",
+        "hg": "Galat signature dekha nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Devraj",
+              "flat": "C-310",
+              "email": "devraj@example.com"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}x"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The signature is not for this function to judge. The pass can be read all the same.",
+            "hg": "Signature jaanchna is function ka kaam nahi hai. Pass phir bhi padha ja sakta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "name": "Devraj",
+            "flat": "C-310",
+            "email": "devraj@example.com"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [
+            "email"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "every-script",
+      "hidden": true,
+      "title": {
+        "en": "Names in every script, and odd signs",
+        "hg": "Har script ke naam, aur ajeeb signs"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "शांता ठाकुर",
+              "flat": "C-408",
+              "for": "जन्मदिन 🎂🥭"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a good pass, and it was not read. Its text holds several - and _ signs.",
+            "hg": "Yeh pass sahi hai, phir bhi padha nahi gaya. Iske text me - aur _ kai baar aate hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "name": "शांता ठाकुर",
+            "flat": "C-408",
+            "for": "जन्मदिन 🎂🥭"
+          },
+          "say": {
+            "en": "The letters came out broken. The bytes of a part are UTF-8, and one letter may take several of them.",
+            "hg": "Letters toote hue nikle. Part ke bytes UTF-8 hain, aur ek letter ke kai bytes ho sakte hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "வள்ளி",
+              "flat": "E-101",
+              "note": "Which gate??? Which lift??? ~~~>>>"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This is a good pass, and it was not read. Its text holds several - and _ signs.",
+            "hg": "Yeh pass sahi hai, phir bhi padha nahi gaya. Iske text me - aur _ kai baar aate hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "name": "வள்ளி",
+            "flat": "E-101",
+            "note": "Which gate??? Which lift??? ~~~>>>"
+          },
+          "say": {
+            "en": "The letters came out broken. The bytes of a part are UTF-8, and one letter may take several of them.",
+            "hg": "Letters toote hue nikle. Part ke bytes UTF-8 hain, aur ek letter ke kai bytes ho sakte hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "json-but-no-object",
+      "hidden": true,
+      "title": {
+        "en": "JSON, but not an object",
+        "hg": "JSON hai, par object nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": [
+              "Kabir",
+              "B-204"
+            ]
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The part is JSON, but not an object. This is not a pass.",
+            "hg": "Yeh part JSON to hai, par object nahi. Yeh pass nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": null
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The part is JSON, but not an object. This is not a pass.",
+            "hg": "Yeh part JSON to hai, par object nahi. Yeh pass nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": 4417
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The part is JSON, but not an object. This is not a pass.",
+            "hg": "Yeh part JSON to hai, par object nahi. Yeh pass nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Kabir"
+            },
+            "header": "HS256"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The part is JSON, but not an object. This is not a pass.",
+            "hg": "Yeh part JSON to hai, par object nahi. Yeh pass nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not a pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {},
+            "header": {
+              "typ": "JWT",
+              "alg": "HS512",
+              "kid": "gate-2"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.header",
+          "is": {
+            "alg": "HS512",
+            "typ": "JWT",
+            "kid": "gate-2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {}
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "names-not-values",
+      "hidden": true,
+      "title": {
+        "en": "Names count, values do not",
+        "hg": "Names gine jaate hain, values nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "name": "Iqbal",
+              "for": "phone repair",
+              "note": "ask for the doorCode"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [],
+          "anyOrder": true,
+          "say": {
+            "en": "Only the names in the payload count, not the words in the values.",
+            "hg": "Sirf payload ke names dekhne hain, values ke andar ke words nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "password": "eleven red kites",
+              "name": "Iqbal",
+              "phone": "",
+              "for": "email"
+            }
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/passes/read",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.private",
+          "is": [
+            "password",
+            "phone"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Visitor ka pass padho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle do parts me kuch bhi secret nahi hai. Wo bas doosre alphabet me likhe hain, aur Node unhe wapas bytes me, phir text me badal sakta hai.",
+        "Ek baar me ek part lo: base64url se bytes, bytes se UTF-8 text, aur text se `JSON.parse` karke object. Text JSON na ho to aakhri kadam error throw karta hai.",
+        "`Buffer.from(part, \"base64url\").toString(\"utf8\")` JSON wala text deta hai. Dono parts ko ek `try` me rakho, `catch` me `null` do, aur list, `null` ya teen parts na hone par bhi `null` do. Doosre function me `Object.keys(payload)` ko filter karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

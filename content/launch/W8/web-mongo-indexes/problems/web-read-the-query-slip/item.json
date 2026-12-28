@@ -1,0 +1,369 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-read-the-query-slip",
+  "version": 1,
+  "title": "Reading the slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "explain",
+      "collscan-ixscan"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, saved results, reader, checks and editorial; the saved results were captured from a real MongoDB.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First find where the chain begins. In one kind of slip it is the winning plan itself, in the other it is one field further in.",
+    "You do not know how many stages there are. Go down while there is a stage below, and note on the way whether you passed a sort. The stage where you stop says how the documents were found.",
+    "For the verdict, multiply instead of dividing. Then a query that gave nothing needs only one small care."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "slips.js",
+    "start": "node slips.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slip.js",
+        "content": {
+          "$file": "start/slip.js"
+        }
+      },
+      {
+        "path": "slips.js",
+        "content": {
+          "$file": "start/slips.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.json",
+        "content": {
+          "$file": "start/board.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phone.json",
+        "content": {
+          "$file": "start/phone.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "technician.json",
+        "content": {
+          "$file": "start/technician.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "card.json",
+        "content": {
+          "$file": "start/card.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "brand.json",
+        "content": {
+          "$file": "start/brand.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slip.js",
+      "content": {
+        "$file": "reference/slip.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "searches-the-text",
+      "why": "Looks for the word SORT anywhere in the slip's planner, so a plan that MongoDB threw away counts as well.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/searches-the-text/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-shape-only",
+      "why": "Knows only the plan that stands right in winningPlan, so a slip of version 2 has no stages at all.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/one-shape-only/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort-on-top-only",
+      "why": "Looks for a sort in the top stage alone. With a SKIP above it the sort is not seen.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/sort-on-top-only/slip.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "divides-by-none",
+      "why": "Divides by what was given: with nothing given the result is Infinity, and three documents looked at are called wasteful.",
+      "files": [
+        {
+          "path": "slip.js",
+          "content": {
+            "$file": "wrong/divides-by-none/slip.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "board-and-phone",
+      "hidden": false,
+      "title": {
+        "en": "board.json and phone.json",
+        "hg": "board.json aur phone.json"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "board.json",
+            "phone.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "board.json: way collection, index none, looked 640, given 12, sort in memory yes, wasteful\nphone.json: way index, index customer.phone_1, looked 3, given 3, sort in memory no, good"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "technician",
+      "hidden": false,
+      "title": {
+        "en": "technician.json: an index was used, and still wasteful",
+        "hg": "technician.json: index use hua, phir bhi wasteful"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "technician.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "technician.json: way index, index technician_1_takenOn_1, looked 240, given 20, sort in memory no, wasteful"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "hidden": false,
+      "title": {
+        "en": "card.json: one card by its _id",
+        "hg": "card.json: ek card, _id se"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "card.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "card.json: way index, index _id_, looked 1, given 1, sort in memory no, good"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "version-two",
+      "hidden": false,
+      "title": {
+        "en": "brand.json: a slip of version 2",
+        "hg": "brand.json: version 2 ki parchi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "brand.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "brand.json: way collection, index none, looked 640, given 80, sort in memory no, good"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "none-and-ten",
+      "hidden": true,
+      "title": {
+        "en": "Nothing given, and exactly ten for each one",
+        "hg": "Kuch nahi diya, aur har ek ke liye theek das"
+      },
+      "files": {
+        "none.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"$and\": [\n        {\n          \"customer.phone\": {\n            \"$eq\": \"9845012345\"\n          }\n        },\n        {\n          \"status\": {\n            \"$eq\": \"waiting\"\n          }\n        }\n      ]\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"D6518996\",\n    \"planCacheShapeHash\": \"D6518996\",\n    \"planCacheKey\": \"DBA086EE\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 113,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nss\": \"shop.jobs\",\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9845012345\\\", \\\"9845012345\\\"]\"\n          ]\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 0,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 240,\n    \"totalKeysExamined\": 3,\n    \"totalDocsExamined\": 3,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nReturned\": 0,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 4,\n      \"advanced\": 0,\n      \"needTime\": 3,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"nss\": \"shop.jobs\",\n      \"docsExamined\": 3,\n      \"alreadyHasObj\": 0,\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nReturned\": 3,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 4,\n        \"advanced\": 3,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9845012345\\\", \\\"9845012345\\\"]\"\n          ]\n        },\n        \"keysExamined\": 3,\n        \"seeks\": 1,\n        \"dupsTested\": 0,\n        \"dupsDropped\": 0,\n        \"peakTrackedMemBytes\": 0\n      }\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"customer.phone\": \"9845012345\",\n      \"status\": \"waiting\"\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n",
+        "eleven.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"$and\": [\n        {\n          \"customer.phone\": {\n            \"$eq\": \"9900112233\"\n          }\n        },\n        {\n          \"status\": {\n            \"$eq\": \"waiting\"\n          }\n        }\n      ]\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"D6518996\",\n    \"planCacheShapeHash\": \"D6518996\",\n    \"planCacheKey\": \"DBA086EE\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 99,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nss\": \"shop.jobs\",\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9900112233\\\", \\\"9900112233\\\"]\"\n          ]\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 0,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 197,\n    \"totalKeysExamined\": 11,\n    \"totalDocsExamined\": 11,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nReturned\": 0,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 12,\n      \"advanced\": 0,\n      \"needTime\": 11,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"nss\": \"shop.jobs\",\n      \"docsExamined\": 11,\n      \"alreadyHasObj\": 0,\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nReturned\": 11,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 12,\n        \"advanced\": 11,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9900112233\\\", \\\"9900112233\\\"]\"\n          ]\n        },\n        \"keysExamined\": 11,\n        \"seeks\": 1,\n        \"dupsTested\": 0,\n        \"dupsDropped\": 0,\n        \"peakTrackedMemBytes\": 0\n      }\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"customer.phone\": \"9900112233\",\n      \"status\": \"waiting\"\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n",
+        "ten.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"$and\": [\n        {\n          \"customer.phone\": {\n            \"$eq\": \"9811122233\"\n          }\n        },\n        {\n          \"status\": {\n            \"$eq\": \"waiting\"\n          }\n        }\n      ]\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"D6518996\",\n    \"planCacheShapeHash\": \"D6518996\",\n    \"planCacheKey\": \"DBA086EE\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 86,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nss\": \"shop.jobs\",\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9811122233\\\", \\\"9811122233\\\"]\"\n          ]\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 4,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 183,\n    \"totalKeysExamined\": 40,\n    \"totalDocsExamined\": 40,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nReturned\": 4,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 41,\n      \"advanced\": 4,\n      \"needTime\": 36,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"nss\": \"shop.jobs\",\n      \"docsExamined\": 40,\n      \"alreadyHasObj\": 0,\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nReturned\": 40,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 41,\n        \"advanced\": 40,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9811122233\\\", \\\"9811122233\\\"]\"\n          ]\n        },\n        \"keysExamined\": 40,\n        \"seeks\": 1,\n        \"dupsTested\": 0,\n        \"dupsDropped\": 0,\n        \"peakTrackedMemBytes\": 0\n      }\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"customer.phone\": \"9811122233\",\n      \"status\": \"waiting\"\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n",
+        "over.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"$and\": [\n        {\n          \"customer.phone\": {\n            \"$eq\": \"9733344455\"\n          }\n        },\n        {\n          \"status\": {\n            \"$eq\": \"waiting\"\n          }\n        }\n      ]\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"D6518996\",\n    \"planCacheShapeHash\": \"D6518996\",\n    \"planCacheKey\": \"DBA086EE\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 93,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nss\": \"shop.jobs\",\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9733344455\\\", \\\"9733344455\\\"]\"\n          ]\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 4,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 195,\n    \"totalKeysExamined\": 41,\n    \"totalDocsExamined\": 41,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"FETCH\",\n      \"filter\": {\n        \"status\": {\n          \"$eq\": \"waiting\"\n        }\n      },\n      \"nReturned\": 4,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 42,\n      \"advanced\": 4,\n      \"needTime\": 37,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"nss\": \"shop.jobs\",\n      \"docsExamined\": 41,\n      \"alreadyHasObj\": 0,\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nReturned\": 41,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 42,\n        \"advanced\": 41,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"customer.phone\": 1\n        },\n        \"indexName\": \"customer.phone_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"customer.phone\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"customer.phone\": [\n            \"[\\\"9733344455\\\", \\\"9733344455\\\"]\"\n          ]\n        },\n        \"keysExamined\": 41,\n        \"seeks\": 1,\n        \"dupsTested\": 0,\n        \"dupsDropped\": 0,\n        \"peakTrackedMemBytes\": 0\n      }\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"customer.phone\": \"9733344455\",\n      \"status\": \"waiting\"\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "none.json",
+            "eleven.json",
+            "ten.json",
+            "over.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "none.json: way index, index customer.phone_1, looked 3, given 0, sort in memory no, good\neleven.json: way index, index customer.phone_1, looked 11, given 0, sort in memory no, wasteful\nten.json: way index, index customer.phone_1, looked 40, given 4, sort in memory no, good\nover.json: way index, index customer.phone_1, looked 41, given 4, sort in memory no, wasteful"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "middle-of-the-chain",
+      "hidden": true,
+      "title": {
+        "en": "A sort in the middle, and an answer without documents",
+        "hg": "Beech me sort, aur bina documents ka jawab"
+      },
+      "files": {
+        "second-page.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"status\": {\n        \"$eq\": \"waiting\"\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"013C332F\",\n    \"planCacheShapeHash\": \"013C332F\",\n    \"planCacheKey\": \"13F3FB55\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 263,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"SKIP\",\n      \"skipAmount\": 20,\n      \"inputStage\": {\n        \"stage\": \"SORT\",\n        \"sortPattern\": {\n          \"promised\": 1\n        },\n        \"memLimit\": 104857600,\n        \"limitAmount\": 40,\n        \"type\": \"simple\",\n        \"inputStage\": {\n          \"stage\": \"FETCH\",\n          \"nss\": \"shop.jobs\",\n          \"inputStage\": {\n            \"stage\": \"IXSCAN\",\n            \"nss\": \"shop.jobs\",\n            \"keyPattern\": {\n              \"status\": 1\n            },\n            \"indexName\": \"status_1\",\n            \"isMultiKey\": false,\n            \"multiKeyPaths\": {\n              \"status\": []\n            },\n            \"isUnique\": false,\n            \"isSparse\": false,\n            \"isPartial\": false,\n            \"indexVersion\": 2,\n            \"direction\": \"forward\",\n            \"indexBounds\": {\n              \"status\": [\n                \"[\\\"waiting\\\", \\\"waiting\\\"]\"\n              ]\n            }\n          }\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 20,\n    \"executionTimeMillis\": 1,\n    \"executionTimeMicros\": 1082,\n    \"totalKeysExamined\": 96,\n    \"totalDocsExamined\": 96,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"SKIP\",\n      \"nReturned\": 20,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 138,\n      \"advanced\": 20,\n      \"needTime\": 117,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"skipAmount\": 20,\n      \"inputStage\": {\n        \"stage\": \"SORT\",\n        \"nReturned\": 40,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 138,\n        \"advanced\": 40,\n        \"needTime\": 97,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"sortPattern\": {\n          \"promised\": 1\n        },\n        \"memLimit\": 104857600,\n        \"limitAmount\": 40,\n        \"type\": \"simple\",\n        \"totalDataSizeSorted\": 10274,\n        \"usedDisk\": false,\n        \"spills\": 0,\n        \"spilledRecords\": 0,\n        \"spilledBytes\": 0,\n        \"spilledDataStorageSize\": 0,\n        \"peakTrackedMemBytes\": 10340,\n        \"inputStage\": {\n          \"stage\": \"FETCH\",\n          \"nReturned\": 96,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 97,\n          \"advanced\": 96,\n          \"needTime\": 0,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"nss\": \"shop.jobs\",\n          \"docsExamined\": 96,\n          \"alreadyHasObj\": 0,\n          \"inputStage\": {\n            \"stage\": \"IXSCAN\",\n            \"nReturned\": 96,\n            \"executionTimeMillisEstimate\": 0,\n            \"works\": 97,\n            \"advanced\": 96,\n            \"needTime\": 0,\n            \"needYield\": 0,\n            \"saveState\": 0,\n            \"restoreState\": 0,\n            \"isEOF\": 1,\n            \"nss\": \"shop.jobs\",\n            \"keyPattern\": {\n              \"status\": 1\n            },\n            \"indexName\": \"status_1\",\n            \"isMultiKey\": false,\n            \"multiKeyPaths\": {\n              \"status\": []\n            },\n            \"isUnique\": false,\n            \"isSparse\": false,\n            \"isPartial\": false,\n            \"indexVersion\": 2,\n            \"direction\": \"forward\",\n            \"indexBounds\": {\n              \"status\": [\n                \"[\\\"waiting\\\", \\\"waiting\\\"]\"\n              ]\n            },\n            \"keysExamined\": 96,\n            \"seeks\": 1,\n            \"dupsTested\": 0,\n            \"dupsDropped\": 0,\n            \"peakTrackedMemBytes\": 0\n          }\n        }\n      }\n    }\n  },\n  \"peakTrackedMemBytes\": 10340,\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"status\": \"waiting\"\n    },\n    \"sort\": {\n      \"promised\": 1\n    },\n    \"skip\": 20,\n    \"limit\": 20,\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n",
+        "tokens.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"token\": {\n        \"$gte\": 584\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"49D08881\",\n    \"planCacheShapeHash\": \"49D08881\",\n    \"planCacheKey\": \"CAEE06FF\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 217,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_COVERED\",\n      \"transformBy\": {\n        \"_id\": 0,\n        \"token\": 1,\n        \"shelf\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"token\": 1,\n          \"shelf\": 1\n        },\n        \"indexName\": \"token_1_shelf_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"token\": [],\n          \"shelf\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"token\": [\n            \"[584, inf]\"\n          ],\n          \"shelf\": [\n            \"[MinKey, MaxKey]\"\n          ]\n        }\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 57,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 908,\n    \"totalKeysExamined\": 57,\n    \"totalDocsExamined\": 0,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_COVERED\",\n      \"nReturned\": 57,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 58,\n      \"advanced\": 57,\n      \"needTime\": 0,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"_id\": 0,\n        \"token\": 1,\n        \"shelf\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"IXSCAN\",\n        \"nReturned\": 57,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 58,\n        \"advanced\": 57,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"nss\": \"shop.jobs\",\n        \"keyPattern\": {\n          \"token\": 1,\n          \"shelf\": 1\n        },\n        \"indexName\": \"token_1_shelf_1\",\n        \"isMultiKey\": false,\n        \"multiKeyPaths\": {\n          \"token\": [],\n          \"shelf\": []\n        },\n        \"isUnique\": false,\n        \"isSparse\": false,\n        \"isPartial\": false,\n        \"indexVersion\": 2,\n        \"direction\": \"forward\",\n        \"indexBounds\": {\n          \"token\": [\n            \"[584, inf]\"\n          ],\n          \"shelf\": [\n            \"[MinKey, MaxKey]\"\n          ]\n        },\n        \"keysExamined\": 57,\n        \"seeks\": 1,\n        \"dupsTested\": 0,\n        \"dupsDropped\": 0,\n        \"peakTrackedMemBytes\": 0\n      }\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"token\": {\n        \"$gte\": 584\n      }\n    },\n    \"projection\": {\n      \"_id\": 0,\n      \"token\": 1,\n      \"shelf\": 1\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "second-page.json",
+            "tokens.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "second-page.json: way index, index status_1, looked 96, given 20, sort in memory yes, good\ntokens.json: way index, index token_1_shelf_1, looked 0, given 57, sort in memory no, good"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "other-servers",
+      "hidden": true,
+      "title": {
+        "en": "The other engine with a sort, an IDHACK, and an express one by IMEI",
+        "hg": "Doosra engine sort ke saath, ek IDHACK, aur IMEI wali express parchi"
+      },
+      "files": {
+        "old-board.json": "{\n  \"explainVersion\": \"2\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"status\": {\n        \"$eq\": \"ready\"\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"8B8BE974\",\n    \"planCacheShapeHash\": \"8B8BE974\",\n    \"planCacheKey\": \"7AD9BBC3\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 306,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"queryPlan\": {\n        \"stage\": \"SORT\",\n        \"planNodeId\": 2,\n        \"sortPattern\": {\n          \"token\": 1\n        },\n        \"memLimit\": 104857600,\n        \"type\": \"simple\",\n        \"inputStage\": {\n          \"stage\": \"COLLSCAN\",\n          \"planNodeId\": 1,\n          \"filter\": {\n            \"status\": {\n              \"$eq\": \"ready\"\n            }\n          },\n          \"nss\": \"shop.jobs\",\n          \"direction\": \"forward\"\n        }\n      },\n      \"slotBasedPlan\": {\n        \"slots\": \"…\",\n        \"stages\": \"…\"\n      }\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 9,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 924,\n    \"totalKeysExamined\": 0,\n    \"totalDocsExamined\": 1310,\n    \"executionStages\": {\n      \"stage\": \"sort\",\n      \"planNodeId\": 2,\n      \"nReturned\": 9,\n      \"executionTimeMillisEstimate\": 1,\n      \"opens\": 1,\n      \"closes\": 1,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"memLimit\": 104857600,\n      \"totalDataSizeSorted\": 0,\n      \"usedDisk\": false,\n      \"spills\": 0,\n      \"spilledDataStorageSize\": 0,\n      \"spilledBytes\": 0,\n      \"spilledRecords\": 0,\n      \"peakTrackedMemBytes\": 2439,\n      \"orderBySlots\": {\n        \"5\": \"asc\"\n      },\n      \"outputSlots\": [\n        1\n      ],\n      \"inputStage\": {\n        \"stage\": \"project\",\n        \"planNodeId\": 2,\n        \"nReturned\": 9,\n        \"executionTimeMillisEstimate\": 1,\n        \"opens\": 1,\n        \"closes\": 1,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"projections\": {\n          \"5\": \"getSortKeyAsc(s3) \"\n        },\n        \"inputStage\": {\n          \"stage\": \"filter\",\n          \"planNodeId\": 1,\n          \"nReturned\": 9,\n          \"executionTimeMillisEstimate\": 1,\n          \"opens\": 1,\n          \"closes\": 1,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"numTested\": 1310,\n          \"filter\": \"traverseF(s4, lambda(l2.0) { ((move(l2.0) == \\\"ready\\\") ?: false) }, false) \",\n          \"inputStage\": {\n            \"stage\": \"scan\",\n            \"planNodeId\": 1,\n            \"nReturned\": 1310,\n            \"executionTimeMillisEstimate\": 1,\n            \"opens\": 1,\n            \"closes\": 1,\n            \"saveState\": 0,\n            \"restoreState\": 0,\n            \"isEOF\": 1,\n            \"numReads\": 1310,\n            \"recordSlot\": 1,\n            \"recordIdSlot\": 2,\n            \"scanFieldNames\": [\n              \"token\",\n              \"status\"\n            ],\n            \"scanFieldSlots\": [\n              3,\n              4\n            ]\n          }\n        }\n      }\n    }\n  },\n  \"peakTrackedMemBytes\": 2439,\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"status\": \"ready\"\n    },\n    \"sort\": {\n      \"token\": 1\n    },\n    \"$db\": \"shop\"\n  },\n  \"queryKnobs\": {\n    \"queryFrameworkControl\": {\n      \"value\": \"trySbeEngine\",\n      \"source\": \"setParameter\"\n    }\n  },\n  \"ok\": 1\n}\n",
+        "old-card.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"_id\": {\n        \"$eq\": \"K-204\"\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"AFF3C62D\",\n    \"planCacheShapeHash\": \"AFF3C62D\",\n    \"planCacheKey\": \"2B527F6D\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 50,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"IDHACK\"\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 119,\n    \"totalKeysExamined\": 1,\n    \"totalDocsExamined\": 1,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"IDHACK\",\n      \"nReturned\": 1,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 2,\n      \"advanced\": 1,\n      \"needTime\": 0,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"keysExamined\": 1,\n      \"docsExamined\": 1\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"_id\": \"K-204\"\n    },\n    \"batchSize\": 5,\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n",
+        "imei.json": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"shop.jobs\",\n    \"parsedQuery\": {\n      \"imei\": {\n        \"$eq\": \"351234567890123\"\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"3A657870\",\n    \"planCacheShapeHash\": \"3A657870\",\n    \"planCacheKey\": \"E8E33099\",\n    \"optimizationTimeMillis\": 0,\n    \"optimizationTimeMicros\": 89,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"EXPRESS_IXSCAN\",\n      \"keyPattern\": {\n        \"imei\": 1\n      },\n      \"indexName\": \"imei_1\"\n    },\n    \"rejectedPlans\": []\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1,\n    \"executionTimeMillis\": 0,\n    \"executionTimeMicros\": 742,\n    \"totalKeysExamined\": 1,\n    \"totalDocsExamined\": 1,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"EXPRESS_IXSCAN\",\n      \"keyPattern\": {\n        \"imei\": 1\n      },\n      \"indexName\": \"imei_1\",\n      \"nReturned\": 1,\n      \"executionTimeMillisEstimate\": 0,\n      \"keysExamined\": 1,\n      \"docsExamined\": 1\n    }\n  },\n  \"command\": {\n    \"find\": \"jobs\",\n    \"filter\": {\n      \"imei\": \"351234567890123\"\n    },\n    \"$db\": \"shop\"\n  },\n  \"ok\": 1\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "old-board.json",
+            "old-card.json",
+            "imei.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "old-board.json: way collection, index none, looked 1310, given 9, sort in memory yes, wasteful\nold-card.json: way index, index _id_, looked 1, given 1, sort in memory no, good\nimei.json: way index, index imei_1, looked 1, given 1, sort in memory no, good"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Parchi padhna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle dekho ki chain kahan se shuru hoti hai. Ek tarah ki parchi me wo khud winning plan hai, doosri me ek field aur andar.",
+        "Tumhe pata nahi ki kitni stages hain. Jab tak neeche koi stage hai, neeche jao, aur raaste me note karo ki sort mila ya nahi. Jahan ruko, wahi stage batati hai ki documents kaise mile.",
+        "Verdict ke liye bhaag dene ki jagah guna karo. Phir jis query ne kuch nahi diya, uske liye bas ek chhoti si savdhani chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

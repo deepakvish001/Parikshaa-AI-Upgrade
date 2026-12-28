@@ -31,26 +31,148 @@ jobs:
       # Every colour, font size, weight and radius comes from the design tokens.
       - run: npm run lint:css
 
-      # The store and api suites run against Postgres in process (PGlite), so
-      # no service container is needed.
-      - run: npm test
-
-      # The runner's isolation tests need root — to drop each run to its own
-      # uid and enter fresh namespaces — so the suite runs again under sudo,
-      # where the cases skipped above actually execute.
-      - run: sudo -E env "PATH=$PATH" npx vitest run
-        working-directory: packages/runner
-
-      # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
-      - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
-        working-directory: packages/webjudge
-
       - run: npm run build -w @parikshaa/web
       - run: npm run build -w @parikshaa/console
 
       # Each built file against its gzipped budget (bundle-budget.json): the
       # candidate's first download is what a slow phone waits on.
       - run: npm run budget
+
+  # Every package's tests, on machines side by side since 28 Dec 2026: one after another they took 38 minutes, and what
+  # came after them (the sandboxes below) was not reached when one failed. The api's are in three parts.
+  # ci-workflows.test.ts holds that no package is left out.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # One suite's failure says nothing of the others: let each finish.
+      fail-fast: false
+      matrix:
+        suite: [api-1, api-2, api-3, store, others]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # What the suites import of each other is built.
+      - run: npm run build
+
+      # The store and api suites run against Postgres in process (PGlite), so
+      # no service container is needed.
+      - name: Tests
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            api-*) npm test -w @parikshaa/api -- --shard="${SUITE#api-}/3" ;;
+            store) npm test -w @parikshaa/store ;;
+            others)
+              failed=""
+              for package in console core mongo-lite runner studio-kit verify viva web webjudge; do
+                npm test -w "@parikshaa/$package" || failed="$failed $package"
+              done
+              [ -z "$failed" ] || { echo "::error::Failed:$failed"; exit 1; }
+              ;;
+            *) echo "::error::No such suite: $SUITE"; exit 1 ;;
+          esac
+
+  # Where learners' programs run: the three sandboxes, as root and under gVisor.
+  sandboxes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # The judges start a learner's code as users with no name on the machine. They must be able to reach the
+      # checkout, as they can /app in the image, and Next.js lists the folders above a project: CI's home folder is shut to
+      # all but its own user.
+      - run: sudo chmod o+rx "$HOME"
+
+      # Each of these runs whatever the one before it said: one run shows all that is wrong.
+      # The runner's isolation tests need root — to drop each run to its own
+      # uid and enter fresh namespaces — so the suite runs again under sudo,
+      # where the cases skipped above actually execute.
+      - name: Runner as root
+        run: sudo -E env "PATH=$PATH" npx vitest run
+        working-directory: packages/runner
+
+      # And under gVisor, the kernel its programs run on in production, which counts memory and handles signals its own
+      # way. The release is pinned and checked.
+      - name: Runner under gVisor
+        if: ${{ !cancelled() }}
+        run: |
+          curl -sSfL -o runsc.deb https://storage.googleapis.com/gvisor/releases/pool/20261228.0/binary-amd64/runsc.deb
+          echo "50767ee670d335ec5fcf7c1ccf477197911b856f732d4b874e0f45c5d743fc24  runsc.deb" | sha256sum -c -
+          dpkg-deb -x runsc.deb gvisor
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/runner-gvisor.sh
+
+      # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
+      - name: Web judge as root
+        if: ${{ !cancelled() }}
+        run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
+        working-directory: packages/webjudge
+
+      # A learner's server against its hostile tests: only under gVisor, the release taken for the runner above.
+      - name: Server sandbox under gVisor
+        if: ${{ !cancelled() }}
+        run: |
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/webjudge-gvisor.sh
+      # The Next.js judge's, with Next.js from its own lock file and the cache its image would have.
+      - name: Next.js judge under gVisor
+        if: ${{ !cancelled() }}
+        run: |
+          (cd packages/webjudge/next-kit && npm ci --no-audit --no-fund --ignore-scripts)
+          node packages/webjudge/dist/next-warm.js
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/nextjudge-gvisor.sh
+
+  # Code Studio's practice database (packages/mongo-lite) against real MongoDB: the listed operations, random ones, and
+  # mongoose, each on both. The real server is a throwaway container of this job and of nothing else: it is never shipped,
+  # never on our servers and never offered to anybody (its licence, SSPL, does not allow it as a service).
+  # `services:` cannot give the container its arguments, and transactions need a replica set.
+  mongo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Real MongoDB
+        run: |
+          # On 28 Dec 2026 the server ended as it started, once in four runs, and the log did not say why: it is told now,
+          # and the server is started again, at most twice.
+          for try in 1 2 3; do
+            docker rm -f mongo >/dev/null 2>&1 || true
+            docker run -d --name mongo -p 127.0.0.1:27017:27017 --ulimit nofile=64000:64000 mongo:9.0 --replSet rs0 --bind_ip_all
+            for _ in $(seq 1 30); do
+              docker exec mongo mongosh --quiet --eval 'db.adminCommand({ping: 1}).ok' 2>/dev/null && break 2
+              [ "$(docker inspect -f '{{.State.Running}}' mongo)" = true ] || break
+              sleep 2
+            done
+            echo "::warning::MongoDB did not come up (try $try): exit code $(docker inspect -f '{{.State.ExitCode}}' mongo)"
+            docker logs --tail 40 mongo
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]})'
+          docker exec mongo mongosh --quiet --eval 'while (!db.hello().isWritablePrimary) sleep(200); print(db.version())'
+      - run: npm test -w @parikshaa/mongo-lite
+        env:
+          MONGO_REAL_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0
 
   # ROADMAP §11: nothing secret in the history, and no known-vulnerable
   # dependency in what ships.
@@ -119,6 +241,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=webjudge
           cache-to: type=gha,mode=max,scope=webjudge
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.nextjudge
+          push: false
+          cache-from: type=gha,scope=nextjudge
+          cache-to: type=gha,mode=max,scope=nextjudge
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests
@@ -168,7 +297,7 @@ jobs:
       # The machine for the API alone, with Supabase and Vercel (docs/STAGING.md).
       - name: Setup script
         run: |
-          shellcheck -x scripts/setup-server.sh scripts/test/setup-server.test.sh
+          shellcheck -x scripts/setup-server.sh scripts/test/setup-server.test.sh scripts/runner-gvisor.sh
           scripts/test/setup-server.test.sh
 
       # The repository's content import onto the machine (docs/STAGING.md), against a fake ssh and docker.

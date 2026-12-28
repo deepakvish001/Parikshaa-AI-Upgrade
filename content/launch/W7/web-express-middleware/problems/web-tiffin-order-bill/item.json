@@ -1,0 +1,724 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-order-bill",
+  "version": 1,
+  "title": "Only your own order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware",
+      "routes"
+    ],
+    "patterns": [
+      "middleware-list",
+      "next-route"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of shared route guards and of going on to the next route is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "All the routes ask the same three questions before their last function runs. Write each question once.",
+    "A route takes several functions, or a list of them, and runs them from left to right. And `next` can be told to leave the rest of a route out.",
+    "One list for number, order and owner on every route that needs it. On the first bill route one more function after the list: for a monthly order it calls `next` with the word `route`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "month-before-owner",
+      "why": "Goes on to the monthly bill before asking whose order it is, so a stranger can read it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/month-before-owner/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-for-every-route",
+      "why": "Has the jump in the shared list, so a monthly customer cannot open the order itself.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/month-for-every-route/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "again-left-open",
+      "why": "Does not ask for the owner on `again`, so a stranger can order in another name.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/again-left-open/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-loosely",
+      "why": "Tests the number with `Number`, so `61.0` opens order 61.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-loosely/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-order",
+      "hidden": false,
+      "title": {
+        "en": "Revati's order and its bill",
+        "hg": "Revati ka order aur uska bill"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/61",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 61,
+            "customer": "revati",
+            "rotis": 6,
+            "sabzis": 2,
+            "monthly": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/61/bill",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 61,
+            "rotis": 48,
+            "sabzis": 90,
+            "total": 138
+          }
+        }
+      ]
+    },
+    {
+      "id": "monthly-bill",
+      "hidden": false,
+      "title": {
+        "en": "Tushar's bill",
+        "hg": "Tushar ka bill"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/62/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 62,
+            "total": 0,
+            "paid": "with the monthly plan"
+          },
+          "say": {
+            "en": "Order 62 is monthly, but its bill did not come from billForMonth.",
+            "hg": "Order 62 monthly hai, par uska bill billForMonth se nahi aaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusals",
+      "hidden": false,
+      "title": {
+        "en": "A wrong number, no such order, a neighbour",
+        "hg": "Galat number, order nahi hai, aur padosi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/61a",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/63",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/61",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/61"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "hidden": false,
+      "title": {
+        "en": "The same order again",
+        "hg": "Wahi order phir se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/64/again",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/65",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/64/again",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 65,
+            "customer": "revati",
+            "rotis": 3,
+            "sabzis": 1,
+            "monthly": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/65/bill",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 69
+        }
+      ]
+    },
+    {
+      "id": "bills-of-others",
+      "hidden": true,
+      "title": {
+        "en": "The bill refuses in the same way",
+        "hg": "Bill bhi waise hi mana karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/62/bill",
+          "headers": {
+            "x-customer": "revati"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/62/bill"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/61/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/6/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/six/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/62/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "monthly-order",
+      "hidden": true,
+      "title": {
+        "en": "A monthly order, seen and ordered again",
+        "hg": "Monthly order, dekha aur phir se mangaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/62",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rotis",
+          "is": 4
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/62/again",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 65,
+            "customer": "tushar",
+            "rotis": 4,
+            "sabzis": 1,
+            "monthly": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/65/bill",
+          "headers": {
+            "x-customer": "tushar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 65,
+            "total": 0,
+            "paid": "with the monthly plan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-numbers",
+      "hidden": true,
+      "title": {
+        "en": "Numbers written in other ways",
+        "hg": "Doosre tareekon se likhe number"
+      },
+      "files": {
+        "orders.js": "export const orders = [\n  { number: 7, customer: \"Gauri\", rotis: 0, sabzis: 3, monthly: true },\n  { number: 9, customer: \"firoz\", rotis: 10, sabzis: 0, monthly: false },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/9.0",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/9e0/bill",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/-9/again",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/%209",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order number has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/0",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/7",
+          "headers": {
+            "x-customer": "gauri"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This is not your order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/7/bill",
+          "headers": {
+            "x-customer": "Gauri"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.number",
+          "is": 7
+        },
+        {
+          "do": "request",
+          "path": "/orders/9/bill",
+          "headers": {
+            "x-customer": "firoz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "number": 9,
+            "rotis": 80,
+            "sabzis": 0,
+            "total": 80
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf apna order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aakhri function chalne se pehle sab routes wahi teen sawaal poochhte hain. Har sawaal ek hi baar likho.",
+        "Ek route kai functions leta hai, ya unki list, aur unhe left se right chalata hai. Aur `next` ko bataya ja sakta hai ki route ka baaki hissa chhod do.",
+        "Number, order aur customer ke liye ek list, har us route par jise zaroorat hai. Pehle bill route par list ke baad ek function aur: monthly order ho to wo `next` ko `route` shabd ke saath call karta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

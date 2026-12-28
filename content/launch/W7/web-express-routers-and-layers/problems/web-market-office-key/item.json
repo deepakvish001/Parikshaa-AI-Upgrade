@@ -1,0 +1,645 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-market-office-key",
+  "version": 1,
+  "title": "The key of the market office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "router-middleware"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 2
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a key that guards one group of routes is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The rule is about a group of routes, and the group already has a file of its own. Is there a place there that each request passes before it reaches any route?",
+    "A router has a `use` of its own. A function that stands there before the routes sees only what enters this router: that is where the key and the count belong.",
+    "Refuse first, then count, then go on. In `server.js` give the router its address, and place it before the function that answers 404. You need not look at the address yourself anywhere."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "OFFICE_KEY": "peepal-tree-7"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        }
+      },
+      {
+        "path": "street.js",
+        "content": {
+          "$file": "start/street.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "market.js",
+        "content": {
+          "$file": "start/market.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "stalls.json",
+        "content": {
+          "$file": "start/stalls.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "office.js",
+      "content": {
+        "$file": "reference/office.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-letters",
+      "why": "Compares the first letters of the address itself: `/OFFICE/dues` is let through, and Express still serves it.",
+      "files": [
+        {
+          "path": "office.js",
+          "content": {
+            "$file": "wrong/first-letters/office.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-letters/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-root",
+      "why": "Mounts the guarded router at the root, so an unknown address of the street is asked for the office key.",
+      "files": [
+        {
+          "path": "office.js",
+          "content": {
+            "$file": "wrong/at-the-root/office.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/at-the-root/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-on-each-route",
+      "why": "Asks for the key at each route, so an office address that does not exist answers 404 to a stranger.",
+      "files": [
+        {
+          "path": "office.js",
+          "content": {
+            "$file": "wrong/key-on-each-route/office.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-the-refused",
+      "why": "Counts before it looks at the key, so refused requests are counted too.",
+      "files": [
+        {
+          "path": "office.js",
+          "content": {
+            "$file": "wrong/counts-the-refused/office.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "office-with-key",
+      "hidden": false,
+      "title": {
+        "en": "The office sees who owes rent",
+        "hg": "Office dekhta hai kiska kiraya baaki hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Ravi Book Corner",
+              "due": 300
+            },
+            {
+              "id": 3,
+              "name": "Old Is Gold Novels",
+              "due": 450
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/dues/3/paid",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Old Is Gold Novels",
+            "due": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "no-key-no-office",
+      "hidden": false,
+      "title": {
+        "en": "Without the right key nothing opens or changes",
+        "hg": "Sahi key ke bina na kuch khulta hai, na badalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/dues"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/dues/1/paid",
+          "headers": {
+            "x-office-key": "peepal-tree-8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/secrets"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].due",
+          "is": 300
+        },
+        {
+          "do": "request",
+          "path": "/office/secrets",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "the-street-stays-open",
+      "hidden": false,
+      "title": {
+        "en": "The street needs no key",
+        "hg": "Street ko key nahi chahiye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stalls"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/office-hours"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "opens": "07:00",
+            "closes": "13:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "how-many-calls",
+      "hidden": false,
+      "title": {
+        "en": "Only the office's calls are counted",
+        "hg": "Sirf office ki calls ginte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/stalls",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/dues"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/dues/1/paid",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/calls",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "calls": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-on-the-street",
+      "hidden": true,
+      "title": {
+        "en": "An unknown address of the street",
+        "hg": "Street ka anjaan address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/tea"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stalls/2/tea"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tea",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/calls",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "calls": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "written-in-capitals",
+      "hidden": true,
+      "title": {
+        "en": "The office's address in capitals",
+        "hg": "Office ka address capital letters me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/OFFICE/dues"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/Office/dues/1/paid"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/OFFICE/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0].due",
+          "is": 300
+        }
+      ]
+    },
+    {
+      "id": "another-sunday",
+      "hidden": true,
+      "env": {
+        "OFFICE_KEY": "neem-2"
+      },
+      "files": {
+        "stalls.json": "[{\"id\": 8, \"name\": \"Kitab Ghar\", \"due\": 120}, {\"id\": 9, \"name\": \"Study Point\", \"due\": 0}]\n"
+      },
+      "title": {
+        "en": "Another key, other stalls",
+        "hg": "Doosri key, doosre stalls"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "peepal-tree-7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office key needed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/dues",
+          "headers": {
+            "x-office-key": "neem-2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 8,
+              "name": "Kitab Ghar",
+              "due": 120
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/office/calls",
+          "headers": {
+            "x-office-key": "neem-2"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "calls": 2
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Market office ki key",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Niyam routes ke ek group ke baare me hai, aur us group ki apni file pehle se hai. Kya wahan koi jagah hai jahan se har request kisi route tak pahunchne se pehle guzarti hai?",
+        "Router ka apna `use` hota hai. Jo function wahan routes se pehle khada hai wo sirf wahi dekhta hai jo is router me aata hai: key aur ginti ki jagah wahi hai.",
+        "Pehle mana karo, phir gino, phir aage bhejo. `server.js` me router ko uska address do, aur use 404 dene wale function se pehle rakho. Address khud dekhne ki zaroorat kahin nahi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

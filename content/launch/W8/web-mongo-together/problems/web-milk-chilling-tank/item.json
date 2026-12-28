@@ -1,0 +1,855 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-chilling-tank",
+  "version": 1,
+  "title": "Room in the tank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "concurrency"
+    ],
+    "patterns": [
+      "check-inside-the-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Two at once, and transactions",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two counters read the same number. What does the second one write over?",
+    "Do not send the new total. Say how much is to be added, and let the database decide at that very moment whether it may.",
+    "Put the rule for room into the filter of the update: compare the litres plus the pour with the capacity inside an `$expr`. If nothing was changed, find out why."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "tanks": [
+        {
+          "_id": "T1",
+          "capacity": 500,
+          "litres": 320
+        },
+        {
+          "_id": "T2",
+          "capacity": 200,
+          "litres": 140
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tanks.js",
+        "content": {
+          "$file": "start/tanks.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tanks.js",
+      "content": {
+        "$file": "reference/tanks.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "checks-before",
+      "why": "Looks for room first and adds later, so pours at the same moment fill the tank over its capacity.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/checks-before/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-it-back",
+      "why": "Pours first and takes the milk out again when it was too much: for a moment there is no room for a pour that fits.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/takes-it-back/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-quite-full",
+      "why": "Uses `$lt`, so the pour that fills the tank exactly is refused.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/never-quite-full/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-no-room",
+      "why": "Answers 409 for every update that found nothing, also when there is no such tank.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/always-no-room/tanks.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-pour",
+      "hidden": false,
+      "title": {
+        "en": "One pour, as in the example",
+        "hg": "Ek pour, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T1/pours",
+          "json": {
+            "litres": 12.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "capacity": 500,
+            "litres": 332.5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "capacity": 500,
+            "litres": 332.5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "capacity": 200,
+            "litres": 140
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T9/pours",
+          "json": {
+            "litres": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "no such tank"
+        }
+      ]
+    },
+    {
+      "id": "just-full",
+      "hidden": false,
+      "title": {
+        "en": "Exactly full fits, half a litre more does not",
+        "hg": "Poora bharna chalega, aadha litre zyada nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T2/pours",
+          "json": {
+            "litres": 60.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "no room"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T2/pours",
+          "json": {
+            "litres": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "capacity": 200,
+            "litres": 200
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T2/pours",
+          "json": {
+            "litres": 0.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "capacity": 200,
+            "litres": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-that-fit",
+      "hidden": false,
+      "title": {
+        "en": "Ten pours at the same moment: room for all, then room for four",
+        "hg": "Ek hi pal me das pours: pehle sab ki jagah, phir chaar ki"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 10
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "capacity": 500,
+            "litres": 420
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T2/pours",
+              "json": {
+                "litres": 15
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 4
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 6
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "capacity": 200,
+            "litres": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-big-beside-small",
+      "hidden": true,
+      "title": {
+        "en": "Pours that never fit come together with pours that do",
+        "hg": "Jo kabhi nahi aa sakte aur jo aa sakte hain, dono ek saath"
+      },
+      "seed": {
+        "tanks": [
+          {
+            "_id": "A",
+            "capacity": 300,
+            "litres": 250
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 90
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 90
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 90
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 90
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 90
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 4.5
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 0
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 2
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 4
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 6
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 8
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "of": 1
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "of": 3
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "of": 5
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "of": 7
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "of": 9
+        },
+        {
+          "do": "request",
+          "path": "/tanks/A"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "A",
+            "capacity": 300,
+            "litres": 272.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/A/pours",
+          "json": {
+            "litres": 27.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "A",
+            "capacity": 300,
+            "litres": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-tanks",
+      "hidden": true,
+      "title": {
+        "en": "Two tanks at the same moment, one place left in one of them",
+        "hg": "Ek hi pal me do tank, ek me bas ek pour ki jagah"
+      },
+      "seed": {
+        "tanks": [
+          {
+            "_id": "South",
+            "capacity": 60,
+            "litres": 0
+          },
+          {
+            "_id": "North",
+            "capacity": 1000,
+            "litres": 965
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/North/pours",
+              "json": {
+                "litres": 25
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/South/pours",
+              "json": {
+                "litres": 7.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/West/pours",
+              "json": {
+                "litres": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 7
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/tanks/North"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "North",
+            "capacity": 1000,
+            "litres": 990
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/South"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "South",
+            "capacity": 60,
+            "litres": 45
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why is \"read, check, then `$inc`\" still wrong when two requests come together?",
+    "back": "Both read before either adds, so both pass the check. Put the check into the filter of the update: then it is looked at in the same step as the change."
+  },
+  "related": [
+    "web-milk-blended-tank",
+    "web-milk-feed-credit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tank me jagah",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do counter ek hi number padhte hain. Doosra kis cheez ke upar likh deta hai?",
+        "Naya total mat bhejo. Batao kitna jodna hai, aur database usi pal tay kare ki jod sakte hain ya nahi.",
+        "Jagah wala niyam update ke filter me daalo: `$expr` ke andar litres aur pour ke jod ko capacity se milao. Kuch na badle to pata karo kyun."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Do requests ek saath aayein to \"padho, jaancho, phir `$inc`\" kyun galat hai?",
+        "back": "Dono kisi ke jodne se pehle padh lete hain, isliye dono jaanch paar kar lete hain. Jaanch ko update ke filter me daalo: tab wo badlaav ke hi kadam me hoti hai."
+      }
+    }
+  }
+}
