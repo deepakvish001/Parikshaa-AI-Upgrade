@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-first-digit-of-the-answer",
+  "version": 1,
+  "title": "The ticket counter's day log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "http",
+      "simulation"
+    ],
+    "patterns": [
+      "status-classes",
+      "set-lookup",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, codes and tests; the classes and the rule for unknown codes are those of HTTP.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`, the number of known codes. The second line holds these `k` codes, or is empty when `k` is 0. The third line holds `n`, the number of answers. The fourth line holds the `n` codes of the log.",
+  "output_format": "First `n` lines, each with the code the program acts on. Then one line with the five counts, from class 1 to class 5, with one space between them.",
+  "constraints": "- `0 ≤ k ≤ 500`\n- `1 ≤ n ≤ 100000`\n- `100 ≤ code ≤ 599`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 100,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The log always has at least one answer; a class without answers has the count 0."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-nearest-code-below.js"
+      },
+      "expect": "WA",
+      "why": "Falls back to the nearest smaller code it knows instead of the class's own code."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-hundred.js"
+      },
+      "expect": "WA",
+      "why": "Rounds to the nearest hundred, so codes from x50 on slip into the next class."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-needs-the-hundred.js"
+      },
+      "expect": "WA",
+      "why": "Uses the x00 code only when that code is in the list too, and leaves the unknown code as it is otherwise."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-only-known.js"
+      },
+      "expect": "WA",
+      "why": "Counts an answer only when its code is known, though every answer belongs to a class."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n200 301 404 500\n5\n200 404 429 201 503\n",
+          "expected": "200\n404\n400\n200\n500\n0 2 0 2 1\n",
+          "explanation": "`429`, `201` and `503` are not known, so they are treated like `400`, `200` and `500`. Two answers begin with 2, two with 4 and one with 5."
+        },
+        {
+          "input": "3\n204 302 403\n4\n307 403 199 404\n",
+          "expected": "300\n403\n100\n400\n1 0 1 2 0\n",
+          "explanation": "`307` becomes `300` and `404` becomes `400`, though neither `300` nor `400` is in the list. `199` belongs to class 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n200\n1\n200\n",
+          "note": "nothing is known"
+        },
+        {
+          "input": "0\n\n1\n503\n",
+          "note": "an empty list and one answer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n300\n2\n100 599\n",
+          "note": "the smallest and the largest code, unknown"
+        },
+        {
+          "input": "2\n599 100\n4\n100 599 101 598\n",
+          "note": "the smallest and the largest code, known"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n200 500\n6\n250 299 350 451 499 550\n",
+          "note": "codes in the upper half of a class"
+        },
+        {
+          "input": "3\n401 403 404\n5\n402 405 499 404 400\n",
+          "note": "a smaller known code of the same class is no help"
+        },
+        {
+          "input": "2\n299 399\n3\n300 301 400\n",
+          "note": "a smaller known code of the class before"
+        },
+        {
+          "input": "2\n200 204\n6\n204 204 200 206 299 204\n",
+          "note": "only one class came"
+        },
+        {
+          "input": "1\n404\n5\n418 418 418 404 418\n",
+          "note": "the same unknown code again and again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n\n5\n511 431 308 226 103\n",
+          "note": "every class once, every code unknown"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "real"
+        ],
+        [
+          2,
+          8,
+          20,
+          "real"
+        ],
+        [
+          3,
+          12,
+          30,
+          "real"
+        ],
+        [
+          4,
+          0,
+          12,
+          "real"
+        ],
+        [
+          5,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          7,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          30,
+          "nohundred"
+        ],
+        [
+          9,
+          30,
+          30,
+          "high"
+        ],
+        [
+          10,
+          60,
+          40,
+          "high"
+        ],
+        [
+          11,
+          10,
+          25,
+          "ends"
+        ],
+        [
+          12,
+          6,
+          20,
+          "oneclass"
+        ],
+        [
+          13,
+          40,
+          30,
+          "oneclass"
+        ],
+        [
+          14,
+          20,
+          30,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          250,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          20,
+          100000,
+          "real"
+        ],
+        [
+          23,
+          500,
+          100000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          495,
+          100000,
+          "nohundred"
+        ],
+        [
+          32,
+          200,
+          100000,
+          "high"
+        ],
+        [
+          33,
+          0,
+          100000,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one code of the log by hand. Which two questions do you ask about it?",
+    "You need a quick way to ask \"do I know this code?\", and a way to get the first digit out of a number.",
+    "Put `known` into a `Set`. The first digit is `Math.floor(code / 100)`: it is the place to count in, and times 100 it is the code for the unknown ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n)",
+      "summary": "For every answer of the log go through the whole list of known codes, then write the first digit with two zeros if it was not there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Keep the known codes in a set, take the first digit by dividing by 100 and dropping the rest, and do both jobs in one walk over the log."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten answers of a server come in one by one. Each lights up its row in a small table of five classes, showing whether the code is known, and the bar of its class grows by one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The program knows 9 codes. Ten answers will come.","hi-Latn":"Program 9 codes jaanta hai. Das jawab aayenge."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404",null],["500","503",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,0,0,0,0],"range":[0,4],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"-"},{"label":"Acts on","value":"-","tone":"good"},{"label":"Answers","value":"0 of 10"}]},{"caption":{"en":"200 comes. The program knows it and acts on 200. Class 2 has 1 now.","hi-Latn":"200 aaya. Program use jaanta hai aur 200 par kaam karta hai. Class 2 mein ab 1."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204","200"],["301","304",null],["400","404",null],["500","503",null]],"tones":[[null,null,null],["good",null,"good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,1,0,0,0],"range":[0,4],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"200"},{"label":"Acts on","value":"200","tone":"good"},{"label":"Answers","value":"1 of 10"}]},{"caption":{"en":"404 comes. The program knows it and acts on 404. Class 4 has 1 now.","hi-Latn":"404 aaya. Program use jaanta hai aur 404 par kaam karta hai. Class 4 mein ab 1."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404","404"],["500","503",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,"good","good"],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,1,0,1,0],"range":[0,4],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"404"},{"label":"Acts on","value":"404","tone":"good"},{"label":"Answers","value":"2 of 10"}]},{"caption":{"en":"206 comes and is not known. Its first digit is 2, so the program acts as for 200.","hi-Latn":"206 aaya aur jaana hua nahi hai. Pehla digit 2 hai, isliye program 200 jaisa kaam karta hai."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204","206"],["301","304",null],["400","404",null],["500","503",null]],"tones":[[null,null,null],["good",null,"bad"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,2,0,1,0],"range":[0,4],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"206"},{"label":"Acts on","value":"200","tone":"good"},{"label":"Answers","value":"3 of 10"}]},{"caption":{"en":"503 comes. The program knows it and acts on 503. Class 5 has 1 now.","hi-Latn":"503 aaya. Program use jaanta hai aur 503 par kaam karta hai. Class 5 mein ab 1."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404",null],["500","503","503"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,"good","good"]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,2,0,1,1],"range":[0,4],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"503"},{"label":"Acts on","value":"503","tone":"good"},{"label":"Answers","value":"4 of 10"}]},{"caption":{"en":"451 comes and is not known. Its first digit is 4, so the program acts as for 400.","hi-Latn":"451 aaya aur jaana hua nahi hai. Pehla digit 4 hai, isliye program 400 jaisa kaam karta hai."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404","451"],["500","503",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good",null,"bad"],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,2,0,2,1],"range":[0,4],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"451"},{"label":"Acts on","value":"400","tone":"good"},{"label":"Answers","value":"5 of 10"}]},{"caption":{"en":"304 comes. The program knows it and acts on 304. Class 3 has 1 now.","hi-Latn":"304 aaya. Program use jaanta hai aur 304 par kaam karta hai. Class 3 mein ab 1."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304","304"],["400","404",null],["500","503",null]],"tones":[[null,null,null],[null,null,null],[null,"good","good"],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[0,2,1,2,1],"range":[0,4],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"304"},{"label":"Acts on","value":"304","tone":"good"},{"label":"Answers","value":"6 of 10"}]},{"caption":{"en":"103 comes and is not known. Its first digit is 1, so the program acts as for 100.","hi-Latn":"103 aaya aur jaana hua nahi hai. Pehla digit 1 hai, isliye program 100 jaisa kaam karta hai."},"panels":[{"type":"cells","rows":[["100",null,"103"],["200","204",null],["301","304",null],["400","404",null],["500","503",null]],"tones":[["good",null,"bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[1,2,1,2,1],"range":[0,4],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"103"},{"label":"Acts on","value":"100","tone":"good"},{"label":"Answers","value":"7 of 10"}]},{"caption":{"en":"200 comes. The program knows it and acts on 200. Class 2 has 3 now.","hi-Latn":"200 aaya. Program use jaanta hai aur 200 par kaam karta hai. Class 2 mein ab 3."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204","200"],["301","304",null],["400","404",null],["500","503",null]],"tones":[[null,null,null],["good",null,"good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[1,3,1,2,1],"range":[0,4],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"200"},{"label":"Acts on","value":"200","tone":"good"},{"label":"Answers","value":"8 of 10"}]},{"caption":{"en":"599 comes and is not known. Its first digit is 5, so the program acts as for 500.","hi-Latn":"599 aaya aur jaana hua nahi hai. Pehla digit 5 hai, isliye program 500 jaisa kaam karta hai."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404",null],["500","503","599"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["good",null,"bad"]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[1,3,1,2,2],"range":[0,4],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"599"},{"label":"Acts on","value":"500","tone":"good"},{"label":"Answers","value":"9 of 10"}]},{"caption":{"en":"404 comes. The program knows it and acts on 404. Class 4 has 3 now.","hi-Latn":"404 aaya. Program use jaanta hai aur 404 par kaam karta hai. Class 4 mein ab 3."},"panels":[{"type":"cells","rows":[["100",null,null],["200","204",null],["301","304",null],["400","404","404"],["500","503",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,"good","good"],[null,null,null]],"rowNames":["1xx","2xx","3xx","4xx","5xx"],"colNames":["known","known","came"],"title":{"en":"What the program knows","hi-Latn":"Program kya jaanta hai"}},{"type":"bars","names":["1xx","2xx","3xx","4xx","5xx"],"values":[1,3,1,3,2],"range":[0,4],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Answers in each class","hi-Latn":"Har class ke jawab"}}],"readouts":[{"label":"Came","value":"404"},{"label":"Acts on","value":"404","tone":"good"},{"label":"Answers","value":"10 of 10"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does an HTTP client do with a status code it does not know?",
+    "back": "It looks at the first digit and treats the code like `x00` of that class. So `429` is acted on like `400`, and `599` like `500`."
+  },
+  "related": [
+    "web-canteen-order-as-text",
+    "web-notice-board-that-answers",
+    "web-office-moved-ask-there"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket counter ka din bhar ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` hai, jaane hue codes ki ginti. Doosri line mein wo `k` codes hain, ya `k` 0 ho to wo khaali hai. Teesri line mein `n` hai, jawabon ki ginti. Chauthi line mein log ke `n` codes hain.",
+      "output_format": "Pehle `n` lines, har ek mein wo code jis par program kaam karta hai. Phir ek line mein paanchon ginti, class 1 se class 5 tak, beech mein ek ek space.",
+      "constraints": "- `0 ≤ k ≤ 500`\n- `1 ≤ n ≤ 100000`\n- `100 ≤ code ≤ 599`",
+      "statement_rules": {
+        "output_when_empty": "Log mein hamesha kam se kam ek jawab hota hai; jis class mein koi jawab nahi, uski ginti 0 hai."
+      },
+      "hints": [
+        "Log ka ek code haath se lo. Uske baare mein kaunse do sawaal poochte ho?",
+        "Tumhe jaldi se poochna hai \"kya main ye code jaanta hoon?\", aur number se pehla digit nikalna hai.",
+        "`known` ko ek `Set` mein rakho. Pehla digit `Math.floor(code / 100)` hai: ginti isi jagah hoti hai, aur 100 se guna karo to anjaan codes ke liye code mil jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ke har jawab ke liye jaane hue codes ki poori list dekho, aur wahan na mile to pehla digit do zero ke saath likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jaane hue codes ek set mein rakho, 100 se bhaag dekar aur baaki chhod kar pehla digit lo, aur dono kaam log ki ek hi walk mein karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`429`, `201` aur `503` jaane hue nahi hain, isliye unhe `400`, `200` aur `500` jaisa maana jaata hai. Do jawab 2 se, do 4 se aur ek 5 se shuru hota hai."
+            },
+            {
+              "explanation": "`307` ki jagah `300` aur `404` ki jagah `400` aata hai, jabki `300` aur `400` list mein nahi hain. `199` class 1 mein hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Server ke das jawab ek ek karke aate hain. Har jawab paanch classes ki chhoti table mein apni row roshan karta hai, dikhata hai ki code jaana hua hai ya nahi, aur uski class ka bar ek se badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "HTTP client aise status code ka kya karta hai jise wo nahi jaanta?",
+        "back": "Wo pehla digit dekhta hai aur code ko us class ke `x00` jaisa maanta hai. Isliye `429` par `400` jaisa kaam hota hai, aur `599` par `500` jaisa."
+      }
+    }
+  }
+}

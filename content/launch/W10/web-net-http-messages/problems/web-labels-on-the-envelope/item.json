@@ -1,0 +1,531 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-labels-on-the-envelope",
+  "version": 1,
+  "title": "Labels on the envelope",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "http",
+      "strings"
+    ],
+    "patterns": [
+      "header-parsing",
+      "case-folding",
+      "map-of-lists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, header lines and tests; the rules are those HTTP gives for header fields.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of envelopes. Each envelope has a line with `n`, then `n` header lines, then a line with `q`, then `q` lines with one asked name each.",
+  "output_format": "For every asked name its values, each on a line of its own between `[` and `]`, or the line `none` if there are no values. The program does this for you.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n` and `1 ≤ q`; over all envelopes at most `20000` header lines and `20000` asked names\n- A header line has at most `200` characters: visible ASCII characters, spaces and tabs\n- A name is made of letters, digits, `-` and `_`, has at least one character, and stands right before its `:`\n- An envelope has at most one line with the name `Cookie`, in any mix of letters\n- All lines of the output together have at most `800000` characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all envelopes is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all envelopes is at most 20000"
+    },
+    {
+      "name": "line",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A name without a line gives `none`; a name with an empty value gives `[]`.",
+    "multiple_answers": "Values of the same name are joined in the order of the lines; those of Set-Cookie are printed one a line.",
+    "case": "Names are compared without looking at capital or small letters; values are printed as they were written."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-every-colon.js"
+      },
+      "expect": "WA",
+      "why": "Splits the line at every colon and keeps the second part, so a time or an address in the value is cut short."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-names-with-case.js"
+      },
+      "expect": "WA",
+      "why": "Compares names letter by letter, so the same name written in other letters is not found."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-joins-cookies-too.js"
+      },
+      "expect": "WA",
+      "why": "Joins the values of Set-Cookie with commas like those of any other name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-line-wins.js"
+      },
+      "expect": "WA",
+      "why": "Keeps only the last value of a repeated name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cuts-one-space.js"
+      },
+      "expect": "WA",
+      "why": "Takes away exactly one character after the colon, so a missing space eats a letter and more spaces stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-drops-empty-values.js"
+      },
+      "expect": "WA",
+      "why": "Leaves empty values out, so a name with an empty value looks as if it were never sent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6\nContent-Type: text/html\nAccept-Language: hi\nSet-Cookie: seat=4\naccept-language:   en\nset-cookie: day=Mon, Tue\nPickup:10:30\n5\nAccept-Language\nSET-COOKIE\npickup\nWeight\ncontent-type\n",
+          "expected": "[hi, en]\n[seat=4]\n[day=Mon, Tue]\n[10:30]\nnone\n[text/html]\n",
+          "explanation": "The two language lines have the same name, so their values are joined. The two cookies stay on lines of their own. No line has the name `Weight`."
+        },
+        {
+          "input": "2\n3\nVia: hut\nVIA:\nvia: gate\n1\nVia\n2\nX-Note:\nDate: Mon, 05 Jan 2026 09:30:00 GMT\n2\nx-note\ndate\n",
+          "expected": "[hut, , gate]\n[]\n[Mon, 05 Jan 2026 09:30:00 GMT]\n",
+          "explanation": "The second `Via` line has an empty value, and it is joined all the same. `X-Note` is there with an empty value. Only the first `:` of the date line ends the name."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nA:b\n1\na\n",
+          "note": "one line, asked in other letters"
+        },
+        {
+          "input": "1\n1\nA: b\n1\nb\n",
+          "note": "one line, another name asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nx: :\ny: ,\n2\nX\nY\n",
+          "note": "a value of one colon, and one of commas only"
+        },
+        {
+          "input": "1\n2\nBlank:   \t  \nBlank: \t\n2\nblank\nBLANK\n",
+          "note": "only spaces and tabs in the value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nSeT-cOoKiE: a=1; Expires=Mon, 05 Jan 2026 09:30:00 GMT\nCookie: a=1\n3\nSet-Cookie\nset-cookie\nCookie\n",
+          "note": "one cookie line, asked twice"
+        },
+        {
+          "input": "1\n4\nHandle:with care\nHANDLE:\t\tby hand\t\t\nhandle:      only  dry   \nHandle: x\n1\nhandle\n",
+          "note": "no space, tabs and many spaces around the value"
+        },
+        {
+          "input": "1\n2\nconstructor: ravi\n__proto__: meena\n5\nConstructor\n__proto__\ntoString\nhasOwnProperty\nvalueOf\n",
+          "note": "names that JavaScript objects know themselves"
+        },
+        {
+          "input": "1\n5\nSet-Cookie: a=1\nSet-Cookie2: b=2\nSet_Cookie: c=3\nSet-Cookie2: d=4\nSet-Cookie: \n5\nset-cookie2\nset-cookie\nset_cookie\nset-cooki\ncookie\n",
+          "note": "names that only look alike"
+        },
+        {
+          "input": "1\n3\nLocation: http://hut.test:8080/a:b\nTime: 09:30:00\nTime: 10:45\n2\nlocation\ntime\n",
+          "note": "addresses and times in the value"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nA: none\nB: [none]\nC: ]\n4\na\nb\nc\nd\n",
+          "note": "values that look like the printed marks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          8,
+          8,
+          "case"
+        ],
+        [
+          5,
+          8,
+          10,
+          8,
+          "case"
+        ],
+        [
+          6,
+          8,
+          8,
+          8,
+          "space"
+        ],
+        [
+          7,
+          8,
+          10,
+          8,
+          "space"
+        ],
+        [
+          8,
+          8,
+          8,
+          4,
+          "repeat"
+        ],
+        [
+          9,
+          8,
+          14,
+          4,
+          "repeat"
+        ],
+        [
+          10,
+          8,
+          10,
+          4,
+          "cookie"
+        ],
+        [
+          11,
+          8,
+          12,
+          5,
+          "cookie"
+        ],
+        [
+          12,
+          8,
+          8,
+          8,
+          "colon"
+        ],
+        [
+          13,
+          8,
+          10,
+          8,
+          "empty"
+        ],
+        [
+          14,
+          10,
+          10,
+          3,
+          "empty"
+        ],
+        [
+          15,
+          20,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20000,
+          "many"
+        ],
+        [
+          22,
+          4,
+          5000,
+          5000,
+          "many"
+        ],
+        [
+          23,
+          200,
+          90,
+          90,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          150,
+          60,
+          5,
+          "case"
+        ],
+        [
+          33,
+          150,
+          60,
+          4,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do two lines have to share so that they belong together? Bring that into one form first.",
+    "Sort the lines into boxes: one box for each name, with the values in the order they came. How to print a box is a question for later.",
+    "Cut with `indexOf(\":\")`, use `toLowerCase()` on the name and `trim()` on the value, and push into a `Map` of arrays. When a name is asked, return the array itself for `set-cookie` and `[array.join(\", \")]` for the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(L)",
+      "summary": "For every asked name walk over all header lines again, cut each one and keep the values whose name is the same."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L + q)",
+      "space": "O(L)",
+      "summary": "File each value once under its name in small letters, and join a name's list only when it is asked for."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven header lines stand on the left, three boxes on the right. Line by line an arrow carries a value to the box of its name, and the table below shows how the box fills.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"7 header lines wait. Their names are written in different ways.","hi-Latn":"7 header lines intezaar mein hain. Unke names alag alag tarah se likhe hain."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"third"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"third"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"third"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"third"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"third"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"0 of 7"},{"label":"Boxes used","value":"0","tone":"good"}]},{"caption":{"en":"Line 1 says Allow. It opens the box allow with the value GET.","hi-Latn":"Line 1 par Allow likha hai. Dabba allow khulta hai, value GET ke saath."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"main"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"third"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"third"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"third"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"third"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"good"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow","text":"GET","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET",null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],[null,null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"1 of 7"},{"label":"Boxes used","value":"1","tone":"good"}]},{"caption":{"en":"Line 2 says Set-Cookie. It opens the box set-cookie with the value a=1.","hi-Latn":"Line 2 par Set-Cookie likha hai. Dabba set-cookie khulta hai, value a=1 ke saath."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"main"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"third"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"third"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"third"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"good"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie","text":"a=1","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET",null,null],["a=1",null,null],[null,null,null]],"tones":[[null,null,null],["good",null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"2 of 7"},{"label":"Boxes used","value":"2","tone":"good"}]},{"caption":{"en":"Line 3 says Via. It opens the box via with the value hut.","hi-Latn":"Line 3 par Via likha hai. Dabba via khulta hai, value hut ke saath."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"main"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"third"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"third"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"good"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via","text":"hut","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET",null,null],["a=1",null,null],["hut",null,null]],"tones":[[null,null,null],[null,null,null],["good",null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"3 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]},{"caption":{"en":"Line 4 says ALLOW: the same name, so PUT is value 2 in the box allow.","hi-Latn":"Line 4 par ALLOW likha hai: wahi name, isliye PUT dabbe allow ki value 2 hai."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"mute"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"main"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"third"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"good"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via"},{"from":"l3","to":"allow","text":"PUT","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET","PUT",null],["a=1",null,null],["hut",null,null]],"tones":[[null,"good",null],[null,null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"4 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]},{"caption":{"en":"Line 5 says set-cookie: the same name, so b=2 is value 2 in the box set-cookie.","hi-Latn":"Line 5 par set-cookie likha hai: wahi name, isliye b=2 dabbe set-cookie ki value 2 hai."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"mute"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"mute"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"main"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"third"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"good"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via"},{"from":"l3","to":"allow"},{"from":"l4","to":"set-cookie","text":"b=2","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET","PUT",null],["a=1","b=2",null],["hut",null,null]],"tones":[[null,null,null],[null,"good",null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"5 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]},{"caption":{"en":"Line 6 says via: the same name, so gate is value 2 in the box via.","hi-Latn":"Line 6 par via likha hai: wahi name, isliye gate dabbe via ki value 2 hai."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"mute"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"mute"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"mute"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"main"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"third"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"good"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via"},{"from":"l3","to":"allow"},{"from":"l4","to":"set-cookie"},{"from":"l5","to":"via","text":"gate","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET","PUT",null],["a=1","b=2",null],["hut","gate",null]],"tones":[[null,null,null],[null,null,null],[null,"good",null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"6 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]},{"caption":{"en":"Line 7 says allow: the same name, so HEAD is value 3 in the box allow.","hi-Latn":"Line 7 par allow likha hai: wahi name, isliye HEAD dabbe allow ki value 3 hai."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"mute"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"mute"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"mute"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"mute"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"main"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"good"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via"},{"from":"l3","to":"allow"},{"from":"l4","to":"set-cookie"},{"from":"l5","to":"via"},{"from":"l6","to":"allow","text":"HEAD","tone":"main"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET","PUT","HEAD"],["a=1","b=2",null],["hut","gate",null]],"tones":[[null,null,"good"],[null,null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"7 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]},{"caption":{"en":"Asked for via, we read its box: hut, gate. Asked for set-cookie: a=1 and b=2, each on its own.","hi-Latn":"via poocha to dabba padho: hut, gate. set-cookie poocha to: a=1 aur b=2, dono alag alag."},"panels":[{"type":"net","nodes":[{"id":"l0","x":0.2,"y":0.06,"text":"Allow","tone":"mute"},{"id":"l1","x":0.2,"y":0.207,"text":"Set-Cookie","tone":"mute"},{"id":"l2","x":0.2,"y":0.354,"text":"Via","tone":"mute"},{"id":"l3","x":0.2,"y":0.501,"text":"ALLOW","tone":"mute"},{"id":"l4","x":0.2,"y":0.648,"text":"set-cookie","tone":"mute"},{"id":"l5","x":0.2,"y":0.795,"text":"via","tone":"mute"},{"id":"l6","x":0.2,"y":0.942,"text":"allow","tone":"mute"},{"id":"allow","x":0.82,"y":0.17,"text":"allow","tone":"mute"},{"id":"set-cookie","x":0.82,"y":0.5,"text":"set-cookie","tone":"mute"},{"id":"via","x":0.82,"y":0.83,"text":"via","tone":"mute"}],"edges":[{"from":"l0","to":"allow"},{"from":"l1","to":"set-cookie"},{"from":"l2","to":"via"},{"from":"l3","to":"allow"},{"from":"l4","to":"set-cookie"},{"from":"l5","to":"via"},{"from":"l6","to":"allow"}],"title":{"en":"Lines go to their boxes","hi-Latn":"Lines apne dabbon mein"}},{"type":"cells","rows":[["GET","PUT","HEAD"],["a=1","b=2",null],["hut","gate",null]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["allow","set-cookie","via"],"colNames":["1st","2nd","3rd"],"title":{"en":"Values in each box","hi-Latn":"Har dabbe ki values"}}],"readouts":[{"label":"Lines read","value":"7 of 7"},{"label":"Boxes used","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two header lines of a message have the same name. What is the value?",
+    "back": "Both values joined in order with `, `. Names are compared without case, and spaces around a value do not count. Only `Set-Cookie` values stay apart."
+  },
+  "related": [
+    "web-canteen-order-as-text",
+    "web-reply-with-its-length",
+    "web-notice-board-that-answers",
+    "web-cookie-jar-over-a-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lifafe par lage labels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, lifafon ki ginti. Har lifafe mein ek line mein `n`, phir `n` header lines, phir ek line mein `q`, aur phir `q` lines, har ek mein ek poocha gaya name.",
+      "output_format": "Har pooche gaye name ke liye uski values, har ek apni line mein `[` aur `]` ke beech, ya values na hon to line `none`. Ye kaam program khud karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n` aur `1 ≤ q`; saare lifafon mein zyada se zyada `20000` header lines aur `20000` pooche gaye names\n- Ek header line mein zyada se zyada `200` characters: dikhne wale ASCII characters, spaces aur tabs\n- Name letters, digits, `-` aur `_` se bana hai, kam se kam ek character ka hai, aur apne `:` ke theek pehle hota hai\n- Ek lifafe mein name `Cookie` ki zyada se zyada ek line hai, letters chahe kaise bhi mile hon\n- Output ki saari lines milakar zyada se zyada `800000` characters ki hain",
+      "statement_rules": {
+        "output_when_empty": "Jis name ki koi line nahi uske liye `none`; khaali value wale name ke liye `[]`.",
+        "multiple_answers": "Ek hi name ki values lines ke kram mein judti hain; Set-Cookie ki values ek ek line mein chhapti hain.",
+        "case": "Names mein capital ya small letters se farq nahi padta; values waise hi chhapti hain jaise likhi thin."
+      },
+      "hints": [
+        "Do lines saath mein aayen, iske liye unmein kya ek jaisa hona chahiye? Pehle use ek hi roop mein lao.",
+        "Lines ko dabbon mein baanto: har name ka ek dabba, values usi kram mein jaise aayin. Dabba kaise chhapega, ye baad ka sawaal hai.",
+        "`indexOf(\":\")` se kaato, name par `toLowerCase()` aur value par `trim()` lagao, aur arrays ke `Map` mein push karo. Name poocha jaaye to `set-cookie` ke liye array khud return karo aur baaki ke liye `[array.join(\", \")]`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pooche gaye name ke liye saari header lines par phir se chalo, har ek ko kaato aur jinka name wahi hai unki values rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har value ko ek baar uske small letters wale name ke neeche rakho, aur kisi name ki list tabhi jodo jab wo poocha jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Language wali do lines ka name ek hi hai, isliye unki values jud jaati hain. Dono cookies apni apni line mein rehti hain. `Weight` name ki koi line nahi hai."
+            },
+            {
+              "explanation": "Doosri `Via` line ki value khaali hai, phir bhi wo judti hai. `X-Note` hai, par uski value khaali hai. Date wali line ka sirf pehla `:` name ko khatam karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayin taraf saat header lines hain, daayin taraf teen dabbe. Ek ek line se ek arrow value ko uske name ke dabbe tak le jaata hai, aur neeche ki table dikhati hai ki dabba kaise bharta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Message ki do header lines ka name ek hi hai. Value kya hogi?",
+        "back": "Dono values kram se `, ` ke saath judi hui. Names mein capital ya small ka farq nahi, aur value ke aas paas ke spaces nahi gine jaate. Sirf `Set-Cookie` ki values alag rehti hain."
+      }
+    }
+  }
+}

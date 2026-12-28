@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-canteen-order-as-text",
+  "version": 1,
+  "title": "The canteen's order slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "http",
+      "strings"
+    ],
+    "patterns": [
+      "line-parsing",
+      "first-separator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, requests and tests; the form of the message is that of HTTP/1.1.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of requests. Each request starts with a line holding `k`, its number of lines (the empty lines count too), followed by those `k` lines. After the last request stands a line with the word `end`.",
+  "output_format": "For each request one line: method, path, query, host and the number of header lines, with one space between them.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- `3 ≤ k`, and all requests together have at most `20000` lines\n- A line has at most `200` characters, all visible ASCII characters or spaces\n- The target and the value of `Host` have no spaces in them",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 3,
+      "max": 20000,
+      "note": "the sum over all requests is at most 20000"
+    },
+    {
+      "name": "line",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A missing or empty query is printed as `-`.",
+    "case": "Everything is printed with its letters as they were sent."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reads-past-the-empty-line.js"
+      },
+      "expect": "WA",
+      "why": "Walks over every line of the request, so lines of the body are taken for headers."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-host-split-at-colon.js"
+      },
+      "expect": "WA",
+      "why": "Splits the Host line at every colon and keeps the second part, so a port behind the name is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-finds-host-anywhere.js"
+      },
+      "expect": "WA",
+      "why": "Accepts any header line that contains the letters of Host and a colon, such as X-Forwarded-Host."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-query-to-next-mark.js"
+      },
+      "expect": "WA",
+      "why": "Splits the target at every question mark, so a query that holds one itself is cut short."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6\nPOST /orders?table=4 HTTP/1.1\nHost: canteen.test\nContent-Type: text/plain\nContent-Length: 11\n\n2 samosa ok\nend\n",
+          "expected": "POST /orders table=4 canteen.test 3\n",
+          "explanation": "The target `/orders?table=4` gives the path `/orders` and the query `table=4`. Three header lines stand above the empty line."
+        },
+        {
+          "input": "2\n4\nGET / HTTP/1.1\nAccept: text/html\nHost: mess.example\n\n3\nDELETE /orders/17? HTTP/1.1\nHost: canteen.test\n\nend\n",
+          "expected": "GET / - mess.example 2\nDELETE /orders/17 - canteen.test 1\n",
+          "explanation": "The first target has no `?`, and in the second one nothing stands after it, so both queries are `-`. The `Host` line may be at any place among the headers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nGET / HTTP/1.1\nHost: a.test\n\nend\n",
+          "note": "the smallest request"
+        },
+        {
+          "input": "1\n3\nGET /m?x HTTP/1.1\nHost: a.test\n\nend\n",
+          "note": "a query and one header"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\nPOST /a HTTP/1.1\nHost: a.test\nContent-Length: 1\n\ny\nend\n",
+          "note": "the body is one letter"
+        },
+        {
+          "input": "1\n4\nGET /a/b/c/d/e/f/g/h/i/j/k?a=1&b=2&c=3&d=4&e=5&f=6&g=7&h=8&i=9&j=10 HTTP/1.1\nAccept: text/html, text/plain, image/png, image/jpeg, application/json\nHost: long-name-of-a-canteen.north.campus.example\n\nend\n",
+          "note": "a path of many parts and a long query"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\nPOST /note HTTP/1.1\nHost: canteen.test\nContent-Length: 16\n\nHost: other.test\nend\n",
+          "note": "the body holds a line that looks like a header"
+        },
+        {
+          "input": "1\n8\nPOST /note HTTP/1.1\nContent-Length: 18\nHost: canteen.test\n\ntea\n\nMilk: 2\nok\nend\n",
+          "note": "empty lines inside the body"
+        },
+        {
+          "input": "1\n4\nGET /menu HTTP/1.1\nHost: canteen.test:8080\nReferer: http://canteen.test:8080/\n\nend\n",
+          "note": "a port behind the host name"
+        },
+        {
+          "input": "1\n6\nGET /menu HTTP/1.1\nHost: canteen.test\nX-Forwarded-Host: gate.example\nX-Note: Host: nobody.test\nX-Host: none\n\nend\n",
+          "note": "other headers that end in the same letters"
+        },
+        {
+          "input": "3\n3\nGET /find?what=why?&how=? HTTP/1.1\nHost: canteen.test\n\n3\nGET /find?? HTTP/1.1\nHost: canteen.test\n\n3\nGET /find?/a/b HTTP/1.1\nHost: canteen.test\n\nend\n",
+          "note": "question marks inside the query"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\nGET /-?- HTTP/1.1\nHost: a.test\n\n3\nGET /-? HTTP/1.1\nHost: a.test\n\nend\n",
+          "note": "a query that is a dash itself, and one that is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "marks"
+        ],
+        [
+          4,
+          10,
+          "marks"
+        ],
+        [
+          5,
+          8,
+          "port"
+        ],
+        [
+          6,
+          10,
+          "port"
+        ],
+        [
+          7,
+          8,
+          "body"
+        ],
+        [
+          8,
+          10,
+          "body"
+        ],
+        [
+          9,
+          8,
+          "trick"
+        ],
+        [
+          10,
+          10,
+          "trick"
+        ],
+        [
+          11,
+          10,
+          "last"
+        ],
+        [
+          12,
+          6,
+          "bare"
+        ],
+        [
+          13,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          "mix"
+        ],
+        [
+          22,
+          900,
+          "long"
+        ],
+        [
+          23,
+          2000,
+          "bare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1200,
+          "trick"
+        ],
+        [
+          32,
+          1200,
+          "body"
+        ],
+        [
+          33,
+          2000,
+          "marks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which line tells you the first three answers? Start with that one alone.",
+    "Walk down the lines after the first one. What does each line tell you, and when are you done?",
+    "Find the index of the first empty line: the headers are `lines.slice(1, index)`. Look for the line that starts with `Host: ` only among these, and take everything behind those six characters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Go through all characters of the request one at a time and remember which part you are in; it works, but needs many small conditions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(k)",
+      "summary": "Cut the first line at its spaces and its target at the first question mark, then walk down the header lines until the empty line, counting them and noting the host."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A request of five lines stands in a table. A reader lights up one part after another, first across the top line and then down the headers, and copies what it learns to a slip below.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A request has arrived: 5 lines, the last one empty. The slip is still blank.","hi-Latn":"Ek request aayi hai: 5 lines, aakhri wali khaali. Slip abhi khaali hai."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[[null],[null],[null],[null],[null]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"0 of 5","tone":"main"}]},{"caption":{"en":"Line 1 begins with the method: GET. The browser wants to read something.","hi-Latn":"Line 1 method se shuru hoti hai: GET. Browser kuch padhna chahta hai."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],[null],[null],[null],[null]],"tones":[["good"],[null],[null],[null],[null]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"1 of 5","tone":"main"}]},{"caption":{"en":"Next comes the target. The path is its part before the question mark: /tea.","hi-Latn":"Phir target aata hai. Question mark se pehle ka hissa path hai: /tea."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],[null],[null],[null]],"tones":[["mute"],["good"],[null],[null],[null]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"2 of 5","tone":"main"}]},{"caption":{"en":"Behind the question mark stands the query: d=2.","hi-Latn":"Question mark ke baad query hai: d=2."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],[null],[null]],"tones":[["mute"],["mute"],["good"],[null],[null]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"3 of 5","tone":"main"}]},{"caption":{"en":"The last part of line 1 names the version of HTTP. The slip does not ask for it.","hi-Latn":"Line 1 ka aakhri hissa HTTP ka version batata hai. Slip use nahi poochhti."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","mute","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],[null],[null]],"tones":[["mute"],["mute"],["mute"],[null],[null]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"3 of 5","tone":"main"}]},{"caption":{"en":"Line 2 is header number 1. It names the host: hut.test.","hi-Latn":"Line 2 header number 1 hai. Wo host batati hai: hut.test."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","mute","mute"],["main","main",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],["hut.test"],["1"]],"tones":[["mute"],["mute"],["mute"],["good"],["mute"]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"5 of 5","tone":"good"}]},{"caption":{"en":"Line 3 is header number 2: Accept: image/*. It is counted.","hi-Latn":"Line 3 header number 2 hai: Accept: image/*. Wo gini gayi."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","mute","mute"],["mute","mute",null],["main","main",null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],["hut.test"],["2"]],"tones":[["mute"],["mute"],["mute"],["mute"],["good"]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"5 of 5","tone":"good"}]},{"caption":{"en":"Line 4 is header number 3: DNT: 1. It is counted.","hi-Latn":"Line 4 header number 3 hai: DNT: 1. Wo gini gayi."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","mute","mute"],["mute","mute",null],["mute","mute",null],["main","main",null],[null,null,null]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],["hut.test"],["3"]],"tones":[["mute"],["mute"],["mute"],["mute"],["good"]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"5 of 5","tone":"good"}]},{"caption":{"en":"Line 5 is empty: the headers are over, 3 in all. The slip is complete.","hi-Latn":"Line 5 khaali hai: headers khatam, kul 3. Slip poori ho gayi."},"panels":[{"type":"cells","rows":[["GET","/tea?d=2","HTTP/1.1"],["Host:","hut.test",null],["Accept:","image/*",null],["DNT:","1",null],[null,null,null]],"tones":[["mute","mute","mute"],["mute","mute",null],["mute","mute",null],["mute","mute",null],["main","main","main"]],"rowNames":["1","2","3","4","5"],"colNames":["part 1","part 2","part 3"],"title":{"en":"The request","hi-Latn":"Request"}},{"type":"cells","rows":[["GET"],["/tea"],["d=2"],["hut.test"],["3"]],"tones":[["mute"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["method","path","query","host","headers"],"colNames":["value"],"title":{"en":"The slip","hi-Latn":"Slip"}}],"readouts":[{"label":"Slip filled","value":"5 of 5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the parts of an HTTP/1.1 request, and what ends the headers?",
+    "back": "A first line with method, target and version; header lines `Name: value`; one empty line; then the body. Only the first empty line ends the headers."
+  },
+  "related": [
+    "web-labels-on-the-envelope",
+    "web-first-digit-of-the-answer",
+    "web-shop-link-in-five-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki order slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, requests ki ginti. Har request ki shuruaat ek line se hoti hai jisme `k` hai, uski lines ki ginti (khaali lines bhi gini jaati hain), aur phir wo `k` lines. Aakhri request ke baad ek line mein `end` likha hota hai.",
+      "output_format": "Har request ke liye ek line: method, path, query, host aur header lines ki ginti, beech mein ek ek space.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- `3 ≤ k`, aur saari requests milakar zyada se zyada `20000` lines ki hain\n- Ek line mein zyada se zyada `200` characters hain, sab dikhne wale ASCII characters ya spaces\n- Target aur `Host` ki value ke andar koi space nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Query na ho ya khaali ho to `-` chhapta hai.",
+        "case": "Sab kuch unhi letters mein chhapta hai jaise bheja gaya tha."
+      },
+      "hints": [
+        "Kaunsi line pehle teen jawab batati hai? Sirf usi se shuru karo.",
+        "Pehli line ke baad ki lines par neeche chalo. Har line kya batati hai, aur kaam kab khatam hota hai?",
+        "Pehli khaali line ka index nikalo: headers `lines.slice(1, index)` hain. `Host: ` se shuru hone wali line sirf inhi mein dhoondho, aur un chhe characters ke baad ka sab kuch lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Request ke saare characters par ek ek karke chalo aur yaad rakho ki kis hisse mein ho; chalta hai, par bahut si chhoti conditions lagti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehli line ko spaces par aur target ko pehle question mark par kaato, phir khaali line tak header lines par chalo, unhe gino aur host note karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Target `/orders?table=4` se path `/orders` aur query `table=4` milti hai. Khaali line ke upar teen header lines hain."
+            },
+            {
+              "explanation": "Pehle target mein `?` nahi hai, aur doosre mein uske baad kuch nahi hai, isliye dono queries `-` hain. `Host` wali line headers mein kisi bhi jagah ho sakti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch lines ki ek request table mein hai. Padhne wala ek ke baad ek hissa roshan karta hai, pehle upar ki line mein aur phir headers mein neeche, aur jo pata chala use neeche slip par likhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "HTTP/1.1 request ke hisse kaunse hain, aur headers kahan khatam hote hain?",
+        "back": "Pehli line mein method, target aur version; phir `Name: value` wali header lines; ek khaali line; phir body. Sirf pehli khaali line headers ko khatam karti hai."
+      }
+    }
+  }
+}

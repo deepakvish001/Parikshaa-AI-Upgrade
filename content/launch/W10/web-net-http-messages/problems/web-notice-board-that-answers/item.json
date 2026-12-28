@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-notice-board-that-answers",
+  "version": 1,
+  "title": "The notice board that answers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "http",
+      "simulation"
+    ],
+    "patterns": [
+      "request-routing",
+      "resource-store",
+      "method-semantics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, board and tests; methods and status codes are used as HTTP defines them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of requests. Each of the next `q` lines is one request: the method, a space and the path. For `POST` and `PUT` a space and the text follow; if the text is empty, the line ends after the path.",
+  "output_format": "For each request one line: the status, then the header if there is one, then the body if it is not empty, with ` | ` between them. The program does this for you.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- The method is one of `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`\n- A path has at most `40` characters and no spaces; a number `N` in it is at most `10^9`\n- A text has at most `60` characters: visible ASCII characters other than `|`, and single spaces between words",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "method",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty body is not printed; an answer without header and body is only its status.",
+    "no_answer": "An unknown path, or a notice that is not there for GET, HEAD and DELETE, gives 404.",
+    "case": "Paths are compared exactly; capital and small letters differ."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-from-what-hangs.js"
+      },
+      "expect": "WA",
+      "why": "Takes one more than the notices now on the board as the new number, so an old number can come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-put-is-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "Does not raise the largest number in PUT, so a later POST can write over a notice."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-looks-for-the-notice-first.js"
+      },
+      "expect": "WA",
+      "why": "Asks whether the notice is there before it looks at the method, and says 404 where 405 is right."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-empty-text-is-nothing.js"
+      },
+      "expect": "WA",
+      "why": "Tests the text itself instead of asking the map, so a notice with an empty text counts as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-any-number-will-do.js"
+      },
+      "expect": "WA",
+      "why": "Turns whatever stands behind the last slash into a number, so paths like /notices/07 are accepted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nPOST /notices Water comes at 6\nGET /notices/1\nHEAD /notices/1\nPATCH /notices/1\nDELETE /notices/1\nGET /notices/1\nGET /news\n",
+          "expected": "201 | Location: /notices/1\n200 | Content-Length: 16 | Water comes at 6\n200 | Content-Length: 16\n405 | Allow: GET, HEAD, PUT, DELETE\n204\n404\n404\n",
+          "explanation": "The first notice gets number 1. `HEAD` gives the length without the text. After `DELETE` the notice is gone, and `/news` is not a path of this server."
+        },
+        {
+          "input": "6\nPUT /notices/4 Mela on Sunday\nPUT /notices/4 Mela on Monday\nPOST /notices Bus is late\nGET /notices\nDELETE /notices\nPUT /notices/04 Free seeds\n",
+          "expected": "201\n200\n201 | Location: /notices/5\n200 | Content-Length: 1 | 2\n405 | Allow: GET, HEAD, POST\n404\n",
+          "explanation": "Number 4 is new at first and is replaced next. The largest number used is 4, so the new notice gets 5. The board cannot be deleted, and `04` has an extra zero."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nGET /notices\n",
+          "note": "one look at a fresh board"
+        },
+        {
+          "input": "1\nDELETE /notices/1\n",
+          "note": "a notice that never was"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nPUT /notices/1000000000 last page\nPOST /notices next\nGET /notices\nHEAD /notices/1000000000\n",
+          "note": "the largest number, then a new notice"
+        },
+        {
+          "input": "3\nPOST /notices aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nHEAD /notices/1\nGET /notices/1\n",
+          "note": "a text of 60 letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nPOST /notices one\nPOST /notices two\nDELETE /notices/2\nPOST /notices three\nGET /notices/2\nGET /notices/3\nGET /notices\n",
+          "note": "the last notice goes, then a new one comes"
+        },
+        {
+          "input": "5\nPOST /notices one\nDELETE /notices/1\nGET /notices\nPOST /notices again\nDELETE /notices/1\n",
+          "note": "everything goes, then a new one comes"
+        },
+        {
+          "input": "8\nPOST /notices\nGET /notices/1\nHEAD /notices/1\nPUT /notices/1\nPUT /notices/2\nDELETE /notices/2\nDELETE /notices/2\nGET /notices\n",
+          "note": "empty texts"
+        },
+        {
+          "input": "6\nPOST /notices/9 hello\nPATCH /notices/9\nPUT /notices hello\nPATCH /notices\nPATCH /notices/0\nPOST /notices/ hello\n",
+          "note": "wrong methods where no notice is"
+        },
+        {
+          "input": "12\nPOST /notices one\nGET /notices/\nGET /notices/01\nGET /notices/0\nGET /notices/1/\nGET /notices/1x\nGET /Notices/1\nGET /notices/1.0\nGET /old/notices/1\nPATCH /notices/one\nGET /notices?all\nGET /notices/1\n",
+          "note": "paths that are only almost right"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nPOST /notices 404\nGET /notices/1\nPOST /notices Location: /notices/1\nGET /notices/2\nPUT /notices/10 a\nPUT /notices/11 b\nPUT /notices/12 c\nPUT /notices/13 d\nPUT /notices/14 e\nPUT /notices/15 f\nPUT /notices/16 g\nPOST /notices h\nHEAD /notices\n",
+          "note": "a text that looks like an answer, and a count of two digits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          25,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          30,
+          "gone"
+        ],
+        [
+          5,
+          40,
+          "gone"
+        ],
+        [
+          6,
+          60,
+          "gone"
+        ],
+        [
+          7,
+          30,
+          "put"
+        ],
+        [
+          8,
+          40,
+          "put"
+        ],
+        [
+          9,
+          30,
+          "empty"
+        ],
+        [
+          10,
+          40,
+          "empty"
+        ],
+        [
+          11,
+          30,
+          "odd"
+        ],
+        [
+          12,
+          40,
+          "odd"
+        ],
+        [
+          13,
+          40,
+          "methods"
+        ],
+        [
+          14,
+          40,
+          "jump"
+        ],
+        [
+          15,
+          60,
+          "methods"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "big"
+        ],
+        [
+          23,
+          20000,
+          "put"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "gone"
+        ],
+        [
+          32,
+          20000,
+          "odd"
+        ],
+        [
+          33,
+          20000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the requests first: which of the three kinds is the path? Only then look at the method.",
+    "Keep the notices in a `Map` from number to text. What else must the board remember, which the notices themselves cannot tell?",
+    "Remember the largest number ever used and raise it in `POST` and in `PUT`. Ask `map.has(n)`, not whether the text is truthy. Build the answer to `HEAD` like that to `GET` and empty the body at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the notices in a plain list of pairs and search it from the front for every request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A map from number to text answers each request in one look-up, and one extra number remembers the largest number ever used."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A browser sends nine requests to a small server. Notices appear on the board at the right, change and vanish, and a list below keeps each request with the status of its answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The board is empty and the server waits for the first request.","hi-Latn":"Board khaali hai aur server pehli request ka intezaar karta hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"mute"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"mute"},{"id":"n1","x":0.86,"y":0.08,"text":"1: -","tone":"mute"},{"id":"n2","x":0.86,"y":0.92,"text":"2: -","tone":"mute"}],"edges":[{"from":"b","to":"s"},{"from":"s","to":"n1"},{"from":"s","to":"n2"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"0","tone":"second"},{"label":"Status","value":"-","tone":"mute"}]},{"caption":{"en":"POST /notices gives 201: made. The notice \"tap\" gets number 1.","hi-Latn":"POST /notices par 201: ban gaya. Notice \"tap\" ko number 1 milta hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: tap","tone":"good"},{"id":"n2","x":0.86,"y":0.92,"text":"2: -","tone":"mute"}],"edges":[{"from":"b","to":"s","text":"POST","tone":"main"},{"from":"s","to":"n1","text":"","tone":"main"},{"from":"s","to":"n2"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"1","tone":"second"},{"label":"Status","value":"201","tone":"good"}]},{"caption":{"en":"POST /notices gives 201: made. The notice \"mela\" gets number 2.","hi-Latn":"POST /notices par 201: ban gaya. Notice \"mela\" ko number 2 milta hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: mela","tone":"good"}],"edges":[{"from":"b","to":"s","text":"POST","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2","text":"","tone":"main"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"2","tone":"second"},{"label":"Status","value":"201","tone":"good"}]},{"caption":{"en":"GET /notices/2 gives 200: OK. The text \"mela\" goes back.","hi-Latn":"GET /notices/2 par 200: OK. Text \"mela\" wapas jaata hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: mela","tone":"good"}],"edges":[{"from":"b","to":"s","text":"GET","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2","text":"","tone":"main"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"2","tone":"second"},{"label":"Status","value":"200","tone":"good"}]},{"caption":{"en":"HEAD /notices/2 gives 200: OK. Only its length, 4, goes back.","hi-Latn":"HEAD /notices/2 par 200: OK. Sirf uski length, 4, wapas jaati hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: mela","tone":"good"}],"edges":[{"from":"b","to":"s","text":"HEAD","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2","text":"","tone":"main"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"2","tone":"second"},{"label":"Status","value":"200","tone":"good"}]},{"caption":{"en":"PUT /notices/1 gives 200: OK. Notice 1 now says \"no tap\".","hi-Latn":"PUT /notices/1 par 200: OK. Notice 1 par ab \"no tap\" likha hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: no tap","tone":"good"},{"id":"n2","x":0.86,"y":0.92,"text":"2: mela","tone":"second"}],"edges":[{"from":"b","to":"s","text":"PUT","tone":"main"},{"from":"s","to":"n1","text":"","tone":"main"},{"from":"s","to":"n2"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],["PUT","/notices/1","200"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main","main","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"2","tone":"second"},{"label":"Status","value":"200","tone":"good"}]},{"caption":{"en":"PATCH /notices/1 gives 405: this method is not allowed here.","hi-Latn":"PATCH /notices/1 par 405: ye method yahan nahi chalta."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"bad"},{"id":"n1","x":0.86,"y":0.08,"text":"1: no tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: mela","tone":"second"}],"edges":[{"from":"b","to":"s","text":"PATCH","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],["PUT","/notices/1","200"],["PATCH","/notices/1","405"],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],["main","main","bad"],[null,null,null],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"2","tone":"second"},{"label":"Status","value":"405","tone":"bad"}]},{"caption":{"en":"DELETE /notices/2 gives 204: done, nothing to send back.","hi-Latn":"DELETE /notices/2 par 204: ho gaya, wapas bhejne ko kuch nahi."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: no tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: -","tone":"bad"}],"edges":[{"from":"b","to":"s","text":"DELETE","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2","text":"","tone":"main"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],["PUT","/notices/1","200"],["PATCH","/notices/1","405"],["DELETE","/notices/2","204"],[null,null,null],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],["main","main","good"],[null,null,null],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"1","tone":"second"},{"label":"Status","value":"204","tone":"good"}]},{"caption":{"en":"GET /notices/2 gives 404: not found.","hi-Latn":"GET /notices/2 par 404: nahi mila."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"bad"},{"id":"n1","x":0.86,"y":0.08,"text":"1: no tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: -","tone":"bad"}],"edges":[{"from":"b","to":"s","text":"GET","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2","text":"","tone":"main"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],["PUT","/notices/1","200"],["PATCH","/notices/1","405"],["DELETE","/notices/2","204"],["GET","/notices/2","404"],[null,null,null]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"],["main","main","bad"],[null,null,null]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"1","tone":"second"},{"label":"Status","value":"404","tone":"bad"}]},{"caption":{"en":"GET /notices gives 200: OK. The board holds 1.","hi-Latn":"GET /notices par 200: OK. Board par 1 hai."},"panels":[{"type":"net","nodes":[{"id":"b","x":0.1,"y":0.5,"text":"browser","tone":"main"},{"id":"s","x":0.6,"y":0.5,"text":"server","tone":"good"},{"id":"n1","x":0.86,"y":0.08,"text":"1: no tap","tone":"second"},{"id":"n2","x":0.86,"y":0.92,"text":"2: -","tone":"mute"}],"edges":[{"from":"b","to":"s","text":"GET","tone":"main"},{"from":"s","to":"n1"},{"from":"s","to":"n2"}],"title":{"en":"Browser, server, board","hi-Latn":"Browser, server, board"}},{"type":"cells","rows":[["POST","/notices","201"],["POST","/notices","201"],["GET","/notices/2","200"],["HEAD","/notices/2","200"],["PUT","/notices/1","200"],["PATCH","/notices/1","405"],["DELETE","/notices/2","204"],["GET","/notices/2","404"],["GET","/notices","200"]],"tones":[[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"bad"],["main","main","good"]],"colNames":["method","path","status"],"title":{"en":"Requests so far","hi-Latn":"Ab tak ki requests"}}],"readouts":[{"label":"Notices","value":"1","tone":"second"},{"label":"Status","value":"200","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "PUT, POST and DELETE worked. Which status codes does the server send?",
+    "back": "`POST` that makes something: `201` with `Location`. `PUT`: `201` for a new thing, `200` or `204` for a replaced one. `DELETE` with nothing to say: `204`. A method that the path does not allow: `405` with `Allow`."
+  },
+  "related": [
+    "web-canteen-order-as-text",
+    "web-first-digit-of-the-answer",
+    "web-reply-with-its-length",
+    "web-labels-on-the-envelope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab dene wala notice board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, requests ki ginti. Agli `q` lines mein se har ek ek request hai: method, ek space aur path. `POST` aur `PUT` mein iske baad ek space aur text aata hai; text khaali ho to line path ke baad khatam ho jaati hai.",
+      "output_format": "Har request ke liye ek line: status, phir header agar ho, phir body agar khaali na ho, beech mein ` | `. Ye kaam program khud karta hai.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- Method `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` mein se ek hai\n- Path mein zyada se zyada `40` characters hain aur koi space nahi; usme number `N` zyada se zyada `10^9` hai\n- Text mein zyada se zyada `60` characters hain: `|` ke siva dikhne wale ASCII characters, aur words ke beech ek ek space",
+      "statement_rules": {
+        "output_when_empty": "Khaali body nahi chhapti; header aur body dono na hon to sirf status chhapta hai.",
+        "no_answer": "Anjaan path par, ya GET, HEAD aur DELETE mein notice na hone par, 404 milta hai.",
+        "case": "Paths bilkul same hone chahiye; capital aur small letters alag hain."
+      },
+      "hints": [
+        "Pehle requests ko baanto: path teen tarah mein se kaunsa hai? Uske baad hi method dekho.",
+        "Notices ko number se text tak ek `Map` mein rakho. Board ko aur kya yaad rakhna hai, jo notices khud nahi bata sakte?",
+        "Ab tak ka sabse bada number yaad rakho aur use `POST` aur `PUT` dono mein badhao. `map.has(n)` poocho, ye nahi ki text truthy hai ya nahi. `HEAD` ka jawab `GET` jaisa hi banao aur ant mein body khaali kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Notices ko pairs ki saadi list mein rakho aur har request ke liye use shuru se dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Number se text tak ka map har request ka jawab ek look-up mein deta hai, aur ek alag number ab tak ka sabse bada number yaad rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle notice ko number 1 milta hai. `HEAD` text ke bina length deta hai. `DELETE` ke baad notice nahi raha, aur `/news` is server ka path hai hi nahi."
+            },
+            {
+              "explanation": "Number 4 pehle naya hai, phir badla jaata hai. Ab tak ka sabse bada number 4 hai, isliye naye notice ko 5 milta hai. Board delete nahi ho sakta, aur `04` mein ek extra zero hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Browser ek chhote server ko nau requests bhejta hai. Daayin taraf board par notices lagte hain, badalte hain aur hat jaate hain, aur neeche ki list har request aur uske jawab ka status rakhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "PUT, POST aur DELETE sahi chale. Server kaunse status codes bhejta hai?",
+        "back": "Kuch banane wala `POST`: `201`, `Location` ke saath. `PUT`: nayi cheez par `201`, badli hui par `200` ya `204`. `DELETE` jab kehne ko kuch na ho: `204`. Jo method path par nahi chalta: `405`, `Allow` ke saath."
+      }
+    }
+  }
+}
