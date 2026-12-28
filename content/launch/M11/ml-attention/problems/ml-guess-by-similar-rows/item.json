@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-guess-by-similar-rows",
+  "version": 1,
+  "title": "Ask the rows that look alike",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "model-selection"
+    ],
+    "patterns": [
+      "kernel-smoothing",
+      "leave-one-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own data, story and tests; reading attention as a soft look-up among stored rows (kernel smoothing) is a well-known view.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `d`, `classes` and `m`. Then come `n` lines, each with the `d` numbers of an old row and its label, and then `m` lines with the `d` numbers of a new row.",
+  "output_format": "One line with `m` whole numbers, the guessed classes in the order of the new rows. Any answer with at least 85 percent right guesses is accepted.",
+  "constraints": "- `2 ≤ n ≤ 1500`\n- `2 ≤ d ≤ 3`\n- `2 ≤ classes ≤ 4`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ every measurement ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1500
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "name": "classes",
+      "type": "int",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two old rows and one new row.",
+    "multiple_answers": "Any guesses with at least 85 percent right are accepted.",
+    "ties": "When two classes have equal votes, either may be guessed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-the-big-unit-decide.py"
+      },
+      "expect": "WA",
+      "why": "Uses the columns in their own units, so the one with large numbers alone decides who is near."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-a-row-hear-itself.py"
+      },
+      "expect": "WA",
+      "why": "Tests each temperature with the row's own label in the vote, so the smallest one always looks perfect and wrong labels are repeated."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listens-to-everybody.py"
+      },
+      "expect": "WA",
+      "why": "Uses one large temperature for every notebook, so all rows speak alike and the most common label wins."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 2 4 4\n3.0000 3000.0000 0\n3.2000 3500.0000 0\n3.1000 7000.0000 1\n2.9000 6500.0000 1\n5.0000 3200.0000 2\n4.9000 2900.0000 2\n5.2000 7100.0000 3\n5.0000 6400.0000 3\n3.1000 3100.0000\n5.1000 6900.0000\n3.0000 6800.0000\n4.8000 3300.0000\n",
+          "expected": "0 3 1 2\n",
+          "explanation": "The first new row lies beside the two old rows of class 0, the second beside class 3, the third beside class 1 and the last beside class 2. In raw units the first column would hardly count next to thousands."
+        },
+        {
+          "input": "6 3 2 2\n5.0000 2050.0000 37.5000 1\n5.1000 1900.0000 37.5000 1\n4.9000 2000.0000 37.5000 1\n4.1000 1100.0000 37.5000 0\n5.9000 2900.0000 37.5000 0\n5.9000 1100.0000 37.5000 0\n5.0500 1980.0000 37.5000\n5.9500 1050.0000 37.5000\n",
+          "expected": "1 0\n",
+          "explanation": "The third column never changes, so it says nothing. The first new row lies in the middle group, class 1; the second lies near a corner row of class 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2 1\n5.0000 2000.0000 1\n5.9000 2900.0000 0\n5.1000 2050.0000\n",
+          "note": "two old rows, one new row"
+        },
+        {
+          "input": "3 2 3 1\n120.0000 6.2000 0\n200.0000 7.0000 1\n120.0000 7.9000 2\n200.0000 7.0000\n",
+          "note": "the new row is one of the old rows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 4 4\n2.0000 2000.0000 0.0000 0\n2.0000 8000.0000 0.0000 1\n6.0000 2000.0000 0.0000 2\n6.0000 8000.0000 0.0000 3\n6.0000 7500.0000 0.0000\n5.5000 2500.0000 0.0000\n2.5000 7900.0000 0.0000\n2.1000 2100.0000 0.0000\n",
+          "note": "four classes, a constant column of zeros"
+        },
+        {
+          "input": "5 2 3 3\n200.0000 7.0000 1\n190.0000 7.1000 1\n180.0000 6.9000 1\n205.0000 7.2000 1\n170.0000 7.0000 1\n195.0000 7.0500\n175.0000 6.9500\n209.0000 7.0000\n",
+          "note": "every old row has the same label"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2 2 2\n5.0000 2000.0000 1\n5.0000 2000.0000 1\n5.0000 2000.0000 1\n4.0500 1050.0000 0\n4.0500 1050.0000 0\n4.0500 1050.0000 0\n5.9500 2950.0000 0\n5.0500 2010.0000\n4.0400 1040.0000\n",
+          "note": "the same row many times"
+        },
+        {
+          "input": "4 2 4 2\n3.9000 4900.0000 0\n3.9000 5100.0000 1\n4.1000 4900.0000 2\n4.1000 5100.0000 3\n0.0000 0.0000\n6.0000 9999.0000\n",
+          "note": "new rows far from every old row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          420,
+          200,
+          2,
+          2,
+          15
+        ],
+        [
+          12,
+          420,
+          200,
+          3,
+          2,
+          20
+        ],
+        [
+          13,
+          420,
+          200,
+          4,
+          2,
+          20
+        ],
+        [
+          14,
+          420,
+          200,
+          3,
+          3,
+          20
+        ],
+        [
+          15,
+          420,
+          200,
+          4,
+          3,
+          20
+        ],
+        [
+          16,
+          420,
+          200,
+          2,
+          3,
+          15
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          17,
+          150,
+          300,
+          3,
+          2,
+          0
+        ],
+        [
+          18,
+          150,
+          300,
+          4,
+          3,
+          0
+        ],
+        [
+          19,
+          700,
+          300,
+          2,
+          2,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          1000,
+          2,
+          2,
+          20
+        ],
+        [
+          22,
+          1500,
+          1000,
+          3,
+          3,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1500,
+          1000,
+          4,
+          2,
+          20
+        ],
+        [
+          32,
+          1200,
+          1000,
+          3,
+          2,
+          20
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Look at $\\|x - r\\|^2$ when one column runs over 2 units and another over 2000. Who decides the distance?",
+    "Bring all columns to one scale with numbers from the old rows, and mind the column that never changes. Then try a handful of temperatures, from very small to large, and see how many old labels each one guesses right.",
+    "When you test a temperature on the old rows, a row must not hear itself: its distance to itself is 0, so it would simply repeat its own label, wrong ones too. Give it no weight, and keep the temperature with the most right guesses."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c n^2 d) for c temperatures",
+      "space": "O(n)",
+      "summary": "The same look-up one row at a time: for every old row and every temperature add up the votes of all the other rows, then vote for the new rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c n^2 + n m) for c temperatures",
+      "space": "O(n^2 + n m)",
+      "summary": "Standardise the columns with the old rows, make one table of squared distances, score each temperature with the diagonal hidden, and use the best one for the new rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Old rows of two classes as circles and squares, some with a wrong label, and a new row as a cross with lines to the rows it hears most. A slider changes the temperature, and a second plot shows how many old labels each temperature guesses right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"T","kind":"slider","label":{"en":"Temperature T","hi-Latn":"Temperature T"},"values":["0.001","0.01","0.03","0.1","0.3","1","5"],"start":0}],"marks":[{"type":"segments","pairs":[[-0.55,0.2,-0.38,0.01]],"tone":"main"},{"type":"dots","points":[[0.48,0.51],[-0.07,-0.79],[0.93,-0.36],[-0.6,0.72],[0.03,-0.64],[0.5,0.59],[0.22,-0.13],[0.8,-0.61],[0.22,-0.88],[0.46,0.39],[0.1,-0.42],[0.34,-0.09],[0.3,0.73],[-0.53,-0.95],[-0.15,-0.81],[0.89,-0.03],[0.09,0.13],[0.9,-0.12],[0.79,-0.91],[0.17,-0.47],[-0.89,-0.95],[0.17,0.4],[-0.15,-0.83],[0.72,-0.11],[0.82,0.34]],"tone":"second"},{"type":"dots","points":[[0.11,0.64],[-0.38,0.43],[0.1,-0.78],[0.51,0.91],[0.89,0.44],[-0.15,0.8],[0.99,0.7],[0.88,0.93],[-0.97,0.26],[-0.9,0.66],[0.44,0.12],[-0.49,-0.3],[-0.65,0.51],[-0.03,0],[-0.29,0.93],[-0.87,0.87],[0.39,-0.2],[-0.38,0.01],[-0.91,0.59]],"tone":"third","shape":"square"},{"type":"dots","points":[[-0.55,0.2]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[-3,63.64],[-2,63.64],[-1.523,70.45],[-1,79.55],[-0.5229,75],[0,70.45],[0.699,54.55]],"tone":"mute"},{"type":"dots","points":[[-3,63.64]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,0.2,0.44,0.12]],"tone":"main"},{"type":"dots","points":[[0.5,0.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0,0.55,0.11,0.64]],"tone":"main"},{"type":"dots","points":[[0,0.55]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.75,-0.6,0.8,-0.61]],"tone":"main"},{"type":"dots","points":[[0.75,-0.6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.55,0.2,-0.38,0.01],[-0.55,0.2,-0.38,0.43]],"tone":"main"},{"type":"dots","points":[[-2,63.64]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,0.2,0.44,0.12],[0.5,0.2,0.46,0.39]],"tone":"main"},{"type":"segments","pairs":[[0,0.55,0.11,0.64],[0,0.55,0.17,0.4]],"tone":"main"},{"type":"segments","pairs":[[-0.55,0.2,-0.38,0.01],[-0.55,0.2,-0.38,0.43],[-0.55,0.2,-0.65,0.51]],"tone":"main"},{"type":"dots","points":[[-1.523,70.45]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,0.2,0.44,0.12],[0.5,0.2,0.46,0.39],[0.5,0.2,0.48,0.51],[0.5,0.2,0.34,-0.09]],"tone":"main"},{"type":"segments","pairs":[[0,0.55,0.11,0.64],[0,0.55,0.17,0.4],[0,0.55,-0.15,0.8],[0,0.55,0.3,0.73]],"tone":"main"},{"type":"segments","pairs":[[0.75,-0.6,0.8,-0.61],[0.75,-0.6,0.93,-0.36],[0.75,-0.6,0.79,-0.91]],"tone":"main"},{"type":"segments","pairs":[[-0.55,0.2,-0.38,0.01],[-0.55,0.2,-0.38,0.43],[-0.55,0.2,-0.65,0.51],[-0.55,0.2,-0.97,0.26],[-0.55,0.2,-0.49,-0.3],[-0.55,0.2,-0.6,0.72],[-0.55,0.2,-0.91,0.59],[-0.55,0.2,-0.03,0]],"tone":"main"},{"type":"dots","points":[[-1,79.55]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.2,0.44,0.12],[0.5,0.2,0.46,0.39],[0.5,0.2,0.48,0.51],[0.5,0.2,0.34,-0.09],[0.5,0.2,0.82,0.34],[0.5,0.2,0.72,-0.11],[0.5,0.2,0.17,0.4],[0.5,0.2,0.5,0.59]],"tone":"main"},{"type":"segments","pairs":[[0,0.55,0.11,0.64],[0,0.55,0.17,0.4],[0,0.55,-0.15,0.8],[0,0.55,0.3,0.73],[0,0.55,-0.38,0.43],[0,0.55,0.09,0.13],[0,0.55,-0.29,0.93],[0,0.55,0.48,0.51]],"tone":"main"},{"type":"segments","pairs":[[0.75,-0.6,0.8,-0.61],[0.75,-0.6,0.93,-0.36],[0.75,-0.6,0.79,-0.91],[0.75,-0.6,0.72,-0.11],[0.75,-0.6,0.9,-0.12],[0.75,-0.6,0.39,-0.2]],"tone":"main"},{"type":"dots","points":[[-0.5229,75]],"tone":"main","big":true},{"type":"segments","pairs":[[0.75,-0.6,0.8,-0.61],[0.75,-0.6,0.93,-0.36],[0.75,-0.6,0.79,-0.91],[0.75,-0.6,0.72,-0.11],[0.75,-0.6,0.9,-0.12],[0.75,-0.6,0.39,-0.2],[0.75,-0.6,0.89,-0.03],[0.75,-0.6,0.17,-0.47]],"tone":"main"},{"type":"dots","points":[[0,70.45]],"tone":"main","big":true},{"type":"dots","points":[[0.699,54.55]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"T = 0.001: the new row hears about 1.0 rows. Votes: circle 0.00, square 1.00. Guess: square.","hi-Latn":"T = 0.001: nayi row lagbhag 1.0 rows sunti hai. Vote: gol 0.00, chaukor 1.00. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[0,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,5],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.0","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.001: the new row hears about 1.0 rows. Votes: circle 0.00, square 1.00. Guess: square.","hi-Latn":"T = 0.001: nayi row lagbhag 1.0 rows sunti hai. Vote: gol 0.00, chaukor 1.00. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[6,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,5],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.0","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.001: the new row hears about 1.0 rows. Votes: circle 0.00, square 1.00. Guess: square.","hi-Latn":"T = 0.001: nayi row lagbhag 1.0 rows sunti hai. Vote: gol 0.00, chaukor 1.00. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[8,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,5],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.0","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.001: the new row hears about 1.0 rows. Votes: circle 1.00, square 0.00. Guess: circle.","hi-Latn":"T = 0.001: nayi row lagbhag 1.0 rows sunti hai. Vote: gol 1.00, chaukor 0.00. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[10,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,5],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.0","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T = 0.01: the new row hears about 1.4 rows. Votes: circle 0.00, square 1.00. Guess: square.","hi-Latn":"T = 0.01: nayi row lagbhag 1.4 rows sunti hai. Vote: gol 0.00, chaukor 1.00. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[12,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,13],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.4","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.01: the new row hears about 1.1 rows. Votes: circle 0.06, square 0.94. Guess: square.","hi-Latn":"T = 0.01: nayi row lagbhag 1.1 rows sunti hai. Vote: gol 0.06, chaukor 0.94. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[14,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,13],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.1","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.01: the new row hears about 1.1 rows. Votes: circle 0.04, square 0.96. Guess: square.","hi-Latn":"T = 0.01: nayi row lagbhag 1.1 rows sunti hai. Vote: gol 0.04, chaukor 0.96. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[15,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,13],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.1","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]},{"caption":{"en":"T = 0.01: the new row hears about 1.0 rows. Votes: circle 1.00, square 0.00. Guess: circle.","hi-Latn":"T = 0.01: nayi row lagbhag 1.0 rows sunti hai. Vote: gol 1.00, chaukor 0.00. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[10,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,13],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.0","tone":"main"},{"label":"Old labels right","value":"64%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T = 0.03: the new row hears about 2.5 rows. Votes: circle 0.00, square 1.00. Guess: square.","hi-Latn":"T = 0.03: nayi row lagbhag 2.5 rows sunti hai. Vote: gol 0.00, chaukor 1.00. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[16,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,17],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"2.5","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 0.03: the new row hears about 2.1 rows. Votes: circle 0.35, square 0.65. Guess: square.","hi-Latn":"T = 0.03: nayi row lagbhag 2.1 rows sunti hai. Vote: gol 0.35, chaukor 0.65. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[18,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,17],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"2.1","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 0.03: the new row hears about 2.0 rows. Votes: circle 0.26, square 0.74. Guess: square.","hi-Latn":"T = 0.03: nayi row lagbhag 2.0 rows sunti hai. Vote: gol 0.26, chaukor 0.74. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[19,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,17],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"2.0","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 0.03: the new row hears about 1.2 rows. Votes: circle 1.00, square 0.00. Guess: circle.","hi-Latn":"T = 0.03: nayi row lagbhag 1.2 rows sunti hai. Vote: gol 1.00, chaukor 0.00. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[20,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,17],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"1.2","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T = 0.1: the new row hears about 5.1 rows. Votes: circle 0.05, square 0.95. Guess: square.","hi-Latn":"T = 0.1: nayi row lagbhag 5.1 rows sunti hai. Vote: gol 0.05, chaukor 0.95. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[21,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,22],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"5.1","tone":"main"},{"label":"Old labels right","value":"80%","tone":"good"}]},{"caption":{"en":"T = 0.1: the new row hears about 9.5 rows. Votes: circle 0.70, square 0.30. Guess: circle.","hi-Latn":"T = 0.1: nayi row lagbhag 9.5 rows sunti hai. Vote: gol 0.70, chaukor 0.30. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[23,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,22],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"9.5","tone":"main"},{"label":"Old labels right","value":"80%","tone":"good"}]},{"caption":{"en":"T = 0.1: the new row hears about 6.5 rows. Votes: circle 0.45, square 0.55. Guess: square.","hi-Latn":"T = 0.1: nayi row lagbhag 6.5 rows sunti hai. Vote: gol 0.45, chaukor 0.55. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[24,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,22],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"6.5","tone":"main"},{"label":"Old labels right","value":"80%","tone":"good"}]},{"caption":{"en":"T = 0.1: the new row hears about 3.5 rows. Votes: circle 0.97, square 0.03. Guess: circle.","hi-Latn":"T = 0.1: nayi row lagbhag 3.5 rows sunti hai. Vote: gol 0.97, chaukor 0.03. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[25,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,22],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"3.5","tone":"main"},{"label":"Old labels right","value":"80%","tone":"good"}]}]},{"frames":[{"caption":{"en":"T = 0.3: the new row hears about 13.3 rows. Votes: circle 0.20, square 0.80. Guess: square.","hi-Latn":"T = 0.3: nayi row lagbhag 13.3 rows sunti hai. Vote: gol 0.20, chaukor 0.80. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[21,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,26],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"13.3","tone":"main"},{"label":"Old labels right","value":"75%","tone":"bad"}]},{"caption":{"en":"T = 0.3: the new row hears about 20.0 rows. Votes: circle 0.69, square 0.31. Guess: circle.","hi-Latn":"T = 0.3: nayi row lagbhag 20.0 rows sunti hai. Vote: gol 0.69, chaukor 0.31. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[23,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,26],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"20.0","tone":"main"},{"label":"Old labels right","value":"75%","tone":"bad"}]},{"caption":{"en":"T = 0.3: the new row hears about 17.2 rows. Votes: circle 0.48, square 0.52. Guess: square.","hi-Latn":"T = 0.3: nayi row lagbhag 17.2 rows sunti hai. Vote: gol 0.48, chaukor 0.52. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[24,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,26],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"17.2","tone":"main"},{"label":"Old labels right","value":"75%","tone":"bad"}]},{"caption":{"en":"T = 0.3: the new row hears about 12.5 rows. Votes: circle 0.87, square 0.13. Guess: circle.","hi-Latn":"T = 0.3: nayi row lagbhag 12.5 rows sunti hai. Vote: gol 0.87, chaukor 0.13. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[27,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,26],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"12.5","tone":"main"},{"label":"Old labels right","value":"75%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T = 1: the new row hears about 31.5 rows. Votes: circle 0.43, square 0.57. Guess: square.","hi-Latn":"T = 1: nayi row lagbhag 31.5 rows sunti hai. Vote: gol 0.43, chaukor 0.57. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[21,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,28],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"31.5","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 1: the new row hears about 34.0 rows. Votes: circle 0.62, square 0.38. Guess: circle.","hi-Latn":"T = 1: nayi row lagbhag 34.0 rows sunti hai. Vote: gol 0.62, chaukor 0.38. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[23,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,28],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"34.0","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 1: the new row hears about 33.5 rows. Votes: circle 0.49, square 0.51. Guess: square.","hi-Latn":"T = 1: nayi row lagbhag 33.5 rows sunti hai. Vote: gol 0.49, chaukor 0.51. Andaza: chaukor."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[24,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,28],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"33.5","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]},{"caption":{"en":"T = 1: the new row hears about 27.4 rows. Votes: circle 0.77, square 0.23. Guess: circle.","hi-Latn":"T = 1: nayi row lagbhag 27.4 rows sunti hai. Vote: gol 0.77, chaukor 0.23. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[27,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,28],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"27.4","tone":"main"},{"label":"Old labels right","value":"70%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T = 5: the new row hears about 43.0 rows. Votes: circle 0.54, square 0.46. Guess: circle.","hi-Latn":"T = 5: nayi row lagbhag 43.0 rows sunti hai. Vote: gol 0.54, chaukor 0.46. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[21,1,2,3],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,29],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"43.0","tone":"main"},{"label":"Old labels right","value":"55%","tone":"bad"}]},{"caption":{"en":"T = 5: the new row hears about 43.1 rows. Votes: circle 0.58, square 0.42. Guess: circle.","hi-Latn":"T = 5: nayi row lagbhag 43.1 rows sunti hai. Vote: gol 0.58, chaukor 0.42. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[23,1,2,7],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,29],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"43.1","tone":"main"},{"label":"Old labels right","value":"55%","tone":"bad"}]},{"caption":{"en":"T = 5: the new row hears about 43.1 rows. Votes: circle 0.54, square 0.46. Guess: circle.","hi-Latn":"T = 5: nayi row lagbhag 43.1 rows sunti hai. Vote: gol 0.54, chaukor 0.46. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[24,1,2,9],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,29],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"43.1","tone":"main"},{"label":"Old labels right","value":"55%","tone":"bad"}]},{"caption":{"en":"T = 5: the new row hears about 41.8 rows. Votes: circle 0.63, square 0.37. Guess: circle.","hi-Latn":"T = 5: nayi row lagbhag 41.8 rows sunti hai. Vote: gol 0.63, chaukor 0.37. Andaza: gol."},"panels":[{"type":"plot","x":[-1.1,1.1],"y":[-1.1,1.1],"marks":[27,1,2,11],"xLabel":"column 1","yLabel":"column 2","title":{"en":"Lines: weight 0.02 or more","hi-Latn":"Lines: weight 0.02 ya zyada"}},{"type":"plot","x":[-3.2,0.9],"y":[0,100],"marks":[4,29],"xLabel":"log10 of T","yLabel":"% right","title":{"en":"Old labels guessed right","hi-Latn":"Sahi bataye purane labels"}}],"readouts":[{"label":"Rows heard","value":"41.8","tone":"main"},{"label":"Old labels right","value":"55%","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you choose the temperature of a soft look-up from the stored rows alone?",
+    "back": "Let every stored row be guessed by all the others, never by itself, for a handful of temperatures, and keep the one with the most right labels. Bring the columns to one scale first."
+  },
+  "related": [
+    "ml-one-question-many-answers",
+    "ml-loud-scores-calm-down",
+    "ml-name-the-listening-head"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Milti-julti rows se poocho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `d`, `classes` aur `m` hain. Phir `n` lines aati hain, har ek mein purani row ke `d` numbers aur uska label, aur phir `m` lines jinme nayi row ke `d` numbers hain.",
+      "output_format": "Ek line mein `m` poore numbers, nayi rows ke kram mein andaza lagayi classes. Jis jawab mein kam se kam 85 percent andaze sahi hon, wo chalega.",
+      "constraints": "- `2 ≤ n ≤ 1500`\n- `2 ≤ d ≤ 3`\n- `2 ≤ classes ≤ 4`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ every measurement ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do purani rows aur ek nayi row hamesha hoti hai.",
+        "multiple_answers": "Kam se kam 85 percent sahi andaze ho to koi bhi jawab chalega.",
+        "ties": "Do classes ke vote barabar hon to koi bhi chuni ja sakti hai."
+      },
+      "hints": [
+        "$\\|x - r\\|^2$ ko dekho jab ek column 2 units mein phaila ho aur doosra 2000 mein. Doori kaun tay karta hai?",
+        "Purani rows ke numbers se saare columns ko ek scale par lao, aur us column ka dhyan rakho jo kabhi nahi badalta. Phir kuch temperatures aazmao, bahut chhote se bade tak, aur dekho har ek kitne purane labels sahi batata hai.",
+        "Purani rows par temperature jaanchte samay row khud ko na sune: khud se uski doori 0 hai, isliye wo bas apna hi label dohra degi, galat wale bhi. Use koi weight mat do, aur sabse zyada sahi andaze wala temperature rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wahi look-up ek-ek row karke: har purani row aur har temperature ke liye baaki saari rows ke vote jodo, phir nayi rows ke liye vote karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani rows se columns ko standardise karo, squared distances ki ek table banao, diagonal chhupa kar har temperature ko jaancho, aur sabse achha nayi rows par lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli nayi row class 0 ki do purani rows ke paas hai, doosri class 3 ke, teesri class 1 ke aur aakhri class 2 ke paas. Asli units mein pehla column hazaaron ke saamne lagbhag ginta hi nahi."
+            },
+            {
+              "explanation": "Teesra column kabhi nahi badalta, isliye wo kuch nahi batata. Pehli nayi row beech wale group mein hai, class 1; doosri ek kone wali row ke paas hai, class 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do classes ki purani rows gol aur chaukor nishaan hain, kuch ke label galat hain, aur nayi row ek cross hai jisse un rows tak lines jaati hain jinhe wo sabse zyada sunti hai. Slider temperature badalta hai, aur doosra plot dikhata hai ki har temperature kitne purane labels sahi batata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Soft look-up ka temperature sirf stored rows se kaise chunte hain?",
+        "back": "Kuch temperatures ke liye har stored row ka andaza baaki saari rows se lagwao, khud se kabhi nahi, aur sabse zyada sahi labels wala rakho. Pehle columns ko ek scale par lao."
+      }
+    }
+  }
+}

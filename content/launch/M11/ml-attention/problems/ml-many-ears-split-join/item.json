@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-ears-split-join",
+  "version": 1,
+  "title": "Many ears, one notebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "multi-head-attention",
+      "reshape-transpose"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of multi-head attention is from the paper \"Attention Is All You Need\" (2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `b n d heads`. Then come, one row a line with `d` numbers: the `b · n` rows of `X`, and the `d` rows each of `WQ`, `WK`, `WV` and `WO`.",
+  "output_format": "For every case first `b · n` lines with the rows of the output, discussion after discussion. Then, for each head and inside it for each discussion, one line with the `n` weights of the **last** listener. All numbers have 6 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 6`\n- `1 ≤ n ≤ 1200`\n- `1 ≤ heads ≤ d ≤ 24`, and `d % heads = 0`\n- `-100 ≤ x ≤ 100` for every number `x`, at most 4 decimals\n- every score lies between `-300` and `300`\n- at most `80000` numbers in one input",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 24,
+      "note": "divides d"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one head.",
+    "floating": "Numbers are compared with a tolerance of 0.00001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-without-a-transpose.py"
+      },
+      "expect": "WA",
+      "why": "Reshapes straight to the head-first shape, so one head gets whole words and another head gets other words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-without-a-transpose.py"
+      },
+      "expect": "WA",
+      "why": "Flattens the results while the head axis is still in front, so numbers of different words land in one row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-whole-width.py"
+      },
+      "expect": "WA",
+      "why": "Divides the scores by the root of d, although each head only adds up s products."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2\n1.0000 0.0000\n0.0000 1.0000\n0.0000 0.0000\n2.0000 0.0000\n1.0000 0.0000\n0.0000 3.0000\n10.0000 1.0000\n20.0000 3.0000\n1.0000 0.0000\n1.0000 1.0000\n",
+          "expected": "17.000000 2.000000\n13.192029 2.000000\n0.880797 0.119203\n0.500000 0.500000\n",
+          "explanation": "Each head owns one column. In head 0 word 2 has scores 2 and 0, so it hears 0.8808 · 10 + 0.1192 · 20 = 11.192. Head 1 has only queries of 0 and gives the middle, 2. The last matrix adds head 1 to head 0: 13.192 and 2."
+        },
+        {
+          "input": "1\n1 3 4 2\n1 0 0 1\n0 1 1 0\n1 1 0 0\n1 0 0 1\n0 1 1 0\n0 0 2 0\n1 0 0 0\n1 0 0 0\n0 2 0 1\n0 0 1 0\n0 1 0 0\n1 0 2 0\n0 3 0 1\n4 0 0 2\n0 1 1 0\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "expected": "1.325150 2.108383 1.395552 1.604448\n2.203336 2.604448 0.483459 2.516541\n1.744765 2.503490 0.988079 2.011921\n0.248255 0.248255 0.503490\n0.140029 0.575975 0.283995\n",
+          "explanation": "Two heads with two numbers each. The last matrix changes nothing here, so the first two numbers of a row are head 0 and the last two are head 1. The last two lines are what word 3 hears in head 0 and in head 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2.0000\n1.0000\n1.0000\n3.0000\n-0.5000\n",
+          "note": "one word, one number"
+        },
+        {
+          "input": "1\n1 1 2 2\n1.0000 -2.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n2.0000 0.0000\n0.0000 3.0000\n0.0000 1.0000\n1.0000 0.0000\n",
+          "note": "one word, two heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2\n15.0000 -15.0000\n-15.0000 15.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 2.0000\n3.0000 5.0000\n1.0000 0.0000\n0.0000 1.0000\n",
+          "note": "scores of 225 and -225"
+        },
+        {
+          "input": "1\n2 2 3 3\n0 0 0\n1 1 1\n0 0 0\n2 0 1\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n1 2 3\n4 5 6\n7 8 100\n1 0 0\n0 -100 0\n0 0 1\n",
+          "note": "all numbers zero except the values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 1\n1.0000 0.5000\n-0.5000 1.0000\n0.2000 -1.0000\n1.0000 0.3000\n-0.2000 1.0000\n0.5000 0.1000\n0.4000 1.0000\n2.0000 1.0000\n-1.0000 3.0000\n1.0000 0.5000\n0.0000 1.0000\n",
+          "note": "one head is plain attention"
+        },
+        {
+          "input": "1\n1 2 4 4\n1 2 -1 0.5\n-1 1 2 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 2 3 4\n5 6 7 8\n9 1 2 3\n4 5 6 7\n1 0 0 0\n0 0 1 0\n0 1 0 0\n0 0 0 1\n",
+          "note": "each number is a head"
+        },
+        {
+          "input": "1\n2 2 4 2\n1 0 2 0\n0 1 0 2\n1 1 0 0\n0 0 1 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 1 0 0\n1 0 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 2\n0 1 3 0\n0 4 1 0\n5 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "note": "batch, words and heads all 2"
+        },
+        {
+          "input": "1\n1 3 2 2\n0.5 1.5\n0.5 1.5\n-1 0\n1 1\n0 1\n1 0\n1 1\n10 0\n0 -10\n1 2\n3 4\n",
+          "note": "two equal words hear the same thing"
+        },
+        {
+          "input": "1\n1 2 2 2\n1 0\n0 1\n3 0\n0 3\n1 0\n0 1\n1 0\n0 1\n0 2\n-3 0\n",
+          "note": "the last matrix mixes the heads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          "thin"
+        ],
+        [
+          13,
+          20,
+          5,
+          "single"
+        ],
+        [
+          14,
+          20,
+          3,
+          "square"
+        ],
+        [
+          15,
+          15,
+          5,
+          "loud"
+        ],
+        [
+          16,
+          25,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          32,
+          40,
+          20,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "With `heads = 1` this is plain attention. What does the table of queries look like when each row of `d` numbers is cut into `heads` equal pieces?",
+    "Cutting a row into pieces is one step, bringing the head axis to the front is another. The first keeps the numbers of a word together, the second only changes the order of the axes.",
+    "After `(b, n, heads, s)` and a transpose to `(heads, b, n, s)`, one matrix product serves all heads. To join, go back the same way: first transpose, and only then flatten the last two axes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b n^2 d)",
+      "space": "O(n d)",
+      "summary": "For each head cut its own columns out of Q, K and V, run plain attention on them, and append the results to each word's row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b n^2 d)",
+      "space": "O(b n^2 heads)",
+      "summary": "Reshape each row into heads pieces, move the head axis to the front, run one batched attention, move the axis back and flatten before the last matrix."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of three words with four numbers each. The number of heads decides how the columns are shared out; step by step each head shows its own heat map and fills its own columns of the joined table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heads","kind":"choice","label":{"en":"Heads","hi-Latn":"Heads"},"values":["1","2","4"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"1 head: each owns 4 columns of Q. K and V are cut the same way.","hi-Latn":"1 head: har ek ke paas Q ke 4 column. K aur V bhi aise hi bante hain."},"panels":[{"type":"cells","rows":[["1.5","-0.4","0.3","1.1"],["0.2","1.3","-0.9","0.6"],["-0.8","0.7","1.6","-0.5"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Q, coloured by head","hi-Latn":"Q, rang head ke hisaab se"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Numbers a head","value":"4","tone":"main"}]},{"caption":{"en":"Head 0: 'why' hears 'why' most, 0.64. Its result fills columns 0 to 3.","hi-Latn":"Head 0: 'why' sabse zyada 'why' ko sunta hai, 0.64. Result columns 0 to 3 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.64","0.13","0.23"],["0.52","0.43","0.05"],["0.06","0.53","0.41"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 0","hi-Latn":"Head 0 ke weights"}},{"type":"cells","rows":[["2.69","1.74","1.78","2.91"],["2.51","2.77","1.59","1.39"],["0.77","3.52","4.06","3.02"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Columns filled","value":"4 of 4"}]},{"caption":{"en":"All 4 columns are full, one row a word. This table then meets the last matrix, WO.","hi-Latn":"Saare 4 columns bhar gaye, har word ki ek row. Ab ye table aakhri matrix WO se milti hai."},"panels":[{"type":"cells","rows":[["2.69","1.74","1.78","2.91"],["2.51","2.77","1.59","1.39"],["0.77","3.52","4.06","3.02"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table","hi-Latn":"Judi hui table"}}],"readouts":[{"label":"Heads","value":"1"},{"label":"Columns filled","value":"4 of 4","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 heads: each owns 2 columns of Q. K and V are cut the same way.","hi-Latn":"2 head: har ek ke paas Q ke 2 column. K aur V bhi aise hi bante hain."},"panels":[{"type":"cells","rows":[["1.5","-0.4","0.3","1.1"],["0.2","1.3","-0.9","0.6"],["-0.8","0.7","1.6","-0.5"]],"tones":[["main","main","second","second"],["main","main","second","second"],["main","main","second","second"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Q, coloured by head","hi-Latn":"Q, rang head ke hisaab se"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Numbers a head","value":"2","tone":"main"}]},{"caption":{"en":"Head 0: 'it' hears 'is' most, 0.71. Its result fills columns 0 to 1.","hi-Latn":"Head 0: 'it' sabse zyada 'is' ko sunta hai, 0.71. Result columns 0 to 1 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.53","0.07","0.40"],["0.29","0.63","0.09"],["0.17","0.71","0.13"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 0","hi-Latn":"Head 0 ke weights"}},{"type":"cells","rows":[["2.20","1.68",null,null],["1.77","3.59",null,null],["1.37","3.95",null,null]],"tones":[["main","main",null,null],["main","main",null,null],["main","main",null,null]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Columns filled","value":"2 of 4"}]},{"caption":{"en":"Head 1: 'it' hears 'it' most, 0.77. Its result fills columns 2 to 3.","hi-Latn":"Head 1: 'it' sabse zyada 'it' ko sunta hai, 0.77. Result columns 2 to 3 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.48","0.36","0.16"],["0.68","0.24","0.08"],["0.04","0.20","0.77"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 1","hi-Latn":"Head 1 ke weights"}},{"type":"cells","rows":[["2.20","1.68","2.02","2.06"],["1.77","3.59","1.20","1.94"],["1.37","3.95","5.18","5.44"]],"tones":[["main","main","second","second"],["main","main","second","second"],["main","main","second","second"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"1","tone":"second"},{"label":"Columns filled","value":"4 of 4"}]},{"caption":{"en":"All 4 columns are full, one row a word. This table then meets the last matrix, WO.","hi-Latn":"Saare 4 columns bhar gaye, har word ki ek row. Ab ye table aakhri matrix WO se milti hai."},"panels":[{"type":"cells","rows":[["2.20","1.68","2.02","2.06"],["1.77","3.59","1.20","1.94"],["1.37","3.95","5.18","5.44"]],"tones":[["main","main","second","second"],["main","main","second","second"],["main","main","second","second"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table","hi-Latn":"Judi hui table"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Columns filled","value":"4 of 4","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 heads: each owns 1 column of Q. K and V are cut the same way.","hi-Latn":"4 head: har ek ke paas Q ke 1 column. K aur V bhi aise hi bante hain."},"panels":[{"type":"cells","rows":[["1.5","-0.4","0.3","1.1"],["0.2","1.3","-0.9","0.6"],["-0.8","0.7","1.6","-0.5"]],"tones":[["main","second","third","mute"],["main","second","third","mute"],["main","second","third","mute"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Q, coloured by head","hi-Latn":"Q, rang head ke hisaab se"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Numbers a head","value":"1","tone":"main"}]},{"caption":{"en":"Head 0: 'why' hears 'why' most, 0.67. Its result fills column 0.","hi-Latn":"Head 0: 'why' sabse zyada 'why' ko sunta hai, 0.67. Result column 0 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.67","0.06","0.27"],["0.38","0.28","0.34"],["0.16","0.58","0.26"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 0","hi-Latn":"Head 0 ke weights"}},{"type":"cells","rows":[["2.73",null,null,null],["1.81",null,null,null],["1.22",null,null,null]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Columns filled","value":"1 of 4"}]},{"caption":{"en":"Head 1: 'is' hears 'is' most, 0.78. Its result fills column 1.","hi-Latn":"Head 1: 'is' sabse zyada 'is' ko sunta hai, 0.78. Result column 1 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.31","0.20","0.50"],["0.19","0.78","0.04"],["0.28","0.60","0.12"]],"tones":[["second","second","second"],["second","second","second"],["second","second","second"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 1","hi-Latn":"Head 1 ke weights"}},{"type":"cells","rows":[["2.73","2.29",null,null],["1.81","4.14",null,null],["1.22","3.53",null,null]],"tones":[["main","second",null,null],["main","second",null,null],["main","second",null,null]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"1","tone":"second"},{"label":"Columns filled","value":"2 of 4"}]},{"caption":{"en":"Head 2: 'it' hears 'it' most, 0.76. Its result fills column 2.","hi-Latn":"Head 2: 'it' sabse zyada 'it' ko sunta hai, 0.76. Result column 2 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.23","0.34","0.43"],["0.66","0.23","0.11"],["0.03","0.21","0.76"]],"tones":[["third","third","third"],["third","third","third"],["third","third","third"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 2","hi-Latn":"Head 2 ke weights"}},{"type":"cells","rows":[["2.73","2.29","3.58",null],["1.81","4.14","1.34",null],["1.22","3.53","5.18",null]],"tones":[["main","second","third",null],["main","second","third",null],["main","second","third",null]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"2","tone":"third"},{"label":"Columns filled","value":"3 of 4"}]},{"caption":{"en":"Head 3: 'why' hears 'why' most, 0.64. Its result fills column 3.","hi-Latn":"Head 3: 'why' sabse zyada 'why' ko sunta hai, 0.64. Result column 3 mein jaata hai."},"panels":[{"type":"cells","rows":[["0.64","0.29","0.07"],["0.51","0.34","0.15"],["0.19","0.28","0.53"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["why","is","it"],"colNames":["why","is","it"],"title":{"en":"Weights of head 3","hi-Latn":"Head 3 ke weights"}},{"type":"cells","rows":[["2.73","2.29","3.58","1.76"],["1.81","4.14","1.34","2.10"],["1.22","3.53","5.18","4.09"]],"tones":[["main","second","third","mute"],["main","second","third","mute"],["main","second","third","mute"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table so far","hi-Latn":"Ab tak judi table"}}],"readouts":[{"label":"Head","value":"3","tone":"mute"},{"label":"Columns filled","value":"4 of 4"}]},{"caption":{"en":"All 4 columns are full, one row a word. This table then meets the last matrix, WO.","hi-Latn":"Saare 4 columns bhar gaye, har word ki ek row. Ab ye table aakhri matrix WO se milti hai."},"panels":[{"type":"cells","rows":[["2.73","2.29","3.58","1.76"],["1.81","4.14","1.34","2.10"],["1.22","3.53","5.18","4.09"]],"tones":[["main","second","third","mute"],["main","second","third","mute"],["main","second","third","mute"]],"rowNames":["why","is","it"],"colNames":["c0","c1","c2","c3"],"title":{"en":"Joined table","hi-Latn":"Judi hui table"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Columns filled","value":"4 of 4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you split a table of shape (b, n, d) into heads and join it again?",
+    "back": "Reshape to (b, n, heads, s), then transpose the head axis to the front. To join, transpose back to (b, n, heads, s) first and only then reshape to (b, n, d). Scale by the root of s, not of d."
+  },
+  "related": [
+    "ml-two-rooms-one-discussion",
+    "ml-loud-scores-calm-down",
+    "ml-attention-map-memory-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai kaan, ek notebook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `b n d heads` wali line se shuru hota hai. Phir, har line mein `d` numbers wali ek row: `X` ki `b · n` rows, aur `WQ`, `WK`, `WV` aur `WO`, har ek ki `d` rows.",
+      "output_format": "Har case ke liye pehle output ki `b · n` lines, charcha ke baad charcha. Phir har head ke liye, aur uske andar har charcha ke liye, ek line jisme **aakhri** listener ke `n` weights hain. Saare numbers 6 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 6`\n- `1 ≤ n ≤ 1200`\n- `1 ≤ heads ≤ d ≤ 24`, aur `d % heads = 0`\n- har number `x` ke liye `-100 ≤ x ≤ 100`, zyada se zyada 4 decimals\n- har score `-300` aur `300` ke beech hai\n- ek input mein zyada se zyada `80000` numbers",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek head hamesha hota hai.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`heads = 1` ho to ye saadi attention hai. `d` numbers wali har row ko `heads` barabar tukdon mein kaatne par queries ki table kaisi dikhti hai?",
+        "Row ko tukdon mein kaatna ek kadam hai, head ke axis ko aage laana doosra. Pehla ek word ke numbers saath rakhta hai, doosra sirf axes ka kram badalta hai.",
+        "`(b, n, heads, s)` aur phir `(heads, b, n, s)` tak transpose karne ke baad ek hi matrix product saare heads ka kaam karta hai. Jodne ke liye usi raaste wapas jao: pehle transpose, aur uske baad hi aakhri do axes ko ek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har head ke liye Q, K aur V se uske apne columns kaato, un par saadi attention chalao, aur results ko har word ki row mein jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko heads tukdon mein reshape karo, head ka axis aage lao, ek hi batched attention chalao, axis wapas le jao aur aakhri matrix se pehle flatten karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har head ke paas ek column hai. Head 0 mein word 2 ke scores 2 aur 0 hain, isliye use 0.8808 · 10 + 0.1192 · 20 = 11.192 milta hai. Head 1 ki saari queries 0 hain, wo beech ka 2 deta hai. Aakhri matrix head 1 ko head 0 mein jodti hai: 13.192 aur 2."
+            },
+            {
+              "explanation": "Do heads, har ek ke do numbers. Yahan aakhri matrix kuch nahi badalti, isliye row ke pehle do numbers head 0 ke hain aur aakhri do head 1 ke. Aakhri do lines batati hain ki word 3 head 0 mein aur head 1 mein kya sunta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen words ki table, har word ke chaar numbers. Heads ki ginti tay karti hai ki columns kaise bante hain; har step mein ek head apna heat map dikhata hai aur judi hui table mein apne columns bharta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shape (b, n, d) ki table ko heads mein kaise baanto aur wapas kaise jodo?",
+        "back": "(b, n, heads, s) mein reshape karo, phir head ke axis ko transpose se aage lao. Jodne ke liye pehle (b, n, heads, s) par wapas transpose karo, uske baad hi (b, n, d) mein reshape. Scale s ke root se hota hai, d ke root se nahi."
+      }
+    }
+  }
+}

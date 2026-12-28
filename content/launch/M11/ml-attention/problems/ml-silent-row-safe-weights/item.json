@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-silent-row-safe-weights",
+  "version": 1,
+  "title": "The table that prints nan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1510,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "masked-softmax",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; masked softmax and the log of a sum of exponentials are common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `n m`, then `n` lines with the `m` scores of a row, then `n` lines with `m` values 0 or 1: 1 means kept.",
+  "output_format": "For every case `n` lines: the `m` weights of the row with 6 decimals and then its `L`, or the word `silent` when `L` is `-inf`. A difference up to `0.00001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 1000`\n- `the sum of n · m over all cases ≤ 60000`\n- `-1e300 ≤ kept score ≤ 1e300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1e+300,
+      "max": 1e+300,
+      "note": "a hidden one may also be nan, inf or -inf"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row with nothing kept has weights 0 and the word silent.",
+    "floating": "Numbers are compared with a tolerance of 0.00001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-with-minus-a-billion.py"
+      },
+      "expect": "WA",
+      "why": "Uses -1e9 as the score of a hidden place, which is louder than a kept score of -1e12."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-hidden-maximum.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the largest score of the whole row, so a loud hidden speaker pushes every kept weight down to 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-maximum-for-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts one number from the whole table, so the rows far below the loudest one become 0 divided by 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.0000 0.0000 5.0000\n1.0000 nan 1.0000\n2.0000 3.0000 4.0000\n1 1 0\n1 0 1\n0 0 0\n",
+          "expected": "0.500000 0.500000 0.000000 0.693147181\n0.500000 0.000000 0.500000 1.69314718\n0.000000 0.000000 0.000000 silent\n",
+          "explanation": "Row 1 keeps two equal scores: weights 0.5 and 0.5, and L is log 2. In row 2 the hidden nan changes nothing, L is 1 + log 2. Row 3 keeps nothing, so it is silent."
+        },
+        {
+          "input": "1\n2 2\n1000.0000 1000.0000\n999.0000 1000.0000\n1 1\n1 1\n",
+          "expected": "0.500000 0.500000 1000.69315\n0.268941 0.731059 1000.31326\n",
+          "explanation": "exp(1000) does not fit in a float, but the weights are easy: equal scores share equally, and a gap of 1 gives 0.268941 and 0.731059. L is a little above 1000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-3.5000\n1\n",
+          "note": "one kept score"
+        },
+        {
+          "input": "1\n1 1\nnan\n0\n",
+          "note": "one hidden score"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1e300 -1e300 1e300\n-1e300 -1e300 -1e300\n1 1 1\n1 1 0\n",
+          "note": "the largest and the smallest score in one row"
+        },
+        {
+          "input": "1\n4 2\n709.0000 710.0000\n-745.0000 -746.0000\n-750.0000 -750.0000\n800.0000 0.0000\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "around the end of exp"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\nnan inf -inf 1e300 1.0000\n0.5000 inf nan 0.0000 1e300\n0 0 0 0 1\n1 0 0 1 0\n",
+          "note": "every kind of value in hidden places"
+        },
+        {
+          "input": "1\n2 3\n-1e12 -1e12 7.0000\n-2e9 5.0000 6.0000\n1 1 0\n1 0 0\n",
+          "note": "kept scores below minus a billion, hidden ones beside them"
+        },
+        {
+          "input": "1\n3 2\n5000.0000 4999.0000\n-5000.0000 -4999.0000\n0.0000 1.0000\n1 1\n1 1\n1 1\n",
+          "note": "one loud row and one quiet row"
+        },
+        {
+          "input": "1\n4 1\n3.0000\n3.0000\ninf\n-8.0000\n1\n0\n0\n1\n",
+          "note": "a single column with silent rows"
+        },
+        {
+          "input": "1\n2 3\n1.0000 2.0000 3.0000\nnan nan nan\n0 0 0\n0 0 0\n",
+          "note": "all rows silent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "calm"
+        ],
+        [
+          12,
+          40,
+          5,
+          "loud"
+        ],
+        [
+          13,
+          40,
+          5,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          6,
+          "whole"
+        ],
+        [
+          15,
+          60,
+          3,
+          "huge"
+        ],
+        [
+          16,
+          40,
+          8,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          25,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`exp(710)` is already too large for a float, and `exp(-750)` is 0. What happens to the weights when the same number is taken away from every kept score of a row?",
+    "Take away the largest kept score: then every exponent is at most 0 and one of them is exactly 0. Put the number back when you work out `L`.",
+    "No big negative number is safe as a stand-in for a hidden score, since kept ones go down to `-1e300`; minus infinity is. Give silent rows a harmless value to subtract and a harmless divisor, so no `nan` is born."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m)",
+      "space": "O(m)",
+      "summary": "For each row collect the kept scores in a list, and for each of them add up the exponentials of the differences to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m)",
+      "space": "O(n m)",
+      "summary": "Put minus infinity in hidden places, subtract each row's largest kept score before exp, add it back to the log, and give silent rows harmless stand-ins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of the size of exp(s) for scores from -1200 to 1200, with the band a float can hold. Four speakers sit on it; a slider moves all their scores together, and bars show that the true weights stay the same.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hide","kind":"choice","label":{"en":"Hidden","hi-Latn":"Chhupa hua"},"values":["nobody","s2","everybody"],"start":0},{"id":"shift","kind":"slider","label":{"en":"Added to every score","hi-Latn":"Har score mein joda"},"values":["-1000","0","700","1000"],"start":1}],"marks":[{"type":"rects","boxes":[[-1200,-323,1200,308]],"tone":"mute"},{"type":"line","points":[[-1200,-521.2],[1200,521.2]],"tone":"second"},{"type":"words","at":[-600,360],"text":{"en":"too big: inf","hi-Latn":"bahut bada: inf"},"tone":"bad"},{"type":"words","at":[600,-380],"text":{"en":"too small: 0","hi-Latn":"bahut chhota: 0"},"tone":"bad"},{"type":"dots","points":[[-999,-433.9]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-998,-433.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1000,-434.3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-998.5,-433.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.4343]],"tone":"good","big":true},{"type":"dots","points":[[2,0.8686]],"tone":"good","big":true},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"dots","points":[[1.5,0.6514]],"tone":"good","big":true},{"type":"dots","points":[[701,304.4]],"tone":"good","big":true},{"type":"dots","points":[[702,304.9]],"tone":"good","big":true},{"type":"dots","points":[[700,304]],"tone":"good","big":true},{"type":"dots","points":[[701.5,304.7]],"tone":"good","big":true},{"type":"dots","points":[[1001,434.7]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1002,435.2]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1000,434.3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1002,434.9]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"s1 has score -999. exp of it is about 10^-434: does not fit. Its true weight is still 0.174.","hi-Latn":"s1 ka score -999 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.174 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,4],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-999","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.253"}]},{"caption":{"en":"s2 has score -998. exp of it is about 10^-433: does not fit. Its true weight is still 0.474.","hi-Latn":"s2 ka score -998 hai. Uska exp lagbhag 10^-433 hai: float mein nahi aata. Sahi weight phir bhi 0.474 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,5],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.253"}]},{"caption":{"en":"s3 has score -1000. exp of it is about 10^-434: does not fit. Its true weight is still 0.064.","hi-Latn":"s3 ka score -1000 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.064 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,6],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.253"}]},{"caption":{"en":"s4 has score -998.5. exp of it is about 10^-434: does not fit. Its true weight is still 0.287.","hi-Latn":"s4 ka score -998.5 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.287 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,7],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0.2875],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998.5","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.253"}]}]},{"frames":[{"caption":{"en":"s1 has score 1. exp of it is about 10^0: fits in a float. Its true weight is still 0.174.","hi-Latn":"s1 ka score 1 hai. Uska exp lagbhag 10^0 hai: float mein aata hai. Sahi weight phir bhi 0.174 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,8],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.74657"}]},{"caption":{"en":"s2 has score 2. exp of it is about 10^1: fits in a float. Its true weight is still 0.474.","hi-Latn":"s2 ka score 2 hai. Uska exp lagbhag 10^1 hai: float mein aata hai. Sahi weight phir bhi 0.474 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,9],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"2","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.74657"}]},{"caption":{"en":"s3 has score 0. exp of it is about 10^0: fits in a float. Its true weight is still 0.064.","hi-Latn":"s3 ka score 0 hai. Uska exp lagbhag 10^0 hai: float mein aata hai. Sahi weight phir bhi 0.064 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,10],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"0","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.74657"}]},{"caption":{"en":"s4 has score 1.5. exp of it is about 10^1: fits in a float. Its true weight is still 0.287.","hi-Latn":"s4 ka score 1.5 hai. Uska exp lagbhag 10^1 hai: float mein aata hai. Sahi weight phir bhi 0.287 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,11],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0.2875],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.74657"}]}]},{"frames":[{"caption":{"en":"s1 has score 701. exp of it is about 10^304: fits in a float. Its true weight is still 0.174.","hi-Latn":"s1 ka score 701 hai. Uska exp lagbhag 10^304 hai: float mein aata hai. Sahi weight phir bhi 0.174 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,12],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.747"}]},{"caption":{"en":"s2 has score 702. exp of it is about 10^305: fits in a float. Its true weight is still 0.474.","hi-Latn":"s2 ka score 702 hai. Uska exp lagbhag 10^305 hai: float mein aata hai. Sahi weight phir bhi 0.474 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,13],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"702","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.747"}]},{"caption":{"en":"s3 has score 700. exp of it is about 10^304: fits in a float. Its true weight is still 0.064.","hi-Latn":"s3 ka score 700 hai. Uska exp lagbhag 10^304 hai: float mein aata hai. Sahi weight phir bhi 0.064 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,14],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"700","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.747"}]},{"caption":{"en":"s4 has score 701.5. exp of it is about 10^305: fits in a float. Its true weight is still 0.287.","hi-Latn":"s4 ka score 701.5 hai. Uska exp lagbhag 10^305 hai: float mein aata hai. Sahi weight phir bhi 0.287 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,15],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0.2875],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.747"}]}]},{"frames":[{"caption":{"en":"s1 has score 1001. exp of it is about 10^435: does not fit. Its true weight is still 0.174.","hi-Latn":"s1 ka score 1001 hai. Uska exp lagbhag 10^435 hai: float mein nahi aata. Sahi weight phir bhi 0.174 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,16],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1001","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.75"}]},{"caption":{"en":"s2 has score 1002. exp of it is about 10^435: does not fit. Its true weight is still 0.474.","hi-Latn":"s2 ka score 1002 hai. Uska exp lagbhag 10^435 hai: float mein nahi aata. Sahi weight phir bhi 0.474 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,17],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.75"}]},{"caption":{"en":"s3 has score 1000. exp of it is about 10^434: does not fit. Its true weight is still 0.064.","hi-Latn":"s3 ka score 1000 hai. Uska exp lagbhag 10^434 hai: float mein nahi aata. Sahi weight phir bhi 0.064 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,18],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.75"}]},{"caption":{"en":"s4 has score 1002. exp of it is about 10^435: does not fit. Its true weight is still 0.287.","hi-Latn":"s4 ka score 1002 hai. Uska exp lagbhag 10^435 hai: float mein nahi aata. Sahi weight phir bhi 0.287 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,19],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.1744,0.474,0.06415,0.2875],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.75"}]}]},{"frames":[{"caption":{"en":"s1 has score -999. exp of it is about 10^-434: does not fit. Its true weight is still 0.331.","hi-Latn":"s1 ka score -999 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.331 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,4],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-999","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.896"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,5],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.896"}]},{"caption":{"en":"s3 has score -1000. exp of it is about 10^-434: does not fit. Its true weight is still 0.122.","hi-Latn":"s3 ka score -1000 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.122 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,6],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0],"range":[0,1],"tones":["second","mute","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.896"}]},{"caption":{"en":"s4 has score -998.5. exp of it is about 10^-434: does not fit. Its true weight is still 0.547.","hi-Latn":"s4 ka score -998.5 hai. Uska exp lagbhag 10^-434 hai: float mein nahi aata. Sahi weight phir bhi 0.547 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,7],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0.5465],"range":[0,1],"tones":["second","mute","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998.5","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"-997.896"}]}]},{"frames":[{"caption":{"en":"s1 has score 1. exp of it is about 10^0: fits in a float. Its true weight is still 0.331.","hi-Latn":"s1 ka score 1 hai. Uska exp lagbhag 10^0 hai: float mein aata hai. Sahi weight phir bhi 0.331 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,8],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.10413"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,9],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"2","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.10413"}]},{"caption":{"en":"s3 has score 0. exp of it is about 10^0: fits in a float. Its true weight is still 0.122.","hi-Latn":"s3 ka score 0 hai. Uska exp lagbhag 10^0 hai: float mein aata hai. Sahi weight phir bhi 0.122 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,10],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0],"range":[0,1],"tones":["second","mute","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"0","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.10413"}]},{"caption":{"en":"s4 has score 1.5. exp of it is about 10^1: fits in a float. Its true weight is still 0.547.","hi-Latn":"s4 ka score 1.5 hai. Uska exp lagbhag 10^1 hai: float mein aata hai. Sahi weight phir bhi 0.547 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,11],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0.5465],"range":[0,1],"tones":["second","mute","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"2.10413"}]}]},{"frames":[{"caption":{"en":"s1 has score 701. exp of it is about 10^304: fits in a float. Its true weight is still 0.331.","hi-Latn":"s1 ka score 701 hai. Uska exp lagbhag 10^304 hai: float mein aata hai. Sahi weight phir bhi 0.331 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,12],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.104"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,13],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"702","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.104"}]},{"caption":{"en":"s3 has score 700. exp of it is about 10^304: fits in a float. Its true weight is still 0.122.","hi-Latn":"s3 ka score 700 hai. Uska exp lagbhag 10^304 hai: float mein aata hai. Sahi weight phir bhi 0.122 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,14],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0],"range":[0,1],"tones":["second","mute","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"700","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.104"}]},{"caption":{"en":"s4 has score 701.5. exp of it is about 10^305: fits in a float. Its true weight is still 0.547.","hi-Latn":"s4 ka score 701.5 hai. Uska exp lagbhag 10^305 hai: float mein aata hai. Sahi weight phir bhi 0.547 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,15],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0.5465],"range":[0,1],"tones":["second","mute","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"702.104"}]}]},{"frames":[{"caption":{"en":"s1 has score 1001. exp of it is about 10^435: does not fit. Its true weight is still 0.331.","hi-Latn":"s1 ka score 1001 hai. Uska exp lagbhag 10^435 hai: float mein nahi aata. Sahi weight phir bhi 0.331 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,16],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1001","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.1"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,17],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0,0],"range":[0,1],"tones":["second","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.1"}]},{"caption":{"en":"s3 has score 1000. exp of it is about 10^434: does not fit. Its true weight is still 0.122.","hi-Latn":"s3 ka score 1000 hai. Uska exp lagbhag 10^434 hai: float mein nahi aata. Sahi weight phir bhi 0.122 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,18],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0],"range":[0,1],"tones":["second","mute","main","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.1"}]},{"caption":{"en":"s4 has score 1002. exp of it is about 10^435: does not fit. Its true weight is still 0.547.","hi-Latn":"s4 ka score 1002 hai. Uska exp lagbhag 10^435 hai: float mein nahi aata. Sahi weight phir bhi 0.547 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,19],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0.3315,0,0.122,0.5465],"range":[0,1],"tones":["second","mute","second","main"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"1002.1"}]}]},{"frames":[{"caption":{"en":"s1 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s1 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,4],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-999","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,5],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s3 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s3 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,6],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s4 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s4 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,7],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"-998.5","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]}]},{"frames":[{"caption":{"en":"s1 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s1 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,8],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,9],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"2","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s3 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s3 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,10],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"0","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s4 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s4 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,11],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]}]},{"frames":[{"caption":{"en":"s1 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s1 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,12],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,13],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"702","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s3 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s3 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,14],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"700","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s4 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s4 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,15],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"701.5","tone":"main"},{"label":"Fits","value":"yes","tone":"good"},{"label":"L of the row","value":"silent"}]}]},{"frames":[{"caption":{"en":"s1 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s1 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,16],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1001","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s2 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s2 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,17],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s3 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s3 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,18],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1000","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]},{"caption":{"en":"s4 is hidden: whatever its score is, its weight is 0.","hi-Latn":"s4 chhupa hai: score kuch bhi ho, uska weight 0 hai."},"panels":[{"type":"plot","x":[-1200,1200],"y":[-540,540],"marks":[0,1,2,3,19],"xLabel":"score s","yLabel":"power of 10 of exp(s)","title":{"en":"The band is what a float can hold","hi-Latn":"Patti: jo float mein aata hai"}},{"type":"bars","names":["s1","s2","s3","s4"],"values":[0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"True weights","hi-Latn":"Sahi weights"}}],"readouts":[{"label":"Score","value":"1002","tone":"main"},{"label":"Fits","value":"no","tone":"bad"},{"label":"L of the row","value":"silent"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you make a masked softmax that never gives nan?",
+    "back": "Put minus infinity in hidden places, subtract the largest kept score of each row before exp, and treat rows with nothing kept apart. The log of the sum is that largest score plus the log of the new sum."
+  },
+  "related": [
+    "ml-no-peeking-no-blanks",
+    "ml-weights-that-add-wrong",
+    "ml-loud-scores-calm-down"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo table jo nan chhaapti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n m` hai, phir `n` lines jinme ek row ke `m` scores hain, phir `n` lines jinme 0 ya 1 ki `m` values hain: 1 ka matlab kept.",
+      "output_format": "Har case ke liye `n` lines: row ke `m` weights 6 decimals ke saath aur phir uska `L`, ya `silent` shabd jab `L` `-inf` ho. `0.00001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 1000`\n- `the sum of n · m over all cases ≤ 60000`\n- `-1e300 ≤ kept score ≤ 1e300`",
+      "statement_rules": {
+        "output_when_empty": "Jis row mein kuch kept nahi, uske weights 0 hain aur aakhir mein silent shabd.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`exp(710)` float ke liye pehle hi bahut bada hai, aur `exp(-750)` 0 hai. Agar ek row ke har kept score se ek hi number ghatao, to weights ka kya hota hai?",
+        "Sabse bada kept score ghatao: tab har exponent zyada se zyada 0 hota hai aur ek theek 0. `L` nikaalte samay wo number wapas jodo.",
+        "Chhupe score ki jagah koi bada negative number surakshit nahi, kyunki kept scores `-1e300` tak jaate hain; minus infinity surakshit hai. Silent rows ko ghatane ke liye aur divide karne ke liye aisa number do jo kuch na bigaade, taaki `nan` paida hi na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke kept scores ek list mein lo, aur unmein se har ek ke liye baaki ke saath antar ke exponentials jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhupi jagahon par minus infinity rakho, exp se pehle har row ka sabse bada kept score ghatao, log mein use wapas jodo, aur silent rows ko harmless numbers do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 mein do barabar scores kept hain: weights 0.5 aur 0.5, aur L log 2 hai. Row 2 mein chhupa nan kuch nahi badalta, L 1 + log 2 hai. Row 3 mein kuch kept nahi, isliye wo silent hai."
+            },
+            {
+              "explanation": "exp(1000) float mein nahi aata, par weights aasaan hain: barabar scores barabar hissa paate hain, aur 1 ka antar 0.268941 aur 0.731059 deta hai. L 1000 se thoda upar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Score -1200 se 1200 tak exp(s) kitna bada hota hai, uska graph, aur wo patti jo float mein sama sakti hai. Uspar chaar speakers hain; slider sabke scores saath khiskata hai, aur bars dikhate hain ki sahi weights wahi rehte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa masked softmax kaise banate hain jo kabhi nan na de?",
+        "back": "Chhupi jagahon par minus infinity rakho, exp se pehle har row ka sabse bada kept score ghatao, aur jin rows mein kuch kept nahi unhe alag sambhalo. Sum ka log wahi sabse bada score jama naye sum ka log hai."
+      }
+    }
+  }
+}
