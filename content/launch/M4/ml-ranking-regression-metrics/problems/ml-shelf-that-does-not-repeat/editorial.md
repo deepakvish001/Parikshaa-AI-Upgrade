@@ -37,7 +37,7 @@ Vectors (1, 0), (0, 1), (-1, 0), relevances 0.9, 0.8, 0.5, `lam` 0.5. Toy 0 goes
 
 ### Brute force
 
-At every step compare each candidate with all picked toys again. For 40,000 candidates and 20 places that is over 7 million cosines.
+At every step compare each candidate with all picked toys again. For 40,000 candidates and 40 places that is about 27 million cosines.
 
 ### Optimal
 

@@ -16,4 +16,4 @@ Pehli jagah ke liye kuch chuna nahi gaya, isliye value sirf $\lambda \cdot r_a$ 
 - **coverage**: kitne alag khilaune kam se kam ek page par hain, `m` se divide karke;
 - **variety**: ek page ke liye uske khilaunon ke saare pairs par $1 - \text{like}(a, b)$ ka mean; phir shoppers par mean. `k = 1` ho to ye `0.0` hai.
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Ek test mein saare shoppers ke milakar 40,000 tak candidates aur ek page par 40 tak jagahein ho sakti hain, isliye dheema program time se bahar ho jaata hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -32,7 +32,7 @@ Write the chance to pass the limit for a given N and halve an interval until N i
 
 ### Optimal
 
-Write $s_0 = a/\sqrt{N}$ and $s_1 = b/\sqrt{N}$. The limit is $z_{1-\alpha/2}\, s_0$ away from 0. To be passed with chance `power` it must lie $z_{power}\, s_1$ before the real gap. So $|q-p| = (z_{1-\alpha/2}\, a + z_{power}\, b)/\sqrt{N}$, and N follows.
+Write $s_0 = a/\sqrt{N}$ and $s_1 = b/\sqrt{N}$. The limit is $z_{1-\alpha/2}\, s_0$ away from 0. To be passed with chance `power` it must lie $z_{power} \cdot s_1$ before the real gap. So $|q-p| = (z_{1-\alpha/2}\, a + z_{power}\, b)/\sqrt{N}$, and N follows.
 
 ## Writing The Solution
 
