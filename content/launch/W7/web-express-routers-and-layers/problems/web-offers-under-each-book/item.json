@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-offers-under-each-book",
+  "version": 1,
+  "title": "Offers under each book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "merge-params",
+      "nested-resource"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 3
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a resource that lives under another one is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `req.params` inside a route of `offers.js`. Is the book's id there? If not, who took it, and can the router be told to bring it along?",
+    "All four routes need the book, and two need an offer of that very book. Ask these questions in one place before the routes, not four times in them.",
+    "An offer is found here only if its `bookId` is the id of the book in the address, for `DELETE` too. And when an offer is made, take only `buyer` and `rupees` from the body, and the id of the book you found."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "offers.js",
+        "content": {
+          "$file": "start/offers.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "market.json",
+        "content": {
+          "$file": "start/market.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "books.js",
+      "content": {
+        "$file": "reference/books.js"
+      }
+    },
+    {
+      "path": "offers.js",
+      "content": {
+        "$file": "reference/offers.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "takes-back-any-offer",
+      "why": "DELETE looks only whether the offer exists, so an offer for another book can be deleted from here.",
+      "files": [
+        {
+          "path": "offers.js",
+          "content": {
+            "$file": "wrong/takes-back-any-offer/offers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body-names-the-book",
+      "why": "Spreads the body after its own `bookId`, so a caller can put the offer on another book.",
+      "files": [
+        {
+          "path": "offers.js",
+          "content": {
+            "$file": "wrong/body-names-the-book/offers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-for-nobody",
+      "why": "Never looks whether the book exists when it lists, so a book of nobody has an empty list.",
+      "files": [
+        {
+          "path": "offers.js",
+          "content": {
+            "$file": "wrong/empty-for-nobody/offers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-id-as-text",
+      "why": "Keeps the book's id as the text from the address: the answer holds a text, and the list does not find the offer.",
+      "files": [
+        {
+          "path": "offers.js",
+          "content": {
+            "$file": "wrong/book-id-as-text/offers.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "offers-of-one-book",
+      "hidden": false,
+      "title": {
+        "en": "The offers of one book, of a book without any, of no book",
+        "hg": "Ek kitaab ke offers, bina offer ki kitaab, aur koi kitaab nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/2/offers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "bookId": 2,
+              "buyer": "Imran",
+              "rupees": 70
+            },
+            {
+              "id": 3,
+              "bookId": 2,
+              "buyer": "Joseph",
+              "rupees": 80
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books/3/offers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/books/9/offers"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-an-offer",
+      "hidden": false,
+      "title": {
+        "en": "A new offer, its address, and the list",
+        "hg": "Naya offer, uska address, aur list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books/3/offers",
+          "json": {
+            "buyer": "Meena",
+            "rupees": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "bookId": 3,
+            "buyer": "Meena",
+            "rupees": 50
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/3/offers/4"
+        },
+        {
+          "do": "request",
+          "path": "/books/3/offers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 4,
+              "bookId": 3,
+              "buyer": "Meena",
+              "rupees": 50
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.title",
+          "is": "Hindi Grammar"
+        }
+      ]
+    },
+    {
+      "id": "one-offer",
+      "hidden": false,
+      "title": {
+        "en": "One offer, and an offer for another book",
+        "hg": "Ek offer, aur doosri kitaab ka offer"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/1/offers/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "bookId": 1,
+            "buyer": "Kavya",
+            "rupees": 250
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/1/offers/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/1/offers/77"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "take-one-back",
+      "hidden": false,
+      "title": {
+        "en": "An offer is taken back",
+        "hg": "Offer wapas liya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/2/offers/1"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books/2/offers/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/2/offers"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/2/offers/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-from-another-book",
+      "hidden": true,
+      "title": {
+        "en": "Another book's offer cannot be taken back from here",
+        "hg": "Doosri kitaab ka offer yahan se wapas nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/1/offers/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/2/offers/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.buyer",
+          "is": "Joseph"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/9/offers/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/2/offers"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "address-decides",
+      "hidden": true,
+      "title": {
+        "en": "A bookId in the body, and an offer for no book",
+        "hg": "Body me bookId, aur us kitaab par offer jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books/9/offers",
+          "json": {
+            "buyer": "Farah",
+            "rupees": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books/1/offers",
+          "json": {
+            "buyer": "Farah",
+            "rupees": 300,
+            "bookId": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "bookId": 1,
+            "buyer": "Farah",
+            "rupees": 300
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/2/offers"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "path": "/books/1/offers"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            4
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "another-market",
+      "hidden": true,
+      "files": {
+        "market.json": "{\"books\": [{\"id\": 40, \"title\": \"Vedic Maths\", \"price\": 75}, {\"id\": 12, \"title\": \"Class 10 Science\", \"price\": 55}], \"offers\": [{\"id\": 12, \"bookId\": 40, \"buyer\": \"Tara\", \"rupees\": 60}, {\"id\": 40, \"bookId\": 12, \"buyer\": \"Dev\", \"rupees\": 45}]}\n"
+      },
+      "title": {
+        "en": "Other books and offers",
+        "hg": "Doosri kitaabein aur offers"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books/40/offers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 12,
+              "bookId": 40,
+              "buyer": "Tara",
+              "rupees": 60
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books/12/offers/12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such offer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/41/offers/12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books/12/offers",
+          "json": {
+            "buyer": "Om",
+            "rupees": 50
+          },
+          "save": {
+            "where": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/books/12/offers/41"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "{{where}}"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books/12/offers"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            40
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har kitaab ke neeche offers",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`offers.js` ke kisi route ke andar `req.params` print karo. Kya kitaab ka id wahan hai? Nahi, to kisne rakh liya, aur kya router ko use saath laane ko kaha ja sakta hai?",
+        "Chaaron routes ko kitaab chahiye, aur do ko usi kitaab ka offer. Ye sawaal routes se pehle ek jagah poocho, unke andar chaar baar nahi.",
+        "Offer yahan tabhi milta hai jab uska `bookId` address wali kitaab ka id ho, `DELETE` me bhi. Aur offer banate waqt body se sirf `buyer` aur `rupees` lo, aur id us kitaab ka jo aapko mili."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
