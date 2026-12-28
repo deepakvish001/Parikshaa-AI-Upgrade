@@ -34,11 +34,11 @@ const trips: Record<Ward, Trip[]> = {
 
 let calls = 0;
 
-/** Rings the tanker office. The answer comes after 100 ms, always in the order of the questions. */
+/** Rings the tanker office. The answer comes 1 second later by the page's clock, always in the order of the questions. */
 export function askOffice({ ward, bigOnly }: Question): Promise<Trip[]> {
   calls += 1;
   document.querySelector("#calls")!.textContent = `Calls to the office: ${calls}`;
   document.querySelector("#question")!.textContent = `${ward}, ${bigOnly ? "big tankers" : "all tankers"}`;
   const answer = trips[ward].filter((trip) => !bigOnly || trip.litres === 10000);
-  return new Promise((done) => setTimeout(() => done(answer), 100));
+  return new Promise((done) => setTimeout(() => done(answer), 1000));
 }
