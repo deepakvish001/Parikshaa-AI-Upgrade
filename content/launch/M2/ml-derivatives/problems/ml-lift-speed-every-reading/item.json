@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lift-speed-every-reading",
+  "version": 1,
+  "title": "The lift's speed at every reading",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "derivatives",
+      "numerical-differentiation"
+    ],
+    "patterns": [
+      "central-difference",
+      "one-sided-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is central differences inside a row with three-point formulas at its ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "What a derivative is",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `h`; then the `n` heights.",
+  "output_format": "For every case one line: the `n` slopes with 6 decimals. A difference up to `0.000001` is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0.01 ≤ h ≤ 10, at most 2 decimals`\n- `-1000 ≤ height ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "from 0.01"
+    },
+    {
+      "name": "height",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least three readings.",
+    "floating": "Every slope is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-gap-inside.py"
+      },
+      "expect": "WA",
+      "why": "Divides by h inside the row, but the two neighbours are two gaps apart, so every inner slope is twice too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-line-at-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Uses the straight line to the only neighbour at the two ends, which is the slope in the middle of that stretch and not at the end reading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-end-not-mirrored.py"
+      },
+      "expect": "WA",
+      "why": "Copies the formula of the first reading to the last one with the readings turned around but keeps the signs, so the last speed points the wrong way."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2.00\n0.00 1.00 4.00 9.00\n3 0.50\n1.00 5.00 3.00\n",
+          "expected": "0.000000 1.000000 2.000000 3.000000\n14.000000 2.000000 -10.000000\n",
+          "explanation": "In case 1 the heights follow x squared over 4, so the speeds are 0, 1, 2 and 3. In case 2 the stretch slopes are 8 and -4; the slope drops 12 each stretch, so it is 8 + 6 at the start and -4 - 6 at the end."
+        },
+        {
+          "input": "1\n5 1.00\n0.00 3.00 1.00 2.00 6.00\n",
+          "expected": "5.500000 0.500000 -0.500000 2.500000 5.500000\n",
+          "explanation": "Inside, each slope is half the difference of the two neighbours: 1/2, -1/2 and 5/2. At the start the stretch slopes 3 and -2 give 3 + 2.5, and at the end 1 and 4 give 4 + 1.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1.00\n5.00 5.00 5.00\n",
+          "note": "three readings, the lift stands still"
+        },
+        {
+          "input": "1\n3 0.50\n1.00 2.00 3.00\n",
+          "note": "three readings on a straight line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.01\n-1000.00 1000.00 -1000.00\n",
+          "note": "largest heights and the shortest gap"
+        },
+        {
+          "input": "1\n4 10.00\n1000.00 -1000.00 -1000.00 1000.00\n",
+          "note": "the longest gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2.00\n50.00 44.00 38.00 32.00 26.00 20.00\n",
+          "note": "a straight ride down: all slopes are equal"
+        },
+        {
+          "input": "2\n5 1.00\n0.00 1.00 4.00 9.00 16.00\n5 1.00\n16.00 9.00 4.00 1.00 0.00\n",
+          "note": "the same curve from left to right and from right to left"
+        },
+        {
+          "input": "1\n7 1.00\n2.00 -2.00 2.00 -2.00 2.00 -2.00 2.00\n",
+          "note": "up and down in turns: inside all slopes are 0"
+        },
+        {
+          "input": "1\n6 0.25\n0.00 0.00 0.00 10.00 10.00 10.00\n",
+          "note": "one jump in the middle"
+        },
+        {
+          "input": "1\n4 0.10\n1.00 0.00 0.00 7.00\n",
+          "note": "four readings: both ends share readings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "whole"
+        ],
+        [
+          12,
+          30,
+          6,
+          "three"
+        ],
+        [
+          13,
+          30,
+          7,
+          "bowl"
+        ],
+        [
+          14,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          8,
+          "short"
+        ],
+        [
+          16,
+          40,
+          15,
+          "ride"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "ride"
+        ],
+        [
+          32,
+          60,
+          300,
+          "bowl"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a reading inside the row, how much time passes from the reading before it to the reading after it? It is not `h`.",
+    "At the start, find the slopes of the first two stretches, `s1` and `s2`. The slope of a curve $A x^2 + B x + C$ changes by the same amount every second, and it equals `s1` exactly in the middle of the first stretch and `s2` in the middle of the second.",
+    "From the middle of one stretch to the next is a full `h`, and the first reading is half of `h` before the first middle. So go back by half the change: `s1 - (s2 - s1) / 2`. The last reading works the same way in the other direction."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "For every reading find the curve through its three readings by its numbers A and B, and take the curve's slope there; inside the row this is the same as the line between the neighbours."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Subtract two shifted copies of the row and divide by twice `h` for all inner readings, then fill the two ends with `(-3 y0 + 4 y1 - y2) / (2h)` and its mirror image."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine heights of a lift that starts and stops gently. For each reading the three readings it uses light up with the line that gives its speed, and a bar chart fills with the speeds. A switch changes the rule at the two ends.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ends","kind":"choice","label":{"en":"Rule at the two ends","hi-Latn":"Dono siron ka rule"},"values":["curve","straight line"],"start":0}],"marks":[{"type":"dots","points":[[0,0],[1,0.8594],[2,3.125],[3,6.328],[4,10],[5,13.67],[6,16.88],[7,19.14],[8,20]],"tone":"mute"},{"type":"line","points":[[0,0],[0.125,0.03052],[0.25,0.08301],[0.375,0.1575],[0.5,0.2539],[0.625,0.3723],[0.75,0.5127],[0.875,0.675],[1,0.8594],[1.125,1.066],[1.25,1.294],[1.375,1.544],[1.5,1.816],[1.625,2.111],[1.75,2.427],[1.875,2.765],[2,3.125]],"tone":"second","dashed":true},{"type":"line","points":[[-0.9,-0.1406],[0.9,0.1406]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0.8594],[2,3.125]],"tone":"second","big":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2,3.125]],"tone":"second","dashed":true},{"type":"line","points":[[0.1,-0.5469],[1.9,2.266]],"tone":"main"},{"type":"dots","points":[[1,0.8594]],"tone":"main","big":true},{"type":"line","points":[[1,0.8594],[3,6.328]],"tone":"second","dashed":true},{"type":"line","points":[[1.1,0.6641],[2.9,5.586]],"tone":"main"},{"type":"dots","points":[[1,0.8594],[2,3.125],[3,6.328]],"tone":"second","big":true},{"type":"dots","points":[[2,3.125]],"tone":"main","big":true},{"type":"line","points":[[2,3.125],[4,10]],"tone":"second","dashed":true},{"type":"line","points":[[2.1,3.234],[3.9,9.422]],"tone":"main"},{"type":"dots","points":[[2,3.125],[3,6.328],[4,10]],"tone":"second","big":true},{"type":"dots","points":[[3,6.328]],"tone":"main","big":true},{"type":"line","points":[[3,6.328],[5,13.67]],"tone":"second","dashed":true},{"type":"line","points":[[3.1,6.695],[4.9,13.3]],"tone":"main"},{"type":"dots","points":[[3,6.328],[4,10],[5,13.67]],"tone":"second","big":true},{"type":"dots","points":[[4,10]],"tone":"main","big":true},{"type":"line","points":[[4,10],[6,16.88]],"tone":"second","dashed":true},{"type":"line","points":[[4.1,10.58],[5.9,16.77]],"tone":"main"},{"type":"dots","points":[[4,10],[5,13.67],[6,16.88]],"tone":"second","big":true},{"type":"dots","points":[[5,13.67]],"tone":"main","big":true},{"type":"line","points":[[5,13.67],[7,19.14]],"tone":"second","dashed":true},{"type":"line","points":[[5.1,14.41],[6.9,19.34]],"tone":"main"},{"type":"dots","points":[[5,13.67],[6,16.88],[7,19.14]],"tone":"second","big":true},{"type":"dots","points":[[6,16.88]],"tone":"main","big":true},{"type":"line","points":[[6,16.88],[8,20]],"tone":"second","dashed":true},{"type":"line","points":[[6.1,17.73],[7.9,20.55]],"tone":"main"},{"type":"dots","points":[[6,16.88],[7,19.14],[8,20]],"tone":"second","big":true},{"type":"dots","points":[[7,19.14]],"tone":"main","big":true},{"type":"line","points":[[6,16.88],[6.125,17.24],[6.25,17.57],[6.375,17.89],[6.5,18.18],[6.625,18.46],[6.75,18.71],[6.875,18.93],[7,19.14],[7.125,19.32],[7.25,19.49],[7.375,19.63],[7.5,19.75],[7.625,19.84],[7.75,19.92],[7.875,19.97],[8,20]],"tone":"second","dashed":true},{"type":"line","points":[[7.1,19.86],[8.9,20.14]],"tone":"main"},{"type":"dots","points":[[8,20]],"tone":"main","big":true},{"type":"line","points":[[-0.9,-0.7734],[0.9,0.7734]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0.8594]],"tone":"second","big":true},{"type":"line","points":[[7.1,19.23],[8.9,20.77]],"tone":"main"},{"type":"dots","points":[[7,19.14],[8,20]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Second 0: the curve through three readings gives the speed 0.16. The lift's true speed here is 0.00.","hi-Latn":"Second 0: teen readings ka curve speed 0.16 deta hai. Yahan lift ki asli speed 0.00 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,1,2,3,4],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"0.16","tone":"main"},{"label":"True speed","value":"0.00","tone":"good"},{"label":"Miss","value":"0.16","tone":"bad"}]},{"caption":{"en":"Second 1: the line between both neighbours gives the speed 1.56. The lift's true speed here is 1.64.","hi-Latn":"Second 1: dono padosiyon ki line speed 1.56 deti hai. Yahan lift ki asli speed 1.64 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,5,6,3,7],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"1.56","tone":"main"},{"label":"True speed","value":"1.64","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 2: the line between both neighbours gives the speed 2.73. The lift's true speed here is 2.81.","hi-Latn":"Second 2: dono padosiyon ki line speed 2.73 deti hai. Yahan lift ki asli speed 2.81 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,8,9,10,11],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"2.73","tone":"main"},{"label":"True speed","value":"2.81","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 3: the line between both neighbours gives the speed 3.44. The lift's true speed here is 3.52.","hi-Latn":"Second 3: dono padosiyon ki line speed 3.44 deti hai. Yahan lift ki asli speed 3.52 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,12,13,14,15],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.44","tone":"main"},{"label":"True speed","value":"3.52","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 4: the line between both neighbours gives the speed 3.67. The lift's true speed here is 3.75.","hi-Latn":"Second 4: dono padosiyon ki line speed 3.67 deti hai. Yahan lift ki asli speed 3.75 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,16,17,18,19],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,3.672,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.67","tone":"main"},{"label":"True speed","value":"3.75","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 5: the line between both neighbours gives the speed 3.44. The lift's true speed here is 3.52.","hi-Latn":"Second 5: dono padosiyon ki line speed 3.44 deti hai. Yahan lift ki asli speed 3.52 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,20,21,22,23],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,3.672,3.438,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.44","tone":"main"},{"label":"True speed","value":"3.52","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 6: the line between both neighbours gives the speed 2.73. The lift's true speed here is 2.81.","hi-Latn":"Second 6: dono padosiyon ki line speed 2.73 deti hai. Yahan lift ki asli speed 2.81 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,24,25,26,27],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,3.672,3.438,2.734,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"2.73","tone":"main"},{"label":"True speed","value":"2.81","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 7: the line between both neighbours gives the speed 1.56. The lift's true speed here is 1.64.","hi-Latn":"Second 7: dono padosiyon ki line speed 1.56 deti hai. Yahan lift ki asli speed 1.64 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,28,29,30,31],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,3.672,3.438,2.734,1.562,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","main","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"1.56","tone":"main"},{"label":"True speed","value":"1.64","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 8: the curve through three readings gives the speed 0.16. The lift's true speed here is 0.00.","hi-Latn":"Second 8: teen readings ka curve speed 0.16 deta hai. Yahan lift ki asli speed 0.00 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,32,33,30,34],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.1562,1.562,2.734,3.438,3.672,3.438,2.734,1.562,0.1562],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"0.16","tone":"main"},{"label":"True speed","value":"0.00","tone":"good"},{"label":"Miss","value":"0.16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Second 0: the line to its one neighbour gives the speed 0.86. The lift's true speed here is 0.00.","hi-Latn":"Second 0: ek padosi tak ki line speed 0.86 deti hai. Yahan lift ki asli speed 0.00 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,35,36,4],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"0.86","tone":"main"},{"label":"True speed","value":"0.00","tone":"good"},{"label":"Miss","value":"0.86","tone":"bad"}]},{"caption":{"en":"Second 1: the line between both neighbours gives the speed 1.56. The lift's true speed here is 1.64.","hi-Latn":"Second 1: dono padosiyon ki line speed 1.56 deti hai. Yahan lift ki asli speed 1.64 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,5,6,3,7],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"1.56","tone":"main"},{"label":"True speed","value":"1.64","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 2: the line between both neighbours gives the speed 2.73. The lift's true speed here is 2.81.","hi-Latn":"Second 2: dono padosiyon ki line speed 2.73 deti hai. Yahan lift ki asli speed 2.81 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,8,9,10,11],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"2.73","tone":"main"},{"label":"True speed","value":"2.81","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 3: the line between both neighbours gives the speed 3.44. The lift's true speed here is 3.52.","hi-Latn":"Second 3: dono padosiyon ki line speed 3.44 deti hai. Yahan lift ki asli speed 3.52 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,12,13,14,15],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.44","tone":"main"},{"label":"True speed","value":"3.52","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 4: the line between both neighbours gives the speed 3.67. The lift's true speed here is 3.75.","hi-Latn":"Second 4: dono padosiyon ki line speed 3.67 deti hai. Yahan lift ki asli speed 3.75 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,16,17,18,19],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,3.672,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.67","tone":"main"},{"label":"True speed","value":"3.75","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 5: the line between both neighbours gives the speed 3.44. The lift's true speed here is 3.52.","hi-Latn":"Second 5: dono padosiyon ki line speed 3.44 deti hai. Yahan lift ki asli speed 3.52 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,20,21,22,23],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,3.672,3.438,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"3.44","tone":"main"},{"label":"True speed","value":"3.52","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 6: the line between both neighbours gives the speed 2.73. The lift's true speed here is 2.81.","hi-Latn":"Second 6: dono padosiyon ki line speed 2.73 deti hai. Yahan lift ki asli speed 2.81 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,24,25,26,27],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,3.672,3.438,2.734,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"2.73","tone":"main"},{"label":"True speed","value":"2.81","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 7: the line between both neighbours gives the speed 1.56. The lift's true speed here is 1.64.","hi-Latn":"Second 7: dono padosiyon ki line speed 1.56 deti hai. Yahan lift ki asli speed 1.64 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,28,29,30,31],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,3.672,3.438,2.734,1.562,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","main","mute"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"1.56","tone":"main"},{"label":"True speed","value":"1.64","tone":"good"},{"label":"Miss","value":"0.08","tone":"bad"}]},{"caption":{"en":"Second 8: the line to its one neighbour gives the speed 0.86. The lift's true speed here is 0.00.","hi-Latn":"Second 8: ek padosi tak ki line speed 0.86 deti hai. Yahan lift ki asli speed 0.00 hai."},"panels":[{"type":"plot","x":[-1,9],"y":[-2,22],"marks":[0,37,38,34],"xLabel":"seconds","yLabel":"height"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0.8594,1.562,2.734,3.438,3.672,3.438,2.734,1.562,0.8594],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Speed at each reading","hi-Latn":"Har reading par speed"}}],"readouts":[{"label":"Speed","value":"0.86","tone":"main"},{"label":"True speed","value":"0.00","tone":"good"},{"label":"Miss","value":"0.86","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get a slope at every reading of an evenly spaced row, the ends too?",
+    "back": "Inside: `(next - previous) / (2h)`. At the ends use three readings: `(-3 y0 + 4 y1 - y2) / (2h)` and its mirror. Both are exact when the row follows a curve $A x^2 + B x + C$."
+  },
+  "related": [
+    "ml-tank-level-each-stretch",
+    "ml-short-step-slope-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har reading par lift ki speed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `h`; phir `n` heights.",
+      "output_format": "Har case ke liye ek line: `n` slopes, 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0.01 ≤ h ≤ 10, at most 2 decimals`\n- `-1000 ≤ height ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam teen readings hamesha hoti hain.",
+        "floating": "Har slope 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Row ke andar ki reading ke liye, pehle wali reading se baad wali reading tak kitna time lagta hai? Wo `h` nahi hai.",
+        "Shuru mein pehle do hisson ke slopes nikaalo, `s1` aur `s2`. $A x^2 + B x + C$ wale curve ka slope har second barabar badalta hai, aur pehle hisse ke theek beech mein wo `s1` hota hai aur doosre ke beech mein `s2`.",
+        "Ek hisse ke beech se agle hisse ke beech tak poora `h` hai, aur pehli reading pehle beech se aadha `h` pehle hai. Isliye aadha badlaav peeche jao: `s1 - (s2 - s1) / 2`. Aakhri reading par yahi doosri taraf hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading ke liye uski teen readings se guzarne wale curve ke A aur B nikaalo aur wahan uska slope lo; row ke andar ye padosiyon ko jodne wali line ke barabar hi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ki do khiski hui copies ghatao aur andar ki saari readings ke liye `h` ke double se divide karo, phir dono sire `(-3 y0 + 4 y1 - y2) / (2h)` aur uski ulti copy se bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein heights x ka square bata 4 hain, isliye speeds 0, 1, 2 aur 3 hain. Case 2 mein hisson ke slopes 8 aur -4 hain; slope har hisse mein 12 girta hai, isliye shuru mein 8 + 6 aur ant mein -4 - 6 hai."
+            },
+            {
+              "explanation": "Andar har slope dono padosiyon ke farq ka aadha hai: 1/2, -1/2 aur 5/2. Shuru mein hisson ke slopes 3 aur -2 se 3 + 2.5 milta hai, aur ant mein 1 aur 4 se 4 + 1.5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek lift ki nau heights, jo dheere se chalti aur rukti hai. Har reading ke liye uski teen readings aur speed dene wali line chamakti hai, aur bar chart speeds se bharta hai. Ek switch dono siron ka rule badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar gap wali row ki har reading par slope kaise milta hai, siron par bhi?",
+        "back": "Andar: `(next - previous) / (2h)`. Siron par teen readings lo: `(-3 y0 + 4 y1 - y2) / (2h)` aur uski ulti copy. Row agar $A x^2 + B x + C$ curve par ho to dono exact hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-short-step-slope-gap",
+  "version": 1,
+  "title": "A short step ahead, and how far it misses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 870,
+  "tags": {
+    "topics": [
+      "numpy",
+      "derivatives",
+      "slope"
+    ],
+    "patterns": [
+      "forward-difference",
+      "error-of-a-guess"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers, wording and tests; the classic idea is the forward difference and its error on a cubic curve.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "What a derivative is",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `a`, `b`, `c`, `d`, `x` and `m`; then the `m` step sizes.",
+  "output_format": "For every case two lines: the `m` guesses, then the `m` gaps, all with 6 decimals. A difference up to `0.000001` is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `the sum of m over all cases ≤ 20000`\n- `-20 ≤ a, b, c, d ≤ 20`\n- `-10 ≤ x ≤ 10`\n- `0.001 ≤ step ≤ 5, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "from 0.001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step size.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-back.py"
+      },
+      "expect": "WA",
+      "why": "Goes a step back and not ahead, so the guess comes from the other side of the point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-loses-its-sign.py"
+      },
+      "expect": "WA",
+      "why": "Gives only the size of the gap, so a guess that is too small looks the same as one that is too big."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n0 1 0 0 3.0 3\n1.000 0.500 0.100\n1 0 0 0 0.0 1\n2.000\n",
+          "expected": "7.000000 6.500000 6.100000\n1.000000 0.500000 0.100000\n4.000000\n4.000000\n",
+          "explanation": "In case 1 the curve is x squared, with exact slope 6 at 3. One step ahead the height goes from 9 to 16, so the guess is 7 and the gap 1. In case 2 the curve is flat at 0, but the guess is 8 / 2 = 4."
+        },
+        {
+          "input": "1\n2 -1 0 5 -1.0 2\n1.000 2.000\n",
+          "expected": "3.000000 2.000000\n-5.000000 -6.000000\n",
+          "explanation": "The exact slope at -1 is 6 + 2 = 8. The heights at -1, 0 and 1 are 2, 5 and 6, so the guesses are 3 / 1 and 4 / 2, both too small."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 0 4 1.0 1\n1.000\n",
+          "note": "a flat line"
+        },
+        {
+          "input": "1\n0 2 0 0 1.0 1\n0.500\n",
+          "note": "one step on a square curve"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n20 20 20 20 10.0 2\n5.000 0.001\n",
+          "note": "largest numbers and the longest step"
+        },
+        {
+          "input": "1\n-20 20 -20 -20 -10.0 3\n0.001 5.000 2.500\n",
+          "note": "largest numbers on the other side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 -7 3 2.5 4\n0.001 0.100 1.000 5.000\n",
+          "note": "a straight line: every gap is 0"
+        },
+        {
+          "input": "1\n0 -3 4 0 1.0 3\n1.000 0.100 0.010\n",
+          "note": "a curve that bends down: the guess is too small"
+        },
+        {
+          "input": "1\n1 -6 0 0 1.0 4\n1.000 2.000 3.000 5.000\n",
+          "note": "the gap changes its sign with the step"
+        },
+        {
+          "input": "1\n2 0 1 0 -0.5 5\n0.300 0.300 2.000 0.100 0.300\n",
+          "note": "equal steps, not in order"
+        },
+        {
+          "input": "2\n5 -4 3 9 0.0 2\n1.000 0.500\n0 0 0 0 0.0 1\n3.000\n",
+          "note": "x is 0, so the exact slope is only c"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "small"
+        ],
+        [
+          12,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "line"
+        ],
+        [
+          14,
+          30,
+          8,
+          "square"
+        ],
+        [
+          15,
+          40,
+          8,
+          "short"
+        ],
+        [
+          16,
+          50,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "square"
+        ],
+        [
+          32,
+          60,
+          300,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small helper that gives the height of the curve at any point. You need that height at two places for each step.",
+    "The exact slope does not use `h` at all, so work it out once. Only the guess changes with the step.",
+    "For each step: height at `x + h` minus height at `x`, divided by `h`. Then take the exact slope away from the guess, in that order, and keep the sign."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "For each step size work out both heights by plain multiplication, then the guess and the gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Put the whole array `x + steps` into the curve at once, subtract the one height at `x`, divide by `steps`, and take the exact slope away."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve with its exact slope line at x = 2 and a second line through the point one step ahead. As the step gets shorter the second line turns onto the first, and a plot below shows the gap going to 0.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"h","kind":"slider","label":{"en":"Step h","hi-Latn":"Step h"},"values":["3","2.7","2.4","2.1","1.8","1.5","1.25","1","0.8","0.6","0.4","0.25","0.1","0.05"],"start":0}],"marks":[{"type":"line","points":[[0,1],[0.1275,1.059],[0.255,1.11],[0.3825,1.153],[0.51,1.19],[0.6375,1.223],[0.765,1.252],[0.8925,1.278],[1.02,1.304],[1.147,1.33],[1.275,1.357],[1.402,1.387],[1.53,1.421],[1.657,1.46],[1.785,1.505],[1.913,1.558],[2.04,1.62],[2.167,1.693],[2.295,1.776],[2.422,1.872],[2.55,1.982],[2.677,2.108],[2.805,2.249],[2.933,2.408],[3.06,2.586],[3.187,2.784],[3.315,3.004],[3.442,3.246],[3.57,3.511],[3.697,3.802],[3.825,4.12],[3.952,4.464],[4.08,4.838],[4.207,5.241],[4.335,5.676],[4.463,6.144],[4.59,6.645],[4.717,7.181],[4.845,7.753],[4.972,8.363],[5.1,9.012]],"tone":"mute"},{"type":"line","points":[[0,0.6],[5.4,3.3]],"tone":"good","dashed":true},{"type":"line","points":[[1.304,0],[5.4,9.42]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,5,1.6],[5,1.6,5,8.5]],"tone":"second"},{"type":"dots","points":[[2,1.6],[5,8.5]],"tone":"main","big":true},{"type":"line","points":[[0.02,0.00604],[0.1483,0.0467],[0.2767,0.09065],[0.405,0.1379],[0.5333,0.1884],[0.6617,0.2423],[0.79,0.2994],[0.9183,0.3598],[1.047,0.4236],[1.175,0.4906],[1.303,0.5609],[1.432,0.6345],[1.56,0.7114],[1.688,0.7915],[1.817,0.875],[1.945,0.9618],[2.073,1.052],[2.202,1.145],[2.33,1.242],[2.458,1.342],[2.587,1.445],[2.715,1.552],[2.843,1.661],[2.972,1.775],[3.1,1.891]],"tone":"mute"},{"type":"dots","points":[[3,1.8]],"tone":"bad","big":true},{"type":"line","points":[[1.215,0],[5.4,8.533]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,4.7,1.6],[4.7,1.6,4.7,7.105]],"tone":"second"},{"type":"dots","points":[[2,1.6],[4.7,7.105]],"tone":"main","big":true},{"type":"dots","points":[[2.7,1.539]],"tone":"bad","big":true},{"type":"line","points":[[1.109,0],[5.4,7.706]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,4.4,1.6],[4.4,1.6,4.4,5.91]],"tone":"second"},{"type":"dots","points":[[2,1.6],[4.4,5.91]],"tone":"main","big":true},{"type":"dots","points":[[2.4,1.296]],"tone":"bad","big":true},{"type":"line","points":[[0.9815,0],[5.4,6.941]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,4.1,1.6],[4.1,1.6,4.1,4.899]],"tone":"second"},{"type":"dots","points":[[2,1.6],[4.1,4.899]],"tone":"main","big":true},{"type":"dots","points":[[2.1,1.071]],"tone":"bad","big":true},{"type":"line","points":[[0.827,0],[5.4,6.238]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,3.8,1.6],[3.8,1.6,3.8,4.055]],"tone":"second"},{"type":"dots","points":[[2,1.6],[3.8,4.055]],"tone":"main","big":true},{"type":"dots","points":[[1.8,0.864]],"tone":"bad","big":true},{"type":"line","points":[[0.6383,0],[5.4,5.595]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,3.5,1.6],[3.5,1.6,3.5,3.363]],"tone":"second"},{"type":"dots","points":[[2,1.6],[3.5,3.363]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.675]],"tone":"bad","big":true},{"type":"line","points":[[0.4485,0],[5.4,5.106]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,3.25,1.6],[3.25,1.6,3.25,2.889]],"tone":"second"},{"type":"dots","points":[[2,1.6],[3.25,2.889]],"tone":"main","big":true},{"type":"dots","points":[[1.25,0.5313]],"tone":"bad","big":true},{"type":"line","points":[[0.2222,0],[5.4,4.66]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,3,1.6],[3,1.6,3,2.5]],"tone":"second"},{"type":"dots","points":[[2,1.6],[3,2.5]],"tone":"main","big":true},{"type":"dots","points":[[1,0.4]],"tone":"bad","big":true},{"type":"line","points":[[0.00995,0],[5.4,4.334]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.8,1.6],[2.8,1.6,2.8,2.243]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.8,2.243]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.304]],"tone":"bad","big":true},{"type":"line","points":[[0,0.168],[5.4,4.034]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.6,1.6],[2.6,1.6,2.6,2.03]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.6,2.03]],"tone":"main","big":true},{"type":"dots","points":[[0.6,0.216]],"tone":"bad","big":true},{"type":"line","points":[[0,0.328],[5.4,3.762]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.4,1.6],[2.4,1.6,2.4,1.854]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.4,1.854]],"tone":"main","big":true},{"type":"dots","points":[[0.4,0.136]],"tone":"bad","big":true},{"type":"line","points":[[0,0.4375],[5.4,3.576]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.25,1.6],[2.25,1.6,2.25,1.745]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.25,1.745]],"tone":"main","big":true},{"type":"dots","points":[[0.25,0.08125]],"tone":"bad","big":true},{"type":"line","points":[[0,0.538],[5.4,3.405]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.1,1.6],[2.1,1.6,2.1,1.653]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.1,1.653]],"tone":"main","big":true},{"type":"dots","points":[[0.1,0.031]],"tone":"bad","big":true},{"type":"line","points":[[0,0.5695],[5.4,3.352]],"tone":"main"},{"type":"segments","pairs":[[2,1.6,2.05,1.6],[2.05,1.6,2.05,1.626]],"tone":"second"},{"type":"dots","points":[[2,1.6],[2.05,1.626]],"tone":"main","big":true},{"type":"dots","points":[[0.05,0.01525]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"A step of 3 ahead gives the guess 2.300. The exact slope is 0.50 (dashed), so the gap is 1.800.","hi-Latn":"3 ka step aage lene par guess 2.300 hai. Exact slope 0.50 hai (dashed line), isliye gap 1.800 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,6],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"3","tone":"second"},{"label":"Guess","value":"2.300","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"1.800","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 2.7 ahead gives the guess 2.039. The exact slope is 0.50 (dashed), so the gap is 1.539.","hi-Latn":"2.7 ka step aage lene par guess 2.039 hai. Exact slope 0.50 hai (dashed line), isliye gap 1.539 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,7,8,9],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,10],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"2.7","tone":"second"},{"label":"Guess","value":"2.039","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"1.539","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 2.4 ahead gives the guess 1.796. The exact slope is 0.50 (dashed), so the gap is 1.296.","hi-Latn":"2.4 ka step aage lene par guess 1.796 hai. Exact slope 0.50 hai (dashed line), isliye gap 1.296 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,11,12,13],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,14],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"2.4","tone":"second"},{"label":"Guess","value":"1.796","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"1.296","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 2.1 ahead gives the guess 1.571. The exact slope is 0.50 (dashed), so the gap is 1.071.","hi-Latn":"2.1 ka step aage lene par guess 1.571 hai. Exact slope 0.50 hai (dashed line), isliye gap 1.071 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,15,16,17],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,18],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"2.1","tone":"second"},{"label":"Guess","value":"1.571","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"1.071","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 1.8 ahead gives the guess 1.364. The exact slope is 0.50 (dashed), so the gap is 0.864.","hi-Latn":"1.8 ka step aage lene par guess 1.364 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.864 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,19,20,21],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,22],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"1.8","tone":"second"},{"label":"Guess","value":"1.364","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.864","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 1.5 ahead gives the guess 1.175. The exact slope is 0.50 (dashed), so the gap is 0.675.","hi-Latn":"1.5 ka step aage lene par guess 1.175 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.675 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,23,24,25],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,26],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"1.5","tone":"second"},{"label":"Guess","value":"1.175","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.675","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 1.25 ahead gives the guess 1.031. The exact slope is 0.50 (dashed), so the gap is 0.531.","hi-Latn":"1.25 ka step aage lene par guess 1.031 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.531 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,27,28,29],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,30],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"1.25","tone":"second"},{"label":"Guess","value":"1.031","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.531","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 1 ahead gives the guess 0.900. The exact slope is 0.50 (dashed), so the gap is 0.400.","hi-Latn":"1 ka step aage lene par guess 0.900 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.400 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,31,32,33],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,34],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"1","tone":"second"},{"label":"Guess","value":"0.900","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.400","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.8 ahead gives the guess 0.804. The exact slope is 0.50 (dashed), so the gap is 0.304.","hi-Latn":"0.8 ka step aage lene par guess 0.804 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.304 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,35,36,37],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,38],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.8","tone":"second"},{"label":"Guess","value":"0.804","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.304","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.6 ahead gives the guess 0.716. The exact slope is 0.50 (dashed), so the gap is 0.216.","hi-Latn":"0.6 ka step aage lene par guess 0.716 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.216 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,39,40,41],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,42],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.6","tone":"second"},{"label":"Guess","value":"0.716","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.216","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.4 ahead gives the guess 0.636. The exact slope is 0.50 (dashed), so the gap is 0.136.","hi-Latn":"0.4 ka step aage lene par guess 0.636 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.136 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,43,44,45],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,46],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.4","tone":"second"},{"label":"Guess","value":"0.636","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.136","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.25 ahead gives the guess 0.581. The exact slope is 0.50 (dashed), so the gap is 0.081.","hi-Latn":"0.25 ka step aage lene par guess 0.581 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.081 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,47,48,49],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,50],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.25","tone":"second"},{"label":"Guess","value":"0.581","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.081","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.1 ahead gives the guess 0.531. The exact slope is 0.50 (dashed), so the gap is 0.031.","hi-Latn":"0.1 ka step aage lene par guess 0.531 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.031 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,51,52,53],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,54],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.1","tone":"second"},{"label":"Guess","value":"0.531","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.031","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A step of 0.05 ahead gives the guess 0.515. The exact slope is 0.50 (dashed), so the gap is 0.015.","hi-Latn":"0.05 ka step aage lene par guess 0.515 hai. Exact slope 0.50 hai (dashed line), isliye gap 0.015 hai."},"panels":[{"type":"plot","x":[0,5.4],"y":[0,10],"marks":[0,1,55,56,57],"xLabel":"x","yLabel":"f(x)"},{"type":"plot","x":[0,3.2],"y":[0,2],"marks":[5,58],"xLabel":"step h","yLabel":"gap"}],"readouts":[{"label":"Step h","value":"0.05","tone":"second"},{"label":"Guess","value":"0.515","tone":"main"},{"label":"Exact","value":"0.50","tone":"good"},{"label":"Gap","value":"0.015","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you guess the slope of a curve at `x` with one step ahead, and what happens to the error?",
+    "back": "Take $(f(x+h) - f(x)) / h$. The curve bends inside the step, so the guess misses the exact slope. For a short step the miss is about in proportion to `h`: half the step, about half the miss."
+  },
+  "related": [
+    "ml-tank-level-each-stretch",
+    "ml-power-curve-slopes",
+    "ml-lift-speed-every-reading"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chhota kadam aage, aur kitni chook hoti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `a`, `b`, `c`, `d`, `x` aur `m`; phir `m` step sizes.",
+      "output_format": "Har case ke liye do lines: `m` guesses, phir `m` gaps, sab 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `the sum of m over all cases ≤ 20000`\n- `-20 ≤ a, b, c, d ≤ 20`\n- `-10 ≤ x ≤ 10`\n- `0.001 ≤ step ≤ 5, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step size hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Ek chhota helper likho jo kisi bhi point par curve ki height de. Har step ke liye ye height do jagah chahiye.",
+        "Exact slope mein `h` aata hi nahi, isliye use ek baar nikaalo. Step ke saath sirf guess badalta hai.",
+        "Har step ke liye: `x + h` par height minus `x` par height, phir `h` se divide. Phir guess mein se exact slope ghatao, isi kram mein, aur sign rehne do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step size ke liye dono heights seedhe multiplication se nikaalo, phir guess aur gap."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poora array `x + steps` ek saath curve mein daalo, `x` wali ek height ghatao, `steps` se divide karo, aur exact slope ghata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein curve x ka square hai, 3 par exact slope 6. Ek step aage height 9 se 16 hoti hai, isliye guess 7 aur gap 1. Case 2 mein curve 0 par sapaat hai, par guess 8 / 2 = 4 hai."
+            },
+            {
+              "explanation": "-1 par exact slope 6 + 2 = 8 hai. -1, 0 aur 1 par heights 2, 5 aur 6 hain, isliye guesses 3 / 1 aur 4 / 2 hain, dono kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek curve, x = 2 par uski exact slope line, aur ek doosri line jo ek step aage wale point se jaati hai. Step chhota hone par doosri line pehli par aa jaati hai, aur neeche ka plot gap ko 0 ki taraf jaate dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek step aage jaakar curve ka slope `x` par kaise andaaza karte hain, aur galti ka kya hota hai?",
+        "back": "$(f(x+h) - f(x)) / h$ lo. Step ke andar curve mudta hai, isliye guess exact slope se chookta hai. Chhote step par chook lagbhag `h` ke hisaab se hoti hai: step aadha, to chook bhi lagbhag aadhi."
+      }
+    }
+  }
+}

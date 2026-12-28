@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hill-road-crests-dips",
+  "version": 1,
+  "title": "Crests, dips and bends of a hill road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "derivatives",
+      "second-derivative"
+    ],
+    "patterns": [
+      "finite-differences",
+      "sign-changes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, counting rules, numbers and tests; the classic idea is reading a curve's shape from its first and second derivative.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "What a derivative is",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `d`; then the `n` heights.",
+  "output_format": "For every case one line: crests, dips, bends, the place, and the second slope with 9 decimals. A difference up to `0.000001` is accepted in the last number.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ h ≤ 100000, whole numbers`\n- `0.5 ≤ d ≤ 10, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "d",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least three readings; a level road gives 0 0 0, place 1 and second slope 0.",
+    "ties": "The first place among second slopes of the same size.",
+    "floating": "The second slope is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-top-is-no-crest.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the level steps in the row of signs, so an up and a down with a level part between them are never neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-counts-as-a-bend.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the zeros of the second slope, so plus, zero, minus is counted as two changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spacing-used-once.py"
+      },
+      "expect": "WA",
+      "why": "Divides the second difference by d once; a slope of a slope needs it twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 2.0\n10 14 20 20 12 8 9\n",
+          "expected": "1 1 2 3 -2.000000000\n",
+          "explanation": "The steps are +4, +6, 0, −8, −4, +1: one crest with a level top, one dip. Their changes are +2, −6, −8, +4, +5: two bends. The largest is −8 at place 3: −8/2² = −2."
+        },
+        {
+          "input": "2\n4 0.5\n5 5 5 5\n5 1.0\n0 1 3 5 6\n",
+          "expected": "0 0 0 1 0.000000000\n0 0 1 1 1.000000000\n",
+          "explanation": "A level road has nothing to count. In case 2 the second slopes are 1, 0, −1: the zero is skipped, so there is one bend, and place 1 comes before place 3 with the same size."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1.0\n2 5 1\n",
+          "note": "three readings, a crest"
+        },
+        {
+          "input": "1\n3 10.0\n0 1 2\n",
+          "note": "three readings, a steady climb"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0.5\n0 100000 0 100000 0\n",
+          "note": "largest jumps, smallest spacing"
+        },
+        {
+          "input": "1\n4 10.0\n99999 100000 100000 100000\n",
+          "note": "largest spacing, a change of 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 1.5\n7 7 3 3 3\n6 1.5\n2 2 2 9 9 9\n",
+          "note": "level at both ends is neither crest nor dip"
+        },
+        {
+          "input": "1\n11 2.0\n1 4 4 4 4 1 1 1 1 6 6\n",
+          "note": "long flat top and long flat bottom"
+        },
+        {
+          "input": "1\n6 1.0\n0 3 3 3 5 8\n",
+          "note": "up, level, up again is no crest"
+        },
+        {
+          "input": "1\n6 0.7\n4 4 0 0 4 4\n",
+          "note": "a tie in size with the negative one first"
+        },
+        {
+          "input": "1\n8 1.0\n0 0 1 2 3 4 6 8\n",
+          "note": "zeros between two equal signs are no bend"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          12,
+          "flat"
+        ],
+        [
+          14,
+          40,
+          12,
+          "walk"
+        ],
+        [
+          15,
+          40,
+          8,
+          "line"
+        ],
+        [
+          16,
+          40,
+          8,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          1000,
+          "walk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "flat"
+        ],
+        [
+          32,
+          60,
+          800,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To count crests and dips you need only the sign of each step: up, down or level.",
+    "Level steps say nothing on their own. Leave them out of the row of signs; then a crest is an \"up\" directly followed by a \"down\".",
+    "Do the same with the differences of the differences to count bends. Divide by `d` twice only for the last answer, so all signs come from exact whole numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Squeeze equal neighbours into one height and compare every inner height with both sides; for bends walk along and remember the last sign that was not 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take differences once and twice with whole numbers, drop the zeros, and compare each sign with the next one; divide by d squared at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A road of 13 readings above, its second slope below. A marker drives along; the lower plot is filled in reading by reading, above zero where the road is a cup and below zero where it is a dome. Pick one of two roads.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"road","kind":"choice","label":{"en":"Road","hi-Latn":"Sadak"},"values":["one hill","hill, then a dip"],"start":0}],"marks":[{"type":"line","points":[[0,0],[1,1],[2,4],[3,9],[4,14],[5,18],[6,20],[7,18],[8,14],[9,9],[10,4],[11,1],[12,0]],"tone":"mute"},{"type":"dots","points":[[0,0],[1,1],[2,4],[3,9],[4,14],[5,18],[6,20],[7,18],[8,14],[9,9],[10,4],[11,1],[12,0]],"tone":"mute"},{"type":"line","points":[[0,0],[1,1],[2,4]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.5,0,12.5,0]],"tone":"mute"},{"type":"dots","points":[[1,2]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,4],[3,9]],"tone":"main"},{"type":"dots","points":[[2,4]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,2]],"tone":"second"},{"type":"dots","points":[[2,2]],"tone":"good","big":true},{"type":"line","points":[[2,4],[3,9],[4,14]],"tone":"main"},{"type":"dots","points":[[3,9]],"tone":"mute","big":true},{"type":"line","points":[[1,2],[2,2],[3,0]],"tone":"second"},{"type":"dots","points":[[3,0]],"tone":"mute","big":true},{"type":"line","points":[[3,9],[4,14],[5,18]],"tone":"main"},{"type":"dots","points":[[4,14]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1]],"tone":"second"},{"type":"dots","points":[[4,-1]],"tone":"bad","big":true},{"type":"line","points":[[4,14],[5,18],[6,20]],"tone":"main"},{"type":"dots","points":[[5,18]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2]],"tone":"second"},{"type":"dots","points":[[5,-2]],"tone":"bad","big":true},{"type":"line","points":[[5,18],[6,20],[7,18]],"tone":"main"},{"type":"dots","points":[[6,20]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4]],"tone":"second"},{"type":"dots","points":[[6,-4]],"tone":"bad","big":true},{"type":"line","points":[[6,20],[7,18],[8,14]],"tone":"main"},{"type":"dots","points":[[7,18]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4],[7,-2]],"tone":"second"},{"type":"dots","points":[[7,-2]],"tone":"bad","big":true},{"type":"line","points":[[7,18],[8,14],[9,9]],"tone":"main"},{"type":"dots","points":[[8,14]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4],[7,-2],[8,-1]],"tone":"second"},{"type":"dots","points":[[8,-1]],"tone":"bad","big":true},{"type":"line","points":[[8,14],[9,9],[10,4]],"tone":"main"},{"type":"dots","points":[[9,9]],"tone":"mute","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4],[7,-2],[8,-1],[9,0]],"tone":"second"},{"type":"dots","points":[[9,0]],"tone":"mute","big":true},{"type":"line","points":[[9,9],[10,4],[11,1]],"tone":"main"},{"type":"dots","points":[[10,4]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4],[7,-2],[8,-1],[9,0],[10,2]],"tone":"second"},{"type":"dots","points":[[10,2]],"tone":"good","big":true},{"type":"line","points":[[10,4],[11,1],[12,0]],"tone":"main"},{"type":"dots","points":[[11,1]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,2],[3,0],[4,-1],[5,-2],[6,-4],[7,-2],[8,-1],[9,0],[10,2],[11,2]],"tone":"second"},{"type":"dots","points":[[11,2]],"tone":"good","big":true},{"type":"line","points":[[0,6],[1,9],[2,14],[3,18],[4,18],[5,15],[6,10],[7,6],[8,4],[9,4],[10,7],[11,12],[12,14]],"tone":"mute"},{"type":"dots","points":[[0,6],[1,9],[2,14],[3,18],[4,18],[5,15],[6,10],[7,6],[8,4],[9,4],[10,7],[11,12],[12,14]],"tone":"mute"},{"type":"line","points":[[0,6],[1,9],[2,14]],"tone":"main"},{"type":"dots","points":[[1,9]],"tone":"good","big":true},{"type":"line","points":[[1,9],[2,14],[3,18]],"tone":"main"},{"type":"dots","points":[[2,14]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,-1]],"tone":"second"},{"type":"dots","points":[[2,-1]],"tone":"bad","big":true},{"type":"line","points":[[2,14],[3,18],[4,18]],"tone":"main"},{"type":"dots","points":[[3,18]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4]],"tone":"second"},{"type":"dots","points":[[3,-4]],"tone":"bad","big":true},{"type":"line","points":[[3,18],[4,18],[5,15]],"tone":"main"},{"type":"dots","points":[[4,18]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3]],"tone":"second"},{"type":"dots","points":[[4,-3]],"tone":"bad","big":true},{"type":"line","points":[[4,18],[5,15],[6,10]],"tone":"main"},{"type":"dots","points":[[5,15]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2]],"tone":"second"},{"type":"line","points":[[5,15],[6,10],[7,6]],"tone":"main"},{"type":"dots","points":[[6,10]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1]],"tone":"second"},{"type":"dots","points":[[6,1]],"tone":"good","big":true},{"type":"line","points":[[6,10],[7,6],[8,4]],"tone":"main"},{"type":"dots","points":[[7,6]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1],[7,2]],"tone":"second"},{"type":"dots","points":[[7,2]],"tone":"good","big":true},{"type":"line","points":[[7,6],[8,4],[9,4]],"tone":"main"},{"type":"dots","points":[[8,4]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1],[7,2],[8,2]],"tone":"second"},{"type":"dots","points":[[8,2]],"tone":"good","big":true},{"type":"line","points":[[8,4],[9,4],[10,7]],"tone":"main"},{"type":"dots","points":[[9,4]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1],[7,2],[8,2],[9,3]],"tone":"second"},{"type":"dots","points":[[9,3]],"tone":"good","big":true},{"type":"line","points":[[9,4],[10,7],[11,12]],"tone":"main"},{"type":"dots","points":[[10,7]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1],[7,2],[8,2],[9,3],[10,2]],"tone":"second"},{"type":"line","points":[[10,7],[11,12],[12,14]],"tone":"main"},{"type":"dots","points":[[11,12]],"tone":"bad","big":true},{"type":"line","points":[[1,2],[2,-1],[3,-4],[4,-3],[5,-2],[6,1],[7,2],[8,2],[9,3],[10,2],[11,-3]],"tone":"second"},{"type":"dots","points":[[11,-3]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Reading 1: +1 before, +3 after. Second slope +2, a cup.","hi-Latn":"Reading 1: pehle +1, baad mein +3. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,2,3],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,5],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+1"},{"label":"Step after","value":"+3"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 2: +3 before, +5 after. Second slope +2, a cup.","hi-Latn":"Reading 2: pehle +3, baad mein +5. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,6,7],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,8,9],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+3"},{"label":"Step after","value":"+5"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 3: +5 before, +5 after. Second slope +0, straight here.","hi-Latn":"Reading 3: pehle +5, baad mein +5. Second slope +0, yahan seedhi."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,10,11],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,12,13],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+5"},{"label":"Step after","value":"+5"},{"label":"Second slope","value":"+0","tone":"mute"}]},{"caption":{"en":"Reading 4: +5 before, +4 after. Second slope -1, a dome.","hi-Latn":"Reading 4: pehle +5, baad mein +4. Second slope -1, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,14,15],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,16,17],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+5"},{"label":"Step after","value":"+4"},{"label":"Second slope","value":"-1","tone":"bad"}]},{"caption":{"en":"Reading 5: +4 before, +2 after. Second slope -2, a dome.","hi-Latn":"Reading 5: pehle +4, baad mein +2. Second slope -2, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,18,19],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,20,21],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+4"},{"label":"Step after","value":"+2"},{"label":"Second slope","value":"-2","tone":"bad"}]},{"caption":{"en":"Reading 6: +2 before, -2 after. Second slope -4, a dome.","hi-Latn":"Reading 6: pehle +2, baad mein -2. Second slope -4, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,22,23],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,24,25],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+2"},{"label":"Step after","value":"-2"},{"label":"Second slope","value":"-4","tone":"bad"}]},{"caption":{"en":"Reading 7: -2 before, -4 after. Second slope -2, a dome.","hi-Latn":"Reading 7: pehle -2, baad mein -4. Second slope -2, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,26,27],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,28,29],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-2"},{"label":"Step after","value":"-4"},{"label":"Second slope","value":"-2","tone":"bad"}]},{"caption":{"en":"Reading 8: -4 before, -5 after. Second slope -1, a dome.","hi-Latn":"Reading 8: pehle -4, baad mein -5. Second slope -1, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,30,31],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,32,33],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-4"},{"label":"Step after","value":"-5"},{"label":"Second slope","value":"-1","tone":"bad"}]},{"caption":{"en":"Reading 9: -5 before, -5 after. Second slope +0, straight here.","hi-Latn":"Reading 9: pehle -5, baad mein -5. Second slope +0, yahan seedhi."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,34,35],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,36,37],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-5"},{"label":"Step after","value":"-5"},{"label":"Second slope","value":"+0","tone":"mute"}]},{"caption":{"en":"Reading 10: -5 before, -3 after. Second slope +2, a cup.","hi-Latn":"Reading 10: pehle -5, baad mein -3. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,38,39],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,40,41],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-5"},{"label":"Step after","value":"-3"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 11: -3 before, -1 after. Second slope +2, a cup.","hi-Latn":"Reading 11: pehle -3, baad mein -1. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[0,1,42,43],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,44,45],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-3"},{"label":"Step after","value":"-1"},{"label":"Second slope","value":"+2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Reading 1: +3 before, +5 after. Second slope +2, a cup.","hi-Latn":"Reading 1: pehle +3, baad mein +5. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,48,49],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,5],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+3"},{"label":"Step after","value":"+5"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 2: +5 before, +4 after. Second slope -1, a dome.","hi-Latn":"Reading 2: pehle +5, baad mein +4. Second slope -1, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,50,51],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,52,53],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+5"},{"label":"Step after","value":"+4"},{"label":"Second slope","value":"-1","tone":"bad"}]},{"caption":{"en":"Reading 3: +4 before, +0 after. Second slope -4, a dome.","hi-Latn":"Reading 3: pehle +4, baad mein +0. Second slope -4, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,54,55],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,56,57],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+4"},{"label":"Step after","value":"+0"},{"label":"Second slope","value":"-4","tone":"bad"}]},{"caption":{"en":"Reading 4: +0 before, -3 after. Second slope -3, a dome.","hi-Latn":"Reading 4: pehle +0, baad mein -3. Second slope -3, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,58,59],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,60,61],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+0"},{"label":"Step after","value":"-3"},{"label":"Second slope","value":"-3","tone":"bad"}]},{"caption":{"en":"Reading 5: -3 before, -5 after. Second slope -2, a dome.","hi-Latn":"Reading 5: pehle -3, baad mein -5. Second slope -2, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,62,63],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,64,21],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-3"},{"label":"Step after","value":"-5"},{"label":"Second slope","value":"-2","tone":"bad"}]},{"caption":{"en":"Reading 6: -5 before, -4 after. Second slope +1, a cup.","hi-Latn":"Reading 6: pehle -5, baad mein -4. Second slope +1, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,65,66],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,67,68],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-5"},{"label":"Step after","value":"-4"},{"label":"Second slope","value":"+1","tone":"good"}]},{"caption":{"en":"Reading 7: -4 before, -2 after. Second slope +2, a cup.","hi-Latn":"Reading 7: pehle -4, baad mein -2. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,69,70],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,71,72],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-4"},{"label":"Step after","value":"-2"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 8: -2 before, +0 after. Second slope +2, a cup.","hi-Latn":"Reading 8: pehle -2, baad mein +0. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,73,74],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,75,76],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"-2"},{"label":"Step after","value":"+0"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 9: +0 before, +3 after. Second slope +3, a cup.","hi-Latn":"Reading 9: pehle +0, baad mein +3. Second slope +3, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,77,78],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,79,80],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+0"},{"label":"Step after","value":"+3"},{"label":"Second slope","value":"+3","tone":"good"}]},{"caption":{"en":"Reading 10: +3 before, +5 after. Second slope +2, a cup.","hi-Latn":"Reading 10: pehle +3, baad mein +5. Second slope +2, katori."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,81,82],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,83,41],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+3"},{"label":"Step after","value":"+5"},{"label":"Second slope","value":"+2","tone":"good"}]},{"caption":{"en":"Reading 11: +5 before, +2 after. Second slope -3, a dome.","hi-Latn":"Reading 11: pehle +5, baad mein +2. Second slope -3, gumbad."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[-2,23],"marks":[46,47,84,85],"xLabel":"reading","yLabel":"height"},{"type":"plot","x":[-0.5,12.5],"y":[-6,6],"marks":[4,86,87],"xLabel":"reading","yLabel":"second slope"}],"readouts":[{"label":"Step before","value":"+5"},{"label":"Step after","value":"+2"},{"label":"Second slope","value":"-3","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do the first and the second derivative say about the shape of a curve?",
+    "back": "First: going up or down; a change of its sign is a crest or a dip. Second: cup (positive) or dome (negative); a change of its sign is a bend."
+  },
+  "related": [
+    "ml-machine-line-value-slope",
+    "ml-jump-ahead-from-derivatives"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahadi sadak ki chotiyan, gaddhe aur mod",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `d`; phir `n` heights.",
+      "output_format": "Har case ke liye ek line: crests, dips, bends, jagah, aur second slope 9 decimals ke saath. Aakhri number mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ h ≤ 100000, whole numbers`\n- `0.5 ≤ d ≤ 10, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam teen readings hamesha hoti hain; barabar sadak 0 0 0, jagah 1 aur second slope 0 deti hai.",
+        "ties": "Barabar size wali second slopes mein pehli jagah.",
+        "floating": "Second slope 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Crests aur dips ginne ke liye har step ka sirf sign chahiye: upar, neeche ya barabar.",
+        "Barabar steps akele kuch nahi batate. Unhe signs ki line se hata do; tab crest yaani \"upar\" ke theek baad \"neeche\".",
+        "Bends ke liye yahi kaam differences ke differences ke saath karo. `d` se do baar bhaag sirf aakhri jawab ke liye do, taaki saare signs exact whole numbers se aayen."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Barabar padosi heights ko ek mein dabao aur har andar ki height ko dono taraf se milao; bends ke liye chalte jao aur aakhri non-zero sign yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Whole numbers mein ek baar aur do baar differences lo, zeros hatao, aur har sign ko agle se milao; d ke square se bhaag ant mein do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Steps hain +4, +6, 0, −8, −4, +1: barabar top wali ek crest, ek dip. Unke badlaav +2, −6, −8, +4, +5: do bends. Sabse bada −8 jagah 3 par: −8/2² = −2."
+            },
+            {
+              "explanation": "Barabar sadak par ginne ko kuch nahi. Case 2 mein second slopes 1, 0, −1 hain: zero chhoot jaata hai, isliye ek bend hai, aur barabar size mein jagah 1 jagah 3 se pehle aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar 13 readings ki sadak, neeche uski second slope. Marker sadak par chalta hai; neeche ka plot reading dar reading bharta hai, katori par zero se upar aur gumbad par zero se neeche. Do sadkon mein se ek chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "First aur second derivative curve ke shape ke baare mein kya batate hain?",
+        "back": "First: upar ja raha hai ya neeche; sign badla to crest ya dip. Second: katori (positive) ya gumbad (negative); sign badla to bend."
+      }
+    }
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-machine-line-value-slope",
+  "version": 1,
+  "title": "Value and slope through a line of machines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1140,
+  "tags": {
+    "topics": [
+      "numpy",
+      "derivatives",
+      "chain-rule"
+    ],
+    "patterns": [
+      "chain-rule",
+      "forward-accumulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, machine list, numbers and tests; the classic idea is the slope of functions placed inside one another.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "What a derivative is",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k m`. Then come `k` lines, each a machine's name and its number `c`. The last line of the case holds the `m` values of `x`.",
+  "output_format": "For every case two lines: the `m` answers, then the `m` slopes, with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 12`\n- `1 ≤ m ≤ 10000, the sum of m over all cases ≤ 10000`\n- `-1000 ≤ x, c ≤ 1000, at most 3 decimals`\n- `log only gets numbers of at least 0.001`\n- `every value and every slope on the way lies between -1000000 and 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no machines the answers are x and every slope is 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-taken-at-the-first-x.py"
+      },
+      "expect": "WA",
+      "why": "Takes the slope of a power at the number x that entered the line, not at the number that enters this machine."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-after-the-value-changed.py"
+      },
+      "expect": "WA",
+      "why": "Changes the value first and then divides by the new value, so the slope of log is taken at the wrong number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-zero-of-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the power formula for power 0 too, and 0 times 0 to the power -1 is not a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\nscale 2.000\nadd 1.000\npower 2\n1.000 -2.000\n",
+          "expected": "9.000000000 9.000000000\n12.000000000 -12.000000000\n",
+          "explanation": "For x = 1 the values are 2, 3, 9. A small push is stretched by 2, by 1, and by 2·3 = 6 in the square: 12 in all. For x = -2 the square gets -3, so its slope is -6 and the total is -12."
+        },
+        {
+          "input": "2\n2 1\nlog 0\nscale 3.000\n2.000\n0 2\n5.000 -1.500\n",
+          "expected": "2.079441542\n1.500000000\n5.000000000 -1.500000000\n1.000000000 1.000000000\n",
+          "explanation": "Case 1: log 2 is 0.693147, times 3 is 2.079442, and the slope is 1/2 times 3. Case 2 has no machines, so x comes out as it went in, with slope 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n0.000\n",
+          "note": "no machine, one number"
+        },
+        {
+          "input": "1\n1 1\nexp 0\n0.000\n",
+          "note": "one exp at 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 3\ntanh 0\nadd 2.000\nlog 0\nexp 0\npower 2\nscale -0.500\ntanh 0\nadd 1.500\nlog 0\npower 3\nexp 0\nscale 10.000\n-1.000 0.000 2.500\n",
+          "note": "twelve machines"
+        },
+        {
+          "input": "1\n2 2\nlog 0\nscale -1000.000\n0.001 1000.000\n",
+          "note": "log at the smallest number allowed, slope 1000"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\nscale 2.000\npower 0\nadd 4.000\n0.000 1.000 -3.000\n",
+          "note": "power 0 of 0 and of others"
+        },
+        {
+          "input": "2\n1 2\npower 1\n0.000 2.000\n2 2\npower 2\nadd 1.000\n0.000 -2.000\n",
+          "note": "power 1 at 0 and power 2 at 0"
+        },
+        {
+          "input": "1\n3 3\npower 2\npower 2\npower 2\n1.100 -1.200 0.500\n",
+          "note": "the same machine three times"
+        },
+        {
+          "input": "2\n2 2\nadd 3.000\npower 2\n1.000 -5.000\n2 2\npower 2\nadd 3.000\n1.000 -5.000\n",
+          "note": "order matters: add then power, power then add"
+        },
+        {
+          "input": "2\n1 3\ntanh 0\n30.000 -30.000 0.250\n2 2\nexp 0\nscale 0.000\n1.000 2.000\n",
+          "note": "tanh far from 0 is flat, scale 0 kills the slope"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          12,
+          3,
+          "deep"
+        ],
+        [
+          15,
+          40,
+          7,
+          5,
+          "zero"
+        ],
+        [
+          16,
+          60,
+          5,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          8,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          100,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          12,
+          100,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Push `x` up by a tiny bit. How big is that push after the first machine? After the second?",
+    "Each machine stretches the push by its own slope, taken at the number that enters it. The stretches multiply.",
+    "Keep two arrays, the value and the slope so far (start at 1). At each machine first multiply the slope by the machine's slope at the current value, then change the value. Treat power 0 on its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k m)",
+      "space": "O(k)",
+      "summary": "Send x with a tiny imaginary part through the line, one number at a time; what comes out in the imaginary part, divided by the tiny part, is the slope, with no slope formula used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k m)",
+      "space": "O(m)",
+      "summary": "Carry the value and the slope so far together; every machine multiplies the slope by its own slope at the value that enters it, on the whole array at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four machines in a line: times 3, minus 1, square, log. Two numbers that start 0.01 apart walk through them. Bars show how far apart they are after each machine. Pick the starting number and press Play.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"x","kind":"slider","label":{"en":"Starting number","hi-Latn":"Shuru ka number"},"values":["0.5","1","1.5","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Two numbers start at 0.50 and 0.51, a gap of 0.01.","hi-Latn":"Do numbers 0.50 aur 0.51 se shuru hote hain, doori 0.01."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"0.5","tone":"good"},{"id":"v1","x":0.28,"y":0.5,"text":"?","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"mute"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,0,0,0,0],"range":[0,32],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"0.500"},{"label":"Last stretch, times","value":"-","tone":"second"},{"label":"Gap in starting gaps","value":"1.00","tone":"good"}]},{"caption":{"en":"After \"times 3\" the numbers are 1.500 and 1.530: the gap is 0.0300.","hi-Latn":"\"guna 3\" ke baad numbers 1.500 aur 1.530 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"0.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"1.5","tone":"good"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,0,0,0],"range":[0,32],"tones":["second","good","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"1.500"},{"label":"Last stretch, times","value":"3.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"minus 1\" the numbers are 0.500 and 0.530: the gap is 0.0300.","hi-Latn":"\"minus 1\" ke baad numbers 0.500 aur 0.530 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"0.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"1.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"0.5","tone":"good"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,0,0],"range":[0,32],"tones":["second","second","good","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"0.500"},{"label":"Last stretch, times","value":"1.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"square\" the numbers are 0.250 and 0.281: the gap is 0.0309.","hi-Latn":"\"square\" ke baad numbers 0.250 aur 0.281 hain: doori 0.0309 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"0.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"1.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"0.5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"0.25","tone":"good"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,3.09,0],"range":[0,32],"tones":["second","second","second","good","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"0.250"},{"label":"Last stretch, times","value":"1.03","tone":"second"},{"label":"Gap in starting gaps","value":"3.09","tone":"good"}]},{"caption":{"en":"After \"log\" the numbers are -1.386 and -1.270: the gap is 0.1165.","hi-Latn":"\"log\" ke baad numbers -1.386 aur -1.270 hain: doori 0.1165 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"0.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"1.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"0.5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"0.25","tone":"main"},{"id":"v4","x":0.94,"y":0.5,"text":"-1.386","tone":"good"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"main"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,3.09,11.65],"range":[0,32],"tones":["second","second","second","second","good"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"-1.386"},{"label":"Last stretch, times","value":"3.77","tone":"second"},{"label":"Gap in starting gaps","value":"11.65","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two numbers start at 1.00 and 1.01, a gap of 0.01.","hi-Latn":"Do numbers 1.00 aur 1.01 se shuru hote hain, doori 0.01."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1","tone":"good"},{"id":"v1","x":0.28,"y":0.5,"text":"?","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"mute"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,0,0,0,0],"range":[0,32],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"1.000"},{"label":"Last stretch, times","value":"-","tone":"second"},{"label":"Gap in starting gaps","value":"1.00","tone":"good"}]},{"caption":{"en":"After \"times 3\" the numbers are 3.000 and 3.030: the gap is 0.0300.","hi-Latn":"\"guna 3\" ke baad numbers 3.000 aur 3.030 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"3","tone":"good"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,0,0,0],"range":[0,32],"tones":["second","good","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"3.000"},{"label":"Last stretch, times","value":"3.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"minus 1\" the numbers are 2.000 and 2.030: the gap is 0.0300.","hi-Latn":"\"minus 1\" ke baad numbers 2.000 aur 2.030 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"3","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"2","tone":"good"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,0,0],"range":[0,32],"tones":["second","second","good","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"2.000"},{"label":"Last stretch, times","value":"1.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"square\" the numbers are 4.000 and 4.121: the gap is 0.1209.","hi-Latn":"\"square\" ke baad numbers 4.000 aur 4.121 hain: doori 0.1209 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"3","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"2","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"4","tone":"good"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,12.09,0],"range":[0,32],"tones":["second","second","second","good","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"4.000"},{"label":"Last stretch, times","value":"4.03","tone":"second"},{"label":"Gap in starting gaps","value":"12.09","tone":"good"}]},{"caption":{"en":"After \"log\" the numbers are 1.386 and 1.416: the gap is 0.0298.","hi-Latn":"\"log\" ke baad numbers 1.386 aur 1.416 hain: doori 0.0298 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"3","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"2","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"4","tone":"main"},{"id":"v4","x":0.94,"y":0.5,"text":"1.386","tone":"good"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"main"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,12.09,2.978],"range":[0,32],"tones":["second","second","second","second","good"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"1.386"},{"label":"Last stretch, times","value":"0.25","tone":"second"},{"label":"Gap in starting gaps","value":"2.98","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two numbers start at 1.50 and 1.51, a gap of 0.01.","hi-Latn":"Do numbers 1.50 aur 1.51 se shuru hote hain, doori 0.01."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1.5","tone":"good"},{"id":"v1","x":0.28,"y":0.5,"text":"?","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"mute"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,0,0,0,0],"range":[0,32],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"1.500"},{"label":"Last stretch, times","value":"-","tone":"second"},{"label":"Gap in starting gaps","value":"1.00","tone":"good"}]},{"caption":{"en":"After \"times 3\" the numbers are 4.500 and 4.530: the gap is 0.0300.","hi-Latn":"\"guna 3\" ke baad numbers 4.500 aur 4.530 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"4.5","tone":"good"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,0,0,0],"range":[0,32],"tones":["second","good","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"4.500"},{"label":"Last stretch, times","value":"3.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"minus 1\" the numbers are 3.500 and 3.530: the gap is 0.0300.","hi-Latn":"\"minus 1\" ke baad numbers 3.500 aur 3.530 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"4.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"3.5","tone":"good"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,0,0],"range":[0,32],"tones":["second","second","good","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"3.500"},{"label":"Last stretch, times","value":"1.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"square\" the numbers are 12.250 and 12.461: the gap is 0.2109.","hi-Latn":"\"square\" ke baad numbers 12.250 aur 12.461 hain: doori 0.2109 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"4.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"3.5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"12.25","tone":"good"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,21.09,0],"range":[0,32],"tones":["second","second","second","good","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"12.250"},{"label":"Last stretch, times","value":"7.03","tone":"second"},{"label":"Gap in starting gaps","value":"21.09","tone":"good"}]},{"caption":{"en":"After \"log\" the numbers are 2.506 and 2.523: the gap is 0.0171.","hi-Latn":"\"log\" ke baad numbers 2.506 aur 2.523 hain: doori 0.0171 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"1.5","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"4.5","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"3.5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"12.25","tone":"main"},{"id":"v4","x":0.94,"y":0.5,"text":"2.506","tone":"good"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"main"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,21.09,1.707],"range":[0,32],"tones":["second","second","second","second","good"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"2.506"},{"label":"Last stretch, times","value":"0.08","tone":"second"},{"label":"Gap in starting gaps","value":"1.71","tone":"good"}]}]},{"frames":[{"caption":{"en":"Two numbers start at 2.00 and 2.01, a gap of 0.01.","hi-Latn":"Do numbers 2.00 aur 2.01 se shuru hote hain, doori 0.01."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"2","tone":"good"},{"id":"v1","x":0.28,"y":0.5,"text":"?","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"mute"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,0,0,0,0],"range":[0,32],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"2.000"},{"label":"Last stretch, times","value":"-","tone":"second"},{"label":"Gap in starting gaps","value":"1.00","tone":"good"}]},{"caption":{"en":"After \"times 3\" the numbers are 6.000 and 6.030: the gap is 0.0300.","hi-Latn":"\"guna 3\" ke baad numbers 6.000 aur 6.030 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"2","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"6","tone":"good"},{"id":"v2","x":0.5,"y":0.5,"text":"?","tone":"mute"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,0,0,0],"range":[0,32],"tones":["second","good","mute","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"6.000"},{"label":"Last stretch, times","value":"3.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"minus 1\" the numbers are 5.000 and 5.030: the gap is 0.0300.","hi-Latn":"\"minus 1\" ke baad numbers 5.000 aur 5.030 hain: doori 0.0300 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"2","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"6","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"5","tone":"good"},{"id":"v3","x":0.72,"y":0.5,"text":"?","tone":"mute"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,0,0],"range":[0,32],"tones":["second","second","good","mute","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"5.000"},{"label":"Last stretch, times","value":"1.00","tone":"second"},{"label":"Gap in starting gaps","value":"3.00","tone":"good"}]},{"caption":{"en":"After \"square\" the numbers are 25.000 and 25.301: the gap is 0.3009.","hi-Latn":"\"square\" ke baad numbers 25.000 aur 25.301 hain: doori 0.3009 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"2","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"6","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"25","tone":"good"},{"id":"v4","x":0.94,"y":0.5,"text":"?","tone":"mute"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"mute"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,30.09,0],"range":[0,32],"tones":["second","second","second","good","mute"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"25.000"},{"label":"Last stretch, times","value":"10.03","tone":"second"},{"label":"Gap in starting gaps","value":"30.09","tone":"good"}]},{"caption":{"en":"After \"log\" the numbers are 3.219 and 3.231: the gap is 0.0120.","hi-Latn":"\"log\" ke baad numbers 3.219 aur 3.231 hain: doori 0.0120 hai."},"panels":[{"type":"net","nodes":[{"id":"v0","x":0.06,"y":0.5,"text":"2","tone":"main"},{"id":"v1","x":0.28,"y":0.5,"text":"6","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"5","tone":"main"},{"id":"v3","x":0.72,"y":0.5,"text":"25","tone":"main"},{"id":"v4","x":0.94,"y":0.5,"text":"3.219","tone":"good"}],"edges":[{"from":"v0","to":"v1","text":"times 3","tone":"main"},{"from":"v1","to":"v2","text":"minus 1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"v4","text":"log","tone":"main"}],"title":{"en":"The first number on its way","hi-Latn":"Pehla number raaste mein"}},{"type":"bars","names":["start","times 3","minus 1","square","log"],"values":[1,3,3,30.09,1.196],"range":[0,32],"tones":["second","second","second","second","good"],"title":{"en":"Gap now, counted in starting gaps","hi-Latn":"Ab ki doori, shuru ki doori mein gini"}}],"readouts":[{"label":"Value","value":"3.219"},{"label":"Last stretch, times","value":"0.04","tone":"second"},{"label":"Gap in starting gaps","value":"1.20","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a slope travel through functions placed one inside another?",
+    "back": "Each function stretches a small push by its own slope, taken at the number that enters it. Multiply all these slopes."
+  },
+  "related": [
+    "ml-growing-rectangle-wrong-slopes",
+    "ml-hill-road-crests-dips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Machines ki line mein value aur slope",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k m` wali line se shuru hota hai. Phir `k` lines aati hain, har ek mein machine ka naam aur uska number `c`. Case ki aakhri line mein `x` ki `m` values hain.",
+      "output_format": "Har case ke liye do lines: `m` jawab, phir `m` slopes, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 12`\n- `1 ≤ m ≤ 10000, the sum of m over all cases ≤ 10000`\n- `-1000 ≤ x, c ≤ 1000, at most 3 decimals`\n- `log only gets numbers of at least 0.001`\n- `every value and every slope on the way lies between -1000000 and 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Machine na ho to jawab x hi hai aur har slope 1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`x` ko thoda sa aage dhakelo. Pehli machine ke baad wo dhakka kitna bada hai? Doosri ke baad?",
+        "Har machine dhakke ko apni slope se kheenchti hai, us number par jo usme aata hai. Ye khinchav aapas mein guna hote hain.",
+        "Do arrays rakho, value aur ab tak ki slope (shuru 1 se). Har machine par pehle slope ko current value par machine ki slope se guna karo, phir value badlo. Power 0 ko alag se dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "x ko chhote se imaginary hisse ke saath line se guzaro, ek baar mein ek number; bahar aaya imaginary hissa, us chhote hisse se bhaag dekar, slope hai, bina kisi slope formula ke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Value aur ab tak ki slope ko saath le chalo; har machine slope ko apni slope se guna karti hai, us value par jo usme aati hai, poore array par ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x = 1 par values 2, 3, 9 hain. Chhota dhakka 2 se, 1 se, aur square mein 2·3 = 6 se khinchta hai: kul 12. x = -2 par square ko -3 milta hai, isliye uski slope -6 aur kul -12 hai."
+            },
+            {
+              "explanation": "Case 1: log 2 = 0.693147, guna 3 = 2.079442, aur slope 1/2 guna 3 hai. Case 2 mein koi machine nahi, isliye x jaisa gaya waisa hi nikla, slope 1 ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line mein chaar machines: guna 3, minus 1, square, log. Do numbers jo shuru mein 0.01 door hain, unse guzarte hain. Bars dikhate hain ki har machine ke baad wo kitne door hain. Shuru ka number chuno aur Play dabao."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek ke andar ek rakhe functions se slope kaise guzarti hai?",
+        "back": "Har function chhote dhakke ko apni slope se kheenchta hai, us number par jo usme aata hai. In sab slopes ko guna karo."
+      }
+    }
+  }
+}

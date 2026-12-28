@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-jump-ahead-from-derivatives",
+  "version": 1,
+  "title": "Guess the next place from one moment",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "numpy",
+      "derivatives",
+      "taylor"
+    ],
+    "patterns": [
+      "taylor-series",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the Taylor polynomial taken one order at a time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "What a derivative is",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `K`, `d`, `truth` and `tol`; then the `K+1` numbers $f_0$ to $f_K$.",
+  "output_format": "For every case two lines: the smallest close order or `-1`; then the `K+1` guesses with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ K ≤ 40`\n- `-5 ≤ d ≤ 5`\n- `every derivative and truth lies between -1000000 and 1000000`\n- `0.00001 ≤ tol ≤ 1000`\n- `no guess has a distance from truth within 0.000001 of tol, so rounding never decides`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "d",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "truth",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.00001"
+    },
+    {
+      "name": "f",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With K = 0 there is one guess, the last known place.",
+    "no_answer": "Return -1 as the order when no guess is close enough.",
+    "ties": "The smallest order counts, even if a later guess is farther away again.",
+    "floating": "Guesses are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-division.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain powers of d without dividing, which is right only up to order 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-factorial-in-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Builds the products 1·2·3·… as int64, which overflow from 21 on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-close-order-becomes-zero.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the first true entry without checking that there is one, so \"never close\" is reported as order 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-too-large-counts.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the size of the difference, so every guess that is far below the truth counts as close."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0.50 1.648721 0.01000\n1 1 1 1\n",
+          "expected": "3\n1.000000000 1.500000000 1.625000000 1.645833333\n",
+          "explanation": "The pieces are 1, 0.5, 0.25/2 = 0.125 and 0.125/6 = 0.020833. The errors are 0.6487, 0.1487, 0.0237 and 0.0029, so order 3 is the first within 0.01."
+        },
+        {
+          "input": "2\n2 -1.00 0.0 0.50000\n2 3 -4\n0 2.00 5.2 0.30000\n5\n",
+          "expected": "-1\n2.000000000 -1.000000000 -3.000000000\n0\n5.000000000\n",
+          "explanation": "Case 1 looks back: 2, then 2 − 3 = −1, then −1 − 4/2 = −3. None is within 0.5 of 0. In case 2 the only guess, 5, is 0.2 away, so order 0 is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1.00 10 1.00000\n4\n",
+          "note": "only the place, far away"
+        },
+        {
+          "input": "1\n1 2.00 11 0.00001\n5 3\n",
+          "note": "place and speed, the speed hits it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n40 -5.00 0.00673795 0.00100\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "the most orders and the longest jump back"
+        },
+        {
+          "input": "1\n4 5.00 -1000000 1000.00000\n1000000 -1000000 1000000 -1000000 1000000\n",
+          "note": "largest derivatives, both signs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.00 7 0.50000\n7 100 -100 100\n",
+          "note": "no time passes, every guess is the same"
+        },
+        {
+          "input": "1\n3 1.00 5 0.10000\n3 2 8 -24\n",
+          "note": "close at order 1, far again at order 2, close at order 3"
+        },
+        {
+          "input": "1\n5 -2.00 -3.2 0.01000\n0 0 0 0 0 12\n",
+          "note": "all derivatives 0 but one"
+        },
+        {
+          "input": "1\n3 1.00 100 0.50000\n1 1 1 1\n",
+          "note": "always too low, never close"
+        },
+        {
+          "input": "1\n24 5.00 -0.95892427 0.00001\n0 1 0 -1 0 1 0 -1 0 1 0 -1 0 1 0 -1 0 1 0 -1 0 1 0 -1 0\n",
+          "note": "24 orders, the last ones matter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "still"
+        ],
+        [
+          14,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          30,
+          "deep"
+        ],
+        [
+          16,
+          60,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          40,
+          "full"
+        ],
+        [
+          22,
+          60,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          40,
+          "still"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The guess of order k is the guess of order k − 1 plus one new piece. What must that piece be so that its k-th derivative is $f_k$?",
+    "Take the derivative of $d^k$ again and again: after k times it is 1·2·3·…·k. So the new piece is $f_k$ times $d^k$ divided by that product.",
+    "Each weight $d^k / k!$ is the one before it times d/k. Build the weights that way, multiply by `derivs` and take a running sum. Check that some guess is close before asking for the first one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^2)",
+      "space": "O(K)",
+      "summary": "For every order work from the innermost bracket outwards with exact fractions: add a derivative, multiply by d, divide by the order, and start again for the next order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K)",
+      "space": "O(K)",
+      "summary": "Build each weight from the last one as d/k times it, multiply by the derivatives and take the running sum; every partial sum is one guess."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A wavy curve and the guess made from its value and derivatives at x = 1. Press Play to add one derivative at a time: the guess follows the curve farther and farther. Pick how far to jump and watch the error bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"d","kind":"choice","label":{"en":"Jump d","hi-Latn":"Kood d"},"values":["-1.5","0.8","2"],"start":1}],"marks":[{"type":"line","points":[[-2,-0.9093],[-1.9,-0.9463],[-1.8,-0.9738],[-1.7,-0.9917],[-1.6,-0.9996],[-1.5,-0.9975],[-1.4,-0.9854],[-1.3,-0.9636],[-1.2,-0.932],[-1.1,-0.8912],[-1,-0.8415],[-0.9,-0.7833],[-0.8,-0.7174],[-0.7,-0.6442],[-0.6,-0.5646],[-0.5,-0.4794],[-0.4,-0.3894],[-0.3,-0.2955],[-0.2,-0.1987],[-0.1,-0.09983],[0,0],[0.1,0.09983],[0.2,0.1987],[0.3,0.2955],[0.4,0.3894],[0.5,0.4794],[0.6,0.5646],[0.7,0.6442],[0.8,0.7174],[0.9,0.7833],[1,0.8415],[1.1,0.8912],[1.2,0.932],[1.3,0.9636],[1.4,0.9854],[1.5,0.9975],[1.6,0.9996],[1.7,0.9917],[1.8,0.9738],[1.9,0.9463],[2,0.9093],[2.1,0.8632],[2.2,0.8085],[2.3,0.7457],[2.4,0.6755],[2.5,0.5985],[2.6,0.5155],[2.7,0.4274],[2.8,0.335],[2.9,0.2392],[3,0.1411],[3.1,0.04158],[3.2,-0.05837],[3.3,-0.1577],[3.4,-0.2555],[3.5,-0.3508],[3.6,-0.4425],[3.7,-0.5298],[3.8,-0.6119],[3.9,-0.6878],[4,-0.7568],[4.1,-0.8183],[4.2,-0.8716],[4.3,-0.9162],[4.4,-0.9516],[4.5,-0.9775],[4.6,-0.9937],[4.7,-0.9999],[4.8,-0.9962],[4.9,-0.9825],[5,-0.9589]],"tone":"mute"},{"type":"line","points":[[-2,0.8415],[-1.9,0.8415],[-1.8,0.8415],[-1.7,0.8415],[-1.6,0.8415],[-1.5,0.8415],[-1.4,0.8415],[-1.3,0.8415],[-1.2,0.8415],[-1.1,0.8415],[-1,0.8415],[-0.9,0.8415],[-0.8,0.8415],[-0.7,0.8415],[-0.6,0.8415],[-0.5,0.8415],[-0.4,0.8415],[-0.3,0.8415],[-0.2,0.8415],[-0.1,0.8415],[0,0.8415],[0.1,0.8415],[0.2,0.8415],[0.3,0.8415],[0.4,0.8415],[0.5,0.8415],[0.6,0.8415],[0.7,0.8415],[0.8,0.8415],[0.9,0.8415],[1,0.8415],[1.1,0.8415],[1.2,0.8415],[1.3,0.8415],[1.4,0.8415],[1.5,0.8415],[1.6,0.8415],[1.7,0.8415],[1.8,0.8415],[1.9,0.8415],[2,0.8415],[2.1,0.8415],[2.2,0.8415],[2.3,0.8415],[2.4,0.8415],[2.5,0.8415],[2.6,0.8415],[2.7,0.8415],[2.8,0.8415],[2.9,0.8415],[3,0.8415],[3.1,0.8415],[3.2,0.8415],[3.3,0.8415],[3.4,0.8415],[3.5,0.8415],[3.6,0.8415],[3.7,0.8415],[3.8,0.8415],[3.9,0.8415],[4,0.8415],[4.1,0.8415],[4.2,0.8415],[4.3,0.8415],[4.4,0.8415],[4.5,0.8415],[4.6,0.8415],[4.7,0.8415],[4.8,0.8415],[4.9,0.8415],[5,0.8415]],"tone":"main","dashed":true},{"type":"dots","points":[[1,0.8415]],"tone":"second","big":true},{"type":"dots","points":[[-0.5,-0.4794]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,0.8415]],"tone":"bad"},{"type":"dots","points":[[-0.5,0.8415]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-2,-0.7794],[-1.9,-0.7254],[-1.8,-0.6714],[-1.7,-0.6173],[-1.6,-0.5633],[-1.5,-0.5093],[-1.4,-0.4553],[-1.3,-0.4012],[-1.2,-0.3472],[-1.1,-0.2932],[-1,-0.2391],[-0.9,-0.1851],[-0.8,-0.1311],[-0.7,-0.07704],[-0.6,-0.02301],[-0.5,0.03102],[-0.4,0.08505],[-0.3,0.1391],[-0.2,0.1931],[-0.1,0.2471],[0,0.3012],[0.1,0.3552],[0.2,0.4092],[0.3,0.4633],[0.4,0.5173],[0.5,0.5713],[0.6,0.6254],[0.7,0.6794],[0.8,0.7334],[0.9,0.7874],[1,0.8415],[1.1,0.8955],[1.2,0.9495],[1.3,1.004],[1.4,1.058],[1.5,1.112],[1.6,1.166],[1.7,1.22],[1.8,1.274],[1.9,1.328],[2,1.382],[2.1,1.436],[2.2,1.49],[2.3,1.544],[2.4,1.598],[2.5,1.652],[2.6,1.706],[2.7,1.76],[2.8,1.814],[2.9,1.868],[3,1.922],[3.1,1.976],[3.2,2.03],[3.3,2.084],[3.4,2.138],[3.5,2.192],[3.6,2.246],[3.7,2.3],[3.8,2.354]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,0.03102]],"tone":"bad"},{"type":"dots","points":[[-0.5,0.03102]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-1.2,-2.384],[-1.1,-2.149],[-1,-1.922],[-0.9,-1.704],[-0.8,-1.494],[-0.7,-1.293],[-0.6,-1.1],[-0.5,-0.9156],[-0.4,-0.7396],[-0.3,-0.572],[-0.2,-0.4128],[-0.1,-0.262],[0,-0.1196],[0.1,0.0144],[0.2,0.14],[0.3,0.2571],[0.4,0.3658],[0.5,0.4661],[0.6,0.558],[0.7,0.6415],[0.8,0.7166],[0.9,0.7832],[1,0.8415],[1.1,0.8913],[1.2,0.9327],[1.3,0.9657],[1.4,0.9903],[1.5,1.006],[1.6,1.014],[1.7,1.014],[1.8,1.004],[1.9,0.9869],[2,0.961],[2.1,0.9267],[2.2,0.884],[2.3,0.8328],[2.4,0.7733],[2.5,0.7053],[2.6,0.6289],[2.7,0.5441],[2.8,0.4508],[2.9,0.3492],[3,0.2391],[3.1,0.1207],[3.2,-0.006224],[3.3,-0.1415],[3.4,-0.2852],[3.5,-0.4374],[3.6,-0.5979],[3.7,-0.7669],[3.8,-0.9442],[3.9,-1.13],[4,-1.324],[4.1,-1.527],[4.2,-1.738],[4.3,-1.957],[4.4,-2.185]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,-0.9156]],"tone":"bad"},{"type":"dots","points":[[-0.5,-0.9156]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-2,-2.135],[-1.9,-2.068],[-1.8,-1.993],[-1.7,-1.912],[-1.6,-1.825],[-1.5,-1.732],[-1.4,-1.634],[-1.3,-1.531],[-1.2,-1.425],[-1.1,-1.315],[-1,-1.202],[-0.9,-1.086],[-0.8,-0.9691],[-0.7,-0.8506],[-0.6,-0.7312],[-0.5,-0.6117],[-0.4,-0.4925],[-0.3,-0.3741],[-0.2,-0.2571],[-0.1,-0.1421],[0,-0.02952],[0.1,0.08005],[0.2,0.1861],[0.3,0.288],[0.4,0.3853],[0.5,0.4774],[0.6,0.5638],[0.7,0.6439],[0.8,0.7173],[0.9,0.7833],[1,0.8415],[1.1,0.8912],[1.2,0.932],[1.3,0.9633],[1.4,0.9845],[1.5,0.9952],[1.6,0.9947],[1.7,0.9826],[1.8,0.9583],[1.9,0.9213],[2,0.871],[2.1,0.8069],[2.2,0.7284],[2.3,0.635],[2.4,0.5262],[2.5,0.4013],[2.6,0.26],[2.7,0.1016],[2.8,-0.07434],[2.9,-0.2685],[3,-0.4813],[3.1,-0.7133],[3.2,-0.9651],[3.3,-1.237],[3.4,-1.53],[3.5,-1.844],[3.6,-2.181]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,-0.6117]],"tone":"bad"},{"type":"dots","points":[[-0.5,-0.6117]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-2,0.7053],[-1.9,0.4123],[-1.8,0.1619],[-1.7,-0.04874],[-1.6,-0.2225],[-1.5,-0.3623],[-1.4,-0.4706],[-1.3,-0.5501],[-1.2,-0.6034],[-1.1,-0.6328],[-1,-0.6407],[-0.9,-0.6294],[-0.8,-0.601],[-0.7,-0.5577],[-0.6,-0.5015],[-0.5,-0.4342],[-0.4,-0.3578],[-0.3,-0.274],[-0.2,-0.1844],[-0.1,-0.09076],[0,0.005545],[0.1,0.1031],[0.2,0.2004],[0.3,0.2964],[0.4,0.3898],[0.5,0.4796],[0.6,0.5647],[0.7,0.6442],[0.8,0.7174],[0.9,0.7833],[1,0.8415],[1.1,0.8912],[1.2,0.932],[1.3,0.9635],[1.4,0.9854],[1.5,0.9974],[1.6,0.9993],[1.7,0.9911],[1.8,0.9727],[1.9,0.9443],[2,0.906],[2.1,0.8582],[2.2,0.8011],[2.3,0.7351],[2.4,0.6608],[2.5,0.5788],[2.6,0.4898],[2.7,0.3945],[2.8,0.2937],[2.9,0.1885],[3,0.07971],[3.1,-0.03142],[3.2,-0.1437],[3.3,-0.256],[3.4,-0.3668],[3.5,-0.4748],[3.6,-0.5784],[3.7,-0.676],[3.8,-0.766],[3.9,-0.8465],[4,-0.9156],[4.1,-0.9716],[4.2,-1.012],[4.3,-1.035],[4.4,-1.039],[4.5,-1.021],[4.6,-0.9786],[4.7,-0.9096],[4.8,-0.8113],[4.9,-0.6812],[5,-0.5166]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,-0.4342]],"tone":"bad"},{"type":"dots","points":[[-0.5,-0.4342]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-2,-0.3888],[-1.9,-0.5113],[-1.8,-0.613],[-1.7,-0.6948],[-1.6,-0.7575],[-1.5,-0.802],[-1.4,-0.8291],[-1.3,-0.8399],[-1.2,-0.8354],[-1.1,-0.8167],[-1,-0.7848],[-0.9,-0.7409],[-0.8,-0.6861],[-0.7,-0.6216],[-0.6,-0.5487],[-0.5,-0.4684],[-0.4,-0.382],[-0.3,-0.2907],[-0.2,-0.1956],[-0.1,-0.09801],[0,0.001042],[0.1,0.1004],[0.2,0.1989],[0.3,0.2956],[0.4,0.3895],[0.5,0.4794],[0.6,0.5646],[0.7,0.6442],[0.8,0.7174],[0.9,0.7833],[1,0.8415],[1.1,0.8912],[1.2,0.932],[1.3,0.9636],[1.4,0.9855],[1.5,0.9975],[1.6,0.9996],[1.7,0.9918],[1.8,0.9742],[1.9,0.947],[2,0.9106],[2.1,0.8654],[2.2,0.8123],[2.3,0.7518],[2.4,0.6851],[2.5,0.613],[2.6,0.537],[2.7,0.4584],[2.8,0.3788],[2.9,0.2999],[3,0.2238],[3.1,0.1525],[3.2,0.08829],[3.3,0.03379],[3.4,-0.008328],[3.5,-0.03513],[3.6,-0.04346],[3.7,-0.02997],[3.8,0.008929],[3.9,0.07706],[4,0.1785],[4.1,0.3175],[4.2,0.4986],[4.3,0.7266],[4.4,1.007],[4.5,1.344],[4.6,1.744],[4.7,2.213]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,-0.4684]],"tone":"bad"},{"type":"dots","points":[[-0.5,-0.4684]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[-2,-1.241],[-1.9,-1.206],[-1.8,-1.176],[-1.7,-1.148],[-1.6,-1.119],[-1.5,-1.087],[-1.4,-1.052],[-1.3,-1.013],[-1.2,-0.9679],[-1.1,-0.9169],[-1,-0.8596],[-0.9,-0.7959],[-0.8,-0.7259],[-0.7,-0.6499],[-0.6,-0.5683],[-0.5,-0.4817],[-0.4,-0.3908],[-0.3,-0.2963],[-0.2,-0.1991],[-0.1,-0.1001],[0,-0.0001264],[0.1,0.09977],[0.2,0.1986],[0.3,0.2955],[0.4,0.3894],[0.5,0.4794],[0.6,0.5646],[0.7,0.6442],[0.8,0.7174],[0.9,0.7833],[1,0.8415],[1.1,0.8912],[1.2,0.932],[1.3,0.9636],[1.4,0.9854],[1.5,0.9975],[1.6,0.9996],[1.7,0.9917],[1.8,0.9739],[1.9,0.9463],[2,0.9094],[2.1,0.8634],[2.2,0.8088],[2.3,0.7462],[2.4,0.6763],[2.5,0.5997],[2.6,0.5174],[2.7,0.4302],[2.8,0.339],[2.9,0.245],[3,0.149],[3.1,0.05223],[3.2,-0.04421],[3.3,-0.1392],[3.4,-0.2317],[3.5,-0.3205],[3.6,-0.4045],[3.7,-0.4828],[3.8,-0.5543],[3.9,-0.6181],[4,-0.6735],[4.1,-0.7198],[4.2,-0.7563],[4.3,-0.7828],[4.4,-0.7989],[4.5,-0.8046],[4.6,-0.8001],[4.7,-0.7859],[4.8,-0.7626],[4.9,-0.7312],[5,-0.6931]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-0.5,-0.4794,-0.5,-0.4817]],"tone":"bad"},{"type":"dots","points":[[-0.5,-0.4817]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.8,0.9738]],"tone":"good","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,0.8415]],"tone":"bad"},{"type":"dots","points":[[1.8,0.8415]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,1.274]],"tone":"bad"},{"type":"dots","points":[[1.8,1.274]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,1.004]],"tone":"bad"},{"type":"dots","points":[[1.8,1.004]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,0.9583]],"tone":"bad"},{"type":"dots","points":[[1.8,0.9583]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,0.9727]],"tone":"bad"},{"type":"dots","points":[[1.8,0.9727]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,0.9742]],"tone":"bad"},{"type":"dots","points":[[1.8,0.9742]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.8,0.9738,1.8,0.9739]],"tone":"bad"},{"type":"dots","points":[[1.8,0.9739]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,0.1411]],"tone":"good","big":true},{"type":"segments","pairs":[[3,0.1411,3,0.8415]],"tone":"bad"},{"type":"dots","points":[[3,0.8415]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,1.922]],"tone":"bad"},{"type":"dots","points":[[3,1.922]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,0.2391]],"tone":"bad"},{"type":"dots","points":[[3,0.2391]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,-0.4813]],"tone":"bad"},{"type":"dots","points":[[3,-0.4813]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,0.07971]],"tone":"bad"},{"type":"dots","points":[[3,0.07971]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,0.2238]],"tone":"bad"},{"type":"dots","points":[[3,0.2238]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,0.1411,3,0.149]],"tone":"bad"},{"type":"dots","points":[[3,0.149]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Order 0 says 0.8415 at x = -0.5. The curve is at -0.4794: error 1.3209.","hi-Latn":"Order 0 kehta hai 0.8415, x = -0.5 par. Curve -0.4794 par hai: error 1.3209."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,1,2,3,4,5],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0,0,0,0,0,0],"range":[0,1.453],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"0"},{"label":"Guess","value":"0.8415","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"1.3209","tone":"bad"}]},{"caption":{"en":"Order 1 says 0.0310 at x = -0.5. The curve is at -0.4794: error 0.5104.","hi-Latn":"Order 1 kehta hai 0.0310, x = -0.5 par. Curve -0.4794 par hai: error 0.5104."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,6,2,3,7,8],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0,0,0,0,0],"range":[0,1.453],"tones":["mute","bad","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"1"},{"label":"Guess","value":"0.0310","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.5104","tone":"bad"}]},{"caption":{"en":"Order 2 says -0.9156 at x = -0.5. The curve is at -0.4794: error 0.4362.","hi-Latn":"Order 2 kehta hai -0.9156, x = -0.5 par. Curve -0.4794 par hai: error 0.4362."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,9,2,3,10,11],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0.4362,0,0,0,0],"range":[0,1.453],"tones":["mute","mute","bad","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"2"},{"label":"Guess","value":"-0.9156","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.4362","tone":"bad"}]},{"caption":{"en":"Order 3 says -0.6117 at x = -0.5. The curve is at -0.4794: error 0.1323.","hi-Latn":"Order 3 kehta hai -0.6117, x = -0.5 par. Curve -0.4794 par hai: error 0.1323."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,12,2,3,13,14],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0.4362,0.1323,0,0,0],"range":[0,1.453],"tones":["mute","mute","mute","bad","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"3"},{"label":"Guess","value":"-0.6117","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.1323","tone":"bad"}]},{"caption":{"en":"Order 4 says -0.4342 at x = -0.5. The curve is at -0.4794: error 0.0452.","hi-Latn":"Order 4 kehta hai -0.4342, x = -0.5 par. Curve -0.4794 par hai: error 0.0452."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,15,2,3,16,17],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0.4362,0.1323,0.04521,0,0],"range":[0,1.453],"tones":["mute","mute","mute","mute","bad","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"4"},{"label":"Guess","value":"-0.4342","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.0452","tone":"bad"}]},{"caption":{"en":"Order 5 says -0.4684 at x = -0.5. The curve is at -0.4794: error 0.0110.","hi-Latn":"Order 5 kehta hai -0.4684, x = -0.5 par. Curve -0.4794 par hai: error 0.0110."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,18,2,3,19,20],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0.4362,0.1323,0.04521,0.01102,0],"range":[0,1.453],"tones":["mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"5"},{"label":"Guess","value":"-0.4684","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.0110","tone":"bad"}]},{"caption":{"en":"Order 6 says -0.4817 at x = -0.5. The curve is at -0.4794: error 0.0023.","hi-Latn":"Order 6 kehta hai -0.4817, x = -0.5 par. Curve -0.4794 par hai: error 0.0023."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,21,2,3,22,23],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.321,0.5104,0.4362,0.1323,0.04521,0.01102,0.002297],"range":[0,1.453],"tones":["mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"6"},{"label":"Guess","value":"-0.4817","tone":"main"},{"label":"Curve","value":"-0.4794","tone":"good"},{"label":"Error","value":"0.0023","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Order 0 says 0.8415 at x = 1.8. The curve is at 0.9738: error 0.1324.","hi-Latn":"Order 0 kehta hai 0.8415, x = 1.8 par. Curve 0.9738 par hai: error 0.1324."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,1,2,24,25,26],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0,0,0,0,0,0],"range":[0,0.3299],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"0"},{"label":"Guess","value":"0.8415","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.1324","tone":"bad"}]},{"caption":{"en":"Order 1 says 1.2737 at x = 1.8. The curve is at 0.9738: error 0.2999.","hi-Latn":"Order 1 kehta hai 1.2737, x = 1.8 par. Curve 0.9738 par hai: error 0.2999."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,6,2,24,27,28],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0,0,0,0,0],"range":[0,0.3299],"tones":["mute","bad","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"1"},{"label":"Guess","value":"1.2737","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.2999","tone":"bad"}]},{"caption":{"en":"Order 2 says 1.0044 at x = 1.8. The curve is at 0.9738: error 0.0306.","hi-Latn":"Order 2 kehta hai 1.0044, x = 1.8 par. Curve 0.9738 par hai: error 0.0306."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,9,2,24,29,30],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0.03059,0,0,0,0],"range":[0,0.3299],"tones":["mute","mute","bad","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"2"},{"label":"Guess","value":"1.0044","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.0306","tone":"bad"}]},{"caption":{"en":"Order 3 says 0.9583 at x = 1.8. The curve is at 0.9738: error 0.0155.","hi-Latn":"Order 3 kehta hai 0.9583, x = 1.8 par. Curve 0.9738 par hai: error 0.0155."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,12,2,24,31,32],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0.03059,0.01551,0,0,0],"range":[0,0.3299],"tones":["mute","mute","mute","bad","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"3"},{"label":"Guess","value":"0.9583","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.0155","tone":"bad"}]},{"caption":{"en":"Order 4 says 0.9727 at x = 1.8. The curve is at 0.9738: error 0.0012.","hi-Latn":"Order 4 kehta hai 0.9727, x = 1.8 par. Curve 0.9738 par hai: error 0.0012."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,15,2,24,33,34],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0.03059,0.01551,0.00115,0,0],"range":[0,0.3299],"tones":["mute","mute","mute","mute","bad","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"4"},{"label":"Guess","value":"0.9727","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.0012","tone":"bad"}]},{"caption":{"en":"Order 5 says 0.9742 at x = 1.8. The curve is at 0.9738: error 0.0003.","hi-Latn":"Order 5 kehta hai 0.9742, x = 1.8 par. Curve 0.9738 par hai: error 0.0003."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,18,2,24,35,36],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0.03059,0.01551,0.00115,0.0003252,0],"range":[0,0.3299],"tones":["mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"5"},{"label":"Guess","value":"0.9742","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.0003","tone":"bad"}]},{"caption":{"en":"Order 6 says 0.9739 at x = 1.8. The curve is at 0.9738: error 0.0000.","hi-Latn":"Order 6 kehta hai 0.9739, x = 1.8 par. Curve 0.9738 par hai: error 0.0000."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,21,2,24,37,38],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1324,0.2999,0.03059,0.01551,0.00115,0.0003252,0.00001881],"range":[0,0.3299],"tones":["mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"6"},{"label":"Guess","value":"0.9739","tone":"main"},{"label":"Curve","value":"0.9738","tone":"good"},{"label":"Error","value":"0.0000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Order 0 says 0.8415 at x = 3.0. The curve is at 0.1411: error 0.7004.","hi-Latn":"Order 0 kehta hai 0.8415, x = 3.0 par. Curve 0.1411 par hai: error 0.7004."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,1,2,39,40,41],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,0,0,0,0,0,0],"range":[0,1.959],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"0"},{"label":"Guess","value":"0.8415","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.7004","tone":"bad"}]},{"caption":{"en":"Order 1 says 1.9221 at x = 3.0. The curve is at 0.1411: error 1.7810.","hi-Latn":"Order 1 kehta hai 1.9221, x = 3.0 par. Curve 0.1411 par hai: error 1.7810."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,6,2,39,42,43],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0,0,0,0,0],"range":[0,1.959],"tones":["mute","bad","mute","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"1"},{"label":"Guess","value":"1.9221","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"1.7810","tone":"bad"}]},{"caption":{"en":"Order 2 says 0.2391 at x = 3.0. The curve is at 0.1411: error 0.0980.","hi-Latn":"Order 2 kehta hai 0.2391, x = 3.0 par. Curve 0.1411 par hai: error 0.0980."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,9,2,39,44,45],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0.09801,0,0,0,0],"range":[0,1.959],"tones":["mute","mute","bad","mute","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"2"},{"label":"Guess","value":"0.2391","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.0980","tone":"bad"}]},{"caption":{"en":"Order 3 says -0.4813 at x = 3.0. The curve is at 0.1411: error 0.6224.","hi-Latn":"Order 3 kehta hai -0.4813, x = 3.0 par. Curve 0.1411 par hai: error 0.6224."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,12,2,39,46,47],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0.09801,0.6224,0,0,0],"range":[0,1.959],"tones":["mute","mute","mute","bad","mute","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"3"},{"label":"Guess","value":"-0.4813","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.6224","tone":"bad"}]},{"caption":{"en":"Order 4 says 0.0797 at x = 3.0. The curve is at 0.1411: error 0.0614.","hi-Latn":"Order 4 kehta hai 0.0797, x = 3.0 par. Curve 0.1411 par hai: error 0.0614."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,15,2,39,48,49],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0.09801,0.6224,0.06141,0,0],"range":[0,1.959],"tones":["mute","mute","mute","mute","bad","mute","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"4"},{"label":"Guess","value":"0.0797","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.0614","tone":"bad"}]},{"caption":{"en":"Order 5 says 0.2238 at x = 3.0. The curve is at 0.1411: error 0.0827.","hi-Latn":"Order 5 kehta hai 0.2238, x = 3.0 par. Curve 0.1411 par hai: error 0.0827."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,18,2,39,50,51],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0.09801,0.6224,0.06141,0.08267,0],"range":[0,1.959],"tones":["mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"5"},{"label":"Guess","value":"0.2238","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.0827","tone":"bad"}]},{"caption":{"en":"Order 6 says 0.1490 at x = 3.0. The curve is at 0.1411: error 0.0079.","hi-Latn":"Order 6 kehta hai 0.1490, x = 3.0 par. Curve 0.1411 par hai: error 0.0079."},"panels":[{"type":"plot","x":[-2,5],"y":[-2.5,2.5],"marks":[0,21,2,39,52,53],"xLabel":"x","yLabel":"value"},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.7004,1.781,0.09801,0.6224,0.06141,0.08267,0.007874],"range":[0,1.959],"tones":["mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"Error of each order so far","hi-Latn":"Ab tak har order ka error"}}],"readouts":[{"label":"Order","value":"6"},{"label":"Guess","value":"0.1490","tone":"main"},{"label":"Curve","value":"0.1411","tone":"good"},{"label":"Error","value":"0.0079","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you guess f(x + d) when you know only f and its derivatives at x?",
+    "back": "Add the pieces (k-th derivative) times d to the power k, divided by k factorial. Each extra order corrects the last guess; small d needs few orders."
+  },
+  "related": [
+    "ml-hill-road-crests-dips",
+    "ml-best-gap-two-readings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek pal se agli jagah ka andaza",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `K`, `d`, `truth` aur `tol`; phir `K+1` numbers, $f_0$ se $f_K$.",
+      "output_format": "Har case ke liye do lines: sabse chhota paas wala order ya `-1`; phir `K+1` andaze 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ K ≤ 40`\n- `-5 ≤ d ≤ 5`\n- `every derivative and truth lies between -1000000 and 1000000`\n- `0.00001 ≤ tol ≤ 1000`\n- `no guess has a distance from truth within 0.000001 of tol, so rounding never decides`",
+      "statement_rules": {
+        "output_when_empty": "K = 0 par ek hi andaza hai, aakhri pata jagah.",
+        "no_answer": "Koi andaza paas na ho to order ki jagah -1 return karo.",
+        "ties": "Sabse chhota order hi ginte hain, chahe baad ka andaza phir door chala jaye.",
+        "floating": "Andaze 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Order k ka andaza yaani order k − 1 ka andaza plus ek naya hissa. Wo hissa kya ho ki uska k-th derivative $f_k$ bane?",
+        "$d^k$ ka derivative baar baar lo: k baar ke baad 1·2·3·…·k bachta hai. Isliye naya hissa $f_k$ guna $d^k$ hai, bata wo product.",
+        "Har weight $d^k / k!$ pichhle weight ka d/k guna hai. Weights aise hi banao, `derivs` se guna karo aur running sum lo. Pehla paas wala order maangne se pehle dekho ki koi paas hai bhi ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye sabse andar ke bracket se bahar ki taraf exact fractions se chalo: derivative jodo, d se guna karo, order se bhaag do, aur agle order ke liye phir shuru se karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har weight pichhle ko d/k se guna karke banao, derivatives se guna karo aur running sum lo; har partial sum ek andaza hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hisse 1, 0.5, 0.25/2 = 0.125 aur 0.125/6 = 0.020833 hain. Errors 0.6487, 0.1487, 0.0237 aur 0.0029 hain, isliye 0.01 ke andar pehla order 3 hai."
+            },
+            {
+              "explanation": "Case 1 peeche dekhta hai: 2, phir 2 − 3 = −1, phir −1 − 4/2 = −3. Koi 0 se 0.5 ke andar nahi. Case 2 mein ek hi andaza 5 hai, 0.2 door, isliye order 0 kaafi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek lehar jaisi curve aur x = 1 par uski value aur derivatives se bana andaza. Play dabao, har baar ek derivative judta hai: andaza curve ke saath aur door tak chalta hai. Kitna door koodna hai ye chuno aur error ke bars dekho."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf x par f aur uske derivatives pata hon to f(x + d) ka andaza kaise lagate hain?",
+        "back": "Hisse jodo: (k-th derivative) guna d ki power k, bata k factorial. Har naya order pichhle andaze ko sudhaarta hai; d chhota ho to kam orders kaafi hain."
+      }
+    }
+  }
+}
