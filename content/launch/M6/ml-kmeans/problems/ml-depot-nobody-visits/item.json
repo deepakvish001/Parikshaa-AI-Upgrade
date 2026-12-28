@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-depot-nobody-visits",
+  "version": 1,
+  "title": "The depot program that breaks on some maps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "debugging"
+    ],
+    "patterns": [
+      "find-the-bug",
+      "k-means-rounds"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the classic idea is the empty cluster in k-means.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d k rounds`, then `n` lines with the `d` coordinates of a stall, then `k` lines with the `d` coordinates of a depot.",
+  "output_format": "For every case `k` lines with the `d` coordinates of each depot, 6 decimals, then one line with the number of moves of step 3. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000, k ≤ 40, 1 ≤ d ≤ 3`\n- `1 ≤ rounds ≤ 10`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ coordinate of a stall ≤ 100, 0 ≤ coordinate of a depot ≤ 200, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall, one depot and one round.",
+    "ties": "Equal distances go to the smallest index, for depots and for stalls; closer than 1e-9 counts as equal.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-on-one-stall.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the counts but lets every empty depot of the round take the same farthest stall."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-depots-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts only up to the largest used depot index, so an empty depot at the end of the list is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-stays-home.py"
+      },
+      "expect": "WA",
+      "why": "Gets rid of the nan by leaving an empty depot where it was, which is not the rule and wastes the depot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-to-moved-depots.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distances again after the depots have moved, but the rule uses those from the start of the round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 1 2 1\n0\n1\n2\n9\n1\n50\n4 1 2 2\n0\n1\n2\n9\n1\n50\n",
+          "expected": "3.000000\n9.000000\n1\n1.000000\n9.000000\n1\n",
+          "explanation": "In round 1 all four stalls go to depot 0, which moves to the mean 3. Depot 1 has none, so it moves onto stall 3 with the largest squared distance 64. In the second case one more round gives depot 0 the stalls 0, 1, 2 and the mean 1."
+        },
+        {
+          "input": "1\n4 2 3 1\n0 0\n0 2\n10 0\n10 3\n5 1\n60 60\n70 70\n",
+          "expected": "5.000000 1.250000\n10.000000 3.000000\n0.000000 0.000000\n2\n",
+          "explanation": "All stalls go to depot 0 with squared distances 26, 26, 26, 29. Depot 1 takes stall 3. Depot 2 must take another stall; three are tied at 26 and stall 0 is the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 3\n7\n0\n",
+          "note": "one stall, one depot"
+        },
+        {
+          "input": "1\n2 1 2 2\n4\n6\n5\n100\n",
+          "note": "two stalls, the second depot is empty at first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2 10\n100 100 100\n0 0 0\n100 0 100\n0 100 0\n200 200 200\n200 200 200\n",
+          "note": "largest coordinates and most rounds"
+        },
+        {
+          "input": "1\n4 1 4 10\n3\n8\n20\n21\n200\n200\n200\n200\n",
+          "note": "as many depots as stalls, all on one far spot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 1\n0\n1\n2\n9\n50\n1\n",
+          "note": "the empty depot is the first one"
+        },
+        {
+          "input": "1\n5 1 3 2\n0\n2\n50\n52\n60\n0\n150\n55\n",
+          "note": "the empty depot stands between two used ones"
+        },
+        {
+          "input": "1\n4 2 3 3\n5 5\n5 5\n5 5\n5 5\n5 5\n5 5\n9 9\n",
+          "note": "all stalls on one spot: every gap is 0"
+        },
+        {
+          "input": "1\n5 1 2 1\n1\n2\n3\n4\n30\n3\n3\n",
+          "note": "two equal depots: the second gets nothing"
+        },
+        {
+          "input": "1\n5 1 3 1\n0\n0\n0\n12\n20\n9\n100\n22\n",
+          "note": "the farthest stall changes once the depots have moved"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          9,
+          6,
+          "last"
+        ],
+        [
+          13,
+          40,
+          10,
+          5,
+          "wide"
+        ],
+        [
+          14,
+          40,
+          7,
+          7,
+          "same"
+        ],
+        [
+          15,
+          40,
+          9,
+          5,
+          "all"
+        ],
+        [
+          16,
+          30,
+          14,
+          8,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          40,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          40,
+          "last"
+        ],
+        [
+          32,
+          60,
+          300,
+          30,
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run one round by hand with a depot that is far from every stall. Try it once as the first depot and once as the last. Do both runs go through step 3?",
+    "Print the array of counts and look at its length, not only at its values.",
+    "A depot may be missing from the counts when its index is above every used one. And after a stall has received a depot, something must stop the next empty depot from taking the same stall."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds n k d)",
+      "space": "O(n + k d)",
+      "summary": "Follow the three rules with plain loops: lists of stalls for every depot, and a list of stalls already used in this round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds n k d)",
+      "space": "O(n k)",
+      "summary": "Count the stalls for all k depots, also the last ones, and after giving a stall to an empty depot take that stall out of the search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine stalls and three depots on a map. Depot R starts where no stall goes to it. Step by step the stalls choose, the farthest stall is marked, R moves onto it, and in the next round it has stalls of its own. Bars count the stalls of each depot.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Depot R starts","hi-Latn":"Depot R ki shuruaat"},"values":["far right","far top","on depot P"],"start":0}],"marks":[{"type":"segments","pairs":[[1,1,2,2],[2,2.5,2,2],[1.5,4,2,2]],"tone":"main"},{"type":"segments","pairs":[[6,1,7,3],[7,2,7,3],[6.5,3,7,3],[7,8,7,3],[8,9,7,3],[9,8,7,3]],"tone":"second"},{"type":"dots","points":[[1,1],[2,2.5],[1.5,4],[6,1],[7,2],[6.5,3],[7,8],[8,9],[9,8]],"tone":"mute","big":true},{"type":"dots","points":[[2,2]],"tone":"main","shape":"square","big":true},{"type":"words","at":[1.1,2],"text":{"en":"P"},"tone":"main"},{"type":"dots","points":[[7,3]],"tone":"second","shape":"square","big":true},{"type":"words","at":[8,3],"text":{"en":"Q"},"tone":"second"},{"type":"dots","points":[[13.5,1]],"tone":"third","shape":"square","big":true},{"type":"words","at":[13.5,0],"text":{"en":"R"},"tone":"third"},{"type":"dots","points":[[8,9]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[13.5,1,8,9]],"tone":"third"},{"type":"dots","points":[[1.5,2.5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[0.6,2.5],"text":{"en":"P"},"tone":"main"},{"type":"dots","points":[[7.25,5.167]],"tone":"second","shape":"square","big":true},{"type":"words","at":[8.25,5.167],"text":{"en":"Q"},"tone":"second"},{"type":"dots","points":[[8,9]],"tone":"third","shape":"square","big":true},{"type":"words","at":[8,8],"text":{"en":"R"},"tone":"third"},{"type":"segments","pairs":[[1,1,1.5,2.5],[2,2.5,1.5,2.5],[1.5,4,1.5,2.5]],"tone":"main"},{"type":"segments","pairs":[[6,1,7.25,5.167],[7,2,7.25,5.167],[6.5,3,7.25,5.167]],"tone":"second"},{"type":"segments","pairs":[[7,8,8,9],[8,9,8,9],[9,8,8,9]],"tone":"third"},{"type":"segments","pairs":[[6,1,6.5,2],[7,2,6.5,2],[6.5,3,6.5,2]],"tone":"second"},{"type":"segments","pairs":[[7,8,8,8.333],[8,9,8,8.333],[9,8,8,8.333]],"tone":"third"},{"type":"dots","points":[[6.5,2]],"tone":"second","shape":"square","big":true},{"type":"words","at":[7.5,2],"text":{"en":"Q"},"tone":"second"},{"type":"dots","points":[[8,8.333]],"tone":"third","shape":"square","big":true},{"type":"words","at":[8,7.333],"text":{"en":"R"},"tone":"third"},{"type":"dots","points":[[1,13]],"tone":"third","shape":"square","big":true},{"type":"words","at":[1,12],"text":{"en":"R"},"tone":"third"},{"type":"arrows","pairs":[[1,13,8,9]],"tone":"third"},{"type":"dots","points":[[2,2]],"tone":"third","shape":"square","big":true},{"type":"words","at":[2,1],"text":{"en":"R"},"tone":"third"},{"type":"arrows","pairs":[[2,2,8,9]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Round 1: each stall goes to its nearest depot. P has 3, Q has 6, R has 0.","hi-Latn":"Round 1: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 6, R ke paas 0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of squares","value":"103.8","tone":"good"}]},{"caption":{"en":"R has no stall, so it has no mean. The cross marks the stall farthest from its own depot, squared distance 37.0.","hi-Latn":"R ke paas koi stall nahi, isliye uska mean nahi. Cross us stall par hai jo apne depot se sabse door hai, squared distance 37.0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,9,3,4,5,6,7,8],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Largest gap","value":"37.0","tone":"bad"}]},{"caption":{"en":"P and Q move to the mean of their stalls. R moves onto the marked stall.","hi-Latn":"P aur Q apne stalls ke mean par jaate hain. R marked stall par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[2,10,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"R now at","value":"8.0, 9.0","tone":"third"}]},{"caption":{"en":"Round 2: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 2: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,18,19,2,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of squares","value":"43.3","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]},{"caption":{"en":"Round 3: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 3: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of squares","value":"10.2","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Round 1: each stall goes to its nearest depot. P has 3, Q has 6, R has 0.","hi-Latn":"Round 1: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 6, R ke paas 0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,3,4,5,6,26,27],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of squares","value":"103.8","tone":"good"}]},{"caption":{"en":"R has no stall, so it has no mean. The cross marks the stall farthest from its own depot, squared distance 37.0.","hi-Latn":"R ke paas koi stall nahi, isliye uska mean nahi. Cross us stall par hai jo apne depot se sabse door hai, squared distance 37.0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,9,3,4,5,6,26,27],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Largest gap","value":"37.0","tone":"bad"}]},{"caption":{"en":"P and Q move to the mean of their stalls. R moves onto the marked stall.","hi-Latn":"P aur Q apne stalls ke mean par jaate hain. R marked stall par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[2,28,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"R now at","value":"8.0, 9.0","tone":"third"}]},{"caption":{"en":"Round 2: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 2: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,18,19,2,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of squares","value":"43.3","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]},{"caption":{"en":"Round 3: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 3: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of squares","value":"10.2","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Round 1: each stall goes to its nearest depot. P has 3, Q has 6, R has 0.","hi-Latn":"Round 1: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 6, R ke paas 0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,3,4,5,6,29,30],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of squares","value":"103.8","tone":"good"}]},{"caption":{"en":"R has no stall, so it has no mean. The cross marks the stall farthest from its own depot, squared distance 37.0.","hi-Latn":"R ke paas koi stall nahi, isliye uska mean nahi. Cross us stall par hai jo apne depot se sabse door hai, squared distance 37.0."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[0,1,2,9,3,4,5,6,29,30],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Largest gap","value":"37.0","tone":"bad"}]},{"caption":{"en":"P and Q move to the mean of their stalls. R moves onto the marked stall.","hi-Latn":"P aur Q apne stalls ke mean par jaate hain. R marked stall par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[2,31,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,6,0],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"1"},{"label":"R now at","value":"8.0, 9.0","tone":"third"}]},{"caption":{"en":"Round 2: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 2: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,18,19,2,11,12,13,14,15,16],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of squares","value":"43.3","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"2"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]},{"caption":{"en":"Round 3: each stall goes to its nearest depot. P has 3, Q has 3, R has 3.","hi-Latn":"Round 3: har stall apne sabse paas wale depot par jaata hai. P ke paas 3, Q ke paas 3, R ke paas 3."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of squares","value":"10.2","tone":"good"}]},{"caption":{"en":"All three depots have stalls, so each one moves to its mean.","hi-Latn":"Teeno depots ke paas stalls hain, isliye har ek apne mean par jaata hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,14],"marks":[17,20,21,2,11,12,22,23,24,25],"xLabel":"km east","yLabel":"km north","title":{"en":"Stalls are dots, depots are squares","hi-Latn":"Stalls gol hain, depots chaukor"}},{"type":"bars","names":["P","Q","R"],"values":[3,3,3],"range":[0,9],"tones":["main","second","third"],"title":{"en":"Stalls per depot","hi-Latn":"Har depot ke stalls"}}],"readouts":[{"label":"Round","value":"3"},{"label":"R now at","value":"8.0, 8.3","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What can go wrong when a cluster gets no points in a k-means round?",
+    "back": "Its mean is 0 divided by 0, which is nan and spoils later rounds. Count all k clusters (`minlength=k`) and give each empty one its own new place, such as the point farthest from its centre."
+  },
+  "related": [
+    "ml-move-depot-to-middle",
+    "ml-spread-out-first-depots",
+    "ml-tea-stall-nearest-depot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo depot program jo kuch maps par toot jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d k rounds` ki line se shuru hota hai, phir `n` lines mein ek ek stall ke `d` coordinates, phir `k` lines mein ek ek depot ke `d` coordinates.",
+      "output_format": "Har case ke liye `k` lines mein har depot ke `d` coordinates, 6 decimals ke saath, phir ek line mein step 3 ke moves ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000, k ≤ 40, 1 ≤ d ≤ 3`\n- `1 ≤ rounds ≤ 10`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ coordinate of a stall ≤ 100, 0 ≤ coordinate of a depot ≤ 200, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall, ek depot aur ek round hamesha hota hai.",
+        "ties": "Barabar distance par sabse chhota index, depots ke liye bhi aur stalls ke liye bhi; 1e-9 se kam farq barabar maana jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek round haath se chalao jismein ek depot har stall se door ho. Ek baar use pehla depot banao aur ek baar aakhri. Kya dono baar step 3 chalta hai?",
+        "Counts wala array print karo aur sirf values nahi, uski length bhi dekho.",
+        "Jis depot ka index har istemaal hue index se bada hai, wo counts mein gayab ho sakta hai. Aur jab ek stall par depot aa gaya, to agle khaali depot ko wahi stall lene se kisi cheez ko rokna hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno rules ko plain loops se chalao: har depot ke stalls ki list, aur is round mein istemaal ho chuke stalls ki list."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare k depots ke stalls gino, aakhri walon ke bhi, aur khaali depot ko ek stall dene ke baad us stall ko search se hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein chaaron stalls depot 0 par jaate hain, jo mean 3 par jaata hai. Depot 1 ke paas koi nahi, isliye wo sabse badi squared distance 64 wale stall 3 par jaata hai. Doosre case mein ek aur round depot 0 ko stalls 0, 1, 2 aur mean 1 deta hai."
+            },
+            {
+              "explanation": "Saare stalls depot 0 par jaate hain, squared distances 26, 26, 26, 29 hain. Depot 1 stall 3 leta hai. Depot 2 ko doosra stall lena hoga; teen 26 par tie hain aur stall 0 pehla hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par nau stalls aur teen depots hain. Depot R aisi jagah se shuru hota hai jahan koi stall nahi aata. Kadam dar kadam stalls chunte hain, sabse door ka stall mark hota hai, R us par jaata hai, aur agle round mein uske apne stalls hote hain. Bars har depot ke stalls ginte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "k-means ke round mein kisi cluster ko koi point na mile to kya bigad sakta hai?",
+        "back": "Uska mean 0 bata 0 hai, yaani nan, jo agle rounds bigaad deta hai. Saare k clusters gino (`minlength=k`) aur har khaali cluster ko apni alag nayi jagah do, jaise apne centre se sabse door ka point."
+      }
+    }
+  }
+}
