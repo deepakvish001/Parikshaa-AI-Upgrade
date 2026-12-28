@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-three-ways-to-bend-score",
+  "version": 1,
+  "title": "Three ways to bend a score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "activation-functions",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "activation-function",
+      "stable-exponential"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea is the sigmoid, tanh and ReLU activations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: the name and `n`; then the `n` scores.",
+  "output_format": "For every case one line with the `n` outputs, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-1000 ≤ score ≤ 1000, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 4,
+      "max": 7
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one score.",
+    "floating": "Every output is compared with a tolerance of 0.000001; `nan` and `inf` are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-over-one-plus-exp.py"
+      },
+      "expect": "WA",
+      "why": "Writes sigmoid with the growing exponential above and below the line, so a large score gives inf / inf, which is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tanh-from-its-formula.py"
+      },
+      "expect": "WA",
+      "why": "Types the tanh formula as it stands, and for scores far from zero both parts are inf, so the result is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-drops-the-sign.py"
+      },
+      "expect": "WA",
+      "why": "Uses the absolute value for relu, so a negative score comes out positive in place of 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nsigmoid 3\n0.0000 2.0000 -1.0000\ntanh 3\n0.5000 -2.0000 1000.0000\nrelu 3\n-3.0000 0.0000 2.5000\n",
+          "expected": "0.500000 0.880797 0.268941\n0.462117 -0.964028 1.000000\n0.000000 0.000000 2.500000\n",
+          "explanation": "The sigmoid of 0 is 1 / (1 + 1) = 0.5. At a score of 1000 tanh has reached 1. Relu keeps only the 2.5."
+        },
+        {
+          "input": "2\nsigmoid 2\n-1000.0000 3.0000\nrelu 1\n1000.0000\n",
+          "expected": "0.000000 0.952574\n1000.000000\n",
+          "explanation": "A score of −1000 puts sigmoid at 0 in all 6 decimals. Relu has no upper end, so 1000 stays 1000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntanh 1\n0.0000\n",
+          "note": "one score at zero, tanh"
+        },
+        {
+          "input": "1\nrelu 1\n-0.0001\n",
+          "note": "one negative score, relu"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsigmoid 2\n-1000.0000 1000.0000\n",
+          "note": "both ends for sigmoid"
+        },
+        {
+          "input": "2\ntanh 2\n-1000.0000 1000.0000\nrelu 2\n-1000.0000 1000.0000\n",
+          "note": "both ends for tanh and relu"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsigmoid 6\n709.0000 710.0000 711.0000 -709.0000 -710.0000 -745.0000\ntanh 6\n709.0000 710.0000 711.0000 -709.0000 -710.0000 -745.0000\n",
+          "note": "around the size where the exponential overflows, about 709.78"
+        },
+        {
+          "input": "1\ntanh 4\n354.0000 356.0000 -354.0000 -356.0000\n",
+          "note": "tanh overflows if it is made from exponentials of twice the score"
+        },
+        {
+          "input": "2\nsigmoid 3\n0.0001 -0.0001 0.0010\ntanh 3\n0.0001 -0.0001 0.0010\n",
+          "note": "very small scores"
+        },
+        {
+          "input": "3\nsigmoid 3\n1.0000 1.0000 1.0000\ntanh 3\n-1.0000 -1.0000 -1.0000\nrelu 3\n4.0000 4.0000 4.0000\n",
+          "note": "equal scores"
+        },
+        {
+          "input": "2\nsigmoid 4\n10.0000 -10.0000 14.0000 -14.0000\ntanh 4\n5.0000 -5.0000 7.0000 -7.0000\n",
+          "note": "where the curves are almost flat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "near"
+        ],
+        [
+          12,
+          30,
+          8,
+          "middle"
+        ],
+        [
+          13,
+          30,
+          8,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          8,
+          "tiny"
+        ],
+        [
+          15,
+          60,
+          6,
+          "near"
+        ],
+        [
+          16,
+          45,
+          12,
+          "middle"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          16000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          800,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          1000,
+          "far"
+        ],
+        [
+          32,
+          58,
+          800,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try your function on −1000, 0 and 1000 before anything else. What should each activation give there?",
+    "A float cannot hold `np.exp(1000)`, so it becomes `inf`, and `inf / inf` is not a number. But `np.exp(-1000)` is simply 0, which does no harm.",
+    "For sigmoid, use $1/(1+e^{-z})$, where the large value stays below the line. For tanh, NumPy has a ready `np.tanh` that is safe everywhere, and `np.maximum(0, scores)` is relu."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take one score at a time, and for scores far from zero use the value the curve has already reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Use for each activation a form in which only the exponential of a number that is not positive appears, on the whole array at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The three curves with one score marked on each. Moving the score shows sigmoid and tanh becoming flat at their ends, while relu stays at 0 on the left and climbs on the right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"z","kind":"slider","label":{"en":"Score z","hi-Latn":"Score z"},"values":["-6","-5","-4","-3","-1.5","-0.75","0","0.75","1.5","3","4","5","6"],"start":7}],"marks":[{"type":"segments","pairs":[[-6,0,6,0]],"tone":"mute"},{"type":"line","points":[[-6,0.002473],[-5.75,0.003173],[-5.5,0.00407],[-5.25,0.00522],[-5,0.006693],[-4.75,0.008577],[-4.5,0.01099],[-4.25,0.01406],[-4,0.01799],[-3.75,0.02298],[-3.5,0.02931],[-3.25,0.03733],[-3,0.04743],[-2.75,0.06009],[-2.5,0.07586],[-2.25,0.09535],[-2,0.1192],[-1.75,0.148],[-1.5,0.1824],[-1.25,0.2227],[-1,0.2689],[-0.75,0.3208],[-0.5,0.3775],[-0.25,0.4378],[0,0.5],[0.25,0.5622],[0.5,0.6225],[0.75,0.6792],[1,0.7311],[1.25,0.7773],[1.5,0.8176],[1.75,0.852],[2,0.8808],[2.25,0.9047],[2.5,0.9241],[2.75,0.9399],[3,0.9526],[3.25,0.9627],[3.5,0.9707],[3.75,0.977],[4,0.982],[4.25,0.9859],[4.5,0.989],[4.75,0.9914],[5,0.9933],[5.25,0.9948],[5.5,0.9959],[5.75,0.9968],[6,0.9975]],"tone":"main"},{"type":"line","points":[[-6,-1],[-5.75,-1],[-5.5,-1],[-5.25,-0.9999],[-5,-0.9999],[-4.75,-0.9999],[-4.5,-0.9998],[-4.25,-0.9996],[-4,-0.9993],[-3.75,-0.9989],[-3.5,-0.9982],[-3.25,-0.997],[-3,-0.9951],[-2.75,-0.9919],[-2.5,-0.9866],[-2.25,-0.978],[-2,-0.964],[-1.75,-0.9414],[-1.5,-0.9051],[-1.25,-0.8483],[-1,-0.7616],[-0.75,-0.6351],[-0.5,-0.4621],[-0.25,-0.2449],[0,0],[0.25,0.2449],[0.5,0.4621],[0.75,0.6351],[1,0.7616],[1.25,0.8483],[1.5,0.9051],[1.75,0.9414],[2,0.964],[2.25,0.978],[2.5,0.9866],[2.75,0.9919],[3,0.9951],[3.25,0.997],[3.5,0.9982],[3.75,0.9989],[4,0.9993],[4.25,0.9996],[4.5,0.9998],[4.75,0.9999],[5,0.9999],[5.25,0.9999],[5.5,1],[5.75,1],[6,1]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-6,-1.2,-6,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-6,0.002473]],"tone":"main","big":true},{"type":"dots","points":[[-6,-1]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[-6,0],[0,0],[6,6]],"tone":"third"},{"type":"segments","pairs":[[-6,-0.5,-6,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-6,0]],"tone":"third","big":true},{"type":"segments","pairs":[[-5,-1.2,-5,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-5,0.006693]],"tone":"main","big":true},{"type":"dots","points":[[-5,-0.9999]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-5,-0.5,-5,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-5,0]],"tone":"third","big":true},{"type":"segments","pairs":[[-4,-1.2,-4,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-4,0.01799]],"tone":"main","big":true},{"type":"dots","points":[[-4,-0.9993]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-4,-0.5,-4,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-4,0]],"tone":"third","big":true},{"type":"segments","pairs":[[-3,-1.2,-3,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-3,0.04743]],"tone":"main","big":true},{"type":"dots","points":[[-3,-0.9951]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-3,-0.5,-3,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-3,0]],"tone":"third","big":true},{"type":"segments","pairs":[[-1.5,-1.2,-1.5,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-1.5,0.1824]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,-0.9051]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-1.5,-0.5,-1.5,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-1.5,0]],"tone":"third","big":true},{"type":"segments","pairs":[[-0.75,-1.2,-0.75,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.75,0.3208]],"tone":"main","big":true},{"type":"dots","points":[[-0.75,-0.6351]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-0.75,-0.5,-0.75,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.75,0]],"tone":"third","big":true},{"type":"segments","pairs":[[0,-1.2,0,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0,-0.5,0,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0]],"tone":"third","big":true},{"type":"segments","pairs":[[0.75,-1.2,0.75,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.75,0.6792]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.6351]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.75,-0.5,0.75,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.75,0.75]],"tone":"third","big":true},{"type":"segments","pairs":[[1.5,-1.2,1.5,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.5,0.8176]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.9051]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.5,-0.5,1.5,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.5,1.5]],"tone":"third","big":true},{"type":"segments","pairs":[[3,-1.2,3,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,0.9526]],"tone":"main","big":true},{"type":"dots","points":[[3,0.9951]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[3,-0.5,3,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,3]],"tone":"third","big":true},{"type":"segments","pairs":[[4,-1.2,4,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,0.982]],"tone":"main","big":true},{"type":"dots","points":[[4,0.9993]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4,-0.5,4,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,4]],"tone":"third","big":true},{"type":"segments","pairs":[[5,-1.2,5,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,0.9933]],"tone":"main","big":true},{"type":"dots","points":[[5,0.9999]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[5,-0.5,5,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,5]],"tone":"third","big":true},{"type":"segments","pairs":[[6,-1.2,6,1.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,0.9975]],"tone":"main","big":true},{"type":"dots","points":[[6,1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[6,-0.5,6,6.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,6]],"tone":"third","big":true}],"scenes":[{"frames":[{"caption":{"en":"Score -6: sigmoid gives 0.002, tanh gives -1.000 and relu gives 0.","hi-Latn":"Score -6: sigmoid 0.002 deta hai, tanh -1.000 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,3,4,5],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,7,8],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.002","tone":"main"},{"label":"tanh","value":"-1.000","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -5: sigmoid gives 0.007, tanh gives -1.000 and relu gives 0.","hi-Latn":"Score -5: sigmoid 0.007 deta hai, tanh -1.000 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,9,10,11],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,12,13],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.007","tone":"main"},{"label":"tanh","value":"-1.000","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -4: sigmoid gives 0.018, tanh gives -0.999 and relu gives 0.","hi-Latn":"Score -4: sigmoid 0.018 deta hai, tanh -0.999 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,14,15,16],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,17,18],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.018","tone":"main"},{"label":"tanh","value":"-0.999","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -3: sigmoid gives 0.047, tanh gives -0.995 and relu gives 0.","hi-Latn":"Score -3: sigmoid 0.047 deta hai, tanh -0.995 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,19,20,21],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,22,23],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.047","tone":"main"},{"label":"tanh","value":"-0.995","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -1.5: sigmoid gives 0.182, tanh gives -0.905 and relu gives 0.","hi-Latn":"Score -1.5: sigmoid 0.182 deta hai, tanh -0.905 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,24,25,26],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,27,28],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.182","tone":"main"},{"label":"tanh","value":"-0.905","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -0.75: sigmoid gives 0.321, tanh gives -0.635 and relu gives 0.","hi-Latn":"Score -0.75: sigmoid 0.321 deta hai, tanh -0.635 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,29,30,31],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,32,33],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.321","tone":"main"},{"label":"tanh","value":"-0.635","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 0: sigmoid gives 0.500, tanh gives 0.000 and relu gives 0.","hi-Latn":"Score 0: sigmoid 0.500 deta hai, tanh 0.000 aur relu 0."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,34,35,36],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,37,38],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.500","tone":"main"},{"label":"tanh","value":"0.000","tone":"second"},{"label":"relu","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 0.75: sigmoid gives 0.679, tanh gives 0.635 and relu gives 0.75.","hi-Latn":"Score 0.75: sigmoid 0.679 deta hai, tanh 0.635 aur relu 0.75."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,39,40,41],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,42,43],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.679","tone":"main"},{"label":"tanh","value":"0.635","tone":"second"},{"label":"relu","value":"0.75","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 1.5: sigmoid gives 0.818, tanh gives 0.905 and relu gives 1.5.","hi-Latn":"Score 1.5: sigmoid 0.818 deta hai, tanh 0.905 aur relu 1.5."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,44,45,46],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,47,48],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.818","tone":"main"},{"label":"tanh","value":"0.905","tone":"second"},{"label":"relu","value":"1.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 3: sigmoid gives 0.953, tanh gives 0.995 and relu gives 3.","hi-Latn":"Score 3: sigmoid 0.953 deta hai, tanh 0.995 aur relu 3."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,49,50,51],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,52,53],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.953","tone":"main"},{"label":"tanh","value":"0.995","tone":"second"},{"label":"relu","value":"3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 4: sigmoid gives 0.982, tanh gives 0.999 and relu gives 4.","hi-Latn":"Score 4: sigmoid 0.982 deta hai, tanh 0.999 aur relu 4."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,54,55,56],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,57,58],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.982","tone":"main"},{"label":"tanh","value":"0.999","tone":"second"},{"label":"relu","value":"4","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 5: sigmoid gives 0.993, tanh gives 1.000 and relu gives 5.","hi-Latn":"Score 5: sigmoid 0.993 deta hai, tanh 1.000 aur relu 5."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,59,60,61],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,62,63],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.993","tone":"main"},{"label":"tanh","value":"1.000","tone":"second"},{"label":"relu","value":"5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 6: sigmoid gives 0.998, tanh gives 1.000 and relu gives 6.","hi-Latn":"Score 6: sigmoid 0.998 deta hai, tanh 1.000 aur relu 6."},"panels":[{"type":"plot","x":[-6,6],"y":[-1.2,1.2],"marks":[0,1,2,64,65,66],"xLabel":"score z","yLabel":"output","title":{"en":"sigmoid: full line, tanh: dashed","hi-Latn":"sigmoid: poori line, tanh: tooti line"}},{"type":"plot","x":[-6,6],"y":[-0.5,6.5],"marks":[6,67,68],"xLabel":"score z","yLabel":"output","title":{"en":"relu","hi-Latn":"relu"}}],"readouts":[{"label":"sigmoid","value":"0.998","tone":"main"},{"label":"tanh","value":"1.000","tone":"second"},{"label":"relu","value":"6","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the ranges of sigmoid, tanh and ReLU, and how do you keep sigmoid safe for large scores?",
+    "back": "Sigmoid is from 0 to 1, tanh from −1 to 1, ReLU from 0 upward without an end. Use a form that only needs `exp` of a number that is not positive: `exp(1000)` is `inf`."
+  },
+  "related": [
+    "ml-door-sensor-yes-or-no",
+    "ml-neurons-stuck-at-the-ends",
+    "ml-softer-cousins-of-relu"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score ko modne ke teen tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: naam aur `n`; phir `n` scores.",
+      "output_format": "Har case ke liye ek line mein `n` outputs, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-1000 ≤ score ≤ 1000, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek score hamesha hota hai.",
+        "floating": "Har output 0.000001 ki chhoot ke saath dekha jaata hai; `nan` aur `inf` kabhi sahi nahi hote."
+      },
+      "hints": [
+        "Sabse pehle apna function −1000, 0 aur 1000 par chalao. Har activation ko wahan kya dena chahiye?",
+        "Float mein `np.exp(1000)` nahi samaata, wo `inf` ban jaata hai, aur `inf / inf` koi number nahi hai. Par `np.exp(-1000)` bas 0 hai, jisse koi nuksaan nahi.",
+        "Sigmoid ke liye $1/(1+e^{-z})$ lo, jisme badi value line ke neeche hi rehti hai. Tanh ke liye NumPy mein bana banaya `np.tanh` hai jo har jagah safe hai, aur `np.maximum(0, scores)` relu hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek score lo, aur zero se door wale scores ke liye wahi value lo jahan curve pahunch chuka hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har activation ka aisa roop lo jisme sirf us number ka exponential aaye jo positive nahi hai, poore array par ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 ka sigmoid 1 / (1 + 1) = 0.5 hai. Score 1000 par tanh 1 tak pahunch chuka hai. Relu sirf 2.5 ko rakhta hai."
+            },
+            {
+              "explanation": "Score −1000 par sigmoid ke saare 6 decimals 0 hain. Relu ka koi upari sira nahi hai, isliye 1000 waisa hi 1000 rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teeno curves, aur har ek par ek hi score ka nishaan. Score badalne par sigmoid aur tanh apne siron par sapaat ho jaate hain, jabki relu baayein 0 par rehta hai aur daayein chadhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sigmoid, tanh aur ReLU ki values kahan se kahan tak jaati hain, aur bade scores par sigmoid safe kaise rahe?",
+        "back": "Sigmoid 0 se 1, tanh −1 se 1, ReLU 0 se upar bina kisi ant ke. Aisa roop lo jisme `exp` ke andar positive number na aaye: `exp(1000)` `inf` hai."
+      }
+    }
+  }
+}

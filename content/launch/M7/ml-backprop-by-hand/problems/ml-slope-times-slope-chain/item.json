@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-slope-times-slope-chain",
+  "version": 1,
+  "title": "How far does one small push travel?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "calculus"
+    ],
+    "patterns": [
+      "chain-rule",
+      "backward-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, steps, numbers and tests; the classic idea of the chain rule on a line of one-number steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `x` and `k`; then come `k` lines, each with a step's name and its `c`.",
+  "output_format": "For every case two lines: the mark; then the `k + 1` slopes from stage 0 to stage `k`. All with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000, and the sum of k over all cases ≤ 5000`\n- `-1000 ≤ x, c ≤ 1000, at most 2 decimals`\n- `every number on the way and every slope lies from -1000000 to 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-slope-one-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives ReLU the slope 1 when the entering number is exactly 0, where the statement says 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-from-the-result.py"
+      },
+      "expect": "WA",
+      "why": "Works out the slope of the square from the number that left the step and not from the one that entered it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-local-slopes.py"
+      },
+      "expect": "WA",
+      "why": "Returns each step's own slope and never multiplies it by the slope that comes in from the later steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sigmoid-slope-overflows.py"
+      },
+      "expect": "WA",
+      "why": "Uses the form exp(-v) / (1 + exp(-v)) squared, which is infinity over infinity for a large negative number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2.00 3\ntimes 3.00\nadd -4.00\nsquare 0.00\n-1.00 2\nrelu 0.00\nadd 5.00\n",
+          "expected": "4.000000\n12.000000 4.000000 4.000000 1.000000\n5.000000\n0.000000 1.000000 1.000000\n",
+          "explanation": "Case 1 goes 2, 6, 2, 4. At the square a tiny move of 2 grows 4 times; the add keeps that, and the first step makes it 3 times bigger: 12. In case 2 the ReLU got -1, so a move of `x` changes nothing."
+        },
+        {
+          "input": "2\n0.50 4\ntimes 2.00\nadd -1.00\nsigmoid 0.00\ntimes 8.00\n0.00 2\nexp 0.00\nsquare 0.00\n",
+          "expected": "4.000000\n4.000000 2.000000 2.000000 8.000000 1.000000\n1.000000\n2.000000 2.000000 1.000000\n",
+          "explanation": "In case 1 the sigmoid gets 0, where its slope is 0.25, so 8 becomes 2 before it. In case 2 the numbers are 0, 1, 1: the square doubles a move of 1, and the exp keeps it at 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.00 1\nadd 7.50\n",
+          "note": "one add"
+        },
+        {
+          "input": "1\n-3.50 1\nsquare 0.00\n",
+          "note": "one square of a negative number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000.00 1\nsquare 0.00\n",
+          "note": "the largest input and the largest number on the way"
+        },
+        {
+          "input": "2\n-1000.00 1\nsigmoid 0.00\n1000.00 1\nsigmoid 0.00\n",
+          "note": "sigmoid of the two far ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0.00 2\nrelu 0.00\ntimes 5.00\n3.00 3\nadd -3.00\nrelu 0.00\nadd 2.00\n",
+          "note": "relu of exactly 0"
+        },
+        {
+          "input": "1\n2.00 3\nsquare 0.00\ntimes 0.00\nadd 4.00\n",
+          "note": "times zero kills everything before it and nothing after"
+        },
+        {
+          "input": "1\n1.25 3\nadd -1.25\nsquare 0.00\ntimes 100.00\n",
+          "note": "the square of zero has slope zero"
+        },
+        {
+          "input": "1\n0.70 4\nsigmoid 0.00\nexp 0.00\nsigmoid 0.00\nexp 0.00\n",
+          "note": "two sigmoids and two exps in a row"
+        },
+        {
+          "input": "1\n0.30 5\ntimes -2.00\nexp 0.00\ntimes -3.00\nsquare 0.00\ntimes -1.50\n",
+          "note": "negative factors change the sign each time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          10,
+          "zero"
+        ],
+        [
+          15,
+          30,
+          5,
+          "far"
+        ],
+        [
+          16,
+          40,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          1000,
+          "long"
+        ],
+        [
+          22,
+          50,
+          100,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          60,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the slope at the last stage, where nothing comes after? Then ask the same for the stage just before it.",
+    "Each step stretches a tiny move by its own local slope, which depends on the number that entered the step. So keep those numbers while you go forward.",
+    "Walk from the last step to the first. The slope before a step is the slope after it times the step's local slope: 1, `c`, twice the entering number, 0 or 1, $s(1-s)$, or $e^v$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^2)",
+      "space": "O(k)",
+      "summary": "For each stage, start a move of size 1 there and push it forward through all later steps again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Go forward once and keep the number that entered each step, then go back once and multiply the incoming slope by each local slope."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chain of five boxes joined by four steps. A tiny push starts at the box you choose and moves to the right; bars show how large the push is at every box it has reached.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"where","kind":"choice","label":{"en":"Push which box?","hi-Latn":"Kis dabbe ko dhakka?"},"values":["x","v1","v2","v3","y"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"x is pushed from 1 to 1.01. Everything before it stays still.","hi-Latn":"x ko 1 se 1.01 tak dhakka diya. Uske pehle sab wahin rukha hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"main"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0.01,0,0,0,0],"range":[0,0.13],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]},{"caption":{"en":"After '×2' the push is 0.0200, against 0.0100 one box earlier.","hi-Latn":"'×2' ke baad dhakka 0.0200 hai, ek dabba pehle 0.0100 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"second"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"main"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0.01,0.02,0,0,0],"range":[0,0.13],"tones":["second","main","mute","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0200","tone":"main"},{"label":"Times the first push","value":"2.00","tone":"good"}]},{"caption":{"en":"After '+1' the push is 0.0200, against 0.0200 one box earlier.","hi-Latn":"'+1' ke baad dhakka 0.0200 hai, ek dabba pehle 0.0200 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"second"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"main"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"main"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0.01,0.02,0.02,0,0],"range":[0,0.13],"tones":["second","second","main","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0200","tone":"main"},{"label":"Times the first push","value":"2.00","tone":"good"}]},{"caption":{"en":"After 'square' the push is 0.1204, against 0.0200 one box earlier.","hi-Latn":"'square' ke baad dhakka 0.1204 hai, ek dabba pehle 0.0200 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"second"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"main"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"main"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0.01,0.02,0.02,0.1204,0],"range":[0,0.13],"tones":["second","second","second","main","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.1204","tone":"main"},{"label":"Times the first push","value":"12.04","tone":"good"}]},{"caption":{"en":"After '×0.5' the push is 0.0602, against 0.1204 one box earlier.","hi-Latn":"'×0.5' ke baad dhakka 0.0602 hai, ek dabba pehle 0.1204 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"second"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"second"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"main"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"main"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"main"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0.01,0.02,0.02,0.1204,0.0602],"range":[0,0.13],"tones":["second","second","second","second","main"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0602","tone":"main"},{"label":"Times the first push","value":"6.02","tone":"good"}]}]},{"frames":[{"caption":{"en":"v1 is pushed from 2 to 2.01. Everything before it stays still.","hi-Latn":"v1 ko 2 se 2.01 tak dhakka diya. Uske pehle sab wahin rukha hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"main"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0.01,0,0,0],"range":[0,0.13],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]},{"caption":{"en":"After '+1' the push is 0.0100, against 0.0100 one box earlier.","hi-Latn":"'+1' ke baad dhakka 0.0100 hai, ek dabba pehle 0.0100 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"main"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0.01,0.01,0,0],"range":[0,0.13],"tones":["mute","second","main","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]},{"caption":{"en":"After 'square' the push is 0.0601, against 0.0100 one box earlier.","hi-Latn":"'square' ke baad dhakka 0.0601 hai, ek dabba pehle 0.0100 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"main"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0.01,0.01,0.0601,0],"range":[0,0.13],"tones":["mute","second","second","main","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0601","tone":"main"},{"label":"Times the first push","value":"6.01","tone":"good"}]},{"caption":{"en":"After '×0.5' the push is 0.0300, against 0.0601 one box earlier.","hi-Latn":"'×0.5' ke baad dhakka 0.0300 hai, ek dabba pehle 0.0601 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"second"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"second"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"main"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"main"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"main"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0.01,0.01,0.0601,0.03005],"range":[0,0.13],"tones":["mute","second","second","second","main"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0300","tone":"main"},{"label":"Times the first push","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"v2 is pushed from 3 to 3.01. Everything before it stays still.","hi-Latn":"v2 ko 3 se 3.01 tak dhakka diya. Uske pehle sab wahin rukha hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"main"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0.01,0,0],"range":[0,0.13],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]},{"caption":{"en":"After 'square' the push is 0.0601, against 0.0100 one box earlier.","hi-Latn":"'square' ke baad dhakka 0.0601 hai, ek dabba pehle 0.0100 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"main"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0.01,0.0601,0],"range":[0,0.13],"tones":["mute","mute","second","main","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0601","tone":"main"},{"label":"Times the first push","value":"6.01","tone":"good"}]},{"caption":{"en":"After '×0.5' the push is 0.0300, against 0.0601 one box earlier.","hi-Latn":"'×0.5' ke baad dhakka 0.0300 hai, ek dabba pehle 0.0601 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"second"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"second"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"main"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"main"},{"from":"v3","to":"y","text":"×0.5","tone":"main"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0.01,0.0601,0.03005],"range":[0,0.13],"tones":["mute","mute","second","second","main"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0300","tone":"main"},{"label":"Times the first push","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"v3 is pushed from 9 to 9.01. Everything before it stays still.","hi-Latn":"v3 ko 9 se 9.01 tak dhakka diya. Uske pehle sab wahin rukha hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"main"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"mute"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0,0.01,0],"range":[0,0.13],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]},{"caption":{"en":"After '×0.5' the push is 0.0050, against 0.0100 one box earlier.","hi-Latn":"'×0.5' ke baad dhakka 0.0050 hai, ek dabba pehle 0.0100 tha."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"second"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"main"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"main"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0,0.01,0.005],"range":[0,0.13],"tones":["mute","mute","mute","second","main"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0050","tone":"main"},{"label":"Times the first push","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"y is pushed from 4.5 to 4.51. Everything before it stays still.","hi-Latn":"y ko 4.5 se 4.51 tak dhakka diya. Uske pehle sab wahin rukha hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x = 1","tone":"mute"},{"id":"v1","x":0.29,"y":0.5,"text":"v1 = 2","tone":"mute"},{"id":"v2","x":0.5,"y":0.5,"text":"v2 = 3","tone":"mute"},{"id":"v3","x":0.71,"y":0.5,"text":"v3 = 9","tone":"mute"},{"id":"y","x":0.92,"y":0.5,"text":"y = 4.5","tone":"main"}],"edges":[{"from":"x","to":"v1","text":"×2","tone":"mute"},{"from":"v1","to":"v2","text":"+1","tone":"mute"},{"from":"v2","to":"v3","text":"square","tone":"mute"},{"from":"v3","to":"y","text":"×0.5","tone":"mute"}],"title":{"en":"The chain","hi-Latn":"Chain"}},{"type":"bars","names":["x","v1","v2","v3","y"],"values":[0,0,0,0,0.01],"range":[0,0.13],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Size of the push at each box","hi-Latn":"Har dabbe par dhakke ka size"}}],"readouts":[{"label":"Push here","value":"0.0100","tone":"main"},{"label":"Times the first push","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the slope of the last number with respect to every number in a chain of steps?",
+    "back": "Go forward and keep what entered each step. Start with 1 at the end and walk back: slope before a step = slope after it times the step's local slope, taken at the number that entered."
+  },
+  "related": [
+    "ml-relu-sigmoid-pass-back",
+    "ml-layer-hands-back-three"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chhota dhakka kitni door tak jaata hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `x` aur `k` hain; phir `k` lines aati hain, har ek mein step ka naam aur uska `c`.",
+      "output_format": "Har case ke liye do lines: mark; phir stage 0 se stage `k` tak ke `k + 1` slopes. Sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000, and the sum of k over all cases ≤ 5000`\n- `-1000 ≤ x, c ≤ 1000, at most 2 decimals`\n- `every number on the way and every slope lies from -1000000 to 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot (absolute ya relative) ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aakhri stage par slope kya hai, jahan uske baad kuch nahi aata? Phir yahi sawaal theek pehle wali stage ke liye poochho.",
+        "Har step chhoti si harkat ko apne local slope se kheenchta hai, aur wo us number par tika hai jo step mein gaya tha. Isliye aage jaate waqt wo numbers sambhal kar rakho.",
+        "Aakhri step se pehle step ki taraf chalo. Step se pehle ka slope = uske baad ka slope guna step ka local slope: 1, `c`, andar gaye number ka dugna, 0 ya 1, $s(1-s)$, ya $e^v$."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stage ke liye wahan 1 ki harkat shuru karo aur use baad ke saare steps se dobara aage bhejo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar aage jao aur har step mein gaya number rakho, phir ek baar peeche aao aur aate hue slope ko har local slope se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 ka raasta 2, 6, 2, 4 hai. Square par 2 ki chhoti harkat 4 guna hoti hai; add use waisa hi rakhta hai, aur pehla step use 3 guna karta hai: 12. Case 2 mein ReLU ko -1 mila, isliye `x` hilane se kuch nahi badalta."
+            },
+            {
+              "explanation": "Case 1 mein sigmoid ko 0 milta hai, jahan uska slope 0.25 hai, isliye 8 uske pehle 2 ban jaata hai. Case 2 mein numbers 0, 1, 1 hain: square 1 ki harkat ko dugna karta hai, aur exp use 2 hi rakhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch dabbon ki chain, jo chaar steps se judi hai. Ek chhota dhakka us dabbe se shuru hota hai jo tum chuno aur daayein chalta hai; bars dikhate hain ki har dabbe par dhakka kitna bada hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Steps ki chain mein aakhri number ka slope har number ke hisaab se kaise nikalte hain?",
+        "back": "Aage jao aur har step mein gaya number rakho. Ant par 1 se shuru karke peeche chalo: step se pehle ka slope = uske baad ka slope guna step ka local slope, jo andar gaye number par nikalta hai."
+      }
+    }
+  }
+}

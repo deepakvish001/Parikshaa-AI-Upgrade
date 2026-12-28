@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-wake-the-saved-network",
+  "version": 1,
+  "title": "Wake the network from one long list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "forward-pass",
+      "model-files",
+      "shapes"
+    ],
+    "patterns": [
+      "unpacking",
+      "layer-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, file layout, numbers and tests; the classic idea is loading a dense network from a flat list of parameters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `m` and `n`; a line with the `m + 1` sizes; a line with the `m` activation names; a line with the `m` values of `has_bias`; a line with the whole list `flat`; and then `n` lines of `X`.",
+  "output_format": "For every case `n` lines, each with the `sizes[m]` outputs of a row, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 6`\n- `1 ≤ n ≤ 200`\n- `1 ≤ size ≤ 128`\n- The length of `flat` over all cases together: `≤ 40000`\n- The numbers of `X` over all cases together: `≤ 20000`\n- Every number of `flat` and `X` is from `-1000` to `1000`, with at most 4 decimals\n- Every `z` inside the network is from `-1000000` to `1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "act",
+      "type": "string",
+      "min": 4,
+      "max": 7,
+      "note": "linear, relu, tanh or sigmoid"
+    },
+    {
+      "name": "has_bias",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "flat",
+      "type": "float",
+      "min": -1000,
+      "max": 1000,
+      "note": "at most 40000 numbers over all cases"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer and one row.",
+    "floating": "Every output is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-the-table-by-inputs.py"
+      },
+      "expect": "WA",
+      "why": "Pours the weights straight into a table of shape (inputs, units), so the units get each other's weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-over-a-missing-bias.py"
+      },
+      "expect": "FAIL",
+      "why": "Moves on by one bias per unit even when the layer has none, so all later layers are read from the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-layer-left-straight.py"
+      },
+      "expect": "WA",
+      "why": "Treats the last layer as linear, as many networks do, although its activation is named in the file."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n2 3 1\nrelu linear\n1 0\n1 2 0 -1 3 1 0 1 -4 1 1 2\n1 1\n2 0\n0 -1\n",
+          "expected": "3.000000\n7.000000\n2.000000\n",
+          "explanation": "Layer 0 has units with weights (1, 2), (0, -1), (3, 1) and biases 0, 1, -4. Row (2, 0) gives z = (2, 1, 2), and the last unit with weights (1, 1, 2) and no bias gives 2 + 1 + 4 = 7."
+        },
+        {
+          "input": "2\n1 1\n1 2\nsigmoid\n1\n1 -1 0 2\n2\n1 2\n2 1\ntanh\n1\n0.5 -1 0.5\n1 1\n3 1\n",
+          "expected": "0.880797 0.500000\n0.000000\n0.761594\n",
+          "explanation": "In case 1 the two units get z = 2 and z = 0, and sigmoid gives 0.880797 and 0.5. In case 2 the rows give z = 0 and z = 1, and tanh also works on this only layer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1\nlinear\n0\n2.5\n-4\n",
+          "note": "one weight and nothing else"
+        },
+        {
+          "input": "1\n1 1\n1 1\nrelu\n1\n2.5 11\n-4\n",
+          "note": "one weight and one bias under relu"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n1 2\nsigmoid\n0\n1000 -1000\n1000\n-1000\n",
+          "note": "largest weights and inputs, sigmoid at both ends"
+        },
+        {
+          "input": "1\n6 2\n1 1 1 1 1 1 1\nlinear relu linear tanh sigmoid linear\n0 1 0 1 0 1\n2 -1 0.5 3 1 -0.5 2 10 -4\n1\n-3\n",
+          "note": "six layers of one unit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n2 2\nlinear\n0\n1 2 3 4\n1 0\n0 1\n",
+          "note": "a square layer hides a wrong layout"
+        },
+        {
+          "input": "1\n2 2\n3 2 2\nrelu linear\n0 1\n1 0 -1 2 1 0 1 -1 0.5 3 10 20\n1 2 3\n-1 0 1\n",
+          "note": "only the first layer has no bias"
+        },
+        {
+          "input": "1\n2 1\n2 2 2\nlinear relu\n1 1\n1 1 -1 2 0 -1 1 0 -2 1 -1 0\n2 1\n",
+          "note": "the last layer bends"
+        },
+        {
+          "input": "1\n2 2\n1 4 1\ntanh sigmoid\n0 0\n1 -1 2 0.5 1 2 3 -4\n0.5\n-1\n",
+          "note": "one input, many units, back to one"
+        },
+        {
+          "input": "1\n2 1\n3 1 3\nlinear linear\n1 0\n1 2 3 -4 5 -6 7\n1 1 1\n",
+          "note": "one row of whole numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "square"
+        ],
+        [
+          13,
+          40,
+          5,
+          "nobias"
+        ],
+        [
+          14,
+          40,
+          4,
+          "strong"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          12,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "full"
+        ],
+        [
+          22,
+          2,
+          60,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          14,
+          "square"
+        ],
+        [
+          32,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one position that says how far you have read. How many numbers does a layer with 2 inputs and 3 units take, with and without a bias?",
+    "Cut out the weights of one layer and write them down for 2 inputs and 3 units. Which numbers belong to unit 0? Is that a row or a column of a table of shape `(inputs, units)`?",
+    "The numbers of one unit lie side by side, so the cut fits a table of shape `(units, inputs)`. Turn that table over to get `W`. Read the biases only when the flag is 1, move the position on, and use the activation on every layer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n P), where P is the length of flat",
+      "space": "O(P)",
+      "summary": "Take the numbers from the list one at a time, unit by unit, and run each row through the units with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n P), where P is the length of flat",
+      "space": "O(n s), where s is the largest size",
+      "summary": "Walk once through the list with a position; cut each layer's weights as a (units, inputs) table, turn it over, read the bias only if it is there, and run the whole batch at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of saved numbers above a small network with 2 inputs, 3 hidden units and 1 output. Press Play and each number of the strip finds its line or unit in the network.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bias","kind":"choice","label":{"en":"Bias in layer 0","hi-Latn":"Layer 0 mein bias"},"values":["yes","no"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Number 0 is 0.5: the weight from x0 to unit h0.","hi-Latn":"Number 0 hai 0.5: x0 se unit h0 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","text":"0.5","tone":"main"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"1 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 1 is -1.2: the weight from x1 to unit h0.","hi-Latn":"Number 1 hai -1.2: x1 se unit h0 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","text":"-1.2","tone":"main"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"2 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 2 is 0.8: the weight from x0 to unit h1.","hi-Latn":"Number 2 hai 0.8: x0 se unit h1 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","main",null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"main"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","text":"0.8","tone":"main"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"3 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 3 is 0.3: the weight from x1 to unit h1.","hi-Latn":"Number 3 hai 0.3: x1 se unit h1 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"main"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","text":"0.3","tone":"main"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"4 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 4 is -0.7: the weight from x0 to unit h2.","hi-Latn":"Number 4 hai -0.7: x0 se unit h2 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"main"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","text":"-0.7","tone":"main"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"5 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 5 is 1.1: the weight from x1 to unit h2.","hi-Latn":"Number 5 hai 1.1: x1 se unit h2 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"main"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","text":"1.1","tone":"main"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"6 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 6 is 0.2: the bias of unit h0.","hi-Latn":"Number 6 hai 0.2: unit h0 ka bias."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","main",null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"7 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 7 is -0.4: the bias of unit h1.","hi-Latn":"Number 7 hai -0.4: unit h1 ka bias."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"main"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"8 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 8 is 0.6: the bias of unit h2.","hi-Latn":"Number 8 hai 0.6: unit h2 ka bias."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","second","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2 +0.6","tone":"main"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"9 of 13","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 9 is 1.5: the weight from h0 to unit out.","hi-Latn":"Number 9 hai 1.5: h0 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","second","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2 +0.6","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","text":"1.5","tone":"main"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"10 of 13","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 10 is -0.9: the weight from h1 to unit out.","hi-Latn":"Number 10 hai -0.9: h1 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","second","second","second","main",null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2 +0.6","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","text":"-0.9","tone":"main"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"11 of 13","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 11 is 0.4: the weight from h2 to unit out.","hi-Latn":"Number 11 hai 0.4: h2 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","main",null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2 +0.6","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","tone":"second"},{"from":"h2","to":"out","text":"0.4","tone":"main"}]}],"readouts":[{"label":"Read","value":"12 of 13","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 12 is 0.1: the bias of unit out.","hi-Latn":"Number 12 hai 0.1: unit out ka bias."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5","-0.9","0.4","0.1"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0 +0.2","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1 -0.4","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2 +0.6","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out +0.1","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","tone":"second"},{"from":"h2","to":"out","tone":"second"}]}],"readouts":[{"label":"Read","value":"13 of 13","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Number 0 is 0.5: the weight from x0 to unit h0.","hi-Latn":"Number 0 hai 0.5: x0 se unit h0 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","text":"0.5","tone":"main"},{"from":"x1","to":"h0","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"1 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 1 is -1.2: the weight from x1 to unit h0.","hi-Latn":"Number 1 hai -1.2: x1 se unit h0 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","text":"-1.2","tone":"main"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"2 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 2 is 0.8: the weight from x0 to unit h1.","hi-Latn":"Number 2 hai 0.8: x0 se unit h1 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"main"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","text":"0.8","tone":"main"},{"from":"x1","to":"h1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"3 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 3 is 0.3: the weight from x1 to unit h1.","hi-Latn":"Number 3 hai 0.3: x1 se unit h1 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","main",null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"main"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","text":"0.3","tone":"main"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"4 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 4 is -0.7: the weight from x0 to unit h2.","hi-Latn":"Number 4 hai -0.7: x0 se unit h2 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"main"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","text":"-0.7","tone":"main"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"5 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 5 is 1.1: the weight from x1 to unit h2.","hi-Latn":"Number 5 hai 1.1: x1 se unit h2 tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","second","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"main"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"mute"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","text":"1.1","tone":"main"},{"from":"h0","to":"out","tone":"mute"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"6 of 10","tone":"main"},{"label":"Layer","value":"0","tone":"second"}]},{"caption":{"en":"Number 6 is 0.2: the weight from h0 to unit out.","hi-Latn":"Number 6 hai 0.2: h0 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","second","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","text":"0.2","tone":"main"},{"from":"h1","to":"out","tone":"mute"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"7 of 10","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 7 is -0.4: the weight from h1 to unit out.","hi-Latn":"Number 7 hai -0.4: h1 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","second","second","second","main",null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","text":"-0.4","tone":"main"},{"from":"h2","to":"out","tone":"mute"}]}],"readouts":[{"label":"Read","value":"8 of 10","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 8 is 0.6: the weight from h2 to unit out.","hi-Latn":"Number 8 hai 0.6: h2 se unit out tak ka weight."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","second","second","second","second","main",null]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","tone":"second"},{"from":"h2","to":"out","text":"0.6","tone":"main"}]}],"readouts":[{"label":"Read","value":"9 of 10","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]},{"caption":{"en":"Number 9 is 1.5: the bias of unit out.","hi-Latn":"Number 9 hai 1.5: unit out ka bias."},"panels":[{"type":"cells","rows":[["0.5","-1.2","0.8","0.3","-0.7","1.1","0.2","-0.4","0.6","1.5"]],"tones":[["second","second","second","second","second","second","second","second","second","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The saved list","hi-Latn":"Saved list"}},{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3333,"text":"x0","tone":"mute"},{"id":"x1","x":0.1,"y":0.6667,"text":"x1","tone":"mute"},{"id":"h0","x":0.5,"y":0.25,"text":"h0","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h1","tone":"mute"},{"id":"h2","x":0.5,"y":0.75,"text":"h2","tone":"mute"},{"id":"out","x":0.9,"y":0.5,"text":"out +1.5","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"second"},{"from":"x1","to":"h0","tone":"second"},{"from":"x0","to":"h1","tone":"second"},{"from":"x1","to":"h1","tone":"second"},{"from":"x0","to":"h2","tone":"second"},{"from":"x1","to":"h2","tone":"second"},{"from":"h0","to":"out","tone":"second"},{"from":"h1","to":"out","tone":"second"},{"from":"h2","to":"out","tone":"second"}]}],"readouts":[{"label":"Read","value":"10 of 10","tone":"main"},{"label":"Layer","value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A flat list stores a dense layer unit by unit. How do you get W of shape (inputs, units)?",
+    "back": "Neighbours in the list belong to one unit, so cut the list as (units, inputs) and turn it over. A square layer hides the mistake: test with inputs and units that differ. Read a bias only if the layer has one."
+  },
+  "related": [
+    "ml-shapes-through-the-layers",
+    "ml-whole-batch-one-layer",
+    "ml-count-the-network-knobs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lambi list se network ko jagao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `m` aur `n` ki; ek line `m + 1` sizes ki; ek line `m` activation naamon ki; ek line `has_bias` ki `m` values ki; ek line poori list `flat` ki; aur phir `X` ki `n` lines.",
+      "output_format": "Har case ke liye `n` lines, har ek mein ek row ke `sizes[m]` outputs, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 6`\n- `1 ≤ n ≤ 200`\n- `1 ≤ size ≤ 128`\n- Saare cases mein `flat` ki kul lambai: `≤ 40000`\n- Saare cases mein `X` ke kul numbers: `≤ 20000`\n- `flat` aur `X` ka har number `-1000` se `1000` tak hai, zyada se zyada 4 decimals\n- Network ke andar har `z` `-1000000` se `1000000` tak hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer aur ek row hamesha hoti hai.",
+        "floating": "Har output 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek position rakho jo bataye ki kahan tak padh liya. 2 inputs aur 3 units wali layer kitne numbers leti hai, bias ke saath aur bina?",
+        "Ek layer ke weights kaat kar 2 inputs aur 3 units ke liye likho. Unit 0 ke numbers kaunse hain? `(inputs, units)` shape ki table mein wo row hai ya column?",
+        "Ek unit ke numbers saath saath rakhe hain, isliye kata hua hissa `(units, inputs)` shape ki table mein baithta hai. Us table ko palat kar `W` banao. Bias tabhi padho jab flag 1 ho, position aage badhao, aur har layer par activation lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List se numbers ek ek karke, unit by unit, uthao aur har row ko seedhe loops se units mein chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek position ke saath list mein ek baar chalo; har layer ke weights (units, inputs) table ki tarah kaato, palto, bias ho tabhi padho, aur poora batch ek saath chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 0 ke units ke weights (1, 2), (0, -1), (3, 1) hain aur biases 0, 1, -4. Row (2, 0) se z = (2, 1, 2) milta hai, aur aakhri unit, weights (1, 1, 2) aur bina bias, 2 + 1 + 4 = 7 deta hai."
+            },
+            {
+              "explanation": "Case 1 mein do units ko z = 2 aur z = 0 milta hai, aur sigmoid 0.880797 aur 0.5 deta hai. Case 2 mein rows z = 0 aur z = 1 deti hain, aur is akeli layer par bhi tanh lagta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar saved numbers ki patti aur neeche 2 inputs, 3 hidden units aur 1 output ka chhota network. Play dabao aur patti ka har number network mein apni line ya unit dhoondh leta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Flat list mein dense layer unit by unit rakhi hai. (inputs, units) shape ka W kaise banega?",
+        "back": "List ke padosi number ek hi unit ke hain, isliye list ko (units, inputs) mein kaato aur palat do. Square layer galti chhupa deti hai: aise test karo jahan inputs aur units alag hon. Bias tabhi padho jab layer mein ho."
+      }
+    }
+  }
+}
