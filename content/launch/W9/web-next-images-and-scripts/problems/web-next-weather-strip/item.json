@@ -1,0 +1,521 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-weather-strip",
+  "version": 1,
+  "title": "The weather strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "performance"
+    ],
+    "patterns": [
+      "next-script",
+      "on-ready"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Images, scripts and heavy parts",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/weather-strip.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/weather-strip.tsx",
+        "content": {
+          "$file": "start/components/weather-strip.tsx"
+        }
+      },
+      {
+        "path": "app/partner/weather/route.ts",
+        "content": {
+          "$file": "start/app/partner/weather/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/skynote.ts",
+        "content": {
+          "$file": "start/lib/skynote.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/usable-mark.tsx",
+        "content": {
+          "$file": "start/components/usable-mark.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/tekdi/page.tsx",
+        "content": {
+          "$file": "start/app/tekdi/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/notices/page.tsx",
+        "content": {
+          "$file": "start/app/notices/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/weather-strip.tsx",
+      "content": {
+        "$file": "reference/components/weather-strip.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-first-time",
+      "why": "Draws when the script has loaded, which happens once: a strip that comes later stays empty.",
+      "files": [
+        {
+          "path": "components/weather-strip.tsx",
+          "content": {
+            "$file": "wrong/only-the-first-time/components/weather-strip.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-tag-each-time",
+      "why": "Adds a new script tag whenever a strip appears, so the partner's script runs again and again.",
+      "files": [
+        {
+          "path": "components/weather-strip.tsx",
+          "content": {
+            "$file": "wrong/a-new-tag-each-time/components/weather-strip.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-script-tag",
+      "why": "A plain script tag in the page runs before the page is usable, and holds it up.",
+      "files": [
+        {
+          "path": "components/weather-strip.tsx",
+          "content": {
+            "$file": "wrong/plain-script-tag/components/weather-strip.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-ghat",
+      "why": "Asks for the weather of Ghat on every page and not for the ward it was given.",
+      "files": [
+        {
+          "path": "components/weather-strip.tsx",
+          "content": {
+            "$file": "wrong/always-ghat/components/weather-strip.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "weather-there",
+      "hidden": false,
+      "title": {
+        "en": "The strip shows the weather of Ghat",
+        "hg": "Patti Ghat ka mausam dikhati hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Ghat: 24°C, light wind from the river"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "is": "1",
+          "say": {
+            "en": "Skynote's script should have run exactly once since the page was loaded (data-weather-runs on <html>).",
+            "hg": "Page load hone ke baad Skynote ki script theek ek baar chalni chahiye thi (<html> par data-weather-runs)."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "text-before",
+      "hidden": false,
+      "title": {
+        "en": "Until then the strip says that the weather is coming",
+        "hg": "Tab tak patti kehti hai ki mausam aa raha hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "The weather is coming"
+        },
+        {
+          "expect": "body",
+          "lacks": "24°C"
+        }
+      ]
+    },
+    {
+      "id": "page-first",
+      "hidden": false,
+      "title": {
+        "en": "The page is usable before the partner's script runs",
+        "hg": "Partner ki script chalne se pehle page use ho sakta hai"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-start",
+          "is": "after",
+          "say": {
+            "en": "Skynote's script ran before the page was usable, or not at all (data-weather-start on <html>).",
+            "hg": "Skynote ki script page ke usable hone se pehle chali, ya chali hi nahi (<html> par data-weather-start)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "After a visit to Notices the strip is filled again, and the script has run once",
+        "hg": "Notices se wapas aane par patti phir bhari hai, aur script ek hi baar chali hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Ghat: 24°C, light wind from the river"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notices"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notices"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Front page"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Today in Nadipur"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Ghat: 24°C, light wind from the river",
+          "say": {
+            "en": "After coming back to the front page, the strip does not show the weather.",
+            "hg": "Front page par wapas aane ke baad patti mausam nahi dikhati."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "is": "1",
+          "say": {
+            "en": "Skynote's script should have run exactly once since the page was loaded (data-weather-runs on <html>).",
+            "hg": "Page load hone ke baad Skynote ki script theek ek baar chalni chahiye thi (<html> par data-weather-runs)."
+          }
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "another-ward",
+      "hidden": true,
+      "title": {
+        "en": "On the Tekdi page the strip shows Tekdi, still with one run",
+        "hg": "Tekdi page par patti Tekdi dikhati hai, phir bhi script ek hi baar chalti hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Ghat: 24°C, light wind from the river"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Tekdi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "News from Tekdi"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Tekdi: 19°C, mist until nine",
+          "say": {
+            "en": "On the Tekdi page the strip should show the weather of Tekdi.",
+            "hg": "Tekdi page par patti me Tekdi ka mausam hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "is": "1",
+          "say": {
+            "en": "Skynote's script should have run exactly once since the page was loaded (data-weather-runs on <html>).",
+            "hg": "Page load hone ke baad Skynote ki script theek ek baar chalni chahiye thi (<html> par data-weather-runs)."
+          }
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "do": "open",
+          "path": "/tekdi"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Tekdi: 19°C, mist until nine"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "is": "1",
+          "say": {
+            "en": "Skynote's script should have run exactly once since the page was loaded (data-weather-runs on <html>).",
+            "hg": "Page load hone ke baad Skynote ki script theek ek baar chalni chahiye thi (<html> par data-weather-runs)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-page-without",
+      "hidden": true,
+      "path": "/notices",
+      "title": {
+        "en": "A visit that begins at Notices brings the script only when a strip appears",
+        "hg": "Notices se shuru karne par script tabhi aati hai jab patti dikhti hai"
+      },
+      "steps": [
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "absent": true,
+          "say": {
+            "en": "The Notices page has no strip, but Skynote's script ran there.",
+            "hg": "Notices page par patti nahi hai, phir bhi Skynote ki script wahan chali."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Tekdi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "News from Tekdi"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Tekdi: 19°C, mist until nine"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "html"
+          },
+          "name": "data-weather-runs",
+          "is": "1",
+          "say": {
+            "en": "Skynote's script should have run exactly once since the page was loaded (data-weather-runs on <html>).",
+            "hg": "Page load hone ke baad Skynote ki script theek ek baar chalni chahiye thi (<html> par data-weather-runs)."
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "on-a-phone",
+      "hidden": true,
+      "width": 375,
+      "height": 740,
+      "title": {
+        "en": "On a phone the strip is filled and nothing is too wide",
+        "hg": "Phone par patti bhari hai aur kuch bhi zyada chauda nahi"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main .weather"
+          },
+          "is": "Ghat: 24°C, light wind from the river"
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Two things have to happen, and not equally often. The script runs once, but each new strip needs its weather drawn.",
+    "Next.js has a component for scripts of other companies. It waits until the page is usable, and it remembers which addresses it has loaded already.",
+    "That component can call you when the script has loaded, or when the script is ready. The first happens once. The second happens each time the component appears. Give draw the strip's own element, through a ref."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-ward-map-button"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mausam ki patti",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do kaam hone hain, aur dono barabar baar nahi. Script ek baar chalti hai, par har nayi patti par mausam likhna padta hai.",
+        "Next.js me doosri companies ki scripts ke liye ek component hai. Wo page ke usable hone tak rukta hai, aur yaad rakhta hai ki kaunse address pehle hi load ho chuke hain.",
+        "Wo component tumhe tab bula sakta hai jab script load ho jaaye, ya jab script ready ho. Pehla ek hi baar hota hai. Doosra har baar hota hai jab component dikhta hai. draw ko patti ka apna element do, ref se."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

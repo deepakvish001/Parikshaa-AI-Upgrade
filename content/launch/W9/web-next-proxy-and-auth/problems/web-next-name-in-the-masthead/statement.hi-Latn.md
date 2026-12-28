@@ -1,4 +1,4 @@
-Nadipur Today par teen jagah ko jaanna hai ki kaun signed in hai: masthead, side box aur page. Abhi teeno "Not signed in" kehte hain. Session store slow hai aur har visit ginta hai: har read log me ek line likhta hai, `session store: read`.
+Nadipur Today par teen jagah ko jaanna hai ki kaun signed in hai: masthead, side box aur page. Abhi teeno "Not signed in" kehte hain. Session store slow hai: har read log me ek line likhta hai, `session store: read`.
 
 **`lib/person.ts` me `currentPerson()` likho.** Teeno jagah ise pehle se call karti hain.
 

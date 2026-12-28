@@ -1,4 +1,4 @@
-On Nadipur Today three places want to know who is signed in: the masthead, the side box and the page. At the moment all three say "Not signed in". The session store is slow and counts every visit: each read writes one line, `session store: read`, to the log.
+On Nadipur Today three places want to know who is signed in: the masthead, the side box and the page. At the moment all three say "Not signed in". The session store is slow: each read writes one line, `session store: read`, to the log.
 
 **Write `currentPerson()` in `lib/person.ts`.** The three places call it already.
 
