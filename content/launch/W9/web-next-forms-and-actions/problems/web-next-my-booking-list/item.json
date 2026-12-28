@@ -1,0 +1,672 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-my-booking-list",
+  "version": 1,
+  "title": "Whose booking is it?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "forms",
+      "security"
+    ],
+    "patterns": [
+      "bind-arguments",
+      "authorisation-in-actions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        }
+      },
+      {
+        "path": "app/old-link/page.tsx",
+        "content": {
+          "$file": "start/app/old-link/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/enter/page.tsx",
+        "content": {
+          "$file": "start/app/enter/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/board/page.tsx",
+        "content": {
+          "$file": "start/app/board/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/bookings.ts",
+        "content": {
+          "$file": "start/lib/bookings.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/session.ts",
+        "content": {
+          "$file": "start/lib/session.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    },
+    {
+      "path": "app/actions.ts",
+      "content": {
+        "$file": "reference/app/actions.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "button-is-the-guard",
+      "why": "The page shows a button only for the person's own bookings, and the action believes that nobody else can call it.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/button-is-the-guard/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entered-is-enough",
+      "why": "Asks whether somebody has entered, but not whose booking it is.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/entered-is-enough/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history-can-go",
+      "why": "The button is hidden for a booking that is over, but the action still takes it away.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/history-can-go/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-stays-old",
+      "why": "The booking is gone, but the list still shows it.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/page-stays-old/app/actions.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Asha cancels her booking of 16:00",
+        "hg": "Asha apni 16:00 wali booking cancel karti hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Asha"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Bookings of Asha"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel Sunday 16:00"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li"
+          },
+          "has": "Sunday 10:00"
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "2: Ravi, Sunday 10:30",
+            "4: Ravi, 1 August, given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Ravi sends the number of Asha's booking: it stays",
+        "hg": "Ravi Asha ki booking ka number bhejta hai: wo wahin rehti hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Ravi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Bookings of Ravi"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "2: Ravi, Sunday 10:30",
+            "3: Asha, Sunday 16:00",
+            "4: Ravi, 1 August, given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A booking that is over has no button",
+        "hg": "Jo booking ho chuki, uska button nahi hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Ravi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Bookings of Ravi"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Cancel Sunday 10:30"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main button"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li",
+            "nth": 1
+          },
+          "has": "Given, thank you"
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Without entering, no number takes anything away",
+        "hg": "Enter kiye bina kisi number se kuch nahi hatta"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "2: Ravi, Sunday 10:30",
+            "3: Asha, Sunday 16:00",
+            "4: Ravi, 1 August, given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "given",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "The past cannot be cancelled, not even by its owner",
+        "hg": "Jo ho chuka wo cancel nahi hota, apne maalik se bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Ravi"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Bookings of Ravi"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "2: Ravi, Sunday 10:30",
+            "3: Asha, Sunday 16:00",
+            "4: Ravi, 1 August, given"
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "3: Asha, Sunday 16:00",
+            "4: Ravi, 1 August, given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odd",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A number of no booking harms nothing, and after leaving the own number does not work either",
+        "hg": "Jis number ki booking nahi, usse kuch nahi bigadta, aur bahar jaane ke baad apna number bhi nahi chalta"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Enter as Asha"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Bookings of Asha"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "99"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/enter"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Leave"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "link",
+            "name": "Enter first"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/old-link"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Booking number"
+          },
+          "text": "1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "open",
+          "path": "/board"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1: Asha, Sunday 10:00",
+            "2: Ravi, Sunday 10:30",
+            "3: Asha, Sunday 16:00",
+            "4: Ravi, 1 August, given"
+          ]
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The button has to tell the action which booking it means. A function can be given its first argument in advance.",
+    "A small form for each row, with the action bound to the row's id. In the action, forget what the page showed: ask who is there and look the booking up again.",
+    "Compare the owner in the store with the donor of the session. An owner sent along by the page would be as easy to change as the id."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye booking kiski hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Button ko action ko batana hai ki kaunsi booking. Function ko uska pehla argument pehle se diya ja sakta hai.",
+        "Har row ka ek chhota form, jiska action us row ki id ke saath bind ho. Action me ye bhool jao ki page ne kya dikhaya tha: poochho ki kaun hai, aur booking phir se dhoondho.",
+        "Store me likhe maalik ko session ke donor se milao. Page ke saath bheja gaya maalik utni hi aasani se badla ja sakta hai jitni id."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
