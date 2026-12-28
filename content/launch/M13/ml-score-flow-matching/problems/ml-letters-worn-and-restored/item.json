@@ -1,0 +1,480 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-letters-worn-and-restored",
+  "version": 1,
+  "title": "Worn letters, one step back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "probability",
+      "markov-chains"
+    ],
+    "patterns": [
+      "discrete-diffusion",
+      "bayes-rule",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of diffusion over discrete signs with uniform and absorbing noise.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Score and flow matching",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, the number of cases. Each case: a line `kind K T n`; a line with the `T` values of `betas`; then `n` lines, one a letter: `t`, `clean`, `worn` and the `K` scores.",
+  "output_format": "For every letter one line: the `K` chances `p` and then the loss, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ r ≤ 40`\n- `2 ≤ K ≤ 12, 1 ≤ T ≤ 60`\n- `the sum of n over all cases ≤ 4000`\n- `0 ≤ beta ≤ 1, at most 4 decimals`\n- `-1000 ≤ score ≤ 1000`\n- `worn can really come from clean in t steps`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "min": 3,
+      "max": 5
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 12
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "clean",
+      "type": "int",
+      "min": 0,
+      "max": 11
+    },
+    {
+      "name": "worn",
+      "type": "int",
+      "min": 0,
+      "max": 11
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one letter, and at least one code is never struck out.",
+    "floating": "Every number is compared with a tolerance of 0.000001. A loss of 0 may come out as a tiny number of either sign."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-softmax-before-striking.py"
+      },
+      "expect": "WA",
+      "why": "Takes the softmax over all codes and strikes out later; when an impossible code has a far higher score, nothing is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Uses the table of t steps where the chance of reaching the letter in t - 1 steps is needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weighs-the-worn-letter-twice.py"
+      },
+      "expect": "WA",
+      "why": "Also multiplies by how likely the worn letter is under each clean code, though the scores already speak about this worn letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-lost-chance.py"
+      },
+      "expect": "WA",
+      "why": "Turns the chances back into plain numbers and caps them before the logarithm, so a loss of hundreds comes out small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-as-clean.py"
+      },
+      "expect": "WA",
+      "why": "Lets the blank be a clean letter, though a clean block never holds one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nblank 3 2 3\n0.5000 0.2000\n2 0 2 0.0000 0.0000 5.0000\n2 1 1 3.0000 0.0000 0.0000\n1 0 2 0.0000 0.0000 0.0000\n",
+          "expected": "0.083333 0.083333 0.833333 0.115525\n0.000000 1.000000 0.000000 0.000000\n0.500000 0.500000 0.000000 0.693147\n",
+          "explanation": "Letter 1 is blank after two steps. From any clean letter, the chance of being blank already after step 1 is 0.5, and of turning blank in step 2 is 0.5 · 0.2 = 0.1; so 5/6 and 1/6. The blank's score 5 is struck out, and the 1/6 is shared evenly by codes 0 and 1. The loss is 1/6 · log 2. Letter 2 is not blank, so only code 1 is possible: loss 0. Letter 3 goes back to a clean block, which holds no blank."
+        },
+        {
+          "input": "1\nmix 3 2 2\n0.3000 0.6000\n2 0 1 1.0000 0.0000 0.0000\n1 2 2 900.0000 0.0000 0.0000\n",
+          "expected": "0.409891 0.392653 0.197456 0.139510\n1.000000 0.000000 0.000000 900.000000\n",
+          "explanation": "In the mix kind every clean code is possible. For letter 2 the score of code 0 is 900 higher than that of the true code 2: the chance of 2 prints as 0, yet the loss is exactly 900."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nblank 2 1 2\n0.5000\n1 0 1 -3.0000 7.0000\n1 0 0 -3.0000 7.0000\n",
+          "note": "one real letter and the blank: nothing to guess"
+        },
+        {
+          "input": "1\nmix 2 1 1\n0.5000\n1 0 1 0.5000 -0.5000\n",
+          "note": "one step of even wear"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmix 2 1 1\n1.0000\n1 1 0 1000.0000 -1000.0000\nblank 3 2 2\n0.1000 0.1000\n2 0 2 -1000.0000 1000.0000 1000.0000\n1 0 2 -1000.0000 1000.0000 1000.0000\n",
+          "note": "the largest gap between scores, in both kinds"
+        },
+        {
+          "input": "1\nblank 4 3 2\n0.2000 0.2000 0.2000\n3 1 1 1000.0000 -1000.0000 0.0000 1000.0000\n2 2 3 -900.0000 -950.0000 -920.0000 1000.0000\n",
+          "note": "an impossible code has by far the highest score"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmix 3 3 3\n0.0000 0.0000 0.4000\n1 2 2 5.0000 1.0000 -800.0000\n2 0 0 0.0000 9.0000 9.0000\n3 1 0 0.3000 0.2000 0.1000\n",
+          "note": "steps that never hit: the worn letter is the clean one"
+        },
+        {
+          "input": "1\nmix 4 3 3\n0.2000 1.0000 0.1000\n2 0 3 1.0000 2.0000 3.0000 4.0000\n3 1 1 1.0000 2.0000 3.0000 4.0000\n1 2 2 1.0000 2.0000 3.0000 4.0000\n",
+          "note": "a step that always hits wipes everything out"
+        },
+        {
+          "input": "1\nblank 3 3 3\n0.3000 1.0000 0.5000\n3 0 2 1.0000 -1.0000 0.0000\n2 1 2 1.0000 -1.0000 0.0000\n1 1 1 1.0000 -1.0000 0.0000\n",
+          "note": "blank for sure after step 2"
+        },
+        {
+          "input": "1\nmix 3 4 4\n0.0500 0.7000 0.1000 0.4000\n1 0 0 0.0000 1.0000 2.0000\n2 0 1 0.0000 1.0000 2.0000\n3 1 0 0.0000 1.0000 2.0000\n4 2 2 0.0000 1.0000 2.0000\n",
+          "note": "each letter has its own step, uneven wear"
+        },
+        {
+          "input": "1\nblank 5 2 2\n0.4000 0.4000\n2 3 4 2.0000 2.0000 2.0000 2.0000 2.0000\n1 0 4 2.0000 2.0000 2.0000 2.0000 2.0000\n",
+          "note": "equal scores"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          6,
+          "blank"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          8,
+          "stiff"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          6,
+          "steep"
+        ],
+        [
+          15,
+          20,
+          8,
+          8,
+          12,
+          "any"
+        ],
+        [
+          16,
+          40,
+          3,
+          3,
+          5,
+          "stiff"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          12,
+          60,
+          "fullmix"
+        ],
+        [
+          22,
+          1,
+          4000,
+          12,
+          60,
+          "fullblank"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          100,
+          10,
+          40,
+          "steep"
+        ],
+        [
+          32,
+          40,
+          100,
+          10,
+          40,
+          "stiff"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Put the chances of one step in a table, row before, column after. What does the product of the first $t$ tables say, and what should stand for 0 steps?",
+    "Bayes: going back to $j$ needs the chance of reaching $j$ from $i$ in $t - 1$ steps, times the chance of the last step from $j$ to the worn code. Their sum over $j$ is the chance of the worn code, and when it is 0 the code $i$ is impossible.",
+    "Stay with logarithms. Take the softmax only over possible codes, add the log of each $q_i(j)$, and join them by subtracting the largest exponent first. Then no chance disappears before its logarithm is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T K^3)",
+      "space": "O(K^2)",
+      "summary": "For each letter and each possible clean code, walk the chances forward step by step, use Bayes, and add up the mix one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T K^3 + n K^2)",
+      "space": "O(T K^2 + n K^2)",
+      "summary": "Build the step tables and their running products once, pick each letter's own entries for Bayes, and mix the clean codes in log space."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a table has one row for each clean letter A, B, C and gives the chance of every code after some steps of wear. It starts sharp and then blurs, or drains into the blank column. On the right bars show where a worn letter stood one step earlier if the clean letter was A. Controls choose the kind of wear and the worn letter.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Kind of wear","hi-Latn":"Ghisne ka kind"},"values":["mix","blank"],"start":0},{"id":"worn","kind":"choice","label":{"en":"Worn letter","hi-Latn":"Ghisa akshar"},"values":["A","B","_"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"After step 1, A looks like A with chance 0.85. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 1 ke baad A ka A dikhne ka chance 0.85 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.85","0.05","0.05","0.05"],["0.05","0.85","0.05","0.05"],["0.05","0.05","0.85","0.05"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.85","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 2, A looks like A with chance 0.73. One step earlier it was still A with chance 0.99.","hi-Latn":"Step 2 ke baad A ka A dikhne ka chance 0.73 hai. Ek step pehle wo A hi tha, iska chance 0.99."},"panels":[{"type":"cells","rows":[["0.73","0.09","0.09","0.09"],["0.09","0.73","0.09","0.09"],["0.09","0.09","0.73","0.09"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.99,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.73","tone":"main"},{"label":"Still A one step earlier","value":"0.99","tone":"good"}]},{"caption":{"en":"After step 3, A looks like A with chance 0.63. One step earlier it was still A with chance 0.98.","hi-Latn":"Step 3 ke baad A ka A dikhne ka chance 0.63 hai. Ek step pehle wo A hi tha, iska chance 0.98."},"panels":[{"type":"cells","rows":[["0.63","0.12","0.12","0.12"],["0.12","0.63","0.12","0.12"],["0.12","0.12","0.63","0.12"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.98,0.01,0.01,0.01],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.63","tone":"main"},{"label":"Still A one step earlier","value":"0.98","tone":"good"}]},{"caption":{"en":"After step 4, A looks like A with chance 0.56. One step earlier it was still A with chance 0.97.","hi-Latn":"Step 4 ke baad A ka A dikhne ka chance 0.56 hai. Ek step pehle wo A hi tha, iska chance 0.97."},"panels":[{"type":"cells","rows":[["0.56","0.15","0.15","0.15"],["0.15","0.56","0.15","0.15"],["0.15","0.15","0.56","0.15"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.97,0.01,0.01,0.01],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.56","tone":"main"},{"label":"Still A one step earlier","value":"0.97","tone":"good"}]},{"caption":{"en":"After step 5, A looks like A with chance 0.50. One step earlier it was still A with chance 0.96.","hi-Latn":"Step 5 ke baad A ka A dikhne ka chance 0.50 hai. Ek step pehle wo A hi tha, iska chance 0.96."},"panels":[{"type":"cells","rows":[["0.50","0.17","0.17","0.17"],["0.17","0.50","0.17","0.17"],["0.17","0.17","0.50","0.17"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.96,0.01,0.01,0.01],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.50","tone":"main"},{"label":"Still A one step earlier","value":"0.96","tone":"good"}]},{"caption":{"en":"After step 6, A looks like A with chance 0.45. One step earlier it was still A with chance 0.94.","hi-Latn":"Step 6 ke baad A ka A dikhne ka chance 0.45 hai. Ek step pehle wo A hi tha, iska chance 0.94."},"panels":[{"type":"cells","rows":[["0.45","0.18","0.18","0.18"],["0.18","0.45","0.18","0.18"],["0.18","0.18","0.45","0.18"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.94,0.02,0.02,0.02],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.45","tone":"main"},{"label":"Still A one step earlier","value":"0.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"After step 1, A looks like B with chance 0.05. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 1 ke baad A ka B dikhne ka chance 0.05 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.85","0.05","0.05","0.05"],["0.05","0.85","0.05","0.05"],["0.05","0.05","0.85","0.05"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.05","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 2, A looks like B with chance 0.09. One step earlier it was still A with chance 0.47.","hi-Latn":"Step 2 ke baad A ka B dikhne ka chance 0.09 hai. Ek step pehle wo A hi tha, iska chance 0.47."},"panels":[{"type":"cells","rows":[["0.73","0.09","0.09","0.09"],["0.09","0.73","0.09","0.09"],["0.09","0.09","0.73","0.09"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.47,0.47,0.03,0.03],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.09","tone":"main"},{"label":"Still A one step earlier","value":"0.47","tone":"good"}]},{"caption":{"en":"After step 3, A looks like B with chance 0.12. One step earlier it was still A with chance 0.30.","hi-Latn":"Step 3 ke baad A ka B dikhne ka chance 0.12 hai. Ek step pehle wo A hi tha, iska chance 0.30."},"panels":[{"type":"cells","rows":[["0.63","0.12","0.12","0.12"],["0.12","0.63","0.12","0.12"],["0.12","0.12","0.63","0.12"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.3,0.63,0.04,0.04],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.12","tone":"main"},{"label":"Still A one step earlier","value":"0.30","tone":"good"}]},{"caption":{"en":"After step 4, A looks like B with chance 0.15. One step earlier it was still A with chance 0.21.","hi-Latn":"Step 4 ke baad A ka B dikhne ka chance 0.15 hai. Ek step pehle wo A hi tha, iska chance 0.21."},"panels":[{"type":"cells","rows":[["0.56","0.15","0.15","0.15"],["0.15","0.56","0.15","0.15"],["0.15","0.15","0.56","0.15"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.21,0.7,0.04,0.04],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.15","tone":"main"},{"label":"Still A one step earlier","value":"0.21","tone":"good"}]},{"caption":{"en":"After step 5, A looks like B with chance 0.17. One step earlier it was still A with chance 0.17.","hi-Latn":"Step 5 ke baad A ka B dikhne ka chance 0.17 hai. Ek step pehle wo A hi tha, iska chance 0.17."},"panels":[{"type":"cells","rows":[["0.50","0.17","0.17","0.17"],["0.17","0.50","0.17","0.17"],["0.17","0.17","0.50","0.17"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.17,0.75,0.04,0.04],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.17","tone":"main"},{"label":"Still A one step earlier","value":"0.17","tone":"good"}]},{"caption":{"en":"After step 6, A looks like B with chance 0.18. One step earlier it was still A with chance 0.13.","hi-Latn":"Step 6 ke baad A ka B dikhne ka chance 0.18 hai. Ek step pehle wo A hi tha, iska chance 0.13."},"panels":[{"type":"cells","rows":[["0.45","0.18","0.18","0.18"],["0.18","0.45","0.18","0.18"],["0.18","0.18","0.45","0.18"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.13,0.77,0.05,0.05],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.18","tone":"main"},{"label":"Still A one step earlier","value":"0.13","tone":"good"}]}]},{"frames":[{"caption":{"en":"After step 1, A looks like _ with chance 0.05. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 1 ke baad A ka _ dikhne ka chance 0.05 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.85","0.05","0.05","0.05"],["0.05","0.85","0.05","0.05"],["0.05","0.05","0.85","0.05"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.05","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 2, A looks like _ with chance 0.09. One step earlier it was still A with chance 0.47.","hi-Latn":"Step 2 ke baad A ka _ dikhne ka chance 0.09 hai. Ek step pehle wo A hi tha, iska chance 0.47."},"panels":[{"type":"cells","rows":[["0.73","0.09","0.09","0.09"],["0.09","0.73","0.09","0.09"],["0.09","0.09","0.73","0.09"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.47,0.03,0.03,0.47],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.09","tone":"main"},{"label":"Still A one step earlier","value":"0.47","tone":"good"}]},{"caption":{"en":"After step 3, A looks like _ with chance 0.12. One step earlier it was still A with chance 0.30.","hi-Latn":"Step 3 ke baad A ka _ dikhne ka chance 0.12 hai. Ek step pehle wo A hi tha, iska chance 0.30."},"panels":[{"type":"cells","rows":[["0.63","0.12","0.12","0.12"],["0.12","0.63","0.12","0.12"],["0.12","0.12","0.63","0.12"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.3,0.04,0.04,0.63],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.12","tone":"main"},{"label":"Still A one step earlier","value":"0.30","tone":"good"}]},{"caption":{"en":"After step 4, A looks like _ with chance 0.15. One step earlier it was still A with chance 0.21.","hi-Latn":"Step 4 ke baad A ka _ dikhne ka chance 0.15 hai. Ek step pehle wo A hi tha, iska chance 0.21."},"panels":[{"type":"cells","rows":[["0.56","0.15","0.15","0.15"],["0.15","0.56","0.15","0.15"],["0.15","0.15","0.56","0.15"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.21,0.04,0.04,0.7],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.15","tone":"main"},{"label":"Still A one step earlier","value":"0.21","tone":"good"}]},{"caption":{"en":"After step 5, A looks like _ with chance 0.17. One step earlier it was still A with chance 0.17.","hi-Latn":"Step 5 ke baad A ka _ dikhne ka chance 0.17 hai. Ek step pehle wo A hi tha, iska chance 0.17."},"panels":[{"type":"cells","rows":[["0.50","0.17","0.17","0.17"],["0.17","0.50","0.17","0.17"],["0.17","0.17","0.50","0.17"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.17,0.04,0.04,0.75],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.17","tone":"main"},{"label":"Still A one step earlier","value":"0.17","tone":"good"}]},{"caption":{"en":"After step 6, A looks like _ with chance 0.18. One step earlier it was still A with chance 0.13.","hi-Latn":"Step 6 ke baad A ka _ dikhne ka chance 0.18 hai. Ek step pehle wo A hi tha, iska chance 0.13."},"panels":[{"type":"cells","rows":[["0.45","0.18","0.18","0.18"],["0.18","0.45","0.18","0.18"],["0.18","0.18","0.45","0.18"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.13,0.05,0.05,0.77],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.18","tone":"main"},{"label":"Still A one step earlier","value":"0.13","tone":"good"}]}]},{"frames":[{"caption":{"en":"After step 1, A looks like A with chance 0.80. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 1 ke baad A ka A dikhne ka chance 0.80 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.00","0.20"],["0.00","0.80","0.00","0.20"],["0.00","0.00","0.80","0.20"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.80","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 2, A looks like A with chance 0.64. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 2 ke baad A ka A dikhne ka chance 0.64 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.64","0.00","0.00","0.36"],["0.00","0.64","0.00","0.36"],["0.00","0.00","0.64","0.36"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.64","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 3, A looks like A with chance 0.51. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 3 ke baad A ka A dikhne ka chance 0.51 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.51","0.00","0.00","0.49"],["0.00","0.51","0.00","0.49"],["0.00","0.00","0.51","0.49"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.51","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 4, A looks like A with chance 0.41. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 4 ke baad A ka A dikhne ka chance 0.41 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.41","0.00","0.00","0.59"],["0.00","0.41","0.00","0.59"],["0.00","0.00","0.41","0.59"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.41","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 5, A looks like A with chance 0.33. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 5 ke baad A ka A dikhne ka chance 0.33 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.33","0.00","0.00","0.67"],["0.00","0.33","0.00","0.67"],["0.00","0.00","0.33","0.67"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.33","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 6, A looks like A with chance 0.26. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 6 ke baad A ka A dikhne ka chance 0.26 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.26","0.00","0.00","0.74"],["0.00","0.26","0.00","0.74"],["0.00","0.00","0.26","0.74"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.26","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 1: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.00","0.20"],["0.00","0.80","0.00","0.20"],["0.00","0.00","0.80","0.20"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]},{"caption":{"en":"Step 2: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 2: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.64","0.00","0.00","0.36"],["0.00","0.64","0.00","0.36"],["0.00","0.00","0.64","0.36"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]},{"caption":{"en":"Step 3: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 3: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.51","0.00","0.00","0.49"],["0.00","0.51","0.00","0.49"],["0.00","0.00","0.51","0.49"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]},{"caption":{"en":"Step 4: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 4: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.41","0.00","0.00","0.59"],["0.00","0.41","0.00","0.59"],["0.00","0.00","0.41","0.59"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]},{"caption":{"en":"Step 5: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 5: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.33","0.00","0.00","0.67"],["0.00","0.33","0.00","0.67"],["0.00","0.00","0.33","0.67"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]},{"caption":{"en":"Step 6: with blank wear, A can never look like B. So A is struck out as the clean letter.","hi-Latn":"Step 6: blank ghisne mein A kabhi B nahi dikh sakta. Isliye saaf akshar ke roop mein A kat jaata hai."},"panels":[{"type":"cells","rows":[["0.26","0.00","0.00","0.74"],["0.00","0.26","0.00","0.74"],["0.00","0.00","0.26","0.74"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.00","tone":"main"},{"label":"Still A one step earlier","value":"impossible","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After step 1, A looks like _ with chance 0.20. One step earlier it was still A with chance 1.00.","hi-Latn":"Step 1 ke baad A ka _ dikhne ka chance 0.20 hai. Ek step pehle wo A hi tha, iska chance 1.00."},"panels":[{"type":"cells","rows":[["0.80","0.00","0.00","0.20"],["0.00","0.80","0.00","0.20"],["0.00","0.00","0.80","0.20"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[1,0,0,0],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chance of this wear","value":"0.20","tone":"main"},{"label":"Still A one step earlier","value":"1.00","tone":"good"}]},{"caption":{"en":"After step 2, A looks like _ with chance 0.36. One step earlier it was still A with chance 0.44.","hi-Latn":"Step 2 ke baad A ka _ dikhne ka chance 0.36 hai. Ek step pehle wo A hi tha, iska chance 0.44."},"panels":[{"type":"cells","rows":[["0.64","0.00","0.00","0.36"],["0.00","0.64","0.00","0.36"],["0.00","0.00","0.64","0.36"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.44,0,0,0.56],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chance of this wear","value":"0.36","tone":"main"},{"label":"Still A one step earlier","value":"0.44","tone":"good"}]},{"caption":{"en":"After step 3, A looks like _ with chance 0.49. One step earlier it was still A with chance 0.26.","hi-Latn":"Step 3 ke baad A ka _ dikhne ka chance 0.49 hai. Ek step pehle wo A hi tha, iska chance 0.26."},"panels":[{"type":"cells","rows":[["0.51","0.00","0.00","0.49"],["0.00","0.51","0.00","0.49"],["0.00","0.00","0.51","0.49"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.26,0,0,0.74],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chance of this wear","value":"0.49","tone":"main"},{"label":"Still A one step earlier","value":"0.26","tone":"good"}]},{"caption":{"en":"After step 4, A looks like _ with chance 0.59. One step earlier it was still A with chance 0.17.","hi-Latn":"Step 4 ke baad A ka _ dikhne ka chance 0.59 hai. Ek step pehle wo A hi tha, iska chance 0.17."},"panels":[{"type":"cells","rows":[["0.41","0.00","0.00","0.59"],["0.00","0.41","0.00","0.59"],["0.00","0.00","0.41","0.59"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.17,0,0,0.83],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chance of this wear","value":"0.59","tone":"main"},{"label":"Still A one step earlier","value":"0.17","tone":"good"}]},{"caption":{"en":"After step 5, A looks like _ with chance 0.67. One step earlier it was still A with chance 0.12.","hi-Latn":"Step 5 ke baad A ka _ dikhne ka chance 0.67 hai. Ek step pehle wo A hi tha, iska chance 0.12."},"panels":[{"type":"cells","rows":[["0.33","0.00","0.00","0.67"],["0.00","0.33","0.00","0.67"],["0.00","0.00","0.33","0.67"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.12,0,0,0.88],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chance of this wear","value":"0.67","tone":"main"},{"label":"Still A one step earlier","value":"0.12","tone":"good"}]},{"caption":{"en":"After step 6, A looks like _ with chance 0.74. One step earlier it was still A with chance 0.09.","hi-Latn":"Step 6 ke baad A ka _ dikhne ka chance 0.74 hai. Ek step pehle wo A hi tha, iska chance 0.09."},"panels":[{"type":"cells","rows":[["0.26","0.00","0.00","0.74"],["0.00","0.26","0.00","0.74"],["0.00","0.00","0.26","0.74"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["A","B","C"],"colNames":["A","B","C","_"],"title":{"en":"Clean (row) to worn (column)","hi-Latn":"Saaf (row) se ghisa (column)"}},{"type":"bars","names":["A","B","C","_"],"values":[0.09,0,0,0.91],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"One step earlier, if clean was A","hi-Latn":"Ek step pehle, agar saaf A tha"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Chance of this wear","value":"0.74","tone":"main"},{"label":"Still A one step earlier","value":"0.09","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you step back in a diffusion over letters when the clean letter is only guessed?",
+    "back": "For each possible clean letter use Bayes: chance of reaching j in t - 1 steps, times the last step to what is seen, divided by the sum. Mix these with the guess, softmax over possible letters only, and keep to logarithms."
+  },
+  "related": [
+    "ml-jump-home-in-one",
+    "ml-learn-arrow-from-noise",
+    "ml-two-looks-each-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghise akshar, ek kadam peeche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` hai, cases ki ginti. Har case: ek line `kind K T n`; ek line mein `betas` ki `T` values; phir `n` lines, har akshar ki ek: `t`, `clean`, `worn` aur `K` scores.",
+      "output_format": "Har akshar ke liye ek line: `K` chances `p` aur phir loss, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ r ≤ 40`\n- `2 ≤ K ≤ 12, 1 ≤ T ≤ 60`\n- `the sum of n over all cases ≤ 4000`\n- `0 ≤ beta ≤ 1, at most 4 decimals`\n- `-1000 ≤ score ≤ 1000`\n- `worn can really come from clean in t steps`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek akshar hamesha hota hai, aur kam se kam ek code kabhi nahi kat-ta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai. 0 loss kisi bhi sign ka bahut chhota number ban sakta hai."
+      },
+      "hints": [
+        "Ek step ke chances ek table mein rakho, row pehle ki, column baad ki. Pehli $t$ tables ka product kya batata hai, aur 0 steps ke liye kya hona chahiye?",
+        "Bayes: $j$ par wapas jaane ke liye $i$ se $t - 1$ steps mein $j$ tak pahunchne ka chance chahiye, guna aakhri step mein $j$ se ghise code tak ka chance. $j$ par inka sum ghise code ka chance hai, aur wo 0 ho to code $i$ namumkin hai.",
+        "Logarithm mein hi raho. Softmax sirf mumkin codes par lo, har $q_i(j)$ ka log jodo, aur sabse bada exponent pehle ghata kar unhe milao. Tab koi chance apne logarithm se pehle gayab nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har akshar aur har mumkin saaf code ke liye chances ko step dar step aage chalao, Bayes lagao, aur mix ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step tables aur unke running products ek baar banao, Bayes ke liye har akshar ki apni entries chuno, aur saaf codes ko log mein milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Akshar 1 do steps ke baad khaali hai. Kisi bhi saaf akshar se, step 1 ke baad hi khaali hone ka chance 0.5 hai, aur step 2 mein khaali hone ka 0.5 · 0.2 = 0.1; yaani 5/6 aur 1/6. Khaali ka score 5 kat jaata hai, aur 1/6 codes 0 aur 1 mein barabar bant-ta hai. Loss 1/6 · log 2 hai. Akshar 2 khaali nahi, isliye sirf code 1 mumkin hai: loss 0. Akshar 3 saaf block par wapas jaata hai, jahan khaali nahi hota."
+            },
+            {
+              "explanation": "Mix kind mein har saaf code mumkin hai. Akshar 2 ke liye code 0 ka score asli code 2 se 900 zyada hai: 2 ka chance 0 chhapta hai, phir bhi loss theek 900 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek table mein saaf akshar A, B, C ki ek ek row hai jo kuch steps ghisne ke baad har code ka chance deti hai. Shuru mein wo saaf hoti hai, phir dhundhli hoti hai ya blank column mein beh jaati hai. Daayein bars dikhate hain ki agar saaf akshar A tha to ghisa akshar ek step pehle kahan tha. Controls ghisne ka kind aur ghisa akshar chunte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Aksharon wale diffusion mein ek step peeche kaise jaate hain jab saaf akshar ka sirf andaaza ho?",
+        "back": "Har mumkin saaf akshar ke liye Bayes lagao: t - 1 steps mein j tak ka chance, guna aakhri step se dikhe hue tak, baata sum. Inhe andaaze se milao, softmax sirf mumkin aksharon par, aur logarithm mein raho."
+      }
+    }
+  }
+}

@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-jump-home-in-one",
+  "version": 1,
+  "title": "Home in one jump",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "gaussian",
+      "differential-equations"
+    ],
+    "patterns": [
+      "consistency-model",
+      "eigendecomposition",
+      "probability-flow-ode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of consistency models, worked out exactly for Gaussian data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Score and flow matching",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `n d m eps a`; a line with the `m` levels; a row with $\\mu$; `d` rows of $S$; `n` rows of `X`; `d` rows of `W`; a row `b`; then `(m - 1) * n` rows of noise, jump after jump. Every row from $\\mu$ on holds `d` numbers.",
+  "output_format": "For every case the `n` rows of `home`, the `n` rows of `final` and one line with `worst`, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 300, 1 ≤ d ≤ 10, 1 ≤ m ≤ 20`\n- `the sum of n * d * m over all cases ≤ 60000`\n- `0.01 ≤ eps < level ≤ 80, levels strictly falling`\n- `0.1 ≤ a ≤ 10`\n- `every other number lies from -300 to 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 80,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "level",
+      "type": "float",
+      "min": 0,
+      "max": 80,
+      "note": "strictly falling, above eps"
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "name": "S",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one level. With one level there is no further jump, and `final` equals `home`.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-clean-photo.py"
+      },
+      "expect": "WA",
+      "why": "Jumps to the mean of all clean photos that could lie under the ink, which shrinks too much; the flow keeps the spread."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-number-alone.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the diagonal of the covariance and forgets that the numbers of a photo move together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-small-level.py"
+      },
+      "expect": "WA",
+      "why": "Adds noise of the full level although the home already carries the small level, so the point is a little too noisy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares each guess only with the next one; small drifts add up along the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lands-on-clean.py"
+      },
+      "expect": "WA",
+      "why": "Flows to level 0 and not to the small level, so a flat direction loses its last bit of ink."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1.0000 1.0000\n7.0000 2.0000\n10.0000\n15.0000\n26.0000\n0.0000\n0.0000\n2.0000\n",
+          "expected": "18.000000\n20.520181\n17.297297\n",
+          "explanation": "The spread at level 7 is the root of 15 + 49 = 64, so 8, and at level 1 it is 4: the distance 16 from the mean becomes 8 and home is 18. Then noise 2 times the root of 3 is added and the distance shrinks by the root of 16/19. This network only shrinks x by 1/37, 1/2 and 1 at the three levels, so its guesses are 0.70, 9.36 and 18: the first and the last are farthest apart."
+        },
+        {
+          "input": "1\n2 2 3 0.1000 0.5000\n4.0000 1.0000 0.3000\n1.0000 -1.0000\n1.0000 2.0000\n2.0000 4.0000\n5.0000 0.0000\n-2.0000 3.0000\n0.5000 -0.2000\n0.1000 0.3000\n0.2000 0.0000\n1.0000 0.0000\n0.0000 -1.0000\n0.5000 0.5000\n-1.0000 1.0000\n",
+          "expected": "1.656125 0.137251\n1.388438 0.026875\n1.843678 0.568049\n1.034911 -0.672167\n1.701782\n",
+          "explanation": "The covariance is singular: clean photos lie on one line through (1, -1). Across that line only the ink is left, so the distance there shrinks from level 4 to level 0.1, by 40 times."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.5000 1.0000\n2.0000\n0.0000\n1.0000\n3.0000\n0.5000\n0.1000\n",
+          "note": "one level: final equals home"
+        },
+        {
+          "input": "1\n1 1 1 0.5000 1.0000\n2.0000\n4.0000\n9.0000\n4.0000\n0.5000\n0.1000\n",
+          "note": "a photo that starts at the mean stays there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.0100 0.1000\n80.0000 0.0200\n3.0000 -5.0000\n0.0000 0.0000\n0.0000 0.0000\n100.0000 50.0000\n-90.0000 -200.0000\n0.0100 0.0000\n0.0000 0.0200\n0.0000 0.1000\n1.0000 -1.0000\n2.0000 2.0000\n",
+          "note": "all clean photos are equal: S is 0"
+        },
+        {
+          "input": "1\n1 2 1 0.5000 10.0000\n0.5001\n0.0000 0.0000\n300.0000 100.0000\n100.0000 200.0000\n20.0000 -30.0000\n0.1000 0.0000\n0.0000 0.1000\n0.0000 0.0000\n",
+          "note": "the level barely above the small one, large spread"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 0.2000 1.0000\n5.0000 1.5000\n1.0000 2.0000 3.0000\n2.0000 0.0000 0.0000\n0.0000 2.0000 0.0000\n0.0000 0.0000 2.0000\n4.0000 -4.0000 1.0000\n0.0000 0.0000 9.0000\n0.1000 0.2000 0.0000\n0.0000 0.1000 0.3000\n0.2000 0.0000 0.1000\n0.0000 0.1000 -0.1000\n1.0000 0.0000 -1.0000\n0.5000 -0.5000 2.0000\n",
+          "note": "equal spread in all directions: any axes will do"
+        },
+        {
+          "input": "1\n1 2 2 0.1000 0.5000\n3.0000 1.0000\n0.0000 0.0000\n2.0000 -1.9000\n-1.9000 2.0000\n3.0000 3.0000\n0.3000 0.0000\n0.0000 0.3000\n0.0000 0.0000\n1.0000 0.5000\n",
+          "note": "numbers that move against each other"
+        },
+        {
+          "input": "1\n1 1 8 0.0500 2.0000\n4.0000 3.0000 2.2000 1.6000 1.1000 0.7000 0.4000 0.2000\n0.5000\n1.0000\n4.5000\n0.2000\n0.3000\n0.1000\n-0.2000\n0.3000\n-0.4000\n0.5000\n-0.6000\n0.7000\n",
+          "note": "many levels: the guess drifts slowly"
+        },
+        {
+          "input": "1\n1 3 2 0.3000 0.8000\n2.0000 0.9000\n0.0000 1.0000 0.0000\n1.0000 1.0000 2.0000\n1.0000 1.0000 2.0000\n2.0000 2.0000 4.0000\n2.0000 -1.0000 1.5000\n0.0000 0.4000 0.0000\n0.0000 0.0000 0.4000\n0.4000 0.0000 0.0000\n0.2000 0.0000 -0.2000\n1.0000 1.0000 -1.0000\n",
+          "note": "more numbers a photo than photos, rank one"
+        },
+        {
+          "input": "2\n1 1 1 0.1000 0.5000\n1.0000\n0.0000\n0.2500\n2.0000\n1.0000\n0.0000\n2 1 2 0.4000 1.5000\n6.0000 3.0000\n-1.0000\n4.0000\n7.0000\n-9.0000\n0.0500\n0.2000\n1.0000\n-1.0000\n",
+          "note": "two cases, one after another"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          3,
+          4,
+          "flat"
+        ],
+        [
+          13,
+          20,
+          3,
+          3,
+          4,
+          "round"
+        ],
+        [
+          14,
+          20,
+          3,
+          2,
+          4,
+          "far"
+        ],
+        [
+          15,
+          12,
+          4,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          2,
+          3,
+          3,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          10,
+          20,
+          "full"
+        ],
+        [
+          22,
+          6,
+          50,
+          10,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          32,
+          40,
+          20,
+          6,
+          12,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "At level $\\sigma$ the photos are again Gaussian. With which covariance? Write down the score and look at the flow in one dimension first.",
+    "In one dimension the distance from the mean shrinks in a fixed proportion to the spread of the photos at that level. Solve the flow and check it by taking the derivative.",
+    "In more dimensions, choose axes in which $S$ is diagonal: each axis flows on its own with its own spread. The same formula, stopped at any level, gives every point of the flow line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m d^3 + n m d^2 + n m^2 d)",
+      "space": "O(n m d)",
+      "summary": "Find the square root of each covariance by an averaging iteration on plain lists, move photo by photo, and compare every pair of guesses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^3 + n m d^2 + n m^2 d)",
+      "space": "O(n m d)",
+      "summary": "One eigendecomposition of the covariance turns the flow into d separate stretches with a known ratio at every level, for the whole batch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A noisy photo of two numbers flows along a curve towards a tilted oval of clean photos while the ink clears. From every point of the curve one jump arrow goes to the same home, while a rough guess, the average clean photo, lands somewhere else each time. A second plot shows how far each lands from home.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Starting photo","hi-Latn":"Shuruaati photo"},"values":["A","B","C"],"start":0}],"marks":[{"type":"line","points":[[2.4,1.8],[2.332,1.847],[2.225,1.863],[2.08,1.847],[1.898,1.799],[1.685,1.72],[1.442,1.612],[1.175,1.477],[0.8882,1.316],[0.5858,1.132],[0.2734,0.9295],[-0.04366,0.7108],[-0.36,0.48],[-0.6702,0.2409],[-0.9689,-0.00223],[-1.251,-0.2454],[-1.512,-0.4843],[-1.747,-0.715],[-1.952,-0.9334],[-2.123,-1.136],[-2.258,-1.319],[-2.355,-1.479],[-2.411,-1.614],[-2.426,-1.722],[-2.4,-1.8],[-2.332,-1.847],[-2.225,-1.863],[-2.08,-1.847],[-1.898,-1.799],[-1.685,-1.72],[-1.442,-1.612],[-1.175,-1.477],[-0.8882,-1.316],[-0.5858,-1.132],[-0.2734,-0.9295],[0.04366,-0.7108],[0.36,-0.48],[0.6702,-0.2409],[0.9689,0.00223],[1.251,0.2454],[1.512,0.4843],[1.747,0.715],[1.952,0.9334],[2.123,1.136],[2.258,1.319],[2.355,1.479],[2.411,1.614],[2.426,1.722],[2.4,1.8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6621,0.4772]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[4.2,1.2,1.555,0.9695]],"tone":"good","dashed":true},{"type":"dots","points":[[1.555,0.9695]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4.2,1.2]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square"},{"type":"line","points":[[4.2,1.2],[3.734,1.107],[3.28,1.024]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[3.28,1.024,1.555,0.9695]],"tone":"good","dashed":true},{"type":"dots","points":[[3.28,1.024]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093]],"tone":"bad"},{"type":"line","points":[[4.2,1.2],[3.791,1.119],[3.392,1.044],[3.007,0.9789],[2.64,0.9269]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6],[1.016,0.7259]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[2.64,0.9269,1.555,0.9695]],"tone":"good","dashed":true},{"type":"dots","points":[[2.64,0.9269]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0],[1.4,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919]],"tone":"bad"},{"type":"line","points":[[4.2,1.2],[3.83,1.126],[3.467,1.058],[3.115,0.9963],[2.777,0.9449],[2.457,0.9064],[2.164,0.8856]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6],[1.016,0.7259],[1.202,0.8502]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[2.164,0.8856,1.555,0.9695]],"tone":"good","dashed":true},{"type":"dots","points":[[2.164,0.8856]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0],[1.4,0],[1.9,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729]],"tone":"bad"},{"type":"line","points":[[4.2,1.2],[3.864,1.133],[3.533,1.07],[3.211,1.012],[2.9,0.9625],[2.602,0.9222],[2.322,0.8947],[2.068,0.8835],[1.847,0.8929]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6],[1.016,0.7259],[1.202,0.8502],[1.359,0.9432]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[1.847,0.8929]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0],[1.4,0],[1.9,0],[2.3,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973]],"tone":"bad"},{"type":"line","points":[[4.2,1.2],[3.89,1.138],[3.585,1.079],[3.286,1.025],[2.996,0.9772],[2.716,0.9367],[2.451,0.9058],[2.204,0.8873],[1.981,0.8844],[1.79,0.9],[1.642,0.9334]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6],[1.016,0.7259],[1.202,0.8502],[1.359,0.9432],[1.482,0.9853]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[1.642,0.9334]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973],[2.65,0.0745]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0],[1.4,0],[1.9,0],[2.3,0],[2.65,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973],[2.65,0.0745]],"tone":"bad"},{"type":"line","points":[[4.2,1.2],[3.912,1.142],[3.628,1.087],[3.35,1.037],[3.079,0.9904],[2.816,0.9503],[2.564,0.9179],[2.326,0.8949],[2.107,0.884],[1.91,0.8877],[1.744,0.9077],[1.619,0.9415],[1.555,0.9695]],"tone":"main"},{"type":"dots","points":[[0.6621,0.4772],[0.8349,0.6],[1.016,0.7259],[1.202,0.8502],[1.359,0.9432],[1.482,0.9853],[1.551,0.9717]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[1.555,0.9695]],"tone":"main","big":true},{"type":"dots","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973],[2.65,0.0745],[2.95,0.004711]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0],[0.8,0],[1.4,0],[1.9,0],[2.3,0],[2.65,0],[2.95,0]],"tone":"good","shape":"square"},{"type":"line","points":[[0,1.02],[0.8,0.8093],[1.4,0.5919],[1.9,0.3729],[2.3,0.1973],[2.65,0.0745],[2.95,0.004711]],"tone":"bad"},{"type":"dots","points":[[-0.5207,-0.4123]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-1.6,-3.4,-1.082,-1.033]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.082,-1.033]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[-1.6,-3.4]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837]],"tone":"bad","shape":"cross"},{"type":"line","points":[[-1.6,-3.4],[-1.46,-3.005],[-1.331,-2.618]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-1.331,-2.618,-1.082,-1.033]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.331,-2.618]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671]],"tone":"bad"},{"type":"line","points":[[-1.6,-3.4],[-1.477,-3.054],[-1.362,-2.714],[-1.257,-2.382],[-1.167,-2.063]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208],[-0.793,-0.6351]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-1.167,-2.063,-1.082,-1.033]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.167,-2.063]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671],[1.4,0.492]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671],[1.4,0.492]],"tone":"bad"},{"type":"line","points":[[-1.6,-3.4],[-1.489,-3.087],[-1.383,-2.778],[-1.286,-2.476],[-1.199,-2.183],[-1.127,-1.902],[-1.074,-1.637]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208],[-0.793,-0.6351],[-0.9302,-0.7552]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-1.074,-1.637,-1.082,-1.033]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.074,-1.637]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168]],"tone":"bad"},{"type":"line","points":[[-1.6,-3.4],[-1.499,-3.115],[-1.402,-2.835],[-1.312,-2.559],[-1.23,-2.29],[-1.158,-2.029],[-1.1,-1.781],[-1.061,-1.549],[-1.044,-1.339]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208],[-0.793,-0.6351],[-0.9302,-0.7552],[-1.035,-0.8625]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-1.044,-1.339]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773]],"tone":"bad"},{"type":"line","points":[[-1.6,-3.4],[-1.506,-3.137],[-1.417,-2.878],[-1.332,-2.623],[-1.254,-2.373],[-1.184,-2.13],[-1.125,-1.896],[-1.08,-1.673],[-1.051,-1.467],[-1.044,-1.282],[-1.058,-1.13]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208],[-0.793,-0.6351],[-0.9302,-0.7552],[-1.035,-0.8625],[-1.088,-0.9587]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-1.058,-1.13]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773],[2.65,0.07493]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773],[2.65,0.07493]],"tone":"bad"},{"type":"line","points":[[-1.6,-3.4],[-1.513,-3.156],[-1.43,-2.915],[-1.35,-2.678],[-1.276,-2.445],[-1.209,-2.217],[-1.149,-1.996],[-1.101,-1.784],[-1.065,-1.584],[-1.046,-1.4],[-1.046,-1.236],[-1.063,-1.105],[-1.082,-1.033]],"tone":"main"},{"type":"dots","points":[[-0.5207,-0.4123],[-0.6549,-0.5208],[-0.793,-0.6351],[-0.9302,-0.7552],[-1.035,-0.8625],[-1.088,-0.9587],[-1.083,-1.029]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-1.082,-1.033]],"tone":"main","big":true},{"type":"dots","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773],[2.65,0.07493],[2.95,0.005074]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.837],[0.8,0.6671],[1.4,0.492],[1.9,0.3168],[2.3,0.1773],[2.65,0.07493],[2.95,0.005074]],"tone":"bad"},{"type":"dots","points":[[-0.5241,-0.3545]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.4,0.6,-1.32,-0.5966]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.32,-0.5966]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[-4.4,0.6]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319]],"tone":"bad","shape":"cross"},{"type":"line","points":[[-4.4,0.6],[-3.887,0.47],[-3.386,0.333]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-3.386,0.333,-1.32,-0.5966]],"tone":"good","dashed":true},{"type":"dots","points":[[-3.386,0.333]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754]],"tone":"bad"},{"type":"line","points":[[-4.4,0.6],[-3.951,0.4866],[-3.51,0.368],[-3.079,0.2427],[-2.664,0.1079]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441],[-0.8076,-0.5342]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-2.664,0.1079,-1.32,-0.5966]],"tone":"good","dashed":true},{"type":"dots","points":[[-2.664,0.1079]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163]],"tone":"bad"},{"type":"line","points":[[-4.4,0.6],[-3.993,0.4976],[-3.593,0.3911],[-3.201,0.2793],[-2.82,0.1605],[-2.454,0.03252],[-2.11,-0.1076]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441],[-0.8076,-0.5342],[-0.9607,-0.6184]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-2.11,-0.1076,-1.32,-0.5966]],"tone":"good","dashed":true},{"type":"dots","points":[[-2.11,-0.1076]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36]],"tone":"bad"},{"type":"line","points":[[-4.4,0.6],[-4.031,0.5071],[-3.666,0.411],[-3.308,0.3108],[-2.959,0.2052],[-2.62,0.0928],[-2.297,-0.02848],[-1.994,-0.1608],[-1.72,-0.3052]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441],[-0.8076,-0.5342],[-0.9607,-0.6184],[-1.098,-0.6705]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-1.72,-0.3052,-1.32,-0.5966]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.72,-0.3052]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341]],"tone":"bad"},{"type":"line","points":[[-4.4,0.6],[-4.059,0.5145],[-3.723,0.4263],[-3.392,0.3348],[-3.067,0.2389],[-2.751,0.1377],[-2.447,0.02971],[-2.157,-0.08681],[-1.888,-0.2134],[-1.647,-0.3499],[-1.447,-0.4891]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441],[-0.8076,-0.5342],[-0.9607,-0.6184],[-1.098,-0.6705],[-1.222,-0.6641]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-1.447,-0.4891]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341],[2.65,0.1189]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341],[2.65,0.1189]],"tone":"bad"},{"type":"line","points":[[-4.4,0.6],[-4.084,0.5208],[-3.771,0.4393],[-3.463,0.355],[-3.16,0.2672],[-2.864,0.175],[-2.577,0.07753],[-2.302,-0.02665],[-2.041,-0.1389],[-1.8,-0.26],[-1.586,-0.3889],[-1.414,-0.5154],[-1.32,-0.5966]],"tone":"main"},{"type":"dots","points":[[-0.5241,-0.3545],[-0.6621,-0.4441],[-0.8076,-0.5342],[-0.9607,-0.6184],[-1.098,-0.6705],[-1.222,-0.6641],[-1.314,-0.6025]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-1.32,-0.5966]],"tone":"main","big":true},{"type":"dots","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341],[2.65,0.1189],[2.95,0.00865]],"tone":"bad","shape":"cross"},{"type":"line","points":[[0,0.8319],[0.8,0.6754],[1.4,0.5163],[1.9,0.36],[2.3,0.2341],[2.65,0.1189],[2.95,0.00865]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Ink level 3.00, photo at (4.20, 1.20). The exact jump lands at home; the rough guess misses it by 1.02.","hi-Latn":"Syaahi level 3.00, photo (4.20, 1.20) par. Exact chhalaang ghar par utarti hai; mota andaaza 1.02 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,1,2,3,4],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[5,6],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"3.00","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"1.02","tone":"bad"}]},{"caption":{"en":"Ink level 2.20, photo at (3.28, 1.02). The exact jump lands at home; the rough guess misses it by 0.81.","hi-Latn":"Syaahi level 2.20, photo (3.28, 1.02) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.81 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,7,8,9,3,10],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[13,11,12],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"2.20","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.81","tone":"bad"}]},{"caption":{"en":"Ink level 1.60, photo at (2.64, 0.93). The exact jump lands at home; the rough guess misses it by 0.59.","hi-Latn":"Syaahi level 1.60, photo (2.64, 0.93) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.59 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,14,15,16,3,17],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[20,18,19],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.60","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.59","tone":"bad"}]},{"caption":{"en":"Ink level 1.10, photo at (2.16, 0.89). The exact jump lands at home; the rough guess misses it by 0.37.","hi-Latn":"Syaahi level 1.10, photo (2.16, 0.89) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.37 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,21,22,23,3,24],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[27,25,26],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.10","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.37","tone":"bad"}]},{"caption":{"en":"Ink level 0.70, photo at (1.85, 0.89). The exact jump lands at home; the rough guess misses it by 0.20.","hi-Latn":"Syaahi level 0.70, photo (1.85, 0.89) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.20 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,28,29,3,30],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[33,31,32],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.70","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.20","tone":"bad"}]},{"caption":{"en":"Ink level 0.35, photo at (1.64, 0.93). The exact jump lands at home; the rough guess misses it by 0.07.","hi-Latn":"Syaahi level 0.35, photo (1.64, 0.93) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.07 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,34,35,3,36],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[39,37,38],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.35","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.07","tone":"bad"}]},{"caption":{"en":"Ink level 0.05, photo at (1.55, 0.97). The exact jump lands at home; the rough guess misses it by 0.00.","hi-Latn":"Syaahi level 0.05, photo (1.55, 0.97) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.00 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,40,41,3,42],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[45,43,44],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.05","tone":"main"},{"label":"Home","value":"(1.55, 0.97)","tone":"good"},{"label":"Rough guess misses by","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Ink level 3.00, photo at (-1.60, -3.40). The exact jump lands at home; the rough guess misses it by 0.84.","hi-Latn":"Syaahi level 3.00, photo (-1.60, -3.40) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.84 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,46,47,48,49],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[50,6],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"3.00","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.84","tone":"bad"}]},{"caption":{"en":"Ink level 2.20, photo at (-1.33, -2.62). The exact jump lands at home; the rough guess misses it by 0.67.","hi-Latn":"Syaahi level 2.20, photo (-1.33, -2.62) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.67 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,51,52,53,48,54],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[56,55,12],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"2.20","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.67","tone":"bad"}]},{"caption":{"en":"Ink level 1.60, photo at (-1.17, -2.06). The exact jump lands at home; the rough guess misses it by 0.49.","hi-Latn":"Syaahi level 1.60, photo (-1.17, -2.06) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.49 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,57,58,59,48,60],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[62,61,19],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.60","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.49","tone":"bad"}]},{"caption":{"en":"Ink level 1.10, photo at (-1.07, -1.64). The exact jump lands at home; the rough guess misses it by 0.32.","hi-Latn":"Syaahi level 1.10, photo (-1.07, -1.64) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.32 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,63,64,65,48,66],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[68,67,26],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.10","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.32","tone":"bad"}]},{"caption":{"en":"Ink level 0.70, photo at (-1.04, -1.34). The exact jump lands at home; the rough guess misses it by 0.18.","hi-Latn":"Syaahi level 0.70, photo (-1.04, -1.34) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.18 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,69,70,48,71],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[73,72,32],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.70","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.18","tone":"bad"}]},{"caption":{"en":"Ink level 0.35, photo at (-1.06, -1.13). The exact jump lands at home; the rough guess misses it by 0.07.","hi-Latn":"Syaahi level 0.35, photo (-1.06, -1.13) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.07 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,74,75,48,76],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[78,77,38],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.35","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.07","tone":"bad"}]},{"caption":{"en":"Ink level 0.05, photo at (-1.08, -1.03). The exact jump lands at home; the rough guess misses it by 0.01.","hi-Latn":"Syaahi level 0.05, photo (-1.08, -1.03) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.01 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,79,80,48,81],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[83,82,44],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.05","tone":"main"},{"label":"Home","value":"(-1.08, -1.03)","tone":"good"},{"label":"Rough guess misses by","value":"0.01","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Ink level 3.00, photo at (-4.40, 0.60). The exact jump lands at home; the rough guess misses it by 0.83.","hi-Latn":"Syaahi level 3.00, photo (-4.40, 0.60) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.83 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,84,85,86,87],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[88,6],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"3.00","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.83","tone":"bad"}]},{"caption":{"en":"Ink level 2.20, photo at (-3.39, 0.33). The exact jump lands at home; the rough guess misses it by 0.68.","hi-Latn":"Syaahi level 2.20, photo (-3.39, 0.33) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.68 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,89,90,91,86,92],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[94,93,12],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"2.20","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.68","tone":"bad"}]},{"caption":{"en":"Ink level 1.60, photo at (-2.66, 0.11). The exact jump lands at home; the rough guess misses it by 0.52.","hi-Latn":"Syaahi level 1.60, photo (-2.66, 0.11) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.52 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,95,96,97,86,98],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[100,99,19],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.60","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.52","tone":"bad"}]},{"caption":{"en":"Ink level 1.10, photo at (-2.11, -0.11). The exact jump lands at home; the rough guess misses it by 0.36.","hi-Latn":"Syaahi level 1.10, photo (-2.11, -0.11) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.36 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,101,102,103,86,104],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[106,105,26],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"1.10","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.36","tone":"bad"}]},{"caption":{"en":"Ink level 0.70, photo at (-1.72, -0.31). The exact jump lands at home; the rough guess misses it by 0.23.","hi-Latn":"Syaahi level 0.70, photo (-1.72, -0.31) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.23 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,107,108,109,86,110],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[112,111,32],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.70","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.23","tone":"bad"}]},{"caption":{"en":"Ink level 0.35, photo at (-1.45, -0.49). The exact jump lands at home; the rough guess misses it by 0.12.","hi-Latn":"Syaahi level 0.35, photo (-1.45, -0.49) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.12 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,113,114,86,115],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[117,116,38],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.35","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.12","tone":"bad"}]},{"caption":{"en":"Ink level 0.05, photo at (-1.32, -0.60). The exact jump lands at home; the rough guess misses it by 0.01.","hi-Latn":"Syaahi level 0.05, photo (-1.32, -0.60) par. Exact chhalaang ghar par utarti hai; mota andaaza 0.01 door girta hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-4,4],"marks":[0,118,119,86,120],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"One line, one home","hi-Latn":"Ek line, ek ghar"}},{"type":"plot","x":[0,3.05],"y":[-0.1,1.2],"marks":[122,121,44],"xLabel":"ink taken away","yLabel":"landing to home","title":{"en":"Distance from home","hi-Latn":"Ghar se doori"}}],"readouts":[{"label":"Ink level","value":"0.05","tone":"main"},{"label":"Home","value":"(-1.32, -0.60)","tone":"good"},{"label":"Rough guess misses by","value":"0.01","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "For Gaussian data, where does the noise-free flow carry a noisy point?",
+    "back": "Along each axis of the covariance the distance from the mean shrinks like the spread: the root of (variance + end level squared) over (variance + start level squared). Every point of one flow line lands on the same home."
+  },
+  "related": [
+    "ml-two-looks-each-step",
+    "ml-roads-made-straight",
+    "ml-arrow-to-the-crowd"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chhalaang mein ghar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line `n d m eps a`; ek line mein `m` levels; ek row $\\mu$ ki; $S$ ki `d` rows; `X` ki `n` rows; `W` ki `d` rows; ek row `b`; phir noise ki `(m - 1) * n` rows, chhalaang ke baad chhalaang. $\\mu$ se aage har row mein `d` numbers hain.",
+      "output_format": "Har case ke liye `home` ki `n` rows, `final` ki `n` rows aur ek line mein `worst`, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 300, 1 ≤ d ≤ 10, 1 ≤ m ≤ 20`\n- `the sum of n * d * m over all cases ≤ 60000`\n- `0.01 ≤ eps < level ≤ 80, levels strictly falling`\n- `0.1 ≤ a ≤ 10`\n- `every other number lies from -300 to 300`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek level hamesha hota hai. Ek hi level ho to aage koi chhalaang nahi, aur `final` hi `home` hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Level $\\sigma$ par photos phir Gaussian hain. Kis covariance ke saath? Score likho aur bahaav ko pehle ek dimension mein dekho.",
+        "Ek dimension mein mean se doori us level par photos ke failaav ke anupaat mein ghatti hai. Bahaav solve karo aur derivative lekar jaancho.",
+        "Zyada dimensions mein aise axes chuno jinme $S$ diagonal ho: har axis apne failaav ke saath akela behta hai. Wahi formula kisi bhi level par rok do to bahaav line ka har point milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har covariance ka square root saadi lists par averaging iteration se nikaalo, photo dar photo chalao, aur andaazon ki har jodi milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Covariance ka ek eigendecomposition bahaav ko d alag khinchaav mein badal deta hai jinka anupaat har level par pata hai, poore batch ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Level 7 par failaav 15 + 49 = 64 ka root hai, yaani 8, aur level 1 par 4: mean se doori 16 ghat kar 8 hoti hai aur ghar 18 hai. Phir 2 guna root 3 noise judta hai aur doori 16/19 ke root se ghatti hai. Ye network x ko teen levels par bas 1/37, 1/2 aur 1 guna karta hai, isliye uske andaaze 0.70, 9.36 aur 18 hain: pehla aur aakhri sabse door hain."
+            },
+            {
+              "explanation": "Covariance singular hai: saaf photos (1, -1) se guzarti ek line par hain. Us line ke aar paar sirf syaahi hai, isliye wahan doori level 4 se level 0.1 tak, yaani 40 guna, ghatti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do numbers wali noisy photo syaahi saaf hote hote ek curve par tirchhe oval ki taraf behti hai, jahan saaf photos hain. Curve ke har point se ek chhalaang ka arrow usi ghar par jaata hai, jabki mota andaaza, yaani average saaf photo, har baar kahin aur girta hai. Doosra plot dikhata hai ki kaun ghar se kitna door gira."
+        }
+      ],
+      "revision_card": {
+        "front": "Gaussian data ke liye bina noise wala bahaav noisy point ko kahan le jaata hai?",
+        "back": "Covariance ke har axis par mean se doori failaav ki tarah ghatti hai: (variance + ant level ka square) baata (variance + shuruaat level ka square) ka root. Ek bahaav line ka har point ek hi ghar par utarta hai."
+      }
+    }
+  }
+}
