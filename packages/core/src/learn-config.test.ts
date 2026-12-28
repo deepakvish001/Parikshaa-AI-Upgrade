@@ -43,7 +43,7 @@ describe("Learn's settings (0097)", () => {
 
   it("puts Study plans after Practice in a setting saved before it, as Practice is; one that names it is left alone", () => {
     const around = (screens: readonly object[]) => {
-      const read = normalizeLearnConfig({ screens }).screens;
+      const read = normalizeLearnConfig({ screens }).screens.filter((s) => s.id !== "ml" && s.id !== "web");
       return read.slice(0, 3);
     };
     const aaj = { id: "aaj", state: "on", signIn: false };
@@ -53,6 +53,18 @@ describe("Learn's settings (0097)", () => {
     ]);
     expect(around([aaj, { id: "practice", state: "off", signIn: false }])[2]).toEqual({ id: "study-plans", state: "off", signIn: false });
     expect(around([{ id: "study-plans", state: "off", signIn: false }, aaj, { id: "practice", state: "on", signIn: false }]).map((s) => [s.id, s.state])).toEqual([["study-plans", "off"], ["aaj", "on"], ["practice", "on"]]);
+  });
+
+  it("puts ML Problems and Web Problems after Problems in a setting saved before them, off until staff turn each on", () => {
+    const off = (id: string) => DEFAULT_LEARN_CONFIG.screens.find((s) => s.id === id)!.state;
+    expect([off("ml"), off("web")]).toEqual(["off", "off"]);
+    const before = LEARN_SCREEN_IDS.filter((id) => id !== "ml" && id !== "web").map((id) => ({ id, state: "on", signIn: false }));
+    const read = normalizeLearnConfig({ screens: before }).screens;
+    const at = read.findIndex((s) => s.id === "practice");
+    expect(read.slice(at, at + 4).map((s) => [s.id, s.state])).toEqual([["practice", "on"], ["ml", "off"], ["web", "off"], ["study-plans", "on"]]);
+    // One that says so itself is left alone, wherever it has them.
+    const own = [{ id: "web", state: "on", signIn: false }, ...before, { id: "ml", state: "soon", signIn: true }];
+    expect(normalizeLearnConfig({ screens: own }).screens).toEqual(own);
   });
 
   it("puts the leaderboard's page after Contests in a setting saved before it, as Achievements is, and shows it with its feature", () => {

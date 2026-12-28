@@ -1,4 +1,4 @@
-import type { OrgId } from "@parikshaa/core";
+import { familySql, type OrgId, type ProblemFamily } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import { LearnSettingsStore } from "./learn-settings-store.js";
 import { practiceLearner, practiceStaff, type PracticeScope } from "./practice-store.js";
@@ -51,6 +51,8 @@ export interface SearchLessonRow {
 
 export interface SearchTagRow {
   readonly tag: string;
+  /** The page whose problems have it: DSA, ML or Web Problems. */
+  readonly family: ProblemFamily;
   /** Published problems with the tag. */
   readonly problems: number;
 }
@@ -204,24 +206,24 @@ export class LearnSearchStore {
     });
   }
 
-  /** Tags of published problems holding the words, with how many problems have each: exact, then prefix, then the most used. */
+  /** Tags of published problems holding the words, one for each page that has such problems (`family`), with how many problems have each: exact, then prefix, then the most used. */
   async tags(orgId: OrgId, words: SearchWords, limit: number): Promise<readonly SearchTagRow[]> {
     return learnScoped(this.#sql, practiceLearner(orgId, null), async (tx) => {
-      const rows = await tx.query<{ tag: string; problems: string | number }>(
-        `SELECT t AS tag, count(DISTINCT p.id) AS problems
+      const rows = await tx.query<{ tag: string; family: ProblemFamily; problems: string | number }>(
+        `SELECT t AS tag, ${familySql("p.slug")} AS family, count(DISTINCT p.id) AS problems
            FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t
           WHERE p.org_id = $1 AND p.published AND t ILIKE '%' || $3 || '%' ESCAPE '\\'
-          GROUP BY t
-          ORDER BY max(CASE WHEN lower(t) = lower($2) THEN 4 WHEN lower(t) LIKE lower($3) || '%' ESCAPE '\\' THEN 2 ELSE 0 END) DESC, count(DISTINCT p.id) DESC, t
+          GROUP BY 1, 2
+          ORDER BY max(CASE WHEN lower(t) = lower($2) THEN 4 WHEN lower(t) LIKE lower($3) || '%' ESCAPE '\\' THEN 2 ELSE 0 END) DESC, count(DISTINCT p.id) DESC, t, family
           LIMIT $4`,
         [orgId, words.text, words.like, limit],
       );
-      return rows.map((r) => ({ tag: r.tag, problems: Number(r.problems) }));
+      return rows.map((r) => ({ tag: r.tag, family: r.family, problems: Number(r.problems) }));
     });
   }
 
   /**
-   * For each list of pattern words (lower case, hyphenated), how many published problems have a tag one of its words
+   * For each list of pattern words (lower case, hyphenated), how many problems of DSA Problems have a tag one of its words
    * names, in the lists' order: every list in one query. Each distinct tag is turned into its slug once, not once a
    * problem it is on.
    */
@@ -234,7 +236,7 @@ export class LearnSearchStore {
               lists AS (SELECT l.i, array_agg(tags.tag) AS tags
                           FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS l(words, i) JOIN tags ON l.words ? tags.slug
                          GROUP BY l.i)
-         SELECT lists.i, (SELECT count(*) FROM practice_problems p WHERE p.org_id = $1 AND p.published AND p.tags && lists.tags) AS n FROM lists`,
+         SELECT lists.i, (SELECT count(*) FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${familySql("p.slug")} = 'dsa' AND p.tags && lists.tags) AS n FROM lists`,
         [orgId, JSON.stringify(lists)],
       );
       const of = new Map(rows.map((r) => [Number(r.i), Number(r.n)]));
@@ -255,7 +257,7 @@ export class LearnSearchStore {
            SELECT c.slug, c.name,
                   (CASE WHEN lower(c.name) = lower($2) THEN 4 WHEN lower(c.name) LIKE lower($3) || '%' ESCAPE '\\' THEN 2 ELSE 0 END) AS rank,
                   (SELECT count(DISTINCT r.problem_id) FROM prep_company_reports r
-                     JOIN practice_problems p ON p.org_id = r.org_id AND p.id = r.problem_id AND p.published
+                     JOIN practice_problems p ON p.org_id = r.org_id AND p.id = r.problem_id AND p.published AND ${familySql("p.slug")} = 'dsa'
                     WHERE r.org_id = c.org_id AND r.company_id = c.id AND r.reported_on >= $4::date) AS problems
              FROM prep_companies c
             WHERE c.org_id = $1 AND (c.name ILIKE '%' || $3 || '%' ESCAPE '\\' OR c.slug ILIKE '%' || $3 || '%' ESCAPE '\\')

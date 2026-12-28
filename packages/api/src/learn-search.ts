@@ -15,6 +15,7 @@ import {
   type SearchTopicHit,
   type SearchType,
   type TextLanguage,
+  FAMILY_SCREEN,
 } from "@parikshaa/core";
 import type { Learner, LearnSearchStore, PracticeSite, SearchTitles, SearchWords } from "@parikshaa/store";
 import { LearnSettings } from "./learn-settings.js";
@@ -28,7 +29,8 @@ import { addDays } from "./prep-plan.js";
  *
  * Each type is one query (LearnSearchStore), ranked exact > prefix > words. Where each hit opens decides whether its
  * type is searched: a course, a sheet or a roadmap needs its screen on (`courses`, `sheet`, `roadmap`); a topic or a
- * company opens the practice page filtered (`practice?topic=`, `?pattern=`, `?company=`), so it needs `practice` on;
+ * company opens its page of problems filtered (`practice?topic=`, `?pattern=`, `?company=`; a topic of ML or web
+ * problems, `ml?topic=`, `web?topic=`), so it needs that page on;
  * a lesson and a problem open everywhere Learn runs (launch mode included), so they are always searched. Only
  * published rows: a problem only in a contest is unpublished and never found; a premium lesson's title is found, its
  * body stays behind its lock when it opens.
@@ -39,6 +41,8 @@ import { addDays } from "./prep-plan.js";
 
 /** The screen a catalog hit opens on. */
 const CATALOG_SCREEN: Readonly<Record<SearchCourseHit["kind"], LearnScreenId>> = { course: "courses", sheet: "sheet", roadmap: "roadmap" };
+/** Said beside a topic that opens one of these pages: the same topic may be in DSA Problems too. */
+const PAGE_NAME = { ml: "ML Problems", web: "Web Problems" } as const;
 /** How far back a company's reported problems are counted (as its card on the practice page). */
 export const SEARCH_COMPANY_DAYS = 180;
 
@@ -102,7 +106,7 @@ export class LearnSearch {
   static typesOn(config: Pick<LearnConfig, "screens">): readonly SearchType[] {
     const on = (id: LearnScreenId) => config.screens.some((s) => s.id === id && s.state === "on");
     return SEARCH_TYPES.filter((type) =>
-      type === "course" ? Object.values(CATALOG_SCREEN).some(on) : type === "topic" || type === "company" ? on("practice") : true,
+      type === "course" ? Object.values(CATALOG_SCREEN).some(on) : type === "topic" ? Object.values(FAMILY_SCREEN).some(on) : type === "company" ? on("practice") : true,
     );
   }
 
@@ -150,7 +154,7 @@ export class LearnSearch {
       topic: async () => {
         const needle = query.text.toLowerCase();
         const patterns = config.patterns
-          .filter((p) => p.name.toLowerCase().includes(needle))
+          .filter((p) => screenOn("practice") && p.name.toLowerCase().includes(needle))
           .sort((a, b) => rankOf(b.name, needle) - rankOf(a.name, needle))
           .slice(0, limit);
         const [counted, tags] = await Promise.all([
@@ -161,7 +165,7 @@ export class LearnSearch {
         const items: SearchTopicHit[] = [];
         // Staff's patterns first (an idea, over many tags), then the tags themselves; each name once, none empty.
         const ideas = patterns.map((p, i) => ({ name: p.name, problems: counted[i]!, path: `practice?pattern=${encodeURIComponent(p.name)}` }));
-        for (const hit of [...ideas, ...tags.map((t) => ({ name: t.tag, problems: t.problems, path: `practice?topic=${encodeURIComponent(t.tag)}` }))]) {
+        for (const hit of [...ideas, ...tags.filter((t) => screenOn(FAMILY_SCREEN[t.family])).map((t) => ({ name: t.family === "dsa" ? t.tag : `${t.tag} · ${PAGE_NAME[t.family]}`, problems: t.problems, path: `${FAMILY_SCREEN[t.family]}?topic=${encodeURIComponent(t.tag)}` }))]) {
           const key = hit.name.toLowerCase();
           if (hit.problems === 0 || seen.has(key)) continue;
           seen.add(key);

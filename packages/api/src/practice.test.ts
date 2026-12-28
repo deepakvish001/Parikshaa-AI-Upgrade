@@ -335,6 +335,8 @@ describe("solving", () => {
       dsa: { solved: none, available: { ...none, medium: 1, total: 1 } },
       sql: { solved: none, available: none },
       mcq: { solved: { ...none, easy: 1, total: 1 }, available: { ...none, easy: 1, total: 1 } },
+      ml: { solved: none, available: none },
+      web: { solved: none, available: none },
     });
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems[0]).toMatchObject({ solvedBy: 2, acceptance: 1, status: null });
     expect((await call("GET", token, "/practice/nit-practice/problems")).json().problems.map((p: { status: string }) => p.status)).toEqual(["solved", null]);

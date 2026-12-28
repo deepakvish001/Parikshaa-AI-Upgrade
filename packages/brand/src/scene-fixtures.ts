@@ -105,4 +105,49 @@ const SWEEP: SceneDoc = {
   scenes: [0.2, 0.4, 0.6, 0.8].map((v, i) => ({ frames: [{ caption: caption(`The line is at ${v}.`, `Line ${v} par hai.`), panels: [{ type: "plot", x: [0, 1], y: [-1, 1], marks: [0, i + 1] }] }] })),
 };
 
-export const SCENE_FIXTURES = { plot: PLOT, cells: CELLS, net: NET, sweep: SWEEP } as const;
+const LONG = "A caption long enough to take two lines, and on a phone three, before the picture is done with this step of the way.";
+/** Every frame needs other room: titles, names and numbers grow and shrink, readouts and a second panel come and go. */
+const JUMPY: SceneDoc = {
+  schema: "parikshaa.visual/scene@1",
+  controls: [],
+  marks: [{ type: "line", points: [[0, 0], [1, 1]], tone: "main" }, { type: "line", points: [[0, 0], [1, 25000]], tone: "main" }],
+  scenes: [
+    {
+      frames: [
+        { caption: { en: "Short." }, readouts: [{ label: "Loss", value: "1" }], panels: [{ type: "cells", rows: [[1, 2], [3, 4]], rowNames: ["a", "b"] }, { type: "plot", x: [0, 1], y: [0, 1], xLabel: "x", yLabel: "y", marks: [0] }] },
+        {
+          caption: { en: LONG },
+          readouts: [{ label: "Loss", value: "-12345.678" }, { label: "Learning rate now", value: "0.000125" }, { label: "Steps", value: "7" }, { label: "Words in the longest row", value: "seventeen" }],
+          panels: [{ type: "cells", title: { en: "A title that has forty letters in all" }, rows: [["-0.1234", "smiley"], ["1", "2"], ["3", "4"], ["5", "6"]], rowNames: ["long name", "b", "c", "d"], colNames: ["first", "second"], heat: [-1, 1] }, { type: "plot", x: [0, 1], y: [0, 25000], xLabel: "x", yLabel: "y", marks: [1] }],
+        },
+        { caption: { en: "One panel only." }, panels: [{ type: "bars", title: { en: "Bars" }, names: ["w", "a longer name"], values: [1, 1234.5], range: [0, 2000] }] },
+        { caption: { en: "Another." }, readouts: [{ label: "Loss", value: "0" }], panels: [{ type: "net", nodes: [{ id: "a", x: 0, y: 0.5, text: "in", tone: "main" }, { id: "b", x: 1, y: 0.5, text: "out", tone: "mute" }], edges: [{ from: "a", to: "b" }] }, { type: "bars", names: ["p", "q"], values: [0.5, 1], range: [0, 1] }] },
+      ],
+    },
+  ],
+};
+
+/** Nine boxes in a row, wider than half the player: they stay in their half, and the panel beside them in its own. */
+const WIDE: SceneDoc = {
+  schema: "parikshaa.visual/scene@1",
+  controls: [],
+  marks: [],
+  scenes: [
+    {
+      frames: [0, 1, 2].map((i) => ({
+        caption: { en: `Stage ${i} is done.` },
+        panels: [
+          {
+            type: "net" as const,
+            title: { en: "Pipeline" },
+            nodes: Array.from({ length: 9 }, (_x, k) => ({ id: `n${k}`, x: k / 8, y: 0.5, text: `long stage ${k}`, tone: k === i ? ("main" as const) : ("mute" as const) })),
+            edges: Array.from({ length: 8 }, (_x, k) => ({ from: `n${k}`, to: `n${k + 1}` })),
+          },
+          { type: "bars" as const, title: { en: "Time" }, names: ["a", "b"], values: [i, 2], range: [0, 3] as const },
+        ],
+      })),
+    },
+  ],
+};
+
+export const SCENE_FIXTURES = { plot: PLOT, cells: CELLS, net: NET, sweep: SWEEP, jumpy: JUMPY, wide: WIDE } as const;

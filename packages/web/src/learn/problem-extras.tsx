@@ -6,7 +6,7 @@ import { WorkToolsSlot } from "./lane-slots.tsx";
 import { useLearnConfig } from "./data.tsx";
 import { Building2, icon, Lightbulb, Timer } from "./icons.tsx";
 import { courseFromAddress } from "./launch.ts";
-import { inCourseOrder } from "./course-order.ts";
+import { orderFamily } from "./course-order.ts";
 import { problemReturnPath, sequenceFromAddress, useSequence, type Sequence, type SequenceStep } from "./sequence.ts";
 import { langOf } from "./text-lang.ts";
 import { Reactions } from "./reactions.tsx";
@@ -379,7 +379,7 @@ function placeOfAddress(): Place | null {
   const track = raw !== null && /^[a-z0-9][a-z0-9-]{0,40}$/.test(raw) ? raw : null;
   // Opened from a sheet's Focus mode (`?seq=`): useSequence walks that sheet's order itself.
   // From Practice's list (`?order=course`): its own order, from 1 to the last.
-  return course === null && track === null && sequenceFromAddress() === null && !inCourseOrder() ? null : { course, track };
+  return course === null && track === null && sequenceFromAddress() === null && orderFamily() === null ? null : { course, track };
 }
 
 /** The neighbours in that order (sequence.ts); null while it loads or when the problem is not in it. */

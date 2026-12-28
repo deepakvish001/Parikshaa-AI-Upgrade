@@ -444,7 +444,7 @@ export class LearnCatalogStore {
     const rows = await learnScoped(this.#sql, practiceStaffScope(orgId), (tx) =>
       tx.query<{ learners: number; problems: number; lessons: number }>(
         `SELECT (SELECT count(*)::int FROM learners WHERE org_id = $1 AND erased_at IS NULL) AS learners,
-                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")}) AS problems,
+                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")} AND p.question_language IS DISTINCT FROM 'web') AS problems,
                 (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
         [orgId],
       ),

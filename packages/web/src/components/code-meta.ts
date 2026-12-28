@@ -8,6 +8,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   cpp: "C++17 (GCC)",
   java: "Java 17",
   sql: "SQL (SQLite)",
+  web: "HTML, CSS, JavaScript",
 };
 
 /** The starter in a language, read defensively: a server from before per-language starters sends only one. */

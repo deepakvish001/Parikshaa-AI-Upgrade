@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { guardScene } from "@parikshaa/core/scene";
+import { guardScene, type SceneFrame } from "@parikshaa/core/scene";
 import { markWords, Scene, sceneAt } from "@parikshaa/brand/scene";
 import { SCENE_FIXTURES as F } from "@parikshaa/brand/scene-fixtures";
 import { between, drawn, short, ticks, type DrawnPlot } from "@parikshaa/brand/scene-math";
@@ -112,6 +112,16 @@ describe("Scene", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     act(() => void vi.advanceTimersByTime(700));
     expect(captionNow()).toBe("The line is at 0.6.");
+  });
+
+  it("a control value without steps keeps the row to play them, shut", async () => {
+    const [a, b] = F.net.scenes[0]!.frames as [SceneFrame, SceneFrame];
+    const doc = { ...F.net, controls: [{ id: "c", kind: "choice", label: { en: "Case" }, values: ["two", "one"], start: 0 }], scenes: [{ frames: [a, b] }, { frames: [b] }] };
+    render(<Scene doc={doc} alt="Alt" />);
+    expect(screen.getByRole("button", { name: "Play" })).toBeEnabled();
+    await userEvent.setup().click(screen.getByRole("radio", { name: "one" }));
+    expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: "Step" })).toBeDisabled();
   });
 
   it("speaks Hinglish where the doc does, and English where it does not", () => {

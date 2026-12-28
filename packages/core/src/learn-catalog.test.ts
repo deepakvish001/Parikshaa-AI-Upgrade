@@ -165,10 +165,22 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["learn-pandas", "data", "python", null, null],
       ["concurrency", "systems", null, null, null],
       ["learn-shell", "systems", null, null, null],
+      ...Array.from({ length: 15 }, (_, i) => [`ml-m${i}`, "ml", "python", null, null]),
     ]);
     expect(courses.filter((c) => (c.meta as { default: boolean }).default).map((c) => c.slug)).toEqual(["track-cpp"]);
     // The patterns course is a study plan's track: it only reuses problems (learn-plans.ts).
     for (const c of courses) expect((c.source as { track: string }).track).toBe((c.source as { from: string | null }).from !== null ? "dsa-cp" : c.slug === "interview-patterns" ? "plan-interview-patterns" : c.slug);
+  });
+
+  it("has Machine Learning and AI as one path of fifteen parts, in the tracks' order with their titles, and no line with a count", () => {
+    const { tracks } = JSON.parse(readFileSync(join(ROOT, "docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly { readonly slug: string; readonly family?: string; readonly title: string; readonly title_hg: string }[] };
+    const parts = courses.filter((c) => (c.meta as { group: string }).group === "ml").sort((a, b) => a.position - b.position);
+    expect(parts.map((c) => [c.slug, c.title, c.translations["hi-Latn"]?.title])).toEqual(tracks.filter((t) => t.family === "ml").map((t) => [t.slug, t.title, t.title_hg]));
+    expect(parts.map((c) => (c.meta as { label: string }).label)).toEqual(parts.map((_, i) => `ML · ${i + 1}`));
+    for (const c of parts) {
+      expect(c.subtitle, c.slug!).not.toMatch(/\d+ (problems|questions)/);
+      expect(c.translations["hi-Latn"]?.subtitle, c.slug!).not.toMatch(/\d+ sawaal/);
+    }
   });
 
   it("gives each course a section per stage of its range, titled in English with the curriculum's Hinglish", () => {

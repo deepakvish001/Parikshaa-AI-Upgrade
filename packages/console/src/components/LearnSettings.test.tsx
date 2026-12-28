@@ -117,6 +117,19 @@ describe("Learn settings", () => {
     expect(screen.getByText(/Last saved by Ravi Kumar/)).toBeInTheDocument();
   });
 
+  it("lists ML and Web Problems after DSA Problems, off until staff turn them on, each with what it needs first", async () => {
+    const client = stub();
+    show(client);
+    expect(await screen.findByLabelText("DSA Problems: shown")).toBeInTheDocument();
+    expect(["ML Problems: shown", "Web Problems: shown"].map((name) => (screen.getByLabelText(name) as HTMLSelectElement).value)).toEqual(["off", "off"]);
+    expect(screen.getByText(/Turn it on once its first problems are published/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("ML Problems: shown"), "on");
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    const { screens } = client.saveLearnSettings.mock.calls[0]![0];
+    expect(screens.filter((x) => ["practice", "ml", "web"].includes(x.id)).map((x) => [x.id, x.state])).toEqual([["practice", "off"], ["ml", "on"], ["web", "off"]]);
+  });
+
   it("will not save a setting with nothing on or a number out of bounds, and says why", async () => {
     show(stub());
     await screen.findByText("3 shown");

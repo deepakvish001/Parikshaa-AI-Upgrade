@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { DEFAULT_LEARN_CONFIG, FEATURES_ON, LEARN_FEATURE_IDS, type LearnFeatureId } from "@parikshaa/core";
 import { expectWhole } from "./whole.js";
 
 /**
- * The learner's own pages with a learner's worth in them (docs/learn/mock-v7): Today, Problems, the problem of the day,
+ * The learner's own pages with a learner's worth in them (docs/learn/mock-v7): Today, DSA, ML and Web Problems, the problem of the day,
  * Contests, a round's leaderboard, the Leaderboard, Profile and Revision, at 1440 and 390 px in both themes. Every answer
  * is fixed here, the day too, so no date or name in the pictures moves; what the server answers is the browser tests'.
  */
@@ -252,9 +254,24 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   "/companies": { companies: [["infosys", "Infosys", 412], ["amazon", "Amazon", 388], ["tcs", "TCS", 301], ["google", "Google", 266]].map(([slug, name, problems]) => ({ slug, name, problems, region: "global", logo: null })) },
   "/news": { reports: 0, posts: 0, discussion: 0 },
 };
+/** ML Problems with its whole path and the first two stages open: the stages and chapters of the curriculum itself. */
+interface MlTrack {
+  readonly folder: string;
+  readonly slug: string;
+  readonly family?: string;
+  readonly title: string;
+  readonly modules: readonly { readonly title: string }[];
+}
+const ML_TRACKS = (JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly MlTrack[] }).tracks.filter((x) => x.family === "ml");
+const ML_MODULES = ML_TRACKS.flatMap((x) => x.modules.map((m) => ({ title: m.title, stage: x.title, lang: "en", id: x.folder, track: x.slug })));
+const ML_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `ml-${p.slug}`, languages: ["python"], companies: [], no: i + 1, module: Math.floor(i / 5) }));
+const ML_LIST = { problems: ML_PROBLEMS, course: { track: "ml", total: ML_PROBLEMS.length, modules: ML_MODULES } };
+
 const answer = (route: Route) => {
   const path = new URL(route.request().url()).pathname.split(`/practice/${SITE}`)[1]!;
   if (/^\/problems\/[^/]+\/submissions$/.test(path)) return route.fulfill({ json: { submissions: [{ id: "s1", language: "cpp", answer: "", status: "wrong_answer", passed: 22, total: 30, timeMs: 12, memoryKb: 900, createdAt: at(0, -90), inContest: false }] } });
+  const family = new URL(route.request().url()).searchParams.get("family");
+  if (path === "/problems" && (family === "ml" || family === "web")) return route.fulfill({ json: family === "ml" ? ML_LIST : { problems: [], course: { track: "web", total: 0, modules: [] } } });
   const body = ANSWERS[path];
   return body === undefined ? route.fulfill({ status: 404, json: { error: "not_found", message: "Not here" } }) : route.fulfill({ json: body });
 };
@@ -262,6 +279,8 @@ const answer = (route: Route) => {
 const PAGES: readonly (readonly [name: string, path: string, ready: (page: Page) => Promise<unknown>])[] = [
   ["today", "", (page) => expect(page.getByRole("region", { name: "See again before you forget" })).toBeVisible()],
   ["problems", "practice", (page) => expect(page.getByRole("table")).toBeVisible()],
+  ["ml", "ml", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
+  ["web", "web", (page) => expect(page.getByRole("heading", { level: 2, name: "No web problems yet" })).toBeVisible()],
   ["potd", "potd", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
   ["contests", "contests", (page) => expect(page.getByRole("region", { name: "Warm up first" })).toBeVisible()],
   ["round", "contest/weekend-9/board", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -939,5 +939,40 @@ describe("the command line's parts (content-import-cli.ts)", () => {
     expect(exec(ok, { IMPORT_COMMIT: "main" })).toMatchObject({ status: 2, stderr: "IMPORT_COMMIT must be a commit SHA\n" });
     expect(exec(ok)).toMatchObject({ status: 2, stderr: expect.stringMatching(/^Usage: /) });
     expect(exec(ok, { DATABASE_URL: "postgres://nobody@127.0.0.1:9/none" })).toMatchObject({ status: 2, stderr: expect.stringMatching(/^RUNNER_URL and RUNNER_TOKEN are needed/) });
+  });
+});
+
+/**
+ * A track with a folder to itself in language-tracks.json (M0 to M14 of Machine Learning and AI): its manifest is the
+ * one scripts/content-compact.mjs writes, and its problems go live in that track, in the module its chapter names.
+ */
+describe("importing a folder of the Machine Learning path", () => {
+  it("puts M4's problem live in the track ml-m4, whose modules are the curriculum's", { timeout: 120_000 }, async () => {
+    const { trackManifest } = (await import(pathToFileURL(fileURLToPath(new URL("../../../scripts/content-compact.mjs", import.meta.url))).href)) as { trackManifest(folder: string): { manifest: { bundle_id: string; tracks: { modules: string[] }[] } } };
+    const manifest = trackManifest("M4");
+    const modules = manifest.manifest.tracks[0]!.modules;
+    const module = "Rare classes and costs";
+    expect(modules).toContain(module);
+    const stage = join(tmp, "M4");
+    const at = join(stage, "ml-imbalance-costs", "problems", "ml-list-total");
+    mkdirSync(at, { recursive: true });
+    // The fixture is in English only, where the real manifest asks for Hinglish too.
+    writeFileSync(join(stage, "manifest.json"), JSON.stringify({ ...manifest, manifest: { ...manifest.manifest, languages: ["en"] } }));
+    const item = dsaItem({ slug: "ml-list-total", placement: [{ track: "ml-m4", module, position: 7 }] });
+    writeFileSync(join(at, "item.json"), JSON.stringify(item));
+    for (const step of item.test_plan) for (const t of (step as { tests?: { input: string; expected?: string }[] }).tests ?? []) if (t.expected !== undefined) given.set(`${item.solutions[0]!.src}\u0000${t.input}`, t.expected);
+
+    const report = await run([stage], true);
+    expect(report.stages[0]!.problems).toEqual([]);
+    expect(report.stages[0]!.items.map((i) => [i.slug, i.status, i.problems, i.live])).toEqual([["ml-list-total", "passed", [], true]]);
+    expect(report).toMatchObject({ ok: true, stages: [{ folder: "M4", bundleId: "ml-m4", published: 1 }] });
+    const problem = (await practice.problems(practiceStaff(ORG))).find((p) => p.slug === "ml-list-total")!;
+    const track = (await prep.tracks(practiceStaff(ORG))).find((t) => t.slug === "ml-m4")!;
+    expect(track).toMatchObject({ title: "Data and measuring", published: true });
+    expect(track.modules.filter((m) => m.items.length > 0).map((m) => [m.title, m.items.map((i) => i.problemId)])).toEqual([[module, [problem.id]]]);
+    expect(formatReport(report)).toContain("M4: 1 items: 1 passed");
+
+    const again = await run([stage], true);
+    expect(again.stages[0]!.items.map((i) => [i.status, i.live])).toEqual([["skipped", true]]);
   });
 });

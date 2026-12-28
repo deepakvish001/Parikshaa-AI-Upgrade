@@ -1,8 +1,8 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
-import type { StoredTests } from "@parikshaa/core";
+import { encodeWebFiles, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
-import { bruteHeldTo } from "./content-rules.js";
-import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem } from "./content/types.js";
+import { bruteHeldTo, webCheck, webVersions } from "./content-rules.js";
+import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem, WebItem } from "./content/types.js";
 
 /**
  * Gates 3–11 of a content upload, on the code runner (docs/content/
@@ -375,6 +375,53 @@ async function sql(original: SqlItem, runner: Runner, out: GateOutcome, mode: Ga
   (out as { built: Built }).built = { tests: built };
 }
 
+// --- web problems ------------------------------------------------------------------------------
+
+/** A check's own time on the judge, its page's opening included. */
+const WEB_CHECK_MS = 10_000;
+
+/** What the judge said of the first check that failed: its message in English, else its status. */
+function webWhy(r: RunResult): string {
+  if (!r.compiled) return r.compileOutput.slice(0, 300);
+  const bad = r.tests.filter((t) => t.status !== "passed");
+  const said = (stdout: string) => {
+    try {
+      const message = (JSON.parse(stdout) as { message?: { en?: unknown } }).message?.en;
+      return typeof message === "string" ? message : "";
+    } catch {
+      return "";
+    }
+  };
+  return bad.slice(0, 4).map((t) => `${t.id} ${verdicts[t.status] ?? t.status}${said(t.stdout) === "" ? lastLine(t.stderr) && ` (${lastLine(t.stderr)})` : ` (${said(t.stdout)})`}`).join(", ");
+}
+
+/**
+ * A web problem's checks are its tests: nothing makes them. In "full" the reference passes every one, the starter and
+ * each wrong answer fail one, on the web judge, as a learner's Submit runs them.
+ */
+async function web(item: WebItem, runner: Runner, out: GateOutcome, mode: GateMode) {
+  const problem = (gate: string, message: string) => out.problems.push({ gate, message });
+  const built: BuiltTest[] = item.checks.map((c) => ({ id: c.id, group: c.hidden ? "hidden" : "shown", hidden: c.hidden, input: JSON.stringify(webCheck(c)), expected: "" }));
+  (out as { built: Built }).built = { tests: built };
+  if (mode === "produce") return;
+  const tests = built.map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
+  const judge = (files: WebFiles) => runner.all({ language: WEB_LANGUAGE, source: encodeWebFiles(files), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
+  // The judge leaves checks undone when a page hangs or its time runs out: that is no pass.
+  const passes = (r: RunResult) => allPassed(r) && r.compiled && r.tests.length === tests.length;
+  const files = webVersions(item);
+  const reference = await judge(files.reference);
+  if (!passes(reference)) problem("reference", `the reference does not pass: ${webWhy(reference) || "the judge's time ran out before every check was done"}`);
+  if (passes(await judge(files.starter))) problem("starter", "the starter already passes every check");
+  const hidden = new Set(built.filter((t) => t.hidden).map((t) => t.id));
+  let caughtHidden = false;
+  for (const w of files.wrong) {
+    const r = await judge(w.files);
+    if (passes(r)) problem("wrong", `the wrong answer ${w.id} (${w.why}) passes every check: add a check that catches it`);
+    else if (r.compiled && r.tests.some((t) => hidden.has(t.id) && t.status !== "passed")) caughtHidden = true;
+  }
+  if (!caughtHidden) out.warnings.push("wrong: no wrong answer fails a hidden check: hidden checks should catch what the shown ones let through");
+}
+
 // --- MCQ ---------------------------------------------------------------------------------------
 
 /** The variant sets: each set's values, every string of the item filled from them. */
@@ -482,6 +529,7 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
   try {
     if (type === "dsa-problem") await dsa(item as DsaItem, runner, out, mode);
     else if (type === "sql-problem") await sql(item as SqlItem, runner, out, mode);
+    else if (type === "web-problem") await web(item as WebItem, runner, out, mode);
     else if (type === "mcq") await mcq(item as McqItem, runner, out);
     else if (type === "lesson") {
       lessonSizes(item as LessonItem, out);
@@ -493,7 +541,7 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     if (!(error instanceof NoRunner)) throw error;
     out.problems.push({
       gate: "runner",
-      message:
+      message: type === "web-problem" ? "No web judge is set up on this server, so this item's checks could not be run. Set WEB_RUNNER_URL (packages/webjudge) and upload it again." :
         "No code runner is set up on this server for content checks, so this item's programs could not be run. Set CONTENT_RUNNER_URL or RUNNER_URL (the own runner: content checks never run on Judge0) and upload it again.",
     });
   }
