@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { encodeProject, type ServerRun, type ServerStep, type WebFiles } from "@parikshaa/core";
+import { chromiumPath } from "../browser.js";
 import { webJudge } from "../judge.js";
+import { PAGE, PAGE_RUN, PAGE_STEPS } from "./hostile.js";
 import { localStage } from "./stage.js";
 
 /** The run of a server and of a program without the sandbox, as a writer's check-cli does it; the sandbox has tests of its own (sandbox.test.ts). */
@@ -14,7 +16,7 @@ afterAll(() => rm(workRoot, { recursive: true, force: true }));
 const EXPRESS: ServerRun = { runs: "server", start: "node server.js", packages: ["express", "zod", "jsonwebtoken", "cookie-parser", "mongodb"] };
 const judge = async (files: WebFiles, run: ServerRun, ...checks: (readonly ServerStep[])[]) => {
   const tests = checks.map((steps, i) => ({ id: `c${i}`, input: JSON.stringify({ title: { en: "c", hg: "c" }, steps }), expected: "" }));
-  const result = await webJudge(() => "/none", () => localStage(workRoot))({ language: "web", source: encodeProject(files, run), tests }, { workRoot, slot: null });
+  const result = await webJudge(chromiumPath, () => localStage(workRoot))({ language: "web", source: encodeProject(files, run), tests }, { workRoot, slot: null });
   return result.compiled ? result.tests.map((t) => ({ status: t.status, ...(JSON.parse(t.stdout || "{}") as { message?: { en: string }; log: string; seen: unknown[] }) })) : [];
 };
 
@@ -63,6 +65,19 @@ it("gives a problem its database: the seed afresh for each check, kept over a re
   const [a, b, wrong] = await judge({ "server.js": server }, run, steps, steps, [{ do: "request", path: "/orders" }, { expect: "db", in: "orders", count: 3 }]);
   expect([a?.message, a?.status, b?.status]).toEqual([undefined, "passed", "passed"]);
   expect(wrong?.message?.en).toBe("orders: expected 3 documents, got 1 documents.");
+}, 30_000);
+
+const chromium = (() => {
+  try {
+    return chromiumPath();
+  } catch {
+    return null;
+  }
+})();
+it.skipIf(chromium === null)("looks at the server's pages in a browser, beside its requests and its database", async () => {
+  const [a, wrong] = await judge(PAGE, { ...EXPRESS, ...PAGE_RUN }, PAGE_STEPS, [{ do: "open", path: "/" }, { expect: "text", on: { css: "h1" }, is: "Bills" }]);
+  expect([a?.message, a?.status]).toEqual([undefined, "passed"]);
+  expect(wrong?.message?.en).toContain('expected "Bills", got "Orders"');
 }, 30_000);
 
 it("refuses a server where servers are off", async () => {

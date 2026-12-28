@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextSettings, ServerAnswer, ServerSent, ServerSilence, WebFiles, WebWords } from "@parikshaa/core";
+import { askSite } from "./site.js";
 import type { SiteAnswer, SiteRequest } from "./page.js";
 import type { Program, Room, Stage } from "./server/stage.js";
 
@@ -191,12 +192,7 @@ export class NextSite {
     return answers;
   }
   /** A request of the browser's; null when it gave no whole answer. */
-  async ask(request: SiteRequest): Promise<SiteAnswer | null> {
-    const headers = Object.entries(request.headers).map(([n, v]) => [n.toLowerCase(), v] as const).filter(([n]) => !["host", "connection", "accept-encoding", "content-length", "transfer-encoding"].includes(n));
-    const [answer] = await this.send([{ method: request.method as ServerSent["method"], path: request.path, headers, ...(request.body === undefined ? {} : { body: Buffer.from(request.body, "base64").toString("utf8") }) }]);
-    if (answer === undefined || "failed" in answer) return null;
-    return { status: answer.status, headers: answer.headers.filter(([n]) => !/^(?:connection|keep-alive|transfer-encoding|content-length)$/.test(n)), body: Buffer.from(answer.body, "utf8").toString("base64") };
-  }
+  ask: (request: SiteRequest) => Promise<SiteAnswer | null> = askSite((requests) => this.send(requests));
 }
 
 /**

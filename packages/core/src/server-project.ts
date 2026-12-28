@@ -30,8 +30,13 @@ export const SERVER_LIMITS = { env: 20, envValue: 500, seedBytes: 100_000, colle
 /** Names the judge sets itself, and those that would change Node or the loader under it. */
 const OWN_ENV = /^(?:PORT|MONGO_URL|HOME|PATH|TMPDIR|LANG|TZ|NODE_OPTIONS|NODE_PATH|LD_.*)$/;
 const START = /^node(?: --?[a-z][a-z0-9-]*(?:=[\w./-]+)?)*(?: [\w./-]+)+$/;
-/** What a server problem's files may end in. TypeScript is not run yet. */
-const ENDINGS = /\.(?:js|json|txt|html|css|svg)$/;
+/** Most a project with a server side may hold: more files than a page's, for its routes, layers and pages. */
+export const SERVER_FILES = 24;
+const NAME = "[a-z0-9][a-z0-9_-]{0,40}";
+/** Up to three folders (`src/routes/orders.js`), then a plain name; and the few files that have a name of their own. TypeScript is not run yet. */
+const PATH = new RegExp(`^(?:(?:${NAME}|\\.github)/){0,3}(?:${NAME}(?:\\.[a-z0-9_-]{1,20}){0,2}\\.(?:js|json|txt|html|css|svg|csv|md|yml|yaml)|Dockerfile|README\\.md|\\.dockerignore|\\.gitignore|\\.env\\.example)$`);
+/** `node_modules` is ours: it holds the packages the problem gives. */
+export const isServerPath = (path: string): boolean => path.length <= 80 && PATH.test(path) && !path.startsWith("node_modules/");
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -83,7 +88,6 @@ export function serverRunProblems(run: unknown, entry: unknown, paths: readonly 
     out.push(...seedProblems(run["seed"]));
     if (Array.isArray(packages) && !packages.includes("mongodb")) out.push("seed: a database needs the package mongodb");
   }
-  for (const p of paths) if (!ENDINGS.test(p)) out.push(`${p}: a server problem's files end in .js, .json, .txt, .html, .css or .svg`);
   return out;
 }
 
