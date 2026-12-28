@@ -1,0 +1,491 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-patch-swap-fair-label",
+  "version": 1,
+  "title": "A patch from another photo, and a fair label",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "augmentation",
+      "regularisation"
+    ],
+    "patterns": [
+      "boolean-mask",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are CutMix (Yun et al., 2019) and Cutout (DeVries and Taylor, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `height`, `width` and `classes`, and a line with `mode` and `fill`. Then come `n` lines, one photo each, its rows one after another. Then one line with the `n` labels, one line with the `n` partners (places from 0), and `n` lines with a box `r c h w`.",
+  "output_format": "For every photo two lines: its new pixels, row after row, and its target with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ height, width ≤ 64`\n- `2 ≤ classes ≤ 10`\n- `0 ≤ pixel, fill ≤ 255, whole numbers`\n- `0 ≤ r < height, 0 ≤ c < width`\n- `0 ≤ h, w ≤ 128`\n- `n · height · width, added over all cases, ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "classes",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "min": 4,
+      "max": 5
+    },
+    {
+      "name": "fill",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "partner",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 63
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 63
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 128
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 128
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A box with height or width 0 changes nothing, and the target is then the plain one-hot row.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-the-asked-box.py"
+      },
+      "expect": "WA",
+      "why": "Uses height times width of the box as it was asked for, although the border cut a part of it off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-patches-from-patched.py"
+      },
+      "expect": "WA",
+      "why": "Changes the photos one after another in place, so a later photo takes its patch from a photo that already has one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slice-from-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the box with a slice whose start is negative, which Python counts from the end of the photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-covered-label-shrinks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the covered share away from the label in cover mode too, where the photo is still fully its own class."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2\nswap 0\n10 20 30 40 50 60\n1 2 3 4 5 6\n0 1\n1 0\n0 2 2 2\n1 0 1 1\n",
+          "expected": "10 2 3 40 50 60\n0.66666667 0.33333333\n1 2 3 40 5 6\n0.16666667 0.83333333\n",
+          "explanation": "The first box asks for rows -1 and 0 and columns 1 and 2; row -1 is outside, so 2 of 6 pixels come from the partner. The second box takes one pixel, 40, from the first photo."
+        },
+        {
+          "input": "1\n1 3 2 3\ncover 100\n9 8 7 6 5 4\n2\n0\n1 1 3 1\n",
+          "expected": "9 100 7 100 5 100\n0.00000000 0.00000000 1.00000000\n",
+          "explanation": "The box covers column 1 of all three rows with 100. In cover mode the target stays the photo's own class, 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2\nswap 0\n7\n1\n0\n0 0 1 1\n",
+          "note": "one pixel, taken from itself"
+        },
+        {
+          "input": "1\n1 1 1 2\ncover 255\n7\n0\n0\n0 0 1 1\n",
+          "note": "one pixel covered"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 3 3\nswap 0\n1 2 3 4 5 6\n11 12 13 14 15 16\n0 2\n1 0\n1 1 128 128\n0 0 128 128\n1 1 4 2\ncover 0\n255 255 255 255\n1\n0\n0 3 128 128\n",
+          "note": "a box far larger than the photo covers all of it"
+        },
+        {
+          "input": "2\n2 2 2 2\nswap 9\n1 2 3 4\n5 6 7 8\n0 1\n1 0\n1 1 0 2\n0 0 2 0\n1 2 2 2\ncover 9\n1 2 3 4\n0\n0\n1 1 0 0\n",
+          "note": "a box with height or width 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 5 4\nswap 0\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2\n3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3\n4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4\n0 1 2 3\n1 2 3 0\n0 0 3 3\n0 4 3 3\n3 0 3 3\n3 4 3 3\n",
+          "note": "all four corners, the border cuts the box"
+        },
+        {
+          "input": "1\n4 2 3 4\nswap 0\n10 11 12 13 14 15\n20 21 22 23 24 25\n30 31 32 33 34 35\n40 41 42 43 44 45\n0 1 2 3\n3 0 1 2\n0 1 2 3\n0 1 2 2\n1 1 1 3\n0 0 1 1\n",
+          "note": "a chain of partners: each takes the photo as it was"
+        },
+        {
+          "input": "1\n3 3 2 3\nswap 0\n1 2 3 4 5 6\n7 8 9 10 11 12\n13 14 15 16 17 18\n2 2 0\n1 0 2\n1 0 2 2\n2 1 2 1\n0 1 1 1\n",
+          "note": "partner of the same class, and a photo that is its own partner"
+        },
+        {
+          "input": "1\n2 5 4 2\nswap 0\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20\n101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120\n0 1\n1 0\n2 2 2 2\n2 2 4 1\n",
+          "note": "even sides sit one step up and left of the centre"
+        },
+        {
+          "input": "2\n2 1 6 2\nswap 0\n1 2 3 4 5 6\n7 8 9 10 11 12\n0 1\n1 0\n0 5 4 3\n0 0 2 5\n2 6 1 2\ncover 77\n1 2 3 4 5 6\n7 8 9 10 11 12\n0 1\n1 0\n5 0 3 4\n0 0 5 2\n",
+          "note": "one row and one column"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          6,
+          "corner"
+        ],
+        [
+          14,
+          40,
+          6,
+          3,
+          5,
+          "chain"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          4,
+          "cover"
+        ],
+        [
+          16,
+          60,
+          3,
+          7,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          20,
+          30,
+          "full"
+        ],
+        [
+          22,
+          5,
+          20,
+          25,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          12,
+          13,
+          "corner"
+        ],
+        [
+          32,
+          60,
+          8,
+          10,
+          12,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a box whose centre is in a corner of the photo. How many pixels does it really change?",
+    "For each photo, one row of true and false says which picture rows are in the box, and another says it for the columns. A pixel is in the box when both say true.",
+    "Shape the two answers as `(n, height, 1)` and `(n, 1, width)` and join them. This mask picks the pixels, and its average over each photo is the share for the label."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · height · width)",
+      "space": "O(n · height · width)",
+      "summary": "Visit every pixel of every photo, ask whether it lies in the box, and count the ones that do."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · height · width)",
+      "space": "O(n · height · width)",
+      "summary": "Compare the row and column numbers with each photo's box to get one mask for the whole batch; the mask picks the pixels and its average is the share in the label."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small photo of class A in which a box travels from the top left corner to the bottom right. The box shows pixels of photo B or a plain cover. Bars below show how much of the label belongs to A and to B.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"choice","label":{"en":"Side of the box","hi-Latn":"Box ki side"},"values":["2","3","5"],"start":1},{"id":"mode","kind":"choice","label":{"en":"Mode","hi-Latn":"Mode"},"values":["swap","cover"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Centre (0, 0): 1 of the box's 4 pixels lie in the photo, 3 are cut off. B's share is 1/42.","hi-Latn":"Beech (0, 0): box ke 4 mein se 1 pixels photo mein hain, 3 kat gaye. B ka hissa 1/42."},"panels":[{"type":"cells","rows":[["B","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["second","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9762,0.02381],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"1","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"0.976","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 2 of the box's 4 pixels lie in the photo, 2 are cut off. B's share is 2/42.","hi-Latn":"Beech (0, 2): box ke 4 mein se 2 pixels photo mein hain, 2 kat gaye. B ka hissa 2/42."},"panels":[{"type":"cells","rows":[["a","B","B","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","second","second","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9524,0.04762],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"2","tone":"second"},{"label":"Cut off","value":"2","tone":"bad"},{"label":"Label of A","value":"0.952","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (1, 3): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","B","B","a","a","a"],["a","a","B","B","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","second","second","main","main","main"],["main","main","second","second","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (2, 3): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","B","B","a","a","a"],["a","a","B","B","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","second","second","main","main","main"],["main","main","second","second","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (3, 3): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","B","B","a","a","a"],["a","a","B","B","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","second","second","main","main","main"],["main","main","second","second","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (3, 5): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","B","B","a"],["a","a","a","a","B","B","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","second","second","main"],["main","main","main","main","second","second","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (3, 6): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (4, 6): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 4 of the box's 4 pixels lie in the photo, 0 are cut off. B's share is 4/42.","hi-Latn":"Beech (5, 6): box ke 4 mein se 4 pixels photo mein hain, 0 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]}]},{"frames":[{"caption":{"en":"Centre (0, 0): 1 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 0): 1 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["mute","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"1","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 2 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 2): 2 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","","","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","mute","mute","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"2","tone":"second"},{"label":"Cut off","value":"2","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (1, 3): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","","","a","a","a"],["a","a","","","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","mute","mute","main","main","main"],["main","main","mute","mute","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (2, 3): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","","","a","a","a"],["a","a","","","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","mute","mute","main","main","main"],["main","main","mute","mute","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 3): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","","","a","a","a"],["a","a","","","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","mute","mute","main","main","main"],["main","main","mute","mute","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 5): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","","","a"],["a","a","a","a","","","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","mute","mute","main"],["main","main","main","main","mute","mute","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 6): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (4, 6): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (5, 6): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"Centre (0, 0): 4 of the box's 9 pixels lie in the photo, 5 are cut off. B's share is 4/42.","hi-Latn":"Beech (0, 0): box ke 9 mein se 4 pixels photo mein hain, 5 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["B","B","a","a","a","a","a"],["B","B","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["second","second","main","main","main","main","main"],["second","second","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 6 of the box's 9 pixels lie in the photo, 3 are cut off. B's share is 6/42.","hi-Latn":"Beech (0, 2): box ke 9 mein se 6 pixels photo mein hain, 3 kat gaye. B ka hissa 6/42."},"panels":[{"type":"cells","rows":[["a","B","B","B","a","a","a"],["a","B","B","B","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","second","second","second","main","main","main"],["main","second","second","second","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.8571,0.1429],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"0.857","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 9 of the box's 9 pixels lie in the photo, 0 are cut off. B's share is 9/42.","hi-Latn":"Beech (1, 3): box ke 9 mein se 9 pixels photo mein hain, 0 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 9 of the box's 9 pixels lie in the photo, 0 are cut off. B's share is 9/42.","hi-Latn":"Beech (2, 3): box ke 9 mein se 9 pixels photo mein hain, 0 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 9 of the box's 9 pixels lie in the photo, 0 are cut off. B's share is 9/42.","hi-Latn":"Beech (3, 3): box ke 9 mein se 9 pixels photo mein hain, 0 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","B","B","B","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","second","second","second","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 9 of the box's 9 pixels lie in the photo, 0 are cut off. B's share is 9/42.","hi-Latn":"Beech (3, 5): box ke 9 mein se 9 pixels photo mein hain, 0 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 6 of the box's 9 pixels lie in the photo, 3 are cut off. B's share is 6/42.","hi-Latn":"Beech (3, 6): box ke 9 mein se 6 pixels photo mein hain, 3 kat gaye. B ka hissa 6/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.8571,0.1429],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"0.857","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 6 of the box's 9 pixels lie in the photo, 3 are cut off. B's share is 6/42.","hi-Latn":"Beech (4, 6): box ke 9 mein se 6 pixels photo mein hain, 3 kat gaye. B ka hissa 6/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.8571,0.1429],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"0.857","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 4 of the box's 9 pixels lie in the photo, 5 are cut off. B's share is 4/42.","hi-Latn":"Beech (5, 6): box ke 9 mein se 4 pixels photo mein hain, 5 kat gaye. B ka hissa 4/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","B","B"],["a","a","a","a","a","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","second","second"],["main","main","main","main","main","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.9048,0.09524],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"0.905","tone":"main"}]}]},{"frames":[{"caption":{"en":"Centre (0, 0): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 0): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["","","a","a","a","a","a"],["","","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["mute","mute","main","main","main","main","main"],["mute","mute","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 6 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 2): 6 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","","","","a","a","a"],["a","","","","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","mute","mute","mute","main","main","main"],["main","mute","mute","mute","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (1, 3): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (2, 3): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 3): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","","","","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","mute","mute","mute","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 5): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 6 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 6): 6 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""],["a","a","a","a","a","",""],["a","a","a","a","a","a","a"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 6 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (4, 6): 6 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""],["a","a","a","a","a","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"6","tone":"second"},{"label":"Cut off","value":"3","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 4 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (5, 6): 4 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","",""],["a","a","a","a","a","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","mute","mute"],["main","main","main","main","main","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"4","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"Centre (0, 0): 9 of the box's 25 pixels lie in the photo, 16 are cut off. B's share is 9/42.","hi-Latn":"Beech (0, 0): box ke 25 mein se 9 pixels photo mein hain, 16 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["B","B","B","a","a","a","a"],["B","B","B","a","a","a","a"],["B","B","B","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["second","second","second","main","main","main","main"],["second","second","second","main","main","main","main"],["second","second","second","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"16","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 15 of the box's 25 pixels lie in the photo, 10 are cut off. B's share is 15/42.","hi-Latn":"Beech (0, 2): box ke 25 mein se 15 pixels photo mein hain, 10 kat gaye. B ka hissa 15/42."},"panels":[{"type":"cells","rows":[["B","B","B","B","B","a","a"],["B","B","B","B","B","a","a"],["B","B","B","B","B","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["second","second","second","second","second","main","main"],["second","second","second","second","second","main","main"],["second","second","second","second","second","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.6429,0.3571],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"15","tone":"second"},{"label":"Cut off","value":"10","tone":"bad"},{"label":"Label of A","value":"0.643","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 20 of the box's 25 pixels lie in the photo, 5 are cut off. B's share is 20/42.","hi-Latn":"Beech (1, 3): box ke 25 mein se 20 pixels photo mein hain, 5 kat gaye. B ka hissa 20/42."},"panels":[{"type":"cells","rows":[["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.5238,0.4762],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"20","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"0.524","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 25 of the box's 25 pixels lie in the photo, 0 are cut off. B's share is 25/42.","hi-Latn":"Beech (2, 3): box ke 25 mein se 25 pixels photo mein hain, 0 kat gaye. B ka hissa 25/42."},"panels":[{"type":"cells","rows":[["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","a","a","a","a","a","a"]],"tones":[["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.4048,0.5952],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"25","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.405","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 25 of the box's 25 pixels lie in the photo, 0 are cut off. B's share is 25/42.","hi-Latn":"Beech (3, 3): box ke 25 mein se 25 pixels photo mein hain, 0 kat gaye. B ka hissa 25/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"],["a","B","B","B","B","B","a"]],"tones":[["main","main","main","main","main","main","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"],["main","second","second","second","second","second","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.4048,0.5952],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"25","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"0.405","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 20 of the box's 25 pixels lie in the photo, 5 are cut off. B's share is 20/42.","hi-Latn":"Beech (3, 5): box ke 25 mein se 20 pixels photo mein hain, 5 kat gaye. B ka hissa 20/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","B","B","B","B"],["a","a","a","B","B","B","B"],["a","a","a","B","B","B","B"],["a","a","a","B","B","B","B"],["a","a","a","B","B","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","second","second","second","second"],["main","main","main","second","second","second","second"],["main","main","main","second","second","second","second"],["main","main","main","second","second","second","second"],["main","main","main","second","second","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.5238,0.4762],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"20","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"0.524","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 15 of the box's 25 pixels lie in the photo, 10 are cut off. B's share is 15/42.","hi-Latn":"Beech (3, 6): box ke 25 mein se 15 pixels photo mein hain, 10 kat gaye. B ka hissa 15/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.6429,0.3571],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"15","tone":"second"},{"label":"Cut off","value":"10","tone":"bad"},{"label":"Label of A","value":"0.643","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 12 of the box's 25 pixels lie in the photo, 13 are cut off. B's share is 12/42.","hi-Latn":"Beech (4, 6): box ke 25 mein se 12 pixels photo mein hain, 13 kat gaye. B ka hissa 12/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7143,0.2857],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"12","tone":"second"},{"label":"Cut off","value":"13","tone":"bad"},{"label":"Label of A","value":"0.714","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 9 of the box's 25 pixels lie in the photo, 16 are cut off. B's share is 9/42.","hi-Latn":"Beech (5, 6): box ke 25 mein se 9 pixels photo mein hain, 16 kat gaye. B ka hissa 9/42."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"],["a","a","a","a","B","B","B"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"],["main","main","main","main","second","second","second"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[0.7857,0.2143],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"16","tone":"bad"},{"label":"Label of A","value":"0.786","tone":"main"}]}]},{"frames":[{"caption":{"en":"Centre (0, 0): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 0): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["","","","a","a","a","a"],["","","","a","a","a","a"],["","","","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["mute","mute","mute","main","main","main","main"],["mute","mute","mute","main","main","main","main"],["mute","mute","mute","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"16","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (0, 2): 15 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (0, 2): 15 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["","","","","","a","a"],["","","","","","a","a"],["","","","","","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["mute","mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","mute","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"15","tone":"second"},{"label":"Cut off","value":"10","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (1, 3): 20 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (1, 3): 20 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"]],"tones":[["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"20","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (2, 3): 25 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (2, 3): 25 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","a","a","a","a","a","a"]],"tones":[["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","main","main","main","main","main","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"25","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 3): 25 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 3): 25 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"],["a","","","","","","a"]],"tones":[["main","main","main","main","main","main","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"],["main","mute","mute","mute","mute","mute","main"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"25","tone":"second"},{"label":"Cut off","value":"0","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 5): 20 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 5): 20 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","","","",""],["a","a","a","","","",""],["a","a","a","","","",""],["a","a","a","","","",""],["a","a","a","","","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"20","tone":"second"},{"label":"Cut off","value":"5","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (3, 6): 15 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (3, 6): 15 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"15","tone":"second"},{"label":"Cut off","value":"10","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (4, 6): 12 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (4, 6): 12 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"12","tone":"second"},{"label":"Cut off","value":"13","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]},{"caption":{"en":"Centre (5, 6): 9 pixels are covered. No other sweet came in, so the label is still all A.","hi-Latn":"Beech (5, 6): 9 pixels dhak gaye. Koi doosri mithai nahi aayi, isliye label poora A hi hai."},"panels":[{"type":"cells","rows":[["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","a","a","a"],["a","a","a","a","","",""],["a","a","a","a","","",""],["a","a","a","a","","",""]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"],["main","main","main","main","mute","mute","mute"]],"title":{"en":"The training photo","hi-Latn":"Training photo"}},{"type":"bars","names":["A","B"],"values":[1,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Label","hi-Latn":"Label"}}],"readouts":[{"label":"In the photo","value":"9","tone":"second"},{"label":"Cut off","value":"16","tone":"bad"},{"label":"Label of A","value":"1.000","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In CutMix, how much of the label goes to the partner photo?",
+    "back": "The share of pixels that really came from it: the box's area after clipping at the border, divided by the photo's area. Cutout pastes a plain value, so its label does not change."
+  },
+  "related": [
+    "ml-two-photos-one-label",
+    "ml-shifted-photos-same-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri photo ka tukda, aur sahi hissedari wala label",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `height`, `width` aur `classes` ki hai, aur ek line `mode` aur `fill` ki. Phir `n` lines, har ek mein ek photo, uski rows ek ke baad ek. Phir `n` labels ki ek line, `n` partners ki ek line (jagah 0 se), aur `n` lines mein box `r c h w`.",
+      "output_format": "Har photo ke liye do lines: uske naye pixels, row ke baad row, aur uska target 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ height, width ≤ 64`\n- `2 ≤ classes ≤ 10`\n- `0 ≤ pixel, fill ≤ 255, whole numbers`\n- `0 ≤ r < height, 0 ≤ c < width`\n- `0 ≤ h, w ≤ 128`\n- `n · height · width, added over all cases, ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Jis box ki height ya width 0 ho wo kuch nahi badalta, aur target seedhi one-hot row rehta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Aisa box lo jiska beech photo ke kone mein hai. Wo sach mein kitne pixels badalta hai?",
+        "Har photo ke liye true aur false ki ek row batati hai ki kaunsi rows box mein hain, aur doosri wahi baat columns ke liye. Pixel box mein tab hai jab dono true hon.",
+        "Dono jawaabon ko `(n, height, 1)` aur `(n, 1, width)` shape do aur jodo. Yahi mask pixels chunta hai, aur har photo par iska average hi label ka hissa hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har photo ke har pixel par jao, dekho ki wo box mein hai ya nahi, aur jo hain unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row aur column numbers ko har photo ke box se compare karke poore batch ka ek mask banao; mask pixels chunta hai aur uska average label mein hissa hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla box rows -1 aur 0 aur columns 1 aur 2 maangta hai; row -1 baahar hai, isliye 6 mein se 2 pixels partner se aate hain. Doosra box pehli photo se ek pixel, 40, leta hai."
+            },
+            {
+              "explanation": "Box teeno rows ke column 1 ko 100 se dhakta hai. Cover mode mein target photo ki apni class, 2, hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Class A ki ek chhoti photo jisme box upar baayein kone se neeche daayein tak chalta hai. Box mein photo B ke pixels ya ek saada cover dikhta hai. Neeche bars batate hain ki label ka kitna hissa A ka hai aur kitna B ka."
+        }
+      ],
+      "revision_card": {
+        "front": "CutMix mein label ka kitna hissa partner photo ko jaata hai?",
+        "back": "Jitne pixels sach mein usse aaye: border par katne ke baad box ka area, photo ke area se divide karke. Cutout saadi value chipkata hai, isliye uska label nahi badalta."
+      }
+    }
+  }
+}

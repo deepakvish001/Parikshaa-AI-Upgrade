@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-steps-that-keep-growing",
+  "version": 1,
+  "title": "The onion model whose steps keep growing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "training-loop",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "mini-batch-training",
+      "gradient-reset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip of a hand-written mini-batch training loop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d`, `size`, `epochs` and `lr`. Then `n` lines hold the rows of `X`. One line holds the `n` values of `y`, and the last line holds the `d` starting weights and then the starting bias.",
+  "output_format": "For every case one line: the `d` final weights and then the bias, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ size ≤ 5000, 1 ≤ epochs ≤ 50`\n- `the number of batches over all epochs and cases ≤ 20000`\n- `|x| ≤ 3, |y| ≤ 100, |starting w and b| ≤ 20`\n- `0.0001 ≤ lr, and lr · (1 + the sum of squares of a row) ≤ 1 for every row`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one epoch.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: the gradients of all earlier batches stay in the sum, so every step also repeats the old ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clears-once-an-epoch.py"
+      },
+      "expect": "WA",
+      "why": "Clears the gradients at the start of each epoch, so the batches inside one epoch still pile up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clears-only-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Clears the gradient of the weights but forgets the bias, whose steps keep growing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-over-the-batches.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the growing sum and divides it by the number of batches so far, which still mixes old slopes into every step."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 0.1\n1\n2\n3 5\n0 0\n",
+          "expected": "1.880000 1.240000\n",
+          "explanation": "Row 1 has error -3, so both gradients are -6 and both numbers become 0.6. Row 2 then has error 1.8 - 5 = -3.2: the gradients are -12.8 and -6.4, giving 1.88 and 1.24. The program as found prints 2.48 and 1.84."
+        },
+        {
+          "input": "2\n2 1 2 1 0.1\n1\n3\n2 4\n0 0\n1 1 1 2 0.25\n1\n4\n0 0\n",
+          "expected": "1.400000 0.600000\n2.000000 2.000000\n",
+          "explanation": "Case 1 has one batch, and the program as found gets it right. In case 2 the first step already fits the only row, so the second epoch must not move anything; the program as found goes on to 4 and 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 0.2\n1\n10\n0 0\n",
+          "note": "one row seen twice"
+        },
+        {
+          "input": "1\n2 1 1 1 0.05\n-2\n3\n-7 12\n1 -1\n",
+          "note": "two rows, one at a time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 50 0.5\n1\n-1\n100 -100\n20 -20\n",
+          "note": "largest rate for its rows, 50 epochs"
+        },
+        {
+          "input": "1\n3 8 1 3 0.0001\n3 3 3 3 3 3 3 3\n-3 -3 -3 -3 -3 -3 -3 -3\n3 -3 3 -3 3 -3 3 -3\n100 -100 50\n20 20 20 20 20 20 20 20 20\n",
+          "note": "smallest rate, largest features"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 2 0.1\n1\n2\n0\n-1\n5 7 3 6\n2 3\n",
+          "note": "a model that already fits: nothing moves until the odd last row"
+        },
+        {
+          "input": "1\n3 2 9 4 0.1\n1 2\n0 -1\n2 1\n6 1 8\n0 0 0\n",
+          "note": "batches longer than the data"
+        },
+        {
+          "input": "1\n5 1 2 2 0.1\n1\n2\n-1\n0\n2\n8 12 1 4 30\n0 0\n",
+          "note": "a short last batch"
+        },
+        {
+          "input": "1\n4 2 2 3 0.4\n0 0\n0 0\n0 0\n0 0\n10 20 30 40\n5 -5 0\n",
+          "note": "a feature that is always zero, so only the bias learns"
+        },
+        {
+          "input": "1\n4 1 1 3 0.2\n1\n1\n1\n1\n10 20 10 20\n0 0\n",
+          "note": "equal rows with different prices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "short"
+        ],
+        [
+          14,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          8,
+          "whole"
+        ],
+        [
+          16,
+          20,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          "ones"
+        ],
+        [
+          32,
+          40,
+          120,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one row that the model fits after one step, and run two epochs by hand. The second step should be zero. What is it in the program?",
+    "Print `grad_w` for each batch beside the gradient you work out from that batch alone. At which batch do they part?",
+    "A gradient belongs to one batch. Look at where `grad_w` and `grad_b` get their first value, and how often that line runs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs · n · d)",
+      "space": "O(d)",
+      "summary": "Follow the rules with plain loops: for each batch work out its errors, then each gradient as a fresh sum, then change the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs · n · d)",
+      "space": "O(size + d)",
+      "summary": "Give both gradients the value zero at the start of every batch, so that each step uses the slope of its own batch only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of all pairs of weight and bias, with rings around the best pair. The path of the training walks over it batch by batch, and bars show how long each step was. A choice switches between the program as found and as meant.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"program","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"line","points":[[2.926,3],[2.916,3.145],[2.887,3.288],[2.837,3.427],[2.768,3.558],[2.679,3.679],[2.572,3.787],[2.446,3.876],[2.307,3.944],[2.156,3.986],[2,4],[1.844,3.986],[1.693,3.944],[1.554,3.876],[1.428,3.787],[1.321,3.679],[1.232,3.558],[1.163,3.427],[1.113,3.288],[1.084,3.145],[1.074,3],[1.084,2.855],[1.113,2.712],[1.163,2.573],[1.232,2.442],[1.321,2.321],[1.428,2.213],[1.554,2.124],[1.693,2.056],[1.844,2.014],[2,2],[2.156,2.014],[2.307,2.056],[2.446,2.124],[2.572,2.213],[2.679,2.321],[2.768,2.442],[2.837,2.573],[2.887,2.712],[2.916,2.855],[2.926,3]],"tone":"mute","dashed":true},{"type":"line","points":[[3.852,3],[3.832,3.29],[3.773,3.576],[3.675,3.853],[3.536,4.116],[3.359,4.359],[3.143,4.573],[2.893,4.752],[2.613,4.887],[2.312,4.971],[2,5],[1.688,4.971],[1.387,4.887],[1.107,4.752],[0.8569,4.573],[0.6413,4.359],[0.4636,4.116],[0.3253,3.853],[0.2268,3.576],[0.168,3.29],[0.1484,3],[0.168,2.71],[0.2268,2.424],[0.3253,2.147],[0.4636,1.884],[0.6413,1.641],[0.8569,1.427],[1.107,1.248],[1.387,1.113],[1.688,1.029],[2,1],[2.312,1.029],[2.613,1.113],[2.893,1.248],[3.143,1.427],[3.359,1.641],[3.536,1.884],[3.675,2.147],[3.773,2.424],[3.832,2.71],[3.852,3]],"tone":"mute","dashed":true},{"type":"line","points":[[4.777,3],[4.748,3.435],[4.66,3.864],[4.512,4.28],[4.305,4.674],[4.038,5.038],[3.715,5.36],[3.339,5.628],[2.92,5.831],[2.468,5.957],[2,6],[1.532,5.957],[1.08,5.831],[0.6608,5.628],[0.2853,5.36],[-0.0381,5.038],[-0.3046,4.674],[-0.512,4.28],[-0.6597,3.864],[-0.7481,3.435],[-0.7775,3],[-0.7481,2.565],[-0.6597,2.136],[-0.512,1.72],[-0.3046,1.326],[-0.0381,0.9619],[0.2853,0.6399],[0.6608,0.3717],[1.08,0.1693],[1.532,0.04296],[2,0],[2.468,0.04296],[2.92,0.1693],[3.339,0.3717],[3.715,0.6399],[4.038,0.9619],[4.305,1.326],[4.512,1.72],[4.66,2.136],[4.748,2.565],[4.777,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24]],"tone":"bad"},{"type":"dots","points":[[-0.24,0.24]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411]],"tone":"bad"},{"type":"dots","points":[[-0.0144,1.411]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689]],"tone":"bad"},{"type":"dots","points":[[1.871,3.689]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786]],"tone":"bad"},{"type":"dots","points":[[3.847,5.786]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771]],"tone":"bad"},{"type":"dots","points":[[4.711,6.771]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827]],"tone":"bad"},{"type":"dots","points":[[5.468,7.827]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557]],"tone":"bad"},{"type":"dots","points":[[6.552,8.557]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557],[6.696,7.407]],"tone":"bad"},{"type":"dots","points":[[6.696,7.407]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557],[6.696,7.407],[2.717,3.509]],"tone":"bad"},{"type":"dots","points":[[2.717,3.509]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557],[6.696,7.407],[2.717,3.509],[-1.243,-0.4254]],"tone":"bad"},{"type":"dots","points":[[-1.243,-0.4254]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557],[6.696,7.407],[2.717,3.509],[-1.243,-0.4254],[-3.603,-2.759]],"tone":"bad"},{"type":"dots","points":[[-3.603,-2.759]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[-0.0144,1.411],[1.871,3.689],[3.847,5.786],[4.711,6.771],[5.468,7.827],[6.552,8.557],[6.696,7.407],[2.717,3.509],[-1.243,-0.4254],[-3.603,-2.759],[-5.011,-5.728]],"tone":"bad"},{"type":"dots","points":[[-5.011,-5.728]],"tone":"bad","big":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24]],"tone":"main"},{"type":"dots","points":[[-0.24,0.24]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171]],"tone":"main"},{"type":"dots","points":[[0.2256,1.171]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249]],"tone":"main"},{"type":"dots","points":[[1.842,2.249]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41]],"tone":"main"},{"type":"dots","points":[[1.761,2.41]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609]],"tone":"main"},{"type":"dots","points":[[1.96,2.609]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689]],"tone":"main"},{"type":"dots","points":[[1.841,2.689]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725]],"tone":"main"},{"type":"dots","points":[[1.804,2.725]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725],[1.849,2.815]],"tone":"main"},{"type":"dots","points":[[1.849,2.815]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725],[1.849,2.815],[1.997,2.913]],"tone":"main"},{"type":"dots","points":[[1.997,2.913]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725],[1.849,2.815],[1.997,2.913],[1.987,2.934]],"tone":"main"},{"type":"dots","points":[[1.987,2.934]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725],[1.849,2.815],[1.997,2.913],[1.987,2.934],[2.006,2.953]],"tone":"main"},{"type":"dots","points":[[2.006,2.953]],"tone":"main","big":true},{"type":"line","points":[[0,0],[-0.24,0.24],[0.2256,1.171],[1.842,2.249],[1.761,2.41],[1.96,2.609],[1.841,2.689],[1.804,2.725],[1.849,2.815],[1.997,2.913],[1.987,2.934],[2.006,2.953],[1.986,2.966]],"tone":"main"},{"type":"dots","points":[[1.986,2.966]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start: weight 0 and bias 0, 3.61 away from the best pair.","hi-Latn":"Shuruaat: weight 0 aur bias 0, sabse achhe jode se 3.61 door."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,4],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"0.00","tone":"bad"},{"label":"Bias","value":"0.00","tone":"bad"},{"label":"Away from best","value":"3.61","tone":"bad"}]},{"caption":{"en":"Batch 1 moved the pair by 0.34. It is now 3.55 away from the best pair.","hi-Latn":"Batch 1 ne jode ko 0.34 khiskaya. Ab wo sabse achhe jode se 3.55 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,5,6],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,0,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-0.24","tone":"bad"},{"label":"Bias","value":"0.24","tone":"bad"},{"label":"Away from best","value":"3.55","tone":"bad"}]},{"caption":{"en":"Batch 2 moved the pair by 1.19. It is now 2.57 away from the best pair.","hi-Latn":"Batch 2 ne jode ko 1.19 khiskaya. Ab wo sabse achhe jode se 2.57 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,7,8],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-0.01","tone":"bad"},{"label":"Bias","value":"1.41","tone":"bad"},{"label":"Away from best","value":"2.57","tone":"bad"}]},{"caption":{"en":"Batch 3 moved the pair by 2.96. It is now 0.70 away from the best pair.","hi-Latn":"Batch 3 ne jode ko 2.96 khiskaya. Ab wo sabse achhe jode se 0.70 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,9,10],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.87","tone":"bad"},{"label":"Bias","value":"3.69","tone":"bad"},{"label":"Away from best","value":"0.70","tone":"bad"}]},{"caption":{"en":"Batch 4 moved the pair by 2.88. It is now 3.34 away from the best pair.","hi-Latn":"Batch 4 ne jode ko 2.88 khiskaya. Ab wo sabse achhe jode se 3.34 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,11,12],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"3.85","tone":"bad"},{"label":"Bias","value":"5.79","tone":"bad"},{"label":"Away from best","value":"3.34","tone":"bad"}]},{"caption":{"en":"Batch 5 moved the pair by 1.31. It is now 4.64 away from the best pair.","hi-Latn":"Batch 5 ne jode ko 1.31 khiskaya. Ab wo sabse achhe jode se 4.64 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,13,14],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"4.71","tone":"bad"},{"label":"Bias","value":"6.77","tone":"bad"},{"label":"Away from best","value":"4.64","tone":"bad"}]},{"caption":{"en":"Batch 6 moved the pair by 1.30. It is now 5.94 away from the best pair.","hi-Latn":"Batch 6 ne jode ko 1.30 khiskaya. Ab wo sabse achhe jode se 5.94 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,15,16],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,0,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"5.47","tone":"bad"},{"label":"Bias","value":"7.83","tone":"bad"},{"label":"Away from best","value":"5.94","tone":"bad"}]},{"caption":{"en":"Batch 7 moved the pair by 1.31. It is now 7.18 away from the best pair.","hi-Latn":"Batch 7 ne jode ko 1.31 khiskaya. Ab wo sabse achhe jode se 7.18 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,17,18],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,0,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"6.55","tone":"bad"},{"label":"Bias","value":"8.56","tone":"bad"},{"label":"Away from best","value":"7.18","tone":"bad"}]},{"caption":{"en":"Batch 8 moved the pair by 1.16. It is now 6.44 away from the best pair.","hi-Latn":"Batch 8 ne jode ko 1.16 khiskaya. Ab wo sabse achhe jode se 6.44 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,19,20],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,1.159,0,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"6.70","tone":"bad"},{"label":"Bias","value":"7.41","tone":"bad"},{"label":"Away from best","value":"6.44","tone":"bad"}]},{"caption":{"en":"Batch 9 moved the pair by 5.57. It is now 0.88 away from the best pair.","hi-Latn":"Batch 9 ne jode ko 5.57 khiskaya. Ab wo sabse achhe jode se 0.88 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,21,22],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,1.159,5.57,0,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"2.72","tone":"bad"},{"label":"Bias","value":"3.51","tone":"bad"},{"label":"Away from best","value":"0.88","tone":"bad"}]},{"caption":{"en":"Batch 10 moved the pair by 5.58. It is now 4.72 away from the best pair.","hi-Latn":"Batch 10 ne jode ko 5.58 khiskaya. Ab wo sabse achhe jode se 4.72 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,23,24],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,1.159,5.57,5.582,0,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-1.24","tone":"bad"},{"label":"Bias","value":"-0.43","tone":"bad"},{"label":"Away from best","value":"4.72","tone":"bad"}]},{"caption":{"en":"Batch 11 moved the pair by 3.32. It is now 8.03 away from the best pair.","hi-Latn":"Batch 11 ne jode ko 3.32 khiskaya. Ab wo sabse achhe jode se 8.03 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,25,26],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,1.159,5.57,5.582,3.319,0],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-3.60","tone":"bad"},{"label":"Bias","value":"-2.76","tone":"bad"},{"label":"Away from best","value":"8.03","tone":"bad"}]},{"caption":{"en":"Batch 12 moved the pair by 3.29. It is now 11.19 away from the best pair.","hi-Latn":"Batch 12 ne jode ko 3.29 khiskaya. Ab wo sabse achhe jode se 11.19 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,27,28],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.193,2.957,2.881,1.31,1.3,1.307,1.159,5.57,5.582,3.319,3.285],"range":[0,6.14],"tones":["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-5.01","tone":"bad"},{"label":"Bias","value":"-5.73","tone":"bad"},{"label":"Away from best","value":"11.19","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start: weight 0 and bias 0, 3.61 away from the best pair.","hi-Latn":"Shuruaat: weight 0 aur bias 0, sabse achhe jode se 3.61 door."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,29],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"0.00","tone":"main"},{"label":"Bias","value":"0.00","tone":"main"},{"label":"Away from best","value":"3.61","tone":"good"}]},{"caption":{"en":"Batch 1 moved the pair by 0.34. It is now 3.55 away from the best pair.","hi-Latn":"Batch 1 ne jode ko 0.34 khiskaya. Ab wo sabse achhe jode se 3.55 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,30,31],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,0,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"-0.24","tone":"main"},{"label":"Bias","value":"0.24","tone":"main"},{"label":"Away from best","value":"3.55","tone":"good"}]},{"caption":{"en":"Batch 2 moved the pair by 1.04. It is now 2.55 away from the best pair.","hi-Latn":"Batch 2 ne jode ko 1.04 khiskaya. Ab wo sabse achhe jode se 2.55 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,32,33],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,0,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"0.23","tone":"main"},{"label":"Bias","value":"1.17","tone":"main"},{"label":"Away from best","value":"2.55","tone":"good"}]},{"caption":{"en":"Batch 3 moved the pair by 1.94. It is now 0.77 away from the best pair.","hi-Latn":"Batch 3 ne jode ko 1.94 khiskaya. Ab wo sabse achhe jode se 0.77 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,34,35],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.84","tone":"main"},{"label":"Bias","value":"2.25","tone":"main"},{"label":"Away from best","value":"0.77","tone":"good"}]},{"caption":{"en":"Batch 4 moved the pair by 0.18. It is now 0.64 away from the best pair.","hi-Latn":"Batch 4 ne jode ko 0.18 khiskaya. Ab wo sabse achhe jode se 0.64 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,36,37],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.76","tone":"main"},{"label":"Bias","value":"2.41","tone":"main"},{"label":"Away from best","value":"0.64","tone":"good"}]},{"caption":{"en":"Batch 5 moved the pair by 0.28. It is now 0.39 away from the best pair.","hi-Latn":"Batch 5 ne jode ko 0.28 khiskaya. Ab wo sabse achhe jode se 0.39 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,38,39],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.96","tone":"main"},{"label":"Bias","value":"2.61","tone":"main"},{"label":"Away from best","value":"0.39","tone":"good"}]},{"caption":{"en":"Batch 6 moved the pair by 0.14. It is now 0.35 away from the best pair.","hi-Latn":"Batch 6 ne jode ko 0.14 khiskaya. Ab wo sabse achhe jode se 0.35 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,40,41],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.84","tone":"main"},{"label":"Bias","value":"2.69","tone":"main"},{"label":"Away from best","value":"0.35","tone":"good"}]},{"caption":{"en":"Batch 7 moved the pair by 0.05. It is now 0.34 away from the best pair.","hi-Latn":"Batch 7 ne jode ko 0.05 khiskaya. Ab wo sabse achhe jode se 0.34 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,42,43],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.80","tone":"main"},{"label":"Bias","value":"2.73","tone":"main"},{"label":"Away from best","value":"0.34","tone":"good"}]},{"caption":{"en":"Batch 8 moved the pair by 0.10. It is now 0.24 away from the best pair.","hi-Latn":"Batch 8 ne jode ko 0.10 khiskaya. Ab wo sabse achhe jode se 0.24 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,44,45],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0.1,0,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.85","tone":"main"},{"label":"Bias","value":"2.81","tone":"main"},{"label":"Away from best","value":"0.24","tone":"good"}]},{"caption":{"en":"Batch 9 moved the pair by 0.18. It is now 0.09 away from the best pair.","hi-Latn":"Batch 9 ne jode ko 0.18 khiskaya. Ab wo sabse achhe jode se 0.09 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,46,47],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0.1,0.1782,0,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"2.00","tone":"main"},{"label":"Bias","value":"2.91","tone":"main"},{"label":"Away from best","value":"0.09","tone":"good"}]},{"caption":{"en":"Batch 10 moved the pair by 0.02. It is now 0.07 away from the best pair.","hi-Latn":"Batch 10 ne jode ko 0.02 khiskaya. Ab wo sabse achhe jode se 0.07 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,48,49],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0.1,0.1782,0.02288,0,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.99","tone":"main"},{"label":"Bias","value":"2.93","tone":"main"},{"label":"Away from best","value":"0.07","tone":"good"}]},{"caption":{"en":"Batch 11 moved the pair by 0.03. It is now 0.05 away from the best pair.","hi-Latn":"Batch 11 ne jode ko 0.03 khiskaya. Ab wo sabse achhe jode se 0.05 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,50,51],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0.1,0.1782,0.02288,0.02682,0],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"2.01","tone":"main"},{"label":"Bias","value":"2.95","tone":"main"},{"label":"Away from best","value":"0.05","tone":"good"}]},{"caption":{"en":"Batch 12 moved the pair by 0.02. It is now 0.04 away from the best pair.","hi-Latn":"Batch 12 ne jode ko 0.02 khiskaya. Ab wo sabse achhe jode se 0.04 door hai."},"panels":[{"type":"plot","x":[-6.011,7.696],"y":[-6.728,9.557],"marks":[0,1,2,3,52,53],"xLabel":"weight","yLabel":"bias","title":{"en":"Green square: fits every row","hi-Latn":"Hara square: har row par sahi"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.3394,1.041,1.943,0.1804,0.2811,0.1434,0.05173,0.1,0.1782,0.02288,0.02682,0.02435],"range":[0,6.14],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Length of each step","hi-Latn":"Har step ki lambai"}}],"readouts":[{"label":"Weight","value":"1.99","tone":"main"},{"label":"Bias","value":"2.97","tone":"main"},{"label":"Away from best","value":"0.04","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A training loop is right for one batch and swings wider with every further batch. What do you check first?",
+    "back": "Whether the gradients are set back to zero for every batch. If not, each step repeats all the earlier slopes too."
+  },
+  "related": [
+    "ml-always-one-batch-late",
+    "ml-loss-that-will-not-sink"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pyaaz ka model jiske steps badhte jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `size`, `epochs` aur `lr` se shuru hota hai. Phir `n` lines mein `X` ki rows hain. Ek line mein `y` ki `n` values hain, aur aakhri line mein `d` shuruaati weights aur phir shuruaati bias.",
+      "output_format": "Har case ke liye ek line: `d` aakhri weights aur phir bias, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ size ≤ 5000, 1 ≤ epochs ≤ 50`\n- `the number of batches over all epochs and cases ≤ 20000`\n- `|x| ≤ 3, |y| ≤ 100, |starting w and b| ≤ 20`\n- `0.0001 ≤ lr, and lr · (1 + the sum of squares of a row) ≤ 1 for every row`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek epoch hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek aisi row lo jo ek step ke baad model par fit ho jaaye, aur do epochs haath se chalao. Doosra step zero hona chahiye. Program mein kitna hai?",
+        "Har batch par `grad_w` print karo aur saath mein sirf usi batch se nikala gradient rakho. Dono kis batch par alag hote hain?",
+        "Gradient ek hi batch ka hota hai. Dekho `grad_w` aur `grad_b` ko pehli value kahan milti hai, aur wo line kitni baar chalti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam ko seedhe loops se chalao: har batch ke errors nikalo, phir har gradient ko naye sum se, phir weights badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har batch ke shuru mein dono gradients ko zero karo, taaki har step sirf apne batch ki dhalaan use kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 ka error -3 hai, isliye dono gradients -6 hain aur dono numbers 0.6 ban jaate hain. Phir row 2 ka error 1.8 - 5 = -3.2 hai: gradients -12.8 aur -6.4, yaani 1.88 aur 1.24. Mila hua program 2.48 aur 1.84 print karta hai."
+            },
+            {
+              "explanation": "Case 1 mein ek hi batch hai, aur mila hua program use sahi karta hai. Case 2 mein pehla step hi iklauti row par fit ho jaata hai, isliye doosre epoch mein kuch nahi hilna chahiye; mila hua program 4 aur 4 tak chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Weight aur bias ke saare jodon ka map, sabse achhe jode ke chaaron taraf ghere. Training ka raasta batch dar batch us par chalta hai, aur bars dikhate hain ki har step kitna lamba tha. Ek choice se mila hua program aur sahi program badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Training loop ek batch par sahi hai aur har agle batch ke saath aur zor se jhoolta hai. Sabse pehle kya dekhoge?",
+        "back": "Ki har batch par gradients wapas zero hote hain ya nahi. Agar nahi, to har step purani saari dhalaan bhi dohrata hai."
+      }
+    }
+  }
+}

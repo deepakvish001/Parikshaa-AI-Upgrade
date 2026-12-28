@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-first-number-to-break",
+  "version": 1,
+  "title": "One milk packet empties the log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "numerics",
+      "cross-entropy"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "stable-softplus",
+      "backward-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic numerically safe forms of softplus, softmax and their gradients.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m` and `K`. Then come `m` lines, one for each packet: its `K` scores, then `u`, then the right class.",
+  "output_format": "For every case first a line with the loss, then `m` lines with the `K` slopes for the scores and the slope for `u`, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000, 2 ≤ K ≤ 8`\n- `the sum of m over all cases ≤ 3000`\n- `|z| ≤ 1000, |u| ≤ 1000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one packet.",
+    "ties": "Equal scores simply give equal chances.",
+    "floating": "Every number is compared with a tolerance of 0.000001; nan and inf are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it takes exponentials of large numbers, gets inf, and inf divided by inf is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forward-only.py"
+      },
+      "expect": "WA",
+      "why": "Makes the loss safe and forgets the backward half, so the loss looks fine while the slope for u is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-number-in-the-log.py"
+      },
+      "expect": "WA",
+      "why": "Shifts the scores but still takes the log of the finished chance, with a small number added; a very wrong packet then costs 27.6 at most."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scores-cut-off.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the scaled scores off at 500 on both sides, which removes the nan and changes the answer for every packet beyond that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sureness-left-as-it-was.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the chances; the sureness itself is still inf for a large u."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2\n1 0 0 0\n1 2\n2 1 1000 1\n",
+          "expected": "0.40546511\n-0.23104906 0.23104906 -0.16666667\n1000.00000000\n1000.00000000 -1000.00000000 1.00000000\n",
+          "explanation": "In case 1 the sureness is log 2, the exponentials are 2 and 1, the chances 2/3 and 1/3, and the loss is log 1.5. In case 2 the sureness is 1000 and the scaled scores are 2000 and 1000; class 1 is behind by 1000, which is the loss. The program as found prints nan there."
+        },
+        {
+          "input": "1\n2 3\n0 0 0 0 2\n1000 0 0 2 1\n",
+          "expected": "1064.01331167\n0.11552453 0.11552453 -0.23104906 0.00000000\n1.06346401 -1.06346401 0.00000000 440.39853899\n",
+          "explanation": "Packet 1 has three equal chances: loss log 3 = 1.098612. Packet 2 has sureness 2.126928 and is behind by 2126.928011. The mean is 1064.013312. The program as found prints inf for the loss and nan among the slopes, though packet 1 is harmless."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n0.5 -0.5 1 1\n",
+          "note": "one calm packet"
+        },
+        {
+          "input": "1\n1 2\n1 -1 900 0\n",
+          "note": "one packet that is right and very sure"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000 -1000 1000 1\n-1000 1000 1000 1\n",
+          "note": "all numbers at their largest, sure and wrong"
+        },
+        {
+          "input": "1\n2 3\n1000 0 -1000 -1000 2\n1000 0 -1000 -30 2\n",
+          "note": "no sureness at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 0 709 1\n1 0 710 1\n0.5 0 709.5 1\n0.001 0 745 1\n",
+          "note": "just under and just over the place where exp overflows"
+        },
+        {
+          "input": "1\n3 3\n-900 -901 -902 1 0\n-900 -900 -900 5 1\n-1000 -999.5 -999 0 0\n",
+          "note": "large scores below zero: every exponential vanishes"
+        },
+        {
+          "input": "1\n3 3\n500 500 1 3 0\n500 500 1 3 2\n1000 1000 1000 1000 1\n",
+          "note": "equal scores at the top, the right class among them or not"
+        },
+        {
+          "input": "1\n4 2\n0.1 0.2 0 0\n0.3 -0.2 0.5 1\n1 -1 800 1\n-0.4 0.4 -1 1\n",
+          "note": "one hard packet among calm ones"
+        },
+        {
+          "input": "1\n2 8\n1 2 3 4 5 6 7 60 1 0\n1 2 3 4 5 6 7 8 4 7\n",
+          "note": "eight classes, the loss lies beyond any small number put into a log"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "calm"
+        ],
+        [
+          12,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "sure"
+        ],
+        [
+          14,
+          40,
+          5,
+          "wide"
+        ],
+        [
+          15,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          90,
+          "sure"
+        ],
+        [
+          32,
+          60,
+          90,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print every value between input and loss for one packet with `u = 800`. Which is the first that is not an ordinary number? There is more than one such place, so repair one and look again.",
+    "The true results are modest: $\\log(1 + \\exp(800))$ is 800 to every digit you can see. Only a step on the way is too large. Can the same value be reached by another way?",
+    "Taking one number off all scores of a packet leaves the chances as they are: choose it so that no exponent is above 0, and take the log before anything is divided. For $u$, use $\\log(1+\\exp(u)) = \\max(u, 0) + \\log(1 + \\exp(-|u|))$, and the same thought for the slope."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · K^2)",
+      "space": "O(m · K)",
+      "summary": "Work packet by packet with score differences only: each chance is 1 over a sum of exponentials of differences, and a difference above 700 makes it 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · K)",
+      "space": "O(m · K)",
+      "summary": "Take each packet's largest scaled score off before the exponential, keep the loss in logs all the way, and write softplus and its slope so that only exponents of 0 or less appear."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One packet with two scores, 1.5 and 0, whose right class is the second. The slider raises u. A table lists the values of the program as found on the way to the loss, and a plot compares its loss with the true one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"u","kind":"slider","label":{"en":"The number u","hi-Latn":"Number u"},"values":["0","100","200","300","400","450","500","550","600","650","700","750","800","900"],"start":0}],"marks":[{"type":"line","points":[[0,1.342],[30,45],[60,90],[90,135],[120,180],[150,225],[180,270],[210,315],[240,360],[270,405],[300,450],[330,495],[360,540],[390,585],[420,630],[450,675],[480,720],[510,765],[540,810],[570,855],[600,900],[630,945],[660,990],[690,1035],[720,1080],[750,1125],[780,1170],[810,1215],[840,1260],[870,1305],[900,1350]],"tone":"good"},{"type":"dots","points":[[0,1.342]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[100,150]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342],[100,150]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[200,300]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342],[100,150],[200,300]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[300,450]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342],[100,150],[200,300],[300,450]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[400,600]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342],[100,150],[200,300],[300,450],[400,600]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[450,675]],"tone":"good","big":true},{"type":"dots","points":[[0,1.342],[100,150],[200,300],[300,450],[400,600],[450,675]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[500,750]],"tone":"good","big":true},{"type":"dots","points":[[550,825]],"tone":"good","big":true},{"type":"dots","points":[[600,900]],"tone":"good","big":true},{"type":"dots","points":[[650,975]],"tone":"good","big":true},{"type":"dots","points":[[700,1050]],"tone":"good","big":true},{"type":"dots","points":[[750,1125]],"tone":"good","big":true},{"type":"dots","points":[[800,1200]],"tone":"good","big":true},{"type":"dots","points":[[900,1350]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"u = 0: every value is an ordinary number, and the loss 1.342 is right.","hi-Latn":"u = 0: har value aam number hai, aur loss 1.342 sahi hai."},"panels":[{"type":"cells","rows":[["1"],["0.693"],["2.83"],["0.261"],["1.34"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,1,2],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"1.342","tone":"good"},{"label":"As found","value":"1.34","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 100: every value is an ordinary number, and the loss 150 is right.","hi-Latn":"u = 100: har value aam number hai, aur loss 150 sahi hai."},"panels":[{"type":"cells","rows":[["2.69e+43"],["100"],["1.39e+65"],["7.18e-66"],["150"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,3,4],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"150","tone":"good"},{"label":"As found","value":"150","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 200: every value is an ordinary number, and the loss 300 is right.","hi-Latn":"u = 200: har value aam number hai, aur loss 300 sahi hai."},"panels":[{"type":"cells","rows":[["7.23e+86"],["200"],["1.94e+130"],["5.15e-131"],["300"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,5,6],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"300","tone":"good"},{"label":"As found","value":"300","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 300: every value is an ordinary number, and the loss 450 is right.","hi-Latn":"u = 300: har value aam number hai, aur loss 450 sahi hai."},"panels":[{"type":"cells","rows":[["1.94e+130"],["300"],["2.71e+195"],["3.69e-196"],["450"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,7,8],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"450","tone":"good"},{"label":"As found","value":"450","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 400: every value is an ordinary number, and the loss 600 is right.","hi-Latn":"u = 400: har value aam number hai, aur loss 600 sahi hai."},"panels":[{"type":"cells","rows":[["5.22e+173"],["400"],["3.77e+260"],["2.65e-261"],["600"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,9,10],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"600","tone":"good"},{"label":"As found","value":"600","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 450: every value is an ordinary number, and the loss 675 is right.","hi-Latn":"u = 450: har value aam number hai, aur loss 675 sahi hai."},"panels":[{"type":"cells","rows":[["2.71e+195"],["450"],["1.41e+293"],["7.1e-294"],["675"]],"tones":[[null],[null],[null],[null],[null]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,11,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"675","tone":"good"},{"label":"As found","value":"675","tone":"good"}]}]},{"frames":[{"caption":{"en":"u = 500: the first number to break is exp(s z). The true loss is only 750.","hi-Latn":"u = 500: sabse pehle exp(s z) tootta hai. Asli loss sirf 750 hai."},"panels":[{"type":"cells","rows":[["1.4e+217"],["500"],["inf"],["0"],["inf"]],"tones":[[null],[null],["bad"],[null],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,13,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"750","tone":"good"},{"label":"As found","value":"inf","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 550: the first number to break is exp(s z). The true loss is only 825.","hi-Latn":"u = 550: sabse pehle exp(s z) tootta hai. Asli loss sirf 825 hai."},"panels":[{"type":"cells","rows":[["7.28e+238"],["550"],["inf"],["0"],["inf"]],"tones":[[null],[null],["bad"],[null],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,14,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"825","tone":"good"},{"label":"As found","value":"inf","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 600: the first number to break is exp(s z). The true loss is only 900.","hi-Latn":"u = 600: sabse pehle exp(s z) tootta hai. Asli loss sirf 900 hai."},"panels":[{"type":"cells","rows":[["3.77e+260"],["600"],["inf"],["0"],["inf"]],"tones":[[null],[null],["bad"],[null],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,15,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"900","tone":"good"},{"label":"As found","value":"inf","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 650: the first number to break is exp(s z). The true loss is only 975.","hi-Latn":"u = 650: sabse pehle exp(s z) tootta hai. Asli loss sirf 975 hai."},"panels":[{"type":"cells","rows":[["1.96e+282"],["650"],["inf"],["0"],["inf"]],"tones":[[null],[null],["bad"],[null],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,16,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"975","tone":"good"},{"label":"As found","value":"inf","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 700: the first number to break is exp(s z). The true loss is only 1050.","hi-Latn":"u = 700: sabse pehle exp(s z) tootta hai. Asli loss sirf 1050 hai."},"panels":[{"type":"cells","rows":[["1.01e+304"],["700"],["inf"],["0"],["inf"]],"tones":[[null],[null],["bad"],[null],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,17,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"1050","tone":"good"},{"label":"As found","value":"inf","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 750: the first number to break is exp(u). The true loss is only 1125.","hi-Latn":"u = 750: sabse pehle exp(u) tootta hai. Asli loss sirf 1125 hai."},"panels":[{"type":"cells","rows":[["inf"],["inf"],["inf"],["nan"],["nan"]],"tones":[["bad"],["bad"],["bad"],["bad"],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,18,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"1125","tone":"good"},{"label":"As found","value":"nan","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 800: the first number to break is exp(u). The true loss is only 1200.","hi-Latn":"u = 800: sabse pehle exp(u) tootta hai. Asli loss sirf 1200 hai."},"panels":[{"type":"cells","rows":[["inf"],["inf"],["inf"],["nan"],["nan"]],"tones":[["bad"],["bad"],["bad"],["bad"],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,19,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"1200","tone":"good"},{"label":"As found","value":"nan","tone":"bad"}]}]},{"frames":[{"caption":{"en":"u = 900: the first number to break is exp(u). The true loss is only 1350.","hi-Latn":"u = 900: sabse pehle exp(u) tootta hai. Asli loss sirf 1350 hai."},"panels":[{"type":"cells","rows":[["inf"],["inf"],["inf"],["nan"],["nan"]],"tones":[["bad"],["bad"],["bad"],["bad"],["bad"]],"rowNames":["exp(u)","sureness s","exp(s z)","chance","loss"],"colNames":["as found"]},{"type":"plot","x":[-20,920],"y":[0,1450],"marks":[0,20,12],"xLabel":"u","yLabel":"loss","title":{"en":"True loss, crosses: as found","hi-Latn":"Asli loss, cross: mila hua program"}}],"readouts":[{"label":"True loss","value":"1350","tone":"good"},{"label":"As found","value":"nan","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A loss with exp and log turns nan for large scores. How do you repair it without changing its value?",
+    "back": "Take the largest score off before exp, and keep the loss as a difference of logs instead of the log of a finished chance. Write log(1 + exp(u)) as max(u, 0) + log(1 + exp(-|u|)), and repair the gradient in the same way."
+  },
+  "related": [
+    "ml-name-the-sick-curve",
+    "ml-loss-that-will-not-sink",
+    "ml-last-class-steals-zero"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek doodh ka packet poora log khaali kar deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m` aur `K` se shuru hota hai. Phir `m` lines, har packet ki ek: uske `K` scores, phir `u`, phir sahi class.",
+      "output_format": "Har case ke liye pehle loss ki ek line, phir `m` lines jinme scores ke `K` slopes aur `u` ka slope hai, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000, 2 ≤ K ≤ 8`\n- `the sum of m over all cases ≤ 3000`\n- `|z| ≤ 1000, |u| ≤ 1000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek packet hamesha hota hai.",
+        "ties": "Barabar scores se bas barabar chances milte hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai; nan aur inf kabhi sahi nahi hain."
+      },
+      "hints": [
+        "`u = 800` wale ek packet ke liye input aur loss ke beech ki har value print karo. Pehli kaunsi hai jo aam number nahi hai? Aisi jagah ek se zyada hain, isliye ek theek karke phir dekho.",
+        "Asli results chhote hain: $\\log(1 + \\exp(800))$ har dikhne wale digit tak 800 hai. Sirf raaste ka ek kadam bahut bada hai. Kya wahi value kisi aur raaste se mil sakti hai?",
+        "Packet ke saare scores se ek hi number ghatane par chances wahi rehte hain: use aise chuno ki koi exponent 0 se upar na ho, aur divide karne se pehle log lo. $u$ ke liye $\\log(1+\\exp(u)) = \\max(u, 0) + \\log(1 + \\exp(-|u|))$ lo, aur slope ke liye bhi yahi soch."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Packet by packet sirf score ke differences se kaam karo: har chance 1 bata differences ke exponentials ka sum hai, aur 700 se bada difference use 0 kar deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Exponential se pehle har packet ka sabse bada scaled score ghatao, loss ko poore raaste log mein rakho, aur softplus aur uska slope aise likho ki sirf 0 ya kam ke exponents aayein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein yakeen log 2 hai, exponentials 2 aur 1, chances 2/3 aur 1/3, aur loss log 1.5. Case 2 mein yakeen 1000 hai aur scaled scores 2000 aur 1000; class 1 1000 peeche hai, aur wahi loss hai. Mila hua program wahan nan print karta hai."
+            },
+            {
+              "explanation": "Packet 1 ke teeno chances barabar hain: loss log 3 = 1.098612. Packet 2 ka yakeen 2.126928 hai aur wo 2126.928011 peeche hai. Mean 1064.013312 hai. Mila hua program loss inf aur slopes mein nan print karta hai, jabki packet 1 bilkul seedha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do scores 1.5 aur 0 wala ek packet, jiski sahi class doosri hai. Slider u ko badhata hai. Table mile hue program ki loss tak ki values dikhata hai, aur plot uske loss ki tulna asli loss se karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "exp aur log wala loss bade scores par nan ho jaata hai. Value badle bina use kaise theek karte ho?",
+        "back": "exp se pehle sabse bada score ghatao, aur loss ko logs ke farq ki tarah rakho, tayyar chance ke log ki tarah nahi. log(1 + exp(u)) ko max(u, 0) + log(1 + exp(-|u|)) likho, aur gradient ko bhi isi tarah theek karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-labels-that-lost-the-vote",
+  "version": 1,
+  "title": "The checker that trusts every label",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "data-quality"
+    ],
+    "patterns": [
+      "confident-learning",
+      "per-class-threshold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of finding wrong labels with one confidence line per class (Northcutt and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n K`. Then come `n` lines, one a photo: its given label `y`, then its `K` chances in thousandths.",
+  "output_format": "For every case first the number of suspects on a line of its own, then one line for each suspect in the order asked: photo, suggestion and gap, all whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ K ≤ 10`\n- `the sum of n · K over all cases ≤ 200000`\n- `0 ≤ y < K`\n- `0 ≤ each chance ≤ 1000, each row sums to 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "chance",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no suspect, print only the count 0.",
+    "ties": "Equal chances take the smaller class; equal gaps take the smaller photo first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Builds each line from the photos the model itself puts in the class, and a class without photos gets the line 0, which every chance passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unused-class-gets-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the given labels, but a class that nobody used still has the line 0 and is suggested."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses one mean over all photos as the line of every class, so a class the model is shy about never passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-asks-the-favourite.py"
+      },
+      "expect": "WA",
+      "why": "Tests only the class with the largest chance, so a second class that passes its own line is missed when the favourite fails."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 3\n0 900 50 50\n0 400 450 150\n1 100 500 400\n1 650 300 50\n2 200 100 700\n",
+          "expected": "2\n3 0 350\n1 1 50\n",
+          "explanation": "The lines are 650, 400 and 700. Photo 3 has 650 for class 0, just enough, and beats its own 300. Photo 1 has 450 for class 1 and beats its own 400. The program as found lists nobody."
+        },
+        {
+          "input": "1\n4 3\n0 300 200 500\n0 700 200 100\n1 450 350 200\n1 600 250 150\n",
+          "expected": "1\n3 0 350\n",
+          "explanation": "Nobody used the label 2, so photo 0 is not a suspect though class 2 has 500. The lines are 500 and 300, and only photo 3 passes one, with 600 for class 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n0 100 900\n",
+          "note": "one photo, its own class is the only one with a line"
+        },
+        {
+          "input": "1\n2 2\n0 200 800\n1 700 300\n",
+          "note": "two photos that swapped their labels"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n0 1000 0\n0 0 1000\n1 0 1000\n1 1000 0\n",
+          "note": "chances of exactly 0 and 1000"
+        },
+        {
+          "input": "1\n3 10\n9 0 0 0 0 0 0 0 0 600 400\n9 0 0 0 0 0 0 0 0 0 1000\n0 100 0 0 0 0 0 0 0 0 900\n",
+          "note": "ten classes, two of them used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n2 400 400 200\n0 400 300 300\n1 300 400 300\n2 100 100 800\n",
+          "note": "two rivals with the same chance: the smaller class"
+        },
+        {
+          "input": "1\n5 2\n0 400 600\n1 550 450\n0 400 600\n1 400 600\n0 900 100\n",
+          "note": "equal gaps: the smaller photo first"
+        },
+        {
+          "input": "1\n5 3\n2 450 400 150\n0 900 50 50\n0 800 100 100\n1 300 350 350\n2 100 100 800\n",
+          "note": "the favourite class fails its line and the second one passes"
+        },
+        {
+          "input": "1\n4 3\n0 300 300 400\n1 300 300 400\n2 300 300 400\n0 300 300 400\n",
+          "note": "all rows the same: the chance is equal to the line"
+        },
+        {
+          "input": "2\n3 3\n0 800 100 100\n1 100 800 100\n2 100 100 800\n2 2\n0 500 500\n1 500 500\n",
+          "note": "every label is right, nobody is a suspect"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          "coarse"
+        ],
+        [
+          12,
+          40,
+          10,
+          5,
+          "unused"
+        ],
+        [
+          13,
+          40,
+          12,
+          4,
+          "shy"
+        ],
+        [
+          14,
+          40,
+          12,
+          3,
+          "coarse"
+        ],
+        [
+          15,
+          40,
+          15,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          15,
+          4,
+          "unused"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          10,
+          "shy"
+        ],
+        [
+          32,
+          60,
+          300,
+          10,
+          "unused"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take sample 1 and work out the three lines by hand. Then print the lines the program uses and put them side by side.",
+    "For each class ask two things: which photos went into its mean, and what the program does with a class that has no photo at all.",
+    "The mean must follow the volunteers' labels, not the model's own favourite. And a class without photos needs a line that no chance can reach, not a line at 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 K)",
+      "space": "O(n)",
+      "summary": "For every photo and every other class, work out that class's line again from the photos with that label, then test the rules one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n K + n log n)",
+      "space": "O(n K)",
+      "summary": "Add up each class's own chances by given label in one pass, set the line of an unused class to infinity, then compare the whole table with the lines at once and sort the suspects by gap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight photos are checked one after another. For each photo dots show its chance for the three signs; with the tool as meant, a short line over each sign shows how sure is sure enough. A table keeps the verdicts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tool","kind":"choice","label":{"en":"The tool","hi-Latn":"Tool"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"dots","points":[[1,70],[2,50]],"tone":"main","big":true},{"type":"dots","points":[[0,880]],"tone":"second","shape":"square","big":true},{"type":"words","at":[0,1040],"text":{"en":"Stop"},"tone":"mute"},{"type":"words","at":[1,1040],"text":{"en":"School"},"tone":"mute"},{"type":"words","at":[2,1040],"text":{"en":"Bump"},"tone":"mute"},{"type":"dots","points":[[1,460],[2,100]],"tone":"main","big":true},{"type":"dots","points":[[0,440]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,130],[2,390]],"tone":"main","big":true},{"type":"dots","points":[[1,480]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,130],[2,50]],"tone":"main","big":true},{"type":"dots","points":[[0,820]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,90],[1,360]],"tone":"main","big":true},{"type":"dots","points":[[2,550]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,50],[2,20]],"tone":"main","big":true},{"type":"dots","points":[[0,930]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,790],[2,50]],"tone":"main","big":true},{"type":"dots","points":[[1,160]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,80],[2,570]],"tone":"main","big":true},{"type":"dots","points":[[1,350]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[-0.3,767.5,0.3,767.5],[0.7,330,1.3,330],[1.7,550,2.3,550]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Photo 0: no other sign is sure enough. The label stays.","hi-Latn":"Photo 0: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[0,1,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 0, label Stop (square)","hi-Latn":"Photo 0, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["",""],["",""],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"0","tone":"good"}]},{"caption":{"en":"Photo 1: the tool says fine, but by the rules School is a rival with 460 against 440. Missed.","hi-Latn":"Photo 1: tool kehta hai theek, par niyam se School rival hai, 460 ke saamne 440. Chhoot gaya."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[5,6,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 1, label Stop (square)","hi-Latn":"Photo 1, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["",""],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 2: no other sign is sure enough. The label stays.","hi-Latn":"Photo 2: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[7,8,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 2, label School (square)","hi-Latn":"Photo 2, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 3: no other sign is sure enough. The label stays.","hi-Latn":"Photo 3: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[9,10,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 3, label Stop (square)","hi-Latn":"Photo 3, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["Stop","fine"],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,"mute"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 4: no other sign is sure enough. The label stays.","hi-Latn":"Photo 4: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[11,12,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 4, label Bump (square)","hi-Latn":"Photo 4, label Bump (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["Stop","fine"],["Bump","fine"],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,"mute"],[null,"mute"],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 5: no other sign is sure enough. The label stays.","hi-Latn":"Photo 5: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[13,14,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 5, label Stop (square)","hi-Latn":"Photo 5, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["",""],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 6: the tool says fine, but by the rules Stop is a rival with 790 against 160. Missed.","hi-Latn":"Photo 6: tool kehta hai theek, par niyam se Stop rival hai, 790 ke saamne 160. Chhoot gaya."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[15,16,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 6, label School (square)","hi-Latn":"Photo 6, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["School","fine"],["",""]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"main"},{"label":"By the rules","value":"2","tone":"good"}]},{"caption":{"en":"Photo 7: Bump has 570, the label School only 350. A suspect with gap 220.","hi-Latn":"Photo 7: Bump ke paas 570 hai, label School ke paas sirf 350. Suspect, gap 220."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[17,18,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 7, label School (square)","hi-Latn":"Photo 7, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","fine"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["School","fine"],["School","Bump?"]],"tones":[[null,"mute"],[null,"bad"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"good"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"main"},{"label":"By the rules","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Photo 0: no other sign is sure enough. The label stays.","hi-Latn":"Photo 0: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[0,1,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 0, label Stop (square)","hi-Latn":"Photo 0, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["",""],["",""],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"0","tone":"good"},{"label":"By the rules","value":"0","tone":"good"}]},{"caption":{"en":"Photo 1: School has 460, the label Stop only 440. A suspect with gap 20.","hi-Latn":"Photo 1: School ke paas 460 hai, label Stop ke paas sirf 440. Suspect, gap 20."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[5,6,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 1, label Stop (square)","hi-Latn":"Photo 1, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["",""],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"good"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"good"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 2: no other sign is sure enough. The label stays.","hi-Latn":"Photo 2: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[7,8,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 2, label School (square)","hi-Latn":"Photo 2, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["",""],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"good"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 3: no other sign is sure enough. The label stays.","hi-Latn":"Photo 3: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[9,10,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 3, label Stop (square)","hi-Latn":"Photo 3, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["Stop","fine"],["",""],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,"mute"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"good"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 4: no other sign is sure enough. The label stays.","hi-Latn":"Photo 4: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[11,12,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 4, label Bump (square)","hi-Latn":"Photo 4, label Bump (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["Stop","fine"],["Bump","fine"],["",""],["",""],["",""]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,"mute"],[null,"mute"],[null,null],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"good"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 5: no other sign is sure enough. The label stays.","hi-Latn":"Photo 5: koi doosra sign itna sure nahi hai. Label rehta hai."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[13,14,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 5, label Stop (square)","hi-Latn":"Photo 5, label Stop (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["",""],["",""]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,null],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"1","tone":"good"},{"label":"By the rules","value":"1","tone":"good"}]},{"caption":{"en":"Photo 6: Stop has 790, the label School only 160. A suspect with gap 630.","hi-Latn":"Photo 6: Stop ke paas 790 hai, label School ke paas sirf 160. Suspect, gap 630."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[15,16,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 6, label School (square)","hi-Latn":"Photo 6, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["School","Stop?"],["",""]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"good"],[null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"2","tone":"good"},{"label":"By the rules","value":"2","tone":"good"}]},{"caption":{"en":"Photo 7: Bump has 570, the label School only 350. A suspect with gap 220.","hi-Latn":"Photo 7: Bump ke paas 570 hai, label School ke paas sirf 350. Suspect, gap 220."},"panels":[{"type":"plot","x":[-0.6,2.6],"y":[0,1100],"marks":[17,18,19,2,3,4],"xLabel":"sign","yLabel":"chance (thousandths)","title":{"en":"Photo 7, label School (square)","hi-Latn":"Photo 7, label School (square)"}},{"type":"cells","rows":[["Stop","fine"],["Stop","School?"],["School","fine"],["Stop","fine"],["Bump","fine"],["Stop","fine"],["School","Stop?"],["School","Bump?"]],"tones":[[null,"mute"],[null,"good"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"good"],[null,"good"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["label","verdict"]}],"readouts":[{"label":"Suspects so far","value":"3","tone":"good"},{"label":"By the rules","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How sure must a model be before it may doubt a given label?",
+    "back": "As sure as it usually is about that class: the mean chance of the class over the photos that carry its label. A shy class gets a low line, and a class nobody used gets none."
+  },
+  "related": [
+    "ml-same-spot-every-epoch",
+    "ml-which-run-was-which"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo checker jo har label par bharosa karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n K` se shuru hota hai. Phir `n` lines hain, har photo ki ek: uska diya hua label `y`, phir uske `K` chances hazaarve hisse mein.",
+      "output_format": "Har case ke liye pehle ek alag line mein suspects ki ginti, phir maange gaye kram mein har suspect ki ek line: photo, suggestion aur gap, sab poore numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `2 ≤ K ≤ 10`\n- `the sum of n · K over all cases ≤ 200000`\n- `0 ≤ y < K`\n- `0 ≤ each chance ≤ 1000, each row sums to 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi suspect na ho to sirf ginti 0 print karo.",
+        "ties": "Barabar chance par chhoti class; barabar gap par chhota photo pehle."
+      },
+      "hints": [
+        "Sample 1 lo aur teeno lines haath se nikalo. Phir program jo lines use karta hai unhe print karo aur saath rakh kar dekho.",
+        "Har class ke liye do baatein poochho: uske mean mein kaunse photos gaye, aur jis class ka ek bhi photo nahi uske saath program kya karta hai.",
+        "Mean volunteers ke labels ke hisaab se banna chahiye, model ki apni pasand se nahi. Aur bina photos wali class ko aisi line chahiye jahan koi chance na pahunche, 0 wali line nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har photo aur har doosri class ke liye us class ki line us label ke photos se phir nikalo, phir niyam ek ek karke jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi pass mein diye hue label ke hisaab se har class ke chances jodo, bina photo wali class ki line infinity rakho, phir poori table ko ek saath lines se compare karo aur suspects ko gap se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lines 650, 400 aur 700 hain. Photo 3 ke paas class 0 ka 650 hai, bas kaafi, aur apne 300 se zyada. Photo 1 ke paas class 1 ka 450 hai, apne 400 se zyada. Mila hua program kisi ko list nahi karta."
+            },
+            {
+              "explanation": "Label 2 kisi ne use nahi kiya, isliye photo 0 suspect nahi hai, chahe class 2 ke paas 500 ho. Lines 500 aur 300 hain, aur sirf photo 3 class 0 ke 600 se line paar karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath photos ek ke baad ek jaanche jaate hain. Har photo ke liye dots teen signs ka chance dikhate hain; tool jaisa hona chahiye waisa chuno to har sign par ek chhoti line dikhti hai ki kitna sure kaafi hai. Table faisle rakhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi diye hue label par shak karne ke liye model ko kitna sure hona chahiye?",
+        "back": "Utna hi jitna wo us class mein aam taur par hota hai: us label wale photos par us class ka mean chance. Sharmeeli class ki line neeche hoti hai, aur jo class kisi ne use nahi ki uski line hoti hi nahi."
+      }
+    }
+  }
+}

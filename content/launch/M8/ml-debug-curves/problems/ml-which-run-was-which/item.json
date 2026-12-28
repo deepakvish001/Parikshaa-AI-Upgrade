@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-which-run-was-which",
+  "version": 1,
+  "title": "Four logs and no names on them",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1860,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "optimizers"
+    ],
+    "patterns": [
+      "assignment",
+      "bitmask-dp",
+      "momentum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic assignment problem used to tell training runs apart by their loss curves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k`, `d`, `T`. Then come the `d` numbers $a_j$, the `d` starting weights, `k` lines with a learning rate and a momentum, and `k` lines with the `T` losses of a run.",
+  "output_format": "For every case two lines: the `k` settings of runs 0, 1, 2 and so on, then the sum of the distances with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 12`\n- `1 ≤ d ≤ 8`\n- `3 ≤ T ≤ 200`, and the sum of `k · T` over all cases is at most `20000`\n- `0.1 ≤ a ≤ 2`\n- `0.1 ≤ |w| ≤ 5` for every starting weight\n- `0.01 ≤ learning rate ≤ 0.9` and `0 ≤ momentum ≤ 0.95`, at most 2 decimals; no two settings of a case are the same\n- `0 ≤ loss ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 3,
+      "max": 200
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "momentum",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run.",
+    "ties": "Sums closer than 1e-9 are equal; the list first in dictionary order wins.",
+    "floating": "The sum is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Lets run 0 choose first, then run 1 among the rest, so an early run can take the only setting that suits a later one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-run-alone.py"
+      },
+      "expect": "WA",
+      "why": "Gives every run its nearest setting without looking at the others, so two runs may get the same one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-pair-first.py"
+      },
+      "expect": "WA",
+      "why": "No longer depends on the order of the runs, but taking the nearest pair of all first can force a very bad pair at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-round-of-swaps.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the first-come choice and swaps pairs of runs once where that helps, which can stop before the best matching."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-list-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Finds the least sum but takes the largest setting that reaches it, so equal logs are named the wrong way round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 3\n1\n2\n0.5 0\n0.9 0\n2 0.2 0.02\n2 0.5 0.125\n",
+          "expected": "1 0\n26.50949055\n",
+          "explanation": "Setting 0 gives the losses 2, 0.5, 0.125 and setting 1 gives 2, 0.02, 0.0002. Run 0 is nearer to setting 0 (4.198 against 26.509), but run 1 is exactly setting 0 and 51.806 away from setting 1. 26.509 + 0 beats 4.198 + 51.806."
+        },
+        {
+          "input": "1\n2 1 3\n1\n2\n0.9 0\n0.5 0\n2 0.5 0.125\n2 0.5 0.125\n",
+          "expected": "0 1\n51.80580788\n",
+          "explanation": "Both logs are the same, so both ways cost 51.806. The list 0 1 comes before 1 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3\n1\n1\n0.5 0.5\n0.5 0.2 0.1\n",
+          "note": "one run, one setting"
+        },
+        {
+          "input": "1\n2 1 3\n1\n2\n0.9 0\n0.5 0\n2 0.5 0.125\n2 0.02 0.0002\n",
+          "note": "two runs in the wrong order, no noise"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 4\n2\n0.1\n0.5 0\n0.9 0.95\n0.01 0 0 0\n0 0 0 0\n",
+          "note": "losses of 0 are raised to the floor"
+        },
+        {
+          "input": "1\n2 2 3\n0.1 2\n-5 5\n0.01 0\n0.9 0.95\n1000000 1000000 1000000\n0 1 1000000\n",
+          "note": "limits of the numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 6\n1\n3\n0.1 0\n0.1 0.5\n0.1 0.9\n4.5 3.645 2.10125 0.695 0.036 0.2\n4.5 3.645 2.95245 2.391485 1.937102 1.569053\n4.5 3.645 2.49 1.41 0.67 0.26\n",
+          "note": "momentum alone tells the settings apart"
+        },
+        {
+          "input": "1\n3 1 3\n1\n1\n0.2 0\n0.5 0\n0.8 0\n0.5 0.1 0.02\n0.5 0.1 0.02\n0.5 0.1 0.02\n",
+          "note": "three equal logs: the first list in dictionary order"
+        },
+        {
+          "input": "1\n3 1 3\n1\n2\n0.5 0\n0.7 0\n0.9 0\n2 0.4 0.08\n2 0.45 0.1\n2 0.5 0.125\n",
+          "note": "every run is nearest to the same setting"
+        },
+        {
+          "input": "1\n3 1 4\n1\n2\n0.3 0\n0.4 0\n0.5 0\n2 0.75 0.28 0.1\n2 0.72 0.26 0.0933\n2 1 0.5 0.25\n",
+          "note": "the first run is the least sure one"
+        },
+        {
+          "input": "1\n2 2 4\n0.1 2\n4 1\n0.4 0\n0.45 0\n1.8 0.8 0.7 0.65\n1.8 0.75 0.7 0.64\n",
+          "note": "two dimensions, one of them hardly moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          8,
+          "noisy"
+        ],
+        [
+          12,
+          20,
+          5,
+          8,
+          "close"
+        ],
+        [
+          13,
+          20,
+          5,
+          6,
+          "twin"
+        ],
+        [
+          14,
+          20,
+          6,
+          8,
+          "close"
+        ],
+        [
+          15,
+          20,
+          6,
+          10,
+          "noisy"
+        ],
+        [
+          16,
+          20,
+          5,
+          12,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          12,
+          200,
+          "full"
+        ],
+        [
+          22,
+          50,
+          12,
+          33,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          20,
+          "close"
+        ],
+        [
+          32,
+          60,
+          12,
+          20,
+          "twin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print the 2 by 2 table of sample 1. How many ways are there to give out two settings, and what does each cost?",
+    "The choice of run 0 changes what is left for the others. Which facts about the earlier runs matter for the later ones: who took what, or only what is gone?",
+    "Only the set of settings already gone matters. Keep the best sum of the remaining runs for each set, from the full set back to the empty one; with 12 settings there are 4096 sets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k! k + k^2 T d)",
+      "space": "O(k^2)",
+      "summary": "Replay every setting with plain loops, then try all orders of the settings in dictionary order and keep the first one with the smallest sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^k k + k^2 T)",
+      "space": "O(2^k + k T)",
+      "summary": "For each set of settings already given out, keep the least sum the remaining runs can reach; then walk from run 0 and take the smallest setting that still reaches it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three logs and three replayed settings as curves of ln loss. A slider goes through all six ways to give out the settings; each step pairs one run with its setting, shows the gap between the two curves and adds up the distances.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"slider","label":{"en":"Way to share settings","hi-Latn":"Baantne ka tareeka"},"values":["1","2","3","4","5","6"],"start":0}],"marks":[{"type":"line","points":[[0,0.6931],[1,-0.0202],[2,-0.7336],[3,-1.447],[4,-2.16],[5,-2.874],[6,-3.587]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.6931],[1,-0.5025],[2,-1.698],[3,-2.894],[4,-4.09],[5,-5.285],[6,-6.481]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.1893,1,0.2469],[2,-0.6128,2,-0.1994],[3,-1.017,3,-0.6457],[4,-1.654,4,-1.092],[5,-2.379,5,-1.538],[6,-2.754,6,-1.985]],"tone":"bad"},{"type":"line","points":[[0,0.6931],[1,0.2469],[2,-0.1994],[3,-0.6457],[4,-1.092],[5,-1.538],[6,-1.985]],"tone":"second","dashed":true},{"type":"line","points":[[0,0.6931],[1,0.1893],[2,-0.6128],[3,-1.017],[4,-1.654],[5,-2.379],[6,-2.754]],"tone":"main"},{"type":"line","points":[[0,0.6931],[1,0.2469],[2,-0.1994],[3,-0.6457],[4,-1.092],[5,-1.538],[6,-1.985]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.4363,1,-0.0202],[2,-0.1187,2,-0.7336],[3,-0.2763,3,-1.447],[4,-0.6653,4,-2.16],[5,-1.143,5,-2.874],[6,-1.271,6,-3.587]],"tone":"bad"},{"type":"line","points":[[0,0.6931],[1,-0.0202],[2,-0.7336],[3,-1.447],[4,-2.16],[5,-2.874],[6,-3.587]],"tone":"second","dashed":true},{"type":"line","points":[[0,0.6931],[1,0.4363],[2,-0.1187],[3,-0.2763],[4,-0.6653],[5,-1.143],[6,-1.271]],"tone":"main"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,-0.213,1,-0.5025],[2,-1.417,2,-1.698],[3,-2.224,3,-2.894],[4,-3.263,4,-4.09],[5,-4.39,5,-5.285],[6,-5.168,6,-6.481]],"tone":"bad"},{"type":"line","points":[[0,0.6931],[1,-0.5025],[2,-1.698],[3,-2.894],[4,-4.09],[5,-5.285],[6,-6.481]],"tone":"second","dashed":true},{"type":"line","points":[[0,0.6931],[1,-0.213],[2,-1.417],[3,-2.224],[4,-3.263],[5,-4.39],[6,-5.168]],"tone":"main"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.4363,1,-0.5025],[2,-0.1187,2,-1.698],[3,-0.2763,3,-2.894],[4,-0.6653,4,-4.09],[5,-1.143,5,-5.285],[6,-1.271,6,-6.481]],"tone":"bad"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,-0.213,1,-0.0202],[2,-1.417,2,-0.7336],[3,-2.224,3,-1.447],[4,-3.263,4,-2.16],[5,-4.39,5,-2.874],[6,-5.168,6,-3.587]],"tone":"bad"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.1893,1,-0.0202],[2,-0.6128,2,-0.7336],[3,-1.017,3,-1.447],[4,-1.654,4,-2.16],[5,-2.379,5,-2.874],[6,-2.754,6,-3.587]],"tone":"bad"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.4363,1,0.2469],[2,-0.1187,2,-0.1994],[3,-0.2763,3,-0.6457],[4,-0.6653,4,-1.092],[5,-1.143,5,-1.538],[6,-1.271,6,-1.985]],"tone":"bad"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,-0.213,1,0.2469],[2,-1.417,2,-0.1994],[3,-2.224,3,-0.6457],[4,-3.263,4,-1.092],[5,-4.39,5,-1.538],[6,-5.168,6,-1.985]],"tone":"bad"},{"type":"segments","pairs":[[0,0.6931,0,0.6931],[1,0.1893,1,-0.5025],[2,-0.6128,2,-1.698],[3,-1.017,3,-2.894],[4,-1.654,4,-4.09],[5,-2.379,5,-5.285],[6,-2.754,6,-6.481]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Run 0 takes setting 0: distance 1.93, sum so far 1.93.","hi-Latn":"Run 0 ko setting 0 mili: doori 1.93, ab tak ka sum 1.93."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,2,3,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 0 (dashed)","hi-Latn":"Run 0 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"1.93","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 1: distance 12.55, sum so far 14.47.","hi-Latn":"Run 1 ko setting 1 mili: doori 12.55, ab tak ka sum 14.47."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,6,7,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 1 (dashed)","hi-Latn":"Run 1 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["main",null,null],[null,"main",null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"14.47","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 2: distance 3.82, sum so far 18.29. The least sum of all six ways is 6.28.","hi-Latn":"Run 2 ko setting 2 mili: doori 3.82, ab tak ka sum 18.29. Chhe tareekon mein sabse chhota sum 6.28 hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,9,10,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 2 (dashed)","hi-Latn":"Run 2 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["bad",null,null],[null,"bad",null],[null,null,"bad"]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"18.29","tone":"bad"},{"label":"Least sum","value":"6.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 0 takes setting 0: distance 1.93, sum so far 1.93.","hi-Latn":"Run 0 ko setting 0 mili: doori 1.93, ab tak ka sum 1.93."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,2,3,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 0 (dashed)","hi-Latn":"Run 0 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"1.93","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 2: distance 66.25, sum so far 68.17.","hi-Latn":"Run 1 ko setting 2 mili: doori 66.25, ab tak ka sum 68.17."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,12,10,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 2 (dashed)","hi-Latn":"Run 1 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["main",null,null],[null,null,"main"],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"68.17","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 1: distance 7.12, sum so far 75.30. The least sum of all six ways is 6.28.","hi-Latn":"Run 2 ko setting 1 mili: doori 7.12, ab tak ka sum 75.30. Chhe tareekon mein sabse chhota sum 6.28 hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,13,7,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 1 (dashed)","hi-Latn":"Run 2 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[["bad",null,null],[null,null,"bad"],[null,"bad",null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"75.30","tone":"bad"},{"label":"Least sum","value":"6.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 0 takes setting 1: distance 1.44, sum so far 1.44.","hi-Latn":"Run 0 ko setting 1 mili: doori 1.44, ab tak ka sum 1.44."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,14,7,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 1 (dashed)","hi-Latn":"Run 0 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"1.44","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 0: distance 1.03, sum so far 2.46.","hi-Latn":"Run 1 ko setting 0 mili: doori 1.03, ab tak ka sum 2.46."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,15,3,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 0 (dashed)","hi-Latn":"Run 1 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"main",null],["main",null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"2.46","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 2: distance 3.82, sum so far 6.28. This is the least of all six sums.","hi-Latn":"Run 2 ko setting 2 mili: doori 3.82, ab tak ka sum 6.28. Chhe sums mein ye sabse chhota hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,9,10,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 2 (dashed)","hi-Latn":"Run 2 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"good",null],["good",null,null],[null,null,"good"]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"6.28","tone":"good"},{"label":"Least sum","value":"6.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 0 takes setting 1: distance 1.44, sum so far 1.44.","hi-Latn":"Run 0 ko setting 1 mili: doori 1.44, ab tak ka sum 1.44."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,14,7,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 1 (dashed)","hi-Latn":"Run 0 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"1.44","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 2: distance 66.25, sum so far 67.69.","hi-Latn":"Run 1 ko setting 2 mili: doori 66.25, ab tak ka sum 67.69."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,12,10,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 2 (dashed)","hi-Latn":"Run 1 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"main",null],[null,null,"main"],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"67.69","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 0: distance 27.17, sum so far 94.85. The least sum of all six ways is 6.28.","hi-Latn":"Run 2 ko setting 0 mili: doori 27.17, ab tak ka sum 94.85. Chhe tareekon mein sabse chhota sum 6.28 hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,16,3,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 0 (dashed)","hi-Latn":"Run 2 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,"bad",null],[null,null,"bad"],["bad",null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"94.85","tone":"bad"},{"label":"Least sum","value":"6.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 0 takes setting 2: distance 33.45, sum so far 33.45.","hi-Latn":"Run 0 ko setting 2 mili: doori 33.45, ab tak ka sum 33.45."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,17,10,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 2 (dashed)","hi-Latn":"Run 0 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"33.45","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 0: distance 1.03, sum so far 34.48.","hi-Latn":"Run 1 ko setting 0 mili: doori 1.03, ab tak ka sum 34.48."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,15,3,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 0 (dashed)","hi-Latn":"Run 1 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"main"],["main",null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"34.48","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 1: distance 7.12, sum so far 41.60. The least sum of all six ways is 6.28.","hi-Latn":"Run 2 ko setting 1 mili: doori 7.12, ab tak ka sum 41.60. Chhe tareekon mein sabse chhota sum 6.28 hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,13,7,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 1 (dashed)","hi-Latn":"Run 2 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"bad"],["bad",null,null],[null,"bad",null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"41.60","tone":"bad"},{"label":"Least sum","value":"6.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 0 takes setting 2: distance 33.45, sum so far 33.45.","hi-Latn":"Run 0 ko setting 2 mili: doori 33.45, ab tak ka sum 33.45."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,0,17,10,4],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 0 (solid) with setting 2 (dashed)","hi-Latn":"Run 0 (solid) aur setting 2 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"33.45","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 1 takes setting 1: distance 12.55, sum so far 46.00.","hi-Latn":"Run 1 ko setting 1 mili: doori 12.55, ab tak ka sum 46.00."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[5,1,6,7,8],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 1 (solid) with setting 1 (dashed)","hi-Latn":"Run 1 (solid) aur setting 1 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"main"],[null,"main",null],[null,null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"46.00","tone":"main"},{"label":"Least sum","value":"6.28","tone":"good"}]},{"caption":{"en":"Run 2 takes setting 0: distance 27.17, sum so far 73.17. The least sum of all six ways is 6.28.","hi-Latn":"Run 2 ko setting 0 mili: doori 27.17, ab tak ka sum 73.17. Chhe tareekon mein sabse chhota sum 6.28 hai."},"panels":[{"type":"plot","x":[0,6],"y":[-8,2.5],"marks":[0,1,16,3,11],"xLabel":"step","yLabel":"ln loss","title":{"en":"Run 2 (solid) with setting 0 (dashed)","hi-Latn":"Run 2 (solid) aur setting 0 (dashed)"}},{"type":"cells","rows":[["1.93","1.44","33.45"],["1.03","12.55","66.25"],["27.17","7.12","3.82"]],"tones":[[null,null,"bad"],[null,"bad",null],["bad",null,null]],"rowNames":["run 0","run 1","run 2"],"colNames":["rate 0.20","rate 0.30","rate 0.45"],"title":{"en":"Distances","hi-Latn":"Doorian"}}],"readouts":[{"label":"Sum","value":"73.17","tone":"bad"},{"label":"Least sum","value":"6.28","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Several runs, several settings, one each. Why not give every run its nearest setting?",
+    "back": "Two runs may want the same one, and an early choice can force a terrible late one. Make the whole sum least: a table over the sets of settings already given out finds it."
+  },
+  "related": [
+    "ml-same-spot-every-epoch",
+    "ml-half-the-pipeline-is-fine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar logs aur kisi par naam nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `k`, `d`, `T` se shuru hota hai. Phir `d` numbers $a_j$, `d` shuruaati weights, `k` lines jinmein learning rate aur momentum hain, aur `k` lines jinmein ek run ke `T` losses hain.",
+      "output_format": "Har case ke liye do lines: runs 0, 1, 2 aur aage ki `k` settings, phir doorion ka sum 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 12`\n- `1 ≤ d ≤ 8`\n- `3 ≤ T ≤ 200`, aur sab cases mein `k · T` ka sum zyada se zyada `20000`\n- `0.1 ≤ a ≤ 2`\n- `0.1 ≤ |w| ≤ 5` har shuruaati weight ke liye\n- `0.01 ≤ learning rate ≤ 0.9` aur `0 ≤ momentum ≤ 0.95`, zyada se zyada 2 decimals; ek case ki koi do settings ek jaisi nahi\n- `0 ≤ loss ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek run hamesha hota hai.",
+        "ties": "1e-9 se kam farq wale sums barabar hain; dictionary order mein pehli list jeetti hai.",
+        "floating": "Sum 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sample 1 ki 2 by 2 table print karo. Do settings baantne ke kitne tareeke hain, aur har ek ka sum kitna hai?",
+        "Run 0 ka chunaav badal deta hai ki doosron ke liye kya bacha. Baad ke runs ke liye pehle walon ki kaunsi baat maayne rakhti hai: kisne kya liya, ya sirf kya ja chuka hai?",
+        "Sirf ja chuki settings ka set maayne rakhta hai. Har set ke liye bache hue runs ka sabse chhota sum rakho, poore set se khaali set tak peeche chalte hue; 12 settings par 4096 sets hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har setting ko seedhe loops se dobara chalao, phir settings ke saare kram dictionary order mein aazmao aur sabse chhote sum wala pehla rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Baanti ja chuki settings ke har set ke liye bache runs ka sabse chhota sum rakho; phir run 0 se chalo aur wo sabse chhoti setting lo jisse wo sum ab bhi mil sake."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Setting 0 se losses 2, 0.5, 0.125 aate hain aur setting 1 se 2, 0.02, 0.0002. Run 0 setting 0 ke zyada paas hai (4.198, doosri 26.509), par run 1 bilkul setting 0 hai aur setting 1 se 51.806 door. 26.509 + 0, 4.198 + 51.806 se chhota hai."
+            },
+            {
+              "explanation": "Dono logs ek jaise hain, isliye dono tareekon ka sum 51.806 hai. List 0 1, list 1 0 se pehle aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen logs aur dobara chalayi gayi teen settings, ln loss ke curves ke roop mein. Slider settings baantne ke saare chhe tareekon se guzarta hai; har step ek run ko uski setting se jodta hai, dono curves ke beech ka fasla dikhata hai aur doorian jodta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai runs, kai settings, har ek ko ek. Har run ko uski sabse paas ki setting kyun na dein?",
+        "back": "Do runs ek hi setting maang sakte hain, aur jaldi ka chunaav baad mein bahut bura jod thop sakta hai. Poora sum sabse chhota karo: baanti ja chuki settings ke sets ki table use dhoondh leti hai."
+      }
+    }
+  }
+}

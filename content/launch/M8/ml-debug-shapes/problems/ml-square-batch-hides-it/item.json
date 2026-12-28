@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-square-batch-hides-it",
+  "version": 1,
+  "title": "The recipe that is like every other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "similarity"
+    ],
+    "patterns": [
+      "broadcasting",
+      "cosine-similarity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of cosine similarity between all rows of a matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n` and `d`, then come `n` lines of `d` whole numbers, one recipe a line.",
+  "output_format": "For every case `n` lines: for each recipe in order the number of the chosen recipe and the cosine with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 16`\n- `the sum of n over all cases ≤ 2000`\n- `-100 ≤ X[i][j] ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two recipes.",
+    "ties": "Equal rounded cosines go to the recipe with the smallest number.",
+    "floating": "Cosines are rounded to 9 decimals before comparing; the printed numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-length-twice.py"
+      },
+      "expect": "WA",
+      "why": "Stands both divisions upright, so the length of the other recipe is never used and long rows win everywhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lengths-of-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Takes the length down the columns of the data, one for each number of a recipe instead of one for each recipe."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-length-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of the recipe that asks and by the longest row, which keeps the numbers under 1 but not right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Divides the table by the lengths of the columns twice and never by those of the rows, and a square table takes it without a word."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n3 4\n4 3\n0 1\n",
+          "expected": "1 0.96000000\n0 0.96000000\n0 0.80000000\n",
+          "explanation": "Rows 0 and 1 have length 5 and product 24, so 24 / 25 = 0.96. Row 2 has length 1: its cosine with row 0 is 4 / 5 = 0.8. The broken program gives row 0 the answer 2 with a \"cosine\" of 4."
+        },
+        {
+          "input": "2\n3 1\n2\n-6\n0\n4 2\n1 0\n3 0\n2 0\n0 5\n",
+          "expected": "2 0.00000000\n2 0.00000000\n0 0.00000000\n1 1.00000000\n0 1.00000000\n0 1.00000000\n0 0.00000000\n",
+          "explanation": "In case 1 the row of zeros has cosine 0 with all, better than the -1 between 2 and -6; row 2 ties at 0 and takes the smallest number. In case 2 the first three rows point the same way, cosine 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n3\n5\n",
+          "note": "two recipes, one number each"
+        },
+        {
+          "input": "1\n2 2\n1 0\n0 7\n",
+          "note": "two recipes that point apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n100 100 100\n1 0 0\n-100 100 -100\n0 1 1\n",
+          "note": "the largest numbers beside the smallest"
+        },
+        {
+          "input": "1\n3 2\n0 0\n0 0\n0 0\n",
+          "note": "only rows of zeros"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1 2 2\n4 0 3\n0 0 10\n",
+          "note": "as many numbers as recipes, so lengths taken down the columns fit too"
+        },
+        {
+          "input": "2\n4 2\n3 4\n4 3\n-3 4\n5 0\n4 2\n3 4\n8 6\n-3 4\n5 0\n",
+          "note": "all rows have length 5, then one of them is doubled"
+        },
+        {
+          "input": "1\n4 2\n50 10\n40 10\n1 2\n10 40\n",
+          "note": "the short row is the worst match, not the best"
+        },
+        {
+          "input": "1\n5 3\n2 4 6\n1 2 3\n10 20 30\n3 6 9\n1 0 0\n",
+          "note": "equal rows and multiples: ties go to the smallest number"
+        },
+        {
+          "input": "1\n3 2\n10 0\n-5 8\n-3 -5\n",
+          "note": "every cosine is negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "square"
+        ],
+        [
+          13,
+          30,
+          7,
+          3,
+          "tiny"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          "copies"
+        ],
+        [
+          15,
+          30,
+          6,
+          4,
+          "even"
+        ],
+        [
+          16,
+          30,
+          6,
+          5,
+          "plus"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          16,
+          "full"
+        ],
+        [
+          22,
+          2,
+          1000,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          33,
+          6,
+          "plus"
+        ],
+        [
+          32,
+          50,
+          30,
+          5,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two rows of lengths 5 and 1 and write down the whole 2 by 2 table the program makes. The diagonal should hold 1 twice. What is there?",
+    "Entry (a, b) needs the length of row a and the length of row b. Which lengths does it get?",
+    "A flat array of `n` lengths always lines up with the columns of the table, however often you divide by it. For the other division the lengths must stand upright, one for each row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · d)",
+      "space": "O(n)",
+      "summary": "For each recipe go through all the others, work out the cosine by its formula and keep the first largest one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · d)",
+      "space": "O(n^2)",
+      "summary": "One matrix product gives all dot products; divide each row of the table by its own length and each column by its own, hide the diagonal and take the first largest entry of every row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three recipes as arrows from one point, beside bars with their likeness as the program finds it and as it is meant. Make the chutney arrow longer or shorter: only the found bars move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Chutney row length","hi-Latn":"Chutney row ki length"},"values":["0.5","1","1.5","2","2.5","3","4"],"start":0}],"marks":[{"type":"arrows","pairs":[[0,0,2,0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6,2.4]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3484,0.3587]],"tone":"second"},{"type":"words","at":[2.1,0.65],"text":{"en":"dal","hi-Latn":"dal"},"tone":"main"},{"type":"words","at":[0.7,2.55],"text":{"en":"kheer","hi-Latn":"kheer"},"tone":"second"},{"type":"words","at":[0.4484,0.5087],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,2,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6,2.4]],"tone":"main"},{"type":"words","at":[2.1,0.65],"text":{"en":"dal","hi-Latn":"dal"},"tone":"second"},{"type":"words","at":[0.7,2.55],"text":{"en":"kheer","hi-Latn":"kheer"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3484,0.3587]],"tone":"main"},{"type":"words","at":[0.4484,0.5087],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6967,0.7174]],"tone":"second"},{"type":"words","at":[0.7967,0.8674],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6967,0.7174]],"tone":"main"},{"type":"words","at":[0.7967,0.8674],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.045,1.076]],"tone":"second"},{"type":"words","at":[1.145,1.226],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,1.045,1.076]],"tone":"main"},{"type":"words","at":[1.145,1.226],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.393,1.435]],"tone":"second"},{"type":"words","at":[1.493,1.585],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,1.393,1.435]],"tone":"main"},{"type":"words","at":[1.493,1.585],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.742,1.793]],"tone":"second"},{"type":"words","at":[1.842,1.943],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,1.742,1.793]],"tone":"main"},{"type":"words","at":[1.842,1.943],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,2.09,2.152]],"tone":"second"},{"type":"words","at":[2.19,2.302],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,2.09,2.152]],"tone":"main"},{"type":"words","at":[2.19,2.302],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"},{"type":"arrows","pairs":[[0,0,2.787,2.869]],"tone":"second"},{"type":"words","at":[2.887,3.019],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"second"},{"type":"arrows","pairs":[[0,0,2.787,2.869]],"tone":"main"},{"type":"words","at":[2.887,3.019],"text":{"en":"chutney","hi-Latn":"chutney"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"For dal the program suggests chutney with 3.50. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 3.50 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,2,3,4,5],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,3.504,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"0.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 4.28. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 4.28 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,2,8,9,5],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,4.279,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"0.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 0.21. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 0.21 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,10,8,4,11],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[0.2061,0.8499,0.1748,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"0.5"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 1.75. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 1.75 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,12,3,4,13],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,1.752,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 2.14. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 2.14 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,12,8,9,13],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,2.14,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 0.41. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 0.41 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,14,8,4,15],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[0.4123,0.8499,0.3496,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.0"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 1.17. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 1.17 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,16,3,4,17],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,1.168,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 1.43. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 1.43 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,16,8,9,17],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,1.426,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 0.62. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 0.62 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,18,8,4,19],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[0.6184,0.8499,0.5244,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"1.5"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 0.88. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 0.88 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,20,3,4,21],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,0.876,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 1.07. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 1.07 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,20,8,9,21],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,1.07,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 0.82. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 0.82 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,22,8,4,23],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[0.8245,0.8499,0.6992,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.0"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 0.70. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 0.70 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,24,3,4,25],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,0.7008,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 0.86. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 0.86 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,24,8,9,25],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,0.8559,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.5"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 1.03. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 1.03 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,26,8,4,27],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[1.031,0.8499,0.8741,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"2.5"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 0.58. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 0.58 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,28,3,4,29],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,0.584,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"3.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests chutney with 0.71. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program chutney suggest karta hai, 0.71 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,28,8,9,29],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,0.7132,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"3.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 1.24. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 1.24 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,30,8,4,31],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[1.237,0.8499,1.049,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"3.0"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]},{"frames":[{"caption":{"en":"For dal the program suggests chutney with 0.44. Meant is chutney with 0.85.","hi-Latn":"dal ke liye program chutney suggest karta hai, 0.44 ke saath. Hona chahiye chutney, 0.85 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[0,1,32,3,4,33],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["kheer found","kheer meant","chutney found","chutney meant"],"values":[0.3922,0.4706,0.438,0.8499],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to dal","hi-Latn":"dal se likeness"}}],"readouts":[{"label":"Chutney length","value":"4.0"},{"label":"Suggested","value":"chutney","tone":"good"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For kheer the program suggests dal with 0.56. Meant is chutney with 0.86.","hi-Latn":"kheer ke liye program dal suggest karta hai, 0.56 ke saath. Hona chahiye chutney, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,7,32,8,9,33],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","chutney found","chutney meant"],"values":[0.5647,0.4706,0.5349,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to kheer","hi-Latn":"kheer se likeness"}}],"readouts":[{"label":"Chutney length","value":"4.0"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"chutney","tone":"good"}]},{"caption":{"en":"For chutney the program suggests dal with 1.65. Meant is kheer with 0.86.","hi-Latn":"chutney ke liye program dal suggest karta hai, 1.65 ke saath. Hona chahiye kheer, 0.86 ke saath."},"panels":[{"type":"plot","x":[0,4],"y":[0,4],"marks":[6,1,34,8,4,35],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Recipes as arrows","hi-Latn":"Recipes arrows ke roop mein"}},{"type":"bars","names":["dal found","dal meant","kheer found","kheer meant"],"values":[1.649,0.8499,1.398,0.8649],"range":[0,4.5],"tones":["bad","good","bad","good"],"title":{"en":"Likeness to chutney","hi-Latn":"chutney se likeness"}}],"readouts":[{"label":"Chutney length","value":"4.0"},{"label":"Suggested","value":"dal","tone":"bad"},{"label":"Meant","value":"kheer","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A table holds the products of all pairs of rows. Why can dividing it by the row lengths go wrong in silence?",
+    "back": "The table is square, so a flat array of lengths fits its columns and would seem to fit its rows. Keep the size-1 axis for the rows. The diagonal must be 1."
+  },
+  "related": [
+    "ml-red-soil-reads-blue",
+    "ml-loss-of-a-perfect-model"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo recipe jo sabse milti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` se shuru hota hai, phir `n` lines mein `d` poore numbers, ek line mein ek recipe.",
+      "output_format": "Har case ke liye `n` lines: har recipe ke liye order mein chuni hui recipe ka number aur cosine 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 16`\n- `the sum of n over all cases ≤ 2000`\n- `-100 ≤ X[i][j] ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do recipes hamesha hoti hain.",
+        "ties": "Rounded cosines barabar hon to sabse chhote number wali recipe.",
+        "floating": "Compare karne se pehle cosines 9 decimals tak round hote hain; print hue numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Length 5 aur 1 wali do rows lo aur program jo 2 by 2 table banata hai use poora likho. Diagonal par dono baar 1 hona chahiye. Wahan kya hai?",
+        "Entry (a, b) ko row a ki length aur row b ki length chahiye. Use kaunsi lengths milti hain?",
+        "`n` lengths ka seedha array hamesha table ke columns se milta hai, chahe kitni baar divide karo. Doosre division ke liye lengths khadi honi chahiye, har row ke liye ek."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har recipe ke liye baaki sab par jao, formula se cosine nikaalo aur pehla sabse bada wala rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saare dot products deta hai; table ki har row ko uski apni length se aur har column ko uski apni length se divide karo, diagonal chhupao aur har row ki pehli sabse badi entry lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 aur 1 ki length 5 hai aur product 24, isliye 24 / 25 = 0.96. Row 2 ki length 1 hai: row 0 ke saath uska cosine 4 / 5 = 0.8 hai. Toota program row 0 ko jawab 2 deta hai, \"cosine\" 4 ke saath."
+            },
+            {
+              "explanation": "Case 1 mein zeros wali row ka cosine sabke saath 0 hai, 2 aur -6 ke beech ke -1 se behtar; row 2 mein 0 par tie hai aur sabse chhota number liya jaata hai. Case 2 mein pehli teen rows ek hi disha mein hain, cosine 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen recipes ek point se nikalte arrows hain, saath mein bars hain: program ko mili likeness aur jo honi chahiye. Chutney ka arrow lamba ya chhota karo: sirf mile hue bars hilte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek table mein rows ke har jode ka product hai. Use row lengths se divide karna chupchaap galat kaise ho sakta hai?",
+        "back": "Table square hai, isliye lengths ka seedha array columns par baithta hai aur lagta hai ki rows par bhi. Rows ke liye size 1 ki axis rakho. Diagonal par 1 hona chahiye."
+      }
+    }
+  }
+}
