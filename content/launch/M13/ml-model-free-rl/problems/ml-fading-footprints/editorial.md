@@ -32,7 +32,7 @@ Take $\alpha = 0.5$ and $g = 0.5$. Spot 7 is left in a move with surprise 2, the
 
 ### Brute force
 
-Update all spots in each move. With 50,000 moves and 50,000 spots that is 2.5 billion steps.
+Update all spots in each move. With 100,000 moves and 100,000 spots that is 10 billion steps, too many even for NumPy.
 
 ### Optimal
 
@@ -46,7 +46,7 @@ Read the input, call `hunt_scores`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(n + S) steps, with a small constant factor and the extra space is O(S).
+The time complexity is O(n + S) with a small constant factor, and the extra space is O(S).
 
 Common mistake: Letting `scale` run on. After some thousand moves it is 0, and the division fails; long before that the sums have lost their digits.
 

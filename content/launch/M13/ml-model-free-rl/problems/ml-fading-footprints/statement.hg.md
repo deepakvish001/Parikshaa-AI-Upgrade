@@ -13,4 +13,4 @@ $\lambda = 0$ ho to sirf wahi spot seekhta hai jise abhi chhoda. $\lambda = 1$ h
 
 **`hunt_scores(S, moves, points, alpha, gamma, lam)` likho.** `moves` `(n, 2)` shape ka integer array hai jiske columns $s$ aur $z$ hain; `points` length `n` ka float array hai. Aakhri move ke baad ke `S` scores return karo.
 
-Ek hunt mein 50000 spots par 50000 moves ho sakte hain. Har move mein har spot ke liye step 3 karna bahut dheema hai.
+100000 spots ke park mein ek hunt mein 100000 moves ho sakte hain. Har move mein har spot ke liye step 3 karna bahut dheema hai, NumPy se bhi.

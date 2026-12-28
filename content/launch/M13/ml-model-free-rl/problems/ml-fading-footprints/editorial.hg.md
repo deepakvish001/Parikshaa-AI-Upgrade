@@ -32,11 +32,11 @@ $\alpha = 0.5$ aur $g = 0.5$ lo. Spot 7 ko surprise 2 wale move mein chhoda, phi
 
 ### Brute force
 
-Har move mein saare spots badlo. 50,000 moves aur 50,000 spots par ye 2.5 billion steps hain.
+Har move mein saare spots badlo. 100,000 moves aur 100,000 spots par ye 10 billion steps hain, NumPy ke liye bhi bahut zyada.
 
 ### Optimal
 
-`scale` rakho, shuru se ab tak ka halkapan, aur `total`, yaani `d * scale` ka sum. Spot apna nishaan `scale` se bhaag dekar rakhta hai, aur wo total jahan tak hisaab ho chuka. Uska bakaya $\alpha$ guna nishaan guna total ki badhat hai. Jo do spots padhe jaate hain unka hisaab karo, aur hunt ke ant par sabka. `scale` chhota ho jaaye to sabka hisaab karke 1 se phir shuru karo, aur `1e-17` se chhote nishaan hatao. Ye itna kam hota hai ki har move ka kharch chhota rehta hai.
+`scale` rakho, yaani shuru se ab tak nishaan kitne halke hue, aur `total`, yaani `d * scale` ka sum. Spot apna nishaan `scale` se bhaag dekar rakhta hai, aur wo total jahan tak hisaab ho chuka. Uska bakaya $\alpha$ guna nishaan guna total ki badhat hai. Jo do spots padhe jaate hain unka hisaab karo, aur hunt ke ant par sabka. `scale` chhota ho jaaye to sabka hisaab karke 1 se phir shuru karo, aur `1e-17` se chhote nishaan hatao. Ye itna kam hota hai ki har move ka kharch chhota rehta hai.
 
 ## Code likho
 
@@ -46,7 +46,7 @@ Input padho, `hunt_scores` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(n + S) steps, with a small constant factor hai aur extra space O(S) hai.
+Time complexity O(n + S) hai, chhote constant factor ke saath, aur extra space O(S) hai.
 
 Aam galti: `scale` ko chalne dena. Kuch hazaar moves ke baad wo 0 ho jaata hai aur bhaag nahi hota; usse bahut pehle sums apne digits kho dete hain.
 

@@ -1,6 +1,6 @@
 Samosa stall ka ek helper program andaza lagata hai ki order kitne minute lega. Use `n` purane orders yaad hain, 0 se numbered. Har ek ka use aakhri **error** $e_i$ pata hai: andaza minus sach, positive ya negative. Ab wo purane orders par dobara practice karta hai, aur jinka andaza kharab tha unhe zyada baar dekhna chahta hai.
 
-**Priority.** Order $i$ ki priority $p_i$ hai aur chune jaane ki chance $P_i$:
+**Priority.** Order $i$ ki priority $p_i$ hai aur chune jaane ka chance $P_i$:
 
 $$p_i = (|e_i| + \varepsilon)^{\alpha}, \quad P_i = \frac{p_i}{S}, \quad S = \sum_i p_i$$
 
@@ -10,9 +10,9 @@ $\alpha = 0$ ho to saare orders barabar hain.
 
 $$m_j = (j + u_j) \cdot \frac{S}{k}$$
 
-Pehla order jiska running sum $p_0 + \dots + p_i$ $m_j$ se **bada** ho, wahi chuna jaata hai. Ek order ek round mein do baar bhi chuna ja sakta hai.
+Wo pehla order chuna jaata hai jiska running sum, yaani $p_0 + \dots + p_i$, nishaan $m_j$ se **bada** hai. Ek order ek round mein do baar bhi chuna ja sakta hai.
 
-**Weights.** Jo orders zyada baar dikhte hain unhe seekhne mein kam ginna chahiye. Pick $j$, jo order $i$ hai, ka weight
+**Weights.** Jo orders zyada baar dikhte hain unhe seekhne mein kam ginna chahiye. Pick $j$, jo order $i$ hai, ka weight ye hai:
 
 $$w_j = \frac{(n \, P_i)^{-\beta}}{\text{largest such value among the k picks of this round}}$$
 

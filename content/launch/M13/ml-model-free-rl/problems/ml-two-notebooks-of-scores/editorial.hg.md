@@ -38,7 +38,7 @@ Scores dictionaries mein rakho aur har row ke liye agli gufa ki saari rassiyan d
 
 ### Optimal
 
-Twins ko `(2, S, A)` shape ke ek array mein rakho. Har row mein index `c` seekhta aur chunta hai, aur `1 - c` chuni rassi ki keemat deta hai. Naina ko uske apne maximum se badlo. Player bahar ho to aage wala hissa chhod do. Ant mein twins ki tables ka average lo aur uske baad hi rassiyon par maximum.
+Twins ko `(2, S, A)` shape ke ek array mein rakho. Har row mein index `c` seekhta aur chunta hai, aur `1 - c` chuni rassi ki keemat deta hai. Naina ki table uske apne maximum se badlo. Player bahar ho to aage wala hissa chhod do. Ant mein twins ki tables ka average lo aur uske baad hi rassiyon par maximum.
 
 ## Code likho
 

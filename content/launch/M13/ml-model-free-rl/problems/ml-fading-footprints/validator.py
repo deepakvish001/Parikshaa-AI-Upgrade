@@ -35,17 +35,17 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 spots = total = 0
 for _ in range(t):
-    S, n = ints(2, 1, 50000)
+    S, n = ints(2, 1, 100000)
     spots += S
     total += n
     row = [float(x) for x in line().split()]
     need(len(row) == 3 and 0 < row[0] <= 0.5 and 0 <= row[1] <= 1 and 0 <= row[2] <= 1, "alpha, gamma, lam")
     now = -1
     for _ in range(n):
-        s, r, z = ints(3, -10, 49999)
+        s, r, z = ints(3, -10, 99999)
         need(0 <= s < S and r <= 10 and -1 <= z < S, "a bad move")
         need(now in (-1, s), "a hunt goes on from where the child is")
         now = z
-need(spots <= 50000 and total <= 50000, "too many spots or moves")
+need(spots <= 100000 and total <= 100000, "too many spots or moves")
 
 need(AT == len(DATA), "extra lines at the end")

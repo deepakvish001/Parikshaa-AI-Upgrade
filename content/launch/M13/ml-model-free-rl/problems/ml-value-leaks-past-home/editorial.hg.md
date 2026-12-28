@@ -27,7 +27,7 @@ Ghar pahunchne wala round dono readings mein theek 10 ko target maanta hai, isli
 
 Log (1, 0, 8, 0, 1) hai, phir (0, 0, 2, 1, 2). Reading 1: khaana 1 ko 8 milta hai. Khaana 0 ko ghanti ne khaane 1 par roka, isliye use 2 + 0.5 · 8 = 6 milta hai. Reading 2 kuch nahi badalti: 8 aur 6. Toota program khaane 0 ko sirf 2 deta hai, aur reading 2 mein khaane 1 ko 8 + 0.5 · 2 = 9.
 
-**Kyun ye example?** Isme ek sachcha ant hai aur ek rukawat, aur dono ke saath ulta karna padta hai.
+**Kyun ye example?** Isme ek sachcha ant hai aur ek rukawat, aur dono ke saath ek doosre ka ulta karna padta hai.
 
 ### Brute force
 

@@ -22,7 +22,7 @@ Order 0 line ka aadha hissa leta hai aur order 3 aathva hissa. Jo kam dikhta hai
 - Line ka har tukda theek ek nishaan deta hai.
 - Round ka sabse bada weight hamesha 1 hota hai.
 
-> **Note:** Har tukde se ek nishaan lene par bhi har order average mein sahi ginti mein chuna jaata hai, par round ke picks khule nishaanon se behtar phaile hote hain.
+> **Note:** Har tukde se ek nishaan lene par bhi har order average mein sahi ginti mein chuna jaata hai, par round ke picks kahin bhi girne wale nishaanon se behtar phaile hote hain.
 
 ## Hal tak pahuncho
 

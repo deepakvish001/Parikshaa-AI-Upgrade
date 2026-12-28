@@ -50,7 +50,7 @@ Input padho, `board_values` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O((n + m) K) hai aur extra space O((n + m) K) and the weights hai.
+Time complexity O((n + m) K) hai aur extra space O((n + m) K) hai, plus weights ki table.
 
 Aam galti: Bina khiske grid ke columns ki ginti lena. Tab latakti tile ko agli row ki pehli tile ka number milta hai, aur do door ki jagahein ek doosre se seekhne lagti hain.
 

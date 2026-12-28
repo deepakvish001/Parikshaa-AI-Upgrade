@@ -13,4 +13,4 @@ With $\lambda = 0$ only the spot just left learns. With $\lambda = 1$ news trave
 
 **Write `hunt_scores(S, moves, points, alpha, gamma, lam)`.** `moves` is an integer array of shape `(n, 2)` with the columns $s$ and $z$; `points` is a float array of length `n`. Return the `S` scores after the last move.
 
-One hunt may have 50000 moves over 50000 spots. Doing step 3 for every spot in every move is far too slow.
+One hunt may have 100000 moves in a park of 100000 spots. Doing step 3 for every spot in every move is far too slow, even with NumPy.

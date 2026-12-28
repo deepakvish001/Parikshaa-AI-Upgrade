@@ -50,7 +50,7 @@ Read the input, call `board_values`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O((n + m) K) and the extra space is O((n + m) K) and the weights.
+The time complexity is O((n + m) K) and the extra space is O((n + m) K) plus the table of weights.
 
 Common mistake: Taking the column count of the unshifted grid. The overhanging tile then has the number of the first tile in the next row, and two far places learn from each other.
 
