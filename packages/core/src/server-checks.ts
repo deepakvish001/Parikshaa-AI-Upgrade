@@ -360,7 +360,7 @@ export interface ServerHost {
   ended(): { readonly exit: number | null } | null;
   /** A file's text; null when there is none. */
   file(path: string): Promise<string | null>;
-  /** The documents a filter finds, in plain extended JSON (relaxed). */
+  /** The documents a filter finds, in plain extended JSON (relaxed); it throws when the database refuses or has stopped. */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
   sleep(ms: number): Promise<void>;
   /** A step that is not a server problem's (a Next.js check's, for its browser: next-checks.ts), saved names filled in: what is wrong, or null. */
@@ -659,7 +659,13 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
         return json === null ? words(`${step.path} is not JSON.`, `${step.path} JSON nahi hai.`) : valueProblem(`${step.path} ${step.at}`, valueAt(json.value, step.at), step as Value);
       }
       case "db": {
-        const got = await host.find(step.in, step.find ?? {});
+        let got: readonly unknown[];
+        try {
+          got = await host.find(step.in, step.find ?? {});
+        } catch (error) {
+          const why = cut(error instanceof Error ? error.message : String(error));
+          return words(`The database did not answer: ${why}`, `Database ne jawab nahi diya: ${why}`);
+        }
         const what = `${step.in}${step.find === undefined ? "" : ` ${shown(step.find)}`}`;
         const n = `${got.length} documents`;
         if (step.count !== undefined && got.length !== step.count) return wanted(what, `${step.count} documents`, n);

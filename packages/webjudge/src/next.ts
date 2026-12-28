@@ -3,7 +3,7 @@ import { cp, mkdir, rm, symlink } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ServerAnswer, ServerSent, ServerSilence, WebFiles, WebWords } from "@parikshaa/core";
+import type { NextSettings, ServerAnswer, ServerSent, ServerSilence, WebFiles, WebWords } from "@parikshaa/core";
 import type { SiteAnswer, SiteRequest } from "./page.js";
 import type { Program, Room, Stage } from "./server/stage.js";
 
@@ -85,9 +85,15 @@ export function nextErrors(output: string, dir = DIR): string {
   return said.slice(0, 12).join("\n").slice(0, 4000) || "The project did not build, and Next.js did not say why.";
 }
 
+export interface NextOptions {
+  readonly keeps?: boolean;
+  readonly buildMs?: number;
+}
+
 /** A project on a stage: built, then served. */
 export class NextSite {
   readonly #stage: Stage;
+  readonly #settings: NextSettings;
   readonly #keeps: boolean;
   readonly #buildMs: number;
   #program: Program | null = null;
@@ -98,14 +104,15 @@ export class NextSite {
   #stuck = false;
 
   /** `keeps`: the compiler's cache is wanted by a later build (check-next.ts), so it is written: a judge's, never read again, costs two seconds. */
-  constructor(stage: Stage, keeps = false, buildMs: number = BUILD_MS) {
+  constructor(stage: Stage, settings: NextSettings, { keeps = false, buildMs = BUILD_MS }: NextOptions = {}) {
     this.#stage = stage;
+    this.#settings = settings;
     this.#keeps = keeps;
     this.#buildMs = buildMs;
   }
 
   #run(...args: string[]): Program {
-    const program = this.#stage.spawn(command(...args), { ...envOf(this.#stage.dir, this.#stage.port), ...(this.#keeps ? {} : { TURBO_ENGINE_READ_ONLY: "1" }) });
+    const program = this.#stage.spawn(command(...args), { ...this.#settings.env, ...envOf(this.#stage.dir, this.#stage.port), ...(this.#keeps ? {} : { TURBO_ENGINE_READ_ONLY: "1" }), ...(this.#settings.cacheComponents === true ? { KIT_CACHE_COMPONENTS: "1" } : {}) });
     program.child.stdin?.on("error", () => undefined).end();
     for (const stream of [program.child.stdout, program.child.stderr]) stream?.on("data", (chunk: Buffer) => (this.#log = (this.#log + chunk.toString("utf8")).slice(-MAX_LOG)));
     return program;

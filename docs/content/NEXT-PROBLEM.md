@@ -11,11 +11,12 @@ Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](..
 
 ## The project
 
-- **Next.js 16.5.3**, App Router, Turbopack. **React 19.3.1**, **TypeScript 7.1.2** (its native compiler), `strict`. Nothing else can be imported: no Tailwind, no `zod`, no icon set.
+- **Next.js 16.5.3**, App Router, Turbopack. **React 19.3.1**, **TypeScript 7.1.2** (its native compiler), `strict`. **zod 4.6.7**. Nothing else can be imported: no Tailwind, no icon set.
 - `.ts`/`.tsx` or `.js`/`.jsx`. `@/` is the project's folder: `import { getRooms } from "@/lib/rooms"`.
 - **No network** at build or at run time: no `next/font/google`, no `fetch` to another address, no picture from the net. Fonts are the system's.
+- **Not here:** `next/font/local` (a problem's files are text, and the kit has no font file), and resizing by `next/image`: it draws the picture as it is, without `srcset` or `sizes`.
 - Production behaviour: `StrictMode` does nothing twice, React's warnings are not printed, a page is cached as in production.
-- `package.json`, `next.config`, `tsconfig.json`, environment variables and `next-env.d.ts` are ours. A problem cannot have them.
+- `package.json`, `next.config`, `tsconfig.json` and `next-env.d.ts` are ours. A problem cannot have them; what it may set is in `setup`, below.
 
 ## setup
 
@@ -31,7 +32,9 @@ Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](..
 | `runs` | `"next"` |
 | `entry` | The file the editor opens on: one of `files` |
 | `files` | At most 24, 60 KB each, 180 KB together. **`app/layout.tsx` is always there** (Next.js does not build without it), read-only unless the problem is about it |
-| Paths | `app/…`, `components/…`, `lib/…`, `public/…` (`.svg .txt .json`) and `proxy.ts`. Lowercase names. In `app/`, up to six folders, with Next.js's own forms: `[id]`, `[...rest]`, `[[...rest]]`, `(group)`, `@slot`, `_private` |
+| Paths | `app/…`, `components/…`, `lib/…`, `public/…` (`.svg .txt .json`) and `proxy.ts`. Lowercase names. In `app/`, up to six folders, with Next.js's own forms: `[id]`, `[...rest]`, `[[...rest]]`, `(group)`, `@slot`, `_private`, and `(.)name`, `(..)name`, `(...)name` for a route that opens over the page |
+| `cache_components` | `true` turns on version 16's Cache Components for this problem: `"use cache"`, `cacheLife`, `cacheTag`. Off unless given. With it, `dynamic`, `revalidate` and their like in a page or route do not build, and what is read at request time stands inside `Suspense` |
+| `env` | `{"NEXT_PUBLIC_CITY": "Pune", "MARGIN": "18"}`: variables, the same at build and at run time. `NEXT_PUBLIC_…` goes into the browser's scripts, the rest stays on the server. Capitals, digits and `_`; no other `NEXT_…`, no `NODE_…`, `TURBO…`, `PORT`. The learner is not shown them: name them in the statement |
 | Endings | `.tsx .ts .jsx .js .css .module.css .json .svg .txt` |
 | `slug` | Starts with `web-next-` |
 
@@ -65,18 +68,20 @@ does too**: so a check marks only itself, and never has to think of its neighbou
 
 ### Steps for the browser
 
-All of WEB-PROBLEM.md's actions and expectations, and two more:
+All of WEB-PROBLEM.md's actions and expectations, and four more:
 
 | Step | |
 |---|---|
 | `{"do": "open", "path": "/rooms/2"}` | As typed into the address bar: the page is loaded anew. Cookies stay |
 | `{"expect": "address", "is": "/rooms/2"}` | or `has`. The path with its query, as the address bar shows it |
+| `{"do": "back"}` | The browser's Back button: tells `push` from `replace` |
+| `{"expect": "scripts", "lacks": "MARGIN-18"}` | or `has`. The text of all the scripts the site has sent the browser in this check, in its own capitals: that a secret, or a part that should load later, is not there. The build shortens names, never texts: look for a text |
 
 - An action waits until React has taken the page over, so a click is never lost. Expectations and missing elements are given 3 s.
 - **`stays`** says that since the page opened (or since the last `open`) the browser never loaded a page: a `<Link>`, `router.push` and a server action pass, a plain
   `<a href>` and a form that reloads do not.
 - `noErrors` catches a hydration mismatch too.
-- The first page of a check comes whole, so the fallback of a `Suspense` or a `loading.tsx` cannot be seen there. Go to the page by a `<Link>` to see it.
+- The first page of a check comes whole, so the fallback of a `Suspense` or a `loading.tsx` cannot be seen there. By a `<Link>` a `loading.tsx` is seen, but not the fallback of a `Suspense` inside the page: each answer reaches the browser whole. To hold that a page is streamed, ask it from a read-only route of the project (next section) and read it piece by piece.
 - `source` works with the project's paths: `{"expect": "source", "file": "app/page.tsx", "lacks": "use client"}`.
 
 ### Steps for the server
@@ -107,7 +112,7 @@ The steps of a server problem ([SERVER-PROBLEM.md](SERVER-PROBLEM.md) has each i
 - **A page without anything dynamic is drawn at build time** and stays so. When the data changes, the page needs `export const dynamic = "force-dynamic"` or the action needs `revalidatePath`. Say in the
   statement which behaviour is wanted, or make it the problem.
 - Never hold a check to an exact time or a random value: the clock is UTC, and a page drawn at build time holds the build's clock.
-- Server code cannot call its own address (`fetch("http://localhost:3000/api/…")`): it calls the function.
+- Server code may ask its own site at run time, on the judge too: `` fetch(`http://127.0.0.1:${process.env.PORT}/feed`) ``, always with `process.env.PORT`. While it builds nothing answers there. A learner's page should call the function instead; this is for a read-only route that tests something, such as a stream.
 - In the browser the site is `http://localhost:3000`; cookies with `secure` and `httpOnly` work.
 - Hidden checks use other data: another `[id]`, another query, other text typed. The files of the project are the same for all checks.
 

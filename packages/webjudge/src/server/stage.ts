@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { SERVER_PACKAGES, type ServerPackage, type ServerSeed, type ServerSent, type WebFiles } from "@parikshaa/core";
+import { start } from "@parikshaa/mongo-lite";
 import { call, listening, type Called } from "./call.js";
 
 /** The most that is read of a log, an output, a file: each by itself. */
@@ -22,7 +23,7 @@ export interface Program {
   over(): "memory" | null;
 }
 
-/** A problem's database for one check, holding its seed (session 3B's to provide, packages/mongo-lite). */
+/** A problem's database for one check, holding its seed (packages/mongo-lite). */
 export interface Database {
   readonly url: string;
   /** The documents a filter finds, both in extended JSON (relaxed). */
@@ -79,7 +80,8 @@ function packageFolder(name: string): string {
 /** What the project's `node_modules` holds: a link for each package it is given, and nothing else. */
 export const packageLinks = (packages: readonly ServerPackage[]): Record<string, string> => Object.fromEntries(packages.filter((p) => SERVER_PACKAGES.includes(p)).map((p) => [p, packageFolder(p)]));
 
-export const NO_DATABASE = "A problem with a seed waits for the database (packages/mongo-lite): it cannot be run yet";
+/** The name of a problem's database, which its address holds: a program says `client.db()`. */
+export const DATABASE = "app";
 
 const freePort = (): Promise<number> =>
   new Promise((resolve, reject) => {
@@ -95,9 +97,12 @@ export async function localStage(workRoot: string, room?: Room): Promise<Stage> 
   const port = await freePort();
   let dir = room?.local?.dir ?? "";
   let running: Program[] = [];
+  let db: Awaited<ReturnType<typeof start>> | null = null;
   const clear = async () => {
     for (const p of running) p.kill();
     running = [];
+    await db?.close();
+    db = null;
     if (dir === "") return;
     const keep = room?.local?.keep;
     const kept = `${dir}.kept`;
@@ -170,7 +175,7 @@ export async function localStage(workRoot: string, room?: Room): Promise<Stage> 
     },
     listening: () => listening(port),
     send: (host, requests) => Promise.all(requests.map((r) => call(host, port, r))),
-    database: () => Promise.reject(new Error(NO_DATABASE)),
+    database: async (seed) => (db = await start({ port: 0, db: DATABASE, seed: JSON.stringify(seed) })),
     close: clear,
   };
 }

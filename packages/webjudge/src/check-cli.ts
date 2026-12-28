@@ -1,6 +1,6 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { encodeProject, nextCheckProblems, readNextCheck, readServerCheck, readWebCheck, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerSeed, type ServerSeen, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core";
+import { encodeProject, nextCheckProblems, nextSettingsOf, readNextCheck, readServerCheck, readWebCheck, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerSeed, type ServerSeen, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core";
 import { chromiumPath } from "./browser.js";
 import { checkNext, doneNext, installNext } from "./check-next.js";
 import { webJudge } from "./judge.js";
@@ -62,15 +62,15 @@ for (const folder of folders) {
   const dir = dirname(path);
   const item = JSON.parse(await readFile(path, "utf8")) as {
     slug: string;
-    setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[]; runs?: WebRuns; start?: string; packages?: ServerPackage[]; env?: Record<string, string>; seed?: ServerSeed };
+    setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[]; runs?: WebRuns; cache_components?: boolean; start?: string; packages?: ServerPackage[]; env?: Record<string, string>; seed?: ServerSeed };
     reference: FileEntry[];
     wrong: { id: string; why: string; files: FileEntry[] }[];
     checks: { id: string; hidden: boolean; title: { en: string; hg: string }; width?: number; height?: number; steps: unknown[] }[];
   };
   process.stdout.write(`${item.slug}\n`);
   const starter = await files(dir, item.setup.files);
-  const { entry, allow_new: allowNew, files: _files, ...rest } = item.setup;
-  const setup: WebSetup = { entry, allowNew, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })), ...rest };
+  const { entry, allow_new: allowNew, files: _files, cache_components: cacheComponents, ...rest } = item.setup;
+  const setup: WebSetup = { entry, allowNew, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })), ...rest, ...(cacheComponents === undefined ? {} : { cacheComponents }) };
   const wrongSetup = webSetupProblems(setup);
   for (const p of wrongSetup) bad(`setup: ${p}`);
   if (wrongSetup.length > 0) continue;
@@ -91,7 +91,7 @@ for (const folder of folders) {
     const began = Date.now();
     const some = (part: typeof tests) => judge({ language: "web", source: encodeProject(project, server), tests: part, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
     // A server's checks share nothing, so here (the judge does one at a time) some run beside each other.
-    const parts = await Promise.all(next ? [checkNext(project, tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
+    const parts = await Promise.all(next ? [checkNext(project, nextSettingsOf(setup), tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
     const result = parts.reduce((all, one) => (all.compiled && one.compiled ? { ...all, tests: [...all.tests, ...one.tests] } : all));
     if (!result.compiled) {
       // A wrong answer (or a starter) with a type error is caught by the build.

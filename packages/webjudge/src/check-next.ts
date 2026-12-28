@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import type { WebFiles } from "@parikshaa/core";
+import { join } from "node:path";
+import type { NextSettings, WebFiles } from "@parikshaa/core";
 import type { RunRequest, RunResult, Slot } from "@parikshaa/runner";
 import { NEXT_KIT, nextInstalled, nextRoom } from "./next.js";
 import { NextRun } from "./next-judge.js";
@@ -16,19 +18,20 @@ const folder = `/tmp/parikshaa-next-${process.pid}`;
 
 /** Next.js is not among the repository's packages (400 MB): it is fetched the first time a problem needs it. */
 export function installNext(): void {
-  if (nextInstalled()) return;
+  // The kit may have grown since it was installed (zod, 28 Dec 2026).
+  if (nextInstalled() && existsSync(join(NEXT_KIT, "node_modules", "zod"))) return;
   process.stdout.write("  installing Next.js, once (packages/webjudge/next-kit)…\n");
   const done = spawnSync("npm", ["ci", "--no-audit", "--no-fund", "--ignore-scripts"], { cwd: NEXT_KIT, encoding: "utf8" });
   if (done.status !== 0) throw new Error(`npm ci in ${NEXT_KIT} failed: ${done.stderr.slice(-800)}`);
 }
 
-export async function checkNext(source: WebFiles, tests: RunRequest["tests"], options: { readonly chromium: string; readonly workRoot: string; /** The judge's own sandbox, in a gVisor container alone. */ readonly slot: Slot | null; /** The reference: asked twice. */ readonly twice: boolean; readonly bad: (text: string) => void }): Promise<RunResult> {
+export async function checkNext(source: WebFiles, settings: NextSettings, tests: RunRequest["tests"], options: { readonly chromium: string; readonly workRoot: string; /** The judge's own sandbox, in a gVisor container alone. */ readonly slot: Slot | null; /** The reference: asked twice. */ readonly twice: boolean; readonly bad: (text: string) => void }): Promise<RunResult> {
   const stop = { wallMs: 90_000, timeLimits: 99 };
   const { workRoot, slot } = options;
   const stage = slot === null ? await localStage(workRoot, nextRoom({ dir: folder, keep: ".next/cache" })) : await sandboxStage({ workRoot, slot }, nextRoom());
   let made: NextRun | null = null;
   try {
-    const built = await NextRun.make(source, options.chromium, { workRoot, slot }, stage, slot === null);
+    const built = await NextRun.make(source, settings, options.chromium, { workRoot, slot }, stage, { keeps: slot === null });
     if ("errors" in built) return { compiled: false, compileOutput: built.errors };
     made = built;
     const first = await made.checks(tests, stop);

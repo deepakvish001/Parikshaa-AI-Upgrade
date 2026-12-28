@@ -32,7 +32,7 @@ import {
   decodeWebFiles,
   encodeProject,
   ownServerCheck,
-  serverRunOf,
+  runOf,
   isWebQuestion,
   submittedFiles,
   WEB_LANGUAGE,
@@ -635,7 +635,7 @@ function webSource(question: CodeQuestion, answer: string): string {
   if (sent === null) throw new PracticeError("invalid", "These are not a web problem's files");
   const files = submittedFiles(setup, sent);
   if ("problem" in files) throw new PracticeError("invalid", files.problem);
-  return encodeProject(files.files, setup.runs === "next" ? { runs: setup.runs } : serverRunOf(setup));
+  return encodeProject(files.files, runOf(setup));
 }
 
 /** A draft's saves: the Studio sends one every few seconds while the learner types. */

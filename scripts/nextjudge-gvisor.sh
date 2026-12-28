@@ -9,7 +9,7 @@ command -v "$runsc" >/dev/null || { echo "There is no runsc: install gVisor, or 
 try() { "$runsc" --ignore-cgroups --network=none do --cwd "$PWD/packages/webjudge" env REQUIRE_GVISOR=1 node ../../node_modules/vitest/vitest.mjs run src/next-sandbox.test.ts "$@"; }
 if (($#)); then try "$@"; exit; fi
 pids=()
-for part in "finds no token|early" "is stopped" "cannot reach|gets a verdict"; do try -t "$part" & pids+=($!); done
+for part in "finds no token|early" "gives a problem" "is stopped" "cannot reach|gets a verdict"; do try -t "$part" & pids+=($!); done
 failed=0
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
 exit "$failed"

@@ -169,6 +169,19 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect(got[4]!.bodies[0]).toBe('"a\u2028b\u0000{{id}}"');
   });
 
+  it("gives a database of its own uid, which the program may ask and not end, and which keeps nothing", async () => {
+    const files = { "server.js": `import { createServer } from "node:http"; import fs from "node:fs"; import { MongoClient } from "mongodb";
+      const db = (await new MongoClient(process.env.MONGO_URL).connect()).db();
+      try { console.log("SEED " + fs.readFileSync("/tmp/seed.json", "utf8")); } catch (e) { console.log("SEED " + e.code); }
+      for (const c of [{ shutdown: 1 }, { killAllSessions: [] }]) await db.admin().command(c).catch(() => {});
+      createServer(async (req, res) => { await db.collection("orders").insertOne({ n: 2, item: "x\\u2028y" }); res.end(JSON.stringify(await db.collection("orders").countDocuments())); }).listen(process.env.PORT);` };
+    const steps: ServerStep[] = [{ do: "request", path: "/" }, { expect: "json", is: 2 }, { do: "restart" }, { do: "request", path: "/" }, { expect: "json", is: 3 }, { expect: "db", in: "orders", find: { n: 2 }, count: 2 }, { expect: "db", in: "orders", has: { item: "x\u2028y" } }];
+    const got = await run(files, [steps, steps], { packages: ["mongodb"], seed: { orders: [{ n: 1 }] } });
+    expect(got.map((t) => [t.message, t.status])).toEqual([["", "passed"], ["", "passed"]]);
+    expect(lines(got[0], "SEED")[0]).toBe("SEED EACCES");
+    console.log("a check with a database and a restart:", got.map((t) => t.timeMs), "ms");
+  });
+
   it("runs a program: its words, its input, its code, and what it leaves running is ended", async () => {
     const program = 'import { spawn } from "node:child_process";\nimport fs from "node:fs";\nspawn("sleep", ["60"], { stdio: "inherit", detached: true }).unref();\nconsole.log(process.argv.slice(2).join("|") + "|" + fs.readFileSync(0, "utf8"));\nprocess.exit(3);\n';
     const began = Date.now();

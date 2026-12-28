@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { encodeProject, type NextStep, type WebFiles } from "@parikshaa/core";
+import { encodeProject, type NextSettings, type NextStep, type WebFiles } from "@parikshaa/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromiumPath } from "./browser.js";
 import { NEXT_KIT, nextInstalled, nextRoom } from "./next.js";
@@ -34,11 +34,11 @@ interface Told {
   readonly bodies: readonly string[];
 }
 type Judged = { readonly built: false; readonly why: string } | { readonly built: true; readonly checks: readonly Told[] };
-async function run(files: WebFiles, checks: readonly (readonly NextStep[])[], buildMs?: number): Promise<Judged> {
+async function run(files: WebFiles, checks: readonly (readonly NextStep[])[], buildMs?: number, settings: Omit<NextSettings, "runs"> = {}): Promise<Judged> {
   const judge = nextJudge(chromiumPath(), (o) => sandboxStage(o, nextRoom()), buildMs);
   const layout = 'export default function Layout({ children }) { return <html lang="en"><body>{children}</body></html>; }\n';
   const tests = checks.map((steps, i) => ({ id: `c${i}`, input: JSON.stringify({ title: words, steps }), expected: "" }));
-  const result = await judge({ language: "web", source: encodeProject({ "app/layout.jsx": layout, ...files }, { runs: "next" }), tests }, { workRoot: "/tmp", slot });
+  const result = await judge({ language: "web", source: encodeProject({ "app/layout.jsx": layout, ...files }, { runs: "next", ...settings }), tests }, { workRoot: "/tmp", slot });
   if (!result.compiled) return { built: false, why: result.compileOutput };
   return {
     built: true,
@@ -150,6 +150,28 @@ export default function Page() {
     expect(noise!.message).toMatch(/over 1 MB/);
     expect(noise!.log.length).toBeLessThan(10_000);
     expect(well).toMatchObject({ status: "passed", message: "" });
+  });
+
+  it("gives a problem what its setup asks for: Cache Components, variables, zod, its own loopback, Back and the scripts", async () => {
+    const files = {
+      "lib/time.js": '"use cache";\nimport { cacheLife, cacheTag } from "next/cache";\nexport async function stamp() { cacheLife("hours"); cacheTag("stamp"); return String(Math.random()); }\n',
+      "app/page.jsx": 'import Link from "next/link";\nimport { stamp } from "@/lib/time";\nimport { City } from "@/components/city";\nexport default async function Page() { return <main><h1>Home</h1><p id="t">{await stamp()}</p><City /><Link href="/two">Two</Link></main>; }\n',
+      "components/city.jsx": '"use client";\nexport const City = () => <b>{process.env.NEXT_PUBLIC_CITY}{String(process.env.MARGIN)}</b>;\n',
+      "app/two/page.jsx": "export default function Two() { return <h1>Two</h1>; }\n",
+      "app/api/route.js": 'import { z } from "zod";\nexport async function GET() { const mine = await (await fetch(`http://127.0.0.1:${process.env.PORT}/two`)).text(); return Response.json({ ok: z.object({ n: z.number() }).safeParse({ n: "1" }).success, mine: mine.includes("Two"), margin: process.env.MARGIN }); }\n',
+    };
+    const got = checksOf(
+      await run(
+        files,
+        [
+          [{ do: "request", path: "/api" }, { expect: "json", is: { ok: false, mine: true, margin: "MARGIN-18" } }],
+          [{ expect: "text", on: { css: "b" }, is: "Puneundefined" }, { expect: "scripts", has: "Pune", lacks: "MARGIN-18" }, { do: "click", on: { role: "link", name: "Two" } }, { expect: "visible", on: { role: "heading", name: "Two" } }, { do: "back" }, { expect: "visible", on: { role: "heading", name: "Home" } }, { expect: "address", is: "/" }, { expect: "stays" }],
+        ],
+        undefined,
+        { cacheComponents: true, env: { NEXT_PUBLIC_CITY: "Pune", MARGIN: "MARGIN-18" } },
+      ),
+    );
+    expect(got.map((t) => t.message)).toEqual(["", ""]);
   });
 
   it("does not pass by ending the build early", async () => {

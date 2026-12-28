@@ -3,8 +3,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SERVER_REQUEST_MS, type ServerSent } from "@parikshaa/core";
 import { sandboxed, SlotUnclean, type SandboxOptions, type Slot } from "@parikshaa/runner";
+import { control } from "@parikshaa/mongo-lite";
 import { eachLine, type Called } from "./call.js";
-import { NO_DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage } from "./stage.js";
+import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage } from "./stage.js";
 
 /**
  * A submission's sandbox: one set of fresh namespaces (network, processes, IPC, mounts), kept by a first process of ours,
@@ -20,6 +21,9 @@ import { NO_DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type St
  */
 
 const PORT = 3000;
+const DATABASE_PORT = 27017;
+/** Outside the project's folder, and the database's uid alone may read it. */
+const SEED = "/tmp/seed.json";
 const DIR = "/tmp/project";
 /** What the disk holds, in all; what one file may; what the program and all it starts may use of memory. */
 const DISK_MB = 64;
@@ -116,6 +120,19 @@ const FIRST = [
   "except ChildProcessError:",
   "    pass",
   "os._exit(os.WEXITSTATUS(status) if os.WIFEXITED(status) else 128 + os.WTERMSIG(status))",
+].join("\n");
+
+/** The seed, for the database alone. */
+const SOW = [
+  "import os, sys",
+  "uid, gid = int(sys.argv[1]), int(sys.argv[2])",
+  `if os.path.lexists('${SEED}'):`,
+  `    os.unlink('${SEED}')`,
+  `fd = os.open('${SEED}', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)`,
+  "os.fchown(fd, uid, gid)",
+  "with os.fdopen(fd, 'wb') as f:",
+  "    f.write(sys.stdin.buffer.read())",
+  "os.write(1, b'done')",
 ].join("\n");
 
 /** One file as the learner's uid may read it: a file only, never a pipe or a device, and never past the limit. */
@@ -272,11 +289,14 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   holder.stdin.on("error", () => undefined);
   const memoryMb = room?.memoryMb ?? MEMORY_MB;
   const own = room?.process ?? PROCESS;
-  const uids = [slot, callerOf(slot), databaseOf(slot)];
+  const keeper = databaseOf(slot);
+  const uids = [slot, callerOf(slot), keeper];
+  let database: ChildProcess | null = null;
   /** The programs of the check in hand. */
   const programs = new Set<ChildProcess>();
   const end = async (who: Slot) => {
     if (who === slot) for (const child of programs) endWhole(child);
+    if (who === keeper && database !== null) endWhole(database);
     // Killed is not yet gone: a slow machine takes a moment over many.
     for (let i = 0; processesOf(who.uid).length > 0; i++) {
       if (i === 200) throw new SlotUnclean(who.uid);
@@ -315,7 +335,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
     port: PORT,
     dir: DIR,
     async fresh(files, packages) {
-      await end(slot);
+      await Promise.all([end(slot), end(keeper)]);
       const made = await finish(asRoot(["python3", "-I", "-S", "-c", FRESH]), JSON.stringify({ dir: DIR, uid: slot.uid, gid: slot.gid, files, links: packageLinks(packages), modules: room?.modules, copy: room?.copy }), SLACK_MS);
       if (made.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be made: ${made.err.trim().slice(-300)}`);
     },
@@ -350,7 +370,15 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       const said = await caller.ask({ port: PORT, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
       return said === null ? requests.map((): Called => ({ failed: "slow", detail: "" })) : (said as Called[]);
     },
-    database: () => Promise.reject(new Error(NO_DATABASE)),
+    async database(seed) {
+      const sown = await finish(asRoot(["python3", "-I", "-S", "-c", SOW, String(keeper.uid), String(keeper.gid)]), JSON.stringify(seed), SLACK_MS);
+      if (sown.out.toString("utf8") !== "done") throw new Error(`The seed could not be written: ${sown.err.trim().slice(-300)}`);
+      const main = fileURLToPath(new URL("./main.js", import.meta.resolve("@parikshaa/mongo-lite")));
+      // Told what to find by the pipe alone; the learner's program may only speak to its port.
+      const command = as(keeper, [process.execPath, "--max-old-space-size=160", main, "--port", String(DATABASE_PORT), "--db", DATABASE, "--seed", SEED, "--control"], { files: 256, processes: 64, fileBytes: 0, cpuSeconds: 20 });
+      database = spawn(command[0]!, command.slice(1), { cwd: "/", env: ENV, ...APART });
+      return control(database, DATABASE);
+    },
     close,
   };
 }
