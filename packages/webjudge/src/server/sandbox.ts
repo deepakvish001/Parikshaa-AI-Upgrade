@@ -221,8 +221,8 @@ export const memoryOf = (uid: number): number =>
     try {
       return n + ownPages(pid);
     } catch {
-      // It ended meanwhile, or cannot be read: then all it holds is its own.
-      return n + pages;
+      // It ended while it was read: it holds nothing. One that lives and cannot be read is counted whole.
+      return processesOf(uid).some((p) => p.pid === pid) ? n + pages : n;
     }
   }, 0) * MB;
 /**

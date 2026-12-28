@@ -41,6 +41,14 @@ it("never lets a check reach the server of the one before", async () => {
   expect(new Set(got.map((t) => JSON.stringify((t.seen[0] as { answer: { body: string } }).answer.body))).size).toBe(12);
 }, 30_000);
 
+it("sees a file as it is after each deed, and one a server writes late", async () => {
+  const server = 'import { createServer } from "node:http"; import fs from "node:fs"; let n = 0; createServer((q, r) => { const now = ++n; r.end("ok"); setTimeout(() => fs.writeFileSync("n.txt", "n" + now), 200); }).listen(process.env.PORT);';
+  const ask: ServerStep = { do: "request", path: "/" };
+  const file = (is: string): ServerStep => ({ expect: "file", path: "n.txt", is });
+  const [t] = await judge({ "server.js": server }, { ...EXPRESS, packages: [] }, [{ expect: "file", path: "n.txt", absent: true }, ask, file("n1"), { expect: "file", path: "n.txt", has: "1" }, ask, file("n2"), { do: "wait", ms: 50 }, file("n2")]);
+  expect([t?.message, t?.status]).toEqual([undefined, "passed"]);
+}, 30_000);
+
 it("says why a server did not come up", async () => {
   const ok: ServerStep[] = [{ do: "request", path: "/" }, { expect: "status", is: 200 }];
   const [missing] = await judge({ "server.js": 'import _ from "lodash";' }, EXPRESS, ok);
