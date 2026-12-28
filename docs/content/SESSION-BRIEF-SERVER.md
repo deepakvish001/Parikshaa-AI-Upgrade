@@ -5,9 +5,9 @@
 
 **The form:** read all of [SERVER-PROBLEM.md](SERVER-PROBLEM.md) (W6, W7, W8, W11, W12) or [NEXT-PROBLEM.md](NEXT-PROBLEM.md) (W9): every step, what is installed, the limits. Where one of them and this file differ, it wins. Why it is so: [WEB-STUDIO.md](../learn/WEB-STUDIO.md), part three.
 
-**Four live examples**, which count in the cards; open the one nearest to yours before you write:
+**Four examples** (the first three are live and count in the cards); open the one nearest to yours before you write:
 [web-milk-ledger-bill](../../content/launch/W6/web-node-command-line/problems/web-milk-ledger-bill) (a program) · [web-lost-and-found-desk](../../content/launch/W7/web-express-interview-rounds/problems/web-lost-and-found-desk) (Express) ·
-[web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms) (server and client parts) · [web-next-lending-shelf](../../content/launch/W9/web-next-forms-and-actions/problems/web-next-lending-shelf) (a handler and an action).
+[web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms) (server and client parts) · [web-next-lending-shelf](examples/next/web-next-lending-shelf) (a handler and an action; it stands in no course).
 Leave them alone but for `placement.position`.
 
 **Commands**, after `npm ci && npm run build`:

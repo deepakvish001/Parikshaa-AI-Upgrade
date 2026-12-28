@@ -1,0 +1,779 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-hospital-bag-request",
+  "version": 1,
+  "title": "Asked for once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "forms",
+      "http"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "unique-constraint",
+      "redirect"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/actions.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        }
+      },
+      {
+        "path": "lib/request-bags.ts",
+        "content": {
+          "$file": "start/lib/request-bags.ts"
+        }
+      },
+      {
+        "path": "app/new/page.tsx",
+        "content": {
+          "$file": "start/app/new/page.tsx"
+        }
+      },
+      {
+        "path": "lib/store.ts",
+        "content": {
+          "$file": "start/lib/store.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/requests/[id]/page.tsx",
+        "content": {
+          "$file": "start/app/requests/[id]/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/again/page.tsx",
+        "content": {
+          "$file": "start/app/again/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/requests/route.ts",
+        "content": {
+          "$file": "start/app/api/requests/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/actions.ts",
+      "content": {
+        "$file": "reference/app/actions.ts"
+      }
+    },
+    {
+      "path": "lib/request-bags.ts",
+      "content": {
+        "$file": "reference/lib/request-bags.ts"
+      }
+    },
+    {
+      "path": "app/new/page.tsx",
+      "content": {
+        "$file": "reference/app/new/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-key-for-all",
+      "why": "The key is made in a page that is drawn once, at build time. Everybody gets the same one, and the second hospital is shown the request of the first.",
+      "files": [
+        {
+          "path": "app/new/page.tsx",
+          "content": {
+            "$file": "wrong/one-key-for-all/app/new/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-then-writes",
+      "why": "Looks for the key first and then writes. Two that come together both find nothing, and one ends in an error.",
+      "files": [
+        {
+          "path": "lib/request-bags.ts",
+          "content": {
+            "$file": "wrong/looks-then-writes/lib/request-bags.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-made-on-arrival",
+      "why": "The key is made in the action, so every sending has a new one and each counts.",
+      "files": [
+        {
+          "path": "app/actions.ts",
+          "content": {
+            "$file": "wrong/key-made-on-arrival/app/actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-words-same-request",
+      "why": "Takes the same hospital with the same number for a repeat, so an honest second request is lost.",
+      "files": [
+        {
+          "path": "lib/request-bags.ts",
+          "content": {
+            "$file": "wrong/same-words-same-request/lib/request-bags.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "send",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A request is kept, and its page opens",
+        "hg": "Request rakhi jaati hai, aur uska page khulta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Lotus Eye Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Lotus Eye Hospital: 4 bags"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1. Civil Hospital: 6 bags",
+            "2. Lotus Eye Hospital: 4 bags"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "The same key again opens the first request and keeps nothing new",
+        "hg": "Wahi key phir aaye to pehli request khulti hai aur naya kuch nahi rakha jaata"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/again"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Key"
+          },
+          "text": "k-77"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Mission Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "do": "open",
+          "path": "/again"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Key"
+          },
+          "text": "k-77"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Mission Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Request 2 is with us"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "A double click on Send is one request",
+        "hg": "Send par double click ek hi request hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Railway Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "2"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "1. Civil Hospital: 6 bags",
+            "2. Railway Hospital: 2 bags"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-visits",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two visits to the form are two requests, even with the same words",
+        "hg": "Form par do baar aana do requests hain, words wahi hon tab bhi"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Lotus Eye Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Ask for more"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Lotus Eye Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/3"
+        },
+        {
+          "do": "open",
+          "path": "/new"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Army Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "9"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/4"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Army Hospital: 9 bags"
+          }
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Five with one key at the same moment: all get the same answer",
+        "hg": "Ek key ke saath paanch ek hi pal me: sabko wahi jawab"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "headers": {
+                "idempotency-key": "pc-9"
+              },
+              "json": {
+                "hospital": "Tribal Hospital",
+                "bags": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "headers": {
+                "idempotency-key": "pc-9"
+              },
+              "json": {
+                "hospital": "Tribal Hospital",
+                "bags": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "headers": {
+                "idempotency-key": "pc-9"
+              },
+              "json": {
+                "hospital": "Tribal Hospital",
+                "bags": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "headers": {
+                "idempotency-key": "pc-9"
+              },
+              "json": {
+                "hospital": "Tribal Hospital",
+                "bags": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "headers": {
+                "idempotency-key": "pc-9"
+              },
+              "json": {
+                "hospital": "Tribal Hospital",
+                "bags": 5
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/api/requests"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/requests",
+          "headers": {
+            "idempotency-key": "pc-10"
+          },
+          "json": {
+            "hospital": "Tribal Hospital",
+            "bags": 5
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "bad",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Without a key, or with wrong bags, nothing is kept",
+        "hg": "Key ke bina, ya bags galat hon, to kuch nahi rakha jaata"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/again"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Key"
+          },
+          "text": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Mission Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "expect": "address",
+          "is": "/again"
+        },
+        {
+          "do": "open",
+          "path": "/again"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Key"
+          },
+          "text": "k-1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Mission Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "none"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "expect": "address",
+          "is": "/again"
+        },
+        {
+          "do": "open",
+          "path": "/again"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Key"
+          },
+          "text": "k-1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hospital"
+          },
+          "text": "Mission Hospital"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bags"
+          },
+          "text": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/requests/2"
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The key belongs to one filled form, not to one sending. So it has to be there before Send is pressed.",
+    "A page with nothing special in it is drawn once, when the site is built. Look at the key in the HTML of two visits.",
+    "Between looking for a key and writing it, another request can slip in. Let the store decide: write first, and when it says that the key is there, fetch the earlier request."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi baar maanga",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Key ek bhare hue form ki hai, ek baar bhejne ki nahi. Isliye wo Send dabane se pehle maujood honi chahiye.",
+        "Jis page me kuch khaas nahi, wo ek hi baar banta hai, site build hote waqt. Do visits ki HTML me key dekho.",
+        "Key dhoondhne aur likhne ke beech doosri request ghus sakti hai. Faisla store ko karne do: pehle likho, aur wo kahe ki key pehle se hai, to pehle wali request le aao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
