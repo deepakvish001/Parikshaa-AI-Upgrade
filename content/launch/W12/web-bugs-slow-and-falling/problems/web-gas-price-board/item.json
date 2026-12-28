@@ -1,0 +1,1157 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-price-board",
+  "version": 1,
+  "title": "The price board that froze",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "fetch",
+      "debugging"
+    ],
+    "patterns": [
+      "timeouts",
+      "body-read-once",
+      "stale-on-error"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Slow, stuck and falling over",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open the board twice and read the terminal the second time. Then set the company to silent, open it once more, and ask yourself who is waiting for whom, and until when.",
+    "What exactly does the app keep after the first question: the prices, or something from which the prices can be read? And what in the app ever says \"that is long enough\"?",
+    "The body of an answer can be read one time only. Read it as part of the question and keep the plain list. Give the question a limit of 300 ms that also covers the reading, for a company may stop in the middle; the road for a failed question is there already."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "prices.js",
+        "content": {
+          "$file": "start/prices.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "routes/ops.js",
+        "content": {
+          "$file": "start/routes/ops.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "company.js",
+        "content": {
+          "$file": "start/company.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/company.json",
+        "content": {
+          "$file": "start/data/company.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "prices.js",
+      "content": {
+        "$file": "reference/prices.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "waits-for-the-first-word",
+      "why": "The limit ends as soon as the company begins to answer, so a company that stops in the middle holds the board for ever.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/waits-for-the-first-word/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-every-time",
+      "why": "Every board asks the company anew, though the prices are fresh and ten boards open at once.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/asks-every-time/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-the-failure",
+      "why": "A question that failed is kept for ten minutes like a good one, so the board stays old after the company is back.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/keeps-the-failure/prices.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-board",
+      "why": "When no price is known it answers 200 with an empty list, and nobody sees that something is wrong.",
+      "files": [
+        {
+          "path": "prices.js",
+          "content": {
+            "$file": "wrong/empty-board/prices.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opened-again",
+      "hidden": false,
+      "title": {
+        "en": "The board is opened again and again",
+        "hg": "Board baar-baar khola jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The board was right the first time. Opened again a moment later, it should say the same.",
+            "hg": "Pehli baar board sahi tha. Ek pal baad dobara kholne par bhi wahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-company-is-silent",
+      "hidden": false,
+      "title": {
+        "en": "The company says nothing at all",
+        "hg": "Company kuch bhi nahi kehti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "silent"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The company has never given a price, so the board should get 503.",
+            "hg": "Company ne ab tak koi daam nahi diya, isliye board ko 503 milna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "old-prices",
+      "hidden": false,
+      "title": {
+        "en": "Prices are known, then the company goes silent",
+        "hg": "Daam pata hain, phir company chup ho jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "silent"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/clock",
+          "json": {
+            "minutes": 11
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": true
+          },
+          "say": {
+            "en": "The company gave no whole answer. The last known prices should go out, with \"old\": true.",
+            "hg": "Company ne poora jawab nahi diya. Aakhri pata daam jaane chahiye, \"old\": true ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": true
+          },
+          "say": {
+            "en": "The company gave no whole answer. The last known prices should go out, with \"old\": true.",
+            "hg": "Company ne poora jawab nahi diya. Aakhri pata daam jaane chahiye, \"old\": true ke saath."
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-of-the-day",
+      "hidden": false,
+      "title": {
+        "en": "The first board of the day, and a booking",
+        "hg": "Din ka pehla board, aur ek booking"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "fails"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The company has never given a price, so the board should get 503.",
+            "hg": "Company ne ab tak koi daam nahi diya, isliye board ko 503 milna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "answers"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumer": "40519",
+            "size": "14.2 kg"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 4,
+            "consumer": "40519",
+            "size": "14.2 kg"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumer": "40519",
+            "size": "14.2 kg"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings",
+          "json": {
+            "consumer": "405",
+            "size": "14.2 kg"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ten-boards",
+      "hidden": true,
+      "title": {
+        "en": "Ten boards open at once",
+        "hg": "Das board ek saath khulte hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            },
+            {
+              "path": "/api/prices"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ops/company"
+        },
+        {
+          "expect": "json",
+          "at": "$.asked",
+          "is": 1,
+          "say": {
+            "en": "Ten boards opened at once should make one question to the company.",
+            "hg": "Ek saath khule das board company se ek hi sawaal karein."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/clock",
+          "json": {
+            "minutes": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ops/company"
+        },
+        {
+          "expect": "json",
+          "at": "$.asked",
+          "is": 1,
+          "say": {
+            "en": "The prices were still fresh, and the company was asked again.",
+            "hg": "Daam abhi taaze the, phir bhi company se dobara poochha gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "answers",
+            "rise": 14
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/clock",
+          "json": {
+            "minutes": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 355
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 925
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1780
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ops/company"
+        },
+        {
+          "expect": "json",
+          "at": "$.asked",
+          "is": 2,
+          "say": {
+            "en": "After ten minutes the company should be asked once more, and only once.",
+            "hg": "Das minute ke baad company se ek baar aur poochhna chahiye, aur sirf ek baar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stops-halfway",
+      "hidden": true,
+      "title": {
+        "en": "The company stops in the middle of its answer",
+        "hg": "Company jawab ke beech me ruk jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "halfway"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The company has never given a price, so the board should get 503.",
+            "hg": "Company ne ab tak koi daam nahi diya, isliye board ko 503 milna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "answers"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/clock",
+          "json": {
+            "minutes": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "halfway"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": true
+          },
+          "say": {
+            "en": "The company gave no whole answer. The last known prices should go out, with \"old\": true.",
+            "hg": "Company ne poora jawab nahi diya. Aakhri pata daam jaane chahiye, \"old\": true ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "the-company-is-back",
+      "hidden": true,
+      "title": {
+        "en": "The company comes back with new prices",
+        "hg": "Company naye daam ke saath wapas aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "silent"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 503,
+          "say": {
+            "en": "The company has never given a price, so the board should get 503.",
+            "hg": "Company ne ab tak koi daam nahi diya, isliye board ko 503 milna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "answers"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/clock",
+          "json": {
+            "minutes": 11
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "fails"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 341
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 911
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1766
+              }
+            ],
+            "old": true
+          },
+          "say": {
+            "en": "The company gave no whole answer. The last known prices should go out, with \"old\": true.",
+            "hg": "Company ne poora jawab nahi diya. Aakhri pata daam jaane chahiye, \"old\": true ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/company",
+          "json": {
+            "mode": "answers",
+            "rise": -23
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 318
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 888
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1743
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/prices"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "date": "2026-11-16",
+            "cylinders": [
+              {
+                "size": "5 kg",
+                "rupees": 318
+              },
+              {
+                "size": "14.2 kg",
+                "rupees": 888
+              },
+              {
+                "size": "19 kg",
+                "rupees": 1743
+              }
+            ],
+            "old": false
+          },
+          "say": {
+            "en": "The board should show the company's prices of now, with \"old\": false.",
+            "hg": "Board par company ke abhi ke daam hone chahiye, \"old\": false ke saath."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-token-board-messages",
+    "web-donor-page-mix-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Daam ka board jo atak gaya",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Board do baar kholo aur doosri baar terminal padho. Phir company ko silent karo, ek baar aur kholo, aur khud se poochho: kaun kiska intezaar kar raha hai, aur kab tak?",
+        "Pehle sawaal ke baad app asal me kya rakhta hai: daam, ya koi cheez jisse daam padhe ja sakte hain? Aur app me kaun kabhi kehta hai \"bas, ab bahut ho gaya\"?",
+        "Kisi answer ki body sirf ek baar padhi ja sakti hai. Use sawaal ke saath hi padh lo aur seedhi list rakho. Sawaal ko 300 ms ki limit do jo padhne par bhi lage, kyunki company beech me ruk sakti hai; fail hue sawaal ka raasta pehle se bana hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

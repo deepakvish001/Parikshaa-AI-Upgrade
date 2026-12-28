@@ -1,0 +1,2003 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-token-board-messages",
+  "version": 1,
+  "title": "Nine messages for one plate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "events",
+      "debugging"
+    ],
+    "patterns": [
+      "listener-leak",
+      "bounded-memory"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Slow, stuck and falling over",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do what the counter does: give three tokens, press Ready on the third, and read /ops/messages. Then look at the terminal as you give a dozen more: Node itself has something to say.",
+    "Read /ops after each token you give. One number goes up by one every time and never comes down. What in the app is done once for each token, and would be enough once for the whole day? The other number is slower: what is ever taken away from it?",
+    "Each new token adds one more listener for \"ready\", and every one of them sends a message for whichever token is ready. Listen once, when the program starts; the event already brings the right token. And when a line is added to the activity, drop the oldest beyond fifty."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/tokens.js",
+        "content": {
+          "$file": "start/routes/tokens.js"
+        }
+      },
+      {
+        "path": "messages.js",
+        "content": {
+          "$file": "start/messages.js"
+        }
+      },
+      {
+        "path": "activity.js",
+        "content": {
+          "$file": "start/activity.js"
+        }
+      },
+      {
+        "path": "day.js",
+        "content": {
+          "$file": "start/day.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sms.js",
+        "content": {
+          "$file": "start/sms.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ops.js",
+        "content": {
+          "$file": "start/ops.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "activity.js",
+      "content": {
+        "$file": "reference/activity.js"
+      }
+    },
+    {
+      "path": "messages.js",
+      "content": {
+        "$file": "reference/messages.js"
+      }
+    },
+    {
+      "path": "routes/tokens.js",
+      "content": {
+        "$file": "reference/routes/tokens.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "once-for-each",
+      "why": "Each token listens for one Ready only, so the first plate that is ready uses up the listeners of all who still wait, and they never hear.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/once-for-each/messages.js"
+          }
+        },
+        {
+          "path": "routes/tokens.js",
+          "content": {
+            "$file": "wrong/once-for-each/routes/tokens.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/once-for-each/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clears-the-bus",
+      "why": "Removes every listener for Ready before adding its own, the one that writes the activity too, so \"Token 2 is ready\" is never noted.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/clears-the-bus/messages.js"
+          }
+        },
+        {
+          "path": "routes/tokens.js",
+          "content": {
+            "$file": "wrong/clears-the-bus/routes/tokens.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/clears-the-bus/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-warning",
+      "why": "Each listener now minds its own token and Node's warning is switched off, but a listener for every token of the day still stays.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/quiet-warning/messages.js"
+          }
+        },
+        {
+          "path": "routes/tokens.js",
+          "content": {
+            "$file": "wrong/quiet-warning/routes/tokens.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/quiet-warning/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trims-the-answer",
+      "why": "Only the lines that are sent out are cut to fifty; the list in memory goes on growing.",
+      "files": [
+        {
+          "path": "activity.js",
+          "content": {
+            "$file": "wrong/trims-the-answer/activity.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "token-nine",
+      "hidden": false,
+      "title": {
+        "en": "Nine tokens, and the ninth is ready",
+        "hg": "Nau token, aur nauva ready hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Asha Yadav",
+            "phone": "9000000001",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Bhola Prajapati",
+            "phone": "9000000002",
+            "plates": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Chanda Solanki",
+            "phone": "9000000003",
+            "plates": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Dinesh Rawal",
+            "phone": "9000000004",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Ekta Joshi",
+            "phone": "9000000005",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Firoz Mansuri",
+            "phone": "9000000006",
+            "plates": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Gauri Patidar",
+            "phone": "9000000007",
+            "plates": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Hemant Verma",
+            "phone": "9000000008",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Indu Bai",
+            "phone": "9000000009",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 9
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/9/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "ready"
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000009"
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "When a token becomes ready, its phone should get exactly one message, and it got another number of them.",
+            "hg": "Token ready hone par uske phone ko theek ek message jaana chahiye, par ginti kuch aur nikli."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].text",
+          "has": "Token 9"
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000004"
+        },
+        {
+          "expect": "json",
+          "count": 0,
+          "say": {
+            "en": "A phone got a message though its own token is not ready.",
+            "hg": "Ek phone ko message gaya jabki uska apna token ready nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-tokens-road",
+      "hidden": false,
+      "title": {
+        "en": "One token from the counter to the plate",
+        "hg": "Ek token, counter se plate tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Asha Yadav",
+            "phone": "9000000001",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 1,
+            "name": "Asha Yadav",
+            "plates": 2,
+            "state": "cooking"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/collected"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000001"
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "When a token becomes ready, its phone should get exactly one message, and it got another number of them.",
+            "hg": "Token ready hone par uske phone ko theek ek message jaana chahiye, par ginti kuch aur nikli."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].text",
+          "has": "2 plates"
+        },
+        {
+          "do": "request",
+          "path": "/api/tokens"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": 1,
+              "name": "Asha Yadav",
+              "plates": 2,
+              "state": "ready"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/collected"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/tokens"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].text",
+          "is": [
+            "Token 1 was collected",
+            "Token 1 is ready",
+            "Token 1 was given to Asha Yadav"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-full-day",
+      "hidden": false,
+      "title": {
+        "en": "Twenty tokens given, cooked and collected",
+        "hg": "Bees token diye, pakaye aur uthaye gaye"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Asha Yadav",
+                "phone": "9000000001",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Bhola Prajapati",
+                "phone": "9000000002",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Chanda Solanki",
+                "phone": "9000000003",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Dinesh Rawal",
+                "phone": "9000000004",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Ekta Joshi",
+                "phone": "9000000005",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Firoz Mansuri",
+                "phone": "9000000006",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Gauri Patidar",
+                "phone": "9000000007",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Hemant Verma",
+                "phone": "9000000008",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Indu Bai",
+                "phone": "9000000009",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Jagdish Malviya",
+                "phone": "9000000010",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Kanta Dabi",
+                "phone": "9000000011",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Lokesh Sen",
+                "phone": "9000000012",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Mamta Goswami",
+                "phone": "9000000013",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Nandu Kewat",
+                "phone": "9000000014",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Omvati Pal",
+                "phone": "9000000015",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Pankaj Bairagi",
+                "phone": "9000000016",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Rukmini Soni",
+                "phone": "9000000017",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Suresh Nagar",
+                "phone": "9000000018",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Tulsi Bhil",
+                "phone": "9000000019",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Uma Chouhan",
+                "phone": "9000000020",
+                "plates": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens/1/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/2/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/3/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/4/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/5/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/6/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/7/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/8/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/9/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/10/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/11/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/12/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/13/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/14/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/15/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/16/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/17/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/18/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/19/ready"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/20/ready"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens/1/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/2/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/3/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/4/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/5/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/6/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/7/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/8/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/9/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/10/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/11/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/12/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/13/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/14/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/15/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/16/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/17/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/18/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/19/collected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens/20/collected"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/ops"
+        },
+        {
+          "expect": "json",
+          "at": "$.listeners",
+          "max": 10,
+          "say": {
+            "en": "The day brought more tokens, and `listeners` in /ops rose above 10.",
+            "hg": "Din me token badhe, aur /ops me `listeners` 10 se upar chala gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.activity",
+          "max": 50,
+          "say": {
+            "en": "The app holds more than 50 lines of activity in memory (`activity` in /ops).",
+            "hg": "App ne memory me activity ki 50 se zyada lines rakhi hain (/ops me `activity`)."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "count": 20
+        },
+        {
+          "expect": "json",
+          "at": "$[0].text",
+          "has": "was collected"
+        },
+        {
+          "do": "request",
+          "path": "/api/tokens"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "those-who-wait",
+      "hidden": true,
+      "title": {
+        "en": "The third is ready first; the others wait",
+        "hg": "Teesra pehle ready hota hai; baaki intezaar karte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Kanta Dabi",
+            "phone": "9000000031",
+            "plates": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Lokesh Sen",
+            "phone": "9000000032",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Mamta Goswami",
+            "phone": "9000000033",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/3/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/3/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000033"
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "When a token becomes ready, its phone should get exactly one message, and it got another number of them.",
+            "hg": "Token ready hone par uske phone ko theek ek message jaana chahiye, par ginti kuch aur nikli."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000031"
+        },
+        {
+          "expect": "json",
+          "count": 0,
+          "say": {
+            "en": "A phone got a message though its own token is not ready.",
+            "hg": "Ek phone ko message gaya jabki uska apna token ready nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Nandu Kewat",
+            "phone": "9000000034",
+            "plates": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages?to=9000000031"
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "This token waited while others were ready, and then its phone got no message, or more than one.",
+            "hg": "Ye token doosron ke ready hone tak ruka raha, aur phir uske phone ko message mila hi nahi, ya ek se zyada mile."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].text",
+          "has": "Token 1:"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/4/ready"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/2/ready"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "9000000033",
+            "9000000031",
+            "9000000034",
+            "9000000032"
+          ],
+          "say": {
+            "en": "Four tokens became ready. Their four phones should have got one message each, in that order.",
+            "hg": "Chaar token ready hue. Chaaron phones ko usi order me ek-ek message milna chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-activity",
+      "hidden": true,
+      "title": {
+        "en": "What the activity says of two tokens",
+        "hg": "Do token ke baare me activity kya kehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Kanta Dabi",
+            "phone": "9000000041",
+            "plates": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Lokesh Sen",
+            "phone": "9000000042",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/2/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Mamta Goswami",
+            "phone": "9000000043",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/2/collected"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].text",
+          "is": [
+            "Token 2 was collected",
+            "Token 1 is ready",
+            "Token 3 was given to Mamta Goswami",
+            "Token 2 is ready",
+            "Token 2 was given to Lokesh Sen",
+            "Token 1 was given to Kanta Dabi"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ops"
+        },
+        {
+          "expect": "json",
+          "at": "$.listeners",
+          "max": 10,
+          "say": {
+            "en": "The day brought more tokens, and `listeners` in /ops rose above 10.",
+            "hg": "Din me token badhe, aur /ops me `listeners` 10 se upar chala gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-given",
+      "hidden": true,
+      "title": {
+        "en": "Sixty tokens, and none is ready yet",
+        "hg": "Saath token, aur ek bhi abhi ready nahi"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Asha Yadav",
+                "phone": "9000000001",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Bhola Prajapati",
+                "phone": "9000000002",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Chanda Solanki",
+                "phone": "9000000003",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Dinesh Rawal",
+                "phone": "9000000004",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Ekta Joshi",
+                "phone": "9000000005",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Firoz Mansuri",
+                "phone": "9000000006",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Gauri Patidar",
+                "phone": "9000000007",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Hemant Verma",
+                "phone": "9000000008",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Indu Bai",
+                "phone": "9000000009",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Jagdish Malviya",
+                "phone": "9000000010",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Kanta Dabi",
+                "phone": "9000000011",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Lokesh Sen",
+                "phone": "9000000012",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Mamta Goswami",
+                "phone": "9000000013",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Nandu Kewat",
+                "phone": "9000000014",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Omvati Pal",
+                "phone": "9000000015",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Pankaj Bairagi",
+                "phone": "9000000016",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Rukmini Soni",
+                "phone": "9000000017",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Suresh Nagar",
+                "phone": "9000000018",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Tulsi Bhil",
+                "phone": "9000000019",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Uma Chouhan",
+                "phone": "9000000020",
+                "plates": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Asha Yadav",
+                "phone": "9000000021",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Bhola Prajapati",
+                "phone": "9000000022",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Chanda Solanki",
+                "phone": "9000000023",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Dinesh Rawal",
+                "phone": "9000000024",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Ekta Joshi",
+                "phone": "9000000025",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Firoz Mansuri",
+                "phone": "9000000026",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Gauri Patidar",
+                "phone": "9000000027",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Hemant Verma",
+                "phone": "9000000028",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Indu Bai",
+                "phone": "9000000029",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Jagdish Malviya",
+                "phone": "9000000030",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Kanta Dabi",
+                "phone": "9000000031",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Lokesh Sen",
+                "phone": "9000000032",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Mamta Goswami",
+                "phone": "9000000033",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Nandu Kewat",
+                "phone": "9000000034",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Omvati Pal",
+                "phone": "9000000035",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Pankaj Bairagi",
+                "phone": "9000000036",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Rukmini Soni",
+                "phone": "9000000037",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Suresh Nagar",
+                "phone": "9000000038",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Tulsi Bhil",
+                "phone": "9000000039",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Uma Chouhan",
+                "phone": "9000000040",
+                "plates": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Asha Yadav",
+                "phone": "9000000041",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Bhola Prajapati",
+                "phone": "9000000042",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Chanda Solanki",
+                "phone": "9000000043",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Dinesh Rawal",
+                "phone": "9000000044",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Ekta Joshi",
+                "phone": "9000000045",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Firoz Mansuri",
+                "phone": "9000000046",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Gauri Patidar",
+                "phone": "9000000047",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Hemant Verma",
+                "phone": "9000000048",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Indu Bai",
+                "phone": "9000000049",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Jagdish Malviya",
+                "phone": "9000000050",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Kanta Dabi",
+                "phone": "9000000051",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Lokesh Sen",
+                "phone": "9000000052",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Mamta Goswami",
+                "phone": "9000000053",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Nandu Kewat",
+                "phone": "9000000054",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Omvati Pal",
+                "phone": "9000000055",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Pankaj Bairagi",
+                "phone": "9000000056",
+                "plates": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Rukmini Soni",
+                "phone": "9000000057",
+                "plates": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Suresh Nagar",
+                "phone": "9000000058",
+                "plates": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Tulsi Bhil",
+                "phone": "9000000059",
+                "plates": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/tokens",
+              "json": {
+                "name": "Uma Chouhan",
+                "phone": "9000000060",
+                "plates": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/ops"
+        },
+        {
+          "expect": "json",
+          "at": "$.listeners",
+          "max": 10,
+          "say": {
+            "en": "The day brought more tokens, and `listeners` in /ops rose above 10.",
+            "hg": "Din me token badhe, aur /ops me `listeners` 10 se upar chala gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.activity",
+          "max": 50,
+          "say": {
+            "en": "The app holds more than 50 lines of activity in memory (`activity` in /ops).",
+            "hg": "App ne memory me activity ki 50 se zyada lines rakhi hain (/ops me `activity`)."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "count": 20
+        },
+        {
+          "do": "request",
+          "path": "/api/tokens"
+        },
+        {
+          "expect": "json",
+          "count": 60
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/57/ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].text",
+          "is": "Token 57 is ready"
+        }
+      ]
+    },
+    {
+      "id": "not-a-token",
+      "hidden": true,
+      "title": {
+        "en": "Wrong names, phones and plates",
+        "hg": "Galat naam, phone aur plates"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "  ",
+            "phone": "9000000001",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Asha",
+            "phone": "12345",
+            "plates": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Asha",
+            "phone": "9000000001",
+            "plates": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens/1/ready"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tokens",
+          "json": {
+            "name": "Ekta Joshi",
+            "phone": "9000000005",
+            "plates": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/activity"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/ops/messages"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-kitchen-order-sheet",
+    "web-homestay-agent-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek plate ke nau message",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wahi karo jo counter karta hai: teen token do, teesre par Ready dabao, aur /ops/messages padho. Phir ek darjan aur do aur terminal dekho: Node khud kuch kehta hai.",
+        "Har token dene ke baad /ops padho. Ek number har baar ek badhta hai aur kabhi neeche nahi aata. App me aisa kya hai jo har token par hota hai, jabki poore din me ek baar kaafi hota? Doosra number dheere badhta hai: usme se kabhi kuch hatta hai kya?",
+        "Har naya token \"ready\" ke liye ek aur listener jodta hai, aur unme se har ek us token ka message bhejta hai jo abhi ready hua. Program shuru hote waqt ek hi baar suno; event sahi token saath laata hi hai. Aur activity me line jodte waqt pachaas ke baad wali sabse purani line hata do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
