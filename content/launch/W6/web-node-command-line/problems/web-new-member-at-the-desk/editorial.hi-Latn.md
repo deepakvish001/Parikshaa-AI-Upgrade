@@ -24,7 +24,7 @@ const { value, done } = await lines.next();
 
 **4. Do outputs.** Clerk ko screen par dono dikhte hain. Par `>> cards.txt` sirf standard output leta hai, isliye wahan sirf card ho.
 
-**5. Haan ek faisla hai.** Ye poochho ki jawab `y` **hai** ya nahi, ye nahi ki wo `n` se alag hai. Khaali line ke liye surakshit jawab nahi hai.
+**5. Haan ek faisla hai.** Ye poochho ki jawab `y` **hai** ya nahi, ye nahi ki wo `n` se alag hai. Khaali line ko "nahi" maanna hi surakshit hai.
 
 ## Aam galtiyan
 
