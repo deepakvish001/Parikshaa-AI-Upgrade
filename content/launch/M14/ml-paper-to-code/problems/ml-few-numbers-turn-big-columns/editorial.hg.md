@@ -32,7 +32,7 @@ V (3, 4) hai aur m 10, isliye W (6, 8) hai, pehle output mein ek zyada: loss 0.5
 
 V = (3, 4) ki lambai 5 hai, m = 10, isliye W = (6, 8). Target (5, 8) aur input 1 ke saath W ka gradient (1, 0) hai. (0.6, 0.8) ki taraf uske hisse ka size 0.6 hai, yahi m ka gradient hai. Frozen mein V ko (1, 0) guna 10 / 5 = (2, 0) milta hai. Full mein pehle (0.36, 0.48) hatta hai: (0.64, -0.48) guna 2 = (1.28, -0.96).
 
-**Kyun ye example?** Full gradient V se right angle par hai: 3 guna 1.28 minus 4 guna 0.96 zero hai. Ye check har size par chalta hai.
+**Kyun ye example?** Full gradient V se right angle par hai: 3 guna 1.28 minus 4 guna 0.96 barabar 0 hai. Ye check har size par chalta hai.
 
 ### Brute force
 

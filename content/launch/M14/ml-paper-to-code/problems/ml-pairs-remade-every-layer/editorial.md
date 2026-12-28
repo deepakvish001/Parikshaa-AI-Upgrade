@@ -35,7 +35,7 @@ Costs of guesses 0, 1, 2 for object A are 1, 2, 9 and for object B 1, 6, 8. B al
 
 ### Brute force
 
-Try every way to hand out the guesses. With 100 guesses and 30 objects there are more ways than atoms in the universe.
+Try every way to hand out the guesses. With 100 guesses and 30 objects there are about 8 · 10^57 ways.
 
 ### Optimal
 

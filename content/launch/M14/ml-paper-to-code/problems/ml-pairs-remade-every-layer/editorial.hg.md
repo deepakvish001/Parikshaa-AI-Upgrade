@@ -35,7 +35,7 @@ Guesses 0, 1, 2 ki cost object A ke liye 1, 2, 9 hai aur object B ke liye 1, 6, 
 
 ### Brute force
 
-Guesses baantne ka har tareeka aazmao. 100 guesses aur 30 objects ke saath tareeke universe ke atoms se zyada hain.
+Guesses baantne ka har tareeka aazmao. 100 guesses aur 30 objects ke saath lagbhag 8 · 10^57 tareeke hain.
 
 ### Optimal
 
