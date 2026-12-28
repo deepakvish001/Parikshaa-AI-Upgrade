@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-warn-now-or-ask-first",
+  "version": 1,
+  "title": "Warn now, or pay to know more?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2110,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-theory",
+      "bayes-rule"
+    ],
+    "patterns": [
+      "dynamic-programming",
+      "value-of-information"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the value of information in statistical decision theory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line with `S`, `A` and `m`; the `S` values of `prior` in percent; `A` lines with `S` costs each; then for every test a line with its price and its number of readings `O`, and `S` lines with `O` chances in percent.",
+  "output_format": "For every case one line: `now`, `listed` and `stepwise` in rupees, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 8, 1 ≤ A ≤ 8, 0 ≤ m ≤ 6`\n- `1 ≤ O ≤ 3` for every test\n- `0 ≤ cost, price ≤ 1000000`, whole numbers\n- Chances are whole percents; `prior` and every row of a table add up to 100",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no test all three numbers are the same.",
+    "ties": "Only the expected bills are asked, so it does not matter which of several equally good plans is used.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-one-test.py"
+      },
+      "expect": "WA",
+      "why": "Compares acting now with a single test followed by an action, and never sees that a second test may pay off after some readings only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stepwise-same-as-list.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that choosing the next test after a reading cannot beat a list made in advance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-price-on-every-branch.py"
+      },
+      "expect": "WA",
+      "why": "Adds the whole price of a later test on every branch, although it is paid only when that branch happens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-acts-for-the-likeliest-state.py"
+      },
+      "expect": "WA",
+      "why": "Picks the best action for the most likely state, so a rare but very costly storm is ignored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 1\n80 20\n0 100\n30 30\n4 2\n90 10\n20 80\n2 2 0\n50 50\n0 100\n30 30\n",
+          "expected": "20.000000 15.200000 15.200000\n30.000000 30.000000 30.000000\n",
+          "explanation": "Case 1: doing nothing costs 0.2 * 100 = 20. With the test, reading 1 leaves 4 (do nothing) and reading 2 leaves 7.2 (warn), so the bill is 4 + 7.2 + 4 = 15.2. Case 2 has no test."
+        },
+        {
+          "input": "1\n2 2 2\n80 20\n0 100\n30 30\n4 2\n90 10\n20 80\n1 2\n70 30\n10 90\n",
+          "expected": "20.000000 15.200000 13.320000\n",
+          "explanation": "Start with the cheap test for 1. Its first reading leaves 2, so act. After its second reading, which has chance 0.42, the dear test for 4 brings 12.6 down to 8.64 + 1.68. The bill is 1 + 2 + 10.32. Any list made in advance costs at least 15.2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n100\n7\n0 1\n100\n",
+          "note": "one state, one action, nothing to learn"
+        },
+        {
+          "input": "1\n2 2 1\n50 50\n0 10\n10 0\n0 2\n100 0\n0 100\n",
+          "note": "a perfect free test"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n99 1\n0 1000000\n1000000 0\n1000000 2\n100 0\n0 100\n",
+          "note": "the largest costs and prices"
+        },
+        {
+          "input": "1\n2 2 6\n40 60\n0 90\n80 0\n0 3\n20 30 50\n20 30 50\n0 3\n20 30 50\n20 30 50\n0 3\n20 30 50\n20 30 50\n0 3\n20 30 50\n20 30 50\n0 3\n20 30 50\n20 30 50\n0 3\n20 30 50\n20 30 50\n",
+          "note": "six tests of three readings, all free, none says anything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n25 25 25 25\n0 100 100 0\n100 0 0 100\n5 2\n100 0\n100 0\n0 100\n0 100\n6 2\n100 0\n0 100\n100 0\n0 100\n",
+          "note": "two tests that say nothing alone and everything together"
+        },
+        {
+          "input": "1\n3 2 2\n70 0 30\n0 500 60\n20 0 20\n2 3\n100 0 0\n0 0 100\n50 50 0\n3 2\n0 100\n0 100\n100 0\n",
+          "note": "a state with chance 0 and readings that never happen"
+        },
+        {
+          "input": "1\n2 2 2\n60 40\n0 50\n25 5\n0 2\n60 40\n40 60\n9 2\n50 50\n50 50\n",
+          "note": "a free test never hurts, a useless dear one is not taken"
+        },
+        {
+          "input": "1\n3 3 1\n20 30 50\n1 2 3\n4 5 6\n9 9 9\n1 3\n100 0 0\n0 100 0\n0 0 100\n",
+          "note": "one action is best in every state: no test is worth a rupee"
+        },
+        {
+          "input": "1\n2 2 2\n99 1\n0 900000\n5000 5000\n300 2\n95 5\n5 95\n1000 2\n100 0\n10 90\n",
+          "note": "a rare storm that costs a fortune"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          3,
+          "zeros"
+        ],
+        [
+          14,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          2,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          8,
+          6,
+          "full"
+        ],
+        [
+          22,
+          60,
+          5,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          8,
+          6,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose some readings are already on the table. What must you remember about them to decide well from here on? Does their order matter?",
+    "Keep, for every state, prior times the chances of the readings seen. Do not divide: the sum of these numbers is the chance of being in this situation at all, so costs weighted by them can simply be added.",
+    "For each test there are `O + 1` situations: not taken, or one of its readings. That gives a small table. Start with the cost of acting in every cell, then let cells with fewer tests taken look at the cells one test further, plus the price times the chance of being there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m! * O^m * A S)",
+      "space": "O(m S)",
+      "summary": "Follow every plan as a tree: at each point compare acting with paying for each unused test, using the true chances after each reading; for the lists, try every subset."
+    },
+    {
+      "name": "optimal",
+      "time": "O((O + 1)^m (A S + m^2))",
+      "space": "O((O + 1)^m S)",
+      "summary": "One cell for every set of readings seen, holding prior times their chances without dividing; fill in the cost of acting everywhere, then let each cell take the cheapest next test, looking at cells one test further."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Expected cost against the chance of a storm: one line for each of two actions. The chance moves to the right. The two readings of a test throw it to two new places, and a string between them shows the average cost after the test.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"choice","label":{"en":"Price of the test","hi-Latn":"Test ka price"},"values":["2","6","14"],"start":1}],"marks":[{"type":"line","points":[[0,0],[0.45,45]],"tone":"second"},{"type":"line","points":[[0,30],[1,30]],"tone":"third"},{"type":"line","points":[[0.01339,1.339],[0.3036,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.01339,1.339],[0.3036,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.07143,7.071,0.07143,9.071]],"tone":"bad"},{"type":"dots","points":[[0.07143,7.143]],"tone":"main","big":true},{"type":"dots","points":[[0.07143,9.071]],"tone":"bad","shape":"cross","big":true},{"type":"words","at":[0.33,42],"text":{"en":"do nothing","hi-Latn":"kuch nahi"},"tone":"second"},{"type":"words","at":[0.85,32],"text":{"en":"warn","hi-Latn":"warning"},"tone":"third"},{"type":"line","points":[[0.02857,2.857],[0.4857,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.02857,2.857],[0.4857,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.1429,9.643,0.1429,11.64]],"tone":"bad"},{"type":"dots","points":[[0.1429,14.29]],"tone":"main","big":true},{"type":"dots","points":[[0.1429,11.64]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.04592,4.592],[0.6071,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.04592,4.592],[0.6071,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.2143,12.21,0.2143,14.21]],"tone":"bad"},{"type":"dots","points":[[0.2143,21.43]],"tone":"main","big":true},{"type":"dots","points":[[0.2143,14.21]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.06593,6.593],[0.6939,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.06593,6.593],[0.6939,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.2857,14.79,0.2857,16.79]],"tone":"bad"},{"type":"dots","points":[[0.2857,28.57]],"tone":"main","big":true},{"type":"dots","points":[[0.2857,16.79]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.08929,8.929],[0.7589,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.08929,8.929],[0.7589,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.3571,17.36,0.3571,19.36]],"tone":"bad"},{"type":"dots","points":[[0.3571,30]],"tone":"main","big":true},{"type":"dots","points":[[0.3571,19.36]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.1169,11.69],[0.8095,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1169,11.69],[0.8095,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.4286,19.93,0.4286,21.93]],"tone":"bad"},{"type":"dots","points":[[0.4286,30]],"tone":"main","big":true},{"type":"dots","points":[[0.4286,21.93]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.15,15],[0.85,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.15,15],[0.85,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.5,22.5,0.5,24.5]],"tone":"bad"},{"type":"dots","points":[[0.5,30]],"tone":"main","big":true},{"type":"dots","points":[[0.5,24.5]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.1905,19.05],[0.8831,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1905,19.05],[0.8831,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.5714,25.07,0.5714,27.07]],"tone":"bad"},{"type":"dots","points":[[0.5714,30]],"tone":"main","big":true},{"type":"dots","points":[[0.5714,27.07]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.2411,24.11],[0.9107,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2411,24.11],[0.9107,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.6429,27.64,0.6429,29.64]],"tone":"bad"},{"type":"dots","points":[[0.6429,30]],"tone":"main","big":true},{"type":"dots","points":[[0.6429,29.64]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.3061,30],[0.9341,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3061,30],[0.9341,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.7143,30,0.7143,32]],"tone":"bad"},{"type":"dots","points":[[0.7143,30]],"tone":"main","big":true},{"type":"dots","points":[[0.7143,32]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.3929,30],[0.9541,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3929,30],[0.9541,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.7857,30,0.7857,32]],"tone":"bad"},{"type":"dots","points":[[0.7857,30]],"tone":"main","big":true},{"type":"dots","points":[[0.7857,32]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.5143,30],[0.9714,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5143,30],[0.9714,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.8571,30,0.8571,32]],"tone":"bad"},{"type":"dots","points":[[0.8571,30]],"tone":"main","big":true},{"type":"dots","points":[[0.8571,32]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0.6964,30],[0.9866,30]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6964,30],[0.9866,30]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.9286,30,0.9286,32]],"tone":"bad"},{"type":"dots","points":[[0.9286,30]],"tone":"main","big":true},{"type":"dots","points":[[0.9286,32]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.07143,7.071,0.07143,13.07]],"tone":"bad"},{"type":"dots","points":[[0.07143,13.07]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.1429,9.643,0.1429,15.64]],"tone":"bad"},{"type":"dots","points":[[0.1429,15.64]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.2143,12.21,0.2143,18.21]],"tone":"bad"},{"type":"dots","points":[[0.2143,18.21]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.2857,14.79,0.2857,20.79]],"tone":"bad"},{"type":"dots","points":[[0.2857,20.79]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.3571,17.36,0.3571,23.36]],"tone":"bad"},{"type":"dots","points":[[0.3571,23.36]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.4286,19.93,0.4286,25.93]],"tone":"bad"},{"type":"dots","points":[[0.4286,25.93]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,22.5,0.5,28.5]],"tone":"bad"},{"type":"dots","points":[[0.5,28.5]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.5714,25.07,0.5714,31.07]],"tone":"bad"},{"type":"dots","points":[[0.5714,31.07]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.6429,27.64,0.6429,33.64]],"tone":"bad"},{"type":"dots","points":[[0.6429,33.64]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.7143,30,0.7143,36]],"tone":"bad"},{"type":"dots","points":[[0.7143,36]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.7857,30,0.7857,36]],"tone":"bad"},{"type":"dots","points":[[0.7857,36]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.8571,30,0.8571,36]],"tone":"bad"},{"type":"dots","points":[[0.8571,36]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.9286,30,0.9286,36]],"tone":"bad"},{"type":"dots","points":[[0.9286,36]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.07143,7.071,0.07143,21.07]],"tone":"bad"},{"type":"dots","points":[[0.07143,21.07]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.1429,9.643,0.1429,23.64]],"tone":"bad"},{"type":"dots","points":[[0.1429,23.64]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.2143,12.21,0.2143,26.21]],"tone":"bad"},{"type":"dots","points":[[0.2143,26.21]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.2857,14.79,0.2857,28.79]],"tone":"bad"},{"type":"dots","points":[[0.2857,28.79]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.3571,17.36,0.3571,31.36]],"tone":"bad"},{"type":"dots","points":[[0.3571,31.36]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.4286,19.93,0.4286,33.93]],"tone":"bad"},{"type":"dots","points":[[0.4286,33.93]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,22.5,0.5,36.5]],"tone":"bad"},{"type":"dots","points":[[0.5,36.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.5714,25.07,0.5714,39.07]],"tone":"bad"},{"type":"dots","points":[[0.5714,39.07]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.6429,27.64,0.6429,41.64]],"tone":"bad"},{"type":"dots","points":[[0.6429,41.64]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.7143,30,0.7143,44]],"tone":"bad"},{"type":"dots","points":[[0.7143,44]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.7857,30,0.7857,44]],"tone":"bad"},{"type":"dots","points":[[0.7857,44]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.8571,30,0.8571,44]],"tone":"bad"},{"type":"dots","points":[[0.8571,44]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.9286,30,0.9286,44]],"tone":"bad"},{"type":"dots","points":[[0.9286,44]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Storm chance 0.07. Acting now costs 7.1. After the test 7.1, plus its price 2: 9.1. Act now.","hi-Latn":"Storm ka chance 0.07. Abhi action ki cost 7.1. Test ke baad 7.1, plus price 2: 9.1. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"7.1","tone":"main"},{"label":"test, then act","value":"9.1","tone":"bad"},{"label":"if it says storm","value":"0.30"},{"label":"if it says calm","value":"0.01"}]},{"caption":{"en":"Storm chance 0.14. Acting now costs 14.3. After the test 9.6, plus its price 2: 11.6. The test pays.","hi-Latn":"Storm ka chance 0.14. Abhi action ki cost 14.3. Test ke baad 9.6, plus price 2: 11.6. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,9,10,11,12,13,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"14.3","tone":"main"},{"label":"test, then act","value":"11.6","tone":"good"},{"label":"if it says storm","value":"0.49"},{"label":"if it says calm","value":"0.03"}]},{"caption":{"en":"Storm chance 0.21. Acting now costs 21.4. After the test 12.2, plus its price 2: 14.2. The test pays.","hi-Latn":"Storm ka chance 0.21. Abhi action ki cost 21.4. Test ke baad 12.2, plus price 2: 14.2. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,14,15,16,17,18,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"21.4","tone":"main"},{"label":"test, then act","value":"14.2","tone":"good"},{"label":"if it says storm","value":"0.61"},{"label":"if it says calm","value":"0.05"}]},{"caption":{"en":"Storm chance 0.29. Acting now costs 28.6. After the test 14.8, plus its price 2: 16.8. The test pays.","hi-Latn":"Storm ka chance 0.29. Abhi action ki cost 28.6. Test ke baad 14.8, plus price 2: 16.8. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,19,20,21,22,23,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"28.6","tone":"main"},{"label":"test, then act","value":"16.8","tone":"good"},{"label":"if it says storm","value":"0.69"},{"label":"if it says calm","value":"0.07"}]},{"caption":{"en":"Storm chance 0.36. Acting now costs 30.0. After the test 17.4, plus its price 2: 19.4. The test pays.","hi-Latn":"Storm ka chance 0.36. Abhi action ki cost 30.0. Test ke baad 17.4, plus price 2: 19.4. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,24,25,26,27,28,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"19.4","tone":"good"},{"label":"if it says storm","value":"0.76"},{"label":"if it says calm","value":"0.09"}]},{"caption":{"en":"Storm chance 0.43. Acting now costs 30.0. After the test 19.9, plus its price 2: 21.9. The test pays.","hi-Latn":"Storm ka chance 0.43. Abhi action ki cost 30.0. Test ke baad 19.9, plus price 2: 21.9. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,29,30,31,32,33,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"21.9","tone":"good"},{"label":"if it says storm","value":"0.81"},{"label":"if it says calm","value":"0.12"}]},{"caption":{"en":"Storm chance 0.50. Acting now costs 30.0. After the test 22.5, plus its price 2: 24.5. The test pays.","hi-Latn":"Storm ka chance 0.50. Abhi action ki cost 30.0. Test ke baad 22.5, plus price 2: 24.5. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,34,35,36,37,38,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"24.5","tone":"good"},{"label":"if it says storm","value":"0.85"},{"label":"if it says calm","value":"0.15"}]},{"caption":{"en":"Storm chance 0.57. Acting now costs 30.0. After the test 25.1, plus its price 2: 27.1. The test pays.","hi-Latn":"Storm ka chance 0.57. Abhi action ki cost 30.0. Test ke baad 25.1, plus price 2: 27.1. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,39,40,41,42,43,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"27.1","tone":"good"},{"label":"if it says storm","value":"0.88"},{"label":"if it says calm","value":"0.19"}]},{"caption":{"en":"Storm chance 0.64. Acting now costs 30.0. After the test 27.6, plus its price 2: 29.6. The test pays.","hi-Latn":"Storm ka chance 0.64. Abhi action ki cost 30.0. Test ke baad 27.6, plus price 2: 29.6. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,44,45,46,47,48,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"29.6","tone":"good"},{"label":"if it says storm","value":"0.91"},{"label":"if it says calm","value":"0.24"}]},{"caption":{"en":"Storm chance 0.71. Acting now costs 30.0. After the test 30.0, plus its price 2: 32.0. Act now.","hi-Latn":"Storm ka chance 0.71. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 2: 32.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,49,50,51,52,53,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"32.0","tone":"bad"},{"label":"if it says storm","value":"0.93"},{"label":"if it says calm","value":"0.31"}]},{"caption":{"en":"Storm chance 0.79. Acting now costs 30.0. After the test 30.0, plus its price 2: 32.0. Act now.","hi-Latn":"Storm ka chance 0.79. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 2: 32.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,54,55,56,57,58,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"32.0","tone":"bad"},{"label":"if it says storm","value":"0.95"},{"label":"if it says calm","value":"0.39"}]},{"caption":{"en":"Storm chance 0.86. Acting now costs 30.0. After the test 30.0, plus its price 2: 32.0. Act now.","hi-Latn":"Storm ka chance 0.86. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 2: 32.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,59,60,61,62,63,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"32.0","tone":"bad"},{"label":"if it says storm","value":"0.97"},{"label":"if it says calm","value":"0.51"}]},{"caption":{"en":"Storm chance 0.93. Acting now costs 30.0. After the test 30.0, plus its price 2: 32.0. Act now.","hi-Latn":"Storm ka chance 0.93. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 2: 32.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,64,65,66,67,68,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"32.0","tone":"bad"},{"label":"if it says storm","value":"0.99"},{"label":"if it says calm","value":"0.70"}]}]},{"frames":[{"caption":{"en":"Storm chance 0.07. Acting now costs 7.1. After the test 7.1, plus its price 6: 13.1. Act now.","hi-Latn":"Storm ka chance 0.07. Abhi action ki cost 7.1. Test ke baad 7.1, plus price 6: 13.1. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,2,3,69,5,70,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"7.1","tone":"main"},{"label":"test, then act","value":"13.1","tone":"bad"},{"label":"if it says storm","value":"0.30"},{"label":"if it says calm","value":"0.01"}]},{"caption":{"en":"Storm chance 0.14. Acting now costs 14.3. After the test 9.6, plus its price 6: 15.6. Act now.","hi-Latn":"Storm ka chance 0.14. Abhi action ki cost 14.3. Test ke baad 9.6, plus price 6: 15.6. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,9,10,71,12,72,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"14.3","tone":"main"},{"label":"test, then act","value":"15.6","tone":"bad"},{"label":"if it says storm","value":"0.49"},{"label":"if it says calm","value":"0.03"}]},{"caption":{"en":"Storm chance 0.21. Acting now costs 21.4. After the test 12.2, plus its price 6: 18.2. The test pays.","hi-Latn":"Storm ka chance 0.21. Abhi action ki cost 21.4. Test ke baad 12.2, plus price 6: 18.2. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,14,15,73,17,74,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"21.4","tone":"main"},{"label":"test, then act","value":"18.2","tone":"good"},{"label":"if it says storm","value":"0.61"},{"label":"if it says calm","value":"0.05"}]},{"caption":{"en":"Storm chance 0.29. Acting now costs 28.6. After the test 14.8, plus its price 6: 20.8. The test pays.","hi-Latn":"Storm ka chance 0.29. Abhi action ki cost 28.6. Test ke baad 14.8, plus price 6: 20.8. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,19,20,75,22,76,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"28.6","tone":"main"},{"label":"test, then act","value":"20.8","tone":"good"},{"label":"if it says storm","value":"0.69"},{"label":"if it says calm","value":"0.07"}]},{"caption":{"en":"Storm chance 0.36. Acting now costs 30.0. After the test 17.4, plus its price 6: 23.4. The test pays.","hi-Latn":"Storm ka chance 0.36. Abhi action ki cost 30.0. Test ke baad 17.4, plus price 6: 23.4. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,24,25,77,27,78,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"23.4","tone":"good"},{"label":"if it says storm","value":"0.76"},{"label":"if it says calm","value":"0.09"}]},{"caption":{"en":"Storm chance 0.43. Acting now costs 30.0. After the test 19.9, plus its price 6: 25.9. The test pays.","hi-Latn":"Storm ka chance 0.43. Abhi action ki cost 30.0. Test ke baad 19.9, plus price 6: 25.9. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,29,30,79,32,80,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"25.9","tone":"good"},{"label":"if it says storm","value":"0.81"},{"label":"if it says calm","value":"0.12"}]},{"caption":{"en":"Storm chance 0.50. Acting now costs 30.0. After the test 22.5, plus its price 6: 28.5. The test pays.","hi-Latn":"Storm ka chance 0.50. Abhi action ki cost 30.0. Test ke baad 22.5, plus price 6: 28.5. Test faayde ka hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,34,35,81,37,82,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"28.5","tone":"good"},{"label":"if it says storm","value":"0.85"},{"label":"if it says calm","value":"0.15"}]},{"caption":{"en":"Storm chance 0.57. Acting now costs 30.0. After the test 25.1, plus its price 6: 31.1. Act now.","hi-Latn":"Storm ka chance 0.57. Abhi action ki cost 30.0. Test ke baad 25.1, plus price 6: 31.1. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,39,40,83,42,84,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"31.1","tone":"bad"},{"label":"if it says storm","value":"0.88"},{"label":"if it says calm","value":"0.19"}]},{"caption":{"en":"Storm chance 0.64. Acting now costs 30.0. After the test 27.6, plus its price 6: 33.6. Act now.","hi-Latn":"Storm ka chance 0.64. Abhi action ki cost 30.0. Test ke baad 27.6, plus price 6: 33.6. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,44,45,85,47,86,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"33.6","tone":"bad"},{"label":"if it says storm","value":"0.91"},{"label":"if it says calm","value":"0.24"}]},{"caption":{"en":"Storm chance 0.71. Acting now costs 30.0. After the test 30.0, plus its price 6: 36.0. Act now.","hi-Latn":"Storm ka chance 0.71. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 6: 36.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,49,50,87,52,88,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"36.0","tone":"bad"},{"label":"if it says storm","value":"0.93"},{"label":"if it says calm","value":"0.31"}]},{"caption":{"en":"Storm chance 0.79. Acting now costs 30.0. After the test 30.0, plus its price 6: 36.0. Act now.","hi-Latn":"Storm ka chance 0.79. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 6: 36.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,54,55,89,57,90,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"36.0","tone":"bad"},{"label":"if it says storm","value":"0.95"},{"label":"if it says calm","value":"0.39"}]},{"caption":{"en":"Storm chance 0.86. Acting now costs 30.0. After the test 30.0, plus its price 6: 36.0. Act now.","hi-Latn":"Storm ka chance 0.86. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 6: 36.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,59,60,91,62,92,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"36.0","tone":"bad"},{"label":"if it says storm","value":"0.97"},{"label":"if it says calm","value":"0.51"}]},{"caption":{"en":"Storm chance 0.93. Acting now costs 30.0. After the test 30.0, plus its price 6: 36.0. Act now.","hi-Latn":"Storm ka chance 0.93. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 6: 36.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,64,65,93,67,94,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"36.0","tone":"bad"},{"label":"if it says storm","value":"0.99"},{"label":"if it says calm","value":"0.70"}]}]},{"frames":[{"caption":{"en":"Storm chance 0.07. Acting now costs 7.1. After the test 7.1, plus its price 14: 21.1. Act now.","hi-Latn":"Storm ka chance 0.07. Abhi action ki cost 7.1. Test ke baad 7.1, plus price 14: 21.1. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,2,3,95,5,96,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"7.1","tone":"main"},{"label":"test, then act","value":"21.1","tone":"bad"},{"label":"if it says storm","value":"0.30"},{"label":"if it says calm","value":"0.01"}]},{"caption":{"en":"Storm chance 0.14. Acting now costs 14.3. After the test 9.6, plus its price 14: 23.6. Act now.","hi-Latn":"Storm ka chance 0.14. Abhi action ki cost 14.3. Test ke baad 9.6, plus price 14: 23.6. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,9,10,97,12,98,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"14.3","tone":"main"},{"label":"test, then act","value":"23.6","tone":"bad"},{"label":"if it says storm","value":"0.49"},{"label":"if it says calm","value":"0.03"}]},{"caption":{"en":"Storm chance 0.21. Acting now costs 21.4. After the test 12.2, plus its price 14: 26.2. Act now.","hi-Latn":"Storm ka chance 0.21. Abhi action ki cost 21.4. Test ke baad 12.2, plus price 14: 26.2. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,14,15,99,17,100,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"21.4","tone":"main"},{"label":"test, then act","value":"26.2","tone":"bad"},{"label":"if it says storm","value":"0.61"},{"label":"if it says calm","value":"0.05"}]},{"caption":{"en":"Storm chance 0.29. Acting now costs 28.6. After the test 14.8, plus its price 14: 28.8. Act now.","hi-Latn":"Storm ka chance 0.29. Abhi action ki cost 28.6. Test ke baad 14.8, plus price 14: 28.8. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,19,20,101,22,102,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"28.6","tone":"main"},{"label":"test, then act","value":"28.8","tone":"bad"},{"label":"if it says storm","value":"0.69"},{"label":"if it says calm","value":"0.07"}]},{"caption":{"en":"Storm chance 0.36. Acting now costs 30.0. After the test 17.4, plus its price 14: 31.4. Act now.","hi-Latn":"Storm ka chance 0.36. Abhi action ki cost 30.0. Test ke baad 17.4, plus price 14: 31.4. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,24,25,103,27,104,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"31.4","tone":"bad"},{"label":"if it says storm","value":"0.76"},{"label":"if it says calm","value":"0.09"}]},{"caption":{"en":"Storm chance 0.43. Acting now costs 30.0. After the test 19.9, plus its price 14: 33.9. Act now.","hi-Latn":"Storm ka chance 0.43. Abhi action ki cost 30.0. Test ke baad 19.9, plus price 14: 33.9. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,29,30,105,32,106,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"33.9","tone":"bad"},{"label":"if it says storm","value":"0.81"},{"label":"if it says calm","value":"0.12"}]},{"caption":{"en":"Storm chance 0.50. Acting now costs 30.0. After the test 22.5, plus its price 14: 36.5. Act now.","hi-Latn":"Storm ka chance 0.50. Abhi action ki cost 30.0. Test ke baad 22.5, plus price 14: 36.5. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,34,35,107,37,108,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"36.5","tone":"bad"},{"label":"if it says storm","value":"0.85"},{"label":"if it says calm","value":"0.15"}]},{"caption":{"en":"Storm chance 0.57. Acting now costs 30.0. After the test 25.1, plus its price 14: 39.1. Act now.","hi-Latn":"Storm ka chance 0.57. Abhi action ki cost 30.0. Test ke baad 25.1, plus price 14: 39.1. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,39,40,109,42,110,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"39.1","tone":"bad"},{"label":"if it says storm","value":"0.88"},{"label":"if it says calm","value":"0.19"}]},{"caption":{"en":"Storm chance 0.64. Acting now costs 30.0. After the test 27.6, plus its price 14: 41.6. Act now.","hi-Latn":"Storm ka chance 0.64. Abhi action ki cost 30.0. Test ke baad 27.6, plus price 14: 41.6. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,44,45,111,47,112,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"41.6","tone":"bad"},{"label":"if it says storm","value":"0.91"},{"label":"if it says calm","value":"0.24"}]},{"caption":{"en":"Storm chance 0.71. Acting now costs 30.0. After the test 30.0, plus its price 14: 44.0. Act now.","hi-Latn":"Storm ka chance 0.71. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 14: 44.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,49,50,113,52,114,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"44.0","tone":"bad"},{"label":"if it says storm","value":"0.93"},{"label":"if it says calm","value":"0.31"}]},{"caption":{"en":"Storm chance 0.79. Acting now costs 30.0. After the test 30.0, plus its price 14: 44.0. Act now.","hi-Latn":"Storm ka chance 0.79. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 14: 44.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,54,55,115,57,116,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"44.0","tone":"bad"},{"label":"if it says storm","value":"0.95"},{"label":"if it says calm","value":"0.39"}]},{"caption":{"en":"Storm chance 0.86. Acting now costs 30.0. After the test 30.0, plus its price 14: 44.0. Act now.","hi-Latn":"Storm ka chance 0.86. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 14: 44.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,59,60,117,62,118,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"44.0","tone":"bad"},{"label":"if it says storm","value":"0.97"},{"label":"if it says calm","value":"0.51"}]},{"caption":{"en":"Storm chance 0.93. Acting now costs 30.0. After the test 30.0, plus its price 14: 44.0. Act now.","hi-Latn":"Storm ka chance 0.93. Abhi action ki cost 30.0. Test ke baad 30.0, plus price 14: 44.0. Abhi action lo."},"panels":[{"type":"plot","x":[0,1],"y":[0,46],"marks":[0,1,64,65,119,67,120,7,8],"xLabel":"chance of a storm","yLabel":"expected cost"}],"readouts":[{"label":"act now","value":"30.0","tone":"main"},{"label":"test, then act","value":"44.0","tone":"bad"},{"label":"if it says storm","value":"0.99"},{"label":"if it says calm","value":"0.70"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the cheapest plan when tests can be bought one after another?",
+    "back": "The situation is the set of readings seen, not their order. Keep prior times likelihoods undivided. Each cell: the smaller of acting, and price times its chance plus the sum over the next readings."
+  },
+  "related": [
+    "ml-cloud-photo-flips-its-label",
+    "ml-well-one-pull-one-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Abhi warning do, ya paisa dekar aur jaano?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line mein `S`, `A` aur `m`; `prior` ki `S` values percent mein; `A` lines, har ek mein `S` costs; phir har test ke liye ek line mein uska price aur readings ki ginti `O`, aur `S` lines jinme `O` chances percent mein hain.",
+      "output_format": "Har case ke liye ek line: `now`, `listed` aur `stepwise` rupaye mein, 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 8, 1 ≤ A ≤ 8, 0 ≤ m ≤ 6`\n- `1 ≤ O ≤ 3` har test ke liye\n- `0 ≤ cost, price ≤ 1000000`, poore numbers\n- Chances poore percent hain; `prior` aur table ki har row ka sum 100 hai",
+      "statement_rules": {
+        "output_when_empty": "Koi test na ho to teeno numbers same hain.",
+        "ties": "Sirf expected bills poochhe gaye hain, isliye barabar achhe plans mein se kaunsa liya, isse farq nahi padta.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Maano kuch readings saamne aa chuki hain. Yahan se achha decision lene ke liye unke baare mein kya yaad rakhna zaroori hai? Kya unka order maayne rakhta hai?",
+        "Har state ke liye prior guna dikhi hui readings ke chances rakho. Divide mat karo: in numbers ka sum hi is situation mein hone ka chance hai, isliye inse weighted costs seedhe jod sakte ho.",
+        "Har test ki `O + 1` situations hain: nahi liya, ya uski koi ek reading. Isse ek chhota table banta hai. Har cell mein action lene ki cost se shuru karo, phir kam tests wale cells ek test aage wale cells ko dekhein, plus price guna wahan hone ka chance."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ko tree ki tarah follow karo: har jagah action lene ko har bache hue test se compare karo, har reading ke baad ke asli chances ke saath; lists ke liye har subset try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dikhi hui readings ke har set ke liye ek cell, jisme prior guna unke chances bina divide kiye rakhe hain; har jagah action ki cost bharo, phir har cell ek test aage wale cells dekh kar sabse sasta agla test le."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: kuch na karne ki cost 0.2 * 100 = 20 hai. Test ke saath reading 1 par 4 bachta hai (kuch nahi) aur reading 2 par 7.2 (warning), isliye bill 4 + 7.2 + 4 = 15.2 hai. Case 2 mein koi test nahi."
+            },
+            {
+              "explanation": "1 rupaye wale saste test se shuru karo. Uski pehli reading par 2 bachta hai, isliye action lo. Doosri reading ka chance 0.42 hai; uske baad 4 wala mehnga test 12.6 ko 8.64 + 1.68 tak laata hai. Bill 1 + 2 + 10.32 hai. Pehle se bani koi bhi list kam se kam 15.2 ki hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Storm ke chance ke saamne expected cost: do actions ki ek ek line. Chance daayein chalta hai. Test ki do readings use do nayi jagah le jaati hain, aur unke beech ki string test ke baad ka average cost dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tests ek ke baad ek kharide ja sakein to sabse sasta plan kaise milta hai?",
+        "back": "Situation dikhi hui readings ka set hai, unka order nahi. Prior guna likelihoods bina divide kiye rakho. Har cell: action, ya price guna chance plus agli readings ka sum, jo chhota ho."
+      }
+    }
+  }
+}

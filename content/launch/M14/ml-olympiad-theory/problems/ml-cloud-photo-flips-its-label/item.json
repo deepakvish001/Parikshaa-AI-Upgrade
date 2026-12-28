@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cloud-photo-flips-its-label",
+  "version": 1,
+  "title": "How little change flips the cloud photo?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "robustness",
+      "linear-models"
+    ],
+    "patterns": [
+      "water-filling",
+      "sort-and-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the smallest max-norm adversarial change of a linear classifier, with the pixel range kept.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line with `k`, `d` and `y`; a line with the `d` pixels; then `k` lines, each with the `d` weights of a class and its `b`.",
+  "output_format": "For every case two lines: the `k` values of `radii`; then `best` and `whole`. All with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ k ≤ 200, 0 ≤ y < k`\n- `1 ≤ d ≤ 20000, the sum of k * d over all cases ≤ 150000`\n- `0 ≤ x ≤ 255, whole numbers`\n- `-999 ≤ W ≤ 999, whole numbers`\n- `-10000000000 ≤ b ≤ 10000000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of k * d over all cases is at most 150000"
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "b",
+      "type": "int64",
+      "min": -10000000000,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two classes and one pixel.",
+    "ties": "A class that is level with class y counts as reached, so its value is 0 when it is level from the start.",
+    "no_answer": "-1 for a class that no allowed photo reaches; best and whole are -1 when that holds for every class.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-walls.py"
+      },
+      "expect": "WA",
+      "why": "Divides the gap by the sum of the absolute weight differences, as if a pixel at 255 could still get brighter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-second-best-class.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the class with the second highest score, but a class further behind may have pixels that push it much harder."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-wall.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearer of the two walls as the limit, though a pixel moves in one direction only and may have the far wall ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-nearest.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the smallest real change to the nearest whole number; rounding down leaves the rival just short."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 0\n100 250\n2 1 0\n-1 3 -250\n4 1 -300\n2 1 1\n255\n1 0\n0 300\n",
+          "expected": "0.000000 13.333333 50.000000\n13.333333 14.000000\n-1.000000 0.000000\n-1.000000 -1.000000\n",
+          "explanation": "Case 1: class 1 is 50 behind. Pixel 1 gives 3 a level, pixel 2 gives 2 a level but has only 5 levels of room, so 3r + 10 = 50. Class 2 is 100 behind and gains 2 a level. In case 2 the pixel is already at 255 and cannot help class 0."
+        },
+        {
+          "input": "1\n3 3 2\n10 200 0\n0 0 0 40\n5 1 2 -240\n1 1 0 0\n",
+          "expected": "160.000000 33.333333 0.000000\n33.333333 34.000000\n",
+          "explanation": "The scores are 40, 10 and 210. Class 0 is 170 behind; pixel 1 can fall by only 10, so pixel 2 must fall by 160. Class 1 is 200 behind, but pixels 1 and 3 give it 4 and 2 points a level, so 6r = 200. The class with the lowest score is the easiest to reach."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 0\n7\n0 5\n1 -10\n",
+          "note": "one pixel, two classes"
+        },
+        {
+          "input": "1\n2 2 1\n9 9\n3 4 0\n3 4 1\n",
+          "note": "the rival's weights are the same, only b differs: never reached"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0\n0 255\n-999 999 0\n999 -999 -509490\n",
+          "note": "largest weights, the whole range is needed"
+        },
+        {
+          "input": "1\n2 2 0\n0 255\n-999 999 0\n999 -999 -509491\n",
+          "note": "one more point than the whole range can give"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n4 6\n2 2 0\n2 2 0\n1 1 10\n",
+          "note": "level from the start, with equal weights and with different ones"
+        },
+        {
+          "input": "1\n3 3 0\n100 100 100\n0 0 0 1000\n1 0 0 850\n9 9 9 -2000\n",
+          "note": "the runner-up in score is not the easiest class to reach"
+        },
+        {
+          "input": "1\n2 4 1\n0 255 0 255\n-3 3 -3 3 0\n0 0 0 0 1540\n",
+          "note": "every pixel sits at the wall it should move to"
+        },
+        {
+          "input": "1\n2 4 1\n255 0 255 0\n-3 3 -3 3 0\n0 0 0 0 1000\n",
+          "note": "every pixel sits at the wall behind it: all have 255 levels of room"
+        },
+        {
+          "input": "1\n2 3 0\n10 20 30\n0 0 0 0\n-1 -1 -1 0\n",
+          "note": "the smallest real change is a whole number exactly at a bend"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          3,
+          "small"
+        ],
+        [
+          12,
+          60,
+          5,
+          6,
+          "small"
+        ],
+        [
+          13,
+          40,
+          5,
+          8,
+          "walls"
+        ],
+        [
+          14,
+          40,
+          5,
+          8,
+          "uneven"
+        ],
+        [
+          15,
+          30,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          3,
+          1,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10,
+          15000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          750,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          300,
+          "uneven"
+        ],
+        [
+          32,
+          60,
+          8,
+          300,
+          "walls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one rival class at a time and fix `r`. Only the difference of the two scores matters. Which way should each pixel move, and how far can it really go?",
+    "A pixel gives $|v_i| \\cdot \\min(r, \\text{room}_i)$, where $v$ is the difference of the two weight rows and the room is the distance to the wall it moves towards. The sum grows with `r`, in straight pieces that get flatter.",
+    "Sort the rooms. Running sums give the gain at every bend at once; find the first bend that covers the gap and go back along that straight piece. For whole numbers, remember that every room is itself whole."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(256 k d)",
+      "space": "O(k d)",
+      "summary": "For each rival try r = 0, 1, 2 up to 255, find the first whole r that is enough, and walk back along the straight line between the last two values with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k d log d)",
+      "space": "O(k d)",
+      "summary": "For each rival sort the pixels by the room they have; running sums give the gain at each bend, and the first bend that covers the gap names the straight piece on which r is solved."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A photo of two pixels is a point in a square from 0 to 255. A box of allowed changes grows around it and is cut off at the walls, until it touches the border of another class. Bars show how far each rival is still behind.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo","hi-Latn":"Photo"},"values":["near a wall","in the middle"],"start":0}],"marks":[{"type":"segments","pairs":[[0,185,46.67,255]],"tone":"second"},{"type":"segments","pairs":[[60,0,187.5,255]],"tone":"third","dashed":true},{"type":"dots","points":[[60,235]],"tone":"main","big":true},{"type":"rects","boxes":[[58,233,62,237]],"tone":"good"},{"type":"rects","boxes":[[56,231,64,239]],"tone":"good"},{"type":"rects","boxes":[[54,229,66,241]],"tone":"good"},{"type":"rects","boxes":[[52,227,68,243]],"tone":"good"},{"type":"rects","boxes":[[50,225,70,245]],"tone":"good"},{"type":"rects","boxes":[[48,223,72,247]],"tone":"good"},{"type":"rects","boxes":[[46,221,74,249]],"tone":"good"},{"type":"rects","boxes":[[44,219,76,251]],"tone":"bad"},{"type":"segments","pairs":[[0,45,140,255]],"tone":"second"},{"type":"segments","pairs":[[107.5,0,235,255]],"tone":"third","dashed":true},{"type":"dots","points":[[110,120]],"tone":"main","big":true},{"type":"rects","boxes":[[108,118,112,122]],"tone":"good"},{"type":"rects","boxes":[[106,116,114,124]],"tone":"good"},{"type":"rects","boxes":[[104,114,116,126]],"tone":"good"},{"type":"rects","boxes":[[102,112,118,128]],"tone":"good"},{"type":"rects","boxes":[[100,110,120,130]],"tone":"good"},{"type":"rects","boxes":[[98,108,122,132]],"tone":"good"},{"type":"rects","boxes":[[96,106,124,134]],"tone":"good"},{"type":"rects","boxes":[[94,104,126,136]],"tone":"good"},{"type":"rects","boxes":[[92,102,128,138]],"tone":"good"},{"type":"rects","boxes":[[90,100,130,140]],"tone":"good"},{"type":"rects","boxes":[[88,98,132,142]],"tone":"good"},{"type":"rects","boxes":[[86,96,134,144]],"tone":"good"},{"type":"rects","boxes":[[84,94,136,146]],"tone":"good"},{"type":"rects","boxes":[[82,92,138,148]],"tone":"good"},{"type":"rects","boxes":[[80,90,140,150]],"tone":"good"},{"type":"rects","boxes":[[78,88,142,152]],"tone":"good"},{"type":"rects","boxes":[[76,86,144,154]],"tone":"good"},{"type":"rects","boxes":[[74,84,146,156]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Change up to 0: heap is 80 behind, rain is 235 behind.","hi-Latn":"Badlaav 0 tak: heap 80 peeche hai, rain 235 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[80,235],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"0","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 2: heap is 70 behind, rain is 229 behind.","hi-Latn":"Badlaav 2 tak: heap 70 peeche hai, rain 229 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[3,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[70,229],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"2","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 4: heap is 60 behind, rain is 223 behind.","hi-Latn":"Badlaav 4 tak: heap 60 peeche hai, rain 223 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[4,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[60,223],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"4","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 6: heap is 50 behind, rain is 217 behind.","hi-Latn":"Badlaav 6 tak: heap 50 peeche hai, rain 217 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[5,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[50,217],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"6","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 8: heap is 40 behind, rain is 211 behind.","hi-Latn":"Badlaav 8 tak: heap 40 peeche hai, rain 211 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[6,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[40,211],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"8","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 10: heap is 30 behind, rain is 205 behind.","hi-Latn":"Badlaav 10 tak: heap 30 peeche hai, rain 205 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[7,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[30,205],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"10","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 12: heap is 20 behind, rain is 199 behind.","hi-Latn":"Badlaav 12 tak: heap 20 peeche hai, rain 199 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[8,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[20,199],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"12","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 14: heap is 10 behind, rain is 193 behind.","hi-Latn":"Badlaav 14 tak: heap 10 peeche hai, rain 193 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[9,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[10,193],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"14","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 16: heap is 0 behind, rain is 187 behind. Reached.","hi-Latn":"Badlaav 16 tak: heap 0 peeche hai, rain 187 peeche. Pahunch gaye."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[10,0,1,2],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[0,187],"range":[0,246.8],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"16","tone":"main"},{"label":"label","value":"can flip","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Change up to 0: heap is 180 behind, rain is 115 behind.","hi-Latn":"Badlaav 0 tak: heap 180 peeche hai, rain 115 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[180,115],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"0","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 2: heap is 170 behind, rain is 109 behind.","hi-Latn":"Badlaav 2 tak: heap 170 peeche hai, rain 109 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[14,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[170,109],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"2","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 4: heap is 160 behind, rain is 103 behind.","hi-Latn":"Badlaav 4 tak: heap 160 peeche hai, rain 103 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[15,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[160,103],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"4","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 6: heap is 150 behind, rain is 97 behind.","hi-Latn":"Badlaav 6 tak: heap 150 peeche hai, rain 97 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[16,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[150,97],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"6","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 8: heap is 140 behind, rain is 91 behind.","hi-Latn":"Badlaav 8 tak: heap 140 peeche hai, rain 91 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[17,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[140,91],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"8","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 10: heap is 130 behind, rain is 85 behind.","hi-Latn":"Badlaav 10 tak: heap 130 peeche hai, rain 85 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[18,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[130,85],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"10","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 12: heap is 120 behind, rain is 79 behind.","hi-Latn":"Badlaav 12 tak: heap 120 peeche hai, rain 79 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[19,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[120,79],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"12","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 14: heap is 110 behind, rain is 73 behind.","hi-Latn":"Badlaav 14 tak: heap 110 peeche hai, rain 73 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[20,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[110,73],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"14","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 16: heap is 100 behind, rain is 67 behind.","hi-Latn":"Badlaav 16 tak: heap 100 peeche hai, rain 67 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[21,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[100,67],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"16","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 18: heap is 90 behind, rain is 61 behind.","hi-Latn":"Badlaav 18 tak: heap 90 peeche hai, rain 61 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[22,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[90,61],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"18","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 20: heap is 80 behind, rain is 55 behind.","hi-Latn":"Badlaav 20 tak: heap 80 peeche hai, rain 55 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[23,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[80,55],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"20","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 22: heap is 70 behind, rain is 49 behind.","hi-Latn":"Badlaav 22 tak: heap 70 peeche hai, rain 49 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[24,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[70,49],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"22","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 24: heap is 60 behind, rain is 43 behind.","hi-Latn":"Badlaav 24 tak: heap 60 peeche hai, rain 43 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[60,43],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"24","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 26: heap is 50 behind, rain is 37 behind.","hi-Latn":"Badlaav 26 tak: heap 50 peeche hai, rain 37 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[26,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[50,37],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"26","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 28: heap is 40 behind, rain is 31 behind.","hi-Latn":"Badlaav 28 tak: heap 40 peeche hai, rain 31 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[27,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[40,31],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"28","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 30: heap is 30 behind, rain is 25 behind.","hi-Latn":"Badlaav 30 tak: heap 30 peeche hai, rain 25 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[28,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[30,25],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"30","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 32: heap is 20 behind, rain is 19 behind.","hi-Latn":"Badlaav 32 tak: heap 20 peeche hai, rain 19 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[29,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[20,19],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"32","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 34: heap is 10 behind, rain is 13 behind.","hi-Latn":"Badlaav 34 tak: heap 10 peeche hai, rain 13 peeche."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[30,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[10,13],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"34","tone":"main"},{"label":"label","value":"safe","tone":"good"}]},{"caption":{"en":"Change up to 36: heap is 0 behind, rain is 7 behind. Reached.","hi-Latn":"Badlaav 36 tak: heap 0 peeche hai, rain 7 peeche. Pahunch gaye."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,11,12,13],"xLabel":"pixel 1","yLabel":"pixel 2","equal":true,"title":{"en":"Photo and box","hi-Latn":"Photo aur box"}},{"type":"bars","names":["heap","rain"],"values":[0,7],"range":[0,189],"tones":["second","third"],"title":{"en":"Points still behind","hi-Latn":"Abhi kitna peeche"}}],"readouts":[{"label":"r","value":"36","tone":"main"},{"label":"label","value":"can flip","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Smallest max-norm change that flips a linear classifier when pixels must stay in a range?",
+    "back": "For each rival take v, the difference of weight rows. The gain is the sum of |v_i| min(r, room_i): rising, concave, in straight pieces. Sort by room, solve on the right piece, take the smallest over all rivals."
+  },
+  "related": [
+    "ml-steps-until-loss-stays-low",
+    "ml-kites-parted-by-a-string"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne chhote badlaav se photo ka label palte?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line mein `k`, `d` aur `y`; ek line mein `d` pixels; phir `k` lines, har ek mein ek class ke `d` weights aur uska `b`.",
+      "output_format": "Har case ke liye do lines: `radii` ki `k` values; phir `best` aur `whole`. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ k ≤ 200, 0 ≤ y < k`\n- `1 ≤ d ≤ 20000, the sum of k * d over all cases ≤ 150000`\n- `0 ≤ x ≤ 255, whole numbers`\n- `-999 ≤ W ≤ 999, whole numbers`\n- `-10000000000 ≤ b ≤ 10000000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam do classes aur ek pixel hota hai.",
+        "ties": "Class y ke barabar aa jaana pahunchna hai, isliye shuru se barabar class ki value 0 hai.",
+        "no_answer": "Jis class tak koi allowed photo na pahunche uske liye -1; sab classes ke liye aisa ho to best aur whole bhi -1.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek baar mein ek hi rival class lo aur `r` fix karo. Sirf dono scores ka farq maayne rakhta hai. Har pixel kis taraf jaaye, aur sach mein kitni door ja sakta hai?",
+        "Ek pixel $|v_i| \\cdot \\min(r, \\text{room}_i)$ deta hai, jahan $v$ dono weight rows ka farq hai aur room us deewar tak ki doori hai jiski taraf wo jaata hai. Sum `r` ke saath badhta hai, seedhe tukdon mein jo flat hote jaate hain.",
+        "Rooms ko sort karo. Running sums har mod par faayda ek saath dete hain; pehla mod dhoondo jo gap poora kare aur usi seedhe tukde par wapas aao. Poore numbers ke liye yaad rakho ki har room khud poora number hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rival ke liye r = 0, 1, 2 se 255 tak try karo, pehla kaafi poora r lo, aur aakhri do values ke beech ki seedhi line par exact fractions se wapas aao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rival ke liye pixels ko unke room ke hisaab se sort karo; running sums har mod par faayda dete hain, aur gap poora karne wala pehla mod wo seedha tukda batata hai jis par r nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: class 1 50 peeche hai. Pixel 1 har level par 3 deta hai, pixel 2 har level par 2 deta hai par uske paas sirf 5 levels ki jagah hai, isliye 3r + 10 = 50. Class 2 100 peeche hai aur har level par 2 paati hai. Case 2 mein pixel pehle se 255 par hai aur class 0 ki madad nahi kar sakta."
+            },
+            {
+              "explanation": "Scores 40, 10 aur 210 hain. Class 0 170 peeche hai; pixel 1 sirf 10 gir sakta hai, isliye pixel 2 ko 160 girna padta hai. Class 1 200 peeche hai, par pixels 1 aur 3 use har level par 4 aur 2 points dete hain, isliye 6r = 200. Sabse kam score wali class tak pahunchna sabse aasan hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pixels wali photo 0 se 255 ke square mein ek point hai. Uske chaaron taraf allowed badlaav ka box badhta hai aur deewaron par kat jaata hai, jab tak doosri class ke border ko na chhoo le. Bars dikhate hain ki har rival abhi kitna peeche hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Pixels ko range mein rehna ho to linear classifier ko paltne wala sabse chhota max-norm badlaav?",
+        "back": "Har rival ke liye v lo, weight rows ka farq. Faayda |v_i| min(r, room_i) ka sum hai: badhta hua, seedhe tukdon mein flat hota hua. Room se sort karo, sahi tukde par solve karo, saare rivals mein sabse chhota lo."
+      }
+    }
+  }
+}

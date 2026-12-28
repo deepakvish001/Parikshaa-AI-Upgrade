@@ -1,0 +1,146 @@
+Working plan of session M14a, for another session taking a chapter. Remove at the end.
+
+PART 1: the writers' extra brief (every /tmp/ck path is local to the writer's machine)
+
+# Extra brief for M14a writers (on top of SESSION-BRIEF-ML.md)
+
+Repo: /home/user/Parikshaa-AI-Upgrade (branch claude/ml-m14a; do NOT commit, push or switch branch: the coordinator does). Do the work yourself: never spawn agents.
+Read, all of them, before writing: docs/content/SESSION-BRIEF-ML.md, docs/content/COMPACT-PROBLEM.md, docs/content/compact-example-ml.txt, docs/content/tools/scene_kit.py.
+Never open tensortonic, deep-ml or any problem site. Do not copy text from papers; write the maths from your own understanding.
+
+Your own folder: /tmp/ck/<YOUR W>/<chapter>/<NN>-<slug>.txt (the folder name must be the chapter). Build one file:
+`node scripts/content-compact.mjs build /tmp/ck/<W>/<chapter>/<NN>-<slug>.txt`, then
+`node scripts/content-validate.mjs --unsafe-local content/launch/M14/<chapter>/problems/<slug>/item.json` (only your own items; show only lines with error/FAIL/PASS: `2>&1 | grep -E "error|FAIL|PASS|WARN" | head -20`).
+If you rename a slug, delete only your own old folder. Taken slugs of the other stages: /tmp/taken.txt (grep it for yours and close neighbours).
+Never edit scripts or docs. Every command under 4 minutes. The machine has 4 cores shared by five writers.
+
+Level: this is the summit. L2 here is a hard-interview question, L3 joins several ideas, L4 is olympiad or research level. The IDEA is hard; the STATEMENT is
+clear, complete and short: every convention stated (ddof, log base, ties, axis order, empty case), formulas in $$. In a "derive it" problem the statement asks the question and
+does not hint that a closed form exists. Ratings about: L2 1700-1950, L3 2000-2350, L4 2400-2900, rising with n.
+
+## Races (chapter ml-race-unknown-data only)
+
+- The validator takes the *reference's* output as `expected`, so `expected` is NOT the truth. Your `=== checker` must know the truth itself. The way: every case in the input begins with a
+  ticket (a line of whole numbers: seed, kind number, sizes). `gen` makes the case with a function `make_case(ticket...)` that uses only `random.Random(ticket)` and `math`, and returns rows and hidden labels; it prints ticket and rows,
+  never the labels. The checker holds the same `make_case`, makes the labels again from the ticket, refuses if the made rows differ from the input's rows (compare the printed text), and scores the learner's output against the truth. The
+  statement says the ticket is only a receipt number for the judge and carries no clue. The samples and hand tests are made with the same function (run it once, paste the result).
+- The checker also refuses, without crashing: wrong token count, non-numbers, nan/inf, labels out of range. It prints a one-line reason with score and bar.
+- The statement gives the metric as a formula, the bar, and whether it is judged a case or over the whole file (prefer: per file over all its cases, or per case only where cases are big enough that the reference never slips).
+- Minimal and small tests must be easy enough that the reference passes for sure (or grouped so that the count is large).
+- **Proof of the bar.** Before you finish, score on every test and on at least 40 further random seeds per kind: the obvious baseline(s), the brute, the reference. The baseline must miss the bar clearly on nearly every
+  non-minimal test and be a `wrong` with WA; the reference must clear it with room (its worst seed still above the bar by a visible margin); a decent different good method should pass too, so the bar rewards the idea and not one implementation. Give the
+  table (baseline mean/max, bar, reference min/mean) in your reply.
+- The starter may give a small baseline that runs and misses the bar? No: the starter's function returns zeros of the right shape. The learner designs all.
+- The statement tells what is odd about the data honestly in words a data owner would use (the symptom, not the cure). The hints lead to the cure.
+- `brute` in plain Python is a simpler honest model that also clears the bar on random_small.
+- Everything has to be learnable: no trick that only the author can know.
+
+## Paper-to-code (chapter ml-paper-to-code only)
+
+- The statement is a short "method section" written by us, in a paper's style (sections "Setup", "Method", "What is reported"), in our own words, about a real published idea; `origin` names the paper (title, first author, year). It must be possible to
+  implement from the statement alone, with nothing left open for the judge, except where the task itself is to find an unstated detail from evidence in the input.
+- Built in linked parts: at least two or three functions, each used by the next (e.g. `scores`, `weights`, `step`), the last one is judged; the starter has the signatures. Print also an intermediate so that a learner sees which part is off.
+- Check your memory of the paper's formula carefully (derive it or test a property it must have); if in doubt use WebSearch on the paper itself (arXiv is fine).
+
+## Numbers
+
+Real answers printed with %.6f need tolerance 0.000002; or print 8 decimals or more with 0.000001.
+
+## Reply
+
+One line a problem: n, slug, level, idea, PASS or not. Then at most 3 lines: what you trust least. For races also the table. Nothing else.
+
+PART 2: the ideas
+
+# M14a plan: n, level, idea (cover point). Keep to yours; the others show what is taken.
+
+## ml-race-unknown-data (18)
+W1 — story world: a fruit mandi and a hostel
+1 L2 tabular: the label depends on a ratio/product of two columns with very different scales; a linear rule and majority miss, a made feature wins. Accuracy.
+2 L2 text: short complaint notes to departments, very uneven classes, many common words; metric macro-F1; majority and raw word overlap miss.
+3 L2 missing data: a blank is itself a clue (not missing at random) and blanks are many; mean-filling misses. Accuracy or log loss.
+4 L2 series: forecast the next 14 days: trend + weekly pattern + a few wild festival days in the history; last-week-copy and plain mean miss. Metric: absolute error relative to a stated scale.
+5 L2 small data: 14 rows, 40 columns, few of them matter / many small effects; exact least squares misses, shrinkage wins. RMSE relative to spread.
+W2 — story world: railways, post office, cricket scoring
+6 L3 noisy labels: 30-35 percent of the training labels are flipped, unevenly by class; nearest neighbour and fitting the labels as they are miss.
+7 L3 image: small glyph images, shifted, with noise and changing brightness; pixel-by-pixel nearest misses, a shift-tolerant comparison wins.
+8 L3 graph: a graph where neighbours tend to be of a DIFFERENT given class (heterophily), few labelled nodes; neighbour majority misses; learn which class sits beside which and pass it on.
+9 L3 blending: out-of-fold predictions of several models on labelled rows and their predictions on unseen rows (one a near copy of another, one biased, one wrongly scaled); best single and plain mean miss, a fitted blend wins. RMSE.
+10 L3 shifted data: the unseen rows come from other sensors with own offset and scale per column (group id given, no labels); a model on raw columns misses, aligning each group wins.
+W3 — story world: a village bank, a milk dairy
+11 L3 time budget: many rows (tens of thousands) and queries, a nonlinear boundary; all-pairs nearest neighbour is too slow/too big in memory, a linear model misses the bar; random features or a grid wins.
+12 L3 robust validation: K ready models' predictions on rows that come in groups (villages) where some models memorised groups; unseen rows come from new groups; pick the right one or a weighting. Row-wise validation picks wrongly. Metric: score on unseen rows.
+13 L3 rare positives, metric AUC (ranking): heavy-tailed columns with huge outliers, positives 3 percent; least squares on raw columns misses, rank/log transforms win.
+14 L4 label shift: the unseen rows have quite different class shares (no labels); a model with the training shares misses; estimate the new shares from the predictions (EM / confusion matrix) and correct.
+W4 — story world: temple bells and festivals, hand signs
+15 L4 series classification under time warping and changing speed: straight point-by-point distance misses, an elastic alignment (DTW) wins within the time limit.
+16 L4 image: every unseen picture is the SUM of two glyphs (training pictures hold one glyph each) with own strengths and noise: name both. Nearest single glyph misses.
+17 L4 text, positive and unlabelled only: some positives labelled, the rest a mix; metric F1; treating unlabelled as negative at 0.5 misses.
+18 L4 few labels on curved shapes: 2-3 labelled points a class, many unlabelled points on bent bands plus noise; nearest labelled point misses, walking through the unlabelled data wins.
+
+## ml-olympiad-theory (16)
+W5 — story world: kite festival, wells, trains (one line at most)
+1 L2 closed forms to prove then code: minimise sum of w_i (x-a_i)^2 plus lam*|x - c| (one kink) over an interval: exact minimiser.
+2 L2 invariances: a deep ReLU chain may be rescaled layer by layer without changing its function; the smallest possible sum of squared weights over all rescalings (per hidden unit of a one-hidden-layer net), closed form, dead units included.
+3 L2 exact expected values: expected number of distinct rows, and expected number of rows seen exactly once, in a weighted bootstrap of m draws, with m up to 1e12 and tiny shares (log1p/expm1).
+4 L2 convergence counts: smallest number of gradient steps so that the error on a quadratic with given curvatures falls below eps from the worst start in the unit ball (or never), and the step size that makes that count smallest.
+5 L2 capacity: number of ways a linear classifier can label n points in general position in d dimensions; its share of 2^n in exact or log form for large n; largest n with share at least 1/2 etc.
+W6 — story world: chess clubs, weather office
+6 L3 adversarial inputs: smallest change (max-norm) that flips a k-class linear classifier when the pixels must stay in [0,1]: exact, with the runner-up classes and impossible case.
+7 L3 optimal decisions: value of information: costs table, class chances and a noisy test at a price: act now, pay for one of several tests, or both; exact best expected cost.
+8 L3 tight bounds: only each model's own accuracy is known, nothing about how their mistakes go together: exact highest and lowest possible accuracy of the majority vote (attained, not just a bound). Prove with brute LP / fine enumeration.
+9 L3 information limits: from a joint table of (label, reading): the best possible error, the lower bound from conditional entropy (Fano, solved for the error), and the gap.
+10 L3 exact expected values: expected average precision (and variance or a companion) of a random ranking with ties groups / R relevant out of n; exact formula.
+W7 — story world: letter sorting, coin tossing, radio
+11 L3 invariances: the linear layer on n tokens closest (squared error) to a given n*n matrix (or tensor of blocks d*d) that commutes with every reordering / with every cyclic shift: closed form by averaging.
+12 L3 convergence counts: momentum (heavy ball) on given curvatures: exact asymptotic rate of the worst direction incl. complex roots, or divergence; number of steps to gain a digit; best of a list of settings.
+13 L4 capacity: exact number of linear regions a one-hidden-layer ReLU net with given whole-number weights cuts the PLANE into, with parallel, equal and concurrent lines and zero rows.
+14 L4 optimal decisions: the set of labels with the highest EXPECTED F1 when each label is right independently with a given chance (sort + dynamic programme over counts); not the 0.5 rule.
+15 L4 adversarial inputs: a teacher chooses examples in the worst order for a finite class of rules given as a table: the number of mistakes the best learner cannot avoid (the mistake-tree depth, Littlestone).
+16 L4 information limits: two biased coins: exact smallest number of tosses such that the best test's error is at most delta (exact total variation of binomials in logs, big n), and the count threshold used.
+
+## ml-paper-to-code (22)
+W8
+1 L2 vision: masked autoencoder (He 2021): patchify, keep patches by given noise order, restore order, per-patch normalised target, loss on the hidden patches only.
+2 L2 optimisation: Lookahead optimiser (Zhang 2019) around momentum SGD, slow and fast weights, what happens to the momentum at a sync is stated.
+3 L2 language: YaRN (Peng 2023): rotary frequencies stretched to a longer context, blended by a ramp over wavelengths, attention scale factor, applied to query-key scores. (ALiBi and plain rotary are taken in another stage.)
+4 L2 retrieval: ColBERT late interaction (Khattab 2020): token vectors unit length, query padded with mask tokens that count, document punctuation dropped, sum of best matches, top-k. (Product quantisation is taken in another stage.)
+5 L3 vision: Soft-NMS (Bodla 2017), Gaussian and linear versions.
+W9
+6 L3 optimisation: Adafactor (Shazeer 2018): row/column factored second moment, clipping by RMS, relative step.
+7 L3 language: Infini-attention (Munkhdalai 2024): compressive memory with the delta update, gate mixing local and memory.
+8 L3 generative: DDIM step (Song 2020) with classifier-free guidance and dynamic thresholding (Imagen, Saharia 2022).
+9 L3 RL: V-trace targets and policy-gradient advantages (Espeholt 2018), episode ends inside the batch.
+10 L3 retrieval: LambdaRank / LambdaMART gradients (Burges 2010) with NDCG change, ties in label skipped.
+W10
+11 L3 match a reported table: compound scaling of a MobileNet/EfficientNet-like net: width/depth multipliers with rounding rules; compute parameters and multiply-adds and say which rounding rule gives the reported table.
+12 L3 find the unstated detail: an optimiser's method section leaves conventions open (bias correction, epsilon inside or outside the root, decay coupled or decoupled); a reported run's numbers are given: find the one combination that reproduces it, then predict later values.
+13 L3 vision: SwAV (Caron 2020): Sinkhorn codes and swapped prediction loss.
+14 L3 language: DoRA (Liu 2024): weight split in direction and magnitude with a low-rank update, forward and gradients (gradient check in the brute by finite differences or plain loops).
+15 L4 optimisation: Shampoo (Gupta 2018; orthogonalised momentum is taken elsewhere): matrix preconditioners with inverse 4th roots over several steps.
+16 L4 generative: DPM-Solver++ 2M (Lu 2022): multistep in log-SNR, data prediction, non-uniform steps, first and last step.
+W11
+17 L4 RL: DreamerV3 (Hafner 2023): symlog, two-hot targets on a symexp grid, lambda returns, percentile return scaling.
+18 L4 language: Mamba (Gu 2023): selective state space, zero-order-hold discretisation, input-dependent step, recurrent scan with a short causal convolution: the whole block in parts (the plain discretisation alone is taken).
+19 L4 retrieval: Vamana / DiskANN (Subramanya 2019): robust prune with alpha and greedy search over the built graph.
+20 L4 vision: DETR (Carion 2020): one-to-one matching with class, L1 and generalised-IoU costs, then the set loss with the no-object weight.
+21 L4 compression: GPTQ (Frantar 2022): quantise a weight row column by column with the inverse Hessian, dampening, per-row grid.
+22 L4 match a reported table: DP-SGD (Abadi 2016) with Renyi accounting (Mironov 2017/2019): clip, noise, and the epsilon table reported; one row of the table cannot be right: name it.
+
+## ml-research-eye (13)
+W12
+1 L2 ablation tables: from an on/off table (all combinations of 3-4 parts): effect of adding each part alone, removing it from the full model, and averaged over all settings; which part changes sign.
+2 L2 seeds and error bars: std, standard error, t-interval over seeds (small table of t values given in the input), and which claimed wins hold.
+3 L2 unfair baselines: our model got 50 tuning trials, the baseline 5: expected best of an equal budget b from the recorded trials (with and without replacement as stated), the budget at which the order flips.
+4 L2 wrong claims: check a list of written claims (percentage points, relative error cut, "x times", significance of last digit under rounding) against a table: true, false, or cannot be told given rounding.
+W13
+5 L3 confounders: a comparison confounded by difficulty (Simpson): standardise over strata, report raw and adjusted gap, strata with no overlap handled.
+6 L3 power of a comparison: two models on the same test rows: smallest test size at which an exact paired test (McNemar) has the wanted power for given disagreement chances.
+7 L3 reproducing a plot: raw log and the plotted (smoothed) points at some steps with 3 digits: find the smoothing factor and whether it was debiased, then give missing points.
+8 L3 seeds and wrong claims: the best of many variants (winner's curse): exact/seeded permutation max-statistic p-values over all variants, step-down.
+9 L3 unfair baselines: test rows leaked into training: clean and leaked parts, the contaminated score, interval for the clean score, does the ranking hold.
+W14
+10 L3 choosing the next experiment: Gaussian beliefs about variants, run costs: which variant to run once more so that the expected value of the finally chosen one rises most per rupee (knowledge gradient).
+11 L4 ablation tables: only some on/off combinations were run: which effects (main and pairwise) can be told apart at all, which are mixed up, and the smallest set of extra runs that frees a named effect.
+12 L4 seeds and error bars: datasets x seeds x items: variance parts from a balanced table, then the split of a fixed budget that gives the smallest error of the mean.
+13 L4 choosing the next experiment: hypotheses about why a model fails, experiments with known outcome under each hypothesis and a price: the adaptive plan with the smallest expected cost to name the cause.

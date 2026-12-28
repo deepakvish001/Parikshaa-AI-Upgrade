@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-panel-vote-best-and-worst",
+  "version": 1,
+  "title": "How good and how bad can the panel's vote be?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ensembles",
+      "probability-bounds"
+    ],
+    "patterns": [
+      "tight-bounds",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the sharp bound for \"at least k of n events\" when only each event's own chance is known.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `k`; then the `n` values of `p`.",
+  "output_format": "For every case one line: `low` and `high` with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000, the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ n`\n- `0 ≤ p ≤ 1, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one model.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-only-the-whole-sum.py"
+      },
+      "expect": "WA",
+      "why": "Divides the sum of all chances by k and stops there; one very strong model cannot be in more than one layer at a place, so the sum alone promises too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-worst-is-failing-together.py"
+      },
+      "expect": "WA",
+      "why": "Believes that the panel is worst when all models fail on the same positions; mistakes placed just well enough to block the vote do more harm."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-with-k-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Counts k wrong models as the way to block the panel, but n - k + 1 are needed, which is the same number only for a plain majority of an odd panel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-weakest.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the weakest models first, which gives a limit that is true but too loose."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n0.6 0.6 0.6\n3 2\n0.9 0.1 0.1\n",
+          "expected": "0.400000000 0.900000000\n0.050000000 0.200000000\n",
+          "explanation": "Case 1: with independent mistakes the vote is right 0.648 of the time, but a kind pattern reaches 1.8 / 2 = 0.9 and a cruel one 0.4. In case 2 every right vote needs one of the two weak models, so 0.2 is the most."
+        },
+        {
+          "input": "2\n3 3\n0.5 0.7 0.8\n2 1\n0.3 0.4\n",
+          "expected": "0.000000000 0.500000000\n0.400000000 0.700000000\n",
+          "explanation": "Case 1 needs all three to be right: at most as often as the weakest, 0.5, and the chances to be wrong, 0.5 + 0.3 + 0.2 = 1, can cover everything. In case 2 one right model is enough: 0.4 if they are right together, 0.7 if never together."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.37\n",
+          "note": "one model"
+        },
+        {
+          "input": "1\n2 2\n0.75 0.75\n",
+          "note": "two models, both needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2\n1 0 1 0\n4 3\n1 0 1 0\n",
+          "note": "only sure models: right always or never"
+        },
+        {
+          "input": "2\n3 2\n0.000001 0.000001 0.000001\n3 2\n0.999999 0.999999 0.999999\n",
+          "note": "the smallest steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n1 0.2 0.2 0.2 0.2\n",
+          "note": "one star among weak models: the star must be left out of the sum"
+        },
+        {
+          "input": "1\n5 3\n0 0.8 0.8 0.8 0.8\n",
+          "note": "one hopeless model among good ones: the same for the low end"
+        },
+        {
+          "input": "2\n4 2\n0.55 0.6 0.65 0.7\n4 3\n0.55 0.6 0.65 0.7\n",
+          "note": "an even panel where half is enough, and where more than half is needed"
+        },
+        {
+          "input": "1\n5 3\n0.6 0.6 0.6 0.6 0.6\n",
+          "note": "exactly enough to be right always"
+        },
+        {
+          "input": "1\n5 4\n0.95 0.9 0.3 0.25 0.35\n",
+          "note": "two strong models left out, not one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "steps"
+        ],
+        [
+          12,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "stars"
+        ],
+        [
+          14,
+          30,
+          5,
+          "odd"
+        ],
+        [
+          15,
+          25,
+          5,
+          "steps"
+        ],
+        [
+          16,
+          15,
+          6,
+          "stars"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1500,
+          "stars"
+        ],
+        [
+          32,
+          60,
+          1500,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the positions as a strip of length 1. Model `i` colours a part of length `p[i]`, anywhere, in pieces if it likes. You want as much of the strip as possible with at least `k` colours on it.",
+    "Colour that lies on a place with more than `k` layers is wasted. A good part of length `V` needs $kV$ of colour, but one model can give it at most $\\min(p_i, V)$. Leaving out the strongest models gives more conditions of the same kind.",
+    "For every `j` from 0 to `k - 1`: without the `j` strongest models, each good place still needs `k - j` of the rest. The smallest of these limits (and 1) can be reached. For `low`, ask how often enough models can be wrong to block the panel."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n) unknowns in a linear programme",
+      "space": "O(n 2^n)",
+      "summary": "Give every one of the 2^n patterns of right and wrong its own chance and solve the linear programme for the smallest and largest V with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the chances; for every j the sum without the j largest, divided by k - j, is a limit, and the smallest of them is reached. The low end is the same question asked about n - k + 1 wrong models."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve positions as columns and five models as rows; each model is right on a fixed number of positions. The models are placed one after another in the chosen pattern, and the bottom row counts how many are right on each position.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pattern","kind":"choice","label":{"en":"Pattern of mistakes","hi-Latn":"Galtiyon ka pattern"},"values":["all together","by luck","helpful","harmful"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No model is placed yet. The panel needs 3 right models at a position.","hi-Latn":"Abhi koi model nahi rakha. Panel ko ek position par 3 sahi models chahiye."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,0,0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"0 / 5","tone":"main"}]},{"caption":{"en":"Model 1 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 1 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[1,1,1,1,1,1,1,0,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"1 / 5","tone":"main"}]},{"caption":{"en":"Model 2 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 2 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[2,2,2,2,2,2,2,0,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"2 / 5","tone":"main"}]},{"caption":{"en":"Model 3 is right on 8 of 12 positions. At least 3 are right on 7 positions so far.","hi-Latn":"Model 3 12 mein se 8 positions par sahi hai. Ab tak 7 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","yes","no","no","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[3,3,3,3,3,3,3,1,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good","good","good","good","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"7 / 12","tone":"good"},{"label":"models placed","value":"3 / 5","tone":"main"}]},{"caption":{"en":"Model 4 is right on 8 of 12 positions. At least 3 are right on 7 positions so far.","hi-Latn":"Model 4 12 mein se 8 positions par sahi hai. Ab tak 7 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","yes","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","yes","no","no","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[4,4,4,4,4,4,4,2,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good","good","good","good","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"7 / 12","tone":"good"},{"label":"models placed","value":"4 / 5","tone":"main"}]},{"caption":{"en":"Model 5 is right on 6 of 12 positions. At least 3 are right on 7 positions so far.","hi-Latn":"Model 5 12 mein se 6 positions par sahi hai. Ab tak 7 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","yes","no","no","no","no"],["yes","yes","yes","yes","yes","yes","yes","yes","no","no","no","no"],["yes","yes","yes","yes","yes","yes","no","no","no","no","no","no"],[5,5,5,5,5,5,4,2,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","bad","bad","bad","bad"],["second","second","second","second","second","second","bad","bad","bad","bad","bad","bad"],["good","good","good","good","good","good","good","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"7 / 12","tone":"good"},{"label":"models placed","value":"5 / 5","tone":"main"}]}]},{"frames":[{"caption":{"en":"No model is placed yet. The panel needs 3 right models at a position.","hi-Latn":"Abhi koi model nahi rakha. Panel ko ek position par 3 sahi models chahiye."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,0,0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"0 / 5","tone":"main"}]},{"caption":{"en":"Model 1 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 1 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","yes","no","no","yes","yes","no","no","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,1,0,0,1,1,0,0,1,1,1,1]],"tones":[["bad","second","bad","bad","second","second","bad","bad","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"1 / 5","tone":"main"}]},{"caption":{"en":"Model 2 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 2 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","yes","no","no","yes","yes","no","no","yes","yes","yes","yes"],["no","no","yes","yes","no","yes","yes","yes","no","no","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,1,1,1,1,2,1,1,1,1,2,2]],"tones":[["bad","second","bad","bad","second","second","bad","bad","second","second","second","second"],["bad","bad","second","second","bad","second","second","second","bad","bad","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"2 / 5","tone":"main"}]},{"caption":{"en":"Model 3 is right on 8 of 12 positions. At least 3 are right on 2 positions so far.","hi-Latn":"Model 3 12 mein se 8 positions par sahi hai. Ab tak 2 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","yes","no","no","yes","yes","no","no","yes","yes","yes","yes"],["no","no","yes","yes","no","yes","yes","yes","no","no","yes","yes"],["no","yes","no","yes","yes","yes","yes","yes","yes","no","yes","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,2,1,2,2,3,2,2,2,1,3,2]],"tones":[["bad","second","bad","bad","second","second","bad","bad","second","second","second","second"],["bad","bad","second","second","bad","second","second","second","bad","bad","second","second"],["bad","second","bad","second","second","second","second","second","second","bad","second","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","good","mute","mute","mute","mute","good","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"2 / 12","tone":"good"},{"label":"models placed","value":"3 / 5","tone":"main"}]},{"caption":{"en":"Model 4 is right on 8 of 12 positions. At least 3 are right on 7 positions so far.","hi-Latn":"Model 4 12 mein se 8 positions par sahi hai. Ab tak 7 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","yes","no","no","yes","yes","no","no","yes","yes","yes","yes"],["no","no","yes","yes","no","yes","yes","yes","no","no","yes","yes"],["no","yes","no","yes","yes","yes","yes","yes","yes","no","yes","no"],["yes","no","yes","yes","yes","no","yes","yes","yes","no","yes","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[1,2,2,3,3,3,3,3,3,1,4,2]],"tones":[["bad","second","bad","bad","second","second","bad","bad","second","second","second","second"],["bad","bad","second","second","bad","second","second","second","bad","bad","second","second"],["bad","second","bad","second","second","second","second","second","second","bad","second","bad"],["second","bad","second","second","second","bad","second","second","second","bad","second","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","good","good","good","good","good","good","mute","good","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"7 / 12","tone":"good"},{"label":"models placed","value":"4 / 5","tone":"main"}]},{"caption":{"en":"Model 5 is right on 6 of 12 positions. At least 3 are right on 10 positions so far.","hi-Latn":"Model 5 12 mein se 6 positions par sahi hai. Ab tak 10 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","yes","no","no","yes","yes","no","no","yes","yes","yes","yes"],["no","no","yes","yes","no","yes","yes","yes","no","no","yes","yes"],["no","yes","no","yes","yes","yes","yes","yes","yes","no","yes","no"],["yes","no","yes","yes","yes","no","yes","yes","yes","no","yes","no"],["no","yes","yes","yes","no","no","no","yes","no","no","yes","yes"],[1,3,3,4,3,3,3,4,3,1,5,3]],"tones":[["bad","second","bad","bad","second","second","bad","bad","second","second","second","second"],["bad","bad","second","second","bad","second","second","second","bad","bad","second","second"],["bad","second","bad","second","second","second","second","second","second","bad","second","bad"],["second","bad","second","second","second","bad","second","second","second","bad","second","bad"],["bad","second","second","second","bad","bad","bad","second","bad","bad","second","second"],["mute","good","good","good","good","good","good","good","good","mute","good","good"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"10 / 12","tone":"good"},{"label":"models placed","value":"5 / 5","tone":"main"}]}]},{"frames":[{"caption":{"en":"No model is placed yet. The panel needs 3 right models at a position.","hi-Latn":"Abhi koi model nahi rakha. Panel ko ek position par 3 sahi models chahiye."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,0,0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"0 / 5","tone":"main"}]},{"caption":{"en":"Model 1 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 1 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[1,1,1,1,1,1,1,0,0,0,0,0]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"1 / 5","tone":"main"}]},{"caption":{"en":"Model 2 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 2 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","no","no","no","no","no","yes","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[2,2,1,1,1,1,1,1,1,1,1,1]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","bad","bad","bad","bad","bad","second","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"2 / 5","tone":"main"}]},{"caption":{"en":"Model 3 is right on 8 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 3 12 mein se 8 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","no","no","no","no","no","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","yes","yes","yes","yes","yes","no","no"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[2,2,2,2,2,2,2,2,2,2,1,1]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","bad","bad","bad","bad","bad","second","second","second","second","second"],["bad","bad","second","second","second","second","second","second","second","second","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"3 / 5","tone":"main"}]},{"caption":{"en":"Model 4 is right on 8 of 12 positions. At least 3 are right on 6 positions so far.","hi-Latn":"Model 4 12 mein se 8 positions par sahi hai. Ab tak 6 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","no","no","no","no","no","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","yes","yes","yes","yes","yes","no","no"],["yes","yes","yes","yes","yes","yes","no","no","no","no","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[3,3,3,3,3,3,2,2,2,2,2,2]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","bad","bad","bad","bad","bad","second","second","second","second","second"],["bad","bad","second","second","second","second","second","second","second","second","bad","bad"],["second","second","second","second","second","second","bad","bad","bad","bad","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good","good","good","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"6 / 12","tone":"good"},{"label":"models placed","value":"4 / 5","tone":"main"}]},{"caption":{"en":"Model 5 is right on 6 of 12 positions. At least 3 are right on 12 positions so far.","hi-Latn":"Model 5 12 mein se 6 positions par sahi hai. Ab tak 12 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["yes","yes","yes","yes","yes","yes","yes","no","no","no","no","no"],["yes","yes","no","no","no","no","no","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","yes","yes","yes","yes","yes","no","no"],["yes","yes","yes","yes","yes","yes","no","no","no","no","yes","yes"],["no","no","no","no","no","no","yes","yes","yes","yes","yes","yes"],[3,3,3,3,3,3,3,3,3,3,3,3]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad","bad","bad"],["second","second","bad","bad","bad","bad","bad","second","second","second","second","second"],["bad","bad","second","second","second","second","second","second","second","second","bad","bad"],["second","second","second","second","second","second","bad","bad","bad","bad","second","second"],["bad","bad","bad","bad","bad","bad","second","second","second","second","second","second"],["good","good","good","good","good","good","good","good","good","good","good","good"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"12 / 12","tone":"good"},{"label":"models placed","value":"5 / 5","tone":"main"}]}]},{"frames":[{"caption":{"en":"No model is placed yet. The panel needs 3 right models at a position.","hi-Latn":"Abhi koi model nahi rakha. Panel ko ek position par 3 sahi models chahiye."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,0,0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"0 / 5","tone":"main"}]},{"caption":{"en":"Model 1 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 1 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","no","no","no","no","yes","yes","yes","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,0,0,0,1,1,1,1,1,1,1]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"1 / 5","tone":"main"}]},{"caption":{"en":"Model 2 is right on 7 of 12 positions. At least 3 are right on 0 positions so far.","hi-Latn":"Model 2 12 mein se 7 positions par sahi hai. Ab tak 0 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","no","no","no","no","yes","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","no","no","no","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[0,0,1,1,1,1,1,1,2,2,2,2]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second","second","second"],["bad","bad","second","second","second","bad","bad","bad","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"0 / 12","tone":"good"},{"label":"models placed","value":"2 / 5","tone":"main"}]},{"caption":{"en":"Model 3 is right on 8 of 12 positions. At least 3 are right on 4 positions so far.","hi-Latn":"Model 3 12 mein se 8 positions par sahi hai. Ab tak 4 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","no","no","no","no","yes","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","no","no","no","yes","yes","yes","yes"],["yes","yes","no","no","no","no","yes","yes","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[1,1,1,1,1,1,2,2,3,3,3,3]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second","second","second"],["bad","bad","second","second","second","bad","bad","bad","second","second","second","second"],["second","second","bad","bad","bad","bad","second","second","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","good","good","good","good"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"4 / 12","tone":"good"},{"label":"models placed","value":"3 / 5","tone":"main"}]},{"caption":{"en":"Model 4 is right on 8 of 12 positions. At least 3 are right on 4 positions so far.","hi-Latn":"Model 4 12 mein se 8 positions par sahi hai. Ab tak 4 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","no","no","no","no","yes","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","no","no","no","yes","yes","yes","yes"],["yes","yes","no","no","no","no","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","yes","no","no","yes","yes","yes","yes"],[null,null,null,null,null,null,null,null,null,null,null,null],[1,1,2,2,2,2,2,2,4,4,4,4]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second","second","second"],["bad","bad","second","second","second","bad","bad","bad","second","second","second","second"],["second","second","bad","bad","bad","bad","second","second","second","second","second","second"],["bad","bad","second","second","second","second","bad","bad","second","second","second","second"],[null,null,null,null,null,null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","good","good","good","good"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"4 / 12","tone":"good"},{"label":"models placed","value":"4 / 5","tone":"main"}]},{"caption":{"en":"Model 5 is right on 6 of 12 positions. At least 3 are right on 4 positions so far.","hi-Latn":"Model 5 12 mein se 6 positions par sahi hai. Ab tak 4 positions par kam se kam 3 sahi hain."},"panels":[{"type":"cells","rows":[["no","no","no","no","no","yes","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","no","no","no","yes","yes","yes","yes"],["yes","yes","no","no","no","no","yes","yes","yes","yes","yes","yes"],["no","no","yes","yes","yes","yes","no","no","yes","yes","yes","yes"],["yes","yes","no","no","no","no","no","no","yes","yes","yes","yes"],[2,2,2,2,2,2,2,2,5,5,5,5]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second","second","second"],["bad","bad","second","second","second","bad","bad","bad","second","second","second","second"],["second","second","bad","bad","bad","bad","second","second","second","second","second","second"],["bad","bad","second","second","second","second","bad","bad","second","second","second","second"],["second","second","bad","bad","bad","bad","bad","bad","second","second","second","second"],["mute","mute","mute","mute","mute","mute","mute","mute","good","good","good","good"]],"rowNames":["model 1","model 2","model 3","model 4","model 5","right"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Who is right where","hi-Latn":"Kaun kahan sahi hai"}}],"readouts":[{"label":"panel right","value":"4 / 12","tone":"good"},{"label":"models placed","value":"5 / 5","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Only each model's own accuracy is known. How high can the chance be that at least k of n are right?",
+    "back": "The smallest of 1 and, for j = 0 .. k-1, (sum without the j largest) / (k - j). It is reached. Low end: 1 minus the same for the chances of being wrong with n - k + 1."
+  },
+  "related": [
+    "ml-warn-now-or-ask-first",
+    "ml-rows-seen-and-seen-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panel ka vote kitna achha aur kitna bura ho sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `k`; phir `p` ki `n` values.",
+      "output_format": "Har case ke liye ek line: `low` aur `high`, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000, the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ n`\n- `0 ≤ p ≤ 1, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek model hamesha hota hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Positions ko length 1 ki patti samjho. Model `i` uska `p[i]` lamba hissa rangta hai, kahin bhi, tukdon mein bhi. Tumhe patti ka zyada se zyada hissa chahiye jis par kam se kam `k` rang hon.",
+        "Jahan `k` se zyada parat hain wahan rang bekaar jaata hai. Length `V` ke achhe hisse ko $kV$ rang chahiye, par ek model use zyada se zyada $\\min(p_i, V)$ de sakta hai. Sabse taakatwar models ko hata kar dekho to isi tarah ki aur shartein milti hain.",
+        "Har `j` ke liye 0 se `k - 1` tak: `j` sabse taakatwar models ke bina har achhi jagah ko baaki mein se `k - j` chahiye. In limits mein sabse chhoti (aur 1) sach mein mil sakti hai. `low` ke liye poocho ki panel ko rokne layak models kitni baar galat ho sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sahi-galat ke saare 2^n patterns ko apna chance do aur exact fractions ke saath linear programme solve karke V ki sabse chhoti aur sabse badi value nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chances sort karo; har j ke liye j sabse bade hata kar bacha sum, k - j se divide kiya hua, ek limit hai, aur sabse chhoti limit mil jaati hai. Low wahi sawaal hai, n - k + 1 galat models ke baare mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: independent galtiyon ke saath vote 0.648 baar sahi hai, par achha pattern 1.8 / 2 = 0.9 tak jaata hai aur bura 0.4 tak girta hai. Case 2 mein har sahi vote ko do kamzor models mein se ek chahiye, isliye 0.2 se zyada nahi ho sakta."
+            },
+            {
+              "explanation": "Case 1 mein teeno ka sahi hona zaroori hai: zyada se zyada sabse kamzor jitna, 0.5, aur galat hone ke chances 0.5 + 0.3 + 0.2 = 1 sab kuch dhak sakte hain. Case 2 mein ek sahi model kaafi hai: saath sahi hon to 0.4, kabhi saath na hon to 0.7."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah positions columns hain aur paanch models rows; har model ek tay ginti ki positions par sahi hai. Models chune hue pattern mein ek ek karke rakhe jaate hain, aur neeche ki row ginti hai ki har position par kitne sahi hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf har model ki apni accuracy pata hai. n mein se kam se kam k sahi hone ka chance kitna ooncha ho sakta hai?",
+        "back": "1 aur, j = 0 .. k-1 ke liye, (j sabse bade hata kar sum) / (k - j) mein sabse chhota. Ye mil jaata hai. Low: 1 minus wahi cheez, galat hone ke chances aur n - k + 1 ke saath."
+      }
+    }
+  }
+}
