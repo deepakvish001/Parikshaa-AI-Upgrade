@@ -1,0 +1,928 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-plan-changes",
+  "version": 1,
+  "title": "A change of plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "status-codes"
+    ],
+    "patterns": [
+      "put-and-patch",
+      "missing-or-null",
+      "check-then-write"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of PUT for the whole, PATCH for a part and null as a value are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Bodies: make, change, delete",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each field ask two questions: what if it is not in the body, and what if it is there as `null`? The answers are not the same.",
+    "Work out the new values first, without touching the plan. Look at them together, and write only when all are good.",
+    "Take the three names out of the body with defaults: in PATCH from the old plan, in PUT only `null` for the note. A default is used for a missing field, not for `null`. Then ask `fits`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "plans.js",
+        "content": {
+          "$file": "start/plans.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "null-stays",
+      "why": "Uses `??`, so a note sent as `null` is taken for a note left out and stays.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/null-stays/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-a-change",
+      "why": "Writes field by field, so a refused change has already changed a part of the plan.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/half-a-change/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "put-like-patch",
+      "why": "Fills the gaps of a PUT from the old plan, so a plan that is not whole is accepted.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/put-like-patch/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-that-comes",
+      "why": "Takes everything in the body of a PATCH, so the `id` and unknown fields are written into the plan.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-that-comes/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-change",
+      "hidden": false,
+      "title": {
+        "en": "PATCH changes one field",
+        "hg": "PATCH ek field badalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 3,
+            "rice": true,
+            "note": "Less oil"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "note": "Less salt"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 3,
+            "rice": true,
+            "note": "Less salt"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 3,
+            "rice": true,
+            "note": "Less salt"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "rotis": 2,
+            "rice": false,
+            "note": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-plan",
+      "hidden": false,
+      "title": {
+        "en": "PUT writes the whole plan",
+        "hg": "PUT poora plan likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/3",
+          "json": {
+            "rotis": 1,
+            "rice": false,
+            "note": "Call first"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "rotis": 1,
+            "rice": false,
+            "note": "Call first"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/3",
+          "json": {
+            "rotis": 5,
+            "rice": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "rotis": 5,
+            "rice": true,
+            "note": null
+          },
+          "say": {
+            "en": "This PUT had no note, so the plan has no note now: null.",
+            "hg": "Is PUT me note nahi tha, isliye ab plan me note nahi hai: null."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/3",
+          "json": {
+            "rice": false,
+            "note": "Call first"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "rotis": 5,
+            "rice": true,
+            "note": null
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-is-sent",
+      "hidden": false,
+      "title": {
+        "en": "null is a value that was sent",
+        "hg": "null ek bheji hui value hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "note": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": null
+          },
+          "say": {
+            "en": "PATCH with note null should take the note away.",
+            "hg": "PATCH me note null ho to note hat jaana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": null
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-plan",
+      "hidden": false,
+      "title": {
+        "en": "An id that no plan has",
+        "hg": "Id jo kisi plan ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/9",
+          "json": {
+            "rotis": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such plan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/9",
+          "json": {
+            "rotis": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such plan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/2",
+          "json": {
+            "rice": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "rotis": 2,
+            "rice": true,
+            "note": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-half-done",
+      "hidden": true,
+      "title": {
+        "en": "A refused change changes nothing",
+        "hg": "Mana hua badlaav kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 1,
+            "rice": null,
+            "note": "Extra dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": "Less oil"
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "note": 5,
+            "rice": false,
+            "rotis": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": "Less oil"
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 2,
+            "rice": "true",
+            "note": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": "Less oil"
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 4,
+            "rice": true,
+            "note": "Less oil"
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 1,
+            "rice": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 1,
+            "rice": false,
+            "note": "Less oil"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-and-false",
+      "hidden": true,
+      "title": {
+        "en": "0, false and an empty text",
+        "hg": "0, false aur khaali text"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/3",
+          "json": {
+            "rotis": 0,
+            "rice": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "rotis": 0,
+            "rice": false,
+            "note": "No coriander"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/3",
+          "json": {
+            "note": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "rotis": 0,
+            "rice": false,
+            "note": ""
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 0,
+            "rice": false,
+            "note": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 0,
+            "rice": false,
+            "note": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": -1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/plans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "rotis": 0,
+            "rice": false,
+            "note": null
+          },
+          "say": {
+            "en": "After a 400 the plan must be exactly as it was before that request.",
+            "hg": "400 ke baad plan bilkul waisa hona chahiye jaisa us request se pehle tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-plans",
+      "hidden": true,
+      "title": {
+        "en": "Other plans, and fields that are not of a plan",
+        "hg": "Doosre plans, aur fields jo plan ke nahi"
+      },
+      "files": {
+        "plans.js": "export const plans = [\n  { id: 58, rotis: 0, rice: true, note: null },\n  { id: 40, rotis: 5, rice: false, note: \"Ring twice\" },\n];\n\nexport function fits({ rotis, rice, note }) {\n  return Number.isInteger(rotis) && rotis >= 0\n    && typeof rice === \"boolean\"\n    && (note === null || typeof note === \"string\");\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/40",
+          "json": {
+            "id": 58,
+            "rotis": 7,
+            "price": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 40,
+            "rotis": 7,
+            "rice": false,
+            "note": "Ring twice"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/58",
+          "json": {
+            "id": 1,
+            "rotis": 3,
+            "rice": false,
+            "note": "Gate B",
+            "price": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 58,
+            "rotis": 3,
+            "rice": false,
+            "note": "Gate B"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/40",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 40,
+            "rotis": 7,
+            "rice": false,
+            "note": "Ring twice"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans/40"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 40,
+            "rotis": 7,
+            "rice": false,
+            "note": "Ring twice"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/plans/58"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 58,
+            "rotis": 3,
+            "rice": false,
+            "note": "Gate B"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/plans/1",
+          "json": {
+            "rotis": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such plan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/plans/1",
+          "json": {
+            "rotis": 3,
+            "rice": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such plan"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Plan me badlaav",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har field ke liye do sawaal poochho: wo body me na ho to kya, aur `null` ban kar aaye to kya? Dono ke jawab ek jaise nahi hain.",
+        "Pehle nayi values nikaalo, plan ko chhue bina. Unhe ek saath dekho, aur tabhi likho jab sab sahi hon.",
+        "Body se teeno naam defaults ke saath lo: PATCH me purane plan se, PUT me sirf note ke liye `null`. Default chhode hue field par lagta hai, `null` par nahi. Phir `fits` se poochho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
