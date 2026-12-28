@@ -283,8 +283,8 @@
       "id": "after-a-restart",
       "hidden": false,
       "title": {
-        "en": "The books are there after a restart",
-        "hg": "Restart ke baad kitabein wahin hain"
+        "en": "After a restart: the books are there, and no id is used again",
+        "hg": "Restart ke baad: kitabein wahin hain, aur koi id phir se use nahi hoti"
       },
       "steps": [
         {
@@ -321,7 +321,7 @@
         {
           "do": "request",
           "method": "DELETE",
-          "path": "/books/2"
+          "path": "/books/3"
         },
         {
           "expect": "status",
@@ -343,9 +343,9 @@
               "price": 75
             },
             {
-              "id": 3,
-              "title": "Panchatantra",
-              "price": 60
+              "id": 2,
+              "title": "Atlas",
+              "price": 150
             }
           ],
           "say": {
@@ -363,6 +363,28 @@
             "id": 1,
             "title": "Godan",
             "price": 75
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 4,
+          "say": {
+            "en": "The id of a book that is gone was used again.",
+            "hg": "Jo kitab ja chuki hai uski id phir se use hui."
           }
         }
       ]
@@ -411,33 +433,18 @@
           "expect": "file",
           "path": "notebook.json",
           "absent": true
-        },
-        {
-          "do": "restart"
-        },
-        {
-          "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "json",
-          "is": []
         }
       ]
     },
     {
-      "id": "no-id-twice",
+      "id": "a-busy-sunday",
       "hidden": true,
       "env": {
         "BOOK_FILE": "farida.json"
       },
       "title": {
-        "en": "An id is never used again, in another file",
-        "hg": "Koi id dobara nahi, doosri file me"
+        "en": "Six requests at the same moment, a restart, and no id twice",
+        "hg": "Ek hi pal me chhe requests, restart, aur koi id do baar nahi"
       },
       "steps": [
         {
@@ -471,93 +478,6 @@
         {
           "expect": "status",
           "is": 204
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/books",
-          "json": {
-            "title": "Panchatantra",
-            "price": 60
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.id",
-          "is": 3
-        },
-        {
-          "do": "request",
-          "method": "DELETE",
-          "path": "/books/3"
-        },
-        {
-          "expect": "status",
-          "is": 204
-        },
-        {
-          "do": "restart"
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/books",
-          "json": {
-            "title": "Atlas",
-            "price": 150
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "json",
-          "is": {
-            "id": 4,
-            "title": "Atlas",
-            "price": 150
-          }
-        },
-        {
-          "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "json",
-          "at": "$[*].id",
-          "is": [
-            1,
-            4
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "notebook.json",
-          "absent": true
-        }
-      ]
-    },
-    {
-      "id": "several-at-once",
-      "hidden": true,
-      "title": {
-        "en": "Five new books and one gone, all at the same moment",
-        "hg": "Ek hi pal me paanch nayi kitabein aur ek hatti hui"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/books",
-          "json": {
-            "title": "Godan",
-            "price": 75
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201
         },
         {
           "do": "together",
@@ -645,13 +565,56 @@
           "expect": "json",
           "at": "$[*].id",
           "is": [
-            2,
             3,
             4,
             5,
-            6
+            6,
+            7
           ],
-          "anyOrder": true
+          "anyOrder": true,
+          "say": {
+            "en": "An id was used a second time, or a book is lost.",
+            "hg": "Koi id dobara use hui, ya koi kitab kho gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/7"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 8,
+            "title": "Panchatantra",
+            "price": 60
+          },
+          "say": {
+            "en": "The id of a book that is gone was used again.",
+            "hg": "Jo kitab ja chuki hai uski id phir se use hui."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "notebook.json",
+          "absent": true
         }
       ]
     },

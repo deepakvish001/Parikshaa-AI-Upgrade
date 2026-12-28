@@ -1,0 +1,365 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-three-washing-machines",
+  "version": 1,
+  "title": "Three washing machines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "promises"
+    ],
+    "patterns": [
+      "limited-concurrency"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own laundry story, machine log, slips, checks and editorial; only the common idea of a limit on work at the same time is shared.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Promises and await",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not follow the bags, follow one machine through the evening. What does it do, again and again, until it can go home?",
+    "Write that as an async function with a loop, and start it once for each machine. All of them take their next bag from the same place.",
+    "When a machine takes a bag, it must remember the bag's place in the list, so that the slip lands there. The try belongs around one bag, not around the whole evening."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "evening.js",
+    "start": "node evening.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "laundry.js",
+        "content": {
+          "$file": "start/laundry.js"
+        }
+      },
+      {
+        "path": "evening.js",
+        "content": {
+          "$file": "start/evening.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bags.json",
+        "content": {
+          "$file": "start/bags.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "laundry.js",
+      "content": {
+        "$file": "reference/laundry.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "in-batches",
+      "why": "Washes in groups, so free machines wait until the slowest bag of the group is out.",
+      "files": [
+        {
+          "path": "laundry.js",
+          "content": {
+            "$file": "wrong/in-batches/laundry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-for-the-oldest",
+      "why": "Waits for the bag that went in first, not for the first machine that is free.",
+      "files": [
+        {
+          "path": "laundry.js",
+          "content": {
+            "$file": "wrong/waits-for-the-oldest/laundry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slips-as-they-finish",
+      "why": "Adds each slip when its bag is ready, so the slips land on the wrong bags.",
+      "files": [
+        {
+          "path": "laundry.js",
+          "content": {
+            "$file": "wrong/slips-as-they-finish/laundry.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "machine-gives-up",
+      "why": "Puts try around the whole loop, so a machine stops for the evening after one bad bag.",
+      "files": [
+        {
+          "path": "laundry.js",
+          "content": {
+            "$file": "wrong/machine-gives-up/laundry.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "slips",
+      "hidden": false,
+      "title": {
+        "en": "Three machines: the slips",
+        "hg": "Teen machines: slips"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "3"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "A-12: 8 pieces clean\nB-03: 5 pieces clean\nC-21: 11 pieces clean\nA-07: 4 pieces clean\nD-14: 9 pieces clean\nB-18: 6 pieces clean\nD-02: Not washed: the zip is stuck\nSlips: 7"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "sharing",
+      "hidden": false,
+      "title": {
+        "en": "Three machines: when each bag goes in",
+        "hg": "Teen machines: kaun sa bag kab andar jaata hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "3"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "A-12 in, 0 out\nB-03 in, 0 out\nC-21 in, 0 out\nA-07 in, 1 out\nD-14 in, 2 out\nB-18 in, 3 out\nD-02 in, 4 out",
+          "say": {
+            "en": "Each line says how many bags had come out when this one went in. A bag goes in when any one machine is free: not before, and not later.",
+            "hg": "Har line batati hai ki is bag ke andar jaate waqt kitne bags bahar aa chuke the. Bag tab andar jaata hai jab koi bhi ek machine khaali ho: na usse pehle, na baad me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-machine",
+      "hidden": false,
+      "title": {
+        "en": "Only one machine works",
+        "hg": "Sirf ek machine chal rahi hai"
+      },
+      "files": {
+        "bags.json": "[\n  {\"room\":\"B-07\",\"pieces\":6,\"ms\":120},\n  {\"room\":\"C-02\",\"pieces\":3,\"ms\":60},\n  {\"room\":\"D-19\",\"pieces\":10,\"ms\":60}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "B-07 in, 0 out\nC-02 in, 1 out\nD-19 in, 2 out",
+          "say": {
+            "en": "Each line says how many bags had come out when this one went in. A bag goes in when any one machine is free: not before, and not later.",
+            "hg": "Har line batati hai ki is bag ke andar jaate waqt kitne bags bahar aa chuke the. Bag tab andar jaata hai jab koi bhi ek machine khaali ho: na usse pehle, na baad me."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "B-07: 6 pieces clean\nC-02: 3 pieces clean\nD-19: 10 pieces clean\nSlips: 3"
+        }
+      ]
+    },
+    {
+      "id": "two-machines",
+      "hidden": true,
+      "title": {
+        "en": "Two machines, other bags",
+        "hg": "Do machines, doosre bags"
+      },
+      "files": {
+        "bags.json": "[\n  {\"room\":\"D-11\",\"pieces\":7,\"ms\":300},\n  {\"room\":\"A-04\",\"pieces\":2,\"ms\":60},\n  {\"room\":\"A-04\",\"pieces\":12,\"ms\":120},\n  {\"room\":\"C-16\",\"pieces\":9,\"ms\":60},\n  {\"room\":\"B-22\",\"pieces\":5,\"ms\":120}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "D-11 in, 0 out\nA-04 in, 0 out\nA-04 in, 1 out\nC-16 in, 2 out\nB-22 in, 3 out",
+          "say": {
+            "en": "Each line says how many bags had come out when this one went in. A bag goes in when any one machine is free: not before, and not later.",
+            "hg": "Har line batati hai ki is bag ke andar jaate waqt kitne bags bahar aa chuke the. Bag tab andar jaata hai jab koi bhi ek machine khaali ho: na usse pehle, na baad me."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "D-11: 7 pieces clean\nA-04: 2 pieces clean\nA-04: 12 pieces clean\nC-16: 9 pieces clean\nB-22: 5 pieces clean\nSlips: 5"
+        }
+      ]
+    },
+    {
+      "id": "bad-evening",
+      "hidden": true,
+      "title": {
+        "en": "An evening with much trouble",
+        "hg": "Pareshaani wali shaam"
+      },
+      "files": {
+        "bags.json": "[\n  {\"room\":\"C-08\",\"pieces\":4,\"ms\":60,\"problem\":\"a pen is in the pocket\"},\n  {\"room\":\"B-15\",\"pieces\":6,\"ms\":180,\"problem\":\"the bag is open\"},\n  {\"room\":\"A-20\",\"pieces\":9,\"ms\":60},\n  {\"room\":\"D-05\",\"pieces\":3,\"ms\":120},\n  {\"room\":\"C-13\",\"pieces\":8,\"ms\":120}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "2"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "C-08: Not washed: a pen is in the pocket\nB-15: Not washed: the bag is open\nA-20: 9 pieces clean\nD-05: 3 pieces clean\nC-13: 8 pieces clean\nSlips: 5"
+        }
+      ]
+    },
+    {
+      "id": "quiet-evening",
+      "hidden": true,
+      "title": {
+        "en": "A quiet evening",
+        "hg": "Shaant shaam"
+      },
+      "files": {
+        "bags.json": "[\n  {\"room\":\"B-01\",\"pieces\":5,\"ms\":120},\n  {\"room\":\"D-09\",\"pieces\":7,\"ms\":60}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "4"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "B-01 in, 0 out\nD-09 in, 0 out",
+          "say": {
+            "en": "Each line says how many bags had come out when this one went in. A bag goes in when any one machine is free: not before, and not later.",
+            "hg": "Har line batati hai ki is bag ke andar jaate waqt kitne bags bahar aa chuke the. Bag tab andar jaata hai jab koi bhi ek machine khaali ho: na usse pehle, na baad me."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "B-01: 5 pieces clean\nD-09: 7 pieces clean\nSlips: 2"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "holiday",
+      "hidden": true,
+      "title": {
+        "en": "A holiday",
+        "hg": "Chhutti ka din"
+      },
+      "files": {
+        "bags.json": "[]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "3"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "Slips: 0"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-blocks-dinner-count",
+    "web-morning-hot-water"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen washing machines",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Bags ke peeche mat jao, ek machine ko poori shaam dekho. Wo baar-baar kya karti hai, jab tak uski chhutti na ho?",
+        "Use loop wale async function ki tarah likho, aur har machine ke liye ek baar shuru karo. Sab apna agla bag ek hi jagah se lete hain.",
+        "Machine jab bag le to use list me bag ki jagah yaad rakhni hai, taaki slip wahin pahunche. try ek bag ke aas-paas hona chahiye, poori shaam ke aas-paas nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

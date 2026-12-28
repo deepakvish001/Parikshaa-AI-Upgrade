@@ -1,0 +1,311 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hostel-kit-versions",
+  "version": 1,
+  "title": "Which version will the office get?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "npm"
+    ],
+    "patterns": [
+      "version-ranges"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel, invented packages, lock files, checks and editorial; only the meaning of the version signs is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Modules, npm and package.json",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Each line answers two separate questions. One answer is only read from a file, the other has to be chosen out of a list.",
+    "Write a small function that says whether a range accepts a version. Try it by hand on the rows of the table before you use it.",
+    "Split a version at the dots, turn the parts into numbers, and compare the first parts, then the second, then the third. Keep the accepted versions, and pick the newest by this comparison."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "kit.js",
+    "start": "node kit.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "kit.js",
+        "content": {
+          "$file": "start/kit.js"
+        }
+      },
+      {
+        "path": "package.json",
+        "content": {
+          "$file": "start/package.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "package-lock.json",
+        "content": {
+          "$file": "start/package-lock.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "published.json",
+        "content": {
+          "$file": "start/published.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "kit.js",
+      "content": {
+        "$file": "reference/kit.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-order",
+      "why": "Sorts the versions as text, so 1.9.0 stands above 1.11.2.",
+      "files": [
+        {
+          "path": "kit.js",
+          "content": {
+            "$file": "wrong/text-order/kit.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "caret-from-zero",
+      "why": "Lets ^0.3.1 go on to 0.4.0, as if the first number were not 0.",
+      "files": [
+        {
+          "path": "kit.js",
+          "content": {
+            "$file": "wrong/caret-from-zero/kit.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-published",
+      "why": "Takes the last accepted version in the list, which may be a late repair of an old one.",
+      "files": [
+        {
+          "path": "kit.js",
+          "content": {
+            "$file": "wrong/last-published/kit.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-of-the-range",
+      "why": "Prints the number in the range as the installed version and never looks into the lock file.",
+      "files": [
+        {
+          "path": "kit.js",
+          "content": {
+            "$file": "wrong/number-of-the-range/kit.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-kit",
+      "hidden": false,
+      "title": {
+        "en": "The whole kit of the office",
+        "hg": "Office ka poora kit"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/mess-bill ^1.2.0: npm ci 1.4.2, npm update 1.6.0\n@sarayu/label-ink ~3.1.0: npm ci 3.1.1, npm update 3.1.4\n@sarayu/token-queue 2.0.5: npm ci 2.0.5, npm update 2.0.5\n@sarayu/room-map ^0.3.1: npm ci 0.3.1, npm update 0.3.6\n@sarayu/menu-check ^4.0.0: npm ci 4.2.0, npm update 4.3.0"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "without-dev",
+      "hidden": false,
+      "title": {
+        "en": "--omit=dev leaves devDependencies out",
+        "hg": "--omit=dev devDependencies ko chhod deta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "--omit=dev"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/mess-bill ^1.2.0: npm ci 1.4.2, npm update 1.6.0\n@sarayu/label-ink ~3.1.0: npm ci 3.1.1, npm update 3.1.4\n@sarayu/token-queue 2.0.5: npm ci 2.0.5, npm update 2.0.5\n@sarayu/room-map ^0.3.1: npm ci 0.3.1, npm update 0.3.6"
+        }
+      ]
+    },
+    {
+      "id": "after-update",
+      "hidden": false,
+      "title": {
+        "en": "The same kit after an update, with a new lock file",
+        "hg": "Wahi kit update ke baad, nayi lock file ke saath"
+      },
+      "files": {
+        "package-lock.json": "{\n  \"name\": \"@sarayu/office-kit\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"@sarayu/office-kit\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"@sarayu/mess-bill\": \"^1.2.0\",\n        \"@sarayu/label-ink\": \"~3.1.0\",\n        \"@sarayu/token-queue\": \"2.0.5\",\n        \"@sarayu/room-map\": \"^0.3.1\"\n      },\n      \"devDependencies\": {\n        \"@sarayu/menu-check\": \"^4.0.0\"\n      }\n    },\n    \"node_modules/@sarayu/label-ink\": {\n      \"version\": \"3.1.4\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/label-ink/-/label-ink-3.1.4.tgz\"\n    },\n    \"node_modules/@sarayu/menu-check\": {\n      \"version\": \"4.3.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/menu-check/-/menu-check-4.3.0.tgz\",\n      \"dev\": true\n    },\n    \"node_modules/@sarayu/mess-bill\": {\n      \"version\": \"1.6.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/mess-bill/-/mess-bill-1.6.0.tgz\"\n    },\n    \"node_modules/@sarayu/paper-size\": {\n      \"version\": \"1.2.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/paper-size/-/paper-size-1.2.0.tgz\"\n    },\n    \"node_modules/@sarayu/room-map\": {\n      \"version\": \"0.3.6\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/room-map/-/room-map-0.3.6.tgz\"\n    },\n    \"node_modules/@sarayu/token-queue\": {\n      \"version\": \"2.0.5\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/token-queue/-/token-queue-2.0.5.tgz\"\n    }\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/mess-bill ^1.2.0: npm ci 1.6.0, npm update 1.6.0\n@sarayu/label-ink ~3.1.0: npm ci 3.1.4, npm update 3.1.4\n@sarayu/token-queue 2.0.5: npm ci 2.0.5, npm update 2.0.5\n@sarayu/room-map ^0.3.1: npm ci 0.3.6, npm update 0.3.6\n@sarayu/menu-check ^4.0.0: npm ci 4.3.0, npm update 4.3.0",
+          "say": {
+            "en": "package-lock.json has changed and package.json has not. npm ci installs what the lock file says.",
+            "hg": "package-lock.json badal gayi hai, package.json nahi. npm ci wahi install karta hai jo lock file me likha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gate-kit",
+      "hidden": true,
+      "title": {
+        "en": "Another kit, for the gate",
+        "hg": "Ek aur kit, gate ke liye"
+      },
+      "files": {
+        "package.json": "{\n  \"name\": \"@sarayu/gate-kit\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@sarayu/visitor-slip\": \"^1.8.0\",\n    \"@sarayu/gate-bell\": \"~5.9.0\"\n  },\n  \"devDependencies\": {\n    \"@sarayu/key-list\": \"^0.9.2\"\n  }\n}\n",
+        "package-lock.json": "{\n  \"name\": \"@sarayu/gate-kit\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"@sarayu/gate-kit\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"@sarayu/visitor-slip\": \"^1.8.0\",\n        \"@sarayu/gate-bell\": \"~5.9.0\"\n      },\n      \"devDependencies\": {\n        \"@sarayu/key-list\": \"^0.9.2\"\n      }\n    },\n    \"node_modules/@sarayu/gate-bell\": {\n      \"version\": \"5.9.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/gate-bell/-/gate-bell-5.9.0.tgz\"\n    },\n    \"node_modules/@sarayu/key-list\": {\n      \"version\": \"0.9.9\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/key-list/-/key-list-0.9.9.tgz\",\n      \"dev\": true\n    },\n    \"node_modules/@sarayu/visitor-slip\": {\n      \"version\": \"1.9.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/visitor-slip/-/visitor-slip-1.9.0.tgz\"\n    }\n  }\n}\n",
+        "published.json": "{\n  \"@sarayu/visitor-slip\": [\"1.8.0\", \"1.9.0\", \"1.10.0\", \"1.11.2\", \"2.0.0\"],\n  \"@sarayu/gate-bell\": [\"5.9.0\", \"5.9.9\", \"5.9.12\", \"5.10.0\"],\n  \"@sarayu/key-list\": [\"0.9.2\", \"0.9.9\", \"0.9.10\", \"0.10.0\", \"1.0.0\"]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/visitor-slip ^1.8.0: npm ci 1.9.0, npm update 1.11.2\n@sarayu/gate-bell ~5.9.0: npm ci 5.9.0, npm update 5.9.12\n@sarayu/key-list ^0.9.2: npm ci 0.9.9, npm update 0.9.10"
+        }
+      ]
+    },
+    {
+      "id": "laundry-kit",
+      "hidden": true,
+      "title": {
+        "en": "The laundry's kit, without devDependencies",
+        "hg": "Laundry ka kit, bina devDependencies ke"
+      },
+      "files": {
+        "package.json": "{\n  \"name\": \"@sarayu/laundry-kit\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@sarayu/wash-queue\": \"^1.4.0\",\n    \"@sarayu/bag-tag\": \"^0.5.0\"\n  }\n}\n",
+        "package-lock.json": "{\n  \"name\": \"@sarayu/laundry-kit\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"@sarayu/laundry-kit\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"@sarayu/wash-queue\": \"^1.4.0\",\n        \"@sarayu/bag-tag\": \"^0.5.0\"\n      }\n    },\n    \"node_modules/@sarayu/bag-tag\": {\n      \"version\": \"0.5.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/bag-tag/-/bag-tag-0.5.0.tgz\"\n    },\n    \"node_modules/@sarayu/wash-queue\": {\n      \"version\": \"1.5.0\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/wash-queue/-/wash-queue-1.5.0.tgz\"\n    },\n    \"node_modules/@sarayu/wash-queue/node_modules/@sarayu/bag-tag\": {\n      \"version\": \"0.4.7\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/bag-tag/-/bag-tag-0.4.7.tgz\"\n    }\n  }\n}\n",
+        "published.json": "{\n  \"@sarayu/wash-queue\": [\"1.4.0\", \"1.5.0\", \"1.6.0\", \"2.0.0\", \"1.4.1\"],\n  \"@sarayu/bag-tag\": [\"0.4.7\", \"0.5.0\", \"0.5.3\", \"0.6.0\", \"0.5.1\"]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/wash-queue ^1.4.0: npm ci 1.5.0, npm update 1.6.0\n@sarayu/bag-tag ^0.5.0: npm ci 0.5.0, npm update 0.5.3"
+        }
+      ]
+    },
+    {
+      "id": "notice-kit",
+      "hidden": true,
+      "title": {
+        "en": "A kit with devDependencies alone",
+        "hg": "Sirf devDependencies wala kit"
+      },
+      "files": {
+        "package.json": "{\n  \"name\": \"@sarayu/notice-kit\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"devDependencies\": {\n    \"@sarayu/spell-check\": \"~2.0.1\"\n  }\n}\n",
+        "package-lock.json": "{\n  \"name\": \"@sarayu/notice-kit\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"@sarayu/notice-kit\",\n      \"version\": \"1.0.0\",\n      \"devDependencies\": {\n        \"@sarayu/spell-check\": \"~2.0.1\"\n      }\n    },\n    \"node_modules/@sarayu/spell-check\": {\n      \"version\": \"2.0.1\",\n      \"resolved\": \"https://packages.sarayu.example/@sarayu/spell-check/-/spell-check-2.0.1.tgz\",\n      \"dev\": true\n    }\n  }\n}\n",
+        "published.json": "{\n  \"@sarayu/spell-check\": [\"2.0.1\", \"2.0.2\", \"2.1.0\"]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "@sarayu/spell-check ~2.0.1: npm ci 2.0.1, npm update 2.0.2"
+        },
+        {
+          "do": "run",
+          "args": [
+            "--omit=dev"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-mess-bill-package"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office ko kaun sa version milega?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har line do alag sawaalon ka jawab deti hai. Ek jawab bas file se padhna hai, doosra ek list me se chunna hai.",
+        "Ek chhota function likho jo bataye ki range ko koi version manzoor hai ya nahi. Use karne se pehle table ki rows par haath se jaancho.",
+        "Version ko dots par todo, hisson ko numbers banao, aur pehle hisse compare karo, phir doosre, phir teesre. Manzoor versions rakho, aur isi comparison se sabse naya chuno."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

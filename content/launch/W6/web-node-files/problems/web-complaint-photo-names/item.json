@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-complaint-photo-names",
+  "version": 1,
+  "title": "Where the complaint photo lies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "paths"
+    ],
+    "patterns": [
+      "resolve-then-check-inside"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own complaint photos, rules, checks and editorial; only the functions of Node's own node:path are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Paths and files",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two folders have to be known before you look at the word: the hostel's own and photos. Both can be found from the place of photo.js.",
+    "Work out the full path of the photo first, with every step up already done. Only then ask whether it lies inside photos, and think of a folder whose name begins with the same letters.",
+    "Resolve the word from the full path of photos. It is inside if the result begins with that path and a slash. The ending comes from extname: use it as it is to shorten the name, and in small letters to look up the kind. relative gives the last line."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "tools/photo.js",
+    "start": "node tools/photo.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tools/photo.js",
+        "content": {
+          "$file": "start/tools/photo.js"
+        }
+      },
+      {
+        "path": "tools/kinds.js",
+        "content": {
+          "$file": "start/tools/kinds.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tools/photo.js",
+      "content": {
+        "$file": "reference/tools/photo.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "same-beginning",
+      "why": "Compares only the letters of the two paths, and photos-old begins with the same letters as photos.",
+      "files": [
+        {
+          "path": "tools/photo.js",
+          "content": {
+            "$file": "wrong/same-beginning/tools/photo.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cut-at-the-dot",
+      "why": "Splits the name at every dot, so a name with two dots loses a part and its ending.",
+      "files": [
+        {
+          "path": "tools/photo.js",
+          "content": {
+            "$file": "wrong/cut-at-the-dot/tools/photo.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "from-the-current-folder",
+      "why": "Shows the way from the current folder, which is the hostel's folder only when the program is started there.",
+      "files": [
+        {
+          "path": "tools/photo.js",
+          "content": {
+            "$file": "wrong/from-the-current-folder/tools/photo.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-for-two-dots",
+      "why": "Looks for two dots in the word in place of working out the path, so it refuses a good path and lets one from the root of the disk in.",
+      "files": [
+        {
+          "path": "tools/photo.js",
+          "content": {
+            "$file": "wrong/looks-for-two-dots/tools/photo.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-fan",
+      "hidden": false,
+      "title": {
+        "en": "The photo of the fan",
+        "hg": "Pankhe ki photo"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "fan/room-12.JPG"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: room-12\nKind: photo\nFile: photos/fan/room-12.JPG"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "two-dots-in-name",
+      "hidden": false,
+      "title": {
+        "en": "A name with two dots",
+        "hg": "Do dots wala naam"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "tap/room.12.jpg"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: room.12\nKind: photo\nFile: photos/tap/room.12.jpg"
+        }
+      ]
+    },
+    {
+      "id": "up-and-down",
+      "hidden": false,
+      "title": {
+        "en": "One folder up, still inside",
+        "hg": "Ek folder upar, phir bhi andar"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "fan/../tap/leak.png"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: leak\nKind: photo\nFile: photos/tap/leak.png"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "the-keys",
+      "hidden": false,
+      "title": {
+        "en": "A path that leads out",
+        "hg": "Bahar le jaane wala path"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "../keys.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "../keys.txt does not lie inside photos, so nothing goes to standard output.",
+            "hg": "../keys.txt photos ke andar nahi hai, isliye standard output par kuch nahi aata."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Not in photos: ../keys.txt"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "other-endings",
+      "hidden": true,
+      "title": {
+        "en": "Other names and endings",
+        "hg": "Aur naam, aur endings"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stairs/nov.2026/gate"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: gate\nKind: unknown\nFile: photos/stairs/nov.2026/gate"
+        },
+        {
+          "do": "run",
+          "args": [
+            "Water.Tank.MP4"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: Water.Tank\nKind: video\nFile: photos/Water.Tank.MP4"
+        },
+        {
+          "do": "run",
+          "args": [
+            "lift/notes.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: notes\nKind: unknown\nFile: photos/lift/notes.txt"
+        }
+      ]
+    },
+    {
+      "id": "more-ways-out",
+      "hidden": true,
+      "title": {
+        "en": "More words that are refused",
+        "hg": "Aur words jo mana hain"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "../photos-old/tap.jpg"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "../photos-old/tap.jpg does not lie inside photos, so nothing goes to standard output.",
+            "hg": "../photos-old/tap.jpg photos ke andar nahi hai, isliye standard output par kuch nahi aata."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Not in photos: ../photos-old/tap.jpg"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "do": "run",
+          "args": [
+            "/keys/tap.jpg"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "/keys/tap.jpg does not lie inside photos, so nothing goes to standard output.",
+            "hg": "/keys/tap.jpg photos ke andar nahi hai, isliye standard output par kuch nahi aata."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Not in photos: /keys/tap.jpg"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "do": "run",
+          "args": [
+            "fan/../../tools/kinds.js"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "",
+          "say": {
+            "en": "fan/../../tools/kinds.js does not lie inside photos, so nothing goes to standard output.",
+            "hg": "fan/../../tools/kinds.js photos ke andar nahi hai, isliye standard output par kuch nahi aata."
+          }
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "Not in photos: fan/../../tools/kinds.js"
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "other-folder",
+      "hidden": true,
+      "title": {
+        "en": "Started from another folder",
+        "hg": "Doosre folder se shuru kiya gaya"
+      },
+      "files": {
+        "tools/kinds.js": "import { chdir } from \"node:process\";\n\nchdir(\"tools\");\n\nexport const kinds = { \".jpg\": \"photo\", \".jpeg\": \"photo\", \".png\": \"photo\", \".mp4\": \"video\" };\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "mess/table-4.jpeg"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Name: table-4\nKind: photo\nFile: photos/mess/table-4.jpeg",
+          "say": {
+            "en": "This time the current folder was tools, not the hostel's folder. The three lines must be the same as before.",
+            "hg": "Is baar current folder tools tha, hostel ka folder nahi. Teeno lines phir bhi waisi hi honi chahiye."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-hostel-letterhead",
+    "web-menu-for-the-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Complaint ki photo kahan hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Word ko dekhne se pehle do folders pata hone chahiye: hostel ka apna aur photos. Dono photo.js ki jagah se mil jaate hain.",
+        "Pehle photo ka poora path nikaalo, jisme upar jaane wala har kadam ho chuka ho. Tabhi poochho ki wo photos ke andar hai ya nahi, aur us folder ke baare me socho jiska naam unhi aksharon se shuru hota hai.",
+        "Word ko photos ke poore path se resolve karo. Result us path aur ek slash se shuru ho to photo andar hai. Ending extname se aati hai: naam chhota karne ke liye use waisa hi lo, aur kind dhoondhne ke liye chhote letters me. Aakhri line relative deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

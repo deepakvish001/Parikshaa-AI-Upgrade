@@ -1,0 +1,312 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-office-disk-space",
+  "version": 1,
+  "title": "Who fills the office computer?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "files"
+    ],
+    "patterns": [
+      "walk-a-folder-tree"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own office computer, folders, sizes, checks and editorial; only the common idea of adding up a tree of folders is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Paths and files",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "How would you do it by hand? You open a folder, note the sizes of the files, and for each folder in it you begin the same work again.",
+    "Write a function that gives the bytes of one folder. When it meets a folder inside, the same function can answer for that one too. Ask the disk what a thing is, not its name.",
+    "For each name: join it to the folder's path; if it is a folder, add what the function gives for it, else add its size from stat. Fetch the number first, then add it. After that take the folders at the top, one call each, and sort the list."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "office.js",
+    "start": "node office.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "space.js",
+        "content": {
+          "$file": "start/space.js"
+        }
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "disk.json",
+        "content": {
+          "$file": "start/disk.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "space.js",
+      "content": {
+        "$file": "reference/space.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "letters-not-bytes",
+      "why": "Counts the letters of each text, but ₹ and Devanagari letters take 3 bytes each on the disk.",
+      "files": [
+        {
+          "path": "space.js",
+          "content": {
+            "$file": "wrong/letters-not-bytes/space.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "folders-weigh-too",
+      "why": "Takes everything that lies in the tree, so the disk's own number for each folder is added to the files.",
+      "files": [
+        {
+          "path": "space.js",
+          "content": {
+            "$file": "wrong/folders-weigh-too/space.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "told-by-the-dot",
+      "why": "Takes a name with a dot for a file and one without for a folder, and neither has to be so.",
+      "files": [
+        {
+          "path": "space.js",
+          "content": {
+            "$file": "wrong/told-by-the-dot/space.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-taken-too-early",
+      "why": "Reads the total before the await while many sizes are asked for at once, so each answer writes over the others.",
+      "files": [
+        {
+          "path": "space.js",
+          "content": {
+            "$file": "wrong/sum-taken-too-early/space.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-example",
+      "hidden": false,
+      "title": {
+        "en": "The office computer today",
+        "hg": "Office ka computer aaj"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "letters: 38 bytes\nbills: 18 bytes\nphotos: 0 bytes\nTogether: 56 bytes",
+          "say": {
+            "en": "Compare the lines: one for each folder at the top, with the bytes of all files inside it, biggest first.",
+            "hg": "Lines milao: upar ke har folder ki ek line, uske andar ki saari files ke bytes ke saath, sabse bada pehle."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "deep-down",
+      "hidden": false,
+      "title": {
+        "en": "One file, five folders deep",
+        "hg": "Ek file, paanch folder andar"
+      },
+      "files": {
+        "disk.json": "{\n  \"backup\": {\n    \"2026\": {\n      \"march\": {\n        \"laundry\": {\n          \"week\": {\n            \"one.txt\": \"Rate: ₹\"\n          }\n        }\n      }\n    }\n  },\n  \"old\": {\n    \"empty\": {\n      \"also\": {}\n    }\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "backup: 9 bytes\nold: 0 bytes\nTogether: 9 bytes",
+          "say": {
+            "en": "The only file lies four folders below backup. It counts for backup, and the folders on the way add nothing.",
+            "hg": "Akeli file backup se chaar folder neeche hai. Wo backup me ginti hai, aur raaste ke folders kuch nahi jodte."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "same-size",
+      "hidden": false,
+      "title": {
+        "en": "Folders of the same size",
+        "hg": "Ek hi size ke folders"
+      },
+      "files": {
+        "disk.json": "{\n  \"rooms\": {\n    \"a.txt\": \"A-12\"\n  },\n  \"fees\": {\n    \"a.txt\": \"₹5\"\n  },\n  \"water\": {\n    \"a.txt\": \"A 3\",\n    \"b.txt\": \"B 2\",\n    \"c.txt\": \"C 5\"\n  },\n  \"mess\": {\n    \"a.txt\": \"Dal\\n\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "water: 9 bytes\nfees: 4 bytes\nmess: 4 bytes\nrooms: 4 bytes\nTogether: 21 bytes",
+          "say": {
+            "en": "Compare the lines: one for each folder at the top, with the bytes of all files inside it, biggest first.",
+            "hg": "Lines milao: upar ke har folder ki ek line, uske andar ki saari files ke bytes ke saath, sabse bada pehle."
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-names",
+      "hidden": true,
+      "title": {
+        "en": "Another office, other names",
+        "hg": "Doosra office, doosre naam"
+      },
+      "files": {
+        "disk.json": "{\n  \"diary\": {\n    \"monday\": \"Rain all\"\n  },\n  \"old.txt\": {\n    \"todo\": \"Call Raju\",\n    \"kept.d\": {\n      \"note\": \"Tap leaking\"\n    }\n  },\n  \"notice\": \"This one is no folder\",\n  \"v2.0\": {\n    \"list.txt\": \"Beds, buckets\",\n    \"x\": \"ok\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "old.txt: 20 bytes\nv2.0: 15 bytes\ndiary: 8 bytes\nTogether: 43 bytes",
+          "say": {
+            "en": "What a name looks like says nothing. Ask the disk what lies there.",
+            "hg": "Naam kaisa dikhta hai, isse kuch pata nahi chalta. Disk se poochho ki wahan kya hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "many-files",
+      "hidden": true,
+      "title": {
+        "en": "Many files and Hindi names",
+        "hg": "Bahut files aur Hindi naam"
+      },
+      "files": {
+        "disk.json": "{\n  \"slips\": {\n    \"a12.txt\": \"₹45\",\n    \"b07.txt\": \"₹90\",\n    \"c\": {\n      \"c03.txt\": \"₹20\"\n    }\n  },\n  \"students\": {\n    \"a\": {\n      \"one.txt\": \"Asha\",\n      \"two.txt\": \"Farida\"\n    },\n    \"b\": {\n      \"one.txt\": \"Kabir\",\n      \"c\": {\n        \"one.txt\": \"Tenzin\",\n        \"two.txt\": \"Lakshmi\"\n      },\n      \"two.txt\": \"Dorji\",\n      \"z.txt\": \"\"\n    },\n    \"zz.txt\": \".\"\n  },\n  \"menu\": {\n    \"sunday.txt\": \"पोहा\",\n    \"monday.txt\": \"इडली सांभर\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "menu: 40 bytes\nstudents: 34 bytes\nslips: 15 bytes\nTogether: 89 bytes",
+          "say": {
+            "en": "Compare the lines: one for each folder at the top, with the bytes of all files inside it, biggest first.",
+            "hg": "Lines milao: upar ke har folder ki ek line, uske andar ki saari files ke bytes ke saath, sabse bada pehle."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "nothing-there",
+      "hidden": true,
+      "title": {
+        "en": "An empty disk",
+        "hg": "Khaali disk"
+      },
+      "files": {
+        "disk.json": "{}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "Together: 0 bytes"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-monthly-slip-drawer",
+    "web-complaint-photo-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office ka computer kaun bhar raha hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Haath se kaise karoge? Folder kholte ho, files ke size likhte ho, aur uske andar ke har folder ke liye wahi kaam phir se shuru karte ho.",
+        "Ek function likho jo ek folder ke bytes de. Jab use andar koi folder mile to wahi function uska jawab bhi de sakta hai. Cheez kya hai ye disk se poochho, naam se nahi.",
+        "Har naam ke liye: use folder ke path se jodo; folder ho to function ka diya jawab jodo, warna stat se uska size. Pehle number lao, phir jodo. Uske baad upar ke folders lo, har ek ke liye ek call, aur list ko sort karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

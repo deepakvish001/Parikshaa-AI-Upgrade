@@ -1,4 +1,4 @@
-On Sunday morning the stalls add and sell books every minute, and buyers scroll through the newest ones. With page numbers they saw some books twice and never saw others. **Write `newestBooks` in `feed.js`: it answers `GET /books`.** The rest is given and cannot be changed: `server.js` listens on `process.env.PORT` and has the stalls' routes, `shelf.js` holds the books. You may import `express`.
+On Sunday morning stalls add and sell books every minute, while buyers scroll through the newest. With page numbers they saw some books twice and others never. **Write `newestBooks` in `feed.js`: it answers `GET /books`.** The rest is read-only: `server.js` listens on `process.env.PORT` and has the stalls' routes, `shelf.js` holds the books. You may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

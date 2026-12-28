@@ -1,0 +1,307 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-blocks-dinner-count",
+  "version": 1,
+  "title": "How many plates tonight?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "promises"
+    ],
+    "patterns": [
+      "start-together-then-wait"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel story, phone helper that counts open calls, numbers, checks and editorial; only the built-in promise tools are shared.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Promises and await",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A call begins at the moment you write askPlates(block). Where does your program stand still between one call and the next?",
+    "First make a list of promises, one for each block. Only then wait, for the whole list at once.",
+    "One block may stay silent, and you still need the others. Take the tool that never rejects, and look at the status of each result. The results lie in the order of the blocks."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "count.js",
+    "start": "node count.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "count.js",
+        "content": {
+          "$file": "start/count.js"
+        }
+      },
+      {
+        "path": "phone.js",
+        "content": {
+          "$file": "start/phone.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "blocks.json",
+        "content": {
+          "$file": "start/blocks.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "count.js",
+      "content": {
+        "$file": "reference/count.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "does-not-wait",
+      "why": "Uses forEach with an async function; forEach does not wait, so the total 0 is printed before any answer has come.",
+      "files": [
+        {
+          "path": "count.js",
+          "content": {
+            "$file": "wrong/does-not-wait/count.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "why": "Uses Promise.all for the bare calls, so one silent block takes the numbers of all the others with it.",
+      "files": [
+        {
+          "path": "count.js",
+          "content": {
+            "$file": "wrong/all-or-nothing/count.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-of-arrival",
+      "why": "Prints each line as its answer comes in, so the fastest block stands first.",
+      "files": [
+        {
+          "path": "count.js",
+          "content": {
+            "$file": "wrong/order-of-arrival/count.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "caught-too-late",
+      "why": "Starts all calls and then awaits them one by one with try; a call that rejects before its turn has no listener yet, and Node ends the program.",
+      "files": [
+        {
+          "path": "count.js",
+          "content": {
+            "$file": "wrong/caught-too-late/count.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-once",
+      "hidden": false,
+      "title": {
+        "en": "All four calls are open together",
+        "hg": "Chaaron calls ek saath khule"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Most calls open at once: 4",
+          "say": {
+            "en": "All blocks must be rung before the first answer is waited for. Look at the number of calls that were open at once.",
+            "hg": "Pehle jawab ka intezaar karne se pehle saare blocks ko phone ho jaana chahiye. Dekho ki ek saath kitne calls khule the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-answer",
+      "hidden": false,
+      "title": {
+        "en": "Every block answers",
+        "hg": "Har block jawab deta hai"
+      },
+      "files": {
+        "blocks.json": "[\n  {\"block\":\"A\",\"plates\":44,\"ms\":240},\n  {\"block\":\"B\",\"plates\":39,\"ms\":120},\n  {\"block\":\"C\",\"plates\":52,\"ms\":180},\n  {\"block\":\"D\",\"plates\":30,\"ms\":60}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "A: 44\nB: 39\nC: 52\nD: 30\nTotal: 165"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "one-silent",
+      "hidden": false,
+      "title": {
+        "en": "One block does not answer",
+        "hg": "Ek block jawab nahi deta"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "A: 48\nB: 36\nC: no answer\nD: 51\nTotal: 135"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "another-evening",
+      "hidden": true,
+      "title": {
+        "en": "Another evening",
+        "hg": "Ek aur shaam"
+      },
+      "files": {
+        "blocks.json": "[\n  {\"block\":\"A\",\"plates\":40,\"ms\":240},\n  {\"block\":\"B\",\"plates\":0,\"ms\":120},\n  {\"block\":\"C\",\"plates\":null,\"ms\":60},\n  {\"block\":\"D\",\"plates\":33,\"ms\":180}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program stopped with an error before it could print everything. Read standard error: which promise rejected, and who was listening?",
+            "hg": "Program sab print karne se pehle hi error se ruk gaya. Standard error padho: kaun sa promise reject hua, aur use kaun sun raha tha?"
+          }
+        },
+        {
+          "expect": "output",
+          "is": "A: 40\nB: 0\nC: no answer\nD: 33\nTotal: 73"
+        }
+      ]
+    },
+    {
+      "id": "other-blocks",
+      "hidden": true,
+      "title": {
+        "en": "Only three blocks, in another order",
+        "hg": "Sirf teen blocks, doosre order me"
+      },
+      "files": {
+        "blocks.json": "[\n  {\"block\":\"D\",\"plates\":27,\"ms\":180},\n  {\"block\":\"A\",\"plates\":61,\"ms\":60},\n  {\"block\":\"B\",\"plates\":18,\"ms\":120}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "D: 27\nA: 61\nB: 18\nTotal: 106"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "Most calls open at once: 3",
+          "say": {
+            "en": "All blocks must be rung before the first answer is waited for. Look at the number of calls that were open at once.",
+            "hg": "Pehle jawab ka intezaar karne se pehle saare blocks ko phone ho jaana chahiye. Dekho ki ek saath kitne calls khule the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "festival",
+      "hidden": true,
+      "title": {
+        "en": "The evening of a festival",
+        "hg": "Tyohaar ki shaam"
+      },
+      "files": {
+        "blocks.json": "[\n  {\"block\":\"A\",\"plates\":null,\"ms\":180},\n  {\"block\":\"B\",\"plates\":null,\"ms\":60},\n  {\"block\":\"C\",\"plates\":null,\"ms\":120},\n  {\"block\":\"D\",\"plates\":null,\"ms\":240}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The program stopped with an error before it could print everything. Read standard error: which promise rejected, and who was listening?",
+            "hg": "Program sab print karne se pehle hi error se ruk gaya. Standard error padho: kaun sa promise reject hua, aur use kaun sun raha tha?"
+          }
+        },
+        {
+          "expect": "output",
+          "is": "A: no answer\nB: no answer\nC: no answer\nD: no answer\nTotal: 0"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-cans-left-tonight",
+    "web-three-washing-machines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj raat kitni plates?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Call usi pal shuru hoti hai jab tum askPlates(block) likhte ho. Ek call aur agli ke beech tumhara program kahan ruk jaata hai?",
+        "Pehle promises ki list banao, har block ka ek. Uske baad hi ruko, poori list ke liye ek saath.",
+        "Ek block chup reh sakta hai, aur baaki phir bhi chahiye. Wo tool lo jo kabhi reject nahi hota, aur har result ka status dekho. Results blocks ke order me hi rakhe hote hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
