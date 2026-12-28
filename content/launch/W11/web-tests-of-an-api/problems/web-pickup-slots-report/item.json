@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pickup-slots-report",
+  "version": 1,
+  "title": "A report from the pickup counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "testing",
+      "express",
+      "concurrency"
+    ],
+    "patterns": [
+      "report-to-test"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, report, counter, store, planted bugs, checks and editorial; the common idea of turning a bug report into a failing test before mending it is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The report tells two stories, so write two tests that act them out, and see each one red before you touch `pickups.js`. Where does the report say how many places were left, and how many minutes went by?",
+    "`Promise.all` sends requests at the same moment. For the minutes, let the test set the clock: `mock.timers` can take over `Date` alone, and then `tick` moves it.",
+    "Between reading the store and writing it, 40 ms pass, and another request can read the same old list. Let every change of a slot wait until the change before it is written. Making a hold is not the only change."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "pickups-test.js",
+    "start": "node pickups-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pickups.js",
+        "content": {
+          "$file": "start/pickups.js"
+        }
+      },
+      {
+        "path": "pickups-test.js",
+        "content": {
+          "$file": "start/pickups-test.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pickups-test.js",
+      "content": {
+        "$file": "reference/pickups-test.js"
+      }
+    },
+    {
+      "path": "pickups.js",
+      "content": {
+        "$file": "reference/pickups.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "refuses-when-busy",
+      "why": "Refuses a request while another one is at work, so with two free places one of two people is sent away.",
+      "files": [
+        {
+          "path": "pickups-test.js",
+          "content": {
+            "$file": "wrong/refuses-when-busy/pickups-test.js"
+          }
+        },
+        {
+          "path": "pickups.js",
+          "content": {
+            "$file": "wrong/refuses-when-busy/pickups.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirm-out-of-turn",
+      "why": "Puts only new holds in a queue; a confirmation at the same moment still writes an old list over a new hold.",
+      "files": [
+        {
+          "path": "pickups-test.js",
+          "content": {
+            "$file": "wrong/confirm-out-of-turn/pickups-test.js"
+          }
+        },
+        {
+          "path": "pickups.js",
+          "content": {
+            "$file": "wrong/confirm-out-of-turn/pickups.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-place",
+      "why": "Mends the first story of the report and overlooks the second, in the code and in the tests.",
+      "files": [
+        {
+          "path": "pickups-test.js",
+          "content": {
+            "$file": "wrong/only-the-last-place/pickups-test.js"
+          }
+        },
+        {
+          "path": "pickups.js",
+          "content": {
+            "$file": "wrong/only-the-last-place/pickups.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-test-at-once",
+      "why": "Mends the code, but no test sends two requests at the same moment, so the fault may come back unseen.",
+      "files": [
+        {
+          "path": "pickups-test.js",
+          "content": {
+            "$file": "wrong/no-test-at-once/pickups-test.js"
+          }
+        },
+        {
+          "path": "pickups.js",
+          "content": {
+            "$file": "wrong/no-test-at-once/pickups.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-tests",
+      "hidden": false,
+      "title": {
+        "en": "Your tests are green on your `pickups.js`",
+        "hg": "Tumhare tests tumhare `pickups.js` par green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on your own code. Read which test failed.",
+            "hg": "Tumhare tests tumhare hi code par red hain. Dekho kaunsa test fail hua."
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-code",
+      "hidden": false,
+      "title": {
+        "en": "Your tests are red on the old `pickups.js`",
+        "hg": "Tumhare tests purane `pickups.js` par red"
+      },
+      "files": {
+        "pickups.js": "import { randomUUID } from \"node:crypto\";\nimport express from \"express\";\n\nconst PLACES = 2;\nconst TEN_MINUTES = 10 * 60 * 1000;\n\nconst isAlive = (hold) => Date.now() - hold.since < TEN_MINUTES;\n\nexport function createApp(store) {\n  const app = express();\n  app.use(express.json());\n\n  const holdsAt = async (time) => (await store.read(time)).filter(isAlive);\n\n  app.get(\"/slots/:time\", async (req, res) => {\n    const { time } = req.params;\n    const holds = await holdsAt(time);\n    res.json({ time, free: PLACES - holds.length });\n  });\n\n  app.post(\"/slots/:time/holds\", async (req, res) => {\n    const { time } = req.params;\n    const holds = await holdsAt(time);\n    if (holds.length >= PLACES) return res.status(409).json({ error: \"this slot is full\" });\n\n    const hold = { id: randomUUID(), name: req.body.name, since: Date.now(), confirmed: false };\n    await store.write(time, [...holds, hold]);\n    res.status(201).json({ id: hold.id, time, name: hold.name });\n  });\n\n  app.post(\"/slots/:time/holds/:id/confirm\", async (req, res) => {\n    const { time, id } = req.params;\n    const holds = await holdsAt(time);\n    const hold = holds.find((one) => one.id === id);\n    if (!hold) return res.status(410).json({ error: \"this hold is over\" });\n\n    hold.confirmed = true;\n    await store.write(time, holds);\n    res.json({ id, time, name: hold.name });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests are green on the code that the report complains about. Make a test that does what the people in the report did.",
+            "hg": "Jis code ki shikayat report me hai, us par tumhare tests green hain. Aisa test banao jo wahi kare jo report ke logon ne kiya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-place",
+      "hidden": false,
+      "title": {
+        "en": "Our test on your code: the last place goes to one person",
+        "hg": "Humara test tumhare code par: aakhri jagah ek hi insaan ko"
+      },
+      "files": {
+        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"one place is left, two ask at the same moment: one gets it\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"17:00\", \"Imran\");\n\n  const answers = await Promise.all([counter.hold(\"17:00\", \"Harsh\"), counter.hold(\"17:00\", \"Kavita\")]);\n  assert.deepEqual(answers.map((answer) => answer.status).sort(), [201, 409]);\n  assert.equal(await counter.free(\"17:00\"), 0);\n});\n\ntest(\"the slot stays full afterwards\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"18:30\", \"Farida\");\n  await Promise.all([\"Nilesh\", \"Bhavna\", \"Tejas\"].map((name) => counter.hold(\"18:30\", name)));\n\n  assert.equal((await counter.hold(\"18:30\", \"Joseph\")).status, 409);\n});\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "With one place left, two people asked at the same moment, and it did not end with one 201 and one 409.",
+            "hg": "Ek jagah bachi thi, do logon ne ek hi pal me maangi, aur ant me ek 201 aur ek 409 nahi mila."
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirmed",
+      "hidden": false,
+      "title": {
+        "en": "Our test on your code: a confirmed place stays taken",
+        "hg": "Humara test tumhare code par: confirm ki hui jagah bani rehti hai"
+      },
+      "files": {
+        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nconst MINUTE = 60 * 1000;\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"a place confirmed in time stays taken\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const { id } = await (await counter.hold(\"17:00\", \"Mrs Desai\")).json();\n\n  t.mock.timers.tick(5 * MINUTE);\n  assert.equal((await counter.confirm(\"17:00\", id)).status, 200);\n  t.mock.timers.tick(15 * MINUTE);\n  assert.equal(await counter.free(\"17:00\"), 1);\n  assert.equal((await counter.hold(\"17:00\", \"Harsh\")).status, 201);\n  assert.equal((await counter.hold(\"17:00\", \"Kavita\")).status, 409);\n});\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "A place was confirmed after 5 minutes, and 15 minutes later it was not taken any more.",
+            "hg": "Jagah 5 minute baad confirm hui thi, aur uske 15 minute baad wo li hui nahi rahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-counter",
+      "hidden": true,
+      "title": {
+        "en": "Your tests are green on right code written in another way",
+        "hg": "Alag tarike se likhe sahi code par bhi tumhare tests green"
+      },
+      "files": {
+        "pickups.js": "import express, { Router } from \"express\";\n\nclass Slot {\n  #queue = Promise.resolve();\n\n  constructor(store, time) {\n    this.store = store;\n    this.time = time;\n    this.count = 0;\n  }\n\n  async taken() {\n    const rows = await this.store.read(this.time);\n    return rows.filter((row) => row.ends === null || row.ends > Date.now());\n  }\n\n  change(work) {\n    this.#queue = this.#queue.then(async () => {\n      const rows = await this.taken();\n      const result = work(rows);\n      if (result) await this.store.write(this.time, rows);\n      return result;\n    });\n    return this.#queue;\n  }\n\n  hold(name) {\n    return this.change((rows) => {\n      if (rows.length > 1) return null;\n      this.count += 1;\n      const row = { id: `${this.time.replace(\":\", \"\")}-${this.count}`, name, ends: Date.now() + 600_000 };\n      rows.push(row);\n      return row;\n    });\n  }\n\n  confirm(id) {\n    return this.change((rows) => {\n      const row = rows.find((one) => one.id === id);\n      return row ? Object.assign(row, { ends: null }) : null;\n    });\n  }\n}\n\nexport function createApp(store) {\n  const slots = new Map();\n  const router = Router({ mergeParams: true });\n\n  router.use((req, res, next) => {\n    const { time } = req.params;\n    if (!slots.has(time)) slots.set(time, new Slot(store, time));\n    res.locals.slot = slots.get(time);\n    next();\n  });\n\n  router.get(\"/\", async (req, res) => {\n    const taken = await res.locals.slot.taken();\n    res.json({ counter: \"Vadodara\", free: 2 - taken.length, time: req.params.time });\n  });\n\n  router.post(\"/holds\", express.json(), async (req, res) => {\n    const row = await res.locals.slot.hold(req.body.name);\n    if (row === null) return res.status(409).json({ message: \"no place left\" });\n    res.status(201).json({ ...row, time: req.params.time });\n  });\n\n  router.post(\"/holds/:id/confirm\", async (req, res) => {\n    const row = await res.locals.slot.confirm(req.params.id);\n    if (row === null) return res.status(410).json({ message: \"too late\" });\n    res.json({ ...row, time: req.params.time });\n  });\n\n  return express().use(\"/slots/:time\", router);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on code that keeps every rule. It sends more fields, other words for an error, and may answer two people in the other order. Which test counts on such a detail?",
+            "hg": "Jo code har rule maanta hai, us par tumhare tests red hain. Wo zyada fields bhejta hai, error ke shabd alag hain, aur do logon ko ulte order me jawab de sakta hai. Kaunsa test aisi baat par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pickups.js": "import { randomUUID } from \"node:crypto\";\nimport express from \"express\";\n\nconst PLACES = 2;\nconst TEN_MINUTES = 10 * 60 * 1000;\n\nconst isAlive = (hold) => hold.confirmed || Date.now() - hold.since < TEN_MINUTES;\n\nexport function createApp(store) {\n  const app = express();\n  app.use(express.json());\n\n  const inTurn = (change) => change();\n\n  const holdsAt = async (time) => (await store.read(time)).filter(isAlive);\n\n  app.get(\"/slots/:time\", async (req, res) => {\n    const { time } = req.params;\n    const holds = await holdsAt(time);\n    res.json({ time, free: PLACES - holds.length });\n  });\n\n  app.post(\"/slots/:time/holds\", async (req, res) => {\n    const { time } = req.params;\n    const hold = { id: randomUUID(), name: req.body.name, since: Date.now(), confirmed: false };\n\n    const taken = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      if (holds.length >= PLACES) return false;\n      await store.write(time, [...holds, hold]);\n      return true;\n    });\n\n    if (!taken) return res.status(409).json({ error: \"this slot is full\" });\n    res.status(201).json({ id: hold.id, time, name: hold.name });\n  });\n\n  app.post(\"/slots/:time/holds/:id/confirm\", async (req, res) => {\n    const { time, id } = req.params;\n\n    const hold = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      const found = holds.find((one) => one.id === id);\n      if (!found) return undefined;\n      found.confirmed = true;\n      await store.write(time, holds);\n      return found;\n    });\n\n    if (!hold) return res.status(410).json({ error: \"this hold is over\" });\n    res.json({ id, time, name: hold.name });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the report and the rules again: what did Harsh and Kavita do?",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Report aur rules dobara padho: Harsh aur Kavita ne kya kiya tha?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pickups.js": "import { randomUUID } from \"node:crypto\";\nimport express from \"express\";\n\nconst PLACES = 2;\nconst TEN_MINUTES = 10 * 60 * 1000;\n\nconst isAlive = (hold) => Date.now() - hold.since < TEN_MINUTES;\n\nexport function createApp(store) {\n  const app = express();\n  app.use(express.json());\n\n  // Changes go one after another: each begins when the one before it is written.\n  let last = Promise.resolve();\n  function inTurn(change) {\n    const mine = last.then(change);\n    last = mine.catch(() => {});\n    return mine;\n  }\n\n  const holdsAt = async (time) => (await store.read(time)).filter(isAlive);\n\n  app.get(\"/slots/:time\", async (req, res) => {\n    const { time } = req.params;\n    const holds = await holdsAt(time);\n    res.json({ time, free: PLACES - holds.length });\n  });\n\n  app.post(\"/slots/:time/holds\", async (req, res) => {\n    const { time } = req.params;\n    const hold = { id: randomUUID(), name: req.body.name, since: Date.now(), confirmed: false };\n\n    const taken = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      if (holds.length >= PLACES) return false;\n      await store.write(time, [...holds, hold]);\n      return true;\n    });\n\n    if (!taken) return res.status(409).json({ error: \"this slot is full\" });\n    res.status(201).json({ id: hold.id, time, name: hold.name });\n  });\n\n  app.post(\"/slots/:time/holds/:id/confirm\", async (req, res) => {\n    const { time, id } = req.params;\n\n    const hold = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      const found = holds.find((one) => one.id === id);\n      if (!found) return undefined;\n      found.confirmed = true;\n      await store.write(time, holds);\n      return found;\n    });\n\n    if (!hold) return res.status(410).json({ error: \"this hold is over\" });\n    res.json({ id, time, name: hold.name });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the report and the rules again: what happened to Mrs Desai?",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Report aur rules dobara padho: Mrs Desai ke saath kya hua tha?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "pickups.js": "import { randomUUID } from \"node:crypto\";\nimport express from \"express\";\n\nconst PLACES = 2;\nconst TEN_MINUTES = 10 * 60 * 60 * 1000;\n\nconst isAlive = (hold) => hold.confirmed || Date.now() - hold.since < TEN_MINUTES;\n\nexport function createApp(store) {\n  const app = express();\n  app.use(express.json());\n\n  // Changes go one after another: each begins when the one before it is written.\n  let last = Promise.resolve();\n  function inTurn(change) {\n    const mine = last.then(change);\n    last = mine.catch(() => {});\n    return mine;\n  }\n\n  const holdsAt = async (time) => (await store.read(time)).filter(isAlive);\n\n  app.get(\"/slots/:time\", async (req, res) => {\n    const { time } = req.params;\n    const holds = await holdsAt(time);\n    res.json({ time, free: PLACES - holds.length });\n  });\n\n  app.post(\"/slots/:time/holds\", async (req, res) => {\n    const { time } = req.params;\n    const hold = { id: randomUUID(), name: req.body.name, since: Date.now(), confirmed: false };\n\n    const taken = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      if (holds.length >= PLACES) return false;\n      await store.write(time, [...holds, hold]);\n      return true;\n    });\n\n    if (!taken) return res.status(409).json({ error: \"this slot is full\" });\n    res.status(201).json({ id: hold.id, time, name: hold.name });\n  });\n\n  app.post(\"/slots/:time/holds/:id/confirm\", async (req, res) => {\n    const { time, id } = req.params;\n\n    const hold = await inTurn(async () => {\n      const holds = await holdsAt(time);\n      const found = holds.find((one) => one.id === id);\n      if (!found) return undefined;\n      found.confirmed = true;\n      await store.write(time, holds);\n      return found;\n    });\n\n    if (!hold) return res.status(410).json({ error: \"this hold is over\" });\n    res.json({ id, time, name: hold.name });\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the report and the rules again: who does not confirm must lose the place in time.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Report aur rules dobara padho: jo confirm nahi karta, uski jagah waqt par chhootni chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ours",
+      "hidden": true,
+      "title": {
+        "en": "Our tests on your code: the other rules still hold",
+        "hg": "Humare tests tumhare code par: baaki rules ab bhi sahi"
+      },
+      "files": {
+        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nconst MINUTE = 60 * 1000;\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"a hold ends when ten minutes have passed, not before\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const late = await (await counter.hold(\"12:00\", \"Farida\")).json();\n  assert.equal(late.name, \"Farida\");\n  assert.equal(late.time, \"12:00\");\n  t.mock.timers.tick(1000);\n  const inTime = await (await counter.hold(\"12:00\", \"Joseph\")).json();\n\n  t.mock.timers.tick(10 * MINUTE - 2000);\n  assert.equal(await counter.free(\"12:00\"), 0);\n  t.mock.timers.tick(1000);\n  assert.equal(await counter.free(\"12:00\"), 1);\n  assert.equal((await counter.confirm(\"12:00\", late.id)).status, 410);\n  assert.equal((await counter.confirm(\"12:00\", inTime.id)).status, 200);\n  assert.equal((await counter.hold(\"12:00\", \"Bhavna\")).status, 201);\n});\n\ntest(\"two free places and two people at the same moment: both get one\", async (t) => {\n  const counter = await openCounter(t);\n  const answers = await Promise.all([counter.hold(\"17:00\", \"Harsh\"), counter.hold(\"17:00\", \"Kavita\")]);\n\n  assert.deepEqual(answers.map((answer) => answer.status), [201, 201]);\n  assert.equal(await counter.free(\"17:00\"), 0);\n});\n\ntest(\"another slot is not touched\", async (t) => {\n  const counter = await openCounter(t);\n  const times = [\"17:00\", \"18:00\", \"17:00\", \"18:00\", \"17:00\", \"18:00\"];\n  const answers = await Promise.all(times.map((time, i) => counter.hold(time, `Guest ${i}`)));\n\n  assert.equal(answers.filter((answer) => answer.status === 201).length, 4);\n  assert.equal(await counter.free(\"17:00\"), 0);\n  assert.equal(await counter.free(\"18:00\"), 0);\n  assert.equal(await counter.free(\"19:00\"), 2);\n});\n\ntest(\"a confirmation and a hold at the same moment both count\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const { id } = await (await counter.hold(\"17:00\", \"Mrs Desai\")).json();\n  const [confirmed, held] = await Promise.all([counter.confirm(\"17:00\", id), counter.hold(\"17:00\", \"Harsh\")]);\n\n  assert.equal(confirmed.status, 200);\n  assert.equal(held.status, 201);\n  assert.equal(await counter.free(\"17:00\"), 0);\n  t.mock.timers.tick(10 * MINUTE);\n  assert.equal(await counter.free(\"17:00\"), 1);\n});\n\ntest(\"two confirmations at the same moment both count\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const first = await (await counter.hold(\"17:00\", \"Nilesh\")).json();\n  const second = await (await counter.hold(\"17:00\", \"Tejas\")).json();\n  await Promise.all([counter.confirm(\"17:00\", first.id), counter.confirm(\"17:00\", second.id)]);\n\n  t.mock.timers.tick(30 * MINUTE);\n  assert.equal(await counter.free(\"17:00\"), 0);\n});\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The two stories of the report are not all: a rule of the counter does not hold in your code. Try the edge of ten minutes, two people when two places are free, and a confirmation that comes together with something else.",
+            "hg": "Report ki do kahaniyan hi sab kuch nahi: tumhare code me counter ka ek rule toot raha hai. Theek das minute, do jagah khaali hone par do log, aur kisi aur cheez ke saath aaya confirmation aazmao."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-delivery-sms-tests",
+    "web-counter-hours-tests",
+    "web-branch-register-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pickup counter se aayi ek report",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Report me do kahaniyan hain, isliye do tests likho jo unhe dohrayen, aur `pickups.js` ko chhune se pehle dono ko red dekho. Report me kahan likha hai ki kitni jagah bachi thi, aur kitne minute beete?",
+        "`Promise.all` requests ek hi pal me bhejta hai. Minutes ke liye ghadi test ke haath me do: `mock.timers` sirf `Date` ko apne haath me le sakta hai, phir `tick` use aage badhata hai.",
+        "Store padhne aur likhne ke beech 40 ms beet jaate hain, aur tab tak doosri request wahi purani list padh sakti hai. Slot ka har badlaav tab tak ruke jab tak pichhla badlaav likha na ja chuka ho. Hold banana hi akela badlaav nahi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

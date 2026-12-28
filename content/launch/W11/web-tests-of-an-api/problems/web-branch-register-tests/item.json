@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-branch-register-tests",
+  "version": 1,
+  "title": "Tests for the register of branches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "testing",
+      "express",
+      "files"
+    ],
+    "patterns": [
+      "fresh-test-data"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, planted bugs, checks and editorial; the common idea of giving each test a store of its own is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run the given file twice in the same folder. The second run is red though no code has changed. What was different when the second run began?",
+    "`openRegister` takes any folder. `node:fs/promises` can make a new one with a name that nobody has, and `node:test` can run one function before each test and another after it, also after a red one.",
+    "Add branches in a muddled order to see the order of the list. To see what is truly written down, start the app a second time on the same folder and ask that one, once after adding and once after deleting."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "register-test.js",
+    "start": "node register-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "register-test.js",
+        "content": {
+          "$file": "start/register-test.js"
+        }
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/branches.json",
+        "content": {
+          "$file": "start/data/branches.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "register-test.js",
+      "content": {
+        "$file": "reference/register-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "works-in-data",
+      "why": "Works in the office's own folder and deletes at the end what it added, so it needs the three branches that are there today.",
+      "files": [
+        {
+          "path": "register-test.js",
+          "content": {
+            "$file": "wrong/works-in-data/register-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-folder-for-all",
+      "why": "Uses a temporary folder, but one for the whole file, so each test begins with what the ones before it left.",
+      "files": [
+        {
+          "path": "register-test.js",
+          "content": {
+            "$file": "wrong/one-folder-for-all/register-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-opened-again",
+      "why": "Tests only the running app, so it never sees whether anything was written down.",
+      "files": [
+        {
+          "path": "register-test.js",
+          "content": {
+            "$file": "wrong/never-opened-again/register-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-the-list",
+      "why": "Sorts the list before comparing it, though the order is one of the rules.",
+      "files": [
+        {
+          "path": "register-test.js",
+          "content": {
+            "$file": "wrong/sorts-the-list/register-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "twice",
+      "hidden": false,
+      "title": {
+        "en": "Green twice in a row, and `data` stays as it was",
+        "hg": "Do baar lagataar green, aur `data` waisa hi rahe"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this code keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye code har rule maanta hai."
+          }
+        },
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The first run was green and the second is red. Something of the first run is still there.",
+            "hg": "Pehla run green tha aur doosra red. Pehle run ka kuch ab bhi pada hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "data/branches.json",
+          "at": "$",
+          "is": [
+            {
+              "code": "NGP-1",
+              "town": "Sitabuldi"
+            },
+            {
+              "code": "NGP-2",
+              "town": "Kamptee"
+            },
+            {
+              "code": "NGP-5",
+              "town": "Hingna"
+            }
+          ],
+          "say": {
+            "en": "Your run changed `data/branches.json`, the office's own register. Give your tests a folder of their own.",
+            "hg": "Tumhare run ne `data/branches.json` badal diya, jo office ka apna register hai. Apne tests ko unka apna folder do."
+          }
+        }
+      ]
+    },
+    {
+      "id": "folders",
+      "hidden": false,
+      "title": {
+        "en": "Fresh folders, and none is left behind",
+        "hg": "Naye folders, aur koi peeche na chhoote"
+      },
+      "files": {
+        "register.js": "import { existsSync, readdirSync, writeFileSync } from \"node:fs\";\nimport { mkdir, readFile, writeFile } from \"node:fs/promises\";\nimport { join, resolve } from \"node:path\";\n\nconst notes = resolve(\"folders.json\");\nconst opened = new Set();\nlet empty = 0;\n\nprocess.on(\"exit\", () => {\n  const left = [...opened].filter((folder) => existsSync(folder)).length;\n  writeFileSync(notes, JSON.stringify({ empty, left }));\n});\n\nconst byCode = (a, b) => (a.code < b.code ? -1 : 1);\n\nasync function readBranches(file) {\n  try {\n    return JSON.parse(await readFile(file, \"utf8\"));\n  } catch (error) {\n    if (error.code === \"ENOENT\") return [];\n    throw error;\n  }\n}\n\nexport async function openRegister(folder) {\n  if (!existsSync(folder) || readdirSync(folder).length === 0) empty += 1;\n  opened.add(resolve(folder));\n  await mkdir(folder, { recursive: true });\n  const file = join(folder, \"branches.json\");\n  let branches = await readBranches(file);\n\n  const save = () => writeFile(file, `${JSON.stringify(branches, null, 2)}\\n`);\n\n  return {\n    list() {\n      return branches.toSorted(byCode);\n    },\n\n    find(code) {\n      return branches.find((branch) => branch.code === code);\n    },\n\n    async add(branch) {\n      if (this.find(branch.code)) return false;\n      branches = [...branches, branch];\n      await save();\n      return true;\n    },\n\n    async remove(code) {\n      if (!this.find(code)) return false;\n      branches = branches.filter((branch) => branch.code !== code);\n      await save();\n      return true;\n    },\n  };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this code keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye code har rule maanta hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "folders.json",
+          "at": "$.empty",
+          "min": 2,
+          "say": {
+            "en": "Your tests did not each begin with an empty folder.",
+            "hg": "Tumhare har test ne khaali folder se shuruaat nahi ki."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "folders.json",
+          "at": "$.left",
+          "is": 0,
+          "say": {
+            "en": "A folder that your tests opened is still there after the run.",
+            "hg": "Tumhare tests ka khola hua ek folder run ke baad bhi wahin hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "taken-code",
+      "hidden": false,
+      "title": {
+        "en": "Red when a code that is taken gets a second branch",
+        "hg": "Red, jab liye hue code par doosri branch jud jaaye"
+      },
+      "files": {
+        "register.js": "import { mkdir, readFile, writeFile } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nconst byCode = (a, b) => (a.code < b.code ? -1 : 1);\n\nasync function readBranches(file) {\n  try {\n    return JSON.parse(await readFile(file, \"utf8\"));\n  } catch (error) {\n    if (error.code === \"ENOENT\") return [];\n    throw error;\n  }\n}\n\nexport async function openRegister(folder) {\n  await mkdir(folder, { recursive: true });\n  const file = join(folder, \"branches.json\");\n  let branches = await readBranches(file);\n\n  const save = () => writeFile(file, `${JSON.stringify(branches, null, 2)}\\n`);\n\n  return {\n    list() {\n      return branches.toSorted(byCode);\n    },\n\n    find(code) {\n      return branches.find((branch) => branch.code === code);\n    },\n\n    async add(branch) {\n      branches = [...branches.filter((other) => other.code !== branch.code), branch];\n      await save();\n      return true;\n    },\n\n    async remove(code) {\n      if (!this.find(code)) return false;\n      branches = branches.filter((branch) => branch.code !== code);\n      await save();\n      return true;\n    },\n  };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green, though this register writes a new branch over the old one and answers 201.",
+            "hg": "Tumhare tests green rahe, jabki ye register purani branch ke upar nayi likh deta hai aur 201 jawab deta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-office",
+      "hidden": true,
+      "title": {
+        "en": "Green on right code written in another way, in another office",
+        "hg": "Alag tarike se likhe sahi code par bhi green, doosre office me"
+      },
+      "files": {
+        "register.js": "import { existsSync, mkdirSync, readFileSync, writeFileSync } from \"node:fs\";\nimport path from \"node:path\";\n\nclass Register {\n  #page;\n  #towns = new Map();\n\n  constructor(folder) {\n    mkdirSync(folder, { recursive: true });\n    this.#page = path.join(folder, \"register.txt\");\n    if (!existsSync(this.#page)) return;\n    for (const line of readFileSync(this.#page, \"utf8\").split(\"\\n\").filter(Boolean)) {\n      const [code, town] = line.split(\"\\t\");\n      this.#towns.set(code, town);\n    }\n  }\n\n  #write() {\n    writeFileSync(this.#page, [...this.#towns].map((entry) => entry.join(\"\\t\")).join(\"\\n\"));\n  }\n\n  list() {\n    return [...this.#towns.keys()].sort().map((code) => ({ code, town: this.#towns.get(code), office: \"Nagpur\" }));\n  }\n\n  async add({ code, town }) {\n    if (this.#towns.has(code)) return false;\n    this.#towns.set(code, town);\n    this.#write();\n    return true;\n  }\n\n  async remove(code) {\n    const removed = this.#towns.delete(code);\n    this.#write();\n    return removed;\n  }\n}\n\nexport const openRegister = async (folder) => new Register(folder);\n",
+        "app.js": "import express, { Router } from \"express\";\n\nexport function createApp(register) {\n  const branches = Router();\n\n  branches.get(\"/\", (req, res) => res.send(register.list()));\n\n  branches.post(\"/\", async ({ body }, res) => {\n    if (!(await register.add(body))) return res.status(409).send({ message: `${body.code} is in use` });\n    res.status(201).send({ town: body.town, code: body.code, office: \"Nagpur\" });\n  });\n\n  branches.delete(\"/:code\", async (req, res) => {\n    res.sendStatus((await register.remove(req.params.code)) ? 204 : 404);\n  });\n\n  return express().use(express.json()).use(\"/branches\", branches);\n}\n",
+        "data/branches.json": "[{\"code\":\"NGP-7\",\"town\":\"Bhandara\"}]\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on code that keeps every rule. It has other branches in `data`, writes another file and sends one more field. Which test counts on such a detail?",
+            "hg": "Jo code har rule maanta hai, us par tumhare tests red hain. Uske `data` me doosri branches hain, wo doosri file likhta hai aur ek field zyada bhejta hai. Kaunsa test aisi baat par bharosa karta hai?"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "data/branches.json",
+          "at": "$",
+          "is": [
+            {
+              "code": "NGP-7",
+              "town": "Bhandara"
+            }
+          ],
+          "say": {
+            "en": "Your run changed `data/branches.json`, the office's own register. Give your tests a folder of their own.",
+            "hg": "Tumhare run ne `data/branches.json` badal diya, jo office ka apna register hai. Apne tests ko unka apna folder do."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "data/register.txt",
+          "absent": true,
+          "say": {
+            "en": "Your tests wrote into `data`, the office's own folder.",
+            "hg": "Tumhare tests ne `data` me likha, jo office ka apna folder hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "register.js": "import { mkdir, readFile, writeFile } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nconst byCode = (a, b) => (a.code < b.code ? -1 : 1);\n\nasync function readBranches(file) {\n  try {\n    return JSON.parse(await readFile(file, \"utf8\"));\n  } catch (error) {\n    if (error.code === \"ENOENT\") return [];\n    throw error;\n  }\n}\n\nexport async function openRegister(folder) {\n  await mkdir(folder, { recursive: true });\n  const file = join(folder, \"branches.json\");\n  let branches = await readBranches(file);\n\n  const save = () => writeFile(`${file}.new`, `${JSON.stringify(branches, null, 2)}\\n`);\n\n  return {\n    list() {\n      return branches.toSorted(byCode);\n    },\n\n    find(code) {\n      return branches.find((branch) => branch.code === code);\n    },\n\n    async add(branch) {\n      if (this.find(branch.code)) return false;\n      branches = [...branches, branch];\n      await save();\n      return true;\n    },\n\n    async remove(code) {\n      if (!this.find(code)) return false;\n      branches = branches.filter((branch) => branch.code !== code);\n      await save();\n      return true;\n    },\n  };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? What will the office see tomorrow morning?",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Kal subah office ko kya dikhega?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "register.js": "import { mkdir, readFile, writeFile } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nconst byCode = (a, b) => (a.code < b.code ? -1 : 1);\n\nasync function readBranches(file) {\n  try {\n    return JSON.parse(await readFile(file, \"utf8\"));\n  } catch (error) {\n    if (error.code === \"ENOENT\") return [];\n    throw error;\n  }\n}\n\nexport async function openRegister(folder) {\n  await mkdir(folder, { recursive: true });\n  const file = join(folder, \"branches.json\");\n  let branches = await readBranches(file);\n\n  const save = () => writeFile(file, `${JSON.stringify(branches, null, 2)}\\n`);\n\n  return {\n    list() {\n      return branches.toSorted(byCode);\n    },\n\n    find(code) {\n      return branches.find((branch) => branch.code === code);\n    },\n\n    async add(branch) {\n      if (this.find(branch.code)) return false;\n      branches = [...branches, branch];\n      await save();\n      return true;\n    },\n\n    async remove(code) {\n      if (!this.find(code)) return false;\n      branches = branches.filter((branch) => branch.code !== code);\n      return true;\n    },\n  };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at deleting.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Delete karne ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "register.js": "import { mkdir, readFile, writeFile } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nasync function readBranches(file) {\n  try {\n    return JSON.parse(await readFile(file, \"utf8\"));\n  } catch (error) {\n    if (error.code === \"ENOENT\") return [];\n    throw error;\n  }\n}\n\nexport async function openRegister(folder) {\n  await mkdir(folder, { recursive: true });\n  const file = join(folder, \"branches.json\");\n  let branches = await readBranches(file);\n\n  const save = () => writeFile(file, `${JSON.stringify(branches, null, 2)}\\n`);\n\n  return {\n    list() {\n      return [...branches];\n    },\n\n    find(code) {\n      return branches.find((branch) => branch.code === code);\n    },\n\n    async add(branch) {\n      if (this.find(branch.code)) return false;\n      branches = [...branches, branch];\n      await save();\n      return true;\n    },\n\n    async remove(code) {\n      if (!this.find(code)) return false;\n      branches = branches.filter((branch) => branch.code !== code);\n      await save();\n      return true;\n    },\n  };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the list.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? List ko dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-tracking-desk-tests",
+    "web-parcel-claims-tests",
+    "web-parcel-shelf-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branches ke register ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Diye hue file ko ek hi folder me do baar chalao. Doosri baar wo red hai, jabki code me kuch nahi badla. Doosre run ke shuru me kya alag tha?",
+        "`openRegister` koi bhi folder leta hai. `node:fs/promises` naya folder aise naam se bana sakta hai jo kisi ka nahi, aur `node:test` har test se pehle ek function chala sakta hai aur uske baad doosra, red test ke baad bhi.",
+        "List ka order dekhne ke liye branches ko ulte-pulte order me jodo. Sach me kya likha gaya, ye dekhne ke liye app ko usi folder par dobara shuru karo aur us doosre app se poocho, ek baar jodne ke baad aur ek baar delete ke baad."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
