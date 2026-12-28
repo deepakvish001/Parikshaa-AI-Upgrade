@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "web-problem.schema.json",
+  "title": "Parikshaa content: web problem (Code Studio)",
+  "description": "A small site of a few files, checked in a real browser by checks that are data. See docs/content/WEB-PROBLEM.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "slug",
+    "version",
+    "title",
+    "tier",
+    "text_language",
+    "difficulty",
+    "level",
+    "tags",
+    "authoring",
+    "statement",
+    "setup",
+    "reference",
+    "wrong",
+    "checks",
+    "hints",
+    "editorial"
+  ],
+  "properties": {
+    "schema": {
+      "const": "parikshaa.content/web-problem@1"
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "x-db": "practice_problems.slug"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/title"
+    },
+    "tier": {
+      "$ref": "common.schema.json#/$defs/tier"
+    },
+    "text_language": {
+      "$ref": "common.schema.json#/$defs/text_language"
+    },
+    "difficulty": {
+      "$ref": "common.schema.json#/$defs/difficulty"
+    },
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/tags"
+    },
+    "authoring": {
+      "$ref": "common.schema.json#/$defs/authoring"
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 10,
+      "description": "One sentence: the story is our own, which classic idea is used."
+    },
+    "placement": {
+      "$ref": "common.schema.json#/$defs/placement"
+    },
+    "statement": {
+      "$ref": "common.schema.json#/$defs/markdown",
+      "description": "What to build, in plain words: what the page shows, what each control does, what is not to be used.",
+      "x-db": "question.stem"
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry",
+        "allow_new",
+        "files"
+      ],
+      "properties": {
+        "entry": {
+          "type": "string",
+          "description": "The page that opens: an .html file of files."
+        },
+        "allow_new": {
+          "type": "boolean",
+          "description": "Whether the learner may add, rename and delete files."
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "content"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 80
+              },
+              "content": {
+                "type": "string"
+              },
+              "read_only": {
+                "type": "boolean",
+                "description": "Shown, never changed: the judge puts this copy back whatever was sent."
+              }
+            }
+          }
+        }
+      },
+      "description": "What the learner starts from. The starter must fail at least one check.",
+      "x-db": "question.starters.web"
+    },
+    "reference": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 80
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "A right answer: these files laid over setup.files. Passes every check."
+    },
+    "wrong": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "why",
+          "files"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 5
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 4,
+                  "maxLength": 80
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Mistakes learners really make: each one's files laid over the reference. Each fails at least one check."
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "hidden",
+          "title",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "hg"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 160
+              },
+              "hg": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 160
+              }
+            }
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "description": "Each check opens the page afresh and does its steps (docs/content/WEB-PROBLEM.md; core web-checks.ts reads them). 3+ visible, 2+ hidden.",
+      "x-db": "question.tests: input = the check as JSON"
+    },
+    "hints": {
+      "$ref": "common.schema.json#/$defs/hints"
+    },
+    "editorial": {
+      "$ref": "common.schema.json#/$defs/markdown",
+      "description": "How to build it. [[code-tabs]] is where the reference's changed files go; without it they follow the text.",
+      "x-db": "practice_problems.editorial"
+    },
+    "editorial_length": {
+      "$ref": "common.schema.json#/$defs/editorial_length"
+    },
+    "approaches": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "summary"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "revision_card": {
+      "$ref": "common.schema.json#/$defs/revision_card"
+    },
+    "related": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      }
+    },
+    "media": {
+      "$ref": "common.schema.json#/$defs/media_list"
+    },
+    "seo": {
+      "$ref": "common.schema.json#/$defs/seo"
+    },
+    "check": {
+      "$ref": "common.schema.json#/$defs/check",
+      "description": "v1.2: predict the output (\"Now your turn\")."
+    },
+    "doubts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "common.schema.json#/$defs/doubt"
+      },
+      "description": "v1.2: questions learners often ask, with answers."
+    },
+    "follow_ups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "common.schema.json#/$defs/follow_up"
+      },
+      "description": "v1.2: an interviewer's next questions; answers shown once the editorial is open."
+    },
+    "facts": {
+      "$ref": "common.schema.json#/$defs/facts"
+    },
+    "video_url": {
+      "$ref": "common.schema.json#/$defs/video_url",
+      "description": "v1.2: a solution video, shown once the editorial is open.",
+      "x-db": "practice_problems.extras.video (migration 0100)"
+    },
+    "translations": {
+      "$ref": "common.schema.json#/$defs/translations",
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "The learner-visible text of a web problem in another language. Files and checks are never translated (a check's title and messages hold both languages).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "title": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "video_url": {
+          "$ref": "common.schema.json#/$defs/video_url",
+          "description": "v1.2: the solution video in this language, if there is one; else the item's."
+        },
+        "check": {
+          "$ref": "common.schema.json#/$defs/text_mcq_inline",
+          "description": "v1.2: matched to the item's check; options by position."
+        },
+        "doubts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text_doubt"
+          },
+          "description": "v1.2: by position."
+        },
+        "follow_ups": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text_doubt"
+          },
+          "description": "v1.2: by position."
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "description": "v1.2: by position."
+        },
+        "keep_base": {
+          "$ref": "common.schema.json#/$defs/keep_base",
+          "items": {
+            "enum": [
+              "statement"
+            ]
+          }
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        },
+        "approaches": {
+          "type": "array",
+          "x-match": "name",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "summary": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            }
+          }
+        },
+        "editorial": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "revision_card": {
+          "$ref": "common.schema.json#/$defs/text_revision_card"
+        },
+        "media": {
+          "type": "array",
+          "x-match": "key",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text_media"
+          }
+        },
+        "statement": {
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      }
+    }
+  }
+}
