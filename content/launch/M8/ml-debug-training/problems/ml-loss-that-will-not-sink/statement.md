@@ -12,7 +12,7 @@ $$W \leftarrow W - lr \cdot \nabla_W L$$
 
 Return the final `W` and the list of noted losses. Scores may be as far apart as thousands, and every loss must still be finite. Do not change the inputs.
 
-Two functions in the program are right and stay as they are. `softmax(Z)` turns each row of scores into chances. `cross_entropy(Z, y)` takes a matrix of **scores** and returns the mean cross entropy and its gradient with respect to those scores.
+Two functions in the program are right and stay as they are. `softmax(Z)` turns each row of scores into chances. `cross_entropy(Z, y)` takes a matrix of scores and returns the mean cross entropy and its gradient with respect to those scores.
 
 **What people see.** The training is stable and the loss falls, but it never gets near 0. With 10 kinds it hangs just above 1.46, even when every photo is read right with full confidence. A model that starts out sure and wrong hardly learns at all.
 

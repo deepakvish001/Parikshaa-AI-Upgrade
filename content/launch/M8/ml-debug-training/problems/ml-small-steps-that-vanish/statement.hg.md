@@ -14,7 +14,7 @@ $$v \leftarrow \beta v - lr \cdot \frac{2}{n} \sum_{i} e_i x_i \qquad u \leftarr
 
 $$w \leftarrow w + v \qquad b \leftarrow b + u$$
 
-Ye sab real numbers ka aam hisaab hai. Aakhri `w`, aakhri `b` aur likhe hue losses ki list return karo. Inputs ko mat badalna.
+Aakhri `w`, aakhri `b` aur likhe hue losses ki list return karo. Inputs ko mat badalna.
 
 `main` sahi hai aur waise hi rahega. Wo photos waise hi deta hai jaise camera ki file se aati hain (`uint8`), shuruaati weights poore numbers mein (`int64`), aur baaki sab floats mein.
 

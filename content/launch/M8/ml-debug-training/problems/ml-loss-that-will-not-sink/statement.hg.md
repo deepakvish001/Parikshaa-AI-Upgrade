@@ -12,7 +12,7 @@ $$W \leftarrow W - lr \cdot \nabla_W L$$
 
 Aakhri `W` aur likhe hue losses ki list return karo. Scores mein hazaaron ka farq ho sakta hai, aur tab bhi har loss finite hona chahiye. Inputs ko mat badalna.
 
-Program ke do functions sahi hain aur waise hi rahenge. `softmax(Z)` scores ki har row ko chances mein badalta hai. `cross_entropy(Z, y)` **scores** ki matrix leta hai aur mean cross entropy aur unhi scores ke hisaab se uska gradient return karta hai.
+Program ke do functions sahi hain aur waise hi rahenge. `softmax(Z)` scores ki har row ko chances mein badalta hai. `cross_entropy(Z, y)` scores ki matrix leta hai aur mean cross entropy aur unhi scores ke hisaab se uska gradient return karta hai.
 
 **Logon ko kya dikhta hai.** Training stable hai aur loss girta hai, par 0 ke paas kabhi nahi pahunchta. 10 kinds ke saath wo 1.46 ke zara upar atak jaata hai, chahe har photo poore bharose ke saath sahi padhi jaaye. Jo model shuru mein pakka aur galat ho, wo lagbhag kuch nahi seekhta.
 

@@ -1,3 +1,4 @@
+import math
 import sys
 
 
@@ -58,5 +59,4 @@ def main():
             print(" ".join("%.8f" % z for z in out))
 
 
-import math
 main()

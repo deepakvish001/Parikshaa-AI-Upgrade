@@ -12,6 +12,6 @@ $$L = \frac{1}{m} \sum_{i=1}^{m} (x_i \cdot w + b - y_i)^2$$
 
 Return the final `w` and `b`. `X` has shape `(n, d)`, `y` has shape `(n,)`, `w` has shape `(d,)`. Do not change the inputs.
 
-**What people see.** With one batch and one epoch the answer is right. With more batches the price swings over the true value and back, wider each time, and even a model that already fits every row walks away from it.
+**What people see.** With one batch and one epoch the answer is right. With more batches the price swings over the true value and back, wider each time, and even when a step has made the model fit every row, the next steps carry it away again.
 
 The program runs. **Find what is wrong and repair `train`.** The rest of the program is right.

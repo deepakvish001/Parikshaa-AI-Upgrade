@@ -14,7 +14,7 @@ $$v \leftarrow \beta v - lr \cdot \frac{2}{n} \sum_{i} e_i x_i \qquad u \leftarr
 
 $$w \leftarrow w + v \qquad b \leftarrow b + u$$
 
-All of this is ordinary arithmetic with real numbers. Return the final `w`, the final `b` and the list of noted losses. Do not change the inputs.
+Return the final `w`, the final `b` and the list of noted losses. Do not change the inputs.
 
 `main` is right and stays as it is. It hands over the photos as they come from the camera's file (`uint8`), the starting weights as whole numbers (`int64`), and everything else as floats.
 

@@ -2,7 +2,7 @@ Ek hostel office ko aisa model chahiye jo shikayat ko urgent (1) ya nahi (0) bat
 
 `Dice(seed)` aur `sigmoid(z)` $= \frac{1}{1 + \exp(-z)}$ sahi hain aur waise hi rahenge. `Dice` ek chhota random generator hai: `draw(k)` agle `k` numbers return karta hai, har ek kam se kam 0 aur 1 se kam. Ek hi seed hamesha numbers ki ek hi dhaara (stream) deta hai.
 
-`train(X, y, w, b, lr, rate, size, steps, seed)` ko ye **karna chahiye**. Training ke saare random numbers **ek** hi stream se aate hain, `Dice(seed)` wali, ek ke baad ek, bina kuch chhode aur bina dohraye. `steps` steps mein se har ek mein:
+`train(X, y, w, b, lr, rate, size, steps, seed)` ko ye **karna chahiye**. Training `Dice(seed)` ki stream use karti hai, uske pehle number se shuru karke, yahan diye hue kram mein. `steps` steps mein se har ek mein:
 
 - Stream ke agle `size` numbers $u$ lo. Har ek se ek shikayat chuni jaati hai: number $\lfloor u \cdot n \rfloor$, 0 se ginkar. Ek hi shikayat kai baar aa sakti hai, aur tab wo har baar gini jaati hai.
 - Agle `d` numbers lo, har feature ke liye ek, kram mein. Feature $j$ is step mein **chalu** hai jab uska number kam se kam `rate` ho; warna wo band hai.

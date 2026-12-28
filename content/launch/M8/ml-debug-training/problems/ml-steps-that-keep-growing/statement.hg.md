@@ -12,6 +12,6 @@ $$L = \frac{1}{m} \sum_{i=1}^{m} (x_i \cdot w + b - y_i)^2$$
 
 Aakhri `w` aur `b` return karo. `X` ka shape `(n, d)` hai, `y` ka `(n,)`, `w` ka `(d,)`. Inputs ko mat badalna.
 
-**Logon ko kya dikhta hai.** Ek batch aur ek epoch par jawab sahi hai. Zyada batches par daam asli value ke paar jhoolta hai aur wapas aata hai, har baar aur door, aur jo model har row par pehle se sahi hai wo bhi wahan se door chala jaata hai.
+**Logon ko kya dikhta hai.** Ek batch aur ek epoch par jawab sahi hai. Zyada batches par daam asli value ke paar jhoolta hai aur wapas aata hai, har baar aur door, aur kisi step ke baad model har row par sahi ho jaaye, to bhi agle steps use wahan se door le jaate hain.
 
 Program chalta hai. **Galti dhoondo aur `train` ko theek karo.** Baaki program sahi hai.
