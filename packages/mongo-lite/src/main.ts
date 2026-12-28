@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
+import { oneLine } from "./control.js";
 import { start } from "./server.js";
 
 const USAGE = `mongo-lite: a small in-memory database for the official MongoDB driver
@@ -39,7 +40,7 @@ try {
       } catch (e) {
         answer = JSON.stringify({ ok: 0, errmsg: `not a command: ${(e as Error).message}` });
       }
-      process.stdout.write(`${answer}\n`);
+      process.stdout.write(`${oneLine(answer)}\n`);
     }
     process.exit(0);
   }

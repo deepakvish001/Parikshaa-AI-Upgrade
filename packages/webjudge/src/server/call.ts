@@ -1,5 +1,6 @@
 import { request as httpRequest } from "node:http";
 import { connect } from "node:net";
+import type { Readable } from "node:stream";
 import { SERVER_REQUEST_MS, type ServerAnswer, type ServerSent, type ServerSilence } from "@parikshaa/core";
 
 /** The most of an answer that is read. */
@@ -43,6 +44,24 @@ export function call(host: string, port: number, sent: ServerSent): Promise<Call
     } catch (error) {
       end({ failed: "bad", detail: (error as Error).message });
     }
+  });
+}
+
+/**
+ * Each line of a stream, by its newline alone: `readline` also breaks at U+2028, which JSON leaves as it is and a learner's
+ * answer may hold.
+ */
+export function eachLine(stream: Readable, take: (line: string) => void): void {
+  let parts: Buffer[] = [];
+  stream.on("data", (chunk: Buffer) => {
+    let from = 0;
+    for (let at = chunk.indexOf(10); at >= 0; at = chunk.indexOf(10, from)) {
+      parts.push(chunk.subarray(from, at));
+      take(Buffer.concat(parts).toString("utf8"));
+      parts = [];
+      from = at + 1;
+    }
+    parts.push(chunk.subarray(from));
   });
 }
 

@@ -37,7 +37,7 @@ const runner: CodeRunner | undefined =
         const workRoot = join(tmpdir(), "parikshaa-e2e-runs");
         mkdirSync(workRoot, { recursive: true });
         // Code Studio's Submit is judged as in production, in a Chromium of its own, outside the page under test.
-        const judged: CodeRunner = { run: (request) => webJudge(chromiumPath())(request, { workRoot, slot: null }) };
+        const judged: CodeRunner = { run: (request) => webJudge(chromiumPath)(request, { workRoot, slot: null }) };
         return new WebRoutedRunner({ run: (request) => execute(request, { workRoot, slot: null }) }, judged);
       })()
     : process.env["E2E_RUNNER"] === "simulated"
