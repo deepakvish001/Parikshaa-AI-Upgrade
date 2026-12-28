@@ -36,12 +36,12 @@ t = ints(1, 1, 60)[0]
 cells_, pairs = 0, 0
 for _ in range(t):
     n, k = ints(2, 1, 1000)
-    need(n <= 250, "n is at most 250")
+    need(n <= 300, "n is at most 300")
     cells_ += n * k
     pairs += n * n
     for _ in range(n):
         need(sum(ints(k, 0, 1000000)) > 0, "every row has at least one order")
-need(cells_ <= 60000, "the sum of n * k is at most 60000")
-need(pairs <= 62500, "the sum of n * n is at most 62500")
+need(cells_ <= 210000, "the sum of n * k is at most 210000")
+need(pairs <= 90000, "the sum of n * n is at most 90000")
 
 need(AT == len(DATA), "extra lines at the end")

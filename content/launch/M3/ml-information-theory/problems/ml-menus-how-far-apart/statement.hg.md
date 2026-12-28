@@ -12,4 +12,6 @@ Jis term ka $p_i$ (ya $q_i$) 0 hai, wo 0 gina jaata hai. Isliye barabar shares p
 
 **`menu_distances(orders)` likho.** `orders` `(n, k)` shape ka integer array hai. `(n, n)` shape ka float array return karo jiski entry `[a, b]` rows `a` aur `b` ka distance ho. Har entry asli number honi chahiye, `nan` kabhi nahi. Input ko mat badalna.
 
+Ek table mein 300 restaurants aur 700 dishes ho sakti hain, yaani lagbhag 45,000 jode. Har jode ki dishes par plain Python ka loop uske liye bahut dheema hai.
+
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

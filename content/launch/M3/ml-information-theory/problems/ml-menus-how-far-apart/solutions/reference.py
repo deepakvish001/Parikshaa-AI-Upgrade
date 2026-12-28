@@ -10,8 +10,8 @@ def menu_distances(orders):
     own = entropy(p)
     out = np.empty((len(p), len(p)))
     for a in range(len(p)):
-        gap = entropy((p[a] + p) / 2) - (own[a] + own) / 2
-        out[a] = np.sqrt(np.maximum(gap, 0.0))
+        gap = entropy((p[a] + p[a:]) / 2) - (own[a] + own[a:]) / 2
+        out[a, a:] = out[a:, a] = np.sqrt(np.maximum(gap, 0.0))
     return out
 
 

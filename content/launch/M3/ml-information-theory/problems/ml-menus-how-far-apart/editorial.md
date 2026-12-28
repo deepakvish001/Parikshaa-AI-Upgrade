@@ -31,11 +31,11 @@ Shares are 0.5, 0.5, 0 and 0, 0.5, 0.5. The middle menu is 0.25, 0.5, 0.25 with 
 
 ### Brute force
 
-Three loops: row, row, dish. At the largest size that is 15 million steps in plain Python, which takes many seconds.
+Three loops: row, row, dish. At the largest size that is 63 million steps in plain Python. Even with each pair done only once it takes far longer than the limit.
 
 ### Optimal
 
-Write $\log_2 (p_i / m_i)$ as $\log_2 p_i - \log_2 m_i$. The parts with $m$ add up to the entropy of $m$, and the rest is minus half of each menu's own entropy. The own entropies are needed once per row. Then mix one row with the whole table and take entropies along the dish axis. Put 1 in place of 0 inside the logarithm, so an empty dish adds 0.
+Write $\log_2 (p_i / m_i)$ as $\log_2 p_i - \log_2 m_i$. The parts with $m$ add up to the entropy of $m$, and the rest is minus half of each menu's own entropy. The own entropies are needed once per row. Then mix one row with all rows from it on, in one step, and take entropies along the dish axis; the other half of the answer is the same numbers mirrored. Put 1 in place of 0 inside the logarithm, so an empty dish adds 0.
 
 ## Writing The Solution
 
