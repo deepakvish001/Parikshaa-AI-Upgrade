@@ -88,10 +88,10 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (phone) setTree(false);
   };
   useEffect(() => setTree(!phone), [phone]);
-  // The row of tabs scrolls: the one in front is brought into view.
+  // The row of tabs scrolls: the one in front is brought into view, on a phone once its pane is shown.
   useEffect(() => {
     if (at !== null) document.getElementById(`${id}-t-${at}`)?.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [at, id]);
+  }, [at, id, phoneTab]);
 
   const checks = useMemo(() => question.samples.flatMap((s) => readWebCheck(s.input) ?? []), [question.samples]);
   const hg = langOf(problem.textLanguage) === "en-IN";
