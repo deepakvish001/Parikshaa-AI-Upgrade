@@ -48,6 +48,15 @@ A W9 problem takes about a minute each time (every solution is a build): two wri
   index and the check reads the list of indexes. Validators, partial indexes and transactions are our own work in the database: try one small case of each before you plan the chapter. Show a slow query by the number of calls or documents, counted by a read-only helper, never by time.
 - **Story worlds** of everyday India, one for each lane, so that no two lanes tell the same: they are in the table. One or two lines of story; names, places and prices that could be real; money in paise or whole rupees; times with `+05:30`.
 
+## No made-up secrets
+
+CI's secret scan (gitleaks) reads every branch, the autosave branches too, **and their whole history**: a made-up secret looks to it like a real one and stops the merge, and taking it out in a later commit does not help. So, in every file of an item:
+
+- No secret, token, password or key of random letters and digits. Plain words: `put-the-key-here`, `kept-in-the-drawer`.
+- No whole JWT and no hash written out, where the program can make it or a `save` step can take it from an answer. A changed token is `{{token}}` with something added; a late one comes from a read-only `clock.js`. This goes before what SERVER-PROBLEM.md says about writing a token into `headers`.
+- **Before each commit**, and before you leave a file standing for the autosave: `gitleaks detect --no-git --source <item folder> --redact --no-banner` must find nothing. It is version 8.21.2, `linux_x64`, from github.com/gitleaks/gitleaks/releases; the checksum is in `.github/workflows/ci.yml`.
+- Never silence it with an ignore file or a `gitleaks:allow` note. If something is in a pushed commit already, tell the coordinator: do not rewrite history on your own.
+
 ## A good check
 
 - **It asks as a caller does**: a request, then status, header and JSON. Never how the code is built, which function it calls or what the log says word for word (a log only for what the lesson is: no password in it, one line a request).
