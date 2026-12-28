@@ -60,6 +60,19 @@ const places = (page: Page): Promise<Record<string, string>> =>
     return out;
   });
 
+/** The same, once the player has settled: it takes its new width a moment after the screen has, and may then stack its panels. */
+async function settled(page: Page): Promise<Record<string, string>> {
+  let last = await places(page);
+  await expect
+    .poll(async () => {
+      const before = JSON.stringify(last);
+      await page.waitForTimeout(150);
+      return JSON.stringify((last = await places(page))) === before;
+    })
+    .toBe(true);
+  return last;
+}
+
 for (const [name, doc] of Object.entries(SCENE_FIXTURES))
   test(`${name}: nothing moves from step to step, side by side, stacked and at 360 px`, async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -72,7 +85,7 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
       await expect(figure).toBeVisible();
       if (name === "jumpy" || name === "wide") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
       await figure.press("Home");
-      const first = await places(page);
+      const first = await settled(page);
       // No panel, and nothing a panel shows, stands outside the figure or over the next panel.
       const out = await figure.evaluate((el) => {
         const box = el.getBoundingClientRect();
