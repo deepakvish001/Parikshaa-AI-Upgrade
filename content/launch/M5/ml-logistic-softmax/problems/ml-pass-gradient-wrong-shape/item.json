@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pass-gradient-wrong-shape",
+  "version": 1,
+  "title": "The answers that do not matter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient",
+      "log-loss",
+      "broadcasting"
+    ],
+    "patterns": [
+      "logistic-gradient",
+      "broadcasting",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, bug and tests; the classic idea is the gradient of the logistic loss with a penalty on the weights.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `lam`. The next line holds `b` and the `d` weights. Then come `n` lines, one for each student: the `d` clues and the result `y`.",
+  "output_format": "For every case two lines: the loss and the slope for `b`; then the `d` slopes for the weights. All numbers have 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 80000`\n- `0 ≤ lam ≤ 100, at most 2 decimals`\n- `-100 ≤ clue, weight, b ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one student and one clue.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative. Infinity and nan are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-broken-starter.py"
+      },
+      "expect": "WA",
+      "why": "This is the starter: the flat scores next to the column of results make a table of every student with every other one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-slopes.py"
+      },
+      "expect": "WA",
+      "why": "Brings the chances to the right shape, but the loss still multiplies flat scores with the column of results."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-on-the-base-too.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the shapes but also adds a penalty slope for the base, which the loss does not have."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-in-place-of-mean.py"
+      },
+      "expect": "WA",
+      "why": "Writes the slopes of the weights again without dividing by the number of students."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 0.10\n0.000 1.000 -1.000\n1.000 0.000 1\n2.000 1.000 0\n0.000 2.000 0\n",
+          "expected": "0.684483795 0.193773360\n0.497725245 0.223154808\n",
+          "explanation": "The scores are 1, 1 and -2, the chances 0.731059, 0.731059 and 0.119203, so the misses are -0.268941, 0.731059 and 0.119203. Their mean is 0.193773. The first weight's slope is (-0.268941 · 1 + 0.731059 · 2) / 3 = 0.397725, plus the penalty's 0.1 · 1."
+        },
+        {
+          "input": "2\n1 3 0.00\n0.500 1.000 0.000 -2.000\n1.500 4.000 1.000 1\n2 1 0.50\n1.000 2.000\n1.000 1\n-1.000 0\n",
+          "expected": "0.693147181 -0.500000000\n-0.750000000 -2.000000000 -0.500000000\n1.180924520 0.110757774\n0.841816353\n",
+          "explanation": "Case 1 has one student with score 0, so the chance is 0.5, the miss is -0.5 and each slope is -0.5 times the clue. In case 2 the scores are 3 and -1; the loss 0.180925 gets the penalty 0.5 / 2 · 4 = 1 on top."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.00\n0.000 0.000\n1.000 1\n",
+          "note": "one student, one clue"
+        },
+        {
+          "input": "1\n1 1 2.00\n0.500 -1.500\n3.000 0\n",
+          "note": "one student who failed, with a penalty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 0.00\n0.000 100.000\n100.000 0\n100.000 1\n-100.000 0\n",
+          "note": "scores far beyond what exp can hold, right and wrong"
+        },
+        {
+          "input": "1\n2 3 100.00\n-100.000 100.000 -100.000 100.000\n0.010 0.010 0.010 1\n-0.010 0.020 0.000 0\n",
+          "note": "largest penalty and weights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1.00\n0.000 0.000 0.000\n1.000 2.000 1\n-1.000 0.500 0\n2.000 1.000 1\n-3.000 0.000 0\n",
+          "note": "all weights 0: the loss hides the bug, the slopes do not"
+        },
+        {
+          "input": "1\n3 2 0.10\n0.200 1.000 0.500\n1.000 0.000 1\n0.500 2.000 1\n-2.000 1.000 1\n",
+          "note": "everybody passed"
+        },
+        {
+          "input": "1\n4 2 0.00\n-1.000 0.500 1.000\n2.000 1.000 0\n2.000 -1.000 0\n2.000 3.000 1\n2.000 0.000 1\n",
+          "note": "a clue that is the same for all"
+        },
+        {
+          "input": "1\n3 3 0.20\n0.100 0.300 -0.200 0.500\n1.000 2.000 3.000 1\n4.000 5.000 6.000 0\n-7.000 8.000 -9.000 1\n",
+          "note": "as many clues as students"
+        },
+        {
+          "input": "1\n2 5 0.05\n0.000 1.000 -1.000 0.500 0.250 2.000\n1.000 1.000 0.000 -2.000 0.500 0\n0.000 -1.000 1.000 3.000 1.500 1\n",
+          "note": "more clues than students"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          8,
+          3,
+          "free"
+        ],
+        [
+          13,
+          30,
+          6,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          7,
+          3,
+          "same"
+        ],
+        [
+          15,
+          40,
+          9,
+          2,
+          "sorted"
+        ],
+        [
+          16,
+          40,
+          6,
+          4,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          40,
+          "full"
+        ],
+        [
+          22,
+          2,
+          1300,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          30,
+          "sorted"
+        ],
+        [
+          32,
+          40,
+          100,
+          15,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Swapping two results changes nothing, so the program uses only how many passed, not who passed. Where could it mix every student's chance with every other student's result?",
+    "Take 3 students and print the shape of each value on the way: the scores, the chances, `y`, the misses. How many misses should 3 students have?",
+    "An array of shape `(n,)` next to one of shape `(n, 1)` gives a whole `(n, n)` table without any warning. Bring both to the same shape at the first place where they could meet, so that the loss and the slopes are both repaired."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d)",
+      "space": "O(d)",
+      "summary": "Walk over the students one at a time and add each one's loss, miss and miss times clue to running sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(n)",
+      "summary": "Make the scores a column of shape (n, 1) like the results, so each student's chance meets only that student's result; every formula after it is already right."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of five students. Row by row it fills in the chance, the miss and the pull on the weight, and the plot beside it shows the running mean of the pulls. The control swaps the results of two students.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"results","kind":"choice","label":{"en":"Results","hi-Latn":"Results"},"values":["as written","two swapped"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,5.4,0]],"tone":"mute"},{"type":"dots","points":[[1,-0.4303]],"tone":"second"},{"type":"dots","points":[[1,-0.4303]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1,-0.4303],[2,-0.2561]],"tone":"second"},{"type":"dots","points":[[2,-0.3432]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,-0.3432]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,-0.2561],[3,-0.1537]],"tone":"second"},{"type":"dots","points":[[3,-0.2801]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,-0.3432],[3,-0.2801]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,-0.2561],[3,-0.1537],[4,0.6453]],"tone":"second"},{"type":"dots","points":[[4,-0.04872]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,-0.3432],[3,-0.2801],[4,-0.04872]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,-0.2561],[3,-0.1537],[4,0.6453],[5,-0.6201]],"tone":"second"},{"type":"dots","points":[[5,-0.163]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,-0.3432],[3,-0.2801],[4,-0.04872],[5,-0.163]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,0.4439]],"tone":"second"},{"type":"dots","points":[[2,0.006794]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,0.006794]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,0.4439],[3,-0.1537]],"tone":"second"},{"type":"dots","points":[[3,-0.04672]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,0.006794],[3,-0.04672]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,0.4439],[3,-0.1537],[4,0.6453]],"tone":"second"},{"type":"dots","points":[[4,0.1263]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,0.006794],[3,-0.04672],[4,0.1263]],"tone":"main"},{"type":"dots","points":[[1,-0.4303],[2,0.4439],[3,-0.1537],[4,0.6453],[5,1.38]],"tone":"second"},{"type":"dots","points":[[5,0.377]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1,-0.4303],[2,0.006794],[3,-0.04672],[4,0.1263],[5,0.377]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Weight 0.5, base -0.2. Every student will give one chance, one miss and one pull.","hi-Latn":"Weight 0.5, base -0.2. Har student ek chance, ek miss aur ek khinchav dega."},"panels":[{"type":"cells","rows":[["-1.6","0",null,null,null],["-0.7","0",null,null,null],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","1",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"none yet"}]},{"caption":{"en":"Asha: chance 0.27, own result 0, so the miss is 0.27. Times the clue -1.6 the pull is -0.43.","hi-Latn":"Asha: chance 0.27, apna result 0, isliye miss 0.27 hai. Clue -1.6 se guna karke khinchav -0.43."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","0",null,null,null],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","1",null,null,null]],"tones":[[null,null,"good","good","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,1,2],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.430","tone":"main"},{"label":"Miss","value":"0.27","tone":"good"}]},{"caption":{"en":"Bilal: chance 0.37, own result 0, so the miss is 0.37. Times the clue -0.7 the pull is -0.26.","hi-Latn":"Bilal: chance 0.37, apna result 0, isliye miss 0.37 hai. Clue -0.7 se guna karke khinchav -0.26."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","0","0.37","0.37","-0.26"],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","1",null,null,null]],"tones":[[null,null,null,null,null],[null,null,"good","good","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,3,4,5],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.343","tone":"main"},{"label":"Miss","value":"0.37","tone":"good"}]},{"caption":{"en":"Chitra: chance 0.49, own result 1, so the miss is -0.51. Times the clue 0.3 the pull is -0.15.","hi-Latn":"Chitra: chance 0.49, apna result 1, isliye miss -0.51 hai. Clue 0.3 se guna karke khinchav -0.15."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","0","0.37","0.37","-0.26"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0",null,null,null],["2.0","1",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad","bad","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,6,7,8],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.280","tone":"main"},{"label":"Miss","value":"-0.51","tone":"bad"}]},{"caption":{"en":"Dev: chance 0.59, own result 0, so the miss is 0.59. Times the clue 1.1 the pull is 0.65.","hi-Latn":"Dev: chance 0.59, apna result 0, isliye miss 0.59 hai. Clue 1.1 se guna karke khinchav 0.65."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","0","0.37","0.37","-0.26"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0","0.59","0.59","0.65"],["2.0","1",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad","bad","main"],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,9,10,11],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.049","tone":"main"},{"label":"Miss","value":"0.59","tone":"bad"}]},{"caption":{"en":"Esha: chance 0.69, own result 1, so the miss is -0.31. Times the clue 2.0 the pull is -0.62.","hi-Latn":"Esha: chance 0.69, apna result 1, isliye miss -0.31 hai. Clue 2.0 se guna karke khinchav -0.62."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","0","0.37","0.37","-0.26"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0","0.59","0.59","0.65"],["2.0","1","0.69","-0.31","-0.62"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"good","good","main"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,12,13,14],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.163","tone":"main"},{"label":"Miss","value":"-0.31","tone":"good"}]}]},{"frames":[{"caption":{"en":"Bilal and Esha swapped results. Weight 0.5, base -0.2. Every student will give one chance, one miss and one pull.","hi-Latn":"Bilal aur Esha ke results badle hain. Weight 0.5, base -0.2. Har student ek chance, ek miss aur ek khinchav dega."},"panels":[{"type":"cells","rows":[["-1.6","0",null,null,null],["-0.7","1",null,null,null],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","0",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"none yet"}]},{"caption":{"en":"Asha: chance 0.27, own result 0, so the miss is 0.27. Times the clue -1.6 the pull is -0.43.","hi-Latn":"Asha: chance 0.27, apna result 0, isliye miss 0.27 hai. Clue -1.6 se guna karke khinchav -0.43."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","1",null,null,null],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","0",null,null,null]],"tones":[[null,null,"good","good","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,1,2],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.430","tone":"main"},{"label":"Miss","value":"0.27","tone":"good"}]},{"caption":{"en":"Bilal: chance 0.37, own result 1, so the miss is -0.63. Times the clue -0.7 the pull is 0.44.","hi-Latn":"Bilal: chance 0.37, apna result 1, isliye miss -0.63 hai. Clue -0.7 se guna karke khinchav 0.44."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","1","0.37","-0.63","0.44"],["0.3","1",null,null,null],["1.1","0",null,null,null],["2.0","0",null,null,null]],"tones":[[null,null,null,null,null],[null,null,"bad","bad","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,15,16,17],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"0.007","tone":"main"},{"label":"Miss","value":"-0.63","tone":"bad"}]},{"caption":{"en":"Chitra: chance 0.49, own result 1, so the miss is -0.51. Times the clue 0.3 the pull is -0.15.","hi-Latn":"Chitra: chance 0.49, apna result 1, isliye miss -0.51 hai. Clue 0.3 se guna karke khinchav -0.15."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","1","0.37","-0.63","0.44"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0",null,null,null],["2.0","0",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad","bad","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,18,19,20],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"-0.047","tone":"main"},{"label":"Miss","value":"-0.51","tone":"bad"}]},{"caption":{"en":"Dev: chance 0.59, own result 0, so the miss is 0.59. Times the clue 1.1 the pull is 0.65.","hi-Latn":"Dev: chance 0.59, apna result 0, isliye miss 0.59 hai. Clue 1.1 se guna karke khinchav 0.65."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","1","0.37","-0.63","0.44"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0","0.59","0.59","0.65"],["2.0","0",null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad","bad","main"],[null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,21,22,23],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"0.126","tone":"main"},{"label":"Miss","value":"0.59","tone":"bad"}]},{"caption":{"en":"Esha: chance 0.69, own result 0, so the miss is 0.69. Times the clue 2.0 the pull is 1.38.","hi-Latn":"Esha: chance 0.69, apna result 0, isliye miss 0.69 hai. Clue 2.0 se guna karke khinchav 1.38."},"panels":[{"type":"cells","rows":[["-1.6","0","0.27","0.27","-0.43"],["-0.7","1","0.37","-0.63","0.44"],["0.3","1","0.49","-0.51","-0.15"],["1.1","0","0.59","0.59","0.65"],["2.0","0","0.69","0.69","1.38"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad","bad","main"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["clue","result","chance","miss","pull"]},{"type":"plot","x":[0,5.4],"y":[-1.3,1.3],"marks":[0,24,25,26],"xLabel":"students so far","yLabel":"pull on the weight","title":{"en":"Dots: pulls. Square: mean so far","hi-Latn":"Dots: khinchav. Square: ab tak ka mean"}}],"readouts":[{"label":"Mean pull","value":"0.377","tone":"main"},{"label":"Miss","value":"0.69","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The slopes of a logistic loss do not change when two rows swap their labels. What is broken?",
+    "back": "Shapes. Chances of shape (n,) minus labels of shape (n, 1) give an (n, n) table, so each label meets every chance. Give both one shape; the slope of the weights is X-transposed times (p - y) over n."
+  },
+  "related": [
+    "ml-price-of-a-sure-mistake",
+    "ml-seed-batches-training-loop",
+    "ml-centred-rent-goes-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab badlo, phir bhi farq nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `lam` wali line se shuru hota hai. Agli line mein `b` aur `d` weights hain. Phir `n` lines aati hain, har student ki ek: `d` clues aur result `y`.",
+      "output_format": "Har case ke liye do lines: loss aur `b` ka slope; phir weights ke `d` slopes. Sab numbers 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 80000`\n- `0 ≤ lam ≤ 100, at most 2 decimals`\n- `-100 ≤ clue, weight, b ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student aur ek clue hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative. Infinity aur nan kabhi sahi nahi."
+      },
+      "hints": [
+        "Do results badalne se kuch nahi badalta, yaani program sirf ye dekhta hai ki kitne pass hue, ye nahi ki kaun. Wo kahan har student ka chance har doosre student ke result se mila sakta hai?",
+        "3 students lo aur raaste ki har value ka shape print karo: scores, chances, `y`, misses. 3 students ke kitne misses hone chahiye?",
+        "Shape `(n,)` ka array shape `(n, 1)` ke array ke saath bina kisi warning ke poora `(n, n)` table bana deta hai. Jahan wo pehli baar mil sakte hain, wahin dono ko ek shape mein lao, taaki loss aur slopes dono theek ho jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek student par chalo aur uska loss, miss aur miss guna clue running sums mein jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores ko results ki tarah (n, 1) shape ka column banao, taaki har student ka chance sirf usi student ke result se mile; uske baad ke saare formulas pehle se sahi hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Scores 1, 1 aur -2 hain, chances 0.731059, 0.731059 aur 0.119203, isliye misses -0.268941, 0.731059 aur 0.119203 hain. Unka mean 0.193773 hai. Pehle weight ka slope (-0.268941 · 1 + 0.731059 · 2) / 3 = 0.397725 hai, aur penalty ka 0.1 · 1."
+            },
+            {
+              "explanation": "Case 1 mein ek hi student hai jiska score 0 hai, isliye chance 0.5, miss -0.5 aur har slope -0.5 guna clue hai. Case 2 mein scores 3 aur -1 hain; loss 0.180925 ke upar penalty 0.5 / 2 · 4 = 1 judti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch students ka table. Har row mein baari baari chance, miss aur weight par khinchav bharta hai, aur paas ka plot khinchav ka chalta hua mean dikhata hai. Control do students ke results badal deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do rows apne labels badal lein, phir bhi logistic loss ke slopes nahi badalte. Kya toota hai?",
+        "back": "Shapes. (n,) shape ke chances minus (n, 1) shape ke labels ek (n, n) table dete hain, isliye har label har chance se milta hai. Dono ko ek shape do; weights ka slope X-transpose guna (p - y) bhaag n hai."
+      }
+    }
+  }
+}
