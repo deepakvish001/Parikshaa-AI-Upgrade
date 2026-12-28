@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-loans-count-as-trust",
+  "version": 1,
+  "title": "When a loan is a sign of trust",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "recommenders",
+      "matrix-factorisation"
+    ],
+    "patterns": [
+      "alternating-least-squares",
+      "confidence-weights",
+      "shared-gram-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is alternating least squares for implicit feedback (Hu, Koren and Volinsky, 2008).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `people`, `tools`, `f`, `m`, `alpha`, `lam` and `sweeps`, where `m` is the number of pairs with a loan. Then `m` lines with `who`, `what` and `times`, then `tools` lines with the `f` starting numbers of each tool.",
+  "output_format": "For every case: one line with the loss after each sweep, then `people` lines with the rows of `P`, then `tools` lines with the rows of the final `Q`. All numbers have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ people ≤ 3000`\n- `1 ≤ tools ≤ 2000`\n- `1 ≤ f ≤ 6`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ times ≤ 50`\n- `0 ≤ alpha ≤ 40`\n- `0.1 ≤ lam ≤ 100`\n- `1 ≤ sweeps ≤ 3`\n- `-2 ≤ Q ≤ 2`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "people",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "tools",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "sweeps",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one loan; a person or a tool without any gets a row of zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-silent-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Learns from the borrowed pairs only, so nothing ever says that a tool was not wanted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trust-without-the-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses alpha times r as the weight on the right side and forgets the 1 that every pair has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-grows-with-loans.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies lambda by the number of borrowed tools, which is another loss than the one asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-of-borrowed-pairs-only.py"
+      },
+      "expect": "WA",
+      "why": "Solves everything correctly but leaves the pairs without a loan out of the reported loss."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 1 1 1\n0 0 2\n1 1 1\n1\n1\n",
+          "expected": "3.681808\n0.600000\n0.500000\n0.772532\n0.537634\n",
+          "explanation": "Person 0 solves (2 + 1 + 2) p = 3, so p = 0.6; person 1 solves (2 + 1 + 1) p = 2, so p = 0.5. Then tool 0 solves (0.61 + 1 + 0.72) q = 1.8 and tool 1 solves (0.61 + 1 + 0.25) q = 1."
+        },
+        {
+          "input": "1\n3 2 2 3 2 0.5 2\n0 0 1\n0 1 3\n2 1 1\n1 0.5\n-0.5 1\n",
+          "expected": "2.079296 2.053287\n0.324319 1.087515\n0.000000 0.000000\n-0.494221 0.688220\n0.480989 0.645155\n-0.332746 0.996028\n",
+          "explanation": "Person 1 borrowed nothing, so the smallest loss is at a row of zeros. The loss after the second sweep is lower than after the first, as every half finds an exact minimum."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 2 1 1\n0 0 1\n1\n",
+          "note": "one person, one tool"
+        },
+        {
+          "input": "1\n2 2 2 2 1 1 2\n0 0 3\n1 1 1\n0 0\n0 0\n",
+          "note": "a start of zero stays zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 4 40 0.1 3\n0 0 50\n0 1 1\n1 1 50\n1 2 50\n2 -2\n1 1\n-2 0.5\n",
+          "note": "the largest trust and the smallest penalty"
+        },
+        {
+          "input": "1\n3 2 1 3 0 0.1 2\n0 0 5\n1 0 1\n2 1 7\n0.5\n-0.5\n",
+          "note": "alpha 0: all pairs count the same"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 2 3 3 1 2\n0 1 2\n2 1 1\n2 3 4\n0.4 0.1\n0.3 -0.2\n0.9 0.9\n-0.1 0.8\n",
+          "note": "a tool nobody borrowed and a person without loans"
+        },
+        {
+          "input": "1\n4 1 5 2 1 2 3\n3 0 2\n1 0 1\n0.1 0.2 0.3 0.4 0.5\n",
+          "note": "more numbers per row than tools"
+        },
+        {
+          "input": "1\n2 3 2 6 1.5 1 2\n0 0 1\n0 1 2\n0 2 3\n1 0 3\n1 1 2\n1 2 1\n1 0\n0 1\n1 1\n",
+          "note": "everything was borrowed"
+        },
+        {
+          "input": "1\n3 3 1 5 2 0.7 3\n2 0 1\n0 2 4\n1 1 2\n0 0 1\n2 2 3\n0.6\n0.7\n-0.8\n",
+          "note": "the loans come in mixed order"
+        },
+        {
+          "input": "1\n2 2 2 2 1 100 1\n1 0 2\n0 1 3\n1 2\n2 1\n",
+          "note": "a very large penalty pulls all to zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          6,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          5,
+          2,
+          20,
+          "once"
+        ],
+        [
+          13,
+          30,
+          5,
+          7,
+          4,
+          25,
+          "heavy"
+        ],
+        [
+          14,
+          30,
+          6,
+          6,
+          3,
+          20,
+          "flat"
+        ],
+        [
+          15,
+          20,
+          12,
+          9,
+          5,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          20,
+          15,
+          6,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          2000,
+          6,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          2000,
+          5,
+          30000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          500,
+          6,
+          25000,
+          "full"
+        ],
+        [
+          32,
+          50,
+          55,
+          35,
+          4,
+          500,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With $q$ fixed the people do not touch each other: each $p_u$ is its own small weighted ridge regression. Set the slope of its part of $L$ to zero and you get `f` equations.",
+    "The equations of person $u$ are $(\\sum_i c_{ui} q_i q_i^\\top + \\lambda I) \\, p_u = \\sum_i c_{ui} y_{ui} q_i$. On the right only borrowed tools remain. On the left write $c_{ui}$ as 1 plus the rest.",
+    "The part with 1 is $Q^\\top Q$, the same for everybody: compute it once per half. For each person add $\\alpha r_{ui} \\, q_i q_i^\\top$ for the borrowed tools only and solve. The tools' half is the same function with the roles changed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sweeps * people * tools * f^2)",
+      "space": "O(people * tools)",
+      "summary": "Build the full table of counts and write every person's and every tool's equations with a sum over all pairs, then solve them by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sweeps * (m f^2 + (people + tools) f^3))",
+      "space": "O(m + (people + tools) f)",
+      "summary": "Every pair has trust at least 1, so the sum over all pairs is one shared table $Q^\\top Q$; each person then only adds the extra trust of the borrowed tools and solves a small exact system."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of guesses for four people and four tools, with the borrowed pairs in their own colour. Play solves one person's row after the other and then one tool's column after the other, for two sweeps, while the loss falls in a second plot. The choice changes how much a loan counts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"Trust one loan adds","hi-Latn":"Ek udhaar ka bharosa"},"values":["1","10"],"start":0}],"marks":[{"type":"dots","points":[[0,20.46]],"tone":"main","big":true},{"type":"dots","points":[[1,16.71]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71]],"tone":"main"},{"type":"dots","points":[[2,14.15]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15]],"tone":"main"},{"type":"dots","points":[[3,11.22]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22]],"tone":"main"},{"type":"dots","points":[[4,9.402]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402]],"tone":"main"},{"type":"dots","points":[[5,9.358]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358]],"tone":"main"},{"type":"dots","points":[[6,8.687]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687]],"tone":"main"},{"type":"dots","points":[[7,7.279]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279]],"tone":"main"},{"type":"dots","points":[[8,7.277]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277]],"tone":"main"},{"type":"dots","points":[[9,7.096]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096]],"tone":"main"},{"type":"dots","points":[[10,7.087]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087]],"tone":"main"},{"type":"dots","points":[[11,6.673]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673]],"tone":"main"},{"type":"dots","points":[[12,6.639]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673],[12,6.639]],"tone":"main"},{"type":"dots","points":[[13,6.626]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673],[12,6.639],[13,6.626]],"tone":"main"},{"type":"dots","points":[[14,6.603]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673],[12,6.639],[13,6.626],[14,6.603]],"tone":"main"},{"type":"dots","points":[[15,6.593]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673],[12,6.639],[13,6.626],[14,6.603],[15,6.593]],"tone":"main"},{"type":"dots","points":[[16,6.572]],"tone":"main","big":true},{"type":"line","points":[[0,20.46],[1,16.71],[2,14.15],[3,11.22],[4,9.402],[5,9.358],[6,8.687],[7,7.279],[8,7.277],[9,7.096],[10,7.087],[11,6.673],[12,6.639],[13,6.626],[14,6.603],[15,6.593],[16,6.572]],"tone":"main"},{"type":"dots","points":[[0,133.6]],"tone":"main","big":true},{"type":"dots","points":[[1,101.4]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4]],"tone":"main"},{"type":"dots","points":[[2,77.5]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5]],"tone":"main"},{"type":"dots","points":[[3,39]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39]],"tone":"main"},{"type":"dots","points":[[4,16.42]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42]],"tone":"main"},{"type":"dots","points":[[5,15.67]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67]],"tone":"main"},{"type":"dots","points":[[6,15.31]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31]],"tone":"main"},{"type":"dots","points":[[7,13.45]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45]],"tone":"main"},{"type":"dots","points":[[8,13.39]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39]],"tone":"main"},{"type":"dots","points":[[9,12.82]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82]],"tone":"main"},{"type":"dots","points":[[10,12.42]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42]],"tone":"main"},{"type":"dots","points":[[11,12.06]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06]],"tone":"main"},{"type":"dots","points":[[12,10.21]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06],[12,10.21]],"tone":"main"},{"type":"dots","points":[[13,10.12]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06],[12,10.21],[13,10.12]],"tone":"main"},{"type":"dots","points":[[14,9.97]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06],[12,10.21],[13,10.12],[14,9.97]],"tone":"main"},{"type":"dots","points":[[15,9.822]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06],[12,10.21],[13,10.12],[14,9.97],[15,9.822]],"tone":"main"},{"type":"dots","points":[[16,9.54]],"tone":"main","big":true},{"type":"line","points":[[0,133.6],[1,101.4],[2,77.5],[3,39],[4,16.42],[5,15.67],[6,15.31],[7,13.45],[8,13.39],[9,12.82],[10,12.42],[11,12.06],[12,10.21],[13,10.12],[14,9.97],[15,9.822],[16,9.54]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Start: all people have the same small numbers, so all rows look alike. Loss 20.46.","hi-Latn":"Shuru: sab logon ke numbers ek jaise chhote hain, isliye sab rows ek jaisi hain. Loss 20.46."},"panels":[{"type":"cells","rows":[["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[0],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"20.46","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 1 gets the best row. Loss 20.46 to 16.71.","hi-Latn":"Sweep 1: tools fixed hain, person 1 ko sabse achhi row milti hai. Loss 20.46 se 16.71."},"panels":[{"type":"cells","rows":[["0.93","0.57","0.43","0.24"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good","main","main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[2,1],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"16.71","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 2 gets the best row. Loss 16.71 to 14.15.","hi-Latn":"Sweep 1: tools fixed hain, person 2 ko sabse achhi row milti hai. Loss 16.71 se 14.15."},"panels":[{"type":"cells","rows":[["0.93","0.57","0.43","0.24"],["0.71","0.63","0.42","0.68"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good","main","main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[4,3],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"14.15","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 3 gets the best row. Loss 14.15 to 11.22.","hi-Latn":"Sweep 1: tools fixed hain, person 3 ko sabse achhi row milti hai. Loss 14.15 se 11.22."},"panels":[{"type":"cells","rows":[["0.93","0.57","0.43","0.24"],["0.71","0.63","0.42","0.68"],["0.62","0.66","0.42","0.89"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main","main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[6,5],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"11.22","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 4 gets the best row. Loss 11.22 to 9.40.","hi-Latn":"Sweep 1: tools fixed hain, person 4 ko sabse achhi row milti hai. Loss 11.22 se 9.40."},"panels":[{"type":"cells","rows":[["0.93","0.57","0.43","0.24"],["0.71","0.63","0.42","0.68"],["0.62","0.66","0.42","0.89"],["0.75","0.57","0.40","0.49"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],["main","good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[8,7],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"9.40","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the drill gets the best column. Loss 9.40 to 9.36.","hi-Latn":"Sweep 1: log fixed hain, drill ko sabse achha column milta hai. Loss 9.40 se 9.36."},"panels":[{"type":"cells","rows":[["0.88","0.57","0.43","0.24"],["0.63","0.63","0.42","0.68"],["0.53","0.66","0.42","0.89"],["0.69","0.57","0.40","0.49"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main",null,"good","good"],["main","good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[10,9],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"9.36","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the ladder gets the best column. Loss 9.36 to 8.69.","hi-Latn":"Sweep 1: log fixed hain, ladder ko sabse achha column milta hai. Loss 9.36 se 8.69."},"panels":[{"type":"cells","rows":[["0.88","0.92","0.43","0.24"],["0.63","0.52","0.42","0.68"],["0.53","0.34","0.42","0.89"],["0.69","0.63","0.40","0.49"]],"tones":[["good","good",null,null],["good","main",null,"good"],[null,"main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[12,11],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"8.69","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the saw gets the best column. Loss 8.69 to 7.28.","hi-Latn":"Sweep 1: log fixed hain, saw ko sabse achha column milta hai. Loss 8.69 se 7.28."},"panels":[{"type":"cells","rows":[["0.88","0.92","0.38","0.24"],["0.63","0.52","0.72","0.68"],["0.53","0.34","0.88","0.89"],["0.69","0.63","0.57","0.49"]],"tones":[["good","good","main",null],["good",null,"main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[14,13],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"7.28","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the pump gets the best column. Loss 7.28 to 7.28.","hi-Latn":"Sweep 1: log fixed hain, pump ko sabse achha column milta hai. Loss 7.28 se 7.28."},"panels":[{"type":"cells","rows":[["0.88","0.92","0.38","0.22"],["0.63","0.52","0.72","0.66"],["0.53","0.34","0.88","0.87"],["0.69","0.63","0.57","0.48"]],"tones":[["good","good",null,"main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[16,15],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"7.28","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 1 gets the best row. Loss 7.28 to 7.10.","hi-Latn":"Sweep 2: tools fixed hain, person 1 ko sabse achhi row milti hai. Loss 7.28 se 7.10."},"panels":[{"type":"cells","rows":[["0.86","0.97","0.14","-0.04"],["0.63","0.52","0.72","0.66"],["0.53","0.34","0.88","0.87"],["0.69","0.63","0.57","0.48"]],"tones":[["good","good","main","main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[18,17],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"7.10","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 2 gets the best row. Loss 7.10 to 7.09.","hi-Latn":"Sweep 2: tools fixed hain, person 2 ko sabse achhi row milti hai. Loss 7.10 se 7.09."},"panels":[{"type":"cells","rows":[["0.86","0.97","0.14","-0.04"],["0.63","0.53","0.67","0.61"],["0.53","0.34","0.88","0.87"],["0.69","0.63","0.57","0.48"]],"tones":[["good","good",null,null],["good","main","main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[20,19],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"7.09","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 3 gets the best row. Loss 7.09 to 6.67.","hi-Latn":"Sweep 2: tools fixed hain, person 3 ko sabse achhi row milti hai. Loss 7.09 se 6.67."},"panels":[{"type":"cells","rows":[["0.86","0.97","0.14","-0.04"],["0.63","0.53","0.67","0.61"],["0.17","-0.08","0.88","0.95"],["0.69","0.63","0.57","0.48"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main","main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[22,21],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.67","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 4 gets the best row. Loss 6.67 to 6.64.","hi-Latn":"Sweep 2: tools fixed hain, person 4 ko sabse achhi row milti hai. Loss 6.67 se 6.64."},"panels":[{"type":"cells","rows":[["0.86","0.97","0.14","-0.04"],["0.63","0.53","0.67","0.61"],["0.17","-0.08","0.88","0.95"],["0.73","0.70","0.51","0.41"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],["main","good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[24,23],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.64","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the drill gets the best column. Loss 6.64 to 6.63.","hi-Latn":"Sweep 2: log fixed hain, drill ko sabse achha column milta hai. Loss 6.64 se 6.63."},"panels":[{"type":"cells","rows":[["0.89","0.97","0.14","-0.04"],["0.67","0.53","0.67","0.61"],["0.21","-0.08","0.88","0.95"],["0.77","0.70","0.51","0.41"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main",null,"good","good"],["main","good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[26,25],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.63","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the ladder gets the best column. Loss 6.63 to 6.60.","hi-Latn":"Sweep 2: log fixed hain, ladder ko sabse achha column milta hai. Loss 6.63 se 6.60."},"panels":[{"type":"cells","rows":[["0.89","0.93","0.14","-0.04"],["0.67","0.57","0.67","0.61"],["0.21","0.02","0.88","0.95"],["0.77","0.71","0.51","0.41"]],"tones":[["good","good",null,null],["good","main",null,"good"],[null,"main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[28,27],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.60","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the saw gets the best column. Loss 6.60 to 6.59.","hi-Latn":"Sweep 2: log fixed hain, saw ko sabse achha column milta hai. Loss 6.60 se 6.59."},"panels":[{"type":"cells","rows":[["0.89","0.93","0.17","-0.04"],["0.67","0.57","0.71","0.61"],["0.21","0.02","0.91","0.95"],["0.77","0.71","0.55","0.41"]],"tones":[["good","good","main",null],["good",null,"main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[30,29],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.59","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the pump gets the best column. Loss 6.59 to 6.57.","hi-Latn":"Sweep 2: log fixed hain, pump ko sabse achha column milta hai. Loss 6.59 se 6.57."},"panels":[{"type":"cells","rows":[["0.89","0.93","0.17","0.05"],["0.67","0.57","0.71","0.65"],["0.21","0.02","0.91","0.92"],["0.77","0.71","0.55","0.47"]],"tones":[["good","good",null,"main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,21.49],"marks":[32,31],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"6.57","tone":"main"},{"label":"Trust of 1 loan","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start: all people have the same small numbers, so all rows look alike. Loss 133.61.","hi-Latn":"Shuru: sab logon ke numbers ek jaise chhote hain, isliye sab rows ek jaisi hain. Loss 133.61."},"panels":[{"type":"cells","rows":[["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[33],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"133.61","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 1 gets the best row. Loss 133.61 to 101.41.","hi-Latn":"Sweep 1: tools fixed hain, person 1 ko sabse achhi row milti hai. Loss 133.61 se 101.41."},"panels":[{"type":"cells","rows":[["1.02","0.77","0.54","0.63"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good","main","main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[35,34],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"101.41","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 2 gets the best row. Loss 101.41 to 77.50.","hi-Latn":"Sweep 1: tools fixed hain, person 2 ko sabse achhi row milti hai. Loss 101.41 se 77.50."},"panels":[{"type":"cells","rows":[["1.02","0.77","0.54","0.63"],["0.95","0.84","0.56","0.92"],["0.10","0.09","0.06","0.10"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good","main","main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[37,36],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"77.50","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 3 gets the best row. Loss 77.50 to 39.00.","hi-Latn":"Sweep 1: tools fixed hain, person 3 ko sabse achhi row milti hai. Loss 77.50 se 39.00."},"panels":[{"type":"cells","rows":[["1.02","0.77","0.54","0.63"],["0.95","0.84","0.56","0.92"],["1.53","1.18","0.83","1.03"],["0.10","0.09","0.06","0.10"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main","main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[39,38],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"39.00","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: tools stay fixed, person 4 gets the best row. Loss 39.00 to 16.42.","hi-Latn":"Sweep 1: tools fixed hain, person 4 ko sabse achhi row milti hai. Loss 39.00 se 16.42."},"panels":[{"type":"cells","rows":[["1.02","0.77","0.54","0.63"],["0.95","0.84","0.56","0.92"],["1.53","1.18","0.83","1.03"],["1.30","0.95","0.68","0.73"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],["main","good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[41,40],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"16.42","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the drill gets the best column. Loss 16.42 to 15.67.","hi-Latn":"Sweep 1: log fixed hain, drill ko sabse achha column milta hai. Loss 16.42 se 15.67."},"panels":[{"type":"cells","rows":[["0.89","0.77","0.54","0.63"],["0.99","0.84","0.56","0.92"],["1.37","1.18","0.83","1.03"],["1.10","0.95","0.68","0.73"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main",null,"good","good"],["main","good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[43,42],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"15.67","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the ladder gets the best column. Loss 15.67 to 15.31.","hi-Latn":"Sweep 1: log fixed hain, ladder ko sabse achha column milta hai. Loss 15.67 se 15.31."},"panels":[{"type":"cells","rows":[["0.89","0.76","0.54","0.63"],["0.99","0.60","0.56","0.92"],["1.37","1.12","0.83","1.03"],["1.10","1.00","0.68","0.73"]],"tones":[["good","good",null,null],["good","main",null,"good"],[null,"main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[45,44],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"15.31","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the saw gets the best column. Loss 15.31 to 13.45.","hi-Latn":"Sweep 1: log fixed hain, saw ko sabse achha column milta hai. Loss 15.31 se 13.45."},"panels":[{"type":"cells","rows":[["0.89","0.76","0.68","0.63"],["0.99","0.60","0.53","0.92"],["1.37","1.12","1.00","1.03"],["1.10","1.00","0.90","0.73"]],"tones":[["good","good","main",null],["good",null,"main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[47,46],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"13.45","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 1: people stay fixed, the pump gets the best column. Loss 13.45 to 13.39.","hi-Latn":"Sweep 1: log fixed hain, pump ko sabse achha column milta hai. Loss 13.45 se 13.39."},"panels":[{"type":"cells","rows":[["0.89","0.76","0.68","0.59"],["0.99","0.60","0.53","0.91"],["1.37","1.12","1.00","0.97"],["1.10","1.00","0.90","0.66"]],"tones":[["good","good",null,"main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[49,48],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"13.39","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 1 gets the best row. Loss 13.39 to 12.82.","hi-Latn":"Sweep 2: tools fixed hain, person 1 ko sabse achhi row milti hai. Loss 13.39 se 12.82."},"panels":[{"type":"cells","rows":[["0.96","0.95","0.85","0.50"],["0.99","0.60","0.53","0.91"],["1.37","1.12","1.00","0.97"],["1.10","1.00","0.90","0.66"]],"tones":[["good","good","main","main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[51,50],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"12.82","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 2 gets the best row. Loss 12.82 to 12.42.","hi-Latn":"Sweep 2: tools fixed hain, person 2 ko sabse achhi row milti hai. Loss 12.82 se 12.42."},"panels":[{"type":"cells","rows":[["0.96","0.95","0.85","0.50"],["0.92","0.37","0.32","1.04"],["1.37","1.12","1.00","0.97"],["1.10","1.00","0.90","0.66"]],"tones":[["good","good",null,null],["good","main","main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[53,52],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"12.42","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 3 gets the best row. Loss 12.42 to 12.06.","hi-Latn":"Sweep 2: tools fixed hain, person 3 ko sabse achhi row milti hai. Loss 12.42 se 12.06."},"panels":[{"type":"cells","rows":[["0.96","0.95","0.85","0.50"],["0.92","0.37","0.32","1.04"],["1.25","1.04","0.93","0.86"],["1.10","1.00","0.90","0.66"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main","main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[55,54],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"12.06","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: tools stay fixed, person 4 gets the best row. Loss 12.06 to 10.21.","hi-Latn":"Sweep 2: tools fixed hain, person 4 ko sabse achhi row milti hai. Loss 12.06 se 10.21."},"panels":[{"type":"cells","rows":[["0.96","0.95","0.85","0.50"],["0.92","0.37","0.32","1.04"],["1.25","1.04","0.93","0.86"],["0.47","1.00","0.91","-0.30"]],"tones":[["good","good",null,null],["good",null,null,"good"],[null,null,"good","good"],["main","good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[57,56],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"10.21","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the drill gets the best column. Loss 10.21 to 10.12.","hi-Latn":"Sweep 2: log fixed hain, drill ko sabse achha column milta hai. Loss 10.21 se 10.12."},"panels":[{"type":"cells","rows":[["0.94","0.95","0.85","0.50"],["0.98","0.37","0.32","1.04"],["1.26","1.04","0.93","0.86"],["0.39","1.00","0.91","-0.30"]],"tones":[["good","good",null,null],["good",null,null,"good"],["main",null,"good","good"],["main","good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[59,58],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"10.12","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the ladder gets the best column. Loss 10.12 to 9.97.","hi-Latn":"Sweep 2: log fixed hain, ladder ko sabse achha column milta hai. Loss 10.12 se 9.97."},"panels":[{"type":"cells","rows":[["0.94","0.85","0.85","0.50"],["0.98","0.23","0.32","1.04"],["1.26","0.89","0.93","0.86"],["0.39","1.01","0.91","-0.30"]],"tones":[["good","good",null,null],["good","main",null,"good"],[null,"main","good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[61,60],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"9.97","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the saw gets the best column. Loss 9.97 to 9.82.","hi-Latn":"Sweep 2: log fixed hain, saw ko sabse achha column milta hai. Loss 9.97 se 9.82."},"panels":[{"type":"cells","rows":[["0.94","0.85","0.90","0.50"],["0.98","0.23","0.33","1.04"],["1.26","0.89","0.98","0.86"],["0.39","1.01","0.97","-0.30"]],"tones":[["good","good","main",null],["good",null,"main","good"],[null,null,"good","good"],[null,"good","good",null]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[63,62],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"9.82","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]},{"caption":{"en":"Sweep 2: people stay fixed, the pump gets the best column. Loss 9.82 to 9.54.","hi-Latn":"Sweep 2: log fixed hain, pump ko sabse achha column milta hai. Loss 9.82 se 9.54."},"panels":[{"type":"cells","rows":[["0.94","0.85","0.90","0.63"],["0.98","0.23","0.33","0.97"],["1.26","0.89","0.98","0.96"],["0.39","1.01","0.97","-0.04"]],"tones":[["good","good",null,"main"],["good",null,null,"good"],[null,null,"good","good"],[null,"good","good","main"]],"rowNames":["person 1","person 2","person 3","person 4"],"colNames":["drill","ladder","saw","pump"],"title":{"en":"Guesses; borrowed pairs in green","hi-Latn":"Guesses; udhaar wale pairs hare"}},{"type":"plot","x":[0,16],"y":[0,140.3],"marks":[65,64],"xLabel":"rows solved","yLabel":"loss"}],"readouts":[{"label":"Loss","value":"9.54","tone":"main"},{"label":"Trust of 1 loan","value":"11","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does ALS for counts handle the millions of pairs without a loan?",
+    "back": "Every pair has trust 1 plus something. The 1 part summed over all items is $Q^\\top Q$, shared by all users. Each user adds $\\alpha r \\, q q^\\top$ only for own items and solves a small ridge system."
+  },
+  "related": [
+    "ml-taste-numbers-learning-wrong",
+    "ml-shelf-only-hits-show",
+    "ml-borrowed-beats-not-borrowed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab udhaar bharose ka ishaara ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `people`, `tools`, `f`, `m`, `alpha`, `lam` aur `sweeps` se shuru hota hai, jahan `m` udhaar wale pairs ki ginti hai. Phir `m` lines mein `who`, `what` aur `times`, phir `tools` lines mein har tool ke `f` shuruaati numbers.",
+      "output_format": "Har case ke liye: ek line mein har sweep ke baad ka loss, phir `people` lines mein `P` ki rows, phir `tools` lines mein aakhri `Q` ki rows. Sab numbers 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ people ≤ 3000`\n- `1 ≤ tools ≤ 2000`\n- `1 ≤ f ≤ 6`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ times ≤ 50`\n- `0 ≤ alpha ≤ 40`\n- `0.1 ≤ lam ≤ 100`\n- `1 ≤ sweeps ≤ 3`\n- `-2 ≤ Q ≤ 2`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek udhaar hamesha hota hai; jis person ya tool ka koi udhaar nahi, uski row zeros ki hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "$q$ fixed ho to log ek doosre ko chhoote nahi: har $p_u$ apna alag chhota weighted ridge regression hai. $L$ ke uske hisse ki slope zero rakho, `f` equations mil jaati hain.",
+        "Person $u$ ki equations hain $(\\sum_i c_{ui} q_i q_i^\\top + \\lambda I) \\, p_u = \\sum_i c_{ui} y_{ui} q_i$. Right side mein sirf udhaar liye tools bachte hain. Left side mein $c_{ui}$ ko 1 plus baaki ki tarah likho.",
+        "1 wala hissa $Q^\\top Q$ hai, sabke liye ek hi: har half mein ek baar nikalo. Har person ke liye sirf udhaar liye tools ka $\\alpha r_{ui} \\, q_i q_i^\\top$ jodo aur solve karo. Tools wala half wahi function hai, bas roles badal kar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counts ki poori table banao, har person aur har tool ki equations saare pairs ke sum se likho, phir elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pair ka bharosa kam se kam 1 hai, isliye saare pairs ka sum ek saanjhi table $Q^\\top Q$ hai; phir har person sirf udhaar liye tools ka extra bharosa jodta hai aur ek chhota exact system solve karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Person 0 ke liye (2 + 1 + 2) p = 3, yaani p = 0.6; person 1 ke liye (2 + 1 + 1) p = 2, yaani p = 0.5. Phir tool 0 ke liye (0.61 + 1 + 0.72) q = 1.8 aur tool 1 ke liye (0.61 + 1 + 0.25) q = 1."
+            },
+            {
+              "explanation": "Person 1 ne kuch udhaar nahi liya, isliye uska sabse chhota loss zeros ki row par hai. Doosre sweep ke baad loss pehle se kam hai, kyunki har half theek minimum dhoondhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar logon aur chaar tools ke guesses ki table, udhaar wale pairs alag rang mein. Play ek ke baad ek person ki row aur phir ek ke baad ek tool ka column solve karta hai, do sweeps tak, aur doosre plot mein loss girta hai. Choice se badalta hai ki ek udhaar kitna gina jaaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Counts wala ALS bina udhaar ke lakhon pairs ko kaise sambhalta hai?",
+        "back": "Har pair ka bharosa 1 plus kuch hai. 1 wala hissa sab items par $Q^\\top Q$ hai, jo sab users ka saanjha hai. Har user sirf apne items ka $\\alpha r \\, q q^\\top$ jodta hai aur chhota ridge system solve karta hai."
+      }
+    }
+  }
+}

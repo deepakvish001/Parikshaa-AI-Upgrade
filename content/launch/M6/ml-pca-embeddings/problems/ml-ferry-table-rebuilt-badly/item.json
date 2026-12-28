@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ferry-table-rebuilt-badly",
+  "version": 1,
+  "title": "The ferry table that comes back wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "pca"
+    ],
+    "patterns": [
+      "low-rank-reconstruction",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic reconstruction of a table from a few principal components by SVD.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `k`; then come `n` lines with `d` whole numbers each.",
+  "output_format": "For every case: `n` lines with the rebuilt table, then one line with the typical miss. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 20000`\n- `0 ≤ k ≤ min(n, d)`\n- `the sum of n · d over all cases ≤ 40000`\n- `0 ≤ passengers ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "passengers",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 every row of the answer is the row of averages.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-centres.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the axis of Vt; the first pattern is then wasted on the averages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-not-put-back.py"
+      },
+      "expect": "WA",
+      "why": "Takes the averages away and forgets to add them again, so it returns differences and not passengers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-each-day.py"
+      },
+      "expect": "WA",
+      "why": "Centres each day and not each sailing, which gives other patterns and another table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strengths-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to multiply by the singular values, so every pattern comes back with the same tiny size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 1\n26 37 40 18\n16 32 40 10\n18 21 40 2\n",
+          "expected": "24.000000 38.000000 40.000000 18.000000\n20.000000 30.000000 40.000000 10.000000\n16.000000 22.000000 40.000000 2.000000\n1.581139\n",
+          "explanation": "The averages are 20, 30, 40, 10. The strongest pattern adds (4, 8, 0, 8) on day 1, nothing on day 2, and takes it away on day 3. What is left out has squares that add to 30, and the root of 30 / 12 is 1.581139."
+        },
+        {
+          "input": "2\n2 2 0\n10 4\n6 8\n2 3 2\n10 4 1\n6 8 7\n",
+          "expected": "8.000000 6.000000\n8.000000 6.000000\n2.000000\n10.000000 4.000000 1.000000\n6.000000 8.000000 7.000000\n0.000000\n",
+          "explanation": "With no pattern both days show the averages 8 and 6, and every count is off by 2. In case 2 all patterns are kept, so the table comes back whole."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n7\n",
+          "note": "one day, one sailing, no pattern"
+        },
+        {
+          "input": "1\n1 3 1\n5 0 12\n",
+          "note": "one day: the averages are already the table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n999 0\n0 10\n999 5\n",
+          "note": "largest and smallest counts"
+        },
+        {
+          "input": "1\n4 1 1\n3\n9\n0\n999\n",
+          "note": "one sailing, all patterns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1\n5 9 0 7\n5 9 0 7\n5 9 0 7\n",
+          "note": "every day is the same, one pattern kept"
+        },
+        {
+          "input": "1\n3 3 3\n50 10 5\n20 60 5\n35 25 90\n",
+          "note": "as many days as sailings, all patterns kept"
+        },
+        {
+          "input": "1\n5 2 1\n10 100\n12 90\n14 85\n16 70\n18 60\n",
+          "note": "more days than sailings"
+        },
+        {
+          "input": "1\n2 6 1\n1 2 3 4 5 6\n9 2 0 4 1 7\n",
+          "note": "fewer days than sailings, one pattern"
+        },
+        {
+          "input": "1\n4 3 1\n900 500 700\n903 501 700\n906 501 699\n909 503 701\n",
+          "note": "large averages, small differences"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          6,
+          "small"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "square"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          "repeat"
+        ],
+        [
+          15,
+          40,
+          7,
+          4,
+          "small"
+        ],
+        [
+          16,
+          40,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2,
+          20000,
+          "full"
+        ],
+        [
+          32,
+          60,
+          20,
+          25,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the first symptom alone. With no patterns, what should be left? The program never works that thing out.",
+    "Print the shapes of `U`, `s` and `Vt` for a table of 3 rows and 5 columns. Which axis of `Vt` counts patterns, and which counts sailings?",
+    "Patterns describe differences from the averages. So take the averages away before the SVD, keep the first k rows of `Vt`, and put the averages back at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d + n^4)",
+      "space": "O(n^2 + n d)",
+      "summary": "Compare every pair of days, turn that small table until it is diagonal, and add up the k strongest day patterns one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d min(n, d))",
+      "space": "O(n d)",
+      "summary": "Subtract the averages, take the thin SVD, multiply the first k columns of U, the first k strengths and the first k rows of Vt, and add the averages back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two heat maps of ferry passengers, five days by seven sailings: the true table and the one rebuilt from a few patterns. With each pattern added the rebuilt one looks more like the true one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"week","kind":"choice","label":{"en":"Which week","hi-Latn":"Kaunsa hafta"},"values":["usual week","fair week"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No pattern is kept, so every day looks the same. The typical miss is 7.80 passengers.","hi-Latn":"Koi pattern nahi rakha, isliye har din ek jaisa dikhta hai. Typical miss 7.80 passengers hai."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 0","hi-Latn":"Dobara bani, patterns: 0"}}],"readouts":[{"label":"Patterns","value":"0","tone":"main"},{"label":"Typical miss","value":"7.80","tone":"bad"},{"label":"Worst miss","value":"19.8","tone":"bad"}]},{"caption":{"en":"The worst cell is Fri at 6h: 40 passengers, rebuilt as 59.8.","hi-Latn":"Sabse galat cell Fri, 6h hai: 40 passengers, dobara bane 59.8."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["bad",null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56],[60,48,33,25,28,45,56]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["bad",null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 0","hi-Latn":"Dobara bani, patterns: 0"}}],"readouts":[{"label":"Patterns","value":"0","tone":"main"},{"label":"Typical miss","value":"7.80","tone":"bad"},{"label":"Worst miss","value":"19.8","tone":"bad"}]},{"caption":{"en":"Pattern 1 is added, strength 45.3. The typical miss is now 1.43 passengers.","hi-Latn":"Pattern 1 joda, taakat 45.3. Typical miss ab 1.43 passengers hai."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,49,32,23,26,46,59],[66,51,31,20,23,48,63],[59,47,33,26,29,45,55],[71,54,29,17,20,50,67],[40,37,39,40,43,38,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 1","hi-Latn":"Dobara bani, patterns: 1"}}],"readouts":[{"label":"Patterns","value":"1","tone":"main"},{"label":"Typical miss","value":"1.43","tone":"bad"},{"label":"Worst miss","value":"4.1","tone":"bad"}]},{"caption":{"en":"The worst cell is Wed at 16h: 41 passengers, rebuilt as 45.1.","hi-Latn":"Sabse galat cell Wed, 16h hai: 41 passengers, dobara bane 45.1."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"bad",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,49,32,23,26,46,59],[66,51,31,20,23,48,63],[59,47,33,26,29,45,55],[71,54,29,17,20,50,67],[40,37,39,40,43,38,37]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"bad",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 1","hi-Latn":"Dobara bani, patterns: 1"}}],"readouts":[{"label":"Patterns","value":"1","tone":"main"},{"label":"Typical miss","value":"1.43","tone":"bad"},{"label":"Worst miss","value":"4.1","tone":"bad"}]},{"caption":{"en":"Pattern 2 is added, strength 8.1. The typical miss is now 0.40 passengers.","hi-Latn":"Pattern 2 joda, taakat 8.1. Typical miss ab 0.40 passengers hai."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[63,48,31,22,26,44,58],[66,52,31,21,24,49,63],[59,45,32,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 2","hi-Latn":"Dobara bani, patterns: 2"}}],"readouts":[{"label":"Patterns","value":"2","tone":"main"},{"label":"Typical miss","value":"0.40","tone":"bad"},{"label":"Worst miss","value":"1.2","tone":"bad"}]},{"caption":{"en":"The worst cell is Mon at 10h: 30 passengers, rebuilt as 31.2.","hi-Latn":"Sabse galat cell Mon, 10h hai: 30 passengers, dobara bane 31.2."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,"bad",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[63,48,31,22,26,44,58],[66,52,31,21,24,49,63],[59,45,32,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,"bad",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 2","hi-Latn":"Dobara bani, patterns: 2"}}],"readouts":[{"label":"Patterns","value":"2","tone":"main"},{"label":"Typical miss","value":"0.40","tone":"bad"},{"label":"Worst miss","value":"1.2","tone":"bad"}]},{"caption":{"en":"Pattern 3 is added, strength 2.1. The typical miss is now 0.19 passengers.","hi-Latn":"Pattern 3 joda, taakat 2.1. Typical miss ab 0.19 passengers hai."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,21,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 3","hi-Latn":"Dobara bani, patterns: 3"}}],"readouts":[{"label":"Patterns","value":"3","tone":"main"},{"label":"Typical miss","value":"0.19","tone":"bad"},{"label":"Worst miss","value":"0.7","tone":"bad"}]},{"caption":{"en":"The worst cell is Tue at 12h: 20 passengers, rebuilt as 20.7.","hi-Latn":"Sabse galat cell Tue, 12h hai: 20 passengers, dobara bane 20.7."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,null,null,null,null,null],[null,null,null,"bad",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,21,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"tones":[[null,null,null,null,null,null,null],[null,null,null,"bad",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 3","hi-Latn":"Dobara bani, patterns: 3"}}],"readouts":[{"label":"Patterns","value":"3","tone":"main"},{"label":"Typical miss","value":"0.19","tone":"bad"},{"label":"Worst miss","value":"0.7","tone":"bad"}]},{"caption":{"en":"With 4 patterns every number is back: the typical miss is 0.00.","hi-Latn":"4 patterns ke saath har number wapas hai: typical miss 0.00 hai."},"panels":[{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,48,30,22,25,44,58],[66,52,31,20,24,49,63],[60,45,33,24,28,41,55],[71,55,30,19,21,53,68],[40,38,39,41,44,40,37]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 4","hi-Latn":"Dobara bani, patterns: 4"}}],"readouts":[{"label":"Patterns","value":"4","tone":"main"},{"label":"Typical miss","value":"0.00","tone":"good"},{"label":"Worst miss","value":"0.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"No pattern is kept, so every day looks the same. The typical miss is 12.83 passengers.","hi-Latn":"Koi pattern nahi rakha, isliye har din ek jaisa dikhta hai. Typical miss 12.83 passengers hai."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 0","hi-Latn":"Dobara bani, patterns: 0"}}],"readouts":[{"label":"Patterns","value":"0","tone":"main"},{"label":"Typical miss","value":"12.83","tone":"bad"},{"label":"Worst miss","value":"31.0","tone":"bad"}]},{"caption":{"en":"The worst cell is Fri at 12h: 66 passengers, rebuilt as 35.0.","hi-Latn":"Sabse galat cell Fri, 12h hai: 66 passengers, dobara bane 35.0."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,"bad",null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66],[53,44,36,35,43,57,66]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,"bad",null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 0","hi-Latn":"Dobara bani, patterns: 0"}}],"readouts":[{"label":"Patterns","value":"0","tone":"main"},{"label":"Typical miss","value":"12.83","tone":"bad"},{"label":"Worst miss","value":"31.0","tone":"bad"}]},{"caption":{"en":"Pattern 1 is added, strength 64.8. The typical miss is now 6.69 passengers.","hi-Latn":"Pattern 1 joda, taakat 64.8. Typical miss ab 6.69 passengers hai."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,48,29,22,29,53,70],[57,45,33,30,37,55,68],[52,44,36,37,44,57,65],[64,48,29,20,28,52,71],[31,35,51,66,74,66,55]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 1","hi-Latn":"Dobara bani, patterns: 1"}}],"readouts":[{"label":"Patterns","value":"1","tone":"main"},{"label":"Typical miss","value":"6.69","tone":"bad"},{"label":"Worst miss","value":"22.8","tone":"bad"}]},{"caption":{"en":"The worst cell is Wed at 18h: 88 passengers, rebuilt as 65.2.","hi-Latn":"Sabse galat cell Wed, 18h hai: 88 passengers, dobara bane 65.2."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[62,48,29,22,29,53,70],[57,45,33,30,37,55,68],[52,44,36,37,44,57,65],[64,48,29,20,28,52,71],[31,35,51,66,74,66,55]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 1","hi-Latn":"Dobara bani, patterns: 1"}}],"readouts":[{"label":"Patterns","value":"1","tone":"main"},{"label":"Typical miss","value":"6.69","tone":"bad"},{"label":"Worst miss","value":"22.8","tone":"bad"}]},{"caption":{"en":"Pattern 2 is added, strength 39.4. The typical miss is now 0.60 passengers.","hi-Latn":"Pattern 2 joda, taakat 39.4. Typical miss ab 0.60 passengers hai."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[61,49,31,22,25,45,57],[58,45,32,30,41,62,79],[55,42,33,36,52,70,88],[62,49,30,21,24,46,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 2","hi-Latn":"Dobara bani, patterns: 2"}}],"readouts":[{"label":"Patterns","value":"2","tone":"main"},{"label":"Typical miss","value":"0.60","tone":"bad"},{"label":"Worst miss","value":"1.6","tone":"bad"}]},{"caption":{"en":"The worst cell is Mon at 8h: 47 passengers, rebuilt as 48.6.","hi-Latn":"Sabse galat cell Mon, 8h hai: 47 passengers, dobara bane 48.6."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"tones":[[null,"bad",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[61,49,31,22,25,45,57],[58,45,32,30,41,62,79],[55,42,33,36,52,70,88],[62,49,30,21,24,46,60],[30,36,52,66,71,60,45]],"tones":[[null,"bad",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 2","hi-Latn":"Dobara bani, patterns: 2"}}],"readouts":[{"label":"Patterns","value":"2","tone":"main"},{"label":"Typical miss","value":"0.60","tone":"bad"},{"label":"Worst miss","value":"1.6","tone":"bad"}]},{"caption":{"en":"Pattern 3 is added, strength 3.4. The typical miss is now 0.17 passengers.","hi-Latn":"Pattern 3 joda, taakat 3.4. Typical miss ab 0.17 passengers hai."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[60,47,30,22,25,44,57],[59,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 3","hi-Latn":"Dobara bani, patterns: 3"}}],"readouts":[{"label":"Patterns","value":"3","tone":"main"},{"label":"Typical miss","value":"0.17","tone":"bad"},{"label":"Worst miss","value":"0.5","tone":"bad"}]},{"caption":{"en":"The worst cell is Tue at 6h: 58 passengers, rebuilt as 58.5.","hi-Latn":"Sabse galat cell Tue, 6h hai: 58 passengers, dobara bane 58.5."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"tones":[[null,null,null,null,null,null,null],["bad",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[60,47,30,22,25,44,57],[59,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"tones":[[null,null,null,null,null,null,null],["bad",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 3","hi-Latn":"Dobara bani, patterns: 3"}}],"readouts":[{"label":"Patterns","value":"3","tone":"main"},{"label":"Typical miss","value":"0.17","tone":"bad"},{"label":"Worst miss","value":"0.5","tone":"bad"}]},{"caption":{"en":"With 4 patterns every number is back: the typical miss is 0.00.","hi-Latn":"4 patterns ke saath har number wapas hai: typical miss 0.00 hai."},"panels":[{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"True table","hi-Latn":"Asli table"}},{"type":"cells","rows":[[60,47,30,22,25,44,57],[58,46,32,30,41,62,79],[55,41,33,36,52,70,88],[63,50,31,21,24,47,60],[30,36,52,66,71,60,45]],"heat":[15,90],"rowNames":["Mon","Tue","Wed","Thu","Fri"],"colNames":["6h","8h","10h","12h","14h","16h","18h"],"title":{"en":"Rebuilt, patterns: 4","hi-Latn":"Dobara bani, patterns: 4"}}],"readouts":[{"label":"Patterns","value":"4","tone":"main"},{"label":"Typical miss","value":"0.00","tone":"good"},{"label":"Worst miss","value":"0.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you rebuild a table from its first k principal patterns with the SVD?",
+    "back": "Subtract the column averages, take the thin SVD, form `(U[:, :k] * s[:k]) @ Vt[:k]`, and add the averages back. Patterns are columns of U but rows of Vt."
+  },
+  "related": [
+    "ml-library-main-directions",
+    "ml-how-many-directions-enough",
+    "ml-film-scores-around-average"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ferry ki table jo galat wapas aati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `k` wali line se shuru hota hai; phir `n` lines aati hain, har ek mein `d` whole numbers.",
+      "output_format": "Har case ke liye: `n` lines mein dobara bani table, phir ek line mein typical miss. Sab numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 20000`\n- `0 ≤ k ≤ min(n, d)`\n- `the sum of n · d over all cases ≤ 40000`\n- `0 ≤ passengers ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "k = 0 ho to jawab ki har row averages wali row hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sirf pehla lakshan lo. Koi pattern na ho to kya bachna chahiye? Program wo cheez kabhi nikalta hi nahi.",
+        "3 rows aur 5 columns wali table ke liye `U`, `s` aur `Vt` ki shapes print karo. `Vt` ki kaunsi axis patterns ginti hai, aur kaunsi trips?",
+        "Patterns averages se farq batate hain. Isliye SVD se pehle averages hatao, `Vt` ki pehli k rows rakho, aur ant mein averages wapas jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon ke har pair ko compare karo, us chhoti table ko diagonal hone tak ghumao, aur k sabse mazboot din-patterns ko ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Averages ghatao, thin SVD lo, U ke pehle k columns, pehli k taakat aur Vt ki pehli k rows ko guna karo, aur averages wapas jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Averages 20, 30, 40, 10 hain. Sabse mazboot pattern din 1 par (4, 8, 0, 8) jodta hai, din 2 par kuch nahi, aur din 3 par wahi ghatata hai. Jo chhoot gaya uske squares ka jod 30 hai, aur 30 / 12 ka root 1.581139 hai."
+            },
+            {
+              "explanation": "Koi pattern na ho to dono din averages 8 aur 6 dikhte hain, aur har ginti 2 se galat hai. Case 2 mein saare patterns rakhe hain, isliye table poori wapas aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ferry passengers ke do heat maps, paanch din aur saat trips: asli table aur kuch patterns se dobara bani table. Har naye pattern ke saath dobara bani table asli jaisi hoti jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "SVD se pehle k principal patterns lekar table dobara kaise banate hain?",
+        "back": "Column averages ghatao, thin SVD lo, `(U[:, :k] * s[:k]) @ Vt[:k]` banao, aur averages wapas jodo. Patterns U ke columns hain par Vt ki rows."
+      }
+    }
+  }
+}

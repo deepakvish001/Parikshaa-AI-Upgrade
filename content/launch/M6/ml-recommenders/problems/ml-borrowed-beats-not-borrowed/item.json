@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-borrowed-beats-not-borrowed",
+  "version": 1,
+  "title": "The comic they took and the one they left",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "recommenders",
+      "ranking",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "pairwise-ranking",
+      "stable-log-sigmoid",
+      "area-under-curve"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Bayesian personalised ranking (Rendle and others, 2009).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `students`, `comics`, `f`, `s`, `rate` and `reg`. Then `students` lines with the rows of `P`, `comics` lines with the rows of `Q`, `s` lines with the lessons `u i j`, and `students` lines with the rows of `took`.",
+  "output_format": "For every case: one line with the mean loss and the order score, then `students` lines with the new `P`, then `comics` lines with the new `Q`. All numbers have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ students ≤ 300`\n- `2 ≤ comics ≤ 500`\n- `1 ≤ f ≤ 8`\n- `1 ≤ s ≤ 20000`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`\n- `-30 ≤ P, Q ≤ 30`\n- `i ≠ j`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "students",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum over all cases is at most 300"
+    },
+    {
+      "name": "comics",
+      "type": "int",
+      "min": 2,
+      "max": 500,
+      "note": "the sum over all cases is at most 500"
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "reg",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "P",
+      "type": "float",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -30,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one lesson. If no student has both a taken and a left comic, the order score is 0.5.",
+    "ties": "Two scores that differ by at most 0.000000001 give half a point.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-student-row-already-moved.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a view of the student's row, so both comics are moved with the new row and not with the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-blows-up.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of the sigmoid as it is written, which is the log of 0 for a very negative lead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-win-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the left comics that are clearly below, so equal scores bring no half point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-pairs-in-one-pot.py"
+      },
+      "expect": "WA",
+      "why": "Pools the pairs of all students, so a student with many comics counts more than the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 0.5 0\n2\n1\n1\n0 0 1\n1 0\n",
+          "expected": "0.693147 1.000000\n2.000000\n1.500000\n0.500000\n",
+          "explanation": "Both comics score 2, so x = 0, the loss is log 2 and g is 0.5. The student's row gets 0.5 · 0.5 · (1 − 1) = 0 and stays 2. The taken comic goes up by 0.5 · 0.5 · 2 = 0.5, the left one down by 0.5. Now 3 beats 1: order score 1."
+        },
+        {
+          "input": "1\n3 3 2 2 0.1 0.1\n1 0\n0 0\n0.5 -1\n0.2 0.4\n0.6 -0.2\n0.6 -0.2\n0 0 1\n2 2 0\n1 0 0\n1 1 0\n0 0 0\n",
+          "expected": "0.647221 0.250000\n0.966052 0.035921\n0.000000 0.000000\n0.505849 -1.008900\n0.239434 0.423751\n0.534131 -0.198000\n0.609856 -0.229711\n",
+          "explanation": "Student 1 has a row of zeros, so all three scores are equal and every pair gives half a point: 0.5. Student 0 took the comic with the lowest score: 0. Student 2 took nothing in the table and is left out. The mean of 0 and 0.5 is 0.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 0 0.5\n1\n2\n-1\n0 1 0\n0 1\n",
+          "note": "rate 0 moves nothing"
+        },
+        {
+          "input": "1\n2 2 1 1 0.1 0\n1\n-1\n0.5\n0.2\n1 0 1\n1 1\n0 0\n",
+          "note": "nobody has both kinds of comics"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 0.1 0\n20\n-20\n-25\n25\n0 0 1\n1 0 1\n1 0\n0 1\n",
+          "note": "a lead near -1000 and one near 1000"
+        },
+        {
+          "input": "1\n1 3 2 2 1 1\n0.5 0.5\n1 0\n0 1\n-1 1\n0 0 1\n0 2 0\n0 0 1\n",
+          "note": "full rate and full penalty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 4 0.3 0.01\n0.8 0.5\n0.1 0.2\n1 0.7\n0 0 1\n0 0 1\n0 0 1\n0 0 1\n1 0\n",
+          "note": "the same lesson again and again"
+        },
+        {
+          "input": "1\n2 5 1 1 0.1 0\n1\n1\n0.1\n0.5\n0.4\n0.3\n0.2\n0 1 0\n0 1 1 0 0\n1 1 1 1 0\n",
+          "note": "one student has many pairs, the other a single one"
+        },
+        {
+          "input": "1\n2 4 2 1 0.2 0\n0.3 0.7\n-1 0.4\n0.5 0.5\n0.25 -0.75\n0.5 0.5\n0.5 0.5\n1 1 0\n0 0 1 0\n1 0 0 1\n",
+          "note": "comics with equal rows tie"
+        },
+        {
+          "input": "1\n2 3 1 3 0.5 0.1\n1\n-0.5\n0.3\n0.6\n-0.2\n0 0 1\n1 1 0\n0 2 1\n1 0 1\n0 1 0\n",
+          "note": "both comics change places in the next lesson"
+        },
+        {
+          "input": "1\n2 2 3 2 0.1 1\n1 2 3\n0 0 1\n3 -1 2\n-2 0.5 1\n1 0 1\n0 1 0\n0 1\n1 0\n",
+          "note": "a taken comic moves on, the penalty pulls all three rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          8,
+          3,
+          8,
+          "same"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          2,
+          8,
+          "wild"
+        ],
+        [
+          14,
+          30,
+          6,
+          8,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          8,
+          12,
+          2,
+          6,
+          "same"
+        ],
+        [
+          16,
+          10,
+          20,
+          25,
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          500,
+          8,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          150,
+          500,
+          8,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          7,
+          12,
+          3,
+          60,
+          "wild"
+        ],
+        [
+          32,
+          40,
+          7,
+          12,
+          3,
+          60,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three rows change in one lesson, and each needs the old numbers of the others. What must you put aside before the first assignment? Remember that a row taken out of an array by one index is a view, not a copy.",
+    "$-\\log \\sigma(x) = \\log(1 + \\exp(-x))$. For $x$ = −1000 the exponential is too large for a float, yet the answer is simply 1000. Look for a form, or a NumPy function for the log of a sum of exponentials, that never builds the large number.",
+    "For the order score sort one student's left scores. For a taken score $a$, a binary search for $a$ minus the small gap counts those clearly below, and one for $a$ plus the gap ends the equal ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s f + students * comics^2)",
+      "space": "O((students + comics) f)",
+      "summary": "Do every lesson number by number with written-out copies, then compare each taken comic with each left comic of every student."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s f + students * comics log comics)",
+      "space": "O((students + comics) f)",
+      "summary": "Each lesson reads its three old rows first and then writes them; the loss uses a form of log(1 + exp) that cannot overflow, and sorting the left scores lets a binary search count all pairs of a taken comic at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two lines are the scores of the comic one student took and of the comic she left. The taken one starts lower; with every lesson the lines come together, cross and move apart. A second plot shows the loss sliding down its curve. The choice changes the size of a step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Step size","hi-Latn":"Step ka size"},"values":["0.2","0.4","0.8"],"start":1}],"marks":[{"type":"dots","points":[[0,0.18]],"tone":"good","big":true},{"type":"dots","points":[[0,1.15]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-2,2.127],[-1.85,1.996],[-1.7,1.868],[-1.55,1.742],[-1.4,1.62],[-1.25,1.502],[-1.1,1.387],[-0.95,1.277],[-0.8,1.171],[-0.65,1.07],[-0.5,0.9741],[-0.35,0.8834],[-0.2,0.7981],[-0.05,0.7185],[0.1,0.6444],[0.25,0.5759],[0.4,0.513],[0.55,0.4555],[0.7,0.4032],[0.85,0.3559],[1,0.3133],[1.15,0.2751],[1.3,0.241],[1.45,0.2107],[1.6,0.1839],[1.75,0.1602],[1.9,0.1394],[2.05,0.1211],[2.2,0.1051],[2.35,0.09109],[2.5,0.07889],[2.65,0.06827],[2.8,0.05903],[2.95,0.05102],[3.1,0.04406],[3.25,0.03804],[3.4,0.03283],[3.55,0.02832],[3.7,0.02442],[3.85,0.02106],[4,0.01815]],"tone":"mute"},{"type":"dots","points":[[-0.97,1.291]],"tone":"main","big":true},{"type":"dots","points":[[1,0.2611]],"tone":"good","big":true},{"type":"dots","points":[[1,0.86]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.5989,1.037]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3015]],"tone":"good","big":true},{"type":"dots","points":[[2,0.6836]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.3821,0.9024]],"tone":"main","big":true},{"type":"dots","points":[[3,0.3265]],"tone":"good","big":true},{"type":"dots","points":[[3,0.5677]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.2412,0.821]],"tone":"main","big":true},{"type":"dots","points":[[4,0.3469]],"tone":"good","big":true},{"type":"dots","points":[[4,0.4878]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.1409,0.7661]],"tone":"main","big":true},{"type":"dots","points":[[5,0.3681]],"tone":"good","big":true},{"type":"dots","points":[[5,0.4312]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.06309,0.7252]],"tone":"main","big":true},{"type":"dots","points":[[6,0.3934]],"tone":"good","big":true},{"type":"dots","points":[[6,0.3904]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681],[6,0.3934]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312],[6,0.3904]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.003003,0.6916]],"tone":"main","big":true},{"type":"dots","points":[[7,0.4248]],"tone":"good","big":true},{"type":"dots","points":[[7,0.3603]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681],[6,0.3934],[7,0.4248]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312],[6,0.3904],[7,0.3603]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.06453,0.6614]],"tone":"main","big":true},{"type":"dots","points":[[8,0.4641]],"tone":"good","big":true},{"type":"dots","points":[[8,0.3374]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681],[6,0.3934],[7,0.4248],[8,0.4641]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312],[6,0.3904],[7,0.3603],[8,0.3374]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.1267,0.6318]],"tone":"main","big":true},{"type":"dots","points":[[9,0.5127]],"tone":"good","big":true},{"type":"dots","points":[[9,0.3189]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681],[6,0.3934],[7,0.4248],[8,0.4641],[9,0.5127]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312],[6,0.3904],[7,0.3603],[8,0.3374],[9,0.3189]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.1938,0.6009]],"tone":"main","big":true},{"type":"dots","points":[[10,0.5717]],"tone":"good","big":true},{"type":"dots","points":[[10,0.3026]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2611],[2,0.3015],[3,0.3265],[4,0.3469],[5,0.3681],[6,0.3934],[7,0.4248],[8,0.4641],[9,0.5127],[10,0.5717]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.86],[2,0.6836],[3,0.5677],[4,0.4878],[5,0.4312],[6,0.3904],[7,0.3603],[8,0.3374],[9,0.3189],[10,0.3026]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.2692,0.5676]],"tone":"main","big":true},{"type":"dots","points":[[1,0.3014]],"tone":"good","big":true},{"type":"dots","points":[[1,0.6109]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.3095,0.8598]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3309]],"tone":"good","big":true},{"type":"dots","points":[[2,0.4272]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.09624,0.7424]],"tone":"main","big":true},{"type":"dots","points":[[3,0.3646]],"tone":"good","big":true},{"type":"dots","points":[[3,0.3416]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.02307,0.6817]],"tone":"main","big":true},{"type":"dots","points":[[4,0.4221]],"tone":"good","big":true},{"type":"dots","points":[[4,0.298]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.124,0.633]],"tone":"main","big":true},{"type":"dots","points":[[5,0.5134]],"tone":"good","big":true},{"type":"dots","points":[[5,0.2723]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.2411,0.5798]],"tone":"main","big":true},{"type":"dots","points":[[6,0.6462]],"tone":"good","big":true},{"type":"dots","points":[[6,0.2486]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134],[6,0.6462]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723],[6,0.2486]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.3976,0.514]],"tone":"main","big":true},{"type":"dots","points":[[7,0.8244]],"tone":"good","big":true},{"type":"dots","points":[[7,0.2144]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134],[6,0.6462],[7,0.8244]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723],[6,0.2486],[7,0.2144]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.61,0.434]],"tone":"main","big":true},{"type":"dots","points":[[8,1.044]],"tone":"good","big":true},{"type":"dots","points":[[8,0.1613]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134],[6,0.6462],[7,0.8244],[8,1.044]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723],[6,0.2486],[7,0.2144],[8,0.1613]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.8829,0.3461]],"tone":"main","big":true},{"type":"dots","points":[[9,1.29]],"tone":"good","big":true},{"type":"dots","points":[[9,0.08797]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134],[6,0.6462],[7,0.8244],[8,1.044],[9,1.29]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723],[6,0.2486],[7,0.2144],[8,0.1613],[9,0.08797]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.202,0.2627]],"tone":"main","big":true},{"type":"dots","points":[[10,1.54]],"tone":"good","big":true},{"type":"dots","points":[[10,0.0009643]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.3014],[2,0.3309],[3,0.3646],[4,0.4221],[5,0.5134],[6,0.6462],[7,0.8244],[8,1.044],[9,1.29],[10,1.54]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.6109],[2,0.4272],[3,0.3416],[4,0.298],[5,0.2723],[6,0.2486],[7,0.2144],[8,0.1613],[9,0.08797],[10,0.0009643]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.539,0.1944]],"tone":"main","big":true},{"type":"dots","points":[[1,0.2597]],"tone":"good","big":true},{"type":"dots","points":[[1,0.235]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.02464,0.6809]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3332]],"tone":"good","big":true},{"type":"dots","points":[[2,0.2022]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.131,0.6298]],"tone":"main","big":true},{"type":"dots","points":[[3,0.5197]],"tone":"good","big":true},{"type":"dots","points":[[3,0.2003]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.3193,0.5462]],"tone":"main","big":true},{"type":"dots","points":[[4,0.8597]],"tone":"good","big":true},{"type":"dots","points":[[4,0.1613]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.6984,0.4037]],"tone":"main","big":true},{"type":"dots","points":[[5,1.355]],"tone":"good","big":true},{"type":"dots","points":[[5,0.03247]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.323,0.2362]],"tone":"main","big":true},{"type":"dots","points":[[6,1.869]],"tone":"good","big":true},{"type":"dots","points":[[6,-0.1582]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355],[6,1.869]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247],[6,-0.1582]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.027,0.1237]],"tone":"main","big":true},{"type":"dots","points":[[7,2.265]],"tone":"good","big":true},{"type":"dots","points":[[7,-0.3315]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355],[6,1.869],[7,2.265]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247],[6,-0.1582],[7,-0.3315]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.596,0.0719]],"tone":"main","big":true},{"type":"dots","points":[[8,2.552]],"tone":"good","big":true},{"type":"dots","points":[[8,-0.4681]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355],[6,1.869],[7,2.265],[8,2.552]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247],[6,-0.1582],[7,-0.3315],[8,-0.4681]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.02,0.04765]],"tone":"main","big":true},{"type":"dots","points":[[9,2.769]],"tone":"good","big":true},{"type":"dots","points":[[9,-0.5769]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355],[6,1.869],[7,2.265],[8,2.552],[9,2.769]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247],[6,-0.1582],[7,-0.3315],[8,-0.4681],[9,-0.5769]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.346,0.03461]],"tone":"main","big":true},{"type":"dots","points":[[10,2.942]],"tone":"good","big":true},{"type":"dots","points":[[10,-0.6663]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0.18],[1,0.2597],[2,0.3332],[3,0.5197],[4,0.8597],[5,1.355],[6,1.869],[7,2.265],[8,2.552],[9,2.769],[10,2.942]],"tone":"good"},{"type":"line","points":[[0,1.15],[1,0.235],[2,0.2022],[3,0.2003],[4,0.1613],[5,0.03247],[6,-0.1582],[7,-0.3315],[8,-0.4681],[9,-0.5769],[10,-0.6663]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.609,0.02672]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 0 lessons the taken comic is behind: lead -0.97, loss 1.29, so the next push is 0.73.","hi-Latn":"0 lessons ke baad li hui comic peeche hai: badhat -0.97, loss 1.29, isliye agla dhakka 0.73 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[0,1],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,3],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.18","tone":"good"},{"label":"Left","value":"1.15","tone":"bad"},{"label":"Loss","value":"1.29","tone":"main"}]},{"caption":{"en":"After 1 lessons the taken comic is behind: lead -0.60, loss 1.04, so the next push is 0.65.","hi-Latn":"1 lessons ke baad li hui comic peeche hai: badhat -0.60, loss 1.04, isliye agla dhakka 0.65 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[4,5,6,7],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,8],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.26","tone":"good"},{"label":"Left","value":"0.86","tone":"bad"},{"label":"Loss","value":"1.04","tone":"main"}]},{"caption":{"en":"After 2 lessons the taken comic is behind: lead -0.38, loss 0.90, so the next push is 0.59.","hi-Latn":"2 lessons ke baad li hui comic peeche hai: badhat -0.38, loss 0.90, isliye agla dhakka 0.59 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[9,10,11,12],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,13],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.30","tone":"good"},{"label":"Left","value":"0.68","tone":"bad"},{"label":"Loss","value":"0.90","tone":"main"}]},{"caption":{"en":"After 3 lessons the taken comic is behind: lead -0.24, loss 0.82, so the next push is 0.56.","hi-Latn":"3 lessons ke baad li hui comic peeche hai: badhat -0.24, loss 0.82, isliye agla dhakka 0.56 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[14,15,16,17],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,18],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.33","tone":"good"},{"label":"Left","value":"0.57","tone":"bad"},{"label":"Loss","value":"0.82","tone":"main"}]},{"caption":{"en":"After 4 lessons the taken comic is behind: lead -0.14, loss 0.77, so the next push is 0.54.","hi-Latn":"4 lessons ke baad li hui comic peeche hai: badhat -0.14, loss 0.77, isliye agla dhakka 0.54 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[19,20,21,22],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,23],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.35","tone":"good"},{"label":"Left","value":"0.49","tone":"bad"},{"label":"Loss","value":"0.77","tone":"main"}]},{"caption":{"en":"After 5 lessons the taken comic is behind: lead -0.06, loss 0.73, so the next push is 0.52.","hi-Latn":"5 lessons ke baad li hui comic peeche hai: badhat -0.06, loss 0.73, isliye agla dhakka 0.52 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[24,25,26,27],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,28],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.37","tone":"good"},{"label":"Left","value":"0.43","tone":"bad"},{"label":"Loss","value":"0.73","tone":"main"}]},{"caption":{"en":"After 6 lessons the taken comic is ahead: lead 0.00, loss 0.69, so the next push is 0.50.","hi-Latn":"6 lessons ke baad li hui comic aage hai: badhat 0.00, loss 0.69, isliye agla dhakka 0.50 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[29,30,31,32],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,33],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.39","tone":"good"},{"label":"Left","value":"0.39","tone":"bad"},{"label":"Loss","value":"0.69","tone":"main"}]},{"caption":{"en":"After 7 lessons the taken comic is ahead: lead 0.06, loss 0.66, so the next push is 0.48.","hi-Latn":"7 lessons ke baad li hui comic aage hai: badhat 0.06, loss 0.66, isliye agla dhakka 0.48 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[34,35,36,37],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,38],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.42","tone":"good"},{"label":"Left","value":"0.36","tone":"bad"},{"label":"Loss","value":"0.66","tone":"main"}]},{"caption":{"en":"After 8 lessons the taken comic is ahead: lead 0.13, loss 0.63, so the next push is 0.47.","hi-Latn":"8 lessons ke baad li hui comic aage hai: badhat 0.13, loss 0.63, isliye agla dhakka 0.47 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[39,40,41,42],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,43],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.46","tone":"good"},{"label":"Left","value":"0.34","tone":"bad"},{"label":"Loss","value":"0.63","tone":"main"}]},{"caption":{"en":"After 9 lessons the taken comic is ahead: lead 0.19, loss 0.60, so the next push is 0.45.","hi-Latn":"9 lessons ke baad li hui comic aage hai: badhat 0.19, loss 0.60, isliye agla dhakka 0.45 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[44,45,46,47],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,48],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.51","tone":"good"},{"label":"Left","value":"0.32","tone":"bad"},{"label":"Loss","value":"0.60","tone":"main"}]},{"caption":{"en":"After 10 lessons the taken comic is ahead: lead 0.27, loss 0.57, so the next push is 0.43.","hi-Latn":"10 lessons ke baad li hui comic aage hai: badhat 0.27, loss 0.57, isliye agla dhakka 0.43 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[49,50,51,52],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,53],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.57","tone":"good"},{"label":"Left","value":"0.30","tone":"bad"},{"label":"Loss","value":"0.57","tone":"main"}]}]},{"frames":[{"caption":{"en":"After 0 lessons the taken comic is behind: lead -0.97, loss 1.29, so the next push is 0.73.","hi-Latn":"0 lessons ke baad li hui comic peeche hai: badhat -0.97, loss 1.29, isliye agla dhakka 0.73 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[0,1],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,3],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.18","tone":"good"},{"label":"Left","value":"1.15","tone":"bad"},{"label":"Loss","value":"1.29","tone":"main"}]},{"caption":{"en":"After 1 lessons the taken comic is behind: lead -0.31, loss 0.86, so the next push is 0.58.","hi-Latn":"1 lessons ke baad li hui comic peeche hai: badhat -0.31, loss 0.86, isliye agla dhakka 0.58 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[54,55,56,57],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,58],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.30","tone":"good"},{"label":"Left","value":"0.61","tone":"bad"},{"label":"Loss","value":"0.86","tone":"main"}]},{"caption":{"en":"After 2 lessons the taken comic is behind: lead -0.10, loss 0.74, so the next push is 0.52.","hi-Latn":"2 lessons ke baad li hui comic peeche hai: badhat -0.10, loss 0.74, isliye agla dhakka 0.52 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[59,60,61,62],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,63],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.33","tone":"good"},{"label":"Left","value":"0.43","tone":"bad"},{"label":"Loss","value":"0.74","tone":"main"}]},{"caption":{"en":"After 3 lessons the taken comic is ahead: lead 0.02, loss 0.68, so the next push is 0.49.","hi-Latn":"3 lessons ke baad li hui comic aage hai: badhat 0.02, loss 0.68, isliye agla dhakka 0.49 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[64,65,66,67],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,68],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.36","tone":"good"},{"label":"Left","value":"0.34","tone":"bad"},{"label":"Loss","value":"0.68","tone":"main"}]},{"caption":{"en":"After 4 lessons the taken comic is ahead: lead 0.12, loss 0.63, so the next push is 0.47.","hi-Latn":"4 lessons ke baad li hui comic aage hai: badhat 0.12, loss 0.63, isliye agla dhakka 0.47 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[69,70,71,72],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,73],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.42","tone":"good"},{"label":"Left","value":"0.30","tone":"bad"},{"label":"Loss","value":"0.63","tone":"main"}]},{"caption":{"en":"After 5 lessons the taken comic is ahead: lead 0.24, loss 0.58, so the next push is 0.44.","hi-Latn":"5 lessons ke baad li hui comic aage hai: badhat 0.24, loss 0.58, isliye agla dhakka 0.44 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[74,75,76,77],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,78],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.51","tone":"good"},{"label":"Left","value":"0.27","tone":"bad"},{"label":"Loss","value":"0.58","tone":"main"}]},{"caption":{"en":"After 6 lessons the taken comic is ahead: lead 0.40, loss 0.51, so the next push is 0.40.","hi-Latn":"6 lessons ke baad li hui comic aage hai: badhat 0.40, loss 0.51, isliye agla dhakka 0.40 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[79,80,81,82],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,83],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.65","tone":"good"},{"label":"Left","value":"0.25","tone":"bad"},{"label":"Loss","value":"0.51","tone":"main"}]},{"caption":{"en":"After 7 lessons the taken comic is ahead: lead 0.61, loss 0.43, so the next push is 0.35.","hi-Latn":"7 lessons ke baad li hui comic aage hai: badhat 0.61, loss 0.43, isliye agla dhakka 0.35 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[84,85,86,87],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,88],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.82","tone":"good"},{"label":"Left","value":"0.21","tone":"bad"},{"label":"Loss","value":"0.43","tone":"main"}]},{"caption":{"en":"After 8 lessons the taken comic is ahead: lead 0.88, loss 0.35, so the next push is 0.29.","hi-Latn":"8 lessons ke baad li hui comic aage hai: badhat 0.88, loss 0.35, isliye agla dhakka 0.29 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[89,90,91,92],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,93],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"1.04","tone":"good"},{"label":"Left","value":"0.16","tone":"bad"},{"label":"Loss","value":"0.35","tone":"main"}]},{"caption":{"en":"After 9 lessons the taken comic is ahead: lead 1.20, loss 0.26, so the next push is 0.23.","hi-Latn":"9 lessons ke baad li hui comic aage hai: badhat 1.20, loss 0.26, isliye agla dhakka 0.23 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[94,95,96,97],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,98],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"1.29","tone":"good"},{"label":"Left","value":"0.09","tone":"bad"},{"label":"Loss","value":"0.26","tone":"main"}]},{"caption":{"en":"After 10 lessons the taken comic is ahead: lead 1.54, loss 0.19, so the next push is 0.18.","hi-Latn":"10 lessons ke baad li hui comic aage hai: badhat 1.54, loss 0.19, isliye agla dhakka 0.18 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[99,100,101,102],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,103],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"1.54","tone":"good"},{"label":"Left","value":"0.00","tone":"bad"},{"label":"Loss","value":"0.19","tone":"main"}]}]},{"frames":[{"caption":{"en":"After 0 lessons the taken comic is behind: lead -0.97, loss 1.29, so the next push is 0.73.","hi-Latn":"0 lessons ke baad li hui comic peeche hai: badhat -0.97, loss 1.29, isliye agla dhakka 0.73 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[0,1],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,3],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.18","tone":"good"},{"label":"Left","value":"1.15","tone":"bad"},{"label":"Loss","value":"1.29","tone":"main"}]},{"caption":{"en":"After 1 lessons the taken comic is ahead: lead 0.02, loss 0.68, so the next push is 0.49.","hi-Latn":"1 lessons ke baad li hui comic aage hai: badhat 0.02, loss 0.68, isliye agla dhakka 0.49 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[104,105,106,107],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,108],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.26","tone":"good"},{"label":"Left","value":"0.24","tone":"bad"},{"label":"Loss","value":"0.68","tone":"main"}]},{"caption":{"en":"After 2 lessons the taken comic is ahead: lead 0.13, loss 0.63, so the next push is 0.47.","hi-Latn":"2 lessons ke baad li hui comic aage hai: badhat 0.13, loss 0.63, isliye agla dhakka 0.47 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[109,110,111,112],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,113],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.33","tone":"good"},{"label":"Left","value":"0.20","tone":"bad"},{"label":"Loss","value":"0.63","tone":"main"}]},{"caption":{"en":"After 3 lessons the taken comic is ahead: lead 0.32, loss 0.55, so the next push is 0.42.","hi-Latn":"3 lessons ke baad li hui comic aage hai: badhat 0.32, loss 0.55, isliye agla dhakka 0.42 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[114,115,116,117],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,118],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.52","tone":"good"},{"label":"Left","value":"0.20","tone":"bad"},{"label":"Loss","value":"0.55","tone":"main"}]},{"caption":{"en":"After 4 lessons the taken comic is ahead: lead 0.70, loss 0.40, so the next push is 0.33.","hi-Latn":"4 lessons ke baad li hui comic aage hai: badhat 0.70, loss 0.40, isliye agla dhakka 0.33 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[119,120,121,122],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,123],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"0.86","tone":"good"},{"label":"Left","value":"0.16","tone":"bad"},{"label":"Loss","value":"0.40","tone":"main"}]},{"caption":{"en":"After 5 lessons the taken comic is ahead: lead 1.32, loss 0.24, so the next push is 0.21.","hi-Latn":"5 lessons ke baad li hui comic aage hai: badhat 1.32, loss 0.24, isliye agla dhakka 0.21 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[124,125,126,127],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,128],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"1.36","tone":"good"},{"label":"Left","value":"0.03","tone":"bad"},{"label":"Loss","value":"0.24","tone":"main"}]},{"caption":{"en":"After 6 lessons the taken comic is ahead: lead 2.03, loss 0.12, so the next push is 0.12.","hi-Latn":"6 lessons ke baad li hui comic aage hai: badhat 2.03, loss 0.12, isliye agla dhakka 0.12 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[129,130,131,132],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,133],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"1.87","tone":"good"},{"label":"Left","value":"-0.16","tone":"bad"},{"label":"Loss","value":"0.12","tone":"main"}]},{"caption":{"en":"After 7 lessons the taken comic is ahead: lead 2.60, loss 0.07, so the next push is 0.07.","hi-Latn":"7 lessons ke baad li hui comic aage hai: badhat 2.60, loss 0.07, isliye agla dhakka 0.07 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[134,135,136,137],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,138],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"2.26","tone":"good"},{"label":"Left","value":"-0.33","tone":"bad"},{"label":"Loss","value":"0.07","tone":"main"}]},{"caption":{"en":"After 8 lessons the taken comic is ahead: lead 3.02, loss 0.05, so the next push is 0.05.","hi-Latn":"8 lessons ke baad li hui comic aage hai: badhat 3.02, loss 0.05, isliye agla dhakka 0.05 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[139,140,141,142],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,143],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"2.55","tone":"good"},{"label":"Left","value":"-0.47","tone":"bad"},{"label":"Loss","value":"0.05","tone":"main"}]},{"caption":{"en":"After 9 lessons the taken comic is ahead: lead 3.35, loss 0.03, so the next push is 0.03.","hi-Latn":"9 lessons ke baad li hui comic aage hai: badhat 3.35, loss 0.03, isliye agla dhakka 0.03 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[144,145,146,147],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,148],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"2.77","tone":"good"},{"label":"Left","value":"-0.58","tone":"bad"},{"label":"Loss","value":"0.03","tone":"main"}]},{"caption":{"en":"After 10 lessons the taken comic is ahead: lead 3.61, loss 0.03, so the next push is 0.03.","hi-Latn":"10 lessons ke baad li hui comic aage hai: badhat 3.61, loss 0.03, isliye agla dhakka 0.03 hai."},"panels":[{"type":"plot","x":[0,10],"y":[-1.5,3.5],"marks":[149,150,151,152],"xLabel":"lessons","yLabel":"score","title":{"en":"Round: taken. Square: left.","hi-Latn":"Gol: li hui. Chaukor: chhodi hui."}},{"type":"plot","x":[-2,4],"y":[0,2.4],"marks":[2,153],"xLabel":"lead x","yLabel":"loss"}],"readouts":[{"label":"Taken","value":"2.94","tone":"good"},{"label":"Left","value":"-0.67","tone":"bad"},{"label":"Loss","value":"0.03","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does BPR learn from, and how do you write its loss safely?",
+    "back": "From triples (user, taken item, left item): only the lead $x$ of the taken one counts. The loss is $\\log(1 + \\exp(-x))$, computed with `logaddexp(0, -x)`. All three rows move by old values."
+  },
+  "related": [
+    "ml-loans-count-as-trust",
+    "ml-taste-numbers-learning-wrong",
+    "ml-shelf-only-hits-show"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo comic li aur jo chhod di",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `students`, `comics`, `f`, `s`, `rate` aur `reg` se shuru hota hai. Phir `students` lines mein `P` ki rows, `comics` lines mein `Q` ki rows, `s` lines mein lessons `u i j`, aur `students` lines mein `took` ki rows.",
+      "output_format": "Har case ke liye: ek line mein mean loss aur order score, phir `students` lines mein naya `P`, phir `comics` lines mein naya `Q`. Sab numbers 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ students ≤ 300`\n- `2 ≤ comics ≤ 500`\n- `1 ≤ f ≤ 8`\n- `1 ≤ s ≤ 20000`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`\n- `-30 ≤ P, Q ≤ 30`\n- `i ≠ j`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek lesson hamesha hota hai. Agar kisi student ke paas li hui aur chhodi hui dono comics na hon, to order score 0.5 hai.",
+        "ties": "Jin do scores mein farq zyada se zyada 0.000000001 ho, unhe aadha point milta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek lesson mein teen rows badalti hain, aur har ek ko doosron ke purane numbers chahiye. Pehli assignment se pehle kya alag rakhna hoga? Yaad rakho ki array se ek index se nikali row view hoti hai, copy nahi.",
+        "$-\\log \\sigma(x) = \\log(1 + \\exp(-x))$. $x$ = −1000 par exponential float ke liye bahut bada hai, phir bhi jawab seedha 1000 hai. Aisa roop, ya exponentials ke sum ka log lene wala NumPy function dhoondho, jo wo bada number banaye hi nahi.",
+        "Order score ke liye ek student ke chhode hue scores sort karo. Li hui comic ke score $a$ ke liye, $a$ minus chhota gap ka binary search saaf neeche walon ko ginta hai, aur $a$ plus gap ka search barabar walon ka ant batata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lesson ko copies banakar ek ek number se karo, phir har student ki har li hui comic ko har chhodi hui comic se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har lesson pehle apni teen purani rows padhta hai aur phir unhe likhta hai; loss log(1 + exp) ka aisa roop leta hai jo overflow nahi hota, aur chhode hue scores sort karne par binary search ek li hui comic ke saare pairs ek saath gin leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono comics ka score 2 hai, isliye x = 0, loss log 2 aur g 0.5 hai. Student ki row ko 0.5 · 0.5 · (1 − 1) = 0 milta hai aur wo 2 hi rehti hai. Li hui comic 0.5 · 0.5 · 2 = 0.5 upar jaati hai, chhodi hui 0.5 neeche. Ab 3 ne 1 ko haraya: order score 1."
+            },
+            {
+              "explanation": "Student 1 ki row zeros ki hai, isliye teeno scores barabar hain aur har pair aadha point deta hai: 0.5. Student 0 ne sabse kam score wali comic li: 0. Student 2 ne table mein kuch nahi liya, isliye wo ginti mein nahi hai. 0 aur 0.5 ka mean 0.25 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do lines us comic ke score hain jo ek student ne li aur us comic ke jo usne chhodi. Li hui comic neeche se shuru hoti hai; har lesson ke saath lines paas aati hain, ek doosre ko kaatti hain aur door jaati hain. Doosra plot loss ko apne curve par neeche phisalta dikhata hai. Choice se step ka size badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "BPR kis cheez se seekhta hai, aur uska loss surakshit kaise likhein?",
+        "back": "Triples (user, li hui item, chhodi hui item) se: sirf li hui ki badhat $x$ ginti hai. Loss $\\log(1 + \\exp(-x))$ hai, `logaddexp(0, -x)` se nikala hua. Teeno rows purani values se hilti hain."
+      }
+    }
+  }
+}

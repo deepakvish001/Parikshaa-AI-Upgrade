@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-jetty-map-from-distances",
+  "version": 1,
+  "title": "A map drawn from rowing times alone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "embeddings"
+    ],
+    "patterns": [
+      "double-centring",
+      "top-eigenvectors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic multidimensional scaling of a distance table (Torgerson).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`; then come `n` lines with `n` numbers each, the table `D`.",
+  "output_format": "For every case: `n` lines with the two numbers of each jetty, then one line with the worst error. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 300`\n- `the sum of n · n over all cases ≤ 90000`\n- `0 ≤ D ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "D",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "One jetty is at 0, 0 with worst error 0; so are jetties that are all at distance 0.",
+    "ties": "Equal largest entries of an eigenvector are settled by the first jetty, which must be positive.",
+    "no_answer": "When no flat map fits the table, the steps still give a map; the worst error says how far off it is.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-squares.py"
+      },
+      "expect": "WA",
+      "why": "Centres the times themselves and not their squares, so the numbers are no longer dot products of points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-root-of-the-eigenvalue.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the eigenvalue and not by its square root, so the map is stretched far too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-a-tiny-negative.py"
+      },
+      "expect": "WA",
+      "why": "Takes the root of every eigenvalue, so jetties on one line give nan or a wrong second column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-left-to-chance.py"
+      },
+      "expect": "WA",
+      "why": "Skips the sign rule, so the map may come out mirrored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n0 8 10 6\n8 0 6 10\n10 6 0 8\n6 10 8 0\n",
+          "expected": "4.000000 3.000000\n-4.000000 3.000000\n-4.000000 -3.000000\n4.000000 -3.000000\n0.000000\n",
+          "explanation": "The four jetties are the corners of an 8 by 6 rectangle. The longer side goes on the first axis. All entries are equally large, so jetty 1 is positive on both axes, and the map fits exactly."
+        },
+        {
+          "input": "2\n3\n0 3 9\n3 0 6\n9 6 0\n3\n0 2 6\n2 0 2\n6 2 0\n",
+          "expected": "-4.000000 0.000000\n-1.000000 0.000000\n5.000000 0.000000\n0.000000\n3.000000 0.000000\n0.000000 0.000000\n-3.000000 0.000000\n1.000000\n",
+          "explanation": "In case 1 the jetties lie on one line, so the second column is 0. In case 2 going through jetty 2 takes 4 minutes but the direct way takes 6, through thick weeds. No map can do that: it shows 3 for a time of 2, an error of 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one jetty"
+        },
+        {
+          "input": "1\n2\n0 7\n7 0\n",
+          "note": "two jetties"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n0 100 100\n100 0 60\n100 60 0\n",
+          "note": "the longest times"
+        },
+        {
+          "input": "1\n4\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "all jetties at the same place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n0 1 3 7 12\n1 0 2 6 11\n3 2 0 4 9\n7 6 4 0 5\n12 11 9 5 0\n",
+          "note": "a line whose second eigenvalue is only rounding noise"
+        },
+        {
+          "input": "1\n4\n0 0 5 4\n0 0 5 4\n5 5 0 3\n4 4 3 0\n",
+          "note": "two jetties in the same place"
+        },
+        {
+          "input": "1\n4\n0 3 5 40\n3 0 4 5\n5 4 0 3\n40 5 3 0\n",
+          "note": "one time that is far too long"
+        },
+        {
+          "input": "1\n3\n0 0.25 0.65\n0.25 0 0.6\n0.65 0.6 0\n",
+          "note": "times with decimals"
+        },
+        {
+          "input": "1\n4\n0 24 25 7\n24 0 7 25\n25 7 0 24\n7 25 24 0\n",
+          "note": "a long narrow rectangle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          "line"
+        ],
+        [
+          13,
+          30,
+          6,
+          "any"
+        ],
+        [
+          14,
+          30,
+          6,
+          "grid"
+        ],
+        [
+          15,
+          40,
+          8,
+          "current"
+        ],
+        [
+          16,
+          40,
+          5,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          "full"
+        ],
+        [
+          22,
+          30,
+          50,
+          "current"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          35,
+          "line"
+        ],
+        [
+          32,
+          60,
+          35,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build B first and check it: every row of B must add up to 0. If it does not, one of the averages was taken along the wrong axis or added with the wrong sign.",
+    "Row averages with `keepdims=True` have shape (n, 1), and their transpose has shape (1, n). Broadcasting then gives all pairs at once. The two largest eigenvalues sit at the end of what `eigh` returns.",
+    "When all jetties are on one straight line the second eigenvalue should be 0 but comes out as something like -0.0000000000001. Set the small ones to 0 before the square root, and take care of n = 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^2)",
+      "summary": "Centre the squared table with loops, turn pairs of axes until it is diagonal, and measure every pair of points on the map."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Turn squared distances into dot products by taking off row and column averages, and read the points from the two strongest eigenvectors, scaled by the roots of their eigenvalues."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of rowing times between five jetties beside the map drawn from it. The pairs light up one by one, and each table time is compared with the length on the map.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"extra","kind":"slider","label":{"en":"Extra minutes, A to C","hi-Latn":"A se C extra minute"},"values":["0","3","6"],"start":0}],"marks":[{"type":"segments","pairs":[[-6.82,2.2,2.087,4.016],[-6.82,2.2,8.701,-0.1581],[-6.82,2.2,0.3648,-3.885],[-6.82,2.2,-4.332,-2.173],[2.087,4.016,8.701,-0.1581],[2.087,4.016,0.3648,-3.885],[2.087,4.016,-4.332,-2.173],[8.701,-0.1581,0.3648,-3.885],[8.701,-0.1581,-4.332,-2.173],[0.3648,-3.885,-4.332,-2.173]],"tone":"mute"},{"type":"segments","pairs":[[-6.82,2.2,2.087,4.016]],"tone":"good"},{"type":"dots","points":[[-6.82,2.2],[2.087,4.016],[8.701,-0.1581],[0.3648,-3.885],[-4.332,-2.173]],"tone":"main","big":true,"labels":["A","B","C","D","E"]},{"type":"segments","pairs":[[-6.82,2.2,8.701,-0.1581]],"tone":"good"},{"type":"segments","pairs":[[-6.82,2.2,0.3648,-3.885]],"tone":"good"},{"type":"segments","pairs":[[-6.82,2.2,-4.332,-2.173]],"tone":"good"},{"type":"segments","pairs":[[2.087,4.016,8.701,-0.1581]],"tone":"good"},{"type":"segments","pairs":[[2.087,4.016,0.3648,-3.885]],"tone":"good"},{"type":"segments","pairs":[[2.087,4.016,-4.332,-2.173]],"tone":"good"},{"type":"segments","pairs":[[8.701,-0.1581,0.3648,-3.885]],"tone":"good"},{"type":"segments","pairs":[[8.701,-0.1581,-4.332,-2.173]],"tone":"good"},{"type":"segments","pairs":[[0.3648,-3.885,-4.332,-2.173]],"tone":"good"},{"type":"segments","pairs":[[-8.643,1.528,1.714,4.61],[-8.643,1.528,9.969,-0.1943],[-8.643,1.528,0.5526,-3.404],[-8.643,1.528,-3.593,-2.54],[1.714,4.61,9.969,-0.1943],[1.714,4.61,0.5526,-3.404],[1.714,4.61,-3.593,-2.54],[9.969,-0.1943,0.5526,-3.404],[9.969,-0.1943,-3.593,-2.54],[0.5526,-3.404,-3.593,-2.54]],"tone":"mute"},{"type":"segments","pairs":[[-8.643,1.528,1.714,4.61]],"tone":"bad"},{"type":"dots","points":[[-8.643,1.528],[1.714,4.61],[9.969,-0.1943],[0.5526,-3.404],[-3.593,-2.54]],"tone":"main","big":true,"labels":["A","B","C","D","E"]},{"type":"segments","pairs":[[-8.643,1.528,9.969,-0.1943]],"tone":"good"},{"type":"segments","pairs":[[-8.643,1.528,0.5526,-3.404]],"tone":"bad"},{"type":"segments","pairs":[[-8.643,1.528,-3.593,-2.54]],"tone":"bad"},{"type":"segments","pairs":[[1.714,4.61,9.969,-0.1943]],"tone":"bad"},{"type":"segments","pairs":[[1.714,4.61,0.5526,-3.404]],"tone":"good"},{"type":"segments","pairs":[[1.714,4.61,-3.593,-2.54]],"tone":"good"},{"type":"segments","pairs":[[9.969,-0.1943,0.5526,-3.404]],"tone":"bad"},{"type":"segments","pairs":[[9.969,-0.1943,-3.593,-2.54]],"tone":"bad"},{"type":"segments","pairs":[[0.5526,-3.404,-3.593,-2.54]],"tone":"bad"},{"type":"segments","pairs":[[-10.32,1.124,1.428,4.891],[-10.32,1.124,11.33,-0.17],[-10.32,1.124,0.5946,-3.083],[-10.32,1.124,-3.035,-2.763],[1.428,4.891,11.33,-0.17],[1.428,4.891,0.5946,-3.083],[1.428,4.891,-3.035,-2.763],[11.33,-0.17,0.5946,-3.083],[11.33,-0.17,-3.035,-2.763],[0.5946,-3.083,-3.035,-2.763]],"tone":"mute"},{"type":"segments","pairs":[[-10.32,1.124,1.428,4.891]],"tone":"bad"},{"type":"dots","points":[[-10.32,1.124],[1.428,4.891],[11.33,-0.17],[0.5946,-3.083],[-3.035,-2.763]],"tone":"main","big":true,"labels":["A","B","C","D","E"]},{"type":"segments","pairs":[[-10.32,1.124,11.33,-0.17]],"tone":"good"},{"type":"segments","pairs":[[-10.32,1.124,0.5946,-3.083]],"tone":"bad"},{"type":"segments","pairs":[[-10.32,1.124,-3.035,-2.763]],"tone":"bad"},{"type":"segments","pairs":[[1.428,4.891,11.33,-0.17]],"tone":"bad"},{"type":"segments","pairs":[[1.428,4.891,0.5946,-3.083]],"tone":"good"},{"type":"segments","pairs":[[1.428,4.891,-3.035,-2.763]],"tone":"good"},{"type":"segments","pairs":[[11.33,-0.17,0.5946,-3.083]],"tone":"bad"},{"type":"segments","pairs":[[11.33,-0.17,-3.035,-2.763]],"tone":"bad"},{"type":"segments","pairs":[[0.5946,-3.083,-3.035,-2.763]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"A to B: 9.1 minutes in the table, 9.1 on the map. They agree.","hi-Latn":"A se B: table mein 9.1 minute, nakshe par 9.1. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,"good",null,null,null],["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,1,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"9.1","tone":"main"},{"label":"Worst so far","value":"0.0","tone":"good"}]},{"caption":{"en":"A to C: 15.7 minutes in the table, 15.7 on the map. They agree.","hi-Latn":"A se C: table mein 15.7 minute, nakshe par 15.7. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,"good",null,null],[null,null,null,null,null],["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,3,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"15.7","tone":"second"},{"label":"Map","value":"15.7","tone":"main"},{"label":"Worst so far","value":"0.0","tone":"good"}]},{"caption":{"en":"A to D: 9.4 minutes in the table, 9.4 on the map. They agree.","hi-Latn":"A se D: table mein 9.4 minute, nakshe par 9.4. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,"good",null],[null,null,null,null,null],[null,null,null,null,null],["good",null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,4,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.4","tone":"second"},{"label":"Map","value":"9.4","tone":"main"},{"label":"Worst so far","value":"0.0","tone":"good"}]},{"caption":{"en":"A to E: 5.1 minutes in the table, 5.0 on the map. They agree.","hi-Latn":"A se E: table mein 5.1 minute, nakshe par 5.0. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["good",null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,5,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.1","tone":"second"},{"label":"Map","value":"5.0","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"B to C: 7.8 minutes in the table, 7.8 on the map. They agree.","hi-Latn":"B se C: table mein 7.8 minute, nakshe par 7.8. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,"good",null,null],[null,"good",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,6,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"7.8","tone":"second"},{"label":"Map","value":"7.8","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"B to D: 8.1 minutes in the table, 8.1 on the map. They agree.","hi-Latn":"B se D: table mein 8.1 minute, nakshe par 8.1. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,"good",null],[null,null,null,null,null],[null,"good",null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,7,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.1","tone":"second"},{"label":"Map","value":"8.1","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"B to E: 8.9 minutes in the table, 8.9 on the map. They agree.","hi-Latn":"B se E: table mein 8.9 minute, nakshe par 8.9. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,"good",null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,8,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.9","tone":"second"},{"label":"Map","value":"8.9","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"C to D: 9.1 minutes in the table, 9.1 on the map. They agree.","hi-Latn":"C se D: table mein 9.1 minute, nakshe par 9.1. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"good",null],[null,null,"good",null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,9,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"9.1","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"C to E: 13.2 minutes in the table, 13.2 on the map. They agree.","hi-Latn":"C se E: table mein 13.2 minute, nakshe par 13.2. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,"good",null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,10,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"13.2","tone":"second"},{"label":"Map","value":"13.2","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]},{"caption":{"en":"D to E: 5.0 minutes in the table, 5.0 on the map. They agree.","hi-Latn":"D se E: table mein 5.0 minute, nakshe par 5.0. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","15.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["15.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,"good",null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[0,11,2],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.0","tone":"second"},{"label":"Map","value":"5.0","tone":"main"},{"label":"Worst so far","value":"0.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"A to B: 9.1 minutes in the table, 10.8 on the map. The map is off by 1.7.","hi-Latn":"A se B: table mein 9.1 minute, nakshe par 10.8. Naksha 1.7 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,"bad",null,null,null],["bad",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,13,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"10.8","tone":"main"},{"label":"Worst so far","value":"1.7","tone":"bad"}]},{"caption":{"en":"A to C: 18.7 minutes in the table, 18.7 on the map. They agree.","hi-Latn":"A se C: table mein 18.7 minute, nakshe par 18.7. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,"good",null,null],[null,null,null,null,null],["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,15,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"18.7","tone":"second"},{"label":"Map","value":"18.7","tone":"main"},{"label":"Worst so far","value":"1.7","tone":"bad"}]},{"caption":{"en":"A to D: 9.4 minutes in the table, 10.4 on the map. The map is off by 1.0.","hi-Latn":"A se D: table mein 9.4 minute, nakshe par 10.4. Naksha 1.0 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,"bad",null],[null,null,null,null,null],[null,null,null,null,null],["bad",null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,16,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.4","tone":"second"},{"label":"Map","value":"10.4","tone":"main"},{"label":"Worst so far","value":"1.7","tone":"bad"}]},{"caption":{"en":"A to E: 5.1 minutes in the table, 6.5 on the map. The map is off by 1.4.","hi-Latn":"A se E: table mein 5.1 minute, nakshe par 6.5. Naksha 1.4 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["bad",null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,17,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.1","tone":"second"},{"label":"Map","value":"6.5","tone":"main"},{"label":"Worst so far","value":"1.7","tone":"bad"}]},{"caption":{"en":"B to C: 7.8 minutes in the table, 9.6 on the map. The map is off by 1.8.","hi-Latn":"B se C: table mein 7.8 minute, nakshe par 9.6. Naksha 1.8 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,"bad",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,18,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"7.8","tone":"second"},{"label":"Map","value":"9.6","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]},{"caption":{"en":"B to D: 8.1 minutes in the table, 8.1 on the map. They agree.","hi-Latn":"B se D: table mein 8.1 minute, nakshe par 8.1. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,"good",null],[null,null,null,null,null],[null,"good",null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,19,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.1","tone":"second"},{"label":"Map","value":"8.1","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]},{"caption":{"en":"B to E: 8.9 minutes in the table, 8.9 on the map. They agree.","hi-Latn":"B se E: table mein 8.9 minute, nakshe par 8.9. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,"good",null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,20,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.9","tone":"second"},{"label":"Map","value":"8.9","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]},{"caption":{"en":"C to D: 9.1 minutes in the table, 9.9 on the map. The map is off by 0.8.","hi-Latn":"C se D: table mein 9.1 minute, nakshe par 9.9. Naksha 0.8 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"bad",null],[null,null,"bad",null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,21,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"9.9","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]},{"caption":{"en":"C to E: 13.2 minutes in the table, 13.8 on the map. The map is off by 0.6.","hi-Latn":"C se E: table mein 13.2 minute, nakshe par 13.8. Naksha 0.6 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,"bad",null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,22,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"13.2","tone":"second"},{"label":"Map","value":"13.8","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]},{"caption":{"en":"D to E: 5.0 minutes in the table, 4.2 on the map. The map is off by 0.8.","hi-Latn":"D se E: table mein 5.0 minute, nakshe par 4.2. Naksha 0.8 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","18.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["18.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"bad"],[null,null,null,"bad",null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[12,23,14],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.0","tone":"second"},{"label":"Map","value":"4.2","tone":"main"},{"label":"Worst so far","value":"1.8","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A to B: 9.1 minutes in the table, 12.3 on the map. The map is off by 3.2.","hi-Latn":"A se B: table mein 9.1 minute, nakshe par 12.3. Naksha 3.2 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,"bad",null,null,null],["bad",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,25,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"12.3","tone":"main"},{"label":"Worst so far","value":"3.2","tone":"bad"}]},{"caption":{"en":"A to C: 21.7 minutes in the table, 21.7 on the map. They agree.","hi-Latn":"A se C: table mein 21.7 minute, nakshe par 21.7. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,"good",null,null],[null,null,null,null,null],["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,27,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"21.7","tone":"second"},{"label":"Map","value":"21.7","tone":"main"},{"label":"Worst so far","value":"3.2","tone":"bad"}]},{"caption":{"en":"A to D: 9.4 minutes in the table, 11.7 on the map. The map is off by 2.3.","hi-Latn":"A se D: table mein 9.4 minute, nakshe par 11.7. Naksha 2.3 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,"bad",null],[null,null,null,null,null],[null,null,null,null,null],["bad",null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,28,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.4","tone":"second"},{"label":"Map","value":"11.7","tone":"main"},{"label":"Worst so far","value":"3.2","tone":"bad"}]},{"caption":{"en":"A to E: 5.1 minutes in the table, 8.3 on the map. The map is off by 3.2.","hi-Latn":"A se E: table mein 5.1 minute, nakshe par 8.3. Naksha 3.2 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["bad",null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,29,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.1","tone":"second"},{"label":"Map","value":"8.3","tone":"main"},{"label":"Worst so far","value":"3.2","tone":"bad"}]},{"caption":{"en":"B to C: 7.8 minutes in the table, 11.1 on the map. The map is off by 3.3.","hi-Latn":"B se C: table mein 7.8 minute, nakshe par 11.1. Naksha 3.3 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,"bad",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,30,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"7.8","tone":"second"},{"label":"Map","value":"11.1","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]},{"caption":{"en":"B to D: 8.1 minutes in the table, 8.0 on the map. They agree.","hi-Latn":"B se D: table mein 8.1 minute, nakshe par 8.0. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,"good",null],[null,null,null,null,null],[null,"good",null,null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,31,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.1","tone":"second"},{"label":"Map","value":"8.0","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]},{"caption":{"en":"B to E: 8.9 minutes in the table, 8.9 on the map. They agree.","hi-Latn":"B se E: table mein 8.9 minute, nakshe par 8.9. Dono milte hain."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,"good",null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,32,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"8.9","tone":"second"},{"label":"Map","value":"8.9","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]},{"caption":{"en":"C to D: 9.1 minutes in the table, 11.1 on the map. The map is off by 2.0.","hi-Latn":"C se D: table mein 9.1 minute, nakshe par 11.1. Naksha 2.0 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"bad",null],[null,null,"bad",null,null],[null,null,null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,33,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"9.1","tone":"second"},{"label":"Map","value":"11.1","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]},{"caption":{"en":"C to E: 13.2 minutes in the table, 14.6 on the map. The map is off by 1.4.","hi-Latn":"C se E: table mein 13.2 minute, nakshe par 14.6. Naksha 1.4 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,"bad",null,null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,34,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"13.2","tone":"second"},{"label":"Map","value":"14.6","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]},{"caption":{"en":"D to E: 5.0 minutes in the table, 3.6 on the map. The map is off by 1.4.","hi-Latn":"D se E: table mein 5.0 minute, nakshe par 3.6. Naksha 1.4 se galat hai."},"panels":[{"type":"cells","rows":[["0.0","9.1","21.7","9.4","5.1"],["9.1","0.0","7.8","8.1","8.9"],["21.7","7.8","0.0","9.1","13.2"],["9.4","8.1","9.1","0.0","5.0"],["5.1","8.9","13.2","5.0","0.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"bad"],[null,null,null,"bad",null]],"rowNames":["A","B","C","D","E"],"colNames":["A","B","C","D","E"],"title":{"en":"Minutes in the table","hi-Latn":"Table ke minute"}},{"type":"plot","x":[-12,12],"y":[-8,8],"marks":[24,35,26],"xLabel":"first axis","yLabel":"second axis","equal":true}],"readouts":[{"label":"Table","value":"5.0","tone":"second"},{"label":"Map","value":"3.6","tone":"main"},{"label":"Worst so far","value":"3.3","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn a table of distances into points?",
+    "back": "Square it, take off row and column averages, add the whole average, multiply by -1/2. The result holds dot products. Points are the top eigenvectors times the square roots of their eigenvalues."
+  },
+  "related": [
+    "ml-library-main-directions",
+    "ml-ferry-table-rebuilt-badly",
+    "ml-film-map-pull-and-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf naav ke samay se bana naksha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai; phir `n` lines aati hain, har ek mein `n` numbers, yaani table `D`.",
+      "output_format": "Har case ke liye: `n` lines mein har jetty ke do numbers, phir ek line mein worst error. Sab numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 300`\n- `the sum of n · n over all cases ≤ 90000`\n- `0 ≤ D ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Ek jetty 0, 0 par hoti hai aur worst error 0 hai; jab saari jetties ke beech doori 0 ho tab bhi yahi hota hai.",
+        "ties": "Eigenvector ki barabar sabse badi entries mein pehli jetty faisla karti hai, wo positive honi chahiye.",
+        "no_answer": "Jab koi samtal naksha table se na mile, tab bhi steps ek naksha dete hain; worst error batata hai ki wo kitna galat hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle B banao aur jaancho: B ki har row ka jod 0 hona chahiye. Agar nahi hai, to koi average galat axis par liya gaya ya galat sign se joda gaya.",
+        "`keepdims=True` wale row averages ki shape (n, 1) hai, aur unke transpose ki (1, n). Tab broadcasting saare pairs ek saath deta hai. Do sabse bade eigenvalues `eigh` ke jawab ke ant mein hote hain.",
+        "Saari jetties ek seedhi line par hon to doosra eigenvalue 0 hona chahiye, par -0.0000000000001 jaisa kuch aata hai. Square root se pehle chhote walon ko 0 karo, aur n = 1 ka dhyaan rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Squared table ko loops se centre karo, axes ke pairs ghumao jab tak wo diagonal na ho, aur nakshe par points ke har pair ko naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row aur column averages hatakar squared distances ko dot products mein badlo, aur points do sabse mazboot eigenvectors se padho, unke eigenvalues ke root se guna karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron jetties 8 by 6 ke rectangle ke kone hain. Lambi side pehli axis par aati hai. Saari entries barabar badi hain, isliye jetty 1 dono axes par positive hai, aur naksha bilkul sahi baithta hai."
+            },
+            {
+              "explanation": "Case 1 mein jetties ek line par hain, isliye doosra column 0 hai. Case 2 mein jetty 2 se hokar 4 minute lagte hain par seedhe raaste se 6, ghani ghaas ke beech se. Koi naksha ye nahi dikha sakta: 2 ke samay ke liye wo 3 dikhata hai, error 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch jetties ke beech naav ke samay ki table, aur uske paas usse bana naksha. Pairs ek ek karke chamakte hain, aur har table wala samay nakshe ki lambai se compare hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Distances ki table ko points mein kaise badalte hain?",
+        "back": "Square karo, row aur column averages ghatao, poora average jodo, -1/2 se guna karo. Isse dot products milte hain. Points top eigenvectors hain, unke eigenvalues ke square root se guna karke."
+      }
+    }
+  }
+}
