@@ -5,7 +5,7 @@ School ka notice board ab har phone par hai. Subah aath baje saare parents ek sa
 **`server.js` me ye badlo ki database kab khulta hai:**
 
 - Program ke har start par wo **ek hi baar** khulta hai, chahe kitni bhi requests aayein, tab bhi jab bahut saari ek hi pal me aayein.
-- Ye server ke `process.env.PORT` par sunna shuru karne se **pehle** hota hai. Log me `db: open` theek `The notice board is ready` ke upar hota hai. Isliye sabse pehli request ko bhi apna jawab milta hai.
+- Ye server ke `process.env.PORT` par sunna shuru karne se **pehle** hota hai. Log me `db: open` starter ki line `The notice board is ready` ke theek upar hota hai. Isliye sabse pehli request ko bhi apna jawab milta hai.
 - Notices database ki `notices` collection me rehte hain. Program ke restart ke baad bhi wo sab wahin hote hain.
 
 Jawab waise hi rehte hain jaise abhi hain:

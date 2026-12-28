@@ -5,7 +5,7 @@ The school's notice board is on every phone now. At eight in the morning all the
 **In `server.js`, change when the database is opened:**
 
 - It is opened **once** each time the program starts, however many requests come, also when many come at the same moment.
-- That happens **before** the server begins to listen on `process.env.PORT`: in the log, `db: open` stands just above `The notice board is ready`. So the very first request gets its answer.
+- That happens **before** the server begins to listen on `process.env.PORT`: in the log, `db: open` stands just above the starter's line `The notice board is ready`. So the very first request gets its answer.
 - The notices live in the collection `notices` of the database. After a restart of the program they are all still there.
 
 The answers stay as they are now:
