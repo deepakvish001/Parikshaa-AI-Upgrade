@@ -38,11 +38,11 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 3, "n, dim and margin")
     n, dim, margin = int(head[0]), int(head[1]), float(head[2])
-    need(1 <= n <= 1200 and 1 <= dim <= 16 and 0.1 <= margin <= 100, "a number is out of range")
+    need(1 <= n <= 2200 and 1 <= dim <= 16 and 0.1 <= margin <= 100, "a number is out of range")
     total += n
     ints(n, 0, 10 ** 9)
     for _ in range(n):
         ints(dim, -1000, 1000)
-need(total <= 1200, "the sum of n is at most 1200")
+need(total <= 2200, "the sum of n is at most 2200")
 
 need(AT == len(DATA), "extra lines at the end")

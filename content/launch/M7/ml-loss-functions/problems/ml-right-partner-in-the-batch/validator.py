@@ -38,7 +38,7 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 4, "n, m, dim and heat")
     n, m, dim, heat = int(head[0]), int(head[1]), int(head[2]), float(head[3])
-    need(1 <= n <= 500 and 1 <= m <= 500 and 1 <= dim <= 32 and 0.001 <= heat <= 5, "a number is out of range")
+    need(1 <= n <= 1200 and 1 <= m <= 1200 and 1 <= dim <= 32 and 0.001 <= heat <= 5, "a number is out of range")
     total += n + m
     ints(n, 0, 10 ** 9)
     ints(m, 0, 10 ** 9)
@@ -46,6 +46,6 @@ for _ in range(t):
         row = [float(x) for x in line().split()]
         need(len(row) == dim and all(-10 <= x <= 10 for x in row), "dim coordinates")
         need(sum(x * x for x in row) >= 0.25, "a row has at least the length 0.5")
-need(total <= 1000, "the sum of n + m is at most 1000")
+need(total <= 2400, "the sum of n + m is at most 2400")
 
 need(AT == len(DATA), "extra lines at the end")

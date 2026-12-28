@@ -33,7 +33,7 @@ Scores 0, 0 aur 0, partners 1 aur 2. Har chance 1/3 hai aur cost log 3 = 1.0986 
 
 ### Brute force
 
-Bills, lines aur coordinates par loops chalao. 500 bills, 480 lines aur 32 numbers par sirf table ke liye 7.7 million steps hain.
+Bills, lines aur coordinates par loops chalao. 1200 bills, 1160 lines aur 32 numbers par sirf table ke liye 45 million steps hain.
 
 ### Optimal
 

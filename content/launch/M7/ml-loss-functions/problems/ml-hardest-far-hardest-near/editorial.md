@@ -32,7 +32,7 @@ Anchor at 0, friend at 3, stranger at -2, margin 1. The cost is 3 - 2 + 1 = 2. T
 
 ### Brute force
 
-For every anchor scan all other pictures. With 1200 pictures of 16 numbers that is 23 million steps in plain Python for one batch.
+For every anchor scan all other pictures. With 2200 pictures of 16 numbers that is 77 million steps in plain Python for one batch.
 
 ### Optimal
 

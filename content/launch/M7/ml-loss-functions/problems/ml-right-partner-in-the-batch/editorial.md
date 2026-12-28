@@ -33,7 +33,7 @@ Scores 0, 0 and 0, partners 1 and 2. Each chance is 1/3 and the cost is log 3 = 
 
 ### Brute force
 
-Use loops over bills, lines and coordinates. For 500 bills, 480 lines and 32 numbers that is 7.7 million steps for the table alone.
+Use loops over bills, lines and coordinates. For 1200 bills, 1160 lines and 32 numbers that is 45 million steps for the table alone.
 
 ### Optimal
 

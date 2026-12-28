@@ -32,7 +32,7 @@ Anchor 0 par, friend 3 par, stranger -2 par, margin 1. Cost 3 - 2 + 1 = 2 hai. F
 
 ### Brute force
 
-Har anchor ke liye saari doosri pictures dekho. 16 numbers wali 1200 pictures par ek batch ke 23 million steps plain Python mein lagte hain.
+Har anchor ke liye saari doosri pictures dekho. 16 numbers wali 2200 pictures par ek batch ke 77 million steps plain Python mein lagte hain.
 
 ### Optimal
 
