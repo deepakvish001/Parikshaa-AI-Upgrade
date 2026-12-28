@@ -497,7 +497,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
             rail: false,
             content: judged ? (
               <Suspense fallback={null}>
-                <Requests program={runs === "program"} checks={checks} run={judgedRun} send={(ask) => void judgedRun.send(files, ask)} canSend={canRun && !submit.isPending} words={words} />
+                <Requests program={runs === "program"} start={setup.start ?? "node"} checks={checks} run={judgedRun} send={(ask) => void judgedRun.send(files, ask)} canSend={canRun && !submit.isPending} words={words} />
               </Suspense>
             ) : runs === "next" ? (
               <div className="sto-stuck">

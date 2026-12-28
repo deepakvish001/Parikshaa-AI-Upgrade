@@ -1,11 +1,11 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { PaneHead } from "@parikshaa/brand/kit";
 import type { ServerSeen, WebWords } from "@parikshaa/core/web";
 import { useLearn } from "../context.tsx";
 import { fill } from "../text.ts";
 import { Close, Failed, Passed, Play, Plus, Send } from "./glyphs.tsx";
 import type { JudgedRun, Seen } from "./judged-run.ts";
-import type { Words } from "./Results.tsx";
+import { coded, type Words } from "./Results.tsx";
 import { RW } from "./requests-words.ts";
 import { SW } from "./words.ts";
 import "./requests.css";
@@ -65,15 +65,21 @@ function Text({ name, of, heads }: { readonly name: string; readonly of: string;
   );
 }
 
-/** One request, or one run, and what came of it: a line, and all of it on a press. */
-function Row({ of }: { readonly of: ServerSeen }) {
+/** A refusal (4xx) is often just what was asked for, so it is neither good nor bad here; a server's own fault, or no answer, is bad. */
+const toneOf = (status: number | undefined): string | undefined => (status === undefined || status >= 500 ? "sto-code-no" : status < 400 ? "sto-code-ok" : undefined);
+
+/**
+ * One request, or one run, and what came of it: a line, and all of it on a press. A run stands open, for what a program
+ * prints is what its learner wants to see. `start`: the command a run begins with (`node notice.js`).
+ */
+function Row({ of, start, open }: { readonly of: ServerSeen; readonly start: string; readonly open: boolean }) {
   const { t } = useLearn();
   if ("run" in of) {
     const { run, ran } = of;
     return (
-      <details className="sto-req">
+      <details className="sto-req" open>
         <summary>
-          <code>{run.args.length === 0 ? "node" : run.args.map((a) => (/\s|^$/.test(a) ? `"${a}"` : a)).join(" ")}</code>
+          <code>{[start, ...run.args.map((a) => (/\s|^$/.test(a) ? `"${a}"` : a))].join(" ")}</code>
           <span className={ran.exit === 0 ? "sto-code-ok" : "sto-code-no"}>{ran.exit === null || ran.stopped !== undefined ? t(RW.ended) : fill(t(RW.exit), { n: ran.exit })}</span>
         </summary>
         {run.stdin === "" ? null : <Text name={t(RW.stdin)} of={run.stdin} />}
@@ -84,11 +90,11 @@ function Row({ of }: { readonly of: ServerSeen }) {
   }
   const { request, answer, failed } = of;
   return (
-    <details className="sto-req">
+    <details className="sto-req" open={open}>
       <summary>
         <b>{request.method}</b>
         <code>{request.path}</code>
-        <span className={answer !== undefined && answer.status < 400 ? "sto-code-ok" : "sto-code-no"}>{answer?.status ?? t(RW[failed ?? "closed"])}</span>
+        <span className={toneOf(answer?.status)}>{answer?.status ?? t(RW[failed ?? "closed"])}</span>
       </summary>
       <Text name={t(RW.asked)} heads={request.headers} of={request.body ?? ""} />
       {answer === undefined ? null : <Text name={t(RW.answered)} heads={answer.headers} of={answer.body} />}
@@ -96,18 +102,25 @@ function Row({ of }: { readonly of: ServerSeen }) {
   );
 }
 
-function Shown({ title, seen, program }: { readonly title: string; readonly seen: Seen; readonly program: boolean }) {
+/**
+ * A check, or the learner's own requests. One that failed says why, with the request that did not do open; and the log too
+ * where the server broke, since the reason is there.
+ */
+function Shown({ title, seen, program, start, words }: { readonly words: Words; readonly title: string; readonly seen: Seen; readonly program: boolean; readonly start: string }) {
   const { t } = useLearn();
   const { result } = seen;
+  const failed = result.state === "failed";
+  const broke = failed && (seen.seen.length === 0 || seen.seen.some((s) => "request" in s && (s.answer === undefined || s.answer.status >= 500)));
   return (
     <section className={`sto-seen sto-${result.state}`} data-content>
       <h3>
         {result.state === "passed" ? <Passed /> : <Failed />}
         {title}
       </h3>
-      {seen.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.noRuns : RW.noRequests)}</p> : seen.seen.map((s, i) => <Row key={i} of={s} />)}
+      {result.state === "failed" ? <p className="sto-why">{coded(words(result.message))}</p> : null}
+      {seen.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.noRuns : RW.noRequests)}</p> : seen.seen.map((s, i) => <Row key={i} of={s} start={start} open={failed && i === seen.at} />)}
       {program ? null : (
-        <details className="sto-req">
+        <details className="sto-req" open={broke && seen.log !== ""}>
           <summary>{t(RW.log)}</summary>
           <pre>{seen.log === "" ? t(RW.logEmpty) : seen.log}</pre>
         </details>
@@ -116,20 +129,36 @@ function Shown({ title, seen, program }: { readonly title: string; readonly seen
   );
 }
 
+/**
+ * What the form begins with: the first request of the problem's own checks that can be sent as it stands, since many a
+ * server has nothing at `/`. One that needs what an earlier answer gave (`{{id}}`) cannot.
+ */
+export function firstAsk(checks: readonly { readonly steps?: readonly object[] }[]): { readonly method: Method; readonly path: string; readonly body: string } {
+  for (const check of checks)
+    for (const step of check.steps ?? []) {
+      const { do: does, method = "GET", path, json, form, headers } = step as { do?: string; method?: string; path?: string; json?: unknown; form?: unknown; headers?: unknown };
+      if (does !== "request" || path === undefined || form !== undefined || headers !== undefined || !(METHODS as readonly string[]).includes(method)) continue;
+      const body = json === undefined ? "" : JSON.stringify(json, null, 2);
+      if (!`${path}${body}`.includes("{{")) return { method: method as Method, path, body };
+    }
+  return { method: "GET", path: "/", body: "" };
+}
+
 interface FormProps {
   readonly busy: boolean;
   readonly canSend: boolean;
+  readonly first: ReturnType<typeof firstAsk>;
   /** The steps, as the judge takes them. */
   readonly onSend: (steps: readonly object[]) => void;
 }
 
-function RequestForm({ busy, canSend, onSend }: FormProps) {
+function RequestForm({ busy, canSend, first, onSend }: FormProps) {
   const { t } = useLearn();
   const id = useId();
-  const [method, setMethod] = useState<Method>("GET");
-  const [path, setPath] = useState("/");
+  const [method, setMethod] = useState<Method>(first.method);
+  const [path, setPath] = useState(first.path);
   const [headers, setHeaders] = useState("");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(first.body);
   const [before, setBefore] = useState<readonly Ask[]>([]);
   const now = () => askOf(method, path, headers, body);
   const submit = (event: FormEvent) => {
@@ -163,12 +192,12 @@ function RequestForm({ busy, canSend, onSend }: FormProps) {
           {t(busy ? RW.sending : RW.send)}
         </button>
       </div>
-      <details className="sto-more">
+      <details className="sto-more" open={first.body !== ""}>
         <summary>{t(RW.withBody)}</summary>
         <label htmlFor={`${id}-h`}>{t(RW.headers)}</label>
         <textarea className="ln-input" id={`${id}-h`} rows={2} maxLength={4000} spellCheck={false} value={headers} placeholder="Authorization: Bearer …" onChange={(e) => setHeaders(e.target.value)} />
         <label htmlFor={`${id}-b`}>{t(RW.body)}</label>
-        <textarea className="ln-input" id={`${id}-b`} rows={4} maxLength={10_000} spellCheck={false} value={body} placeholder={'{ "name": "Asha" }'} onChange={(e) => setBody(e.target.value)} />
+        <textarea className="ln-input" id={`${id}-b`} rows={Math.min(Math.max(body.split("\n").length, 4), 10)} maxLength={10_000} spellCheck={false} value={body} placeholder={'{ "name": "Asha" }'} onChange={(e) => setBody(e.target.value)} />
       </details>
       <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost sto-first" disabled={before.length + 1 >= MOST || path.trim() === ""} onClick={() => setBefore([...before, now()])}>
         <Plus />
@@ -210,9 +239,10 @@ function RunForm({ busy, canSend, onSend }: FormProps) {
  * The third pane of a problem with a server side, where a page has its preview: requests (or a run) of the learner's own,
  * then every shown check's requests with the answers their server gave, and its log.
  */
-export default function Requests({ program, checks, run, send, canSend, words }: { /** It runs to its end: no requests, but arguments and what it prints. */ readonly program: boolean; readonly checks: readonly { readonly title: WebWords }[]; readonly run: JudgedRun; readonly send: (ask: string) => void; readonly canSend: boolean; readonly words: Words }) {
+export default function Requests({ program, start, checks, run, send, canSend, words }: { /** It runs to its end: no requests, but arguments and what it prints. */ readonly program: boolean; readonly start: string; readonly checks: readonly { readonly title: WebWords; readonly steps?: readonly object[] }[]; readonly run: JudgedRun; readonly send: (ask: string) => void; readonly canSend: boolean; readonly words: Words }) {
   const { t } = useLearn();
   const onSend = (steps: readonly object[]) => send(JSON.stringify(program ? { steps } : { cookies: true, steps }));
+  const first = useMemo(() => firstAsk(checks), [checks]);
   const Ask = program ? RunForm : RequestForm;
   return (
     <>
@@ -220,10 +250,10 @@ export default function Requests({ program, checks, run, send, canSend, words }:
         <span className="sto-pane-n">{t(program ? SW.runs : SW.requests)}</span>
       </PaneHead>
       <div className="sto-requests">
-        <Ask busy={run.busy} canSend={canSend} onSend={onSend} />
+        <Ask first={first} busy={run.busy} canSend={canSend} onSend={onSend} />
         {run.own === null && run.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.runsEmpty : RW.requestsEmpty)}</p> : null}
-        {run.own === null ? null : <Shown title={t(program ? RW.yourRun : RW.yourRequest)} seen={run.own} program={program} />}
-        {run.seen.map((s, i) => (checks[i] === undefined ? null : <Shown key={i} title={words(checks[i].title)} seen={s} program={program} />))}
+        {run.own === null ? null : <Shown key={`own-${run.no}`} title={t(program ? RW.yourRun : RW.yourRequest)} seen={run.own} program={program} start={start} words={words} />}
+        {run.seen.map((s, i) => (checks[i] === undefined ? null : <Shown key={`${run.no}-${i}`} title={words(checks[i].title)} seen={s} program={program} start={start} words={words} />))}
       </div>
     </>
   );

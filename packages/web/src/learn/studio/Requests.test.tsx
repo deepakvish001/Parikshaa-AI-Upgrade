@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "../fake-api.tsx";
 import { WEB_PROBLEM } from "./fixture.ts";
 import { seenOf } from "./judged-run.ts";
-import { argsOf, askOf, headersOf } from "./Requests.tsx";
+import { argsOf, askOf, firstAsk, headersOf } from "./Requests.tsx";
 
 /** A problem with a server side in Code Studio, against a fake of the site's API (its shape: docs/content/SERVER-PROBLEM.md): Run on the judge, its requests, the learner's own, the queue. */
 const check = (en: string) => ({ title: { en, hg: en }, steps: [{ do: "request", method: "GET", path: "/seats" }, { expect: "status", is: 200 }] });
@@ -80,12 +80,17 @@ describe("a problem with a server side in Code Studio", () => {
     expect(await screen.findByText("1 of 2 checks pass here")).toBeTruthy();
     expect(sent[0]).toMatchObject({ language: "web" });
     expect(sent[0]).not.toHaveProperty("input");
-    expect(screen.getByText("GET /seats/9, the status: expected 404, got 200.")).toBeTruthy();
+    expect(screen.getAllByText("GET /seats/9, the status: expected 404, got 200.")).toHaveLength(2);
     const seen = (await screen.findByRole("heading", { name: "Lists the seats" })).closest("section")!;
     expect(within(seen).getByText("/seats")).toBeTruthy();
     expect(within(seen).getByText("200")).toBeTruthy();
     expect(seen.textContent).toContain('"n": 1');
     expect(seen.textContent).toContain("up");
+    // The one that failed says why and has its request open; the one that passed is folded.
+    const bad = screen.getByRole("heading", { name: "Refuses a seat there is not" }).closest("section")!;
+    expect(bad.textContent).toContain("expected 404, got 200");
+    expect([...bad.querySelectorAll("details")].map((d) => d.open)).toEqual([true, false]);
+    expect([...seen.querySelectorAll("details")].map((d) => d.open)).toEqual([false, false]);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -129,7 +134,18 @@ describe("a problem with a server side in Code Studio", () => {
     const own = (await screen.findByRole("heading", { name: "Your run" })).closest("section")!;
     expect(JSON.parse(String(sent[0]!["input"]))).toEqual({ steps: [{ do: "run", args: ["add", "chai latte"], stdin: "in" }] });
     expect(own.textContent).toContain('add "chai latte"');
+    expect(own.querySelector("summary code")!.textContent).toBe('node server.js add "chai latte"');
+    expect(own.querySelector("details")!.open).toBe(true);
     for (const text of ["exit 2", "3 cups", "careful"]) expect(own.textContent).toContain(text);
+  });
+
+  it("puts a folder over its files, and says it in each one's name", async () => {
+    const files = ["server.js", "data/orders.js", "data/orders.json", "routes/orders.js"].map((path) => ({ path, content: "" }));
+    api.routes[`GET ${PATH}`] = () => ({ body: problem({ ...SETUP, files }) });
+    await open();
+    const list = screen.getByRole("navigation", { name: "Files" });
+    expect([...list.querySelectorAll("li")].map((li) => li.className.split(" ")[0] === "sto-folder" ? li.textContent : "-")).toEqual(["-", "data/", "-", "-", "routes/", "-"]);
+    for (const name of [/^data\/orders\.js$/, /^data\/orders\.json$/, /^routes\/orders\.js$/]) expect(within(list).getByRole("button", { name })).toBeTruthy();
   });
 
   it("has no Run for a Next.js site, and says so where Run's results would be", async () => {
@@ -140,6 +156,19 @@ describe("a problem with a server side in Code Studio", () => {
     expect(screen.queryByRole("button", { name: "Run" })).toBeNull();
     expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
     expect(screen.queryByTitle("Preview of your page")).toBeNull();
+  });
+
+  it("opens the log where the server broke, and calls no refusal bad", async () => {
+    await open();
+    const steps = [{ ...exchange("/a", 400, {}), step: 0 }, { ...exchange("/b", 500, {}), step: 2 }, { ...exchange("/c", 200, {}), step: 4 }];
+    answer = () => ({ body: { compiled: true, results: [result("passed", { seen: steps.slice(0, 1), log: "x" }), result("wrong_answer", { message: { en: "No.", hg: "Nahi." }, step: 3, seen: steps, log: "TypeError: at server.js:9" })] } });
+    await press("Run");
+    const bad = (await screen.findByRole("heading", { name: "Refuses a seat there is not" })).closest("section")!;
+    // The request before the step that failed, and the log.
+    expect([...bad.querySelectorAll("details")].map((d) => d.open)).toEqual([false, true, false, true]);
+    const passed = screen.getByRole("heading", { name: "Lists the seats" }).closest("section")!;
+    expect(within(passed).getByText("400").className).toBe("");
+    expect(within(bad).getByText("500").className).toBe("sto-code-no");
   });
 
   it("says so when runs come too fast, and when the judge is away", async () => {
@@ -156,6 +185,9 @@ describe("a problem with a server side in Code Studio", () => {
     for (const status of ["ran", "wrong_answer", "runtime_error"]) expect(seenOf(status, "not json").result.state, status).toBe("failed");
     expect(seenOf("ran", '{"seen":[],"log":""}').result.state).toBe("passed");
     expect(headersOf("A: b:c\n: x\nnone")).toEqual({ A: "b:c" });
+    const post = { do: "request", method: "POST", path: "/a", json: { n: 1 } };
+    expect(firstAsk([{ steps: [{ do: "request", path: "/a/{{id}}" }, { expect: "status" }, post] }])).toEqual({ method: "POST", path: "/a", body: '{\n  "n": 1\n}' });
+    expect(firstAsk([{ steps: [{ ...post, form: {} }] }])).toEqual({ method: "GET", path: "/", body: "" });
     expect(argsOf(`a "b c" '' --x=1`)).toEqual(["a", "b c", "", "--x=1"]);
     expect(askOf("GET", " x ", "", "{}")).toEqual({ do: "request", method: "GET", path: "/x" });
     expect(askOf("PUT", "/x", "content-type: text/plain", "{}")).toEqual({ do: "request", method: "PUT", path: "/x", headers: { "content-type": "text/plain" }, body: "{}" });

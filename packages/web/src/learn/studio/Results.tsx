@@ -16,7 +16,7 @@ import { SW } from "./words.ts";
 export type Words = (words: WebWords) => string;
 
 /** A message's `code` between backticks, as code. */
-const coded = (text: string): ReactNode => text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
+export const coded = (text: string): ReactNode => text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
 
 type Row = "idle" | "running" | "passed" | "failed" | "judge";
 const ROW: Readonly<Record<Row, readonly [ReactNode, Tri]>> = {

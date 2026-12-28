@@ -30,6 +30,9 @@ export function KindMark({ path }: { readonly path: string }) {
   );
 }
 
+/** The folder a file is in, with its slash; "" for none. */
+const folderOf = (path: string): string => path.slice(0, path.lastIndexOf("/") + 1);
+
 export function FileList({
   setup,
   files,
@@ -66,10 +69,14 @@ export function FileList({
         ) : null}
       </div>
       <ul ref={list} data-content>
-        {Object.keys(files).map((path) => {
+        {Object.keys(files).flatMap((path, at, all) => {
+          const folder = folderOf(path);
+          // Said to a screen reader in each file's own name.
+          const heads = folder !== "" && (at === 0 || folderOf(all[at - 1]!) !== folder) ? [<li key={`${folder}${at}`} className="sto-folder" aria-hidden="true">{folder}</li>] : [];
           const own = setup.files.find((f) => f.path === path);
           if (naming === path) {
-            return (
+            return [
+              ...heads,
               <li key={path}>
                 <NameForm
                   start={path}
@@ -80,14 +87,18 @@ export function FileList({
                     done(name ?? path);
                   }}
                 />
-              </li>
-            );
+              </li>,
+            ];
           }
-          return (
-            <li key={path} className={path === active ? "sto-file sto-on" : "sto-file"}>
+          return [
+            ...heads,
+            <li key={path} className={`sto-file${path === active ? " sto-on" : ""}${folder === "" ? "" : " sto-in"}`}>
               <button type="button" className="sto-file-open" data-path={path} aria-current={path === active ? "true" : undefined} onClick={() => onOpen(path)} title={path}>
                 <KindMark path={path} />
-                <span className="sto-file-n">{path}</span>
+                <span className="sto-file-n">
+                  {folder === "" ? null : <span className="ln-sr">{folder}</span>}
+                  {path.slice(folder.length)}
+                </span>
                 {path === setup.entry ? (
                   <span className="sto-file-tag" title={t(setup.runs === undefined ? SW.entry : SW.entryRuns)}>
                     <Page />
@@ -121,8 +132,8 @@ export function FileList({
                   </button>
                 </span>
               ) : null}
-            </li>
-          );
+            </li>,
+          ];
         })}
         {naming === "" ? (
           <li>
