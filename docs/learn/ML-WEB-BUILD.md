@@ -99,8 +99,9 @@ Branch `claude/web-<lane ka akshar>`. Sessions (28 Dec, 13:52 UTC se): A `sessio
 QA 1 `session_01MiRzQ4nGgNFZo7kZEn1iGm` M0 M3 M4 · QA 2 `session_01MiRzQ78qzGPBnpXk4ZGHDo` M5b M6b M6c M7a M10 · QA 3 `session_01MiRzQ8HvDeXNra2PF4uQzf` M9 ·
 QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31dD9vFW` M5a M6a M7b · QA 6 `session_01MiRzQ66ULKoiC5E6FH1gqK` M12 ·
 QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
-**Quality jaanch poori aur judi (28 Dec, 14:20 UTC):** M1, M2, M9, M11, M12, M13a (428 sawaal). M8 jaan-boojh kar bahar hai: QA 7 ke baad `git checkout origin/claude/ml-qa-7 -- content/launch/M8`
+**Quality jaanch poori aur judi (28 Dec, 14:25 UTC):** M1, M2, M5, M6, M7, M9, M10, M11, M12, M13a (722 sawaal). M8 jaan-boojh kar bahar hai: QA 7 ke baad `git checkout origin/claude/ml-qa-7 -- content/launch/M8`
 (ek slug M7 se takrata tha). M12 me QA 6 ka version chalta hai. Naya tool `scripts/ml-qa/controls.mjs`: phone par kate slider ke naam; baaki stages par chalana hai.
+Web ke folder: W0 HTML, W1 CSS, W2 DOM, W3 components, W4 TypeScript, W5 React (Lane S), W10 "How the internet works" (`session_01MiRzQ7sHtZ2vP8cmgeQjxN`, `claude/web-net`). **Pehle import se theek pehle** sab ek baar naye number lenge, internet sabse pehle.
 Import se pehle slug pakka: "bug dhoondo" ka slug bug ka naam na le (badalna baad me nahi hota).
 Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, tolerance lane ki asli se milao, poora gate.
 
