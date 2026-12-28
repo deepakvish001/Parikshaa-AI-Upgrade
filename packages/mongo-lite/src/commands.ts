@@ -1,10 +1,10 @@
-import { type Collated, readCollation } from "./collation.js";
+import { type Collated, fullCollation, readCollation } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import { UUID } from "bson";
 import { bind, compile, type Env, type Scope, userName } from "./expr.js";
 import { type Match, parse, type Seen } from "./match.js";
 import { parseProjection } from "./project.js";
-import { type Ask, explainFind, type Ordered, read } from "./plan.js";
+import { type Ask, explainRead, joinPlan, lookupStats, needsOf, plain, plainGroup, type Ordered, read, type Told } from "./plan.js";
 import { checkStages, type Context, joined, matchOptions, pipeline, readSort, type Stage } from "./stages.js";
 import { Collection, type Index, indexName, keysOf, makeIndex, Store, withId } from "./store.js";
 import { Blocked, Sessions, type Transaction } from "./transactions.js";
@@ -436,8 +436,8 @@ export class Engine {
       const before = coll.indexes.length;
       for (const s of specs) {
         const clash = coll.indexes.find((i) => i.name === s["name"]);
-        const twin = coll.indexes.find((i) => same(i.key, s["key"]) && Object.keys(i.key).join() === Object.keys(s["key"]).join() && same(i.partial ?? {}, s["partialFilterExpression"] ?? {}));
-        const alike = (i: Index): boolean => same(i.key, s["key"]) && (i.unique || i.name === "_id_") === (s["unique"] === true || i.name === "_id_") && i.sparse === (s["sparse"] === true) && i.expireAfterSeconds === (s["expireAfterSeconds"] === undefined ? undefined : Number(s["expireAfterSeconds"])) && same(i.partial ?? {}, s["partialFilterExpression"] ?? {});
+        const twin = coll.indexes.find((i) => same(i.key, s["key"]) && Object.keys(i.key).join() === Object.keys(s["key"]).join() && same(i.partial ?? {}, s["partialFilterExpression"] ?? {}) && same(i.spec["collation"] ?? {}, s["collation"] ?? {}));
+        const alike = (i: Index): boolean => same(i.key, s["key"]) && (i.unique || i.name === "_id_") === (s["unique"] === true || i.name === "_id_") && i.sparse === (s["sparse"] === true) && i.expireAfterSeconds === (s["expireAfterSeconds"] === undefined ? undefined : Number(s["expireAfterSeconds"])) && same(i.spec["collation"] ?? {}, s["collation"] ?? {}) && same(i.partial ?? {}, s["partialFilterExpression"] ?? {});
         if (clash) {
           if (alike(clash)) continue;
           throw bad(86, `An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: ${show(asked(s))}, existing index: ${show(clash.spec)}`);
@@ -541,8 +541,9 @@ export class Engine {
         }
       }
       const run = pipeline(u, inner);
-      return (doc) => {
+      return (doc, seen) => {
         const next = run([doc], bound)[0]!;
+        if (Object.keys(next).length && !unchanged(doc, next)) seen.forced = true;
         return own(next, "_id") === undefined && doc["_id"] !== undefined ? { _id: doc["_id"], ...next } : next;
       };
     }
@@ -554,7 +555,9 @@ export class Engine {
     if (spec["multi"]) throw bad(9, "multi update is not supported for replacement-style update");
     if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for replacement-style updates");
     const dollar = Object.keys(u).find((k) => k.startsWith("$"));
-    return (doc) => {
+    return (doc, seen) => {
+      // The server compares what it is given with the document: one that does not name the _id counts as a change.
+      if (Object.keys(u).length && !unchanged(doc, u)) seen.forced = true;
       if (dollar) throw bad(52, `The dollar ($) prefixed field '${dollar}' in '${dollar}' is not allowed in the context of an update's replacement document. Consider using an aggregation pipeline with $replaceWith.`);
       const id = own(u, "_id") ?? own(doc, "_id");
       const out: Doc = id === undefined ? {} : { _id: id };
@@ -678,7 +681,7 @@ export class Engine {
         pipeline(cmd["pipeline"], ctx);
         const s = this.start(coll, cmd["pipeline"], ctx, cmd["hint"]);
         found = s;
-        stages = joined(cmd["pipeline"]).slice(s.taken);
+        stages = counted(joined(cmd["pipeline"])).slice(s.taken);
         break;
       }
       case "count": case "distinct":
@@ -694,37 +697,101 @@ export class Engine {
       default:
         throw notHere(`explain of ${kind}`);
     }
-    // The last stages of a pipeline that the server joins to the reading of the collection, by the names it gives them.
-    let limit = shape.limit;
+    // The first stages of a pipeline the server joins to the reading of the collection, by the names it gives them.
+    const told: Told = { plan: found.plan, coll, ask: found.ask, found: found.docs.length, skip: shape.skip, limit: shape.limit };
+    if (kind === "count") told.count = "command";
+    if (kind === "distinct") told.distinct = String(cmd["key"]);
+    if (shape.projection && Object.keys(shape.projection).length) {
+      const n = needsOf("$project", shape.projection);
+      Object.assign(told, { projection: { stage: n.stage }, needs: n.needs });
+    }
+    // A group, or a join by two fields, makes it a plan of the newer kind, which takes in some of the stages after it too.
     const on: ((top: Doc) => Doc)[] = [];
-    while (stages.length) {
-      const [op, spec] = Object.entries(stages[0]!)[0]!;
-      if (op === "$limit") {
-        if (!on.length && !limit) limit = Number(spec);
-        else on.push((inputStage) => ({ stage: "LIMIT", limitAmount: spec, inputStage }));
-      } else if (op === "$group") on.push((inputStage) => ({ stage: "GROUP", inputStage }));
-      else if (op === "$sort") on.push((inputStage) => ({ stage: "SORT", sortPattern: spec, inputStage }));
-      else break;
-      stages = stages.slice(1);
+    let [joinKeys, joinDocs] = [0, 0];
+    const whole = kind === "aggregate" ? counted(joined(cmd["pipeline"])) : [];
+    const run = (upTo: number): Doc[] => pipeline(whole.slice(0, upTo), ctx)([...coll.docs.values()], ctx.vars);
+    const all = stages.length;
+    const next = (): [string, Val] => Object.entries(stages[0] ?? {})[0] ?? ["", undefined];
+    if (stages.length) {
+      if (next()[0] === "$skip") {
+        told.skip = Number(next()[1]);
+        stages = stages.slice(1);
+      }
+      if (next()[0] === "$limit") {
+        told.limit = Number(next()[1]);
+        stages = stages.slice(1);
+      }
+      const [op, spec] = next();
+      if (op === "$project" || op === "$group") {
+        const n = needsOf(op, spec);
+        told.needs = n.needs;
+        if (op === "$project") {
+          told.projection = { stage: n.stage };
+          stages = stages.slice(1);
+        } else if (n.needs?.length === 0 && !told.skip && !told.limit) told.count = "group";
+        else if (n.needs && (told.limit || !plainGroup(spec))) told.projection = { stage: "PROJECTION_SIMPLE" };
+      }
+      if (op === "$unwind" && isDoc(stages[1]?.["$group"])) {
+        const { needs } = needsOf("$group", stages[1]["$group"]);
+        const path: string = (typeof spec === "string" ? spec : String(spec["path"])).slice(1);
+        if (needs) Object.assign(told, { needs: [...new Set([...needs, path])], projection: { stage: "PROJECTION_SIMPLE" } });
+      }
+      const joins = stages.slice(0, stages.findIndex((s) => !("$lookup" in s)) + 1 || stages.length + 1).filter((s) => "$lookup" in s).map((s) => s["$lookup"]);
+      const after = Object.entries(stages[joins.length] ?? {})[0];
+      if (joins.length && joins.every(byFields) && after && ["$project", "$group", "$replaceWith"].includes(after[0])) {
+        const needs = needsOf(after[0] === "$project" ? "$project" : "$group", after[1]).needs;
+        const root = (f: string): string => f.split(".")[0]!;
+        if (needs) {
+          told.needs = [...new Set([...needs, ...joins.map((j) => j["localField"])])].filter((f) => !joins.some((j) => root(j["as"]) === root(f)));
+          told.projection = { stage: "PROJECTION_SIMPLE" };
+        }
+      }
+      while (stages.length) {
+        const [name, arg] = next();
+        const unwound = stages[1]?.["$unwind"];
+        if (name === "$group" && plainGroup(arg)) on.push((inputStage) => ({ stage: "GROUP", inputStage }));
+        else if (name === "$lookup" && byFields(arg) && (unwound === undefined || (unwound?.path ?? unwound) !== `$${arg["as"]}`)) {
+          const from = this.collection(inner, String(arg["from"]));
+          const join = joinPlan(from, arg, verbosity === "queryPlanner" ? [] : run(whole.length - stages.length));
+          joinKeys += join.keys;
+          joinDocs += join.docs;
+          on.push((inputStage) => ({ stage: "EQ_LOOKUP", foreignCollection: `${c.db}.${arg["from"]}`, localField: arg["localField"], foreignField: arg["foreignField"], asField: arg["as"], strategy: join.strategy, inputStages: [inputStage, join.other] }));
+        } else if (!on.length) break;
+        else if (name === "$match") on.push((inputStage) => ({ stage: "MATCH", inputStage }));
+        else if (["$project", "$set", "$addFields", "$unset"].includes(name) && plain(arg)) on.push((inputStage) => ({ stage: "PROJECTION_DEFAULT", inputStage }));
+        else if ((name === "$replaceWith" || name === "$replaceRoot") && plain(arg)) on.push((inputStage) => ({ stage: "REPLACE_ROOT", inputStage }));
+        else break;
+        stages = stages.slice(1);
+      }
     }
-    const told = explainFind({ plan: found.plan, coll, ask: found.ask, found: found.docs.length, given: 0, ...shape, limit });
-    let top = told.winningPlan;
+    const seen = explainRead(told);
+    let top = seen.winningPlan;
     for (const j of on) top = j(top);
-    if (kind === "count") top = { stage: "COUNT", inputStage: top };
-    if (kind === "update" || kind.toLowerCase() === "findandmodify") top = { stage: kind === "findAndModify" && cmd["remove"] ? "DELETE" : "UPDATE", inputStage: top };
+    if (kind === "update" || kind.toLowerCase() === "findandmodify") top = { stage: cmd["remove"] ? "DELETE" : "UPDATE", inputStage: top };
     if (kind === "delete") top = { stage: "DELETE", inputStage: top };
-    const out: Doc = {
-      explainVersion: "1",
-      queryPlanner: { namespace: `${c.db}.${name}`, parsedQuery: found.ask.filter, winningPlan: top, rejectedPlans: [] },
-    };
+    const queryPlanner = { namespace: `${c.db}.${name}`, parsedQuery: found.ask.filter, winningPlan: on.length ? { queryPlan: top } : top, rejectedPlans: [] };
+    let executionStats: Doc | undefined;
     if (verbosity !== "queryPlanner") {
-      let n = Math.max(0, found.docs.length - shape.skip);
-      if (limit) n = Math.min(n, limit);
-      if (on.length) n = pipeline(joined(cmd["pipeline"]).slice(0, joined(cmd["pipeline"]).length - stages.length), ctx)([...coll.docs.values()], ctx.vars).length;
-      out["executionStats"] = { executionSuccess: true, nReturned: n, executionTimeMillis: 0, totalKeysExamined: told.keys, totalDocsExamined: told.docs, executionStages: top };
+      let n = Math.max(0, found.docs.length - told.skip);
+      if (told.limit) n = Math.min(n, told.limit);
+      if (on.length || (all && !stages.length)) n = run(whole.length - stages.length).length;
+      if (kind === "distinct" && top["stage"] === "PROJECTION_COVERED") n = new Set(found.docs.map((d) => keyOf(distinctValues(d, String(cmd["key"]).split("."))[0] ?? null))).size;
+      if (kind === "count") n = 0;
+      executionStats = { executionSuccess: true, nReturned: n, executionTimeMillis: 0, totalKeysExamined: seen.keys + joinKeys, totalDocsExamined: seen.docs + joinDocs, executionStages: top };
     }
-    const wrapped = stages.length ? { explainVersion: "1", stages: [{ $cursor: { queryPlanner: out["queryPlanner"], ...(out["executionStats"] ? { executionStats: out["executionStats"] } : {}) } }, ...stages] } : out;
-    return { ...wrapped, command: cmd, serverInfo: { version: "parikshaa-mongo-lite" } };
+    const out = { queryPlanner, ...(executionStats ? { executionStats } : {}) };
+    // What is left of the pipeline follows as it was given; a join also says what it would look at.
+    const rest = stages.flatMap((x, i): Doc[] => {
+      const spec = own(x, "$lookup");
+      // A sort takes in the limit after it, and a join the taking apart of what it joined.
+      const before = stages[i - 1] ?? {};
+      if ("$limit" in x && "$sort" in before) return [];
+      if ("$unwind" in x && isDoc(before["$lookup"]) && (x["$unwind"]?.path ?? x["$unwind"]) === `$${before["$lookup"]["as"]}`) return [];
+      if (!spec || !executionStats) return [x];
+      const stats = lookupStats(this.collection(inner, String(spec["from"])), spec, run(whole.length - stages.length + i));
+      return [stats ? { ...x, nReturned: run(whole.length - stages.length + i + 1).length, ...stats } : x];
+    });
+    return { explainVersion: on.length ? "2" : "1", ...(rest.length ? { stages: [{ $cursor: out }, ...rest] } : out), command: cmd, serverInfo: { version: "parikshaa-mongo-lite" } };
   }
 
   /** Takes away the documents whose time is over (TTL indexes). */
@@ -753,6 +820,12 @@ export class Engine {
     return gone;
   }
 }
+
+/** `$count` as the server writes it. */
+const counted = (stages: Doc[]): Doc[] => stages.flatMap((s) => ("$count" in s ? [{ $group: { _id: null, [s["$count"]]: { $sum: 1 } } }, { $project: { _id: 0 } }] : [s]));
+
+/** A join by a field of each side and nothing more. */
+const byFields = (spec: Val): boolean => isDoc(spec) && typeof spec["localField"] === "string" && typeof spec["foreignField"] === "string" && spec["pipeline"] === undefined && spec["let"] === undefined;
 
 const NOT_HERE: Record<string, string> = {
   mapReduce: "mapReduce", createUser: "users", updateUser: "users", createSearchIndexes: "Atlas Search", listSearchIndexes: "Atlas Search", collStats: "collStats",
@@ -888,6 +961,11 @@ function readIndex(s: Doc): Doc {
   }
   const out: Doc = { v: 2, key, name: s["name"] ?? indexName(key) };
   for (const k of Object.keys(s)) if (!["key", "name", "v", "ns", "background"].includes(k) && s[k] !== false) out[k] = s[k];
+  if (s["collation"] !== undefined) {
+    const full = fullCollation(s["collation"]);
+    if (full) out["collation"] = full;
+    else delete out["collation"];
+  }
   if (Object.keys(key).join() === "_id" && Number(key["_id"]) === 1) {
     for (const k of ["unique", "sparse", "partialFilterExpression", "expireAfterSeconds"]) if (s[k] !== undefined) throw bad(197, `The field '${k}' is not valid for an _id index specification. Specification: ${show(full)}`);
     out["name"] = "_id_";
