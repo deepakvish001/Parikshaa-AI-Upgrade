@@ -56,7 +56,7 @@ await db.command({ count: "orders", query: { n: 2 } });    // {n: 1, ok: 1}
 - **Writes:** every update operator, `arrayFilters`, `$[]`, `$`, pipelines, upserts, `findOneAnd…`, `bulkWrite` of a collection.
 - **Aggregation:** all the usual stages with `$lookup` (both forms), `$graphLookup`, `$facet`, `$setWindowFields`, `$densify`, `$fill`, `$out`, `$merge`; some 150 expression operators.
 - **Indexes:** unique, compound, partial, sparse, TTL (swept every 60 s, as on the real server), hashed, hidden, with a collation, over lists. Documents come in the order of the index that serves a query.
-- **`explain`** of a find, count, distinct and pipeline (`$lookup`'s numbers too): the stages, the index and its direction, `nReturned`, keys and documents examined. No `indexBounds`, no rejected plans, and times are 0.
+- **`explain`** of a find, count, distinct and pipeline (`$lookup`'s numbers too): the stages, the index and its direction, `nReturned`, keys and documents examined. A `$group` or a `$lookup` by two fields is inside the plan, which then stands in `winningPlan.queryPlan`, as in 9.0. No `indexBounds`, no `slotBasedPlan`, no rejected plans, and times are 0.
 - **Validators** with the full `errInfo`; **transactions** with snapshots, write conflicts and `TransientTransactionError`; the server's own error codes and words.
 
 ## What it lacks
@@ -74,18 +74,20 @@ Known differences that are **not** errors:
 | An index chosen among several, in a tangle of `$or`, `$nor`, `$not` | The same documents, perhaps in another order when no sort is asked |
 | An expression that would fail on a document no answer needs | Ours may fail where the real server never looks |
 | `keyValue` of a duplicate under an index with a collation | The text itself; the real server gives its sorting key, in hex |
+| `explain` of an `$or` with another condition on the same index | The real server may merge a scan for each side; ours tells of one scan, with more keys. Of a `$group` by an indexed field, it may skip from value to value (`DISTINCT_SCAN`) |
 | Statistics of time and size | Not measured |
 
 ## How it is held to the real one
 
 `src/compare.test.ts`, on real MongoDB 9.0.9:
 
-- **2,028 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
+- **2,086 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
   `src/testing/real.json`, so every `npm test` compares, with no MongoDB there.
 - **Random operations** (`src/testing/fuzz.ts`): filters, updates, projections, expressions, pipelines, dates in eight time zones, on documents of every shape.
+- **Random questions of an index of three fields** (`src/testing/plans.ts`): the plan, the order of the documents, the keys and documents looked at. None differs.
 - **Mongoose** 9, 51 steps of what a learner does with it.
 
-The last two need the real server. CI's job `mongo` starts it as a throwaway container; it is only ever a test's yardstick, since its licence (SSPL) does not allow offering it. By hand, with a MongoDB 9.0 replica set of your own:
+All but the first need the real server. CI's job `mongo` starts it as a throwaway container; it is only ever a test's yardstick, since its licence (SSPL) does not allow offering it. By hand, with a MongoDB 9.0 replica set of your own:
 
 ```sh
 MONGO_REAL_URL="mongodb://127.0.0.1:27017/?replicaSet=rs0" npm test -w @parikshaa/mongo-lite   # FUZZ_SEED=7 FUZZ_ROUNDS=200 for other and more
