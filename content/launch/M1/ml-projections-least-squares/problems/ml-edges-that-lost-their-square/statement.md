@@ -14,3 +14,5 @@ A checker reads your $Q$ and accepts it when three things hold:
 - $q_j \cdot a_j > 0$, so no arrow is turned round
 
 In every test each column keeps at least $10^{-8}$ of its length after its shadows are taken away, so no column has to be dropped.
+
+You may repair the program or write the function anew. A ready function such as `np.linalg.qr` is allowed too, if the table you return keeps all three rules.

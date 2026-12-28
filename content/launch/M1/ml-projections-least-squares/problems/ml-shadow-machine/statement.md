@@ -4,7 +4,7 @@ A customer's picture $p$ can seldom be made exactly. The printer prints the pict
 
 There is one table $P$ of shape `(m, m)`, made from the inks alone, that turns every picture into its shadow:
 
-$$s = P \, p$$
+$$s = P p$$
 
 **Write `closest_pictures(inks, wanted)`.** `inks` is a float array of shape `(m, k)` and `wanted` one of shape `(count, m)`, one picture in each **row**. Return two things: the shadows, shape `(count, m)`, in the same order, and the sum of the diagonal of $P$, one number.
 

@@ -10,4 +10,6 @@ Wo columns par baayein se daayein jaata hai aur unka kram kabhi nahi badalta. Ek
 
 Kinare alag alag units mein bane ho sakte hain, isliye ek column apne padosi se das lakh guna lamba ho sakta hai. Har column sirf **apni** lambai ke saamne jaancha jaata hai.
 
+`np.linalg.qr` jaise taiyaar functions chalenge, par wo koi column nahi chhodta aur signs apne hisaab se chunta hai.
+
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

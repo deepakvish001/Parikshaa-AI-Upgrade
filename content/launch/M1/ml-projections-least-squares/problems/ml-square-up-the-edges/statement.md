@@ -10,4 +10,6 @@ It goes through the columns from left to right and never changes their order. Fo
 
 Edges may be drawn in different units, so one column can be a million times longer than its neighbour. Every column is judged only against **its own** length.
 
+Ready functions such as `np.linalg.qr` are allowed, but that one drops no column and chooses its own signs.
+
 The program around your function reads the cases and prints the results.

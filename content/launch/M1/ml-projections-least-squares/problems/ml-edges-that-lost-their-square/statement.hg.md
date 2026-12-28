@@ -14,3 +14,5 @@ Ek checker tumhara $Q$ padhta hai aur teen baatein sach hone par use maanta hai:
 - $q_j \cdot a_j > 0$, yaani koi arrow ulta nahi hua
 
 Har test mein parchhaiyan hatne ke baad har column ki kam se kam $10^{-8}$ hisse ki lambai bachti hai, isliye koi column chhodna nahi padta.
+
+Tum program ko theek kar sakte ho ya function naya likh sakte ho. `np.linalg.qr` jaisa taiyaar function bhi chalega, agar return ki hui table teeno rules maane.

@@ -4,7 +4,7 @@ Customer ki picture $p$ aksar bilkul waisi nahi ban sakti. Printer wo picture $s
 
 Sirf inks se bani shape `(m, m)` ki ek table $P$ hai jo har picture ko uski parchhai mein badal deti hai:
 
-$$s = P \, p$$
+$$s = P p$$
 
 **`closest_pictures(inks, wanted)` likho.** `inks` shape `(m, k)` ka float array hai aur `wanted` shape `(count, m)` ka, har **row** mein ek picture. Do cheezein return karo: parchhaiyan, shape `(count, m)`, usi kram mein, aur $P$ ke diagonal ka sum, ek number.
 
