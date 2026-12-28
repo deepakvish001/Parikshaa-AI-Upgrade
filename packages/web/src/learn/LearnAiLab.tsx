@@ -199,6 +199,16 @@ function Plan({ lab, step, busy, go }: Shared) {
 
 // --- the fix -------------------------------------------------------------------------------------------------------------
 
+/**
+ * The edits after the editor says a file's text. The editor says it too when the text is set from outside, and just after
+ * a save that may be the server's text from before it, for a moment: what the server has is no edit, or that old text
+ * would stand as one, over what was saved.
+ */
+export function typed(was: Readonly<Record<string, string>>, file: string, text: string, server: string | undefined): Readonly<Record<string, string>> {
+  if (text !== server) return { ...was, [file]: text };
+  return Object.fromEntries(Object.entries(was).filter(([name]) => name !== file));
+}
+
 function Fix({ lab, step, busy: sending, go }: Shared) {
   const { theme } = useLearn();
   const [CodeEditor] = useState(editorChunk);
@@ -263,7 +273,7 @@ function Fix({ lab, step, busy: sending, go }: Shared) {
           }}
         >
           <Suspense fallback={<Loading shape="doc" />}>
-            <CodeEditor key={`${file} ${drawn}`} value={source(file)} language="javascript" label={file} disabled={over} onChange={(text) => setEdits((was) => ({ ...was, [file]: text.slice(0, AI_WORK_LIMITS.source) }))} dark={theme === "dark"} onRunShortcut={run} tabSize={2} />
+            <CodeEditor key={`${file} ${drawn}`} value={source(file)} language="javascript" label={file} disabled={over} onChange={(text) => setEdits((was) => typed(was, file, text.slice(0, AI_WORK_LIMITS.source), lab.files.find((f) => f.name === file)?.source))} dark={theme === "dark"} onRunShortcut={run} tabSize={2} />
           </Suspense>
         </div>
       </section>
