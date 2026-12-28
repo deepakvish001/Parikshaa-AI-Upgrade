@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { seedLaunchImport, seedLearnLaunch } from "./learn-day.js";
 
 /**
@@ -59,6 +59,15 @@ async function openFolder(page: Page, name: RegExp) {
   await expect(folder).toHaveAttribute("aria-expanded", "true");
 }
 
+/** Each dry run of the part comes as it is scrolled to: its place gives way to the player, which is taller and moves what is under it. */
+async function runsIn(article: Locator) {
+  const places = article.locator("figure[data-visual]");
+  for (let left = await places.count(); left > 0; left = await places.count()) {
+    await places.evaluateAll((all) => all[0]?.scrollIntoView({ block: "center" }));
+    await expect.poll(() => places.count()).toBeLessThan(left);
+  }
+}
+
 /** A lesson read part by part to its end: its headings, the languages of its code and its text. */
 async function readWhole(page: Page, title: string) {
   const article = page.getByRole("article", { name: title });
@@ -68,6 +77,7 @@ async function readWhole(page: Page, title: string) {
   let text = "";
   for (;;) {
     await expect(article.locator(".ll-body")).not.toBeEmpty();
+    await runsIn(article);
     headings.push(...(await article.locator(".ll-body").getByRole("heading").allInnerTexts()));
     languages.push(...(await article.locator("pre[data-language]").evaluateAll((all) => all.map((pre) => (pre as HTMLElement).dataset["language"] ?? ""))));
     text += await article.locator(".ll-body").innerText();
