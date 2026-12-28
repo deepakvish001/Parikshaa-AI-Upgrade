@@ -1,0 +1,590 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-books-page-by-page",
+  "version": 1,
+  "title": "The stall's books, page by page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "pagination"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, checks and editorial; the common idea of cutting a list by page and limit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before the cut you need two numbers: how many books stand before this page, and how many belong on it.",
+    "On page 1 no book is skipped, on page 2 one full page is skipped. Bring the limit down first, then do every other sum with that smaller limit.",
+    "Skip (page minus 1) times limit books, then take limit books. For `pages`, divide the total by the limit and round up; with no books that gives 0 by itself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "pages-one-too-many",
+      "why": "Counts the pages with `Math.floor(...) + 1`: one page too many when the books fit exactly, and one page for an empty stall.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/pages-one-too-many/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-404",
+      "why": "Answers 404 when the page holds no book, though an empty page is a good answer here.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nothing-is-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-to-the-default",
+      "why": "A limit over the top falls back to the default 5 and is not brought down to 20.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/back-to-the-default/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-page-again",
+      "why": "After the last page it gives the last page once more, so a caller who goes on until the list is empty never stops.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/last-page-again/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-page",
+      "hidden": false,
+      "title": {
+        "en": "Nothing asked: page 1 with 5 books",
+        "hg": "Kuch nahi maanga: page 1, 5 kitabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 1,
+                "title": "Ganga Se Kaveri Tak",
+                "price": 60
+              },
+              {
+                "id": 2,
+                "title": "Algebra in Forty Evenings",
+                "price": 120
+              },
+              {
+                "id": 3,
+                "title": "The Lamp on Platform Two",
+                "price": 45
+              },
+              {
+                "id": 4,
+                "title": "Bank Exam Reasoning Drills",
+                "price": 150
+              },
+              {
+                "id": 5,
+                "title": "Mango Season",
+                "price": 30
+              }
+            ],
+            "page": 1,
+            "limit": 5,
+            "total": 12,
+            "pages": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "third-page",
+      "hidden": false,
+      "title": {
+        "en": "Page 3 holds the last two books",
+        "hg": "Page 3 me aakhri do kitabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=3&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 11,
+                "title": "The Night Bus to Satara",
+                "price": 40
+              },
+              {
+                "id": 12,
+                "title": "English Letters for Office",
+                "price": 25
+              }
+            ],
+            "page": 3,
+            "limit": 5,
+            "total": 12,
+            "pages": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?page=2&limit=5"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "over-the-top",
+      "hidden": false,
+      "title": {
+        "en": "A limit of 50 becomes 20",
+        "hg": "Limit 50 ho to 20 ban jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=50"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "count": 12
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 20
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "after-the-last",
+      "hidden": false,
+      "title": {
+        "en": "A page after the last is empty, not an error",
+        "hg": "Aakhri ke baad ka page khaali hai, error nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=9&limit=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [],
+            "page": 9,
+            "limit": 5,
+            "total": 12,
+            "pages": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-fit",
+      "hidden": true,
+      "title": {
+        "en": "Another stall, whose books fill the pages exactly",
+        "hg": "Doosra stall, jiski kitabein page poore bhar deti hain"
+      },
+      "files": {
+        "books.js": "export const books = Array.from({ length: 12 }, (_, i) => ({ id: 500 - i, title: `Question paper ${i + 1}`, price: 10 + i }));\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=3&limit=4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            492,
+            491,
+            490,
+            489
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "path": "/books?page=4&limit=4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 12
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "big-stall",
+      "hidden": true,
+      "title": {
+        "en": "A big stall: 20 is allowed, 21 is not",
+        "hg": "Bada stall: 20 chalega, 21 nahi"
+      },
+      "files": {
+        "books.js": "export const books = Array.from({ length: 43 }, (_, i) => ({ id: 500 - i, title: `Question paper ${i + 1}`, price: 10 + i }));\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=20&page=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            460,
+            459,
+            458
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 20
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 43
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=21&page=2"
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "count": 20
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].id",
+          "is": 480
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 20
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 43
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "path": "/books?page=2"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            495,
+            494,
+            493,
+            492,
+            491
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 43
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 9
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            500
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.page",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.limit",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 43
+        },
+        {
+          "expect": "json",
+          "at": "$.pages",
+          "is": 43
+        }
+      ]
+    },
+    {
+      "id": "empty-stall",
+      "hidden": true,
+      "title": {
+        "en": "A stall with no book yet",
+        "hg": "Stall jisme abhi koi kitab nahi"
+      },
+      "files": {
+        "books.js": "export const books = [];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [],
+            "page": 1,
+            "limit": 5,
+            "total": 0,
+            "pages": 0
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Stall ki kitabein, page by page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaatne se pehle do number chahiye: is page se pehle kitni kitabein hain, aur is page par kitni aayengi.",
+        "Page 1 par koi kitab nahi chhodni, page 2 par ek poora page chhodna hai. Pehle limit ko neeche laao, phir baaki har hisaab usi chhoti limit se karo.",
+        "(page minus 1) guna limit kitabein chhodo, phir limit kitabein lo. `pages` ke liye total ko limit se divide karke upar round karo; kitab na ho to ye khud 0 deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,754 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-find-a-book-by-name",
+  "version": 1,
+  "title": "Find a book by its name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "text-search"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, checks and editorial; the common idea of a search that ignores case is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Computers see `M` and `m` as two different letters. What could you do to both texts before you compare them?",
+    "Tidy what the buyer typed once, before you look at any book. A text can tell you whether it holds another text, without any pattern.",
+    "Keep each book for which the small-letter title or the small-letter author holds the small-letter text. An empty text is held by every text, so the empty case needs no line of its own."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "typed-text-as-a-pattern",
+      "why": "Makes a `RegExp` of what the buyer typed: `C++` is a broken pattern and ends in 500, and `.` finds every book.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/typed-text-as-a-pattern/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-lists-glued",
+      "why": "Finds by title, then by author, and puts the two lists together: the order is lost and a book can come twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-lists-glued/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-long-text",
+      "why": "Joins title and author into one text, so a piece that begins in the title and ends in the author is found too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-long-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-kept",
+      "why": "Trims only to see whether anything was typed, and then searches with the spaces still on.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/spaces-kept/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "title-or-author",
+      "hidden": false,
+      "title": {
+        "en": "`meera` is an author here and a title there",
+        "hg": "`meera` kahin author hai, kahin title"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=meera"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 2,
+            "items": [
+              {
+                "id": 2,
+                "title": "Curries of the Konkan",
+                "author": "Meera Naik",
+                "price": 80
+              },
+              {
+                "id": 4,
+                "title": "The Meera Street Mystery",
+                "author": "Rohan D. Pinto",
+                "price": 50
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-case",
+      "hidden": false,
+      "title": {
+        "en": "Capital or small letters, the same books",
+        "hg": "Bade ya chhote letters, kitabein wahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=PHYSICS"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 5,
+                "title": "Physics in the Kitchen",
+                "author": "Lata Bhat",
+                "price": 110
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=bHaT"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 2,
+            "items": [
+              {
+                "id": 3,
+                "title": "Loops and Arrays (Solved)",
+                "author": "Tejas Bhat",
+                "price": 95
+              },
+              {
+                "id": 5,
+                "title": "Physics in the Kitchen",
+                "author": "Lata Bhat",
+                "price": 110
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "signs-are-text",
+      "hidden": false,
+      "title": {
+        "en": "`C++` is found as it is written",
+        "hg": "`C++` waise hi milta hai jaise likha hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=C%2B%2B"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 1,
+                "title": "C++ for Quiet Evenings",
+                "author": "Farida Contractor",
+                "price": 140
+              }
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "nothing-typed",
+      "hidden": false,
+      "title": {
+        "en": "No `q`, or an empty one: every book",
+        "hg": "`q` nahi, ya khaali: saari kitabein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 6,
+            "items": [
+              {
+                "id": 1,
+                "title": "C++ for Quiet Evenings",
+                "author": "Farida Contractor",
+                "price": 140
+              },
+              {
+                "id": 2,
+                "title": "Curries of the Konkan",
+                "author": "Meera Naik",
+                "price": 80
+              },
+              {
+                "id": 3,
+                "title": "Loops and Arrays (Solved)",
+                "author": "Tejas Bhat",
+                "price": 95
+              },
+              {
+                "id": 4,
+                "title": "The Meera Street Mystery",
+                "author": "Rohan D. Pinto",
+                "price": 50
+              },
+              {
+                "id": 5,
+                "title": "Physics in the Kitchen",
+                "author": "Lata Bhat",
+                "price": 110
+              },
+              {
+                "id": 6,
+                "title": "Letters to a Postman",
+                "author": "Imran Qazi",
+                "price": 35
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 6,
+            "items": [
+              {
+                "id": 1,
+                "title": "C++ for Quiet Evenings",
+                "author": "Farida Contractor",
+                "price": 140
+              },
+              {
+                "id": 2,
+                "title": "Curries of the Konkan",
+                "author": "Meera Naik",
+                "price": 80
+              },
+              {
+                "id": 3,
+                "title": "Loops and Arrays (Solved)",
+                "author": "Tejas Bhat",
+                "price": 95
+              },
+              {
+                "id": 4,
+                "title": "The Meera Street Mystery",
+                "author": "Rohan D. Pinto",
+                "price": 50
+              },
+              {
+                "id": 5,
+                "title": "Physics in the Kitchen",
+                "author": "Lata Bhat",
+                "price": 110
+              },
+              {
+                "id": 6,
+                "title": "Letters to a Postman",
+                "author": "Imran Qazi",
+                "price": 35
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-found",
+      "hidden": false,
+      "title": {
+        "en": "No such book: an empty list, not an error",
+        "hg": "Aisi kitab nahi: khaali list, error nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=astronomy"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 0,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaces-around",
+      "hidden": true,
+      "title": {
+        "en": "Spaces before and after what was typed",
+        "hg": "Likhe hue ke aage aur peeche space"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 31, title: \"Pocket Guide to C#\", author: \"S. K. Rao\", price: 60 },\n  { id: 12, title: \"What? Why? How Much?\", author: \"Asha Menon\", price: 45 },\n  { id: 27, title: \"Sums at 50% Speed\", author: \"Vikram Rao\", price: 70 },\n  { id: 8, title: \"Asha and the Kite\", author: \"Nadeem Khan\", price: 25 },\n  { id: 19, title: \"Notes [Second Copy]\", author: \"Kavya Iyer\", price: 30 },\n  { id: 5, title: \"Rail Exam Notes\", author: \"Asha Rao\", price: 85 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=%20%20asha%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 3,
+            "items": [
+              {
+                "id": 12,
+                "title": "What? Why? How Much?",
+                "author": "Asha Menon",
+                "price": 45
+              },
+              {
+                "id": 8,
+                "title": "Asha and the Kite",
+                "author": "Nadeem Khan",
+                "price": 25
+              },
+              {
+                "id": 5,
+                "title": "Rail Exam Notes",
+                "author": "Asha Rao",
+                "price": 85
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=%20%20%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 6,
+            "items": [
+              {
+                "id": 31,
+                "title": "Pocket Guide to C#",
+                "author": "S. K. Rao",
+                "price": 60
+              },
+              {
+                "id": 12,
+                "title": "What? Why? How Much?",
+                "author": "Asha Menon",
+                "price": 45
+              },
+              {
+                "id": 27,
+                "title": "Sums at 50% Speed",
+                "author": "Vikram Rao",
+                "price": 70
+              },
+              {
+                "id": 8,
+                "title": "Asha and the Kite",
+                "author": "Nadeem Khan",
+                "price": 25
+              },
+              {
+                "id": 19,
+                "title": "Notes [Second Copy]",
+                "author": "Kavya Iyer",
+                "price": 30
+              },
+              {
+                "id": 5,
+                "title": "Rail Exam Notes",
+                "author": "Asha Rao",
+                "price": 85
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=exam%20notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 5,
+                "title": "Rail Exam Notes",
+                "author": "Asha Rao",
+                "price": 85
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-signs",
+      "hidden": true,
+      "title": {
+        "en": "Other signs: `(` `.` `?` `[` `%`",
+        "hg": "Doosre signs: `(` `.` `?` `[` `%`"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 31, title: \"Pocket Guide to C#\", author: \"S. K. Rao\", price: 60 },\n  { id: 12, title: \"What? Why? How Much?\", author: \"Asha Menon\", price: 45 },\n  { id: 27, title: \"Sums at 50% Speed\", author: \"Vikram Rao\", price: 70 },\n  { id: 8, title: \"Asha and the Kite\", author: \"Nadeem Khan\", price: 25 },\n  { id: 19, title: \"Notes [Second Copy]\", author: \"Kavya Iyer\", price: 30 },\n  { id: 5, title: \"Rail Exam Notes\", author: \"Asha Rao\", price: 85 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=("
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 0,
+            "items": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=."
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 31,
+                "title": "Pocket Guide to C#",
+                "author": "S. K. Rao",
+                "price": 60
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=%3F"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 12,
+                "title": "What? Why? How Much?",
+                "author": "Asha Menon",
+                "price": 45
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=%5Bsecond"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 19,
+                "title": "Notes [Second Copy]",
+                "author": "Kavya Iyer",
+                "price": 30
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=50%25"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 27,
+                "title": "Sums at 50% Speed",
+                "author": "Vikram Rao",
+                "price": 70
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=C%23"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 1,
+            "items": [
+              {
+                "id": 31,
+                "title": "Pocket Guide to C#",
+                "author": "S. K. Rao",
+                "price": 60
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-half-and-half",
+      "hidden": true,
+      "title": {
+        "en": "Half in the title and half in the author does not count",
+        "hg": "Aadha title me, aadha author me: ye nahi ginta"
+      },
+      "files": {
+        "books.js": "export const books = [\n  { id: 31, title: \"Pocket Guide to C#\", author: \"S. K. Rao\", price: 60 },\n  { id: 12, title: \"What? Why? How Much?\", author: \"Asha Menon\", price: 45 },\n  { id: 27, title: \"Sums at 50% Speed\", author: \"Vikram Rao\", price: 70 },\n  { id: 8, title: \"Asha and the Kite\", author: \"Nadeem Khan\", price: 25 },\n  { id: 19, title: \"Notes [Second Copy]\", author: \"Kavya Iyer\", price: 30 },\n  { id: 5, title: \"Rail Exam Notes\", author: \"Asha Rao\", price: 85 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=notes%20asha"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 0,
+            "items": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=kite%20nadeem"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 0,
+            "items": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books?q=rao"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "found": 3,
+            "items": [
+              {
+                "id": 31,
+                "title": "Pocket Guide to C#",
+                "author": "S. K. Rao",
+                "price": 60
+              },
+              {
+                "id": 27,
+                "title": "Sums at 50% Speed",
+                "author": "Vikram Rao",
+                "price": 70
+              },
+              {
+                "id": 5,
+                "title": "Rail Exam Notes",
+                "author": "Asha Rao",
+                "price": 85
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naam se kitab dhoondho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Computer ke liye `M` aur `m` do alag letters hain. Compare karne se pehle dono texts ke saath kya kar sakte ho?",
+        "Buyer ne jo likha use ek hi baar saaf karo, kisi bhi kitab ko dekhne se pehle. Ek text khud bata sakta hai ki usme doosra text hai ya nahi, bina kisi pattern ke.",
+        "Har wo kitab rakho jiska chhote letters wala title ya chhote letters wala author, chhote letters wale text ko rakhta ho. Khaali text har text me hota hai, isliye khaali case ke liye alag line nahi chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,766 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-stall-notebook-or-memory",
+  "version": 1,
+  "title": "Notebook or memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "store-interface",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 6
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of two stores with one set of methods is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read `books.js` closely: what does it do when there is no such book, and what does it do to a book or a list it has been given? Your store has to suit it just as the memory does.",
+    "The books alone do not tell which ids were used before. Something more must stand in the file.",
+    "Read, change and write must be one step. Keep the promise of the last change and begin the next one when it is done. And only the error `ENOENT` means that the stall is empty."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "BOOK_FILE": "notebook.json"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "file-store.js",
+        "content": {
+          "$file": "start/file-store.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "memory-store.js",
+        "content": {
+          "$file": "start/memory-store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "disk.js",
+        "content": {
+          "$file": "start/disk.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "file-store.js",
+      "content": {
+        "$file": "reference/file-store.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "highest-id-plus-one",
+      "why": "Gives the highest id in the file plus one: when the last book is gone, its id is used again.",
+      "files": [
+        {
+          "path": "file-store.js",
+          "content": {
+            "$file": "wrong/highest-id-plus-one/file-store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "why": "Reads the file, changes the list and writes it, with nothing to keep two requests apart: both read the old file, and one book is lost.",
+      "files": [
+        {
+          "path": "file-store.js",
+          "content": {
+            "$file": "wrong/all-at-once/file-store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hands-out-its-own",
+      "why": "Keeps the books in memory and hands out these very objects, so the student's price and the sorted list stay in the store.",
+      "files": [
+        {
+          "path": "file-store.js",
+          "content": {
+            "$file": "wrong/hands-out-its-own/file-store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "undefined-for-nobody",
+      "why": "Gives what `Array.find` gives: `undefined` for a book that is not there, where the routes wait for `null`.",
+      "files": [
+        {
+          "path": "file-store.js",
+          "content": {
+            "$file": "wrong/undefined-for-nobody/file-store.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-sunday",
+      "hidden": false,
+      "title": {
+        "en": "No file yet: add, look, remove",
+        "hg": "Abhi file nahi: jodo, dekho, hatao"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/1"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "title": "Atlas",
+              "price": 150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": false,
+      "title": {
+        "en": "The books are there after a restart",
+        "hg": "Restart ke baad kitabein wahin hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "title": "Godan",
+              "price": 75
+            },
+            {
+              "id": 3,
+              "title": "Panchatantra",
+              "price": 60
+            }
+          ],
+          "say": {
+            "en": "After a restart the stall does not hold the books it held before.",
+            "hg": "Restart ke baad stall me wo kitabein nahi hain jo pehle thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Godan",
+            "price": 75
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-memory",
+      "hidden": false,
+      "env": {
+        "BOOK_FILE": ""
+      },
+      "title": {
+        "en": "No BOOK_FILE: memory, and no file",
+        "hg": "BOOK_FILE nahi: memory, aur koi file nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books/5"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "file",
+          "path": "notebook.json",
+          "absent": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "no-id-twice",
+      "hidden": true,
+      "env": {
+        "BOOK_FILE": "farida.json"
+      },
+      "title": {
+        "en": "An id is never used again, in another file",
+        "hg": "Koi id dobara nahi, doosri file me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Panchatantra",
+            "price": 60
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/books/3"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            4
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "notebook.json",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "several-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Five new books and one gone, all at the same moment",
+        "hg": "Ek hi pal me paanch nayi kitabein aur ek hatti hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/books",
+              "json": {
+                "title": "Guide A",
+                "price": 40
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/books",
+              "json": {
+                "title": "Guide B",
+                "price": 40
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/books",
+              "json": {
+                "title": "Guide C",
+                "price": 40
+              }
+            },
+            {
+              "method": "DELETE",
+              "path": "/books/1"
+            },
+            {
+              "method": "POST",
+              "path": "/books",
+              "json": {
+                "title": "Guide D",
+                "price": 40
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/books",
+              "json": {
+                "title": "Guide E",
+                "price": 40
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 1
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "is": [
+            "Guide A",
+            "Guide B",
+            "Guide C",
+            "Guide D",
+            "Guide E"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Six requests came at the same moment, and the file does not hold what they did.",
+            "hg": "Chhe requests ek hi pal me aayi, aur file me unka kaam poora nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "the-callers-copy",
+      "hidden": true,
+      "title": {
+        "en": "A student's price and a sorted list change nothing",
+        "hg": "Student price aur sort ki hui list se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Atlas",
+            "price": 150
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/books",
+          "json": {
+            "title": "Godan",
+            "price": 75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/books/1?for=student"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 130
+        },
+        {
+          "do": "request",
+          "path": "/books/cheapest"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "title": "Godan",
+              "price": 75
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/books/1"
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 150,
+          "say": {
+            "en": "The route changed the book it was given, and the store changed with it.",
+            "hg": "Route ne apni mili kitab badli, aur saath me store bhi badal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2
+          ],
+          "say": {
+            "en": "The route sorted the list it was given, and the store's own list is in another order now.",
+            "hg": "Route ne apni mili list sort ki, aur ab store ki apni list ka kram badal gaya."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Notebook ya memory",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`books.js` dhyan se padho: aisi kitab na ho to wo kya karta hai, aur jo kitab ya list use mili uske saath kya karta hai? Aapka store use waise hi suit karna chahiye jaise memory karti hai.",
+        "Sirf kitabon se pata nahi chalta ki pehle kaun si ids use hui thi. File me kuch aur bhi hona chahiye.",
+        "Padhna, badalna aur likhna ek hi kadam ho. Pichle badlaav ka promise rakho aur agla uske poora hone par shuru karo. Aur sirf `ENOENT` error ka matlab hai ki stall khaali hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

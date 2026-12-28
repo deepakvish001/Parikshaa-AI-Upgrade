@@ -1,0 +1,1010 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-seller-form-with-a-scan",
+  "version": 1,
+  "title": "The seller's form with a scan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "multipart-form",
+      "all-or-nothing"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a multipart form and of undoing half finished work are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Files up and down",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "How much of the form can you judge before the first byte goes to the disk? Whatever you refuse by then leaves nothing to clear up.",
+    "A field of the form is a text, a file, or not there at all, and the three look different in the code. A file nobody chose is a fourth case. After the checks two things can still fail: a save, and the store.",
+    "Make the names of all files before you save the first one, so that you know them when something fails. Wait until every save has ended, well or badly; only then take all of these names away, also the one whose save failed, and answer last."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "form.js",
+        "content": {
+          "$file": "start/form.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "kinds.js",
+        "content": {
+          "$file": "start/kinds.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "disk.js",
+        "content": {
+          "$file": "start/disk.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "listings.js",
+        "content": {
+          "$file": "start/listings.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "form.js",
+      "content": {
+        "$file": "reference/form.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "saves-as-it-goes",
+      "why": "Saves the cover before it has looked at the back, so a bad back leaves the cover on the disk.",
+      "files": [
+        {
+          "path": "form.js",
+          "content": {
+            "$file": "wrong/saves-as-it-goes/form.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-keeps-files",
+      "why": "Clears up after a failed save, but not when the store refuses the listing.",
+      "files": [
+        {
+          "path": "form.js",
+          "content": {
+            "$file": "wrong/refusal-keeps-files/form.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "does-not-wait-for-all",
+      "why": "`Promise.all` gives up at the first failed save and clears up, while the other file is still being written.",
+      "files": [
+        {
+          "path": "form.js",
+          "content": {
+            "$file": "wrong/does-not-wait-for-all/form.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "label-is-the-name",
+      "why": "Saves a scan under the caller's file name: two sellers with `front.gif` write over each other, and `../` leads out of the folder.",
+      "files": [
+        {
+          "path": "form.js",
+          "content": {
+            "$file": "wrong/label-is-the-name/form.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-full-form",
+      "hidden": false,
+      "title": {
+        "en": "Both scans; then no back, or none chosen in the browser",
+        "hg": "Dono scan; phir back nahi, ya browser me chuna nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.7 back\r\n------------------the-next-field-of-the-form--\r\n",
+          "save": {
+            "cover": "$.cover.file",
+            "back": "$.back.file"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "title": "Rail exam guide",
+            "price": 120,
+            "cover": {
+              "file": "{{cover}}",
+              "label": "front.gif",
+              "type": "image/gif",
+              "bytes": 12
+            },
+            "back": {
+              "file": "{{back}}",
+              "label": "back.pdf",
+              "type": "application/pdf",
+              "bytes": 13
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/{{cover}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "GIF89a front"
+        },
+        {
+          "do": "request",
+          "path": "/scans/{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "%PDF-1.7 back"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/listings"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.back",
+          "is": null
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"\"\r\nContent-Type: application/octet-stream\r\n\r\n\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.back",
+          "is": null
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 4,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-second-scan",
+      "hidden": false,
+      "title": {
+        "en": "A bad back: the cover does not stay either",
+        "hg": "Kharab back: cover bhi nahi rehta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.gif\"\r\nContent-Type: image/gif\r\n\r\nA letter to the stall\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a scan",
+            "field": "back"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/listings"
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too big",
+            "field": "back"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.7 back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-stall-is-full",
+      "hidden": false,
+      "env": {
+        "STALL_PLACES": "1"
+      },
+      "title": {
+        "en": "The store refuses: the files go too",
+        "hg": "Store ne mana kiya: files bhi jaati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nOld atlas\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.7 back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The stall is full"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 1,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/listings"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "wrong-fields",
+      "hidden": true,
+      "title": {
+        "en": "Missing fields, a text for a file, a file for a text",
+        "hg": "Gayab fields, file ki jagah text, text ki jagah file"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "title"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"; filename=\"title.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "title"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n   \r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\nten\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "title"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "price"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"\"\r\nContent-Type: application/octet-stream\r\n\r\n\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.7 back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "cover"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"\r\n\r\nGIF89a back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Bad field",
+            "field": "back"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "json": {
+            "title": "Rail exam guide",
+            "price": 120
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a form"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "Rail exam guide, 120"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not a form"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n0\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.price",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "only-a-label",
+      "hidden": true,
+      "title": {
+        "en": "File names of callers are only labels",
+        "hg": "Caller ke file naam sirf label hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF87a back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.cover.label",
+          "is": "front.gif"
+        },
+        {
+          "expect": "json",
+          "at": "$.back.label",
+          "is": "front.gif"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 2,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 3,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"../kinds.js\"\r\nContent-Type: text/javascript\r\n\r\nGIF89a climbs\r\n------------------the-next-field-of-the-form--\r\n",
+          "save": {
+            "file": "$.cover.file"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.cover.label",
+          "is": "../kinds.js"
+        },
+        {
+          "expect": "json",
+          "at": "$.cover.type",
+          "is": "image/gif"
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 4,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/{{file}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "GIF89a climbs"
+        }
+      ]
+    },
+    {
+      "id": "the-disk-is-full",
+      "hidden": true,
+      "env": {
+        "DISK_ROOM": "60",
+        "DISK_MS": "250"
+      },
+      "files": {
+        "settings.js": "export const LIMIT = 50;\n"
+      },
+      "title": {
+        "en": "One save fails while the other is under way",
+        "hg": "Ek save fail, jab doosra chal raha hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not saved"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/listings"
+        },
+        {
+          "expect": "json",
+          "count": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too big",
+            "field": "back"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"big.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.cover.bytes",
+          "is": 50
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 1,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-ledger-is-lost",
+      "hidden": true,
+      "env": {
+        "LEDGER_LOST": "yes"
+      },
+      "title": {
+        "en": "An error nobody expected",
+        "hg": "Aisa error jiski kisi ko ummeed nahi thi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/listings",
+          "headers": {
+            "content-type": "multipart/form-data; boundary=----------------the-next-field-of-the-form"
+          },
+          "body": "------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nRail exam guide\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n120\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"cover\"; filename=\"front.gif\"\r\nContent-Type: image/gif\r\n\r\nGIF89a front\r\n------------------the-next-field-of-the-form\r\nContent-Disposition: form-data; name=\"back\"; filename=\"back.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.7 back\r\n------------------the-next-field-of-the-form--\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not saved"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/folder"
+        },
+        {
+          "expect": "json",
+          "at": "$.files",
+          "count": 0,
+          "say": {
+            "en": "This many files should lie in the folder; something was left behind, or written over.",
+            "hg": "Folder me itni hi files honi chahiye; kuch peeche reh gaya, ya kisi ke upar likh diya gaya."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Seller ka form, scan ke saath",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehla byte disk par jaane se pehle aap form ka kitna hissa parakh sakte ho? Tab tak jo mana kiya, uske baad saaf karne ko kuch nahi bachta.",
+        "Form ka field text hai, file hai, ya hai hi nahi, aur code me teeno alag dikhte hain. Jo file kisi ne chuni nahi, wo chautha case hai. Checks ke baad bhi do cheezein fail ho sakti hain: save, aur store.",
+        "Pehli file save karne se pehle sab files ke naam bana lo, taaki kuch fail ho to wo pata hon. Ruko jab tak har save khatam na ho, achha ya bura; tabhi in sab naamon ko hatao, us naam ko bhi jiska save fail hua, aur jawab sabse aakhir me do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
