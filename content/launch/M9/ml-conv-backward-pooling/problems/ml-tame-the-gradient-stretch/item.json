@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tame-the-gradient-stretch",
+  "version": 1,
+  "title": "A calm layer for the saree pattern",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "backpropagation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "circulant-structure",
+      "singular-value-clipping",
+      "fourier-transform"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of the singular values of convolutional layers with circular padding (Sedghi, Gupta and Long, 2019).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `O C kh kw n m bound`. Then come `O · C · kh` lines of `kw` numbers: `w`, in the order of its axes.",
+  "output_format": "For every case one line with `before`, then the `O · C · kh` rows of `cut` in the order of `w`, then one line with `after`, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ O, C ≤ 32`\n- `1 ≤ n, m ≤ 512`\n- `the sum of O · C · n · m over all cases ≤ 300000`\n- `1 ≤ kh ≤ min(n, 16)`\n- `1 ≤ kw ≤ min(m, 16)`\n- `-10 ≤ w ≤ 10, at most 2 decimals`\n- `0.1 ≤ bound ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 512,
+      "note": "the sum of O * C * n * m over all cases is at most 300000"
+    },
+    {
+      "name": "bound",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every array holds at least one number.",
+    "ties": "Equal singular values make no difference: the clipped matrix is the same for every decomposition.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stencil-as-one-matrix.py"
+      },
+      "expect": "WA",
+      "why": "Measures the stencils written as one flat matrix of O rows, a popular shortcut that ignores how shifted copies overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-everything.py"
+      },
+      "expect": "WA",
+      "why": "Divides the whole layer by one number until its largest stretch is the bound, so directions that were already calm shrink too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-channel-pairs-apart.py"
+      },
+      "expect": "WA",
+      "why": "Clips the size of each channel pair on its own instead of the singular values of the small matrix of all channels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Reports the bound as the new largest stretch, although cutting the stencils changes the layer again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1 1 2 1 2 3\n3 1\n1 1 1 2 1 4 2\n2 1\n",
+          "expected": "4.00000000\n2.50000000 0.50000000\n3.00000000\n3.00000000\n1.64442719 0.69721360\n2.34164079\n",
+          "explanation": "In case 1 `A` has the rows 3 1 and 1 3, singular values 4 and 2. The 4 becomes 3, which gives the rows 2.5 0.5 and 0.5 2.5. In case 2 the singular values are 3, 2.236, 2.236 and 1. The clipped stencil has 4 places; after cutting it to 2 the largest stretch is 2.342, above the bound."
+        },
+        {
+          "input": "2\n2 2 1 1 1 1 2\n2\n1\n1\n2\n1 2 1 1 1 1 1\n3\n4\n",
+          "expected": "3.00000000\n1.50000000\n0.50000000\n0.50000000\n1.50000000\n2.00000000\n5.00000000\n0.60000000\n0.80000000\n1.00000000\n",
+          "explanation": "On a pattern of one pixel only the channels are left. The matrix 2 1 / 1 2 has singular values 3 and 1; with 2 and 1 it is 1.5 0.5 / 0.5 1.5. The row 3 4 has the single value 5 and is shortened to length 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 5\n-3\n",
+          "note": "one number, below the bound"
+        },
+        {
+          "input": "1\n1 1 1 1 3 2 0.5\n-3\n",
+          "note": "one number, above the bound, on a larger pattern"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2 2 2 0.1\n10 10\n10 10\n10 10\n10 -10\n",
+          "note": "largest weights with the smallest bound"
+        },
+        {
+          "input": "1\n1 2 2 2 3 2 100\n10 -10\n5 5\n-10 10\n0.01 0\n",
+          "note": "largest bound: nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 2 3 1\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "all weights 0"
+        },
+        {
+          "input": "1\n1 1 2 2 3 4 1\n0 0\n0 1\n",
+          "note": "a pure shift: every singular value is 1, exactly the bound"
+        },
+        {
+          "input": "1\n3 1 1 3 1 5 2.5\n1 2 3\n-1 0 1\n0.5 0.5 2\n",
+          "note": "more channels out than in, a pattern of odd length"
+        },
+        {
+          "input": "1\n1 3 2 1 4 2 2\n1\n2\n-3\n1\n0.25\n0\n",
+          "note": "more channels in than out, rows and columns of different length"
+        },
+        {
+          "input": "1\n2 2 1 2 1 4 3\n1 2\n1 2\n1 2\n1 2\n",
+          "note": "two channels of the same kind: a singular value is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          25,
+          4,
+          "whole"
+        ],
+        [
+          14,
+          25,
+          6,
+          "tight"
+        ],
+        [
+          15,
+          25,
+          5,
+          "loose"
+        ],
+        [
+          16,
+          25,
+          6,
+          "mix"
+        ],
+        [
+          17,
+          25,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          0,
+          "pixels"
+        ],
+        [
+          22,
+          1,
+          0,
+          "channels"
+        ],
+        [
+          23,
+          1,
+          0,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          0,
+          "uneven"
+        ],
+        [
+          32,
+          30,
+          0,
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one channel and one row of length `m`. Send a pattern of equal numbers through the layer, then one that goes +1, -1, +1, -1. Each comes out as itself, only scaled. Which other patterns survive a shift like this?",
+    "Waves do: a shift with wrap-round only multiplies a complex wave by a number of size 1. The layer never mixes two different waves, so for each of the `n · m` waves all that is left is a small matrix of `O` by `C`, and the singular values of `A` are those of all the small matrices together.",
+    "Get all the small matrices at once with a 2-D Fourier transform of the stencils filled up with zeros to `n` by `m`. Clip each one with its own decomposition, transform back, cut, and transform the cut stencils again for `after`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((O · n · m)^3)",
+      "space": "O(O · C · n^2 · m^2)",
+      "summary": "Write out the whole matrix A, find its singular values by turning pairs of columns until all are at right angles, clip, and read the new stencils from the rows of the outputs at place (0, 0)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(O · C · n · m · (log(n · m) + min(O, C)))",
+      "space": "O(O · C · n · m)",
+      "summary": "A 2-D Fourier transform of the zero-filled stencils splits the layer into one O by C matrix per wave; clip the singular values of each, transform back, cut, and transform again to measure."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Gradients of length 1 form a circle, and one small layer turns the circle into an oval on its way back. Three steps clip the oval at the bound and then cut the stencil, whose bars stand beside it. The slider moves the bound.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bound","kind":"slider","label":{"en":"Bound","hi-Latn":"Bound"},"values":["1.2","1.6","2","2.4","2.8","3.2","3.4"],"start":2}],"marks":[{"type":"line","points":[[1,0],[0.9877,0.1564],[0.9511,0.309],[0.891,0.454],[0.809,0.5878],[0.7071,0.7071],[0.5878,0.809],[0.454,0.891],[0.309,0.9511],[0.1564,0.9877],[6.123e-17,1],[-0.1564,0.9877],[-0.309,0.9511],[-0.454,0.891],[-0.5878,0.809],[-0.7071,0.7071],[-0.809,0.5878],[-0.891,0.454],[-0.9511,0.309],[-0.9877,0.1564],[-1,1.225e-16],[-0.9877,-0.1564],[-0.9511,-0.309],[-0.891,-0.454],[-0.809,-0.5878],[-0.7071,-0.7071],[-0.5878,-0.809],[-0.454,-0.891],[-0.309,-0.9511],[-0.1564,-0.9877],[-1.837e-16,-1],[0.1564,-0.9877],[0.309,-0.9511],[0.454,-0.891],[0.5878,-0.809],[0.7071,-0.7071],[0.809,-0.5878],[0.891,-0.454],[0.9511,-0.309],[0.9877,-0.1564],[1,-2.449e-16]],"tone":"mute"},{"type":"line","points":[[1.2,0],[1.185,0.1877],[1.141,0.3708],[1.069,0.5448],[0.9708,0.7053],[0.8485,0.8485],[0.7053,0.9708],[0.5448,1.069],[0.3708,1.141],[0.1877,1.185],[7.348e-17,1.2],[-0.1877,1.185],[-0.3708,1.141],[-0.5448,1.069],[-0.7053,0.9708],[-0.8485,0.8485],[-0.9708,0.7053],[-1.069,0.5448],[-1.141,0.3708],[-1.185,0.1877],[-1.2,1.47e-16],[-1.185,-0.1877],[-1.141,-0.3708],[-1.069,-0.5448],[-0.9708,-0.7053],[-0.8485,-0.8485],[-0.7053,-0.9708],[-0.5448,-1.069],[-0.3708,-1.141],[-0.1877,-1.185],[-2.204e-16,-1.2],[0.1877,-1.185],[0.3708,-1.141],[0.5448,-1.069],[0.7053,-0.9708],[0.8485,-0.8485],[0.9708,-0.7053],[1.069,-0.5448],[1.141,-0.3708],[1.185,-0.1877],[1.2,-2.939e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[3.5,0],[3.457,0.2347],[3.329,0.4635],[3.119,0.681],[2.832,0.8817],[2.475,1.061],[2.057,1.214],[1.589,1.337],[1.082,1.427],[0.5475,1.482],[2.143e-16,1.5],[-0.5475,1.482],[-1.082,1.427],[-1.589,1.337],[-2.057,1.214],[-2.475,1.061],[-2.832,0.8817],[-3.119,0.681],[-3.329,0.4635],[-3.457,0.2347],[-3.5,1.837e-16],[-3.457,-0.2347],[-3.329,-0.4635],[-3.119,-0.681],[-2.832,-0.8817],[-2.475,-1.061],[-2.057,-1.214],[-1.589,-1.337],[-1.082,-1.427],[-0.5475,-1.482],[-6.429e-16,-1.5],[0.5475,-1.482],[1.082,-1.427],[1.589,-1.337],[2.057,-1.214],[2.475,-1.061],[2.832,-0.8817],[3.119,-0.681],[3.329,-0.4635],[3.457,-0.2347],[3.5,-3.674e-16]],"tone":"main"},{"type":"line","points":[[3.5,0],[3.457,0.2347],[3.329,0.4635],[3.119,0.681],[2.832,0.8817],[2.475,1.061],[2.057,1.214],[1.589,1.337],[1.082,1.427],[0.5475,1.482],[2.143e-16,1.5],[-0.5475,1.482],[-1.082,1.427],[-1.589,1.337],[-2.057,1.214],[-2.475,1.061],[-2.832,0.8817],[-3.119,0.681],[-3.329,0.4635],[-3.457,0.2347],[-3.5,1.837e-16],[-3.457,-0.2347],[-3.329,-0.4635],[-3.119,-0.681],[-2.832,-0.8817],[-2.475,-1.061],[-2.057,-1.214],[-1.589,-1.337],[-1.082,-1.427],[-0.5475,-1.482],[-6.429e-16,-1.5],[0.5475,-1.482],[1.082,-1.427],[1.589,-1.337],[2.057,-1.214],[2.475,-1.061],[2.832,-0.8817],[3.119,-0.681],[3.329,-0.4635],[3.457,-0.2347],[3.5,-3.674e-16]],"tone":"second","dashed":true},{"type":"line","points":[[1.2,0],[1.185,0.1877],[1.141,0.3708],[1.069,0.5448],[0.9708,0.7053],[0.8485,0.8485],[0.7053,0.9708],[0.5448,1.069],[0.3708,1.141],[0.1877,1.185],[7.348e-17,1.2],[-0.1877,1.185],[-0.3708,1.141],[-0.5448,1.069],[-0.7053,0.9708],[-0.8485,0.8485],[-0.9708,0.7053],[-1.069,0.5448],[-1.141,0.3708],[-1.185,0.1877],[-1.2,1.47e-16],[-1.185,-0.1877],[-1.141,-0.3708],[-1.069,-0.5448],[-0.9708,-0.7053],[-0.8485,-0.8485],[-0.7053,-0.9708],[-0.5448,-1.069],[-0.3708,-1.141],[-0.1877,-1.185],[-2.204e-16,-1.2],[0.1877,-1.185],[0.3708,-1.141],[0.5448,-1.069],[0.7053,-0.9708],[0.8485,-0.8485],[0.9708,-0.7053],[1.069,-0.5448],[1.141,-0.3708],[1.185,-0.1877],[1.2,-2.939e-16]],"tone":"main"},{"type":"line","points":[[1.516,0],[1.497,0.1524],[1.441,0.3011],[1.35,0.4423],[1.226,0.5727],[1.072,0.6889],[0.8908,0.7882],[0.6881,0.8681],[0.4683,0.9266],[0.2371,0.9623],[9.28e-17,0.9743],[-0.2371,0.9623],[-0.4683,0.9266],[-0.6881,0.8681],[-0.8908,0.7882],[-1.072,0.6889],[-1.226,0.5727],[-1.35,0.4423],[-1.441,0.3011],[-1.497,0.1524],[-1.516,1.193e-16],[-1.497,-0.1524],[-1.441,-0.3011],[-1.35,-0.4423],[-1.226,-0.5727],[-1.072,-0.6889],[-0.8908,-0.7882],[-0.6881,-0.8681],[-0.4683,-0.9266],[-0.2371,-0.9623],[-2.784e-16,-0.9743],[0.2371,-0.9623],[0.4683,-0.9266],[0.6881,-0.8681],[0.8908,-0.7882],[1.072,-0.6889],[1.226,-0.5727],[1.35,-0.4423],[1.441,-0.3011],[1.497,-0.1524],[1.516,-2.386e-16]],"tone":"good"},{"type":"line","points":[[1.6,0],[1.58,0.2503],[1.522,0.4944],[1.426,0.7264],[1.294,0.9405],[1.131,1.131],[0.9405,1.294],[0.7264,1.426],[0.4944,1.522],[0.2503,1.58],[9.797e-17,1.6],[-0.2503,1.58],[-0.4944,1.522],[-0.7264,1.426],[-0.9405,1.294],[-1.131,1.131],[-1.294,0.9405],[-1.426,0.7264],[-1.522,0.4944],[-1.58,0.2503],[-1.6,1.959e-16],[-1.58,-0.2503],[-1.522,-0.4944],[-1.426,-0.7264],[-1.294,-0.9405],[-1.131,-1.131],[-0.9405,-1.294],[-0.7264,-1.426],[-0.4944,-1.522],[-0.2503,-1.58],[-2.939e-16,-1.6],[0.2503,-1.58],[0.4944,-1.522],[0.7264,-1.426],[0.9405,-1.294],[1.131,-1.131],[1.294,-0.9405],[1.426,-0.7264],[1.522,-0.4944],[1.58,-0.2503],[1.6,-3.919e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[1.6,0],[1.58,0.2347],[1.522,0.4635],[1.426,0.681],[1.294,0.8817],[1.131,1.061],[0.9405,1.214],[0.7264,1.337],[0.4944,1.427],[0.2503,1.482],[9.797e-17,1.5],[-0.2503,1.482],[-0.4944,1.427],[-0.7264,1.337],[-0.9405,1.214],[-1.131,1.061],[-1.294,0.8817],[-1.426,0.681],[-1.522,0.4635],[-1.58,0.2347],[-1.6,1.837e-16],[-1.58,-0.2347],[-1.522,-0.4635],[-1.426,-0.681],[-1.294,-0.8817],[-1.131,-1.061],[-0.9405,-1.214],[-0.7264,-1.337],[-0.4944,-1.427],[-0.2503,-1.482],[-2.939e-16,-1.5],[0.2503,-1.482],[0.4944,-1.427],[0.7264,-1.337],[0.9405,-1.214],[1.131,-1.061],[1.294,-0.8817],[1.426,-0.681],[1.522,-0.4635],[1.58,-0.2347],[1.6,-3.674e-16]],"tone":"main"},{"type":"line","points":[[1.991,0],[1.966,0.1813],[1.893,0.3581],[1.774,0.526],[1.61,0.6811],[1.408,0.8193],[1.17,0.9374],[0.9037,1.032],[0.6151,1.102],[0.3114,1.144],[1.219e-16,1.159],[-0.3114,1.144],[-0.6151,1.102],[-0.9037,1.032],[-1.17,0.9374],[-1.408,0.8193],[-1.61,0.6811],[-1.774,0.526],[-1.893,0.3581],[-1.966,0.1813],[-1.991,1.419e-16],[-1.966,-0.1813],[-1.893,-0.3581],[-1.774,-0.526],[-1.61,-0.6811],[-1.408,-0.8193],[-1.17,-0.9374],[-0.9037,-1.032],[-0.6151,-1.102],[-0.3114,-1.144],[-3.657e-16,-1.159],[0.3114,-1.144],[0.6151,-1.102],[0.9037,-1.032],[1.17,-0.9374],[1.408,-0.8193],[1.61,-0.6811],[1.774,-0.526],[1.893,-0.3581],[1.966,-0.1813],[1.991,-2.838e-16]],"tone":"good"},{"type":"line","points":[[2,0],[1.975,0.3129],[1.902,0.618],[1.782,0.908],[1.618,1.176],[1.414,1.414],[1.176,1.618],[0.908,1.782],[0.618,1.902],[0.3129,1.975],[1.225e-16,2],[-0.3129,1.975],[-0.618,1.902],[-0.908,1.782],[-1.176,1.618],[-1.414,1.414],[-1.618,1.176],[-1.782,0.908],[-1.902,0.618],[-1.975,0.3129],[-2,2.449e-16],[-1.975,-0.3129],[-1.902,-0.618],[-1.782,-0.908],[-1.618,-1.176],[-1.414,-1.414],[-1.176,-1.618],[-0.908,-1.782],[-0.618,-1.902],[-0.3129,-1.975],[-3.674e-16,-2],[0.3129,-1.975],[0.618,-1.902],[0.908,-1.782],[1.176,-1.618],[1.414,-1.414],[1.618,-1.176],[1.782,-0.908],[1.902,-0.618],[1.975,-0.3129],[2,-4.899e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[2,0],[1.975,0.2347],[1.902,0.4635],[1.782,0.681],[1.618,0.8817],[1.414,1.061],[1.176,1.214],[0.908,1.337],[0.618,1.427],[0.3129,1.482],[1.225e-16,1.5],[-0.3129,1.482],[-0.618,1.427],[-0.908,1.337],[-1.176,1.214],[-1.414,1.061],[-1.618,0.8817],[-1.782,0.681],[-1.902,0.4635],[-1.975,0.2347],[-2,1.837e-16],[-1.975,-0.2347],[-1.902,-0.4635],[-1.782,-0.681],[-1.618,-0.8817],[-1.414,-1.061],[-1.176,-1.214],[-0.908,-1.337],[-0.618,-1.427],[-0.3129,-1.482],[-3.674e-16,-1.5],[0.3129,-1.482],[0.618,-1.427],[0.908,-1.337],[1.176,-1.214],[1.414,-1.061],[1.618,-0.8817],[1.782,-0.681],[1.902,-0.4635],[1.975,-0.2347],[2,-3.674e-16]],"tone":"main"},{"type":"line","points":[[2.394,0],[2.365,0.1907],[2.277,0.3768],[2.133,0.5535],[1.937,0.7167],[1.693,0.8622],[1.407,0.9864],[1.087,1.086],[0.7398,1.16],[0.3745,1.204],[1.466e-16,1.219],[-0.3745,1.204],[-0.7398,1.16],[-1.087,1.086],[-1.407,0.9864],[-1.693,0.8622],[-1.937,0.7167],[-2.133,0.5535],[-2.277,0.3768],[-2.365,0.1907],[-2.394,1.493e-16],[-2.365,-0.1907],[-2.277,-0.3768],[-2.133,-0.5535],[-1.937,-0.7167],[-1.693,-0.8622],[-1.407,-0.9864],[-1.087,-1.086],[-0.7398,-1.16],[-0.3745,-1.204],[-4.398e-16,-1.219],[0.3745,-1.204],[0.7398,-1.16],[1.087,-1.086],[1.407,-0.9864],[1.693,-0.8622],[1.937,-0.7167],[2.133,-0.5535],[2.277,-0.3768],[2.365,-0.1907],[2.394,-2.986e-16]],"tone":"good"},{"type":"line","points":[[2.4,0],[2.37,0.3754],[2.283,0.7416],[2.138,1.09],[1.942,1.411],[1.697,1.697],[1.411,1.942],[1.09,2.138],[0.7416,2.283],[0.3754,2.37],[1.47e-16,2.4],[-0.3754,2.37],[-0.7416,2.283],[-1.09,2.138],[-1.411,1.942],[-1.697,1.697],[-1.942,1.411],[-2.138,1.09],[-2.283,0.7416],[-2.37,0.3754],[-2.4,2.939e-16],[-2.37,-0.3754],[-2.283,-0.7416],[-2.138,-1.09],[-1.942,-1.411],[-1.697,-1.697],[-1.411,-1.942],[-1.09,-2.138],[-0.7416,-2.283],[-0.3754,-2.37],[-4.409e-16,-2.4],[0.3754,-2.37],[0.7416,-2.283],[1.09,-2.138],[1.411,-1.942],[1.697,-1.697],[1.942,-1.411],[2.138,-1.09],[2.283,-0.7416],[2.37,-0.3754],[2.4,-5.878e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[2.4,0],[2.37,0.2347],[2.283,0.4635],[2.138,0.681],[1.942,0.8817],[1.697,1.061],[1.411,1.214],[1.09,1.337],[0.7416,1.427],[0.3754,1.482],[1.47e-16,1.5],[-0.3754,1.482],[-0.7416,1.427],[-1.09,1.337],[-1.411,1.214],[-1.697,1.061],[-1.942,0.8817],[-2.138,0.681],[-2.283,0.4635],[-2.37,0.2347],[-2.4,1.837e-16],[-2.37,-0.2347],[-2.283,-0.4635],[-2.138,-0.681],[-1.942,-0.8817],[-1.697,-1.061],[-1.411,-1.214],[-1.09,-1.337],[-0.7416,-1.427],[-0.3754,-1.482],[-4.409e-16,-1.5],[0.3754,-1.482],[0.7416,-1.427],[1.09,-1.337],[1.411,-1.214],[1.697,-1.061],[1.942,-0.8817],[2.138,-0.681],[2.283,-0.4635],[2.37,-0.2347],[2.4,-3.674e-16]],"tone":"main"},{"type":"line","points":[[2.77,0],[2.736,0.2046],[2.634,0.4042],[2.468,0.5938],[2.241,0.7688],[1.958,0.9249],[1.628,1.058],[1.257,1.165],[0.8559,1.244],[0.4333,1.292],[1.696e-16,1.308],[-0.4333,1.292],[-0.8559,1.244],[-1.257,1.165],[-1.628,1.058],[-1.958,0.9249],[-2.241,0.7688],[-2.468,0.5938],[-2.634,0.4042],[-2.736,0.2046],[-2.77,1.602e-16],[-2.736,-0.2046],[-2.634,-0.4042],[-2.468,-0.5938],[-2.241,-0.7688],[-1.958,-0.9249],[-1.628,-1.058],[-1.257,-1.165],[-0.8559,-1.244],[-0.4333,-1.292],[-5.088e-16,-1.308],[0.4333,-1.292],[0.8559,-1.244],[1.257,-1.165],[1.628,-1.058],[1.958,-0.9249],[2.241,-0.7688],[2.468,-0.5938],[2.634,-0.4042],[2.736,-0.2046],[2.77,-3.204e-16]],"tone":"good"},{"type":"line","points":[[2.8,0],[2.766,0.438],[2.663,0.8652],[2.495,1.271],[2.265,1.646],[1.98,1.98],[1.646,2.265],[1.271,2.495],[0.8652,2.663],[0.438,2.766],[1.715e-16,2.8],[-0.438,2.766],[-0.8652,2.663],[-1.271,2.495],[-1.646,2.265],[-1.98,1.98],[-2.265,1.646],[-2.495,1.271],[-2.663,0.8652],[-2.766,0.438],[-2.8,3.429e-16],[-2.766,-0.438],[-2.663,-0.8652],[-2.495,-1.271],[-2.265,-1.646],[-1.98,-1.98],[-1.646,-2.265],[-1.271,-2.495],[-0.8652,-2.663],[-0.438,-2.766],[-5.144e-16,-2.8],[0.438,-2.766],[0.8652,-2.663],[1.271,-2.495],[1.646,-2.265],[1.98,-1.98],[2.265,-1.646],[2.495,-1.271],[2.663,-0.8652],[2.766,-0.438],[2.8,-6.858e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[2.8,0],[2.766,0.2347],[2.663,0.4635],[2.495,0.681],[2.265,0.8817],[1.98,1.061],[1.646,1.214],[1.271,1.337],[0.8652,1.427],[0.438,1.482],[1.715e-16,1.5],[-0.438,1.482],[-0.8652,1.427],[-1.271,1.337],[-1.646,1.214],[-1.98,1.061],[-2.265,0.8817],[-2.495,0.681],[-2.663,0.4635],[-2.766,0.2347],[-2.8,1.837e-16],[-2.766,-0.2347],[-2.663,-0.4635],[-2.495,-0.681],[-2.265,-0.8817],[-1.98,-1.061],[-1.646,-1.214],[-1.271,-1.337],[-0.8652,-1.427],[-0.438,-1.482],[-5.144e-16,-1.5],[0.438,-1.482],[0.8652,-1.427],[1.271,-1.337],[1.646,-1.214],[1.98,-1.061],[2.265,-0.8817],[2.495,-0.681],[2.663,-0.4635],[2.766,-0.2347],[2.8,-3.674e-16]],"tone":"main"},{"type":"line","points":[[3.145,0],[3.106,0.2185],[2.991,0.4316],[2.802,0.6341],[2.544,0.8209],[2.224,0.9876],[1.849,1.13],[1.428,1.244],[0.9719,1.328],[0.492,1.379],[1.926e-16,1.397],[-0.492,1.379],[-0.9719,1.328],[-1.428,1.244],[-1.849,1.13],[-2.224,0.9876],[-2.544,0.8209],[-2.802,0.6341],[-2.991,0.4316],[-3.106,0.2185],[-3.145,1.71e-16],[-3.106,-0.2185],[-2.991,-0.4316],[-2.802,-0.6341],[-2.544,-0.8209],[-2.224,-0.9876],[-1.849,-1.13],[-1.428,-1.244],[-0.9719,-1.328],[-0.492,-1.379],[-5.777e-16,-1.397],[0.492,-1.379],[0.9719,-1.328],[1.428,-1.244],[1.849,-1.13],[2.224,-0.9876],[2.544,-0.8209],[2.802,-0.6341],[2.991,-0.4316],[3.106,-0.2185],[3.145,-3.421e-16]],"tone":"good"},{"type":"line","points":[[3.2,0],[3.161,0.5006],[3.043,0.9889],[2.851,1.453],[2.589,1.881],[2.263,2.263],[1.881,2.589],[1.453,2.851],[0.9889,3.043],[0.5006,3.161],[1.959e-16,3.2],[-0.5006,3.161],[-0.9889,3.043],[-1.453,2.851],[-1.881,2.589],[-2.263,2.263],[-2.589,1.881],[-2.851,1.453],[-3.043,0.9889],[-3.161,0.5006],[-3.2,3.919e-16],[-3.161,-0.5006],[-3.043,-0.9889],[-2.851,-1.453],[-2.589,-1.881],[-2.263,-2.263],[-1.881,-2.589],[-1.453,-2.851],[-0.9889,-3.043],[-0.5006,-3.161],[-5.878e-16,-3.2],[0.5006,-3.161],[0.9889,-3.043],[1.453,-2.851],[1.881,-2.589],[2.263,-2.263],[2.589,-1.881],[2.851,-1.453],[3.043,-0.9889],[3.161,-0.5006],[3.2,-7.838e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[3.2,0],[3.161,0.2347],[3.043,0.4635],[2.851,0.681],[2.589,0.8817],[2.263,1.061],[1.881,1.214],[1.453,1.337],[0.9889,1.427],[0.5006,1.482],[1.959e-16,1.5],[-0.5006,1.482],[-0.9889,1.427],[-1.453,1.337],[-1.881,1.214],[-2.263,1.061],[-2.589,0.8817],[-2.851,0.681],[-3.043,0.4635],[-3.161,0.2347],[-3.2,1.837e-16],[-3.161,-0.2347],[-3.043,-0.4635],[-2.851,-0.681],[-2.589,-0.8817],[-2.263,-1.061],[-1.881,-1.214],[-1.453,-1.337],[-0.9889,-1.427],[-0.5006,-1.482],[-5.878e-16,-1.5],[0.5006,-1.482],[0.9889,-1.427],[1.453,-1.337],[1.881,-1.214],[2.263,-1.061],[2.589,-0.8817],[2.851,-0.681],[3.043,-0.4635],[3.161,-0.2347],[3.2,-3.674e-16]],"tone":"main"},{"type":"line","points":[[3.388,0],[3.346,0.2288],[3.222,0.4519],[3.018,0.664],[2.741,0.8596],[2.395,1.034],[1.991,1.183],[1.538,1.303],[1.047,1.391],[0.5299,1.444],[2.074e-16,1.462],[-0.5299,1.444],[-1.047,1.391],[-1.538,1.303],[-1.991,1.183],[-2.395,1.034],[-2.741,0.8596],[-3.018,0.664],[-3.222,0.4519],[-3.346,0.2288],[-3.388,1.791e-16],[-3.346,-0.2288],[-3.222,-0.4519],[-3.018,-0.664],[-2.741,-0.8596],[-2.395,-1.034],[-1.991,-1.183],[-1.538,-1.303],[-1.047,-1.391],[-0.5299,-1.444],[-6.223e-16,-1.462],[0.5299,-1.444],[1.047,-1.391],[1.538,-1.303],[1.991,-1.183],[2.395,-1.034],[2.741,-0.8596],[3.018,-0.664],[3.222,-0.4519],[3.346,-0.2288],[3.388,-3.582e-16]],"tone":"good"},{"type":"line","points":[[3.4,0],[3.358,0.5319],[3.234,1.051],[3.029,1.544],[2.751,1.998],[2.404,2.404],[1.998,2.751],[1.544,3.029],[1.051,3.234],[0.5319,3.358],[2.082e-16,3.4],[-0.5319,3.358],[-1.051,3.234],[-1.544,3.029],[-1.998,2.751],[-2.404,2.404],[-2.751,1.998],[-3.029,1.544],[-3.234,1.051],[-3.358,0.5319],[-3.4,4.164e-16],[-3.358,-0.5319],[-3.234,-1.051],[-3.029,-1.544],[-2.751,-1.998],[-2.404,-2.404],[-1.998,-2.751],[-1.544,-3.029],[-1.051,-3.234],[-0.5319,-3.358],[-6.246e-16,-3.4],[0.5319,-3.358],[1.051,-3.234],[1.544,-3.029],[1.998,-2.751],[2.404,-2.404],[2.751,-1.998],[3.029,-1.544],[3.234,-1.051],[3.358,-0.5319],[3.4,-8.328e-16]],"tone":"bad","dashed":true},{"type":"line","points":[[3.4,0],[3.358,0.2347],[3.234,0.4635],[3.029,0.681],[2.751,0.8817],[2.404,1.061],[1.998,1.214],[1.544,1.337],[1.051,1.427],[0.5319,1.482],[2.082e-16,1.5],[-0.5319,1.482],[-1.051,1.427],[-1.544,1.337],[-1.998,1.214],[-2.404,1.061],[-2.751,0.8817],[-3.029,0.681],[-3.234,0.4635],[-3.358,0.2347],[-3.4,1.837e-16],[-3.358,-0.2347],[-3.234,-0.4635],[-3.029,-0.681],[-2.751,-0.8817],[-2.404,-1.061],[-1.998,-1.214],[-1.544,-1.337],[-1.051,-1.427],[-0.5319,-1.482],[-6.246e-16,-1.5],[0.5319,-1.482],[1.051,-1.427],[1.544,-1.337],[1.998,-1.214],[2.404,-1.061],[2.751,-0.8817],[3.029,-0.681],[3.234,-0.4635],[3.358,-0.2347],[3.4,-3.674e-16]],"tone":"main"},{"type":"line","points":[[3.463,0],[3.42,0.2327],[3.293,0.4597],[3.085,0.6753],[2.801,0.8743],[2.448,1.052],[2.035,1.203],[1.572,1.325],[1.07,1.415],[0.5417,1.469],[2.12e-16,1.487],[-0.5417,1.469],[-1.07,1.415],[-1.572,1.325],[-2.035,1.203],[-2.448,1.052],[-2.801,0.8743],[-3.085,0.6753],[-3.293,0.4597],[-3.42,0.2327],[-3.463,1.822e-16],[-3.42,-0.2327],[-3.293,-0.4597],[-3.085,-0.6753],[-2.801,-0.8743],[-2.448,-1.052],[-2.035,-1.203],[-1.572,-1.325],[-1.07,-1.415],[-0.5417,-1.469],[-6.361e-16,-1.487],[0.5417,-1.469],[1.07,-1.415],[1.572,-1.325],[2.035,-1.203],[2.448,-1.052],[2.801,-0.8743],[3.085,-0.6753],[3.293,-0.4597],[3.42,-0.2327],[3.463,-3.643e-16]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 1.20.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 1.20."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"1.20","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 1.20 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 1.20 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,3,4],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.12,0.2706,0.1251,-0.03075,-0.0206,0.06218,-0.02434,-0.3021],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"1.200","tone":"good"},{"label":"Bound","value":"1.20","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.44 of weight. The longest stretch is now 1.52, the bound is 1.20.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.44 weight gaya. Sabse bada stretch ab 1.52 hai, bound 1.20."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,3,5],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.12,0.2706,0.1251,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"1.516","tone":"bad"},{"label":"Bound","value":"1.20","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 1.60.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 1.60."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,6,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"1.60","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 1.60 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 1.60 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,6,3,7],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.409,0.416,0.1658,-0.08735,0.03177,0.05281,-0.05644,-0.3314],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"1.600","tone":"good"},{"label":"Bound","value":"1.60","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.56 of weight. The longest stretch is now 1.99, the bound is 1.60.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.56 weight gaya. Sabse bada stretch ab 1.99 hai, bound 1.60."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,6,3,8],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.409,0.416,0.1658,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"1.991","tone":"bad"},{"label":"Bound","value":"1.60","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 2.00.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 2.00."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,9,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"2.00","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 2.00 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 2.00 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,9,3,10],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.592,0.5874,0.2143,-0.1013,0.03262,0.03755,-0.08935,-0.2737],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"2.000","tone":"good"},{"label":"Bound","value":"2.00","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.53 of weight. The longest stretch is now 2.39, the bound is 2.00.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.53 weight gaya. Sabse bada stretch ab 2.39 hai, bound 2.00."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,9,3,11],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.592,0.5874,0.2143,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"2.394","tone":"bad"},{"label":"Bound","value":"2.00","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 2.40.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 2.40."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,12,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"2.40","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 2.40 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 2.40 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,12,3,13],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.734,0.7308,0.3051,-0.08704,-0.008713,-0.005827,-0.08007,-0.188],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"2.400","tone":"good"},{"label":"Bound","value":"2.40","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.37 of weight. The longest stretch is now 2.77, the bound is 2.40.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.37 weight gaya. Sabse bada stretch ab 2.77 hai, bound 2.40."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,12,3,14],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.734,0.7308,0.3051,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"2.770","tone":"bad"},{"label":"Bound","value":"2.40","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 2.80.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 2.80."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,15,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"2.80","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 2.80 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 2.80 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,15,3,16],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.875,0.8742,0.3958,-0.07282,-0.05004,-0.04921,-0.0708,-0.1022],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"2.800","tone":"good"},{"label":"Bound","value":"2.80","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.35 of weight. The longest stretch is now 3.15, the bound is 2.80.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.35 weight gaya. Sabse bada stretch ab 3.15 hai, bound 2.80."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,15,3,17],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.875,0.8742,0.3958,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.145","tone":"bad"},{"label":"Bound","value":"2.80","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 3.20.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 3.20."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,18,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"3.20","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 3.20 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 3.20 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,18,3,19],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.963,0.9625,0.4625,-0.0375,-0.0375,-0.0375,-0.0375,-0.0375],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.200","tone":"good"},{"label":"Bound","value":"3.20","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.19 of weight. The longest stretch is now 3.39, the bound is 3.20.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.19 weight gaya. Sabse bada stretch ab 3.39 hai, bound 3.20."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,18,3,20],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.963,0.9625,0.4625,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.388","tone":"bad"},{"label":"Bound","value":"3.20","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The layer stretches the circle to an oval. Its longest stretch is 3.50, the bound (dashed) is 3.40.","hi-Latn":"Layer circle ko kheench kar oval banati hai. Sabse bada stretch 3.50 hai, bound (dashed) 3.40."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,21,2],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,1,0.5,0,0,0,0,0],"range":[-0.6,2.2],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.500","tone":"bad"},{"label":"Bound","value":"3.40","tone":"mute"}]},{"caption":{"en":"Clipped: no stretch is above 3.40 now. But the stencil has spread over all 8 places.","hi-Latn":"Clip kiya: ab koi stretch 3.40 se upar nahi. Par stencil saari 8 jagahon par phail gaya."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,21,3,22],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.988,0.9875,0.4875,-0.0125,-0.0125,-0.0125,-0.0125,-0.0125],"range":[-0.6,2.2],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.400","tone":"good"},{"label":"Bound","value":"3.40","tone":"mute"}]},{"caption":{"en":"Cut back to 3 places, which drops 0.06 of weight. The longest stretch is now 3.46, the bound is 3.40.","hi-Latn":"Wapas 3 jagahon par kaata, isse 0.06 weight gaya. Sabse bada stretch ab 3.46 hai, bound 3.40."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,21,3,23],"xLabel":"equal numbers","yLabel":"+1, -1, +1, ...","equal":true,"title":{"en":"Gradients before and after the way back","hi-Latn":"Wapasi se pehle aur baad ke gradients"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.988,0.9875,0.4875,0,0,0,0,0],"range":[-0.6,2.2],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Stencil, place 0 to 7","hi-Latn":"Stencil, jagah 0 se 7"}}],"readouts":[{"label":"Longest stretch","value":"3.463","tone":"bad"},{"label":"Bound","value":"3.40","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find all singular values of a convolution layer with wrap-round padding without its full matrix?",
+    "back": "Fill the stencils with zeros to n by m and take a 2-D Fourier transform over the two space axes. Each frequency gives one small O by C matrix; the singular values of all of them together are those of the layer."
+  },
+  "related": [
+    "ml-stamp-out-a-bigger-photo",
+    "ml-gradient-back-to-the-stencil"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saree ke pattern ke liye shaant layer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `O C kh kw n m bound` line se shuru hota hai. Phir `O · C · kh` lines, har ek mein `kw` numbers: `w`, apne axes ke order mein.",
+      "output_format": "Har case ke liye ek line mein `before`, phir `cut` ki `O · C · kh` rows `w` ke order mein, phir ek line mein `after`, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ O, C ≤ 32`\n- `1 ≤ n, m ≤ 512`\n- `the sum of O · C · n · m over all cases ≤ 300000`\n- `1 ≤ kh ≤ min(n, 16)`\n- `1 ≤ kw ≤ min(m, 16)`\n- `-10 ≤ w ≤ 10, at most 2 decimals`\n- `0.1 ≤ bound ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har array mein kam se kam ek number hota hai.",
+        "ties": "Barabar singular values se farq nahi padta: clip kiya hua matrix har decomposition ke liye ek hi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek channel aur `m` lambai ki ek row lo. Layer se barabar numbers ka pattern bhejo, phir +1, -1, +1, -1 wala. Dono waise ke waise nikalte hain, bas scale hokar. Aur kaunse patterns aise shift ko jhel jaate hain?",
+        "Waves: wrap-round shift ek complex wave ko sirf size 1 ke ek number se guna karta hai. Layer do alag waves ko kabhi nahi milati, isliye `n · m` waves mein se har ek ke liye bas `O` by `C` ka ek chhota matrix bachta hai, aur `A` ki singular values in saare chhote matrices ki singular values hain.",
+        "Stencils ko zeros se `n` by `m` tak bharo aur unke 2-D Fourier transform se saare chhote matrices ek saath lo. Har ek ko uski apni decomposition se clip karo, wapas transform karo, kaato, aur `after` ke liye kate hue stencils ko phir transform karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora matrix A likho, columns ke jodon ko tab tak ghumao jab tak sab ek doosre se right angle par na hon, isse singular values nikalo, clip karo, aur naye stencils jagah (0, 0) ke outputs ki rows se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zeros se bhare stencils ka 2-D Fourier transform layer ko har wave ke liye ek O by C matrix mein baant deta hai; har ek ki singular values clip karo, wapas transform karo, kaato, aur naapne ke liye phir transform karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein `A` ki rows 3 1 aur 1 3 hain, singular values 4 aur 2. 4 ki jagah 3 aata hai, jisse rows 2.5 0.5 aur 0.5 2.5 milti hain. Case 2 mein singular values 3, 2.236, 2.236 aur 1 hain. Clip kiye stencil mein 4 jagah hain; 2 tak kaatne ke baad sabse bada stretch 2.342 hai, bound se upar."
+            },
+            {
+              "explanation": "Ek pixel ke pattern par sirf channels bachte hain. Matrix 2 1 / 1 2 ki singular values 3 aur 1 hain; 2 aur 1 ke saath wo 1.5 0.5 / 0.5 1.5 hai. Row 3 4 ki akeli value 5 hai aur wo lambai 1 tak chhoti hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "1 lambai wale gradients ek circle banate hain, aur wapas jaate hue ek chhoti layer circle ko oval bana deti hai. Teen steps oval ko bound par clip karte hain aur phir stencil ko kaatte hain, jiske bars bagal mein hain. Slider bound ko badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Wrap-round padding wali convolution layer ki saari singular values poore matrix ke bina kaise milti hain?",
+        "back": "Stencils ko zeros se n by m tak bharo aur dono space axes par 2-D Fourier transform lo. Har frequency ek chhota O by C matrix deti hai; in sabki singular values milkar layer ki singular values hain."
+      }
+    }
+  }
+}

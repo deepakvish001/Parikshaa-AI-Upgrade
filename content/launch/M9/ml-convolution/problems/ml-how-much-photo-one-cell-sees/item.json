@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-much-photo-one-cell-sees",
+  "version": 1,
+  "title": "How much of the strip one cell sees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "receptive-field"
+    ],
+    "patterns": [
+      "receptive-field",
+      "interval-propagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the receptive field of a stack of convolution layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `L` and `q`. Then come `L` lines with `k`, `s`, `p`, `d`, and one line with the `q` cell numbers.",
+  "output_format": "For every case one line with `size`, `field`, `jump` and `centre` (6 decimals), then `q` lines with the two ends of each box.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 60000`\n- `1 ≤ L ≤ 12`\n- `1 ≤ q, the sum of q over all cases ≤ 60000`\n- `1 ≤ k ≤ 15, 1 ≤ s ≤ 4, 0 ≤ p ≤ 60, 1 ≤ d ≤ 8`\n- `every layer gives at least one cell`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer and one asked cell.",
+    "no_answer": "A cell that no real pixel reaches has the box -1 -1.",
+    "floating": "The centre is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-field-at-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Takes the field around the centre and cuts it at the ends of the strip, so padding inside the stack seems to see real pixels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-grows-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the jump by the stride before using it, so each layer's own stride widens its own kernel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-end-places.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the first and the last place of the kernel cut to the layer, but with gaps between the places the cut place may not be read at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 2 2\n3 2 1 1\n3 1 1 1\n0 3\n",
+          "expected": "4 7 2 0.000000\n0 3\n3 6\n",
+          "explanation": "The first layer gives 4 cells that see the pixels 0-1, 1-3, 3-5 and 5-6. Cell 0 of the second layer reads padding and the cells 0 and 1, so it sees 0 to 3. Cell 3 reads the cells 2 and 3: 3 to 6."
+        },
+        {
+          "input": "2\n6 2 1\n3 2 0 1\n3 1 1 1\n1\n3 1 3\n1 1 1 1\n0 2 4\n",
+          "expected": "2 7 2 1.000000\n0 4\n5 1 1 -1.000000\n-1 -1\n1 1\n-1 -1\n",
+          "explanation": "In case 1 the first layer has only the cells 0 (pixels 0-2) and 1 (pixels 2-4); no cell ever reads pixel 5. Cell 1 on top reads both and one padding place, so its box is 0 to 4. In case 2 the first and last cell read only padding."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 1 0 1\n0\n",
+          "note": "one pixel, one layer that copies it"
+        },
+        {
+          "input": "1\n1 1 3\n3 1 1 1\n0 0 0\n",
+          "note": "one pixel seen by every place of a padded layer"
+        },
+        {
+          "input": "1\n1 1 3\n2 1 2 1\n3 0 1\n",
+          "note": "one pixel with padding on both sides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n113 1 1\n15 1 0 8\n0\n116 1 1\n15 4 0 8\n0\n",
+          "note": "the longest dilated kernel on a strip that just fits, and one that leaves pixels over"
+        },
+        {
+          "input": "1\n1 12 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n2 4 1 1\n0\n",
+          "note": "twelve layers with stride 4 on one pixel: a huge jump"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 3 3\n3 3 0 1\n3 1 1 1\n2 1 1 1\n0 3 4\n",
+          "note": "pixels left over by the stride, then padding above them"
+        },
+        {
+          "input": "1\n9 1 4\n3 1 1 3\n0 1 2 4\n",
+          "note": "dilation: the first real place read is not place 0"
+        },
+        {
+          "input": "1\n11 2 5\n2 2 0 1\n3 1 3 2\n0 1 2 3 4\n",
+          "note": "dilation and padding in the second layer"
+        },
+        {
+          "input": "1\n3 2 7\n1 1 3 1\n3 1 0 1\n0 1 2 3 4 5 6\n",
+          "note": "cells that see nothing pass nothing on"
+        },
+        {
+          "input": "1\n8 2 5\n2 1 0 1\n4 2 1 1\n2 0 2 1 0\n",
+          "note": "an even kernel: a centre that ends in .5, asked cells repeated and not in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          16,
+          3,
+          "left"
+        ],
+        [
+          13,
+          30,
+          14,
+          3,
+          "gaps"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "pads"
+        ],
+        [
+          15,
+          40,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          9,
+          4,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          12,
+          "full"
+        ],
+        [
+          22,
+          6,
+          10000,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000,
+          6,
+          "left"
+        ],
+        [
+          32,
+          60,
+          1000,
+          6,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Carry the field, the jump and the centre from layer to layer. How many pixels lie between two neighbouring places that the next kernel reads?",
+    "The box is not the field cut at the ends of the strip. A place that is padding in a middle layer carries nothing, even if it would lie over real pixels.",
+    "Keep two arrays, the smallest and the largest pixel behind each cell of the current layer. The next layer takes the smallest and the largest over the places it reads, and padding counts as nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q n k L)",
+      "space": "O(n)",
+      "summary": "For every asked cell walk back layer by layer with the set of all places it reads, drop the padding, and look at the ends of the last set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k L)",
+      "space": "O(n k)",
+      "summary": "One pass forward: every cell keeps the smallest and largest pixel behind it, taken over the real places it reads, while field, jump and centre grow by their short formulas."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of ten pixels with two layers of cells above it. Choose a cell of the top layer and step down: lines show which cells it reads, and the pixels it can see light up. Padding cells are marked with the word pad.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cell","kind":"slider","label":{"en":"Top layer cell","hi-Latn":"Upar ka cell"},"values":["0","1","2","3"],"start":1},{"id":"gap","kind":"choice","label":{"en":"Dilation on top","hi-Latn":"Upar ka dilation"},"values":["1","2"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.42,-0.17,0.42,0.17],[0.58,-0.17,1.42,0.17],[1.58,-0.17,2.42,0.17],[2.58,-0.17,3.42,0.17],[3.58,-0.17,4.42,0.17],[4.58,-0.17,5.42,0.17],[5.58,-0.17,6.42,0.17],[6.58,-0.17,7.42,0.17],[7.58,-0.17,8.42,0.17],[8.58,-0.17,9.42,0.17]],"tone":"mute","labels":["0","1","2","3","4","5","6","7","8","9"]},{"type":"rects","boxes":[[0.58,0.83,1.42,1.17],[2.58,0.83,3.42,1.17],[4.58,0.83,5.42,1.17],[6.58,0.83,7.42,1.17]],"tone":"mute","labels":["0","1","2","3"]},{"type":"rects","boxes":[[0.58,1.83,1.42,2.17],[2.58,1.83,3.42,2.17],[4.58,1.83,5.42,2.17],[6.58,1.83,7.42,2.17]],"tone":"mute","labels":["0","1","2","3"]},{"type":"rects","boxes":[[0.58,1.83,1.42,2.17]],"tone":"main","labels":["0"]},{"type":"segments","pairs":[[1,1.83,-1,1.17],[1,1.83,1,1.17],[1,1.83,3,1.17]],"tone":"main"},{"type":"rects","boxes":[[0.58,0.83,1.42,1.17],[2.58,0.83,3.42,1.17]],"tone":"second","labels":["0","1"]},{"type":"rects","boxes":[[-1.42,0.83,-0.58,1.17]],"tone":"bad","labels":["pad"]},{"type":"segments","pairs":[[1,0.83,0,0.17],[1,0.83,1,0.17],[1,0.83,2,0.17],[3,0.83,2,0.17],[3,0.83,3,0.17],[3,0.83,4,0.17]],"tone":"second"},{"type":"rects","boxes":[[-0.42,-0.17,0.42,0.17],[0.58,-0.17,1.42,0.17],[1.58,-0.17,2.42,0.17],[2.58,-0.17,3.42,0.17],[3.58,-0.17,4.42,0.17]],"tone":"good","labels":["0","1","2","3","4"]},{"type":"segments","pairs":[[1,1.83,-3,1.17],[1,1.83,1,1.17],[1,1.83,5,1.17]],"tone":"main"},{"type":"rects","boxes":[[0.58,0.83,1.42,1.17],[4.58,0.83,5.42,1.17]],"tone":"second","labels":["0","2"]},{"type":"rects","boxes":[[-3.42,0.83,-2.58,1.17]],"tone":"bad","labels":["pad"]},{"type":"segments","pairs":[[1,0.83,0,0.17],[1,0.83,1,0.17],[1,0.83,2,0.17],[5,0.83,4,0.17],[5,0.83,5,0.17],[5,0.83,6,0.17]],"tone":"second"},{"type":"rects","boxes":[[-0.42,-0.17,0.42,0.17],[0.58,-0.17,1.42,0.17],[1.58,-0.17,2.42,0.17],[3.58,-0.17,4.42,0.17],[4.58,-0.17,5.42,0.17],[5.58,-0.17,6.42,0.17]],"tone":"good","labels":["0","1","2","4","5","6"]},{"type":"rects","boxes":[[2.58,1.83,3.42,2.17]],"tone":"main","labels":["1"]},{"type":"segments","pairs":[[3,1.83,1,1.17],[3,1.83,3,1.17],[3,1.83,5,1.17]],"tone":"main"},{"type":"rects","boxes":[[0.58,0.83,1.42,1.17],[2.58,0.83,3.42,1.17],[4.58,0.83,5.42,1.17]],"tone":"second","labels":["0","1","2"]},{"type":"segments","pairs":[[1,0.83,0,0.17],[1,0.83,1,0.17],[1,0.83,2,0.17],[3,0.83,2,0.17],[3,0.83,3,0.17],[3,0.83,4,0.17],[5,0.83,4,0.17],[5,0.83,5,0.17],[5,0.83,6,0.17]],"tone":"second"},{"type":"rects","boxes":[[-0.42,-0.17,0.42,0.17],[0.58,-0.17,1.42,0.17],[1.58,-0.17,2.42,0.17],[2.58,-0.17,3.42,0.17],[3.58,-0.17,4.42,0.17],[4.58,-0.17,5.42,0.17],[5.58,-0.17,6.42,0.17]],"tone":"good","labels":["0","1","2","3","4","5","6"]},{"type":"segments","pairs":[[3,1.83,-1,1.17],[3,1.83,3,1.17],[3,1.83,7,1.17]],"tone":"main"},{"type":"rects","boxes":[[2.58,0.83,3.42,1.17],[6.58,0.83,7.42,1.17]],"tone":"second","labels":["1","3"]},{"type":"segments","pairs":[[3,0.83,2,0.17],[3,0.83,3,0.17],[3,0.83,4,0.17],[7,0.83,6,0.17],[7,0.83,7,0.17],[7,0.83,8,0.17]],"tone":"second"},{"type":"rects","boxes":[[1.58,-0.17,2.42,0.17],[2.58,-0.17,3.42,0.17],[3.58,-0.17,4.42,0.17],[5.58,-0.17,6.42,0.17],[6.58,-0.17,7.42,0.17],[7.58,-0.17,8.42,0.17]],"tone":"good","labels":["2","3","4","6","7","8"]},{"type":"rects","boxes":[[4.58,1.83,5.42,2.17]],"tone":"main","labels":["2"]},{"type":"segments","pairs":[[5,1.83,3,1.17],[5,1.83,5,1.17],[5,1.83,7,1.17]],"tone":"main"},{"type":"rects","boxes":[[2.58,0.83,3.42,1.17],[4.58,0.83,5.42,1.17],[6.58,0.83,7.42,1.17]],"tone":"second","labels":["1","2","3"]},{"type":"segments","pairs":[[3,0.83,2,0.17],[3,0.83,3,0.17],[3,0.83,4,0.17],[5,0.83,4,0.17],[5,0.83,5,0.17],[5,0.83,6,0.17],[7,0.83,6,0.17],[7,0.83,7,0.17],[7,0.83,8,0.17]],"tone":"second"},{"type":"rects","boxes":[[1.58,-0.17,2.42,0.17],[2.58,-0.17,3.42,0.17],[3.58,-0.17,4.42,0.17],[4.58,-0.17,5.42,0.17],[5.58,-0.17,6.42,0.17],[6.58,-0.17,7.42,0.17],[7.58,-0.17,8.42,0.17]],"tone":"good","labels":["2","3","4","5","6","7","8"]},{"type":"segments","pairs":[[5,1.83,1,1.17],[5,1.83,5,1.17],[5,1.83,9,1.17]],"tone":"main"},{"type":"rects","boxes":[[8.58,0.83,9.42,1.17]],"tone":"bad","labels":["pad"]},{"type":"rects","boxes":[[6.58,1.83,7.42,2.17]],"tone":"main","labels":["3"]},{"type":"segments","pairs":[[7,1.83,5,1.17],[7,1.83,7,1.17],[7,1.83,9,1.17]],"tone":"main"},{"type":"rects","boxes":[[4.58,0.83,5.42,1.17],[6.58,0.83,7.42,1.17]],"tone":"second","labels":["2","3"]},{"type":"segments","pairs":[[5,0.83,4,0.17],[5,0.83,5,0.17],[5,0.83,6,0.17],[7,0.83,6,0.17],[7,0.83,7,0.17],[7,0.83,8,0.17]],"tone":"second"},{"type":"rects","boxes":[[3.58,-0.17,4.42,0.17],[4.58,-0.17,5.42,0.17],[5.58,-0.17,6.42,0.17],[6.58,-0.17,7.42,0.17],[7.58,-0.17,8.42,0.17]],"tone":"good","labels":["4","5","6","7","8"]},{"type":"segments","pairs":[[7,1.83,3,1.17],[7,1.83,7,1.17],[7,1.83,11,1.17]],"tone":"main"},{"type":"rects","boxes":[[10.58,0.83,11.42,1.17]],"tone":"bad","labels":["pad"]}],"scenes":[{"frames":[{"caption":{"en":"We start from cell 0 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 0 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"0","tone":"main"}]},{"caption":{"en":"It reads the places -1, 0, 1 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein -1, 0, 1 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3,4,5,6],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 0 to pixel 4.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 0 se pixel 4 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"0 to 4","tone":"good"},{"label":"Without ends","value":"7 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 0 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 0 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"0","tone":"main"}]},{"caption":{"en":"It reads the places -2, 0, 2 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein -2, 0, 2 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3,9,10,11],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 0 to pixel 6.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 0 se pixel 6 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,3,9,10,11,12,13],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"0 to 6","tone":"good"},{"label":"Without ends","value":"11 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 1 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 1 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"1","tone":"main"}]},{"caption":{"en":"It reads the places 0, 1, 2 of the layer below. 0 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein 0, 1, 2 padhta hai. Unmein se 0 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14,15,16],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"3","tone":"second"},{"label":"Padding","value":"0","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 0 to pixel 6.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 0 se pixel 6 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14,15,16,17,18],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"0 to 6","tone":"good"},{"label":"Without ends","value":"7 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 1 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 1 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"1","tone":"main"}]},{"caption":{"en":"It reads the places -1, 1, 3 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein -1, 1, 3 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14,19,20,6],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 2 to pixel 8.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 2 se pixel 8 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,14,19,20,6,21,22],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"2 to 8","tone":"good"},{"label":"Without ends","value":"11 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 2 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 2 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"2","tone":"main"}]},{"caption":{"en":"It reads the places 1, 2, 3 of the layer below. 0 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein 1, 2, 3 padhta hai. Unmein se 0 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23,24,25],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"3","tone":"second"},{"label":"Padding","value":"0","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 2 to pixel 8.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 2 se pixel 8 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23,24,25,26,27],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"2 to 8","tone":"good"},{"label":"Without ends","value":"7 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 2 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 2 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"2","tone":"main"}]},{"caption":{"en":"It reads the places 0, 2, 4 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein 0, 2, 4 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23,28,10,29],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 0 to pixel 6.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 0 se pixel 6 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,23,28,10,29,12,13],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"0 to 6","tone":"good"},{"label":"Without ends","value":"11 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 3 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 3 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"3","tone":"main"}]},{"caption":{"en":"It reads the places 2, 3, 4 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein 2, 3, 4 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30,31,32,29],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 4 to pixel 8.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 4 se pixel 8 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30,31,32,29,33,34],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"4 to 8","tone":"good"},{"label":"Without ends","value":"7 wide","tone":"mute"}]}]},{"frames":[{"caption":{"en":"We start from cell 3 of the top layer. Which pixels can change it?","hi-Latn":"Hum upar ki layer ke cell 3 se shuru karte hain. Kaunse pixels ise badal sakte hain?"},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Cell","value":"3","tone":"main"}]},{"caption":{"en":"It reads the places 1, 3, 5 of the layer below. 1 of them are padding and see nothing.","hi-Latn":"Ye neeche ki layer ki jagahein 1, 3, 5 padhta hai. Unmein se 1 padding hain aur unhe kuch nahi dikhta."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30,35,20,36],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Real cells","value":"2","tone":"second"},{"label":"Padding","value":"1","tone":"bad"}]},{"caption":{"en":"The real cells look at 3 pixels each. Together the view goes from pixel 2 to pixel 8.","hi-Latn":"Har asli cell 3 pixels dekhta hai. Milakar view pixel 2 se pixel 8 tak jaata hai."},"panels":[{"type":"plot","x":[-4.2,12.2],"y":[-0.5,2.5],"marks":[0,1,2,30,35,20,36,21,22],"xLabel":"place on the strip","yLabel":"layer"}],"readouts":[{"label":"Box","value":"2 to 8","tone":"good"},{"label":"Without ends","value":"11 wide","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is the box of pixels behind a cell not simply the receptive field cut at the ends of the photo?",
+    "back": "Padding inside the stack carries nothing, though it may lie over real pixels. Take the smallest and largest real pixel layer by layer and skip the padding."
+  },
+  "related": [
+    "ml-layer-size-and-weights",
+    "ml-rangoli-stencil-with-gaps",
+    "ml-xray-scan-line-filter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek cell ko strip ka kitna hissa dikhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `L` aur `q` se shuru hota hai. Phir `L` lines mein `k`, `s`, `p`, `d` hain, aur ek line mein `q` cell numbers.",
+      "output_format": "Har case ke liye ek line mein `size`, `field`, `jump` aur `centre` (6 decimals), phir `q` lines mein har box ke dono sire.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 60000`\n- `1 ≤ L ≤ 12`\n- `1 ≤ q, the sum of q over all cases ≤ 60000`\n- `1 ≤ k ≤ 15, 1 ≤ s ≤ 4, 0 ≤ p ≤ 60, 1 ≤ d ≤ 8`\n- `every layer gives at least one cell`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer aur ek poocha gaya cell hamesha hota hai.",
+        "no_answer": "Jis cell tak koi asli pixel nahi pahunchta uska box -1 -1 hai.",
+        "floating": "Centre 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Field, jump aur centre ko layer se layer aage le jao. Agla kernel jo do padosi jagahein padhta hai, unke beech kitne pixels hain?",
+        "Box strip ke siron par kata hua field nahi hai. Beech ki layer mein jo jagah padding hai wo kuch nahi laati, chahe wo asli pixels ke upar padti ho.",
+        "Do arrays rakho: maujooda layer ke har cell ke peeche ka sabse chhota aur sabse bada pixel. Agli layer apni padhi jagahon par sabse chhota aur sabse bada leti hai, aur padding kuch nahi ginti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pooche gaye cell se layer dar layer peeche jao, padhi hui saari jagahon ka set rakho, padding hatao, aur aakhri set ke sire dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar aage chalo: har cell apne peeche ka sabse chhota aur sabse bada pixel rakhta hai, jo uski padhi asli jagahon se aata hai; field, jump aur centre chhote formulas se badhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli layer 4 cells deti hai jinhe pixels 0-1, 1-3, 3-5 aur 5-6 dikhte hain. Doosri layer ka cell 0 padding aur cells 0 aur 1 padhta hai, isliye use 0 se 3 dikhta hai. Cell 3 cells 2 aur 3 padhta hai: 3 se 6."
+            },
+            {
+              "explanation": "Case 1 mein pehli layer ke sirf cells 0 (pixels 0-2) aur 1 (pixels 2-4) hain; pixel 5 ko koi cell nahi padhta. Upar ka cell 1 dono ko aur ek padding jagah padhta hai, isliye box 0 se 4 hai. Case 2 mein pehla aur aakhri cell sirf padding padhte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das pixels ki strip ke upar do layers ke cells hain. Upar ki layer ka ek cell chuno aur neeche chalo: lines dikhati hain ki wo kaunse cells padhta hai, aur jo pixels use dikhte hain wo chamakte hain. Padding cells par pad likha hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek cell ke peeche ke pixels ka box seedha photo ke siron par kata receptive field kyun nahi hota?",
+        "back": "Stack ke andar ki padding kuch nahi laati, chahe wo asli pixels ke upar padti ho. Sabse chhota aur sabse bada asli pixel layer dar layer lo aur padding chhod do."
+      }
+    }
+  }
+}

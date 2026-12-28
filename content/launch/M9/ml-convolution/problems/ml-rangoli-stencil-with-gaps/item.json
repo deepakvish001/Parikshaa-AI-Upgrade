@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rangoli-stencil-with-gaps",
+  "version": 1,
+  "title": "A rangoli stencil with holes far apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "padding"
+    ],
+    "patterns": [
+      "sliding-window",
+      "padding",
+      "vectorised-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is two-dimensional convolution with padding, stride and dilation, here with a border of any given value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `H W kh kw sh sw ph pw dh dw fill`: the sizes of the grid and of the weights, then stride, pad and dilation, then the floor's number. Then come `H` lines with `W` grid numbers and `kh` lines with `kw` weights.",
+  "output_format": "For every case a line with the number of rows and columns of the output, then its rows.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 300, the sum of H · W over all cases ≤ 90000`\n- `1 ≤ kh, kw ≤ 40`\n- `1 ≤ sh, sw, dh, dw ≤ 20`\n- `0 ≤ ph, pw ≤ 20`\n- `-99 ≤ grid number, fill ≤ 99`\n- `-9 ≤ weight ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "sh",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "sw",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "ph",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "pw",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "dh",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "dw",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "fill",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    },
+    {
+      "name": "grid",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The stencil always fits at least once, so the output is never empty.",
+    "floating": "All answers are whole numbers; they are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-floor.py"
+      },
+      "expect": "WA",
+      "why": "Pads with zeros out of habit, although the floor holds the number fill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strides-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Uses the column stride for the rows and the row stride for the columns; a square setting hides it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-border-on-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Puts the whole border above and to the left, so the size is right but the grid sits in the wrong place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 5 2 2 1 2 1 0 1 2 1\n1 2 3 4 5\n6 7 8 9 0\n1 2\n0 -1\n",
+          "expected": "3 2\n0 -2\n-1 13\n21 7\n",
+          "explanation": "One row of 1s is added above and below. The first position reads 1 and 1 from the floor and 3 below: 1 · 1 + 2 · 1 - 3 = 0. The second position starts 2 columns further right: 1 + 2 - 5 = -2."
+        },
+        {
+          "input": "1\n1 1 1 3 1 1 0 1 1 1 2\n7\n1 1 1\n",
+          "expected": "1 1\n11\n",
+          "explanation": "The floor adds a 2 on each side of the 7, and the stencil fits just once: 2 + 7 + 2 = 11."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0 0 1 1 5\n-4\n3\n",
+          "note": "one dot, one hole"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 1 1 5\n-4\n3\n",
+          "note": "one dot, one hole, the floor all around"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 2 20 20 20 20 20 20 -99\n99 -99 99\n-99 99 -99\n9 -9\n-9 -9\n",
+          "note": "the largest stride and dilation on a small grid"
+        },
+        {
+          "input": "1\n3 4 3 2 5 5 1 0 2 3 7\n1 2 3 4\n5 6 7 8\n9 8 7 6\n1 2\n3 4\n5 6\n",
+          "note": "the reach is exactly the padded grid"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2 1 1 0 2 1 1 4\n1 2\n3 5\n1 0\n0 1\n",
+          "note": "only the columns have a border"
+        },
+        {
+          "input": "1\n4 3 2 1 3 1 1 0 1 1 -2\n1 2 3\n4 5 6\n7 8 9\n1 3 5\n1\n-1\n",
+          "note": "only the rows have a border, with a stride that leaves a row over"
+        },
+        {
+          "input": "1\n3 6 2 2 1 1 0 0 1 4 9\n1 2 3 4 5 6\n0 1 0 1 0 1\n9 7 5 3 1 0\n1 -1\n2 3\n",
+          "note": "dilation in one direction only"
+        },
+        {
+          "input": "1\n2 3 3 3 2 1 1 1 1 1 0\n1 2 3\n4 5 6\n1 2 1\n0 1 0\n-1 0 -1\n",
+          "note": "the floor is zero"
+        },
+        {
+          "input": "1\n3 3 1 1 2 1 0 1 20 20 6\n1 2 3\n4 5 6\n7 8 9\n-2\n",
+          "note": "a dilation does nothing to one hole"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          9,
+          4,
+          "wide"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          "nopad"
+        ],
+        [
+          15,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          4,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          240,
+          35,
+          "full"
+        ],
+        [
+          22,
+          1,
+          250,
+          34,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          245,
+          36,
+          "full"
+        ],
+        [
+          32,
+          40,
+          45,
+          5,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the border first. Once the padded grid exists, padding is finished and only stride and dilation are left.",
+    "Follow one single hole over all positions of the stencil. Which dots does it touch? They form a regular smaller grid.",
+    "There are far fewer holes than positions. Loop over the holes, take each one's dots as one slice with a start and a step, and add weight times slice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(A B kh kw)",
+      "space": "O(A B)",
+      "summary": "Walk over every position and every hole; a hole outside the grid reads the floor's number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(A B kh kw), as whole-array sums",
+      "space": "O(H W + A B)",
+      "summary": "Pad once, then for each weight add its multiple of one stepped slice of the padded grid; the only Python loop runs over the weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A grid of 5 by 6 rangoli dots with one ring of floor dots around it. A frame shows where the stencil lies and which dots its holes touch, while the output table fills. Choices change the stride and the dilation of the rows and columns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stride","kind":"choice","label":{"en":"Stride, rows and cols","hi-Latn":"Stride, rows aur cols"},"values":["1 and 3","2 and 2"],"start":0},{"id":"dilation","kind":"choice","label":{"en":"Dilation, rows and cols","hi-Latn":"Dilation, rows aur cols"},"values":["1 and 3","2 and 1"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.4,-2.4,3.4,0.4]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,-1],[7,-1],[0,-2],[7,-2],[0,-3],[7,-3],[0,-4],[7,-4],[0,-5],[7,-5],[0,-6],[1,-6],[2,-6],[3,-6],[4,-6],[5,-6],[6,-6],[7,-6]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1],[1,-2],[2,-2],[3,-2],[4,-2],[5,-2],[6,-2],[1,-3],[2,-3],[3,-3],[4,-3],[5,-3],[6,-3],[1,-4],[2,-4],[3,-4],[4,-4],[5,-4],[6,-4],[1,-5],[2,-5],[3,-5],[4,-5],[5,-5],[6,-5]],"tone":"second"},{"type":"dots","points":[[0,0],[3,0],[0,-1],[3,-1],[0,-2],[3,-2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-2.4,6.4,0.4]],"tone":"main"},{"type":"dots","points":[[3,0],[6,0],[3,-1],[6,-1],[3,-2],[6,-2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-3.4,3.4,-0.6]],"tone":"main"},{"type":"dots","points":[[0,-1],[3,-1],[0,-2],[3,-2],[0,-3],[3,-3]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-3.4,6.4,-0.6]],"tone":"main"},{"type":"dots","points":[[3,-1],[6,-1],[3,-2],[6,-2],[3,-3],[6,-3]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-4.4,3.4,-1.6]],"tone":"main"},{"type":"dots","points":[[0,-2],[3,-2],[0,-3],[3,-3],[0,-4],[3,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-4.4,6.4,-1.6]],"tone":"main"},{"type":"dots","points":[[3,-2],[6,-2],[3,-3],[6,-3],[3,-4],[6,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-5.4,3.4,-2.6]],"tone":"main"},{"type":"dots","points":[[0,-3],[3,-3],[0,-4],[3,-4],[0,-5],[3,-5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-5.4,6.4,-2.6]],"tone":"main"},{"type":"dots","points":[[3,-3],[6,-3],[3,-4],[6,-4],[3,-5],[6,-5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-6.4,3.4,-3.6]],"tone":"main"},{"type":"dots","points":[[0,-4],[3,-4],[0,-5],[3,-5],[0,-6],[3,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-6.4,6.4,-3.6]],"tone":"main"},{"type":"dots","points":[[3,-4],[6,-4],[3,-5],[6,-5],[3,-6],[6,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-4.4,1.4,0.4]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0],[0,-2],[1,-2],[0,-4],[1,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-4.4,4.4,0.4]],"tone":"main"},{"type":"dots","points":[[3,0],[4,0],[3,-2],[4,-2],[3,-4],[4,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[5.6,-4.4,7.4,0.4]],"tone":"main"},{"type":"dots","points":[[6,0],[7,0],[6,-2],[7,-2],[6,-4],[7,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-5.4,1.4,-0.6]],"tone":"main"},{"type":"dots","points":[[0,-1],[1,-1],[0,-3],[1,-3],[0,-5],[1,-5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-5.4,4.4,-0.6]],"tone":"main"},{"type":"dots","points":[[3,-1],[4,-1],[3,-3],[4,-3],[3,-5],[4,-5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[5.6,-5.4,7.4,-0.6]],"tone":"main"},{"type":"dots","points":[[6,-1],[7,-1],[6,-3],[7,-3],[6,-5],[7,-5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.4,-6.4,1.4,-1.6]],"tone":"main"},{"type":"dots","points":[[0,-2],[1,-2],[0,-4],[1,-4],[0,-6],[1,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[2.6,-6.4,4.4,-1.6]],"tone":"main"},{"type":"dots","points":[[3,-2],[4,-2],[3,-4],[4,-4],[3,-6],[4,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[5.6,-6.4,7.4,-1.6]],"tone":"main"},{"type":"dots","points":[[6,-2],[7,-2],[6,-4],[7,-4],[6,-6],[7,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.6,-2.4,5.4,0.4]],"tone":"main"},{"type":"dots","points":[[2,0],[5,0],[2,-1],[5,-1],[2,-2],[5,-2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.6,-2.4,7.4,0.4]],"tone":"main"},{"type":"dots","points":[[4,0],[7,0],[4,-1],[7,-1],[4,-2],[7,-2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.6,-4.4,5.4,-1.6]],"tone":"main"},{"type":"dots","points":[[2,-2],[5,-2],[2,-3],[5,-3],[2,-4],[5,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.6,-4.4,7.4,-1.6]],"tone":"main"},{"type":"dots","points":[[4,-2],[7,-2],[4,-3],[7,-3],[4,-4],[7,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.6,-6.4,5.4,-3.6]],"tone":"main"},{"type":"dots","points":[[2,-4],[5,-4],[2,-5],[5,-5],[2,-6],[5,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.6,-6.4,7.4,-3.6]],"tone":"main"},{"type":"dots","points":[[4,-4],[7,-4],[4,-5],[7,-5],[4,-6],[7,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.6,-4.4,3.4,0.4]],"tone":"main"},{"type":"dots","points":[[2,0],[3,0],[2,-2],[3,-2],[2,-4],[3,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.6,-4.4,5.4,0.4]],"tone":"main"},{"type":"dots","points":[[4,0],[5,0],[4,-2],[5,-2],[4,-4],[5,-4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.6,-6.4,3.4,-1.6]],"tone":"main"},{"type":"dots","points":[[2,-2],[3,-2],[2,-4],[3,-4],[2,-6],[3,-6]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.6,-6.4,5.4,-1.6]],"tone":"main"},{"type":"dots","points":[[4,-2],[5,-2],[4,-4],[5,-4],[4,-6],[5,-6]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Stencil at row 0, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 9.","hi-Latn":"Stencil padded grid ki row 0, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 9 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[0,1,2,3],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main",null],[null,null],[null,null],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 3 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 9.","hi-Latn":"Stencil padded grid ki row 0, column 3 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 9 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[4,1,2,5],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[null,null],[null,null],[null,null],[null,null]],"tones":[[null,"main"],[null,null],[null,null],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 1, column 0 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 14.","hi-Latn":"Stencil padded grid ki row 1, column 0 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 14 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[6,1,2,7],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,null],[null,null],[null,null],[null,null]],"tones":[[null,null],["main",null],[null,null],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 1, column 3 of the padded grid. 0 of its 6 holes lie on the floor (value 1). The sum is 19.","hi-Latn":"Stencil padded grid ki row 1, column 3 par hai. 6 mein se 0 chhed farsh par hain (value 1). Sum 19 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[8,1,2,9],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[null,null],[null,null],[null,null]],"tones":[[null,null],[null,"main"],[null,null],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"19","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 0 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 8.","hi-Latn":"Stencil padded grid ki row 2, column 0 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 8 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[10,1,2,11],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,null],[null,null],[null,null]],"tones":[[null,null],[null,null],["main",null],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 3 of the padded grid. 0 of its 6 holes lie on the floor (value 1). The sum is 16.","hi-Latn":"Stencil padded grid ki row 2, column 3 par hai. 6 mein se 0 chhed farsh par hain (value 1). Sum 16 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[12,1,2,13],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,16],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,"main"],[null,null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"16","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 3, column 0 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 16.","hi-Latn":"Stencil padded grid ki row 3, column 0 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 16 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[14,1,2,15],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,16],[16,null],[null,null]],"tones":[[null,null],[null,null],[null,null],["main",null],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"16","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 3, column 3 of the padded grid. 0 of its 6 holes lie on the floor (value 1). The sum is 22.","hi-Latn":"Stencil padded grid ki row 3, column 3 par hai. 6 mein se 0 chhed farsh par hain (value 1). Sum 22 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[16,1,2,17],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,16],[16,22],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,"main"],[null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"22","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 4, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 13.","hi-Latn":"Stencil padded grid ki row 4, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 13 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[18,1,2,19],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,16],[16,22],[13,null]],"tones":[[null,null],[null,null],[null,null],[null,null],["main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"13","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]},{"caption":{"en":"Stencil at row 4, column 3 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 15.","hi-Latn":"Stencil padded grid ki row 4, column 3 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 15 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[20,1,2,21],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,9],[14,19],[8,16],[16,22],[13,15]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"15","tone":"main"},{"label":"Output size","value":"5 x 2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Stencil at row 0, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 8.","hi-Latn":"Stencil padded grid ki row 0, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 8 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[22,1,2,23],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 3 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 12.","hi-Latn":"Stencil padded grid ki row 0, column 3 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 12 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[24,1,2,25],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"12","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 6 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 0, column 6 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[26,1,2,27],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 1, column 0 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 14.","hi-Latn":"Stencil padded grid ki row 1, column 0 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 14 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[28,1,2,29],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 1, column 3 of the padded grid. 0 of its 6 holes lie on the floor (value 1). The sum is 24.","hi-Latn":"Stencil padded grid ki row 1, column 3 par hai. 6 mein se 0 chhed farsh par hain (value 1). Sum 24 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[30,1,2,31],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,24,null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"24","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 1, column 6 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 14.","hi-Latn":"Stencil padded grid ki row 1, column 6 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 14 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[32,1,2,33],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,24,14],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 9.","hi-Latn":"Stencil padded grid ki row 2, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 9 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[34,1,2,35],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,24,14],[9,null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 3 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 2, column 3 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[36,1,2,37],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,24,14],[9,11,null]],"tones":[[null,null,null],[null,null,null],[null,"main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 6 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 10.","hi-Latn":"Stencil padded grid ki row 2, column 6 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 10 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[38,1,2,39],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,12,11],[14,24,14],[9,11,10]],"tones":[[null,null,null],[null,null,null],[null,null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"10","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Stencil at row 0, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 9.","hi-Latn":"Stencil padded grid ki row 0, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 9 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[0,1,2,3],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 2 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 21.","hi-Latn":"Stencil padded grid ki row 0, column 2 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 21 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[40,1,2,41],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"21","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 4 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 0, column 4 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[42,1,2,43],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 0 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 8.","hi-Latn":"Stencil padded grid ki row 2, column 0 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 8 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[10,1,2,11],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 2 of the padded grid. 0 of its 6 holes lie on the floor (value 1). The sum is 22.","hi-Latn":"Stencil padded grid ki row 2, column 2 par hai. 6 mein se 0 chhed farsh par hain (value 1). Sum 22 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[44,1,2,45],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,22,null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"22","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 4 of the padded grid. 3 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 2, column 4 par hai. 6 mein se 3 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[46,1,2,47],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,22,11],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 4, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 13.","hi-Latn":"Stencil padded grid ki row 4, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 13 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[18,1,2,19],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,22,11],[13,null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"13","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 4, column 2 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 21.","hi-Latn":"Stencil padded grid ki row 4, column 2 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 21 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[48,1,2,49],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,22,11],[13,21,null]],"tones":[[null,null,null],[null,null,null],[null,"main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"21","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]},{"caption":{"en":"Stencil at row 4, column 4 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 8.","hi-Latn":"Stencil padded grid ki row 4, column 4 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 8 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[50,1,2,51],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[9,21,11],[8,22,11],[13,21,8]],"tones":[[null,null,null],[null,null,null],[null,null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Output size","value":"3 x 3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Stencil at row 0, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 8.","hi-Latn":"Stencil padded grid ki row 0, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 8 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[22,1,2,23],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 2 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 13.","hi-Latn":"Stencil padded grid ki row 0, column 2 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 13 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[52,1,2,53],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"13","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 4 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 14.","hi-Latn":"Stencil padded grid ki row 0, column 4 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 14 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[54,1,2,55],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 0, column 6 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 0, column 6 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[26,1,2,27],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,11],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 0 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 9.","hi-Latn":"Stencil padded grid ki row 2, column 0 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 9 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[34,1,2,35],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,11],[9,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 2 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 11.","hi-Latn":"Stencil padded grid ki row 2, column 2 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 11 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[56,1,2,57],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,11],[9,11,null,null]],"tones":[[null,null,null,null],[null,"main",null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 4 of the padded grid. 2 of its 6 holes lie on the floor (value 1). The sum is 14.","hi-Latn":"Stencil padded grid ki row 2, column 4 par hai. 6 mein se 2 chhed farsh par hain (value 1). Sum 14 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[58,1,2,59],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,11],[9,11,14,null]],"tones":[[null,null,null,null],[null,null,"main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]},{"caption":{"en":"Stencil at row 2, column 6 of the padded grid. 4 of its 6 holes lie on the floor (value 1). The sum is 10.","hi-Latn":"Stencil padded grid ki row 2, column 6 par hai. 6 mein se 4 chhed farsh par hain (value 1). Sum 10 hai."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[-6.6,0.6],"marks":[38,1,2,39],"xLabel":"column","yLabel":"row (downwards)","equal":true},{"type":"cells","rows":[[8,13,14,11],[9,11,14,10]],"tones":[[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"10","tone":"main"},{"label":"Output size","value":"2 x 4","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute a padded, strided, dilated convolution without looping over the positions?",
+    "back": "Pad once. Weight (i, j) always touches the slice that starts at row i·dh, column j·dw, with steps sh and sw. Add weight times slice for every weight, cut to the output size."
+  },
+  "related": [
+    "ml-stamp-slides-over-form",
+    "ml-layer-size-and-weights",
+    "ml-colour-photo-many-filters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Door door chhed wali rangoli stencil",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `H W kh kw sh sw ph pw dh dw fill` se shuru hota hai: grid aur weights ke size, phir stride, pad aur dilation, phir farsh ka number. Phir `H` lines mein grid ke `W` numbers aur `kh` lines mein `kw` weights aate hain.",
+      "output_format": "Har case ke liye ek line mein output ki rows aur columns ki ginti, phir uski rows.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 300, the sum of H · W over all cases ≤ 90000`\n- `1 ≤ kh, kw ≤ 40`\n- `1 ≤ sh, sw, dh, dw ≤ 20`\n- `0 ≤ ph, pw ≤ 20`\n- `-99 ≤ grid number, fill ≤ 99`\n- `-9 ≤ weight ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Stencil kam se kam ek baar hamesha aati hai, isliye output kabhi khaali nahi hota.",
+        "floating": "Saare jawab poore numbers hain; tulna 0.000001 ki chhoot ke saath hoti hai."
+      },
+      "hints": [
+        "Pehle border banao. Padded grid ban jaaye to padding ka kaam khatam, sirf stride aur dilation bachte hain.",
+        "Sirf ek chhed ko stencil ki saari positions par dekho. Wo kin dots ko chhoota hai? Wo ek seedha chhota grid banate hain.",
+        "Chhed positions se bahut kam hain. Chhedon par loop chalao, har ek ke dots ko start aur step wale ek slice ki tarah lo, aur weight guna slice jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har position aur har chhed par jao; grid se bahar wala chhed farsh ka number padhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar pad karo, phir har weight ke liye padded grid ke ek step wale slice ka guna jodo; Python ka loop sirf weights par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Upar aur neeche 1 ki ek ek row judti hai. Pehli position farsh se 1 aur 1 padhti hai aur neeche 3: 1 · 1 + 2 · 1 - 3 = 0. Doosri position 2 columns daayein se shuru hoti hai: 1 + 2 - 5 = -2."
+            },
+            {
+              "explanation": "Farsh 7 ke dono taraf ek 2 jodta hai, aur stencil bas ek baar aati hai: 2 + 7 + 2 = 11."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "5 by 6 rangoli dots ka grid, jiske chaaron taraf farsh ke dots ka ek ghera hai. Ek box dikhata hai ki stencil kahan hai aur uske chhed kin dots ko chhoote hain, aur output table bharti jaati hai. Choices rows aur columns ka stride aur dilation badalti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Pad, stride aur dilation wala convolution positions par loop chalaye bina kaise nikaalte hain?",
+        "back": "Ek baar pad karo. Weight (i, j) hamesha wo slice chhoota hai jo row i·dh, column j·dw se shuru hota hai, steps sh aur sw ke saath. Har weight ke liye weight guna slice jodo, output ke size tak kaatkar."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blame-the-brightest-tile",
+  "version": 1,
+  "title": "Only the brightest diya answers back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pooling",
+      "backpropagation"
+    ],
+    "patterns": [
+      "max-pooling",
+      "gradient-routing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of max pooling and its backward pass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `C H W k s`. Then come `C · H` lines of `W` whole numbers: `x`, channel by channel, row by row. Then come `C · Ho` lines of `Wo` whole numbers: `g`, in the same order.",
+  "output_format": "For every case first the rows of `out`, then the rows of `dx`, channel by channel, each number with 3 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, H, W`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `1 ≤ k ≤ min(H, W, 32)`\n- `1 ≤ s ≤ 32`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of C * H * W over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every photo holds at least one window.",
+    "ties": "The first largest pixel in row order is the one that was kept.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-delivery-wins.py"
+      },
+      "expect": "WA",
+      "why": "Assigns the numbers to the remembered places, so a pixel kept by several windows gets only the last number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later pixel with the same value take the place, so a tie goes to the last one in row order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-equal-pixel-paid.py"
+      },
+      "expect": "WA",
+      "why": "Compares each pixel with the largest value, so on a tie every equal pixel gets the whole number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 4 2 1\n5 1 1 2\n3 9 9 0\n4 2 9 7\n1 2 3\n4 5 6\n",
+          "expected": "9.000 9.000 9.000\n9.000 9.000 9.000\n0.000 0.000 0.000 0.000\n0.000 12.000 9.000 0.000\n0.000 0.000 0.000 0.000\n",
+          "explanation": "Four windows keep the 9 in row 1, column 1, the first in row order: 1 + 2 + 4 + 5 = 12. The two windows on the right keep the 9 beside it: 3 + 6 = 9."
+        },
+        {
+          "input": "1\n2 2 5 2 2\n1 8 0 0 50\n8 2 0 0 60\n-5 -2 -7 -7 3\n-3 -9 -8 -7 4\n10 -4\n7 2\n",
+          "expected": "8.000 0.000\n-2.000 -7.000\n0.000 10.000 -4.000 0.000 0.000\n0.000 0.000 0.000 0.000 0.000\n0.000 7.000 2.000 0.000 0.000\n0.000 0.000 0.000 0.000 0.000\n",
+          "explanation": "The last column is in no window, so it gets 0 although it is the brightest. In channel 1 all values are below zero and the largest is still kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n-7\n5\n",
+          "note": "one pixel"
+        },
+        {
+          "input": "1\n1 2 2 2 3\n1 2\n4 3\n-6\n",
+          "note": "one window as large as the photo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 3 2 1\n-999 -999 -999\n-999 999 -999\n-999 -999 -999\n999 999\n999 999\n",
+          "note": "largest values, all windows on one pixel"
+        },
+        {
+          "input": "1\n1 32 33 32 32\n0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2\n7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9\n14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16\n21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23\n28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30\n35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37\n42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44\n49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1\n6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8\n13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15\n20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22\n27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29\n34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36\n41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43\n48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0\n5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7\n12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14\n19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21\n26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28\n33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35\n40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42\n47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49\n4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6\n11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13\n18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20\n25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27\n32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34\n39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41\n46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48\n3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12 23 34 45 6 17 28 39 0 11 22 33 44 5\n10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 8 19 30 41 2 13 24 35 46 7 18 29 40 1 12\n17 28 39 0 11 22 33 44 5 16 27 38 49 10 21 32 43 4 15 26 37 48 9 20 31 42 3 14 25 36 47 999 19\n-999\n",
+          "note": "largest window and step on a thin photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1 1\n1 2 3\n4 5 6\n-1 -2 -3\n-4 -5 -6\n1 0 2\n0 3 0\n4 0 5\n0 6 0\n",
+          "note": "a window of one pixel: g goes straight through"
+        },
+        {
+          "input": "1\n1 5 7 2 3\n9 1 8 1 2 7 7\n2 3 8 6 6 1 7\n9 9 9 9 9 9 9\n1 2 8 3 4 5 0\n2 1 8 4 3 5 0\n1 2\n3 4\n",
+          "note": "steps longer than the window leave gaps"
+        },
+        {
+          "input": "1\n1 3 4 2 1\n4 4 4 4\n4 4 4 4\n4 4 4 4\n1 10 100\n2 20 200\n",
+          "note": "all pixels equal"
+        },
+        {
+          "input": "1\n1 2 3 2 1\n0 5 1\n5 0 5\n3 8\n",
+          "note": "equal pixels: right of the first row against left of the second"
+        },
+        {
+          "input": "1\n1 2 4 2 1\n0 6 0 0\n0 0 6 0\n5 -5 8\n",
+          "note": "deliveries that cancel to zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          "below"
+        ],
+        [
+          14,
+          30,
+          8,
+          "gaps"
+        ],
+        [
+          15,
+          40,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          14,
+          "flat"
+        ],
+        [
+          32,
+          60,
+          14,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nudge one pixel of a window that is not the largest. Does the kept value move at all?",
+    "So a window needs to remember only one thing: where its winner sits in the photo. The way back is then a delivery to those places.",
+    "Two windows that overlap can deliver to the same place. Collect with a sum; a plain assignment to a list of places keeps only the last delivery."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C · Ho · Wo · k^2)",
+      "space": "O(C · H · W)",
+      "summary": "Walk over every window, read its pixels in row order, keep the first largest one and add the window's number at that pixel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C · Ho · Wo · k^2)",
+      "space": "O(C · H · W)",
+      "summary": "Compare all windows at once, one window position (a, b) after another in row order, keeping each window's largest value and its place; then add every number of g at its remembered place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A photo of 5 rows and 6 columns on the left with a moving window, and the blame that each pixel has collected on the right. In every step the window's largest pixel gets the window's number.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stride","kind":"choice","label":{"en":"Step of the window","hi-Latn":"Window ka kadam"},"values":["1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The window keeps 7 (row 0, column 1) and sends its 2 there: 0 + 2 = 2.","hi-Latn":"Window 7 rakhti hai (row 0, column 1) aur apna 2 wahin bhejti hai: 0 + 2 = 2."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[["second","main","second",null,null,null],["second","second","second",null,null,null],["second","second","second",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"7","tone":"main"},{"label":"Sent back","value":"2","tone":"main"},{"label":"Pixels with blame","value":"1","tone":"good"}]},{"caption":{"en":"The window keeps 8 (row 1, column 3) and sends its 1 there: 0 + 1 = 1.","hi-Latn":"Window 8 rakhti hai (row 1, column 3) aur apna 1 wahin bhejti hai: 0 + 1 = 1."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,"second","second","second",null,null],[null,"second","second","main",null,null],[null,"second","second","second",null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,1,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"8","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"2","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 3 there: 0 + 3 = 3.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 3 wahin bhejti hai: 0 + 3 = 3."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,"second","second","second",null],[null,null,"second","second","second",null],[null,null,"second","second","main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,1,0,0],[0,0,0,0,3,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"3","tone":"main"},{"label":"Pixels with blame","value":"3","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 1 there: 3 + 1 = 4.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 1 wahin bhejti hai: 3 + 1 = 4."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,"second","second","second"],[null,null,null,"second","second","second"],[null,null,null,"second","main","second"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,1,0,0],[0,0,0,0,4,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"3","tone":"good"}]},{"caption":{"en":"The window keeps 6 (row 3, column 0) and sends its 1 there: 0 + 1 = 1.","hi-Latn":"Window 6 rakhti hai (row 3, column 0) aur apna 1 wahin bhejti hai: 0 + 1 = 1."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],["second","second","second",null,null,null],["second","second","second",null,null,null],["main","second","second",null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,1,0,0],[0,0,0,0,4,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","good","mute"],["main","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"6","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"4","tone":"good"}]},{"caption":{"en":"The window keeps 8 (row 1, column 3) and sends its 4 there: 1 + 4 = 5.","hi-Latn":"Window 8 rakhti hai (row 1, column 3) aur apna 4 wahin bhejti hai: 1 + 4 = 5."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,"second","second","main",null,null],[null,"second","second","second",null,null],[null,"second","second","second",null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,0,0,4,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","good","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"8","tone":"main"},{"label":"Sent back","value":"4","tone":"main"},{"label":"Pixels with blame","value":"4","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 2 there: 4 + 2 = 6.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 2 wahin bhejti hai: 4 + 2 = 6."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,"second","second","second",null],[null,null,"second","second","main",null],[null,null,"second","second","second",null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,0,0,6,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","main","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"2","tone":"main"},{"label":"Pixels with blame","value":"4","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 5 there: 6 + 5 = 11.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 5 wahin bhejti hai: 6 + 5 = 11."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,"second","second","second"],[null,null,null,"second","main","second"],[null,null,null,"second","second","second"],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,0,0,11,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","main","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"5","tone":"main"},{"label":"Pixels with blame","value":"4","tone":"good"}]},{"caption":{"en":"The window keeps 6 (row 3, column 0) and sends its 3 there: 1 + 3 = 4.","hi-Latn":"Window 6 rakhti hai (row 3, column 0) aur apna 3 wahin bhejti hai: 1 + 3 = 4."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second",null,null,null],["main","second","second",null,null,null],["second","second","second",null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,0,0,11,0],[4,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","mute","mute","good","mute"],["main","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"6","tone":"main"},{"label":"Sent back","value":"3","tone":"main"},{"label":"Pixels with blame","value":"4","tone":"good"}]},{"caption":{"en":"The window keeps 5 (row 2, column 2) and sends its 1 there: 0 + 1 = 1.","hi-Latn":"Window 5 rakhti hai (row 2, column 2) aur apna 1 wahin bhejti hai: 0 + 1 = 1."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,"second","main","second",null,null],[null,"second","second","second",null,null],[null,"second","second","second",null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,1,0,11,0],[4,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","main","mute","good","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"5","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"5","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 2 there: 11 + 2 = 13.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 2 wahin bhejti hai: 11 + 2 = 13."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"second","second","main",null],[null,null,"second","second","second",null],[null,null,"second","second","second",null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,1,0,13,0],[4,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","good","mute","main","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"2","tone":"main"},{"label":"Pixels with blame","value":"5","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 1 there: 13 + 1 = 14.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 1 wahin bhejti hai: 13 + 1 = 14."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"second","main","second"],[null,null,null,"second","second","second"],[null,null,null,"second","second","second"]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,5,0,0],[0,0,1,0,14,0],[4,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","good","mute","mute"],["mute","mute","good","mute","main","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"The window keeps 7 (row 0, column 1) and sends its 2 there: 0 + 2 = 2.","hi-Latn":"Window 7 rakhti hai (row 0, column 1) aur apna 2 wahin bhejti hai: 0 + 2 = 2."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[["second","main","second",null,null,null],["second","second","second",null,null,null],["second","second","second",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","main","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"7","tone":"main"},{"label":"Sent back","value":"2","tone":"main"},{"label":"Pixels with blame","value":"1","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 1 there: 0 + 1 = 1.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 1 wahin bhejti hai: 0 + 1 = 1."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,"second","second","second",null],[null,null,"second","second","second",null],[null,null,"second","second","main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,1,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"2","tone":"good"}]},{"caption":{"en":"The window keeps 6 (row 3, column 0) and sends its 1 there: 0 + 1 = 1.","hi-Latn":"Window 6 rakhti hai (row 3, column 0) aur apna 1 wahin bhejti hai: 0 + 1 = 1."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second",null,null,null],["main","second","second",null,null,null],["second","second","second",null,null,null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,1,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","good","mute"],["main","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"6","tone":"main"},{"label":"Sent back","value":"1","tone":"main"},{"label":"Pixels with blame","value":"3","tone":"good"}]},{"caption":{"en":"The window keeps 9 (row 2, column 4) and sends its 4 there: 1 + 4 = 5.","hi-Latn":"Window 9 rakhti hai (row 2, column 4) aur apna 4 wahin bhejti hai: 1 + 4 = 5."},"panels":[{"type":"cells","rows":[[2,7,1,0,3,3],[4,1,5,8,2,6],[0,3,5,1,9,2],[6,2,0,4,4,1],[1,5,3,2,0,7]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"second","second","main",null],[null,null,"second","second","second",null],[null,null,"second","second","second",null]],"title":{"en":"Photo and window","hi-Latn":"Photo aur window"}},{"type":"cells","rows":[[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,5,0],[1,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[["mute","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","mute"],["good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Collected blame","hi-Latn":"Jama hissa"}}],"readouts":[{"label":"Kept","value":"9","tone":"main"},{"label":"Sent back","value":"4","tone":"main"},{"label":"Pixels with blame","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In max pooling, where does the gradient of one window go?",
+    "back": "Whole, to the one pixel that was kept. Overlapping windows add up at the same pixel; pixels that never win, or are in no window, get 0."
+  },
+  "related": [
+    "ml-blame-shared-by-average",
+    "ml-put-the-peaks-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab sirf sabse chamakta diya dega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `C H W k s` line se shuru hota hai. Phir `C · H` lines, har ek mein `W` whole numbers: `x`, channel by channel, row by row. Phir `C · Ho` lines, har ek mein `Wo` whole numbers: `g`, usi order mein.",
+      "output_format": "Har case ke liye pehle `out` ki rows, phir `dx` ki rows, channel by channel, har number 3 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, H, W`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `1 ≤ k ≤ min(H, W, 32)`\n- `1 ≤ s ≤ 32`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har photo mein kam se kam ek window aati hai.",
+        "ties": "Row order mein pehla sabse bada pixel hi rakha gaya hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Window ke kisi aise pixel ko thoda hilao jo sabse bada nahi hai. Kya rakhi hui value hilti bhi hai?",
+        "Isliye window ko sirf ek baat yaad rakhni hai: uska winner photo mein kahan baitha hai. Wapasi ka raasta un jagahon par delivery hai.",
+        "Do windows jo ek doosre par chadhti hain, ek hi jagah delivery kar sakti hain. Sum se jodo; jagahon ki list par seedha assignment sirf aakhri delivery rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window par jao, uske pixels row order mein padho, pehla sabse bada rakho aur window ka number usi pixel par jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari windows ko ek saath dekho, window ki jagah (a, b) ko row order mein ek ek karke, har window ki sabse badi value aur uski jagah rakhte hue; phir g ka har number yaad rakhi jagah par jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar windows row 1, column 1 wala 9 rakhti hain, jo row order mein pehla hai: 1 + 2 + 4 + 5 = 12. Daayein ki do windows uske bagal wala 9 rakhti hain: 3 + 6 = 9."
+            },
+            {
+              "explanation": "Aakhri column kisi window mein nahi hai, isliye sabse chamakta hone par bhi use 0 milta hai. Channel 1 mein saari values zero se kam hain, phir bhi sabse badi hi rakhi jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein 5 rows aur 6 columns ki photo jis par window chalti hai, aur daayein har pixel ka ab tak ka jama hissa. Har step mein window ke sabse bade pixel ko window ka number milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Max pooling mein ek window ka gradient kahan jaata hai?",
+        "back": "Poora, usi ek pixel ko jo rakha gaya. Ek doosre par chadhi windows usi pixel par judti hain; jo pixel kabhi nahi jeeta ya kisi window mein nahi hai, use 0 milta hai."
+      }
+    }
+  }
+}

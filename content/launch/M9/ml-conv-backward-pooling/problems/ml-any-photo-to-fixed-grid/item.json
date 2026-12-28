@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-any-photo-to-fixed-grid",
+  "version": 1,
+  "title": "Same grid from every phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pooling",
+      "backpropagation"
+    ],
+    "patterns": [
+      "adaptive-pooling",
+      "matrix-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of adaptive average pooling and its backward pass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `C H W a b`. Then come `C · H` lines of `W` whole numbers: `x`, channel by channel, row by row. Then come `C · a` lines of `b` whole numbers: `g`, in the same order.",
+  "output_format": "For every case first the rows of `out`, then the rows of `dx`, channel by channel, each number with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W, a, b ≤ 500`\n- `the sum of C · H · W over all cases ≤ 25000`\n- `the sum of C · a · b over all cases ≤ 25000`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of C * H * W over all cases is at most 25000"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of C * a * b over all cases is at most 25000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every box holds at least one pixel, also when the grid is larger than the photo.",
+    "floating": "Numbers are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-boxes-never-share.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the end of a box down like its start, so neighbours never share a pixel and a box can be too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-fixed-window.py"
+      },
+      "expect": "WA",
+      "why": "Uses one window size and one step for all boxes, which is right only when the sizes divide evenly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-pixels-overwritten.py"
+      },
+      "expect": "WA",
+      "why": "Writes each box's share into dx instead of adding it, so a shared pixel keeps only the last box's share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 4 2 2\n1 3 5 7\n2 2 0 4\n6 10 8 8\n4 8\n12 -4\n",
+          "expected": "2.000000 4.000000\n5.000000 5.000000\n1.000000 1.000000 2.000000 2.000000\n4.000000 4.000000 1.000000 1.000000\n3.000000 3.000000 -1.000000 -1.000000\n",
+          "explanation": "Box row 0 covers rows 0 and 1, box row 1 covers rows 1 and 2. Row 1 is in both, so on the left it gets 4 / 4 + 12 / 4 = 4."
+        },
+        {
+          "input": "2\n2 1 3 1 1\n3 6 9\n-1 0 4\n6\n-9\n1 1 2 1 3\n10 20\n1 2 3\n",
+          "expected": "6.000000\n1.000000\n2.000000 2.000000 2.000000\n-3.000000 -3.000000 -3.000000\n10.000000 15.000000 20.000000\n2.000000 4.000000\n",
+          "explanation": "With one box the average is over the whole photo. In case 2 the grid is wider than the photo: the middle box covers both pixels, so they get 1 + 1 and 3 + 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n-7\n5\n",
+          "note": "one pixel, one box"
+        },
+        {
+          "input": "1\n1 1 1 2 3\n9\n1 2 3\n4 5 6\n",
+          "note": "one pixel seen by six boxes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 3 2 3\n999 -999 5\n0 1 2\n-999 999 1\n2 3 4\n",
+          "note": "a grid of the photo's size changes nothing"
+        },
+        {
+          "input": "1\n2 1 1 1 40\n-999\n999\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 -999\n",
+          "note": "many boxes over one pixel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 2 3 2\n1 2\n3 4\n5 6\n7 8\n9 10\n6 12\n18 -6\n30 3\n",
+          "note": "uneven rows, even columns"
+        },
+        {
+          "input": "1\n1 2 7 2 3\n1 2 3 4 5 6 7\n7 0 7 0 7 0 7\n3 9 27\n-3 6 12\n",
+          "note": "even rows, uneven columns"
+        },
+        {
+          "input": "1\n3 2 3 1 1\n1 2 3\n4 5 6\n0 0 0\n0 0 6\n-9 -9 -9\n-9 -9 -9\n60\n6\n-12\n",
+          "note": "the whole photo, not square, three channels"
+        },
+        {
+          "input": "1\n1 4 5 3 4\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n4 8 -4 12\n1 2 3 4\n40 20 8 4\n",
+          "note": "the grid is one pixel smaller than the photo"
+        },
+        {
+          "input": "1\n1 4 2 2 5\n10 20\n30 40\n50 60\n70 80\n4 8 12 16 20\n-4 -8 -2 6 2\n",
+          "note": "fewer rows and more columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          6,
+          "up"
+        ],
+        [
+          14,
+          30,
+          8,
+          "near"
+        ],
+        [
+          15,
+          40,
+          5,
+          "even"
+        ],
+        [
+          16,
+          40,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          "near"
+        ],
+        [
+          32,
+          60,
+          14,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the row ranges for `H = 5` and `a = 3`. Which photo rows are in two boxes, and do all boxes have the same height?",
+    "The boxes differ in size, so each one has its own divisor. On the way back a pixel in two boxes takes a share from both.",
+    "The average over a box is an average over its rows and then over its columns. So a small table \"box row by photo row\" and one \"box column by photo column\" describe the whole layer, forward and backward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C · (H + a) · (W + b))",
+      "space": "O(C · H · W)",
+      "summary": "For each box walk over its pixels, take the average, and add the box's number divided by its pixel count to each of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C · a · H · (W + b))",
+      "space": "O(a · H + b · W + C · H · W)",
+      "summary": "Build one table of row weights and one of column weights, each row of a table adding up to 1; the forward pass multiplies x by both tables and the backward pass multiplies g by both tables turned over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of pixels with the boxes drawn above it as stripes, and bars for the blame each pixel collects when every box sends back 1. Moving the slider changes the number of boxes: they overlap when the length does not divide evenly.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"length","kind":"choice","label":{"en":"Pixels","hi-Latn":"Pixels"},"values":["7","10"],"start":0},{"id":"boxes","kind":"slider","label":{"en":"Boxes","hi-Latn":"Boxes"},"values":["1","2","3","4","5","6","7","8","9","10"],"start":2}],"marks":[{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[0.06,1.1,6.94,1.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[2,0,3,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[3,0,4,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,3.94,1.9],[3.06,2.1,6.94,2.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[3,0,4,0.8],[5,0,6,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[2,0,3,0.8],[4,0,5,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,2.94,1.9],[2.06,2.1,4.94,2.9],[4.06,3.1,6.94,3.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[2,0,3,0.8],[4,0,5,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[3,0,4,0.8],[5,0,6,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,3.94,2.9],[3.06,3.1,5.94,3.9],[5.06,4.1,6.94,4.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[3,0,4,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[2,0,3,0.8],[4,0,5,0.8],[5,0,6,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,2.94,2.9],[2.06,3.1,4.94,3.9],[4.06,4.1,5.94,4.9],[5.06,5.1,6.94,5.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[6,0,7,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,2.94,2.9],[2.06,3.1,3.94,3.9],[3.06,4.1,4.94,4.9],[4.06,5.1,5.94,5.9],[5.06,6.1,6.94,6.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,0.94,1.9],[1.06,2.1,1.94,2.9],[2.06,3.1,2.94,3.9],[3.06,4.1,3.94,4.9],[4.06,5.1,4.94,5.9],[5.06,6.1,5.94,6.9],[6.06,7.1,6.94,7.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,0.94,1.9],[0.06,2.1,1.94,2.9],[1.06,3.1,2.94,3.9],[2.06,4.1,3.94,4.9],[3.06,5.1,4.94,5.9],[4.06,6.1,5.94,6.9],[5.06,7.1,6.94,7.9],[6.06,8.1,6.94,8.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,0.94,1.9],[0.06,2.1,1.94,2.9],[1.06,3.1,2.94,3.9],[2.06,4.1,3.94,4.9],[3.06,5.1,3.94,5.9],[3.06,6.1,4.94,6.9],[4.06,7.1,5.94,7.9],[5.06,8.1,6.94,8.9],[6.06,9.1,6.94,9.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,0.94,1.9],[0.06,2.1,1.94,2.9],[1.06,3.1,2.94,3.9],[2.06,4.1,2.94,4.9],[2.06,5.1,3.94,5.9],[3.06,6.1,4.94,6.9],[4.06,7.1,4.94,7.9],[4.06,8.1,5.94,8.9],[5.06,9.1,6.94,9.9],[6.06,10.1,6.94,10.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8],[7,0,8,0.8],[8,0,9,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[0.06,1.1,9.94,1.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,4.94,1.9],[5.06,2.1,9.94,2.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[2,0,3,0.8],[4,0,5,0.8],[5,0,6,0.8],[7,0,8,0.8],[8,0,9,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[3,0,4,0.8],[6,0,7,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,3.94,1.9],[3.06,2.1,6.94,2.9],[6.06,3.1,9.94,3.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[1,0,2,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8],[8,0,9,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[2,0,3,0.8],[7,0,8,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,2.94,1.9],[2.06,2.1,4.94,2.9],[5.06,3.1,7.94,3.9],[7.06,4.1,9.94,4.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[2.06,2.1,3.94,2.9],[4.06,3.1,5.94,3.9],[6.06,4.1,7.94,4.9],[8.06,5.1,9.94,5.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[2,0,3,0.8],[4,0,5,0.8],[5,0,6,0.8],[7,0,8,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[3,0,4,0.8],[6,0,7,0.8],[8,0,9,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,3.94,2.9],[3.06,3.1,4.94,3.9],[5.06,4.1,6.94,4.9],[6.06,5.1,8.94,5.9],[8.06,6.1,9.94,6.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[3,0,4,0.8],[6,0,7,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[2,0,3,0.8],[4,0,5,0.8],[5,0,6,0.8],[7,0,8,0.8],[8,0,9,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,2.94,2.9],[2.06,3.1,4.94,3.9],[4.06,4.1,5.94,4.9],[5.06,5.1,7.94,5.9],[7.06,6.1,8.94,6.9],[8.06,7.1,9.94,7.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[4,0,5,0.8],[5,0,6,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[6,0,7,0.8],[7,0,8,0.8],[8,0,9,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,2.94,2.9],[2.06,3.1,3.94,3.9],[3.06,4.1,4.94,4.9],[5.06,5.1,6.94,5.9],[6.06,6.1,7.94,6.9],[7.06,7.1,8.94,7.9],[8.06,8.1,9.94,8.9]],"tone":"main"},{"type":"rects","boxes":[[0,0,1,0.8],[9,0,10,0.8]],"tone":"mute"},{"type":"rects","boxes":[[1,0,2,0.8],[2,0,3,0.8],[3,0,4,0.8],[4,0,5,0.8],[5,0,6,0.8],[6,0,7,0.8],[7,0,8,0.8],[8,0,9,0.8]],"tone":"second"},{"type":"rects","boxes":[[0.06,1.1,1.94,1.9],[1.06,2.1,2.94,2.9],[2.06,3.1,3.94,3.9],[3.06,4.1,4.94,4.9],[4.06,5.1,5.94,5.9],[5.06,6.1,6.94,6.9],[6.06,7.1,7.94,7.9],[7.06,8.1,8.94,8.9],[8.06,9.1,9.94,9.9]],"tone":"main"},{"type":"rects","boxes":[[0.06,1.1,0.94,1.9],[1.06,2.1,1.94,2.9],[2.06,3.1,2.94,3.9],[3.06,4.1,3.94,4.9],[4.06,5.1,4.94,5.9],[5.06,6.1,5.94,6.9],[6.06,7.1,6.94,7.9],[7.06,8.1,7.94,8.9],[8.06,9.1,8.94,9.9],[9.06,10.1,9.94,10.9]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"7 pixels in 1 box: each covers 7. Pixels in more than one box: 0.","hi-Latn":"7 pixels, 1 box: har ek mein 7 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,7],"y":[0,2],"marks":[0,1],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.1429,0.1429,0.1429,0.1429,0.1429,0.1429,0.1429],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"1","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 2 boxes: each covers 4. Pixels in more than one box: 1.","hi-Latn":"7 pixels, 2 box: har ek mein 4 pixel. Ek se zyada box wale pixels: 1."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[2,3,4],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.25,0.25,0.25,0.5,0.25,0.25,0.25],"range":[0,1.05],"tones":["mute","mute","mute","second","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"2","tone":"main"},{"label":"Shared pixels","value":"1","tone":"second"},{"label":"Total blame","value":"2.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 3 boxes: each covers 3. Pixels in more than one box: 2.","hi-Latn":"7 pixels, 3 box: har ek mein 3 pixel. Ek se zyada box wale pixels: 2."},"panels":[{"type":"plot","x":[0,7],"y":[0,4],"marks":[5,6,7],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.3333,0.3333,0.6667,0.3333,0.6667,0.3333,0.3333],"range":[0,1.05],"tones":["mute","mute","second","mute","second","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"3","tone":"main"},{"label":"Shared pixels","value":"2","tone":"second"},{"label":"Total blame","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 4 boxes: each covers 2 or 3. Pixels in more than one box: 3.","hi-Latn":"7 pixels, 4 box: har ek mein 2 ya 3 pixel. Ek se zyada box wale pixels: 3."},"panels":[{"type":"plot","x":[0,7],"y":[0,5],"marks":[8,9,10],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.5,0.8333,0.3333,0.6667,0.3333,0.8333,0.5],"range":[0,1.05],"tones":["mute","second","mute","second","mute","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"4","tone":"main"},{"label":"Shared pixels","value":"3","tone":"second"},{"label":"Total blame","value":"4.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 5 boxes: each covers 2 or 3. Pixels in more than one box: 4.","hi-Latn":"7 pixels, 5 box: har ek mein 2 ya 3 pixel. Ek se zyada box wale pixels: 4."},"panels":[{"type":"plot","x":[0,7],"y":[0,6],"marks":[11,12,13],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.5,1,0.8333,0.3333,0.8333,1,0.5],"range":[0,1.05],"tones":["mute","second","second","mute","second","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"5","tone":"main"},{"label":"Shared pixels","value":"4","tone":"second"},{"label":"Total blame","value":"5.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 6 boxes: each covers 2. Pixels in more than one box: 5.","hi-Latn":"7 pixels, 6 box: har ek mein 2 pixel. Ek se zyada box wale pixels: 5."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[14,15,16],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.5,1,1,1,1,1,0.5],"range":[0,1.05],"tones":["mute","second","second","second","second","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"6","tone":"main"},{"label":"Shared pixels","value":"5","tone":"second"},{"label":"Total blame","value":"6.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 7 boxes: each covers 1. Pixels in more than one box: 0.","hi-Latn":"7 pixels, 7 box: har ek mein 1 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,7],"y":[0,8],"marks":[0,17],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1,1,1,1,1,1,1],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"7","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"7.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 8 boxes: each covers 1 or 2. Pixels in more than one box: 7.","hi-Latn":"7 pixels, 8 box: har ek mein 1 ya 2 pixel. Ek se zyada box wale pixels: 7."},"panels":[{"type":"plot","x":[0,7],"y":[0,9],"marks":[18,19],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.5,1,1,1,1,1,1.5],"range":[0,1.575],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"8","tone":"main"},{"label":"Shared pixels","value":"7","tone":"second"},{"label":"Total blame","value":"8.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 9 boxes: each covers 1 or 2. Pixels in more than one box: 7.","hi-Latn":"7 pixels, 9 box: har ek mein 1 ya 2 pixel. Ek se zyada box wale pixels: 7."},"panels":[{"type":"plot","x":[0,7],"y":[0,10],"marks":[18,20],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.5,1,1,2,1,1,1.5],"range":[0,2.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"9","tone":"main"},{"label":"Shared pixels","value":"7","tone":"second"},{"label":"Total blame","value":"9.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"7 pixels in 10 boxes: each covers 1 or 2. Pixels in more than one box: 7.","hi-Latn":"7 pixels, 10 box: har ek mein 1 ya 2 pixel. Ek se zyada box wale pixels: 7."},"panels":[{"type":"plot","x":[0,7],"y":[0,11],"marks":[18,21],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[1.5,1,2,1,2,1,1.5],"range":[0,2.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"10","tone":"main"},{"label":"Shared pixels","value":"7","tone":"second"},{"label":"Total blame","value":"10.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 1 box: each covers 10. Pixels in more than one box: 0.","hi-Latn":"10 pixels, 1 box: har ek mein 10 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,10],"y":[0,2],"marks":[22,23],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"1","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 2 boxes: each covers 5. Pixels in more than one box: 0.","hi-Latn":"10 pixels, 2 box: har ek mein 5 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,10],"y":[0,3],"marks":[22,24],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"2","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"2.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 3 boxes: each covers 4. Pixels in more than one box: 2.","hi-Latn":"10 pixels, 3 box: har ek mein 4 pixel. Ek se zyada box wale pixels: 2."},"panels":[{"type":"plot","x":[0,10],"y":[0,4],"marks":[25,26,27],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.25,0.25,0.25,0.5,0.25,0.25,0.5,0.25,0.25,0.25],"range":[0,1.05],"tones":["mute","mute","mute","second","mute","mute","second","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"3","tone":"main"},{"label":"Shared pixels","value":"2","tone":"second"},{"label":"Total blame","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 4 boxes: each covers 3. Pixels in more than one box: 2.","hi-Latn":"10 pixels, 4 box: har ek mein 3 pixel. Ek se zyada box wale pixels: 2."},"panels":[{"type":"plot","x":[0,10],"y":[0,5],"marks":[28,29,30],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.3333,0.3333,0.6667,0.3333,0.3333,0.3333,0.3333,0.6667,0.3333,0.3333],"range":[0,1.05],"tones":["mute","mute","second","mute","mute","mute","mute","second","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"4","tone":"main"},{"label":"Shared pixels","value":"2","tone":"second"},{"label":"Total blame","value":"4.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 5 boxes: each covers 2. Pixels in more than one box: 0.","hi-Latn":"10 pixels, 5 box: har ek mein 2 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,10],"y":[0,6],"marks":[22,31],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"5","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"5.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 6 boxes: each covers 2 or 3. Pixels in more than one box: 4.","hi-Latn":"10 pixels, 6 box: har ek mein 2 ya 3 pixel. Ek se zyada box wale pixels: 4."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[32,33,34],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.5,0.8333,0.3333,0.8333,0.5,0.5,0.8333,0.3333,0.8333,0.5],"range":[0,1.05],"tones":["mute","second","mute","second","mute","mute","second","mute","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"6","tone":"main"},{"label":"Shared pixels","value":"4","tone":"second"},{"label":"Total blame","value":"6.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 7 boxes: each covers 2 or 3. Pixels in more than one box: 6.","hi-Latn":"10 pixels, 7 box: har ek mein 2 ya 3 pixel. Ek se zyada box wale pixels: 6."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[35,36,37],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.5,1,0.8333,0.3333,0.8333,0.8333,0.3333,0.8333,1,0.5],"range":[0,1.05],"tones":["mute","second","second","mute","second","second","mute","second","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"7","tone":"main"},{"label":"Shared pixels","value":"6","tone":"second"},{"label":"Total blame","value":"7.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 8 boxes: each covers 2. Pixels in more than one box: 6.","hi-Latn":"10 pixels, 8 box: har ek mein 2 pixel. Ek se zyada box wale pixels: 6."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[38,39,40],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.5,1,1,1,0.5,0.5,1,1,1,0.5],"range":[0,1.05],"tones":["mute","second","second","second","mute","mute","second","second","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"8","tone":"main"},{"label":"Shared pixels","value":"6","tone":"second"},{"label":"Total blame","value":"8.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 9 boxes: each covers 2. Pixels in more than one box: 8.","hi-Latn":"10 pixels, 9 box: har ek mein 2 pixel. Ek se zyada box wale pixels: 8."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[41,42,43],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0.5,1,1,1,1,1,1,1,1,0.5],"range":[0,1.05],"tones":["mute","second","second","second","second","second","second","second","second","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"9","tone":"main"},{"label":"Shared pixels","value":"8","tone":"second"},{"label":"Total blame","value":"9.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"10 pixels in 10 boxes: each covers 1. Pixels in more than one box: 0.","hi-Latn":"10 pixels, 10 box: har ek mein 1 pixel. Ek se zyada box wale pixels: 0."},"panels":[{"type":"plot","x":[0,10],"y":[0,11],"marks":[22,44],"xLabel":"place on the strip","yLabel":"box","title":{"en":"Boxes over the strip","hi-Latn":"Patti par boxes"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[1,1,1,1,1,1,1,1,1,1],"range":[0,1.05],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Blame of each pixel","hi-Latn":"Har pixel ka hissa"}}],"readouts":[{"label":"Boxes","value":"10","tone":"main"},{"label":"Shared pixels","value":"0","tone":"second"},{"label":"Total blame","value":"10.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which pixels does box i cover when a length H is cut into a boxes, and what does that mean for the gradient?",
+    "back": "From floor(iH / a) up to ceil((i + 1)H / a). Boxes can differ in size and share pixels, so each has its own divisor and a shared pixel adds up its shares."
+  },
+  "related": [
+    "ml-blame-shared-by-average",
+    "ml-blame-the-brightest-tile"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har phone se wahi grid",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `C H W a b` line se shuru hota hai. Phir `C · H` lines, har ek mein `W` whole numbers: `x`, channel by channel, row by row. Phir `C · a` lines, har ek mein `b` whole numbers: `g`, usi order mein.",
+      "output_format": "Har case ke liye pehle `out` ki rows, phir `dx` ki rows, channel by channel, har number 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W, a, b ≤ 500`\n- `the sum of C · H · W over all cases ≤ 25000`\n- `the sum of C · a · b over all cases ≤ 25000`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har box mein kam se kam ek pixel hota hai, grid photo se bada ho tab bhi.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`H = 5` aur `a = 3` ke liye rows ki ranges likho. Photo ki kaunsi rows do boxes mein hain, aur kya saare boxes ki height barabar hai?",
+        "Boxes ke size alag hain, isliye har ek ka apna divisor hai. Wapasi mein jo pixel do boxes mein hai, wo dono se share leta hai.",
+        "Box ka average pehle uski rows ka aur phir uske columns ka average hai. Isliye ek chhota table \"box row by photo row\" aur ek \"box column by photo column\" poori layer ko bata dete hain, aage bhi aur peeche bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har box ke pixels par chalo, average lo, aur box ka number uske pixels ki ginti se divide karke har ek mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row weights ka ek table aur column weights ka ek table banao, jinki har row ka sum 1 ho; aage jaane mein x dono tables se multiply hota hai aur wapasi mein g dono ulte (transpose) tables se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Box row 0 mein rows 0 aur 1 hain, box row 1 mein rows 1 aur 2. Row 1 dono mein hai, isliye baayein use 4 / 4 + 12 / 4 = 4 milta hai."
+            },
+            {
+              "explanation": "Ek hi box ho to average poori photo ka hai. Case 2 mein grid photo se chauda hai: beech ke box mein dono pixels hain, isliye unhe 1 + 1 aur 3 + 1 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Pixels ki ek patti jiske upar boxes dhaariyon ki tarah bane hain, aur bars jo dikhate hain ki har box 1 bheje to har pixel ko kitna milta hai. Slider boxes ki ginti badalta hai: lambai barabar na bante to boxes ek doosre par chadhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Lambai H ko a boxes mein kaaten to box i mein kaunse pixels hain, aur gradient ke liye iska kya matlab hai?",
+        "back": "floor(iH / a) se ceil((i + 1)H / a) ke pehle tak. Boxes ke size alag ho sakte hain aur wo pixels share karte hain, isliye har ek ka apna divisor hai aur shared pixel apne share jodta hai."
+      }
+    }
+  }
+}

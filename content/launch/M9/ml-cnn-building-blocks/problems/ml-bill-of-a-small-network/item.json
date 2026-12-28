@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bill-of-a-small-network",
+  "version": 1,
+  "title": "What does the bird app cost a cheap phone?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cnn",
+      "counting"
+    ],
+    "patterns": [
+      "closed-form",
+      "cost-estimate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is to count the parameters and the multiply-adds of a convolutional network by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `C H W q`, then come `q` lines with one layer each, written as above. After a `dense` layer only `dense` layers follow.",
+  "output_format": "For every case `q` lines with the `params` and the `work` of a layer. Then one line with four numbers: total params, total work, the number of the layer with the most params, and the number of the layer with the most work. Layers count from 1, and on a tie the first one is named.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 40`\n- `1 ≤ C, out ≤ 4096, 1 ≤ H, W ≤ 2048`\n- `1 ≤ k, s ≤ 11, 0 ≤ p ≤ 5, 0 ≤ b ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 2048
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 2048
+    },
+    {
+      "name": "out",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer.",
+    "ties": "The first of the heaviest layers is named."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-places-of-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the size of the photo that enters the convolution, not by the places of its output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-depth.py"
+      },
+      "expect": "WA",
+      "why": "Gives each kernel k times k weights and forgets that it reaches through all input channels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overflows-32-bits.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts in 32-bit integers, which are too small for the work of a normal network."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 20 12 4\nconv 4 3 1 1 1\npool 2 2\nconv 6 5 2 0 0\ndense 10 1\n",
+          "expected": "112 25920\n0 0\n600 1800\n190 180\n902 27900 3 1\n",
+          "explanation": "Layer 1 has 4 · 3 · 9 = 108 weights and 4 biases, used at 20 · 12 = 240 places: 25920. The pool leaves 10 by 6, layer 3 leaves 3 by 1: 600 weights at 3 places, 1800. The dense layer reads 6 · 3 · 1 = 18 numbers: 180 weights and 10 biases."
+        },
+        {
+          "input": "1\n2 3 4 3\npool 1 1\ndense 5 0\ndense 24 1\n",
+          "expected": "0 0\n120 120\n144 120\n264 240 3 2\n",
+          "explanation": "The dense layer reads all 24 numbers: 5 · 24 = 120. The next one has 24 · 5 = 120 weights and 24 biases. Biases make layer 3 the largest to store, but the work is a tie, so the first, layer 2, is named."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\nconv 1 1 1 0 0\n",
+          "note": "one weight"
+        },
+        {
+          "input": "1\n1 1 1 1\ndense 1 1\n",
+          "note": "one weight and one bias, dense"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4096 2048 2048 2\nconv 4096 11 1 5 1\ndense 4096 1\n",
+          "note": "the largest layer possible"
+        },
+        {
+          "input": "1\n1 1 1 2\nconv 4096 11 11 5 0\npool 1 11\n",
+          "note": "the smallest photo with the largest window and border"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 9 8 2\npool 2 2\npool 3 1\n",
+          "note": "only pooling: nothing is stored, nothing is counted"
+        },
+        {
+          "input": "1\n2 11 6 2\nconv 3 4 3 0 1\nconv 2 2 2 1 0\n",
+          "note": "a stride that does not fit evenly, rows and columns differ"
+        },
+        {
+          "input": "1\n1 2 5 1\nconv 1 3 1 2 1\n",
+          "note": "a border with empty places counts like any other place"
+        },
+        {
+          "input": "1\n4 6 6 3\nconv 4 3 1 1 0\nconv 4 3 1 1 0\nconv 4 1 1 0 1\n",
+          "note": "two layers tie for the most params and for the most work"
+        },
+        {
+          "input": "1\n3 2048 2048 2\nconv 64 7 1 3 0\nconv 64 3 1 1 1\n",
+          "note": "work past 32 bits with few stored numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          9,
+          "pool"
+        ],
+        [
+          14,
+          40,
+          15,
+          "pool"
+        ],
+        [
+          15,
+          40,
+          10,
+          "dense"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          400,
+          "big"
+        ],
+        [
+          22,
+          60,
+          2048,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          "mix"
+        ],
+        [
+          32,
+          30,
+          1200,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one output channel of a convolution. How many weights does it own, and does that depend on the size of the photo?",
+    "The same weights are used again at every output place. So the work of a convolution is its weights (without biases) times something you already know from the shape.",
+    "A dense layer uses each weight exactly once. Its input count is the product of the whole current shape, so carry the shape along, through the pool layers too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of out · H · W)",
+      "space": "O(1)",
+      "summary": "Visit every output channel and every output place and add up the weights that are used there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Carry the shape along. A convolution's work is its weights times the output places; a dense layer's work is its weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bar charts for one small network with two convolutions, a pool after each, and a dense layer. The first chart shows each layer's share of the stored numbers, the second its share of the work. The slider changes the side of the photo.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"slider","label":{"en":"Side of the photo","hi-Latn":"Photo ki side"},"values":["4","8","12","16","24","32","48","64","96","128"],"start":5}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Side 4: conv 2 holds 75 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 4: stored numbers ka 75 percent conv 2 mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[14.34,74.78,10.88],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"1562","tone":"main"},{"label":"Multiply-adds","value":"8224","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 8: conv 2 holds 57 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 8: stored numbers ka 57 percent conv 2 mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[10.97,57.2,31.83],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"2042","tone":"main"},{"label":"Multiply-adds","value":"32896","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 12: dense holds 51 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 12: stored numbers ka 51 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[7.882,41.1,51.02],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"2842","tone":"main"},{"label":"Multiply-adds","value":"74016","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 16: dense holds 65 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 16: stored numbers ka 65 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[5.654,29.48,64.87],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"3962","tone":"main"},{"label":"Multiply-adds","value":"131584","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 24: dense holds 81 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 24: stored numbers ka 81 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[3.128,16.31,80.56],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"7162","tone":"main"},{"label":"Multiply-adds","value":"296064","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 32: dense holds 88 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 32: stored numbers ka 88 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[1.924,10.03,88.04],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"11642","tone":"main"},{"label":"Multiply-adds","value":"526336","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 48: dense holds 94 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 48: stored numbers ka 94 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[0.9165,4.779,94.3],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"24442","tone":"main"},{"label":"Multiply-adds","value":"1184256","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 64: dense holds 97 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 64: stored numbers ka 97 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[0.5288,2.757,96.71],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"42362","tone":"main"},{"label":"Multiply-adds","value":"2105344","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 96: dense holds 99 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 96: stored numbers ka 99 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[0.2394,1.248,98.51],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"93562","tone":"main"},{"label":"Multiply-adds","value":"4737024","tone":"second"}]}]},{"frames":[{"caption":{"en":"Side 128: dense holds 99 percent of the stored numbers, conv 2 does 56 percent of the work.","hi-Latn":"Side 128: stored numbers ka 99 percent dense mein hai, work ka 56 percent conv 2 karta hai."},"panels":[{"type":"bars","names":["conv 1","conv 2","dense"],"values":[0.1356,0.7068,99.16],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"Stored numbers, percent","hi-Latn":"Stored numbers, percent"}},{"type":"bars","names":["conv 1","conv 2","dense"],"values":[42.02,56.03,1.946],"range":[0,100],"tones":["mute","second","mute"],"title":{"en":"Work for one photo, percent","hi-Latn":"Ek photo ka work, percent"}}],"readouts":[{"label":"Stored","value":"165242","tone":"main"},{"label":"Multiply-adds","value":"8421376","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do the params and the work of a convolution layer differ?",
+    "back": "Params: out · in · k² weights plus out biases, whatever the photo's size. Work: the same weights, used once at each output place, so times H' · W'."
+  },
+  "related": [
+    "ml-trace-the-photo-shape",
+    "ml-many-small-stencils",
+    "ml-one-stencil-per-channel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bird app saste phone par kitna bhaari hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `C H W q` se shuru hota hai, phir `q` lines, har ek mein ek layer, upar likhe tareeke se. `dense` layer ke baad sirf `dense` layers aati hain.",
+      "output_format": "Har case mein `q` lines, har layer ke `params` aur `work`. Phir ek line mein chaar numbers: kul params, kul work, sabse zyada params wali layer ka number, aur sabse zyada work wali layer ka number. Layers 1 se gini jaati hain, aur barabar hone par pehli wali batayi jaati hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 40`\n- `1 ≤ C, out ≤ 4096, 1 ≤ H, W ≤ 2048`\n- `1 ≤ k, s ≤ 11, 0 ≤ p ≤ 5, 0 ≤ b ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai.",
+        "ties": "Sabse bhaari layers mein se pehli batayi jaati hai."
+      },
+      "hints": [
+        "Convolution ka ek output channel dekho. Uske apne kitne weights hain, aur kya ye photo ke size par depend karta hai?",
+        "Wahi weights har output jagah par dobara lagte hain. Isliye convolution ka work uske weights (bina biases) guna kuch aisa hai jo tum shape se pehle hi jaante ho.",
+        "Dense layer har weight ko theek ek baar lagati hai. Uske input ki ginti poore abhi ke shape ka product hai, isliye shape ko saath le kar chalo, pool layers se bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har output channel aur har output jagah par jao aur wahan lagne wale weights jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shape saath le kar chalo. Convolution ka work uske weights guna output jagahein hai; dense layer ka work uske weights hi hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 1 mein 4 · 3 · 9 = 108 weights aur 4 biases hain, jo 20 · 12 = 240 jagahon par lagte hain: 25920. Pool 10 by 6 chhodta hai, layer 3 3 by 1: 600 weights 3 jagahon par, 1800. Dense layer 6 · 3 · 1 = 18 numbers padhti hai: 180 weights aur 10 biases."
+            },
+            {
+              "explanation": "Dense layer saare 24 numbers padhti hai: 5 · 24 = 120. Agli mein 24 · 5 = 120 weights aur 24 biases hain. Biases se layer 3 store karne mein sabse badi hai, par work barabar hai, isliye pehli, layer 2, batayi jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhote network ke do bar charts, jisme do convolutions, har ek ke baad ek pool, aur ek dense layer hai. Pehla chart stored numbers mein har layer ka hissa dikhata hai, doosra work mein. Slider photo ki side badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Convolution layer ke params aur work mein kya farq hai?",
+        "back": "Params: out · in · k² weights plus out biases, photo ka size jo bhi ho. Work: wahi weights har output jagah par ek baar lagte hain, isliye guna H' · W'."
+      }
+    }
+  }
+}

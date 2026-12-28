@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-scanned-form-ink-line",
+  "version": 1,
+  "title": "One grey that parts ink from paper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "histograms",
+      "threshold"
+    ],
+    "patterns": [
+      "histogram",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Otsu's threshold, which splits a histogram by the variance between two classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "An image is an array",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W`. Then come `H` lines with `W` whole numbers each.",
+  "output_format": "For every case one line: `T` as a whole number, then $B$ and the clearness with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 500`\n- `the sum of H * W over all cases ≤ 200000`\n- `0 ≤ pixel ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every scan has at least one pixel.",
+    "no_answer": "When all pixels have the same grey the answer is -1, 0 and 0.",
+    "ties": "The smallest line whose value is less than 0.000000001 below the largest.",
+    "floating": "B and the clearness are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-the-good-lines.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest of the equally good lines, so the line sits just under the paper when no pixel lies between ink and paper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the shares of the groups, so a single speck far from the rest wins the line for itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-way-between.py"
+      },
+      "expect": "WA",
+      "why": "Puts the line in the middle between the darkest and the brightest grey and never looks at how many pixels there are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n10 200 10\n200 20 200\n1 2\n255 255\n",
+          "expected": "20 8711.111111 0.998726\n-1 0.000000 0.000000\n",
+          "explanation": "In case 1 the line 20 leaves means 13.333 and 200 with half of the pixels on each side: 0.25 times 186.667 squared. Every line from 20 to 199 does the same, so 20 is taken. Case 2 is blank paper."
+        },
+        {
+          "input": "1\n1 3\n0 100 200\n",
+          "expected": "0 5000.000000 0.750000\n",
+          "explanation": "The middle pixel can go to either side: both splits give (1/3) · (2/3) · 150² = 5000. The smaller line wins, and 5000 is three quarters of the variance 6666.667."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n",
+          "note": "one pixel cannot be split"
+        },
+        {
+          "input": "1\n2 1\n255\n0\n",
+          "note": "two pixels, black and white"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n0 1 1 0\n",
+          "note": "the two darkest greys"
+        },
+        {
+          "input": "1\n3 2\n255 254\n255 255\n254 255\n",
+          "note": "the two brightest greys"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n0 0 0\n0 0 0\n",
+          "note": "blank black scan"
+        },
+        {
+          "input": "1\n1 5\n0 50 100 150 200\n",
+          "note": "an even ladder of greys: a tie in the middle"
+        },
+        {
+          "input": "1\n3 4\n200 210 190 220\n180 0 230 215\n205 195 225 185\n",
+          "note": "a lone dark speck on noisy paper"
+        },
+        {
+          "input": "1\n2 5\n20 30 25 20 15\n30 20 200 25 30\n",
+          "note": "much more ink than paper"
+        },
+        {
+          "input": "1\n3 3\n100 100 100\n100 40 160\n100 100 100\n",
+          "note": "the mean of all is itself a grey of the scan"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          6,
+          "few"
+        ],
+        [
+          12,
+          20,
+          5,
+          "even"
+        ],
+        [
+          13,
+          12,
+          6,
+          "scan"
+        ],
+        [
+          14,
+          12,
+          7,
+          "noise"
+        ],
+        [
+          15,
+          12,
+          6,
+          "speck"
+        ],
+        [
+          16,
+          20,
+          4,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          490,
+          "full"
+        ],
+        [
+          22,
+          30,
+          90,
+          "scan"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          "speck"
+        ],
+        [
+          32,
+          60,
+          50,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The places of the pixels do not matter here. What is the shortest summary of the scan that still gives every group's size and mean?",
+    "When the line moves from `T` to `T + 1`, only the pixels of one grey change their group. Keep a running count and a running sum of greys.",
+    "With 256 counts, two running sums give the size and the mean of the ink group for all lines at once. The paper group is the total minus the ink group. Leave out lines with an empty group before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(256 · H · W)",
+      "space": "O(H · W)",
+      "summary": "For each of the 255 lines split all the pixels again, and work with exact fractions for the means."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H · W + 256)",
+      "space": "O(256)",
+      "summary": "Count the greys once; running sums over the 256 counts give the size and mean of both groups for every line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "How many pixels of a scan have each grey, as columns, with a line that moves from dark to bright. The plot below draws how well each line parts ink from paper; its top marks the best line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pen","kind":"choice","label":{"en":"Pen","hi-Latn":"Pen"},"values":["thin","thick"],"start":0}],"marks":[{"type":"rects","boxes":[[14,0,26,2]],"tone":"main"},{"type":"rects","boxes":[[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[27.5,0,27.5,27.6]],"tone":"bad"},{"type":"dots","points":[[20,1],[152,1]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074],[185,1233],[200,584.4],[215,249.8],[230,78.22]],"tone":"mute","dashed":true},{"type":"dots","points":[[20,292.8]],"tone":"main"},{"type":"dots","points":[[20,292.8]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6]],"tone":"main"},{"type":"rects","boxes":[[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[42.5,0,42.5,27.6]],"tone":"bad"},{"type":"dots","points":[[31.25,1],[158.4,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031]],"tone":"main"},{"type":"dots","points":[[35,1031]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11]],"tone":"main"},{"type":"rects","boxes":[[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[57.5,0,57.5,27.6]],"tone":"bad"},{"type":"dots","points":[[42.11,1],[170.6,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246]],"tone":"main"},{"type":"dots","points":[[50,2246]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7]],"tone":"main"},{"type":"rects","boxes":[[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[72.5,0,72.5,27.6]],"tone":"bad"},{"type":"dots","points":[[48.27,1],[178.7,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942]],"tone":"main"},{"type":"dots","points":[[65,2942]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3]],"tone":"main"},{"type":"rects","boxes":[[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[87.5,0,87.5,27.6]],"tone":"bad"},{"type":"dots","points":[[51.55,1],[182.1,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177]],"tone":"main"},{"type":"dots","points":[[80,3177]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1]],"tone":"main"},{"type":"rects","boxes":[[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[102.5,0,102.5,27.6]],"tone":"bad"},{"type":"dots","points":[[53,1],[183.1,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227]],"tone":"main"},{"type":"dots","points":[[95,3227]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1]],"tone":"main"},{"type":"rects","boxes":[[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[117.5,0,117.5,27.6]],"tone":"bad"},{"type":"dots","points":[[54.84,1],[184,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247]],"tone":"main"},{"type":"dots","points":[[110,3247]],"tone":"good","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2]],"tone":"main"},{"type":"rects","boxes":[[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[132.5,0,132.5,27.6]],"tone":"bad"},{"type":"dots","points":[[59.09,1],[185.4,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228]],"tone":"main"},{"type":"dots","points":[[125,3228]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4]],"tone":"main"},{"type":"rects","boxes":[[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[147.5,0,147.5,27.6]],"tone":"bad"},{"type":"dots","points":[[67.84,1],[187.6,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103]],"tone":"main"},{"type":"dots","points":[[140,3103]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9]],"tone":"main"},{"type":"rects","boxes":[[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[162.5,0,162.5,27.6]],"tone":"bad"},{"type":"dots","points":[[84.89,1],[191.8,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725]],"tone":"main"},{"type":"dots","points":[[155,2725]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16]],"tone":"main"},{"type":"rects","boxes":[[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[177.5,0,177.5,27.6]],"tone":"bad"},{"type":"dots","points":[[106.9,1],[198.1,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074]],"tone":"main"},{"type":"dots","points":[[170,2074]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24]],"tone":"main"},{"type":"rects","boxes":[[194,0,206,19],[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[192.5,0,192.5,27.6]],"tone":"bad"},{"type":"dots","points":[[128.7,1],[208.2,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074],[185,1233]],"tone":"main"},{"type":"dots","points":[[185,1233]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19]],"tone":"main"},{"type":"rects","boxes":[[209,0,221,8],[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[207.5,0,207.5,27.6]],"tone":"bad"},{"type":"dots","points":[[141.6,1],[221.2,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074],[185,1233],[200,584.4]],"tone":"main"},{"type":"dots","points":[[200,584.4]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8]],"tone":"main"},{"type":"rects","boxes":[[224,0,236,3],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[222.5,0,222.5,27.6]],"tone":"bad"},{"type":"dots","points":[[146.8,1],[233.8,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074],[185,1233],[200,584.4],[215,249.8]],"tone":"main"},{"type":"dots","points":[[215,249.8]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,2],[29,0,41,6],[44,0,56,11],[59,0,71,7],[74,0,86,3],[89,0,101,1],[104,0,116,1],[119,0,131,2],[134,0,146,4],[149,0,161,9],[164,0,176,16],[179,0,191,24],[194,0,206,19],[209,0,221,8],[224,0,236,3]],"tone":"main"},{"type":"rects","boxes":[[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[237.5,0,237.5,27.6]],"tone":"bad"},{"type":"dots","points":[[148.9,1],[245,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,292.8],[35,1031],[50,2246],[65,2942],[80,3177],[95,3227],[110,3247],[125,3228],[140,3103],[155,2725],[170,2074],[185,1233],[200,584.4],[215,249.8],[230,78.22]],"tone":"main"},{"type":"dots","points":[[230,78.22]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6]],"tone":"main"},{"type":"rects","boxes":[[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[27.5,0,27.5,34.5]],"tone":"bad"},{"type":"dots","points":[[20,1],[106.4,1]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837],[125,3818],[140,3722],[155,3411],[170,2756],[185,1729],[200,842.7],[215,371.8],[230,141.4]],"tone":"mute","dashed":true},{"type":"dots","points":[[20,298.2]],"tone":"main"},{"type":"dots","points":[[20,298.2]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30]],"tone":"main"},{"type":"rects","boxes":[[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[57.5,0,57.5,34.5]],"tone":"bad"},{"type":"dots","points":[[41.67,1],[139.5,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243]],"tone":"main"},{"type":"dots","points":[[50,2243]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9]],"tone":"main"},{"type":"rects","boxes":[[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[87.5,0,87.5,34.5]],"tone":"bad"},{"type":"dots","points":[[51.61,1],[174.5,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671]],"tone":"main"},{"type":"dots","points":[[80,3671]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2]],"tone":"main"},{"type":"rects","boxes":[[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[117.5,0,117.5,34.5]],"tone":"bad"},{"type":"dots","points":[[54.83,1],[182.8,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837]],"tone":"main"},{"type":"dots","points":[[110,3837]],"tone":"good","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3]],"tone":"main"},{"type":"rects","boxes":[[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[147.5,0,147.5,34.5]],"tone":"bad"},{"type":"dots","points":[[59,1],[187.8,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837],[125,3818],[140,3722]],"tone":"main"},{"type":"dots","points":[[140,3722]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10]],"tone":"main"},{"type":"rects","boxes":[[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[177.5,0,177.5,34.5]],"tone":"bad"},{"type":"dots","points":[[74.19,1],[199.1,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837],[125,3818],[140,3722],[155,3411],[170,2756]],"tone":"main"},{"type":"dots","points":[[170,2756]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11]],"tone":"main"},{"type":"rects","boxes":[[209,0,221,5],[224,0,236,2],[239,0,251,1]],"tone":"second"},{"type":"segments","pairs":[[207.5,0,207.5,34.5]],"tone":"bad"},{"type":"dots","points":[[95.77,1],[222.5,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837],[125,3818],[140,3722],[155,3411],[170,2756],[185,1729],[200,842.7]],"tone":"main"},{"type":"dots","points":[[200,842.7]],"tone":"main","big":true},{"type":"rects","boxes":[[14,0,26,6],[29,0,41,18],[44,0,56,30],[59,0,71,21],[74,0,86,9],[89,0,101,4],[104,0,116,2],[119,0,131,2],[134,0,146,3],[149,0,161,6],[164,0,176,10],[179,0,191,14],[194,0,206,11],[209,0,221,5],[224,0,236,2]],"tone":"main"},{"type":"segments","pairs":[[237.5,0,237.5,34.5]],"tone":"bad"},{"type":"dots","points":[[101.8,1],[245,1]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[20,298.2],[35,1024],[50,2243],[65,3242],[80,3671],[95,3809],[110,3837],[125,3818],[140,3722],[155,3411],[170,2756],[185,1729],[200,842.7],[215,371.8],[230,141.4]],"tone":"main"},{"type":"dots","points":[[230,141.4]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Line 20: 2 ink pixels with mean 20, 115 paper pixels with mean 152. B is 293.","hi-Latn":"Line 20: 2 ink pixels, mean 20, aur 115 paper pixels, mean 152. B 293 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[0,1,2,3],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,5,6],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"293","tone":"main"},{"label":"Ink share","value":"0.02","tone":"main"},{"label":"Gap of means","value":"132","tone":"third"}]},{"caption":{"en":"Line 35: 8 ink pixels with mean 31, 109 paper pixels with mean 158. B is 1031.","hi-Latn":"Line 35: 8 ink pixels, mean 31, aur 109 paper pixels, mean 158. B 1031 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[7,8,9,10],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,11,12],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"1031","tone":"main"},{"label":"Ink share","value":"0.07","tone":"main"},{"label":"Gap of means","value":"127","tone":"third"}]},{"caption":{"en":"Line 50: 19 ink pixels with mean 42, 98 paper pixels with mean 171. B is 2246.","hi-Latn":"Line 50: 19 ink pixels, mean 42, aur 98 paper pixels, mean 171. B 2246 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[13,14,15,16],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,17,18],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2246","tone":"main"},{"label":"Ink share","value":"0.16","tone":"main"},{"label":"Gap of means","value":"129","tone":"third"}]},{"caption":{"en":"Line 65: 26 ink pixels with mean 48, 91 paper pixels with mean 179. B is 2942.","hi-Latn":"Line 65: 26 ink pixels, mean 48, aur 91 paper pixels, mean 179. B 2942 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[19,20,21,22],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,23,24],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2942","tone":"main"},{"label":"Ink share","value":"0.22","tone":"main"},{"label":"Gap of means","value":"130","tone":"third"}]},{"caption":{"en":"Line 80: 29 ink pixels with mean 52, 88 paper pixels with mean 182. B is 3177.","hi-Latn":"Line 80: 29 ink pixels, mean 52, aur 88 paper pixels, mean 182. B 3177 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[25,26,27,28],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,29,30],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3177","tone":"main"},{"label":"Ink share","value":"0.25","tone":"main"},{"label":"Gap of means","value":"131","tone":"third"}]},{"caption":{"en":"Line 95: 30 ink pixels with mean 53, 87 paper pixels with mean 183. B is 3227.","hi-Latn":"Line 95: 30 ink pixels, mean 53, aur 87 paper pixels, mean 183. B 3227 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[31,32,33,34],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,35,36],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3227","tone":"main"},{"label":"Ink share","value":"0.26","tone":"main"},{"label":"Gap of means","value":"130","tone":"third"}]},{"caption":{"en":"Line 110: 31 ink pixels with mean 55, 86 paper pixels with mean 184. B is 3247, the largest.","hi-Latn":"Line 110: 31 ink pixels, mean 55, aur 86 paper pixels, mean 184. B 3247 hai, sabse bada."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[37,38,39,40],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,41,42],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3247","tone":"good"},{"label":"Ink share","value":"0.26","tone":"main"},{"label":"Gap of means","value":"129","tone":"third"}]},{"caption":{"en":"Line 125: 33 ink pixels with mean 59, 84 paper pixels with mean 185. B is 3228.","hi-Latn":"Line 125: 33 ink pixels, mean 59, aur 84 paper pixels, mean 185. B 3228 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[43,44,45,46],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,47,48],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3228","tone":"main"},{"label":"Ink share","value":"0.28","tone":"main"},{"label":"Gap of means","value":"126","tone":"third"}]},{"caption":{"en":"Line 140: 37 ink pixels with mean 68, 80 paper pixels with mean 188. B is 3103.","hi-Latn":"Line 140: 37 ink pixels, mean 68, aur 80 paper pixels, mean 188. B 3103 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[49,50,51,52],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,53,54],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3103","tone":"main"},{"label":"Ink share","value":"0.32","tone":"main"},{"label":"Gap of means","value":"120","tone":"third"}]},{"caption":{"en":"Line 155: 46 ink pixels with mean 85, 71 paper pixels with mean 192. B is 2725.","hi-Latn":"Line 155: 46 ink pixels, mean 85, aur 71 paper pixels, mean 192. B 2725 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[55,56,57,58],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,59,60],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2725","tone":"main"},{"label":"Ink share","value":"0.39","tone":"main"},{"label":"Gap of means","value":"107","tone":"third"}]},{"caption":{"en":"Line 170: 62 ink pixels with mean 107, 55 paper pixels with mean 198. B is 2074.","hi-Latn":"Line 170: 62 ink pixels, mean 107, aur 55 paper pixels, mean 198. B 2074 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[61,62,63,64],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,65,66],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2074","tone":"main"},{"label":"Ink share","value":"0.53","tone":"main"},{"label":"Gap of means","value":"91","tone":"third"}]},{"caption":{"en":"Line 185: 86 ink pixels with mean 129, 31 paper pixels with mean 208. B is 1233.","hi-Latn":"Line 185: 86 ink pixels, mean 129, aur 31 paper pixels, mean 208. B 1233 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[67,68,69,70],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,71,72],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"1233","tone":"main"},{"label":"Ink share","value":"0.74","tone":"main"},{"label":"Gap of means","value":"80","tone":"third"}]},{"caption":{"en":"Line 200: 105 ink pixels with mean 142, 12 paper pixels with mean 221. B is 584.","hi-Latn":"Line 200: 105 ink pixels, mean 142, aur 12 paper pixels, mean 221. B 584 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[73,74,75,76],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,77,78],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"584","tone":"main"},{"label":"Ink share","value":"0.90","tone":"main"},{"label":"Gap of means","value":"80","tone":"third"}]},{"caption":{"en":"Line 215: 113 ink pixels with mean 147, 4 paper pixels with mean 234. B is 250.","hi-Latn":"Line 215: 113 ink pixels, mean 147, aur 4 paper pixels, mean 234. B 250 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[79,80,81,82],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,83,84],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"250","tone":"main"},{"label":"Ink share","value":"0.97","tone":"main"},{"label":"Gap of means","value":"87","tone":"third"}]},{"caption":{"en":"Line 230: 116 ink pixels with mean 149, 1 paper pixels with mean 245. B is 78.","hi-Latn":"Line 230: 116 ink pixels, mean 149, aur 1 paper pixels, mean 245. B 78 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,27.6],"marks":[85,86,87,88],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,3734],"marks":[4,89,90],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"78","tone":"main"},{"label":"Ink share","value":"0.99","tone":"main"},{"label":"Gap of means","value":"96","tone":"third"}]}]},{"frames":[{"caption":{"en":"Line 20: 6 ink pixels with mean 20, 138 paper pixels with mean 106. B is 298.","hi-Latn":"Line 20: 6 ink pixels, mean 20, aur 138 paper pixels, mean 106. B 298 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[91,92,93,94],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,96,97],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"298","tone":"main"},{"label":"Ink share","value":"0.04","tone":"main"},{"label":"Gap of means","value":"86","tone":"third"}]},{"caption":{"en":"Line 50: 54 ink pixels with mean 42, 90 paper pixels with mean 140. B is 2243.","hi-Latn":"Line 50: 54 ink pixels, mean 42, aur 90 paper pixels, mean 140. B 2243 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[98,99,100,101],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,102,103],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2243","tone":"main"},{"label":"Ink share","value":"0.38","tone":"main"},{"label":"Gap of means","value":"98","tone":"third"}]},{"caption":{"en":"Line 80: 84 ink pixels with mean 52, 60 paper pixels with mean 174. B is 3671.","hi-Latn":"Line 80: 84 ink pixels, mean 52, aur 60 paper pixels, mean 174. B 3671 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[104,105,106,107],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,108,109],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3671","tone":"main"},{"label":"Ink share","value":"0.58","tone":"main"},{"label":"Gap of means","value":"123","tone":"third"}]},{"caption":{"en":"Line 110: 90 ink pixels with mean 55, 54 paper pixels with mean 183. B is 3837, the largest.","hi-Latn":"Line 110: 90 ink pixels, mean 55, aur 54 paper pixels, mean 183. B 3837 hai, sabse bada."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[110,111,112,113],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,114,115],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3837","tone":"good"},{"label":"Ink share","value":"0.62","tone":"main"},{"label":"Gap of means","value":"128","tone":"third"}]},{"caption":{"en":"Line 140: 95 ink pixels with mean 59, 49 paper pixels with mean 188. B is 3722.","hi-Latn":"Line 140: 95 ink pixels, mean 59, aur 49 paper pixels, mean 188. B 3722 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[116,117,118,119],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,120,121],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"3722","tone":"main"},{"label":"Ink share","value":"0.66","tone":"main"},{"label":"Gap of means","value":"129","tone":"third"}]},{"caption":{"en":"Line 170: 111 ink pixels with mean 74, 33 paper pixels with mean 199. B is 2756.","hi-Latn":"Line 170: 111 ink pixels, mean 74, aur 33 paper pixels, mean 199. B 2756 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[122,123,124,125],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,126,127],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"2756","tone":"main"},{"label":"Ink share","value":"0.77","tone":"main"},{"label":"Gap of means","value":"125","tone":"third"}]},{"caption":{"en":"Line 200: 136 ink pixels with mean 96, 8 paper pixels with mean 222. B is 843.","hi-Latn":"Line 200: 136 ink pixels, mean 96, aur 8 paper pixels, mean 222. B 843 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[128,129,130,131],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,132,133],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"843","tone":"main"},{"label":"Ink share","value":"0.94","tone":"main"},{"label":"Gap of means","value":"127","tone":"third"}]},{"caption":{"en":"Line 230: 143 ink pixels with mean 102, 1 paper pixels with mean 245. B is 141.","hi-Latn":"Line 230: 143 ink pixels, mean 102, aur 1 paper pixels, mean 245. B 141 hai."},"panels":[{"type":"plot","x":[10,255],"y":[0,34.5],"marks":[134,86,135,136],"xLabel":"grey","yLabel":"pixels","title":{"en":"Ink, paper and their means (squares)","hi-Latn":"Ink, kagaz aur unke mean (chaukor)"}},{"type":"plot","x":[10,255],"y":[0,4412],"marks":[95,137,138],"xLabel":"line T","yLabel":"B"}],"readouts":[{"label":"B","value":"141","tone":"main"},{"label":"Ink share","value":"0.99","tone":"main"},{"label":"Gap of means","value":"143","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the grey that best splits a scan into two groups, without going through the pixels for each line?",
+    "back": "Count the 256 greys. Running sums of count and count · grey give the size and mean of the dark group for all lines; the bright group is the rest. Take the largest w0 · w1 · (m0 − m1)²."
+  },
+  "related": [
+    "ml-xray-spread-the-greys",
+    "ml-uneven-lamp-scan",
+    "ml-form-box-borders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo ek grey jo ink ko kagaz se alag kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W` ki line se shuru hota hai. Phir `H` lines hain, har ek mein `W` whole numbers.",
+      "output_format": "Har case ke liye ek line: `T` whole number mein, phir $B$ aur clearness 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 500`\n- `the sum of H * W over all cases ≤ 200000`\n- `0 ≤ pixel ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Har scan mein kam se kam ek pixel hota hai.",
+        "no_answer": "Saare pixels ka grey ek hi ho to jawab -1, 0 aur 0 hai.",
+        "ties": "Sabse chhoti line jiski value sabse badi se 0.000000001 se kam neeche ho.",
+        "floating": "B aur clearness 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Yahan pixels ki jagah se farq nahi padta. Scan ka sabse chhota saar kya hai jo phir bhi har group ka size aur mean de?",
+        "Line `T` se `T + 1` par jaaye to sirf ek grey ke pixels group badalte hain. Chalti hui ginti aur grey ka chalta hua sum rakho.",
+        "256 counts ke saath do running sums saari lines ke liye ek saath ink group ka size aur mean dete hain. Paper group total minus ink group hai. Divide karne se pehle khaali group wali lines hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "255 lines mein se har ek ke liye saare pixels dobara baanto, aur means ke liye exact fractions lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Greys ko ek baar gino; 256 counts par running sums har line ke liye dono groups ka size aur mean dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein line 20 se means 13.333 aur 200 bante hain aur dono taraf aadhe pixels hain: 0.25 guna 186.667 ka square. 20 se 199 tak har line yahi karti hai, isliye 20 li jaati hai. Case 2 khaali kagaz hai."
+            },
+            {
+              "explanation": "Beech ka pixel kisi bhi taraf ja sakta hai: dono splits (1/3) · (2/3) · 150² = 5000 dete hain. Chhoti line jeetti hai, aur 5000, variance 6666.667 ka teen chauthai hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Scan mein har grey ke kitne pixels hain, columns mein, aur ek line jo andhere se ujale ki taraf chalti hai. Neeche ka plot dikhata hai har line ink aur kagaz ko kitna alag karti hai; choti sabse achhi line hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har line ke liye pixels par gaye bina, scan ko do groups mein sabse achha baantne wala grey kaise milta hai?",
+        "back": "256 greys gino. Count aur count · grey ke running sums saari lines ke liye gehre group ka size aur mean dete hain; chamakta group baaki hai. Sabse bada w0 · w1 · (m0 − m1)² lo."
+      }
+    }
+  }
+}

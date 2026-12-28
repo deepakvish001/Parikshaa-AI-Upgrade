@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stamp-out-a-bigger-photo",
+  "version": 1,
+  "title": "The block printer's way back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "upsampling",
+      "convolution",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "transposed-convolution",
+      "adjoint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the transposed convolution as the adjoint of a convolution, with the wanted size given in place of the output padding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `C B H W kh kw` and a line `sh sw ph pw HB WB`. Then come `C · H` lines of `W` whole numbers: `x`, channel by channel, row by row. Then come `C · B · kh` lines of `kw` whole numbers: `w`, in the order of its axes.",
+  "output_format": "For every case the `B · HB` rows of `y`, channel by channel, each number with 2 decimals, or the word `impossible` on one line. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, B, H, W, HB, WB`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `the sum of B · HB · WB over all cases ≤ 40000`\n- `1 ≤ kh, kw ≤ 32`\n- `the sum of C · B · kh · kw over all cases ≤ 40000`\n- `1 ≤ sh, sw ≤ 32`\n- `0 ≤ ph < kh, 0 ≤ pw < kw`\n- `-99 ≤ x, w ≤ 99, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of C * H * W over all cases is at most 40000"
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "sh",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "sw",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "ph",
+      "type": "int",
+      "min": 0,
+      "max": 31
+    },
+    {
+      "name": "pw",
+      "type": "int",
+      "min": 0,
+      "max": 31
+    },
+    {
+      "name": "HB",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "WB",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of B * HB * WB over all cases is at most 40000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every array holds at least one number.",
+    "no_answer": "Print `impossible` when the layer does not give a sketch of exactly H by W.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-stencil.py"
+      },
+      "expect": "WA",
+      "why": "Turns the stencil by 180 degrees, as if the way back needed a flipped stamp."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zeros-in-the-extra-rows.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the padding off the end first and fills the leftover rows and columns with zeros, although the stamps reach into them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-size.py"
+      },
+      "expect": "WA",
+      "why": "Accepts only the smallest photo that gives this sketch, though with a step above 1 several photo sizes give the same sketch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stamps-replace.py"
+      },
+      "expect": "WA",
+      "why": "Lets a new stamp replace what is already on the sheet instead of adding to it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1 1 2 1 2\n1 2 0 1 1 3\n2 5\n3 4\n1 1 2 1 2 1\n1 1 0 0 2 1\n6\n7\n1\n1\n",
+          "expected": "8.00 15.00 20.00\nimpossible\n",
+          "explanation": "The photo row with its zeros has 5 places, and the stencil 3 4 stands at places 0 and 2. The 2 gives 6 to a zero outside and 8 to pixel 0; the 5 gives 15 and 20 to pixels 1 and 2. In case 2 a photo of 2 rows gives a sketch of 1 row, not 2."
+        },
+        {
+          "input": "1\n2 1 1 1 2 2\n3 3 0 0 3 4\n2\n-1\n1 2\n3 4\n5 0\n0 6\n",
+          "expected": "-3.00 4.00 0.00 0.00\n6.00 2.00 0.00 0.00\n0.00 0.00 0.00 0.00\n",
+          "explanation": "Both channels stamp on the same corner: 2 times 1 2 / 3 4 and -1 times 5 0 / 0 6. The next step of 3 would not fit, so the last row and the last two columns were never read and stay 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n1 1 0 0 1 1\n-7\n5\n",
+          "note": "one number each"
+        },
+        {
+          "input": "1\n1 1 1 1 3 1\n1 1 0 0 2 1\n4\n1\n2\n3\n",
+          "note": "stencil larger than the photo with its zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3 3 3 3\n1 1 2 2 1 1\n99 99 99\n99 99 99\n99 99 99\n99 99 99\n99 99 99\n99 99 99\n",
+          "note": "largest values, all stamps on one pixel"
+        },
+        {
+          "input": "1\n1 1 1 1 2 2\n32 32 1 1 31 31\n9\n1 2\n3 4\n",
+          "note": "largest step, leftover of 31 rows and columns with zeros around"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 2 3 3\n2 2 1 1 4 4\n1 2\n3 4\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "leftover rows that are reached by the stencil, thanks to the padding"
+        },
+        {
+          "input": "1\n1 1 2 2 3 3\n2 2 1 1 3 3\n1 2\n3 4\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "the same sketch from the smaller photo"
+        },
+        {
+          "input": "1\n2 2 2 1 2 3\n2 1 0 1 4 1\n1\n2\n3\n4\n1 2 3\n4 5 6\n7 8 9\n1 1 1\n2 0 2\n0 2 0\n3 1 3\n1 3 1\n",
+          "note": "different steps and zeros on the two axes, two channels on each side"
+        },
+        {
+          "input": "3\n1 1 1 1 2 2\n2 2 0 0 4 3\n5\n1 2\n3 4\n1 1 1 1 2 2\n2 2 0 0 3 4\n5\n1 2\n3 4\n1 1 1 1 2 2\n2 2 0 0 3 3\n5\n1 2\n3 4\n",
+          "note": "too many rows, too many columns, just right"
+        },
+        {
+          "input": "1\n1 2 2 2 1 1\n3 2 0 0 5 4\n1 2\n3 4\n2\n-3\n",
+          "note": "step larger than the stencil: gaps stay 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "leftover"
+        ],
+        [
+          13,
+          40,
+          4,
+          "sizes"
+        ],
+        [
+          14,
+          40,
+          4,
+          "plain"
+        ],
+        [
+          15,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          "sizes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "slow"
+        ],
+        [
+          22,
+          1,
+          200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          "leftover"
+        ],
+        [
+          32,
+          60,
+          10,
+          "sizes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Choose for `v` a photo that is 1 in one single pixel and 0 everywhere else. What does the rule say about `y` then?",
+    "Now look from the side of one sketch number `x[c, i, j]`. Which photo pixels did it read, and with which weights? It gives itself back to exactly those pixels.",
+    "Work on a sheet that still has the zeros around it: add up a whole shifted copy of `x` for each place `(e, f)` of the stencil, then cut the photo out of the sheet. Rows of the photo that the last stencil row did not reach stay on the sheet too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B · HB · WB · C · H · W)",
+      "space": "O(B · HB · WB)",
+      "summary": "Use a photo v with a single 1 for every pixel in turn: y there is the sum of x times the weight with which each sketch place reads that pixel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kh · kw · C · B · H · W)",
+      "space": "O(B · (HB + 2ph) · (WB + 2pw))",
+      "summary": "Check the size formula, then for each place (e, f) of the stencil mix the channels of x and add the result to every sh-th row and sw-th column of a sheet with the zeros still around it; the photo is cut out of the sheet at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The layer for one row of 7 photo pixels written as a table of weights: one line for each sketch number. Step by step one line lights up, and beside it the same line, times its sketch number, is added to the photo. The controls change the step and the zeros at the ends.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"choice","label":{"en":"Step","hi-Latn":"Kadam"},"values":["1","2","3"],"start":1},{"id":"pad","kind":"choice","label":{"en":"Zeros at each end","hi-Latn":"Har kinare par zeros"},"values":["0","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2]],"tones":[["main","main","main","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[2,6,4,0,0,0,0],[2,6,4,0,0,0,0]],"tones":[["main","main","main","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"5","tone":"second"},{"label":"Pixels reached","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,1,3,2,0,0,0],[2,7,7,2,0,0,0]],"tones":[["mute","main","main","main","mute","mute","mute"],["good","good","good","good","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"5","tone":"second"},{"label":"Pixels reached","value":"4 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 3 gives 3 times its line of weights to the photo.","hi-Latn":"Sketch number 3 apni weights ki line ka 3 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","main","main","main","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,3,9,6,0,0],[2,7,10,11,6,0,0]],"tones":[["mute","mute","main","main","main","mute","mute"],["good","good","good","good","good","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"5","tone":"second"},{"label":"Pixels reached","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 4 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 4 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,1,3,2,0],[2,7,10,12,9,2,0]],"tones":[["mute","mute","mute","main","main","main","mute"],["good","good","good","good","good","good","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"5","tone":"second"},{"label":"Pixels reached","value":"6 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 5 gives 2 times its line of weights to the photo.","hi-Latn":"Sketch number 5 apni weights ki line ka 2 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","main","main","main"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,2,6,4],[2,7,10,12,11,8,4]],"tones":[["mute","mute","mute","mute","main","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"5","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["main","main","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[6,4,0,0,0,0,0],[6,4,0,0,0,0,0]],"tones":[["main","main","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"2 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[1,3,2,0,0,0,0],[7,7,2,0,0,0,0]],"tones":[["main","main","main","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 3 gives 3 times its line of weights to the photo.","hi-Latn":"Sketch number 3 apni weights ki line ka 3 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,3,9,6,0,0,0],[7,10,11,6,0,0,0]],"tones":[["mute","main","main","main","mute","mute","mute"],["good","good","good","good","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"4 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 4 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 4 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","main","main","main","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,1,3,2,0,0],[7,10,12,9,2,0,0]],"tones":[["mute","mute","main","main","main","mute","mute"],["good","good","good","good","good","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 5 gives 2 times its line of weights to the photo.","hi-Latn":"Sketch number 5 apni weights ki line ka 2 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,2,6,4,0],[7,10,12,11,8,4,0]],"tones":[["mute","mute","mute","main","main","main","mute"],["good","good","good","good","good","good","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"6 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 6 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 6 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","main","main","main"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,1,3,2],[7,10,12,11,9,7,2]],"tones":[["mute","mute","mute","mute","main","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 7 gives 2 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 7 apni weights ki line ka 2 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[1,3,2,0,0,0,0],[0,1,3,2,0,0,0],[0,0,1,3,2,0,0],[0,0,0,1,3,2,0],[0,0,0,0,1,3,2],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["second","second","second","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","second","second","second"],["mute","mute","mute","mute","mute","main","main"]],"rowNames":["x = 2","x = 1","x = 3","x = 1","x = 2","x = 1","x = 2"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,0,2,6],[7,10,12,11,9,9,8]],"tones":[["mute","mute","mute","mute","mute","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"7","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,1,3,2]],"tones":[["main","main","main","mute","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[2,6,4,0,0,0,0],[2,6,4,0,0,0,0]],"tones":[["main","main","main","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","mute","main","main","main","mute","mute"],["mute","mute","mute","mute","second","second","second"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,1,3,2,0,0],[2,6,5,3,2,0,0]],"tones":[["mute","mute","main","main","main","mute","mute"],["good","good","good","good","good","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 3 gives 3 times its line of weights to the photo.","hi-Latn":"Sketch number 3 apni weights ki line ka 3 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,1,3,2]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","mute","main","main","main"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,3,9,6],[2,6,5,3,5,9,6]],"tones":[["mute","mute","mute","mute","main","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,1,3,2,0,0,0],[0,0,0,1,3,2,0],[0,0,0,0,0,1,3]],"tones":[["main","main","mute","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[6,4,0,0,0,0,0],[6,4,0,0,0,0,0]],"tones":[["main","main","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"4","tone":"second"},{"label":"Pixels reached","value":"2 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,1,3,2,0,0,0],[0,0,0,1,3,2,0],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,1,3,2,0,0,0],[6,5,3,2,0,0,0]],"tones":[["mute","main","main","main","mute","mute","mute"],["good","good","good","good","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"4","tone":"second"},{"label":"Pixels reached","value":"4 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 3 gives 3 times its line of weights to the photo.","hi-Latn":"Sketch number 3 apni weights ki line ka 3 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,1,3,2,0,0,0],[0,0,0,1,3,2,0],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,3,9,6,0],[6,5,3,5,9,6,0]],"tones":[["mute","mute","mute","main","main","main","mute"],["good","good","good","good","good","good","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"4","tone":"second"},{"label":"Pixels reached","value":"6 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 4 gives 1 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 4 apni weights ki line ka 1 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,1,3,2,0,0,0],[0,0,0,1,3,2,0],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["mute","second","second","second","mute","mute","mute"],["mute","mute","mute","second","second","second","mute"],["mute","mute","mute","mute","mute","main","main"]],"rowNames":["x = 2","x = 1","x = 3","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,0,1,3],[6,5,3,5,9,7,3]],"tones":[["mute","mute","mute","mute","mute","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"4","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,0,0,1,3,2,0]],"tones":[["main","main","main","mute","mute","mute","mute"],["mute","mute","mute","second","second","second","mute"]],"rowNames":["x = 2","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[2,6,4,0,0,0,0],[2,6,4,0,0,0,0]],"tones":[["main","main","main","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"2","tone":"second"},{"label":"Pixels reached","value":"3 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[1,3,2,0,0,0,0],[0,0,0,1,3,2,0]],"tones":[["second","second","second","mute","mute","mute","mute"],["mute","mute","mute","main","main","main","mute"]],"rowNames":["x = 2","x = 1"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,1,3,2,0],[2,6,4,1,3,2,0]],"tones":[["mute","mute","mute","main","main","main","mute"],["good","good","good","good","good","good","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"2","tone":"second"},{"label":"Pixels reached","value":"6 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sketch number 1 gives 2 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 1 apni weights ki line ka 2 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,0,1,3]],"tones":[["main","main","mute","mute","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[6,4,0,0,0,0,0],[6,4,0,0,0,0,0]],"tones":[["main","main","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"2 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 2 gives 1 times its line of weights to the photo.","hi-Latn":"Sketch number 2 apni weights ki line ka 1 guna photo ko deta hai."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["mute","mute","main","main","main","mute","mute"],["mute","mute","mute","mute","mute","second","second"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,1,3,2,0,0],[6,4,1,3,2,0,0]],"tones":[["mute","mute","main","main","main","mute","mute"],["good","good","good","good","good","mute","mute"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"5 of 7","tone":"good"}]},{"caption":{"en":"Sketch number 3 gives 3 times its line of weights to the photo. 1 of its weights fell on the zeros outside and is lost.","hi-Latn":"Sketch number 3 apni weights ki line ka 3 guna photo ko deta hai. Uska 1 weight bahar ke zeros par gira aur kho gaya."},"panels":[{"type":"cells","rows":[[3,2,0,0,0,0,0],[0,0,1,3,2,0,0],[0,0,0,0,0,1,3]],"tones":[["second","second","mute","mute","mute","mute","mute"],["mute","mute","second","second","second","mute","mute"],["mute","mute","mute","mute","mute","main","main"]],"rowNames":["x = 2","x = 1","x = 3"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The layer as a table","hi-Latn":"Layer ek table ki tarah"}},{"type":"cells","rows":[[0,0,0,0,0,3,9],[6,4,1,3,2,3,9]],"tones":[["mute","mute","mute","mute","mute","main","main"],["good","good","good","good","good","good","good"]],"rowNames":["now","sum"],"colNames":["y0","y1","y2","y3","y4","y5","y6"],"title":{"en":"The photo it goes back to","hi-Latn":"Photo jismein wo lautta hai"}}],"readouts":[{"label":"Sketch numbers","value":"3","tone":"second"},{"label":"Pixels reached","value":"7 of 7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a transposed convolution do, and what decides its output size?",
+    "back": "Each input number adds its whole stencil, times itself, to the places the convolution read; overlaps add up. With a step s, s photo sizes give the same small size, so the size must be told (output padding)."
+  },
+  "related": [
+    "ml-put-the-peaks-back",
+    "ml-rangoli-with-uneven-ink"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Block printer ka wapasi ka raasta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `C B H W kh kw` aur ek line `sh sw ph pw HB WB` se shuru hota hai. Phir `C · H` lines, har ek mein `W` whole numbers: `x`, channel by channel, row by row. Phir `C · B · kh` lines, har ek mein `kw` whole numbers: `w`, apne axes ke order mein.",
+      "output_format": "Har case ke liye `y` ki `B · HB` rows, channel by channel, har number 2 decimals ke saath, ya ek line mein `impossible` shabd. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, B, H, W, HB, WB`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `the sum of B · HB · WB over all cases ≤ 40000`\n- `1 ≤ kh, kw ≤ 32`\n- `the sum of C · B · kh · kw over all cases ≤ 40000`\n- `1 ≤ sh, sw ≤ 32`\n- `0 ≤ ph < kh, 0 ≤ pw < kw`\n- `-99 ≤ x, w ≤ 99, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har array mein kam se kam ek number hota hai.",
+        "no_answer": "Layer theek H by W ka sketch na de to `impossible` print karo.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`v` aisi photo chuno jo ek hi pixel mein 1 hai aur baaki sab jagah 0. Tab rule `y` ke baare mein kya kehta hai?",
+        "Ab sketch ke ek number `x[c, i, j]` ki taraf se dekho. Usne kaunse photo pixels padhe the, aur kin weights ke saath? Wo khud ko theek unhi pixels ko wapas deta hai.",
+        "Aisi sheet par kaam karo jisme aas paas ke zeros abhi bhi hain: stencil ki har jagah `(e, f)` ke liye `x` ki poori khiski hui copy jodo, phir sheet mein se photo kaat lo. Photo ki jin rows tak stencil ki aakhri row nahi pahunchi, wo bhi sheet par rehti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pixel ke liye baari baari aisi photo v lo jisme bas wahin 1 hai: wahan y, x ka us weight se guna karke sum hai jisse sketch ki har jagah us pixel ko padhti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Size ka formula jaancho, phir stencil ki har jagah (e, f) ke liye x ke channels mila kar result ko aisi sheet ki har sh-vi row aur sw-vi column mein jodo jisme zeros abhi bhi aas paas hain; ant mein photo sheet se kaat li jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zeros ke saath photo row mein 5 jagah hain, aur stencil 3 4 jagah 0 aur 2 par khada hota hai. 2 bahar ke zero ko 6 aur pixel 0 ko 8 deta hai; 5 pixels 1 aur 2 ko 15 aur 20 deta hai. Case 2 mein 2 rows ki photo 1 row ka sketch deti hai, 2 ka nahi."
+            },
+            {
+              "explanation": "Dono channels ek hi kone par stamp karte hain: 1 2 / 3 4 ka 2 guna aur 5 0 / 0 6 ka -1 guna. 3 ka agla kadam nahi sama sakta, isliye aakhri row aur aakhri do columns kabhi padhi nahi gayi aur 0 rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "7 photo pixels ki ek row ke liye layer ko weights ki table mein likha gaya hai: har sketch number ki ek line. Har step mein ek line jalti hai, aur bagal mein wahi line, apne sketch number se guna hokar, photo mein judti hai. Controls kadam aur kinaron ke zeros badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Transposed convolution kya karta hai, aur uske output ka size kaise tay hota hai?",
+        "back": "Har input number apna poora stencil, khud se guna karke, un jagahon par jodta hai jo convolution ne padhi thi; overlap judte hain. Kadam s ho to s photo sizes ek hi chhota size dete hain, isliye size batana padta hai (output padding)."
+      }
+    }
+  }
+}

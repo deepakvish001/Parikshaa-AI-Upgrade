@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-turn-channels-up-or-down",
+  "version": 1,
+  "title": "A volume knob for every channel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "channels",
+      "attention"
+    ],
+    "patterns": [
+      "global-average",
+      "gating",
+      "stable-sigmoid"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the squeeze and excite block of Hu, Shen and Sun, with a safe logarithm of its gates added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `N C H W r`. Then come the maps, one row of `W` numbers a line: photo by photo, channel by channel, row by row. Then `W1` in `r` lines of `C` numbers, one line with the `r` numbers of `b1`, `W2` in `C` lines of `r` numbers, and one line with the `C` numbers of `b2`.",
+  "output_format": "For every photo of every case: one line with its `shut`, then its new maps in `C · H` lines of `W` numbers, channel by channel. All numbers have 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, H, W ≤ 64, 1 ≤ C ≤ 256, 1 ≤ r ≤ 32`\n- `the sum of N · C · H · W over all cases ≤ 60000`\n- `-255 ≤ map number ≤ 255, whole numbers`\n- `-1000 ≤ weight, bias ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -255,
+      "max": 255
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo, one channel, one row and one column.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative. inf and nan are wrong."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-lost-knob.py"
+      },
+      "expect": "WA",
+      "why": "Computes the knob first and then its logarithm, so a knob that is stored as 0 gives an endless value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-set-of-knobs-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Listens to the whole pile at once, so all photos get the same knobs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-cut-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the cut at 0 between the two layers, so negative numbers go on to the second one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 2 1\n1 3\n6 2\n1 -0.5\n1\n1\n1\n-1 0\n",
+          "expected": "0.50320443\n0.50000000 1.50000000\n4.38635147 1.46211716\n",
+          "explanation": "The means are 2 and 4, so h = 2 − 2 + 1 = 1 and u = (0, 1). The knobs are 0.5 and 0.73105858. Their −ln values are 0.69314718 and 0.31326169, and the mean of the two is 0.50320443."
+        },
+        {
+          "input": "1\n2 1 2 1 1\n2\n4\n0\n10\n1\n-4\n-1000\n0\n",
+          "expected": "0.69314718\n1.00000000\n2.00000000\n1000.00000000\n0.00000000\n0.00000000\n",
+          "explanation": "Photo 1 has mean 3, h is cut to 0, u = 0 and the knob is 0.5. Photo 2 has mean 5, h = 1 and u = −1000: its knob is as good as 0, and its shut is 1000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n7\n0\n0\n0\n0\n",
+          "note": "one number, all weights 0: the knob is one half"
+        },
+        {
+          "input": "1\n1 1 1 1 1\n-3\n1\n5\n1\n1\n",
+          "note": "one number, one open knob"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 1\n255\n-255\n1000 -1000\n1000\n1000\n-1000\n1000 -1000\n",
+          "note": "largest numbers: one knob fully open, one fully closed"
+        },
+        {
+          "input": "1\n1 1 1 2 3\n4 8\n0.5\n-0.25\n1\n0 2 -1\n0.5 -0.5 0.25\n0.01\n",
+          "note": "more narrow outputs than channels"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3 1\n1 2 3\n4 5 6\n10 0 0\n0 0 2\n0.5 0.5\n-1\n0.4\n-0.3\n0.1 0.2\n",
+          "note": "a rectangle photo, so that swapped rows and columns show"
+        },
+        {
+          "input": "1\n2 2 1 2 2\n5 5\n3 1\n9 0\n2 2\n-1 -1\n-2 0\n0 -1\n50 50\n50 50\n-2 3\n",
+          "note": "every narrow output is cut to 0: only b2 is left"
+        },
+        {
+          "input": "1\n1 2 1 1 1\n20\n20\n1 1\n0\n-1\n1\n0 0\n",
+          "note": "u is about -40 and about 40: the knob is tiny but its logarithm is not"
+        },
+        {
+          "input": "1\n2 1 1 2 1\n1 1\n200 200\n10\n-15\n-100\n2\n",
+          "note": "very negative u for one photo only"
+        },
+        {
+          "input": "1\n1 3 2 1 2\n0\n0\n0\n0\n0\n0\n7 7 7\n-7 -7 -7\n1 -1\n1 0\n0 1\n-1 -1\n0 1 -1\n",
+          "note": "the photo is all 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "plus"
+        ],
+        [
+          13,
+          40,
+          "one"
+        ],
+        [
+          14,
+          30,
+          "huge"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          "steep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "pile"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "huge"
+        ],
+        [
+          32,
+          30,
+          "steep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow the shapes: which axes disappear when you listen to a channel, and which must stay so that photos do not mix?",
+    "Work with all photos at once: the means form a table (N, C), and each layer is one matrix product with a transposed weight table. The knobs need two axes of length 1 before they can multiply the maps.",
+    "When a knob is so small that the computer stores 0, its logarithm is lost. Rewrite −ln g as ln(1 + e^(−u)), and for a very negative u take −u out of the logarithm first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N C H W + N C r)",
+      "space": "O(N C H W)",
+      "summary": "One photo at a time with plain loops, and a separate formula for each sign of u."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N C H W + N C r)",
+      "space": "O(N C H W)",
+      "summary": "Means over the last two axes give a table (N, C); two matrix products give u; ln(1 + e^(-u)) is computed without overflow and gives both the knobs and the shut value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four channels of one photo, each a dot on a curve that climbs from 0 to 1. The slider makes channel B louder. All four dots slide along the curve, and the bars show how open each knob is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loud","kind":"slider","label":{"en":"Mean of channel B","hi-Latn":"Channel B ka mean"},"values":["0","1","2","3","4","5","6","7","8","9","10"],"start":2}],"marks":[{"type":"line","points":[[-8,0.0003354],[-7.733,0.0004378],[-7.467,0.0005715],[-7.2,0.000746],[-6.933,0.0009738],[-6.667,0.001271],[-6.4,0.001659],[-6.133,0.002165],[-5.867,0.002824],[-5.6,0.003684],[-5.333,0.004805],[-5.067,0.006264],[-4.8,0.008163],[-4.533,0.01063],[-4.267,0.01383],[-4,0.01799],[-3.733,0.02335],[-3.467,0.03028],[-3.2,0.03917],[-2.933,0.05053],[-2.667,0.06497],[-2.4,0.08317],[-2.133,0.1059],[-1.867,0.1339],[-1.6,0.168],[-1.333,0.2086],[-1.067,0.256],[-0.8,0.31],[-0.5333,0.3697],[-0.2667,0.4337],[0,0.5],[0.2667,0.5663],[0.5333,0.6303],[0.8,0.69],[1.067,0.744],[1.333,0.7914],[1.6,0.832],[1.867,0.8661],[2.133,0.8941],[2.4,0.9168],[2.667,0.935],[2.933,0.9495],[3.2,0.9608],[3.467,0.9697],[3.733,0.9766],[4,0.982],[4.267,0.9862],[4.533,0.9894],[4.8,0.9918],[5.067,0.9937],[5.333,0.9952],[5.6,0.9963],[5.867,0.9972],[6.133,0.9978],[6.4,0.9983],[6.667,0.9987],[6.933,0.999],[7.2,0.9993],[7.467,0.9994],[7.733,0.9996],[8,0.9997]],"tone":"mute"},{"type":"segments","pairs":[[-8,0.5,8,0.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.19,0.9605],[3.05,0.9548],[1.27,0.7807]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-3.66,0.02509]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[2.74,0.9393],[2.8,0.9427],[0.92,0.715]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-3.36,0.03357]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[2.29,0.908],[2.55,0.9276],[0.57,0.6388]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-3.06,0.04479]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[1.84,0.8629],[2.3,0.9089],[0.22,0.5548]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-2.76,0.05952]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[1.06,0.7427],[1.57,0.8278],[0.02,0.505]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-2.01,0.1182]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-0.05,0.4875],[0.36,0.589],[-0.03,0.4925]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[-0.81,0.3079]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-1.16,0.2387],[-0.85,0.2994],[-0.08,0.48]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[0.39,0.5963]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-1.91,0.129],[-1.86,0.1347],[0.15,0.5374]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[1.35,0.7941]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-2.57,0.07109],[-2.82,0.05625],[0.45,0.6106]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[2.25,0.9047]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-3.23,0.03805],[-3.78,0.02231],[0.75,0.6792]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[3.15,0.9589]],"tone":"main","big":true,"labels":["B"]},{"type":"dots","points":[[-3.89,0.02004],[-4.74,0.008663],[1.05,0.7408]],"tone":"second","big":true,"labels":["A","C","D"]},{"type":"dots","points":[[4.05,0.9829]],"tone":"main","big":true,"labels":["B"]}],"scenes":[{"frames":[{"caption":{"en":"Channel B has mean 0. The narrow layer says 0.0 and 3.1. Knob A is the most open (0.96), knob B the least (0.03).","hi-Latn":"Channel B ka mean 0 hai. Patli layer 0.0 aur 3.1 kehti hai. Knob A sabse khula hai (0.96), knob B sabse band (0.03)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,2,3],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.9605,0.02509,0.9548,0.7807],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"0","tone":"main"},{"label":"Knob B","value":"0.03","tone":"main"},{"label":"Shut","value":"1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 1. The narrow layer says 0.0 and 2.6. Knob C is the most open (0.94), knob B the least (0.03).","hi-Latn":"Channel B ka mean 1 hai. Patli layer 0.0 aur 2.6 kehti hai. Knob C sabse khula hai (0.94), knob B sabse band (0.03)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,4,5],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.9393,0.03357,0.9427,0.715],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"1","tone":"main"},{"label":"Knob B","value":"0.03","tone":"main"},{"label":"Shut","value":"0.96","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 2. The narrow layer says 0.0 and 2.1. Knob C is the most open (0.93), knob B the least (0.04).","hi-Latn":"Channel B ka mean 2 hai. Patli layer 0.0 aur 2.1 kehti hai. Knob C sabse khula hai (0.93), knob B sabse band (0.04)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,6,7],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.908,0.04479,0.9276,0.6388],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"2","tone":"main"},{"label":"Knob B","value":"0.04","tone":"main"},{"label":"Shut","value":"0.93","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 3. The narrow layer says 0.0 and 1.6. Knob C is the most open (0.91), knob B the least (0.06).","hi-Latn":"Channel B ka mean 3 hai. Patli layer 0.0 aur 1.6 kehti hai. Knob C sabse khula hai (0.91), knob B sabse band (0.06)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,8,9],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.8629,0.05952,0.9089,0.5548],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"3","tone":"main"},{"label":"Knob B","value":"0.06","tone":"main"},{"label":"Shut","value":"0.91","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 4. The narrow layer says 0.3 and 1.1. Knob C is the most open (0.83), knob B the least (0.12).","hi-Latn":"Channel B ka mean 4 hai. Patli layer 0.3 aur 1.1 kehti hai. Knob C sabse khula hai (0.83), knob B sabse band (0.12)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,10,11],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.7427,0.1182,0.8278,0.505],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"4","tone":"main"},{"label":"Knob B","value":"0.12","tone":"main"},{"label":"Shut","value":"0.83","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 5. The narrow layer says 0.9 and 0.6. Knob C is the most open (0.59), knob B the least (0.31).","hi-Latn":"Channel B ka mean 5 hai. Patli layer 0.9 aur 0.6 kehti hai. Knob C sabse khula hai (0.59), knob B sabse band (0.31)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,12,13],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.4875,0.3079,0.589,0.4925],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"5","tone":"main"},{"label":"Knob B","value":"0.31","tone":"main"},{"label":"Shut","value":"0.78","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 6. The narrow layer says 1.5 and 0.1. Knob B is the most open (0.60), knob A the least (0.24).","hi-Latn":"Channel B ka mean 6 hai. Patli layer 1.5 aur 0.1 kehti hai. Knob B sabse khula hai (0.60), knob A sabse band (0.24)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,14,15],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.2387,0.5963,0.2994,0.48],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"6","tone":"main"},{"label":"Knob B","value":"0.60","tone":"main"},{"label":"Shut","value":"0.97","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 7. The narrow layer says 2.1 and 0.0. Knob B is the most open (0.79), knob A the least (0.13).","hi-Latn":"Channel B ka mean 7 hai. Patli layer 2.1 aur 0.0 kehti hai. Knob B sabse khula hai (0.79), knob A sabse band (0.13)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,16,17],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.129,0.7941,0.1347,0.5374],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"7","tone":"main"},{"label":"Knob B","value":"0.79","tone":"main"},{"label":"Shut","value":"1.23","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 8. The narrow layer says 2.7 and 0.0. Knob B is the most open (0.90), knob C the least (0.06).","hi-Latn":"Channel B ka mean 8 hai. Patli layer 2.7 aur 0.0 kehti hai. Knob B sabse khula hai (0.90), knob C sabse band (0.06)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,18,19],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.07109,0.9047,0.05625,0.6106],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"8","tone":"main"},{"label":"Knob B","value":"0.90","tone":"main"},{"label":"Shut","value":"1.53","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 9. The narrow layer says 3.3 and 0.0. Knob B is the most open (0.96), knob C the least (0.02).","hi-Latn":"Channel B ka mean 9 hai. Patli layer 3.3 aur 0.0 kehti hai. Knob B sabse khula hai (0.96), knob C sabse band (0.02)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,20,21],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.03805,0.9589,0.02231,0.6792],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"9","tone":"main"},{"label":"Knob B","value":"0.96","tone":"main"},{"label":"Shut","value":"1.88","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Channel B has mean 10. The narrow layer says 3.9 and 0.0. Knob B is the most open (0.98), knob C the least (0.01).","hi-Latn":"Channel B ka mean 10 hai. Patli layer 3.9 aur 0.0 kehti hai. Knob B sabse khula hai (0.98), knob C sabse band (0.01)."},"panels":[{"type":"plot","x":[-8,8],"y":[-0.05,1.15],"marks":[0,1,22,23],"xLabel":"u","yLabel":"knob g"},{"type":"bars","names":["A","B","C","D"],"values":[0.02004,0.9829,0.008663,0.7408],"range":[0,1],"tones":["second","main","second","second"],"title":{"en":"How open each knob is","hi-Latn":"Har knob kitna khula hai"}}],"readouts":[{"label":"Mean of B","value":"10","tone":"main"},{"label":"Knob B","value":"0.98","tone":"main"},{"label":"Shut","value":"2.24","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute −ln of a sigmoid gate safely?",
+    "back": "Never take the logarithm of the finished gate. −ln g(u) = ln(1 + e^(−u)), and for a very negative u this is almost −u. `logaddexp(0, -u)` does both sides."
+  },
+  "related": [
+    "ml-shortcut-past-the-layers",
+    "ml-one-stencil-per-channel",
+    "ml-where-did-the-network-look"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har channel ka apna volume knob",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `N C H W r` se shuru hota hai. Phir maps aate hain, ek line mein `W` numbers ki ek row: photo dar photo, channel dar channel, row dar row. Phir `W1`, `r` lines mein `C` numbers, ek line mein `b1` ke `r` numbers, `W2`, `C` lines mein `r` numbers, aur ek line mein `b2` ke `C` numbers.",
+      "output_format": "Har case ki har photo ke liye: ek line mein uska `shut`, phir uske naye maps `C · H` lines mein, har line mein `W` numbers, channel dar channel. Saare numbers 8 decimals ke saath hain. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, H, W ≤ 64, 1 ≤ C ≤ 256, 1 ≤ r ≤ 32`\n- `the sum of N · C · H · W over all cases ≤ 60000`\n- `-255 ≤ map number ≤ 255, whole numbers`\n- `-1000 ≤ weight, bias ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek channel, ek row aur ek column hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative. inf aur nan galat hain."
+      },
+      "hints": [
+        "Shapes ke peeche chalo: channel ko sunne par kaunse axes gayab hote hain, aur kaunse bachne chahiye taaki photos aapas mein na milein?",
+        "Saari photos ek saath lo: means ek (N, C) table bante hain, aur har layer transposed weight table ke saath ek matrix product hai. Maps se multiply karne se pehle knobs ko 1 lambai ke do axes chahiye.",
+        "Jab knob itna chhota ho ki computer 0 rakh le, to uska logarithm kho jaata hai. −ln g ko ln(1 + e^(−u)) likho, aur bahut negative u ke liye pehle −u ko logarithm se bahar nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek photo, seedhe loops ke saath, aur u ke har sign ke liye alag formula."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri do axes par mean se (N, C) table milti hai; do matrix products se u milta hai; ln(1 + e^(-u)) bina overflow ke nikaala jaata hai aur usi se knobs aur shut dono milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Means 2 aur 4 hain, isliye h = 2 − 2 + 1 = 1 aur u = (0, 1). Knobs 0.5 aur 0.73105858 hain. Unke −ln values 0.69314718 aur 0.31326169 hain, aur dono ka mean 0.50320443 hai."
+            },
+            {
+              "explanation": "Photo 1 ka mean 3 hai, h 0 par kat jaata hai, u = 0 aur knob 0.5 hai. Photo 2 ka mean 5 hai, h = 1 aur u = −1000: uska knob lagbhag 0 hai, aur uska shut 1000 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek photo ke chaar channels, har ek 0 se 1 tak chadhti curve par ek dot. Slider channel B ko tez karta hai. Chaaron dots curve par khisakte hain, aur bars dikhate hain ki har knob kitna khula hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sigmoid gate ka −ln surakshit tareeke se kaise nikaalte hain?",
+        "back": "Bane hue gate ka logarithm kabhi mat lo. −ln g(u) = ln(1 + e^(−u)), aur bahut negative u ke liye ye lagbhag −u hai. `logaddexp(0, -u)` dono taraf sambhal leta hai."
+      }
+    }
+  }
+}

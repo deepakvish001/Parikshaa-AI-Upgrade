@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-put-the-peaks-back",
+  "version": 1,
+  "title": "The old wall painting comes back in dots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pooling",
+      "backpropagation"
+    ],
+    "patterns": [
+      "max-unpooling",
+      "gradient-routing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of max unpooling with remembered places, here with weights in the middle and a canvas of another size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `C H W k s H2 W2`. Then come `C · H` lines of `W` whole numbers: `x`, channel by channel, row by row. Then `C · Ho` lines of `Wo` whole numbers: `w`. Then `C · H2` lines of `W2` whole numbers: `gu`.",
+  "output_format": "For every case the rows of `u`, then the rows of `dx`, then the rows of `dw`, channel by channel, each number with 3 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, H, W, H2, W2`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `the sum of C · H2 · W2 over all cases ≤ 40000`\n- `1 ≤ k ≤ min(H, W, 32)`\n- `1 ≤ s ≤ 32`\n- `-999 ≤ x, w, gu ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of C * H * W over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "H2",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "W2",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of C * H2 * W2 over all cases is at most 40000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "gu",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every photo holds at least one window.",
+    "ties": "The first largest pixel in row order is remembered; on the canvas the last window in row order wins.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hidden-writers-get-paid.py"
+      },
+      "expect": "WA",
+      "why": "Gives the canvas pixel's gradient to every window that wrote there, also to those whose number was written over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-as-one-number.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the place as one running number of the photo and uses it on a canvas of another width, so the dots land in wrong rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-canvas-adds-up.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the numbers that land on the same canvas pixel instead of letting the last one stand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the last of several equally large pixels, so the dot and its gradient sit in the wrong place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3 2 1 2 4\n1 5 2\n3 4 0\n2 3\n1 4 1 1\n1 1 1 1\n",
+          "expected": "0.000 15.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 12.000 0.000\n0.000 0.000 0.000\n0.000 20.000\n",
+          "explanation": "Both windows remember the 5 in row 0, column 1. The first writes 10, the second writes 15 over it. So the gradient 4 goes only to the second window: 4 · 3 = 12 for the pixel and 4 · 5 = 20 for its weight."
+        },
+        {
+          "input": "1\n2 2 5 2 2 3 3\n1 2 9 3 8\n4 0 3 3 8\n-5 -1 -6 -2 0\n-1 -3 -4 -1 0\n2 -1\n3 5\n1 2 3\n4 5 6\n7 8 9\n2 2 2\n2 2 2\n2 2 2\n",
+          "expected": "0.000 0.000 -9.000\n8.000 0.000 0.000\n0.000 0.000 0.000\n0.000 -3.000 0.000\n0.000 0.000 0.000\n0.000 0.000 0.000\n0.000 0.000 -3.000 0.000 0.000\n8.000 0.000 0.000 0.000 0.000\n0.000 6.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000 0.000\n16.000 27.000\n-2.000 0.000\n",
+          "explanation": "The canvas is 3 by 3. In channel 1 the second window remembers column 3, which the canvas does not have, so its number is dropped and its gradients are 0. The last photo column is in no window."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1\n-7\n3\n5\n",
+          "note": "one pixel everywhere"
+        },
+        {
+          "input": "1\n1 2 2 2 1 1 1\n1 2\n3 9\n4\n6\n",
+          "note": "canvas of one pixel, the peak is not there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 3 2 1 3 3\n-999 -999 -999\n-999 999 -999\n-999 -999 -999\n999 -999\n-999 999\n999 999 999\n999 -999 999\n999 999 999\n",
+          "note": "largest values, all four windows on one pixel"
+        },
+        {
+          "input": "2\n1 1 6 1 1 6 1\n1 2 3 4 5 6\n1 2 3 4 5 6\n1\n2\n3\n4\n5\n6\n1 6 1 1 2 1 6\n1\n2\n3\n4\n5\n6\n1\n2\n3\n9 8 7 6 5 4\n",
+          "note": "a thin photo and a thin canvas the other way"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 4 2 1 3 4\n5 5 5 5\n5 5 5 5\n5 5 5 5\n1 2 3\n4 5 6\n1 2 3 4\n5 6 7 8\n9 1 2 3\n",
+          "note": "all equal: every window remembers its first pixel"
+        },
+        {
+          "input": "1\n1 2 3 2 1 2 3\n1 5 2\n3 4 0\n2 0\n1 4 1\n1 1 1\n",
+          "note": "the last writer has weight 0 and still writes over"
+        },
+        {
+          "input": "1\n1 2 4 2 2 2 4\n-3 -5 -9 -2\n-4 -3 -2 -7\n2 -3\n1 2 3 4\n5 6 7 8\n",
+          "note": "all below zero"
+        },
+        {
+          "input": "1\n1 3 3 2 1 4 6\n1 2 3\n9 5 4\n7 8 6\n1 2\n3 4\n1 2 3 4 5 6\n7 8 9 1 2 3\n4 5 6 7 8 9\n1 2 3 4 5 6\n",
+          "note": "canvas wider than the photo"
+        },
+        {
+          "input": "1\n2 3 4 2 1 5 2\n4 1 7 7\n2 6 0 3\n5 5 8 1\n0 3 3 0\n9 1 1 9\n2 2 6 6\n1 2 3\n4 5 6\n-1 -2 -3\n2 2 2\n1 2\n3 4\n5 6\n7 8\n9 1\n2 3\n4 5\n6 7\n8 9\n1 2\n",
+          "note": "canvas narrower but higher, several channels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          7,
+          "small"
+        ],
+        [
+          14,
+          30,
+          8,
+          "gaps"
+        ],
+        [
+          15,
+          30,
+          9,
+          "same"
+        ],
+        [
+          16,
+          20,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          130,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          22,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          22,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one number on its way: photo pixel, window, weight, canvas pixel. If it never shows on the final canvas, can the loss feel it?",
+    "Two windows that remember the same pixel also write on the same canvas pixel, and only one of them is still seen at the end. Find that one for every canvas pixel first; then forward and backward are both short.",
+    "Keep a place as a row and a column. A single running number for the place is only right on a canvas that is as wide as the photo."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C · Ho · Wo · k^2)",
+      "space": "O(C · (H · W + H2 · W2))",
+      "summary": "Go through the windows one by one, write on the canvas and note the writer of each canvas pixel; at the end send each pixel's gradient to the writer noted there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C · Ho · Wo · k^2)",
+      "space": "O(C · (H · W + H2 · W2))",
+      "summary": "Find all winners and their rows and columns with whole-array steps, mark for every canvas pixel the last window that writes there, and let only these windows write, collect gradient and pass it on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, one row of a photo drawn as a mountain line with a window of 4 pixels moving over it. Below, the canvas, where each window puts its peak back as a spike, taller or shorter by its weight. When two windows share a peak, the later spike replaces the earlier one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"choice","label":{"en":"Step of the window","hi-Latn":"Window ka kadam"},"values":["1","2","4"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.4,0,3.4,9.5]],"tone":"mute"},{"type":"line","points":[[0,2],[1,5],[2,3],[3,4],[4,8],[5,6],[6,3],[7,1],[8,4],[9,7],[10,5],[11,2]],"tone":"second"},{"type":"dots","points":[[1,5]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,4.4,9.5]],"tone":"mute"},{"type":"dots","points":[[4,8]],"tone":"main","big":true},{"type":"segments","pairs":[[4,0,4,4]],"tone":"main"},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5]],"tone":"good"},{"type":"dots","points":[[1,5]],"tone":"good"},{"type":"rects","boxes":[[1.6,0,5.4,9.5]],"tone":"mute"},{"type":"segments","pairs":[[4,0,4,12]],"tone":"main"},{"type":"dots","points":[[4,12]],"tone":"main","big":true},{"type":"dots","points":[[4,4]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[2.6,0,6.4,9.5]],"tone":"mute"},{"type":"segments","pairs":[[4,0,4,6.4]],"tone":"main"},{"type":"dots","points":[[4,6.4]],"tone":"main","big":true},{"type":"dots","points":[[4,4],[4,12]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[3.6,0,7.4,9.5]],"tone":"mute"},{"type":"segments","pairs":[[4,0,4,9.6]],"tone":"main"},{"type":"dots","points":[[4,9.6]],"tone":"main","big":true},{"type":"dots","points":[[4,4],[4,12],[4,6.4]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[4.6,0,8.4,9.5]],"tone":"mute"},{"type":"dots","points":[[5,6]],"tone":"main","big":true},{"type":"segments","pairs":[[5,0,5,3.6]],"tone":"main"},{"type":"dots","points":[[5,3.6]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5],[4,0,4,9.6]],"tone":"good"},{"type":"dots","points":[[1,5],[4,9.6]],"tone":"good"},{"type":"rects","boxes":[[5.6,0,9.4,9.5]],"tone":"mute"},{"type":"dots","points":[[9,7]],"tone":"main","big":true},{"type":"segments","pairs":[[9,0,9,9.8]],"tone":"main"},{"type":"dots","points":[[9,9.8]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5],[4,0,4,9.6],[5,0,5,3.6]],"tone":"good"},{"type":"dots","points":[[1,5],[4,9.6],[5,3.6]],"tone":"good"},{"type":"rects","boxes":[[6.6,0,10.4,9.5]],"tone":"mute"},{"type":"segments","pairs":[[9,0,9,6.3]],"tone":"main"},{"type":"dots","points":[[9,6.3]],"tone":"main","big":true},{"type":"dots","points":[[4,4],[4,12],[4,6.4],[9,9.8]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[7.6,0,11.4,9.5]],"tone":"mute"},{"type":"segments","pairs":[[9,0,9,7.7]],"tone":"main"},{"type":"dots","points":[[9,7.7]],"tone":"main","big":true},{"type":"dots","points":[[4,4],[4,12],[4,6.4],[9,9.8],[9,6.3]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[9,0,9,5.6]],"tone":"main"},{"type":"dots","points":[[9,5.6]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5],[4,0,4,12]],"tone":"good"},{"type":"dots","points":[[1,5],[4,12]],"tone":"good"},{"type":"segments","pairs":[[9,0,9,8.4]],"tone":"main"},{"type":"dots","points":[[9,8.4]],"tone":"main","big":true},{"type":"dots","points":[[4,4],[9,5.6]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[9,0,9,10.5]],"tone":"main"},{"type":"dots","points":[[9,10.5]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1,5],[4,0,4,4]],"tone":"good"},{"type":"dots","points":[[1,5],[4,4]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Peak 5 in column 1, weight 1.0: a spike of 5.0.","hi-Latn":"Column 1 mein choti 5, weight 1.0: 5.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[0,1,2],"xLabel":"column","yLabel":"photo","title":{"en":"Window 1 keeps 5","hi-Latn":"Window 1 ne 5 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[3,2],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"1 of 9","tone":"main"},{"label":"Spikes seen","value":"1","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 0.5: a spike of 4.0.","hi-Latn":"Column 4 mein choti 8, weight 0.5: 4.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[4,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 2 keeps 8","hi-Latn":"Window 2 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[6,7,8,9],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"2 of 9","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 1.5: a spike of 12.0. It replaces the 4.0 that an earlier window wrote there.","hi-Latn":"Column 4 mein choti 8, weight 1.5: 12.0 ki spike. Ye pehle wali window ke 4.0 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[10,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 3 keeps 8","hi-Latn":"Window 3 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[11,12,8,9,13],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"3 of 9","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"1","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 0.8: a spike of 6.4. It replaces the 12.0 that an earlier window wrote there.","hi-Latn":"Column 4 mein choti 8, weight 0.8: 6.4 ki spike. Ye pehle wali window ke 12.0 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[14,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 4 keeps 8","hi-Latn":"Window 4 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[15,16,8,9,17],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"4 of 9","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"2","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 1.2: a spike of 9.6. It replaces the 6.4 that an earlier window wrote there.","hi-Latn":"Column 4 mein choti 8, weight 1.2: 9.6 ki spike. Ye pehle wali window ke 6.4 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[18,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 5 keeps 8","hi-Latn":"Window 5 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[19,20,8,9,21],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"5 of 9","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"3","tone":"bad"}]},{"caption":{"en":"Peak 6 in column 5, weight 0.6: a spike of 3.6.","hi-Latn":"Column 5 mein choti 6, weight 0.6: 3.6 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[22,1,23],"xLabel":"column","yLabel":"photo","title":{"en":"Window 6 keeps 6","hi-Latn":"Window 6 ne 6 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[24,25,26,27,21],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"6 of 9","tone":"main"},{"label":"Spikes seen","value":"3","tone":"good"},{"label":"Written over","value":"3","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 1.4: a spike of 9.8.","hi-Latn":"Column 9 mein choti 7, weight 1.4: 9.8 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[28,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 7 keeps 7","hi-Latn":"Window 7 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[30,31,32,33,21],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"7 of 9","tone":"main"},{"label":"Spikes seen","value":"4","tone":"good"},{"label":"Written over","value":"3","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 0.9: a spike of 6.3. It replaces the 9.8 that an earlier window wrote there.","hi-Latn":"Column 9 mein choti 7, weight 0.9: 6.3 ki spike. Ye pehle wali window ke 9.8 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[34,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 8 keeps 7","hi-Latn":"Window 8 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[35,36,32,33,37],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"8 of 9","tone":"main"},{"label":"Spikes seen","value":"4","tone":"good"},{"label":"Written over","value":"4","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 1.1: a spike of 7.7. It replaces the 6.3 that an earlier window wrote there.","hi-Latn":"Column 9 mein choti 7, weight 1.1: 7.7 ki spike. Ye pehle wali window ke 6.3 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[38,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 9 keeps 7","hi-Latn":"Window 9 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[39,40,32,33,41],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"9 of 9","tone":"main"},{"label":"Spikes seen","value":"4","tone":"good"},{"label":"Written over","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Peak 5 in column 1, weight 1.0: a spike of 5.0.","hi-Latn":"Column 1 mein choti 5, weight 1.0: 5.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[0,1,2],"xLabel":"column","yLabel":"photo","title":{"en":"Window 1 keeps 5","hi-Latn":"Window 1 ne 5 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[3,2],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"1 of 5","tone":"main"},{"label":"Spikes seen","value":"1","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 0.5: a spike of 4.0.","hi-Latn":"Column 4 mein choti 8, weight 0.5: 4.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[10,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 2 keeps 8","hi-Latn":"Window 2 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[6,7,8,9],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"2 of 5","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 1.5: a spike of 12.0. It replaces the 4.0 that an earlier window wrote there.","hi-Latn":"Column 4 mein choti 8, weight 1.5: 12.0 ki spike. Ye pehle wali window ke 4.0 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[18,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 3 keeps 8","hi-Latn":"Window 3 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[11,12,8,9,13],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"3 of 5","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"1","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 0.8: a spike of 5.6.","hi-Latn":"Column 9 mein choti 7, weight 0.8: 5.6 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[28,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 4 keeps 7","hi-Latn":"Window 4 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[42,43,44,45,13],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"4 of 5","tone":"main"},{"label":"Spikes seen","value":"3","tone":"good"},{"label":"Written over","value":"1","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 1.2: a spike of 8.4. It replaces the 5.6 that an earlier window wrote there.","hi-Latn":"Column 9 mein choti 7, weight 1.2: 8.4 ki spike. Ye pehle wali window ke 5.6 ki jagah leti hai."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[38,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 5 keeps 7","hi-Latn":"Window 5 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[46,47,44,45,48],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"5 of 5","tone":"main"},{"label":"Spikes seen","value":"3","tone":"good"},{"label":"Written over","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Peak 5 in column 1, weight 1.0: a spike of 5.0.","hi-Latn":"Column 1 mein choti 5, weight 1.0: 5.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[0,1,2],"xLabel":"column","yLabel":"photo","title":{"en":"Window 1 keeps 5","hi-Latn":"Window 1 ne 5 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[3,2],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"1 of 3","tone":"main"},{"label":"Spikes seen","value":"1","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 8 in column 4, weight 0.5: a spike of 4.0.","hi-Latn":"Column 4 mein choti 8, weight 0.5: 4.0 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[18,1,5],"xLabel":"column","yLabel":"photo","title":{"en":"Window 2 keeps 8","hi-Latn":"Window 2 ne 8 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[6,7,8,9],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"2 of 3","tone":"main"},{"label":"Spikes seen","value":"2","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]},{"caption":{"en":"Peak 7 in column 9, weight 1.5: a spike of 10.5.","hi-Latn":"Column 9 mein choti 7, weight 1.5: 10.5 ki spike."},"panels":[{"type":"plot","x":[-0.6,11.6],"y":[0,9.5],"marks":[38,1,29],"xLabel":"column","yLabel":"photo","title":{"en":"Window 3 keeps 7","hi-Latn":"Window 3 ne 7 rakha"}},{"type":"plot","x":[-0.6,11.6],"y":[0,13],"marks":[49,50,51,52],"xLabel":"column","yLabel":"canvas","title":{"en":"Cross: written over","hi-Latn":"Cross: iske upar likha gaya"}}],"readouts":[{"label":"Window","value":"3 of 3","tone":"main"},{"label":"Spikes seen","value":"3","tone":"good"},{"label":"Written over","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In max unpooling with overlapping windows, which windows get a gradient back?",
+    "back": "Only those whose number is still seen on the canvas: the last writer of each pixel. Numbers written over or dropped have gradient 0. Keep places as row and column, not as one number tied to the width."
+  },
+  "related": [
+    "ml-blame-the-brightest-tile",
+    "ml-stamp-out-a-bigger-photo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani deewar ki painting bindiyon mein lauti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `C H W k s H2 W2` line se shuru hota hai. Phir `C · H` lines, har ek mein `W` whole numbers: `x`, channel by channel, row by row. Phir `C · Ho` lines, har ek mein `Wo` whole numbers: `w`. Phir `C · H2` lines, har ek mein `W2` whole numbers: `gu`.",
+      "output_format": "Har case ke liye `u` ki rows, phir `dx` ki rows, phir `dw` ki rows, channel by channel, har number 3 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ C, H, W, H2, W2`\n- `the sum of C · H · W over all cases ≤ 40000`\n- `the sum of C · H2 · W2 over all cases ≤ 40000`\n- `1 ≤ k ≤ min(H, W, 32)`\n- `1 ≤ s ≤ 32`\n- `-999 ≤ x, w, gu ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har photo mein kam se kam ek window aati hai.",
+        "ties": "Row order mein pehla sabse bada pixel yaad rakha jaata hai; canvas par row order ki aakhri window jeetti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek number ke raaste par chalo: photo ka pixel, window, weight, canvas ka pixel. Agar wo aakhri canvas par dikhta hi nahi, to kya loss use mehsoos kar sakta hai?",
+        "Jo do windows ek hi pixel yaad rakhti hain, wo canvas par bhi ek hi pixel par likhti hain, aur ant mein sirf ek dikhti hai. Pehle har canvas pixel ke liye wahi ek dhoondo; phir aage aur peeche dono raaste chhote hain.",
+        "Jagah ko row aur column ki tarah rakho. Jagah ka ek akela running number sirf us canvas par sahi hai jo photo jitna chauda ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Windows par ek ek karke jao, canvas par likho aur har canvas pixel ka likhne wala note karo; ant mein har pixel ka gradient wahan note kiye hue likhne wale ko bhejo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore array ke steps se saare winners aur unki rows aur columns nikalo, har canvas pixel ke liye wahan likhne wali aakhri window mark karo, aur sirf inhi windows ko likhne, gradient lene aur aage bhejne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono windows row 0, column 1 wala 5 yaad rakhti hain. Pehli 10 likhti hai, doosri uske upar 15. Isliye gradient 4 sirf doosri window ko jaata hai: pixel ke liye 4 · 3 = 12 aur uske weight ke liye 4 · 5 = 20."
+            },
+            {
+              "explanation": "Canvas 3 by 3 hai. Channel 1 mein doosri window ko column 3 yaad hai, jo canvas mein nahi hai, isliye uska number chhoot jaata hai aur uske gradients 0 hain. Photo ki aakhri column kisi window mein nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar photo ki ek row pahaad jaisi line hai jis par 4 pixels ki window chalti hai. Neeche canvas hai, jahan har window apni choti ko spike banakar wapas rakhti hai, weight ke hisaab se lambi ya chhoti. Do windows ki choti ek ho to baad wali spike pehle wali ki jagah le leti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Overlap karti windows ke saath max unpooling mein kaunsi windows ko gradient wapas milta hai?",
+        "back": "Sirf unhe jinka number canvas par abhi bhi dikhta hai: har pixel ka aakhri likhne wala. Jinke upar likha gaya ya jo chhoot gaye, unka gradient 0 hai. Jagah ko row aur column mein rakho, chaudai se bandhe ek number mein nahi."
+      }
+    }
+  }
+}

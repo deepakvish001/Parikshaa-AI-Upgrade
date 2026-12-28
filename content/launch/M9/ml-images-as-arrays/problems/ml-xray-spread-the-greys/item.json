@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-xray-spread-the-greys",
+  "version": 1,
+  "title": "Spread the greys of a pale X-ray",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1230,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "histogram"
+    ],
+    "patterns": [
+      "bincount",
+      "cumulative-sum",
+      "lookup-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is histogram equalisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "An image is an array",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W`. Then come `H` lines with `W` greys each.",
+  "output_format": "For every case first a line with pairs `v:count` for all greys `v` whose count in `hist` is not 0, smallest `v` first. Then `H` lines with the `W` greys of the new photo.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 150000`\n- `the sum of H · W over all cases ≤ 150000`\n- `every grey is from 0 to 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 150000,
+      "note": "the sum of H times W over all cases is at most 150000"
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 150000
+    },
+    {
+      "name": "grey",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A photo always has at least one pixel. A photo with one single grey comes back as it is.",
+    "ties": "A value that ends in exactly .5 is rounded up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-to-even.py"
+      },
+      "expect": "WA",
+      "why": "Uses np.round, which sends a half to the nearest even number: 42.5 becomes 42 and not 43."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lowest.py"
+      },
+      "expect": "WA",
+      "why": "Divides F(v) by all pixels and does not take m off, so the darkest grey does not become 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-stretches.py"
+      },
+      "expect": "WA",
+      "why": "Stretches the greys evenly from smallest to largest and does not look at how many pixels each one has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-grey-becomes-black.py"
+      },
+      "expect": "WA",
+      "why": "Gives a photo with one single grey back as black, but it has to stay as it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 4\n100 102 101 100\n103 101 101 103\n1 3\n90 90 90\n",
+          "expected": "100:2 101:3 102:1 103:2\n0 170 128 0\n255 128 128 255\n90:3\n90 90 90\n",
+          "explanation": "Here N = 8 and m = 2, so the greys share N - m = 6. Grey 101: 255 · 3 / 6 = 127.5, which goes up to 128. Grey 102: 255 · 4 / 6 = 170. Case 2 has one single grey and stays."
+        },
+        {
+          "input": "1\n1 7\n50 60 61 62 63 64 200\n",
+          "expected": "50:1 60:1 61:1 62:1 63:1 64:1 200:1\n0 43 85 128 170 213 255\n",
+          "explanation": "N - m = 6 and every grey has one pixel, so the new greys are 255 · 1 / 6 = 42.5, up to 43, then 85, 127.5, up to 128, 170, 212.5, up to 213, and 255. The big gap between 64 and 200 is gone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n17\n",
+          "note": "one pixel"
+        },
+        {
+          "input": "1\n2 1\n9\n8\n",
+          "note": "two pixels, two greys"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2\n0 0\n0 0\n1 2\n255 255\n",
+          "note": "only black, then only white"
+        },
+        {
+          "input": "2\n1 2\n255 0\n1 5\n0 0 255 0 0\n",
+          "note": "black and white side by side, one of each and many of one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6\n0 51 102 153 204 255\n",
+          "note": "a photo that is spread already"
+        },
+        {
+          "input": "1\n2 5\n30 30 30 30 30\n30 30 31 32 33\n",
+          "note": "most pixels share the smallest grey"
+        },
+        {
+          "input": "1\n5 2\n200 200\n200 200\n200 200\n199 198\n200 200\n",
+          "note": "most pixels share the largest grey"
+        },
+        {
+          "input": "1\n1 11\n5 6 7 8 9 10 11 12 13 14 15\n",
+          "note": "many halves: ten pixels above the smallest one"
+        },
+        {
+          "input": "1\n3 2\n70 10\n10 240\n70 71\n",
+          "note": "the smallest grey is not 0 and the greys have gaps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "few"
+        ],
+        [
+          13,
+          30,
+          8,
+          "pale"
+        ],
+        [
+          14,
+          40,
+          6,
+          "half"
+        ],
+        [
+          15,
+          30,
+          5,
+          "ends"
+        ],
+        [
+          16,
+          40,
+          4,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150000,
+          "full"
+        ],
+        [
+          22,
+          3,
+          50000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "half"
+        ],
+        [
+          32,
+          2,
+          75000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The new grey depends only on the old grey, not on the place of the pixel. How many different answers do you have to work out at most?",
+    "Count each grey once (`np.bincount` can always give you 256 counts, if you ask for them). A running sum of the counts is $F$ for all 256 greys.",
+    "Build a table of 256 new greys and look every pixel up in it: `table[photo]`. For the rounding, stay with whole numbers: rounding a / b with halves up is the same as `(2 * a + b) // (2 * b)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(HW + 256 · HW)",
+      "space": "O(HW)",
+      "summary": "For every grey that occurs, count again how many pixels are at most that grey, and round the fraction by comparing its remainder with one half."
+    },
+    {
+      "name": "optimal",
+      "time": "O(HW)",
+      "space": "O(HW)",
+      "summary": "Count the 256 greys once, take the running sum, turn it into a table of 256 new greys with whole-number rounding, and look up every pixel."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bar charts for a small photo with 16 greys instead of 256. Above, how many pixels have each old grey. Below, the bars move one by one to their new greys and spread out. A choice changes the photo.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo","hi-Latn":"Photo"},"values":["pale","dark","two groups"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Grey 8 has 4 pixels. 4 of 48 pixels are at most this grey, so it moves to 0.","hi-Latn":"Grey 8 mein 4 pixels hain. 48 mein se 4 pixels is grey tak ke hain, isliye wo 0 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["main","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"8"},{"label":"At most this grey","value":"4 of 48","tone":"second"},{"label":"New grey","value":"0","tone":"main"}]},{"caption":{"en":"Grey 9 has 10 pixels. 14 of 48 pixels are at most this grey, so it moves to 3.","hi-Latn":"Grey 9 mein 10 pixels hain. 48 mein se 14 pixels is grey tak ke hain, isliye wo 3 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","main","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"9"},{"label":"At most this grey","value":"14 of 48","tone":"second"},{"label":"New grey","value":"3","tone":"main"}]},{"caption":{"en":"Grey 10 has 14 pixels. 28 of 48 pixels are at most this grey, so it moves to 8.","hi-Latn":"Grey 10 mein 14 pixels hain. 48 mein se 28 pixels is grey tak ke hain, isliye wo 8 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,14,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","main","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"10"},{"label":"At most this grey","value":"28 of 48","tone":"second"},{"label":"New grey","value":"8","tone":"main"}]},{"caption":{"en":"Grey 11 has 11 pixels. 39 of 48 pixels are at most this grey, so it moves to 12.","hi-Latn":"Grey 11 mein 11 pixels hain. 48 mein se 39 pixels is grey tak ke hain, isliye wo 12 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,14,0,0,0,11,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","main","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"11"},{"label":"At most this grey","value":"39 of 48","tone":"second"},{"label":"New grey","value":"12","tone":"main"}]},{"caption":{"en":"Grey 12 has 6 pixels. 45 of 48 pixels are at most this grey, so it moves to 14.","hi-Latn":"Grey 12 mein 6 pixels hain. 48 mein se 45 pixels is grey tak ke hain, isliye wo 14 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,14,0,0,0,11,0,6,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","main","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"12"},{"label":"At most this grey","value":"45 of 48","tone":"second"},{"label":"New grey","value":"14","tone":"main"}]},{"caption":{"en":"Grey 13 has 3 pixels. 48 of 48 pixels are at most this grey, so it moves to 15.","hi-Latn":"Grey 13 mein 3 pixels hain. 48 mein se 48 pixels is grey tak ke hain, isliye wo 15 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,14,0,0,0,11,0,6,3],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","main"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"13"},{"label":"At most this grey","value":"48 of 48","tone":"second"},{"label":"New grey","value":"15","tone":"main"}]},{"caption":{"en":"Before, the greys went from 8 to 13. Now they use all the room from 0 to 15.","hi-Latn":"Pehle greys 8 se 13 tak the. Ab wo 0 se 15 tak ki poori jagah lete hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,0,0,0,0,0,0,4,10,14,11,6,3,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,0,0,10,0,0,0,0,14,0,0,0,11,0,6,3],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old greys","value":"8 to 13"},{"label":"New greys","value":"0 to 15","tone":"good"}]}]},{"frames":[{"caption":{"en":"Grey 0 has 9 pixels. 9 of 48 pixels are at most this grey, so it moves to 0.","hi-Latn":"Grey 0 mein 9 pixels hain. 48 mein se 9 pixels is grey tak ke hain, isliye wo 0 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["main","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"0"},{"label":"At most this grey","value":"9 of 48","tone":"second"},{"label":"New grey","value":"0","tone":"main"}]},{"caption":{"en":"Grey 1 has 16 pixels. 25 of 48 pixels are at most this grey, so it moves to 6.","hi-Latn":"Grey 1 mein 16 pixels hain. 48 mein se 25 pixels is grey tak ke hain, isliye wo 6 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","main","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"1"},{"label":"At most this grey","value":"25 of 48","tone":"second"},{"label":"New grey","value":"6","tone":"main"}]},{"caption":{"en":"Grey 2 has 9 pixels. 34 of 48 pixels are at most this grey, so it moves to 10.","hi-Latn":"Grey 2 mein 9 pixels hain. 48 mein se 34 pixels is grey tak ke hain, isliye wo 10 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","main","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"2"},{"label":"At most this grey","value":"34 of 48","tone":"second"},{"label":"New grey","value":"10","tone":"main"}]},{"caption":{"en":"Grey 3 has 6 pixels. 40 of 48 pixels are at most this grey, so it moves to 12.","hi-Latn":"Grey 3 mein 6 pixels hain. 48 mein se 40 pixels is grey tak ke hain, isliye wo 12 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,6,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","main","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"3"},{"label":"At most this grey","value":"40 of 48","tone":"second"},{"label":"New grey","value":"12","tone":"main"}]},{"caption":{"en":"Grey 4 has 3 pixels. 43 of 48 pixels are at most this grey, so it moves to 13.","hi-Latn":"Grey 4 mein 3 pixels hain. 48 mein se 43 pixels is grey tak ke hain, isliye wo 13 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,6,3,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","main","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"4"},{"label":"At most this grey","value":"43 of 48","tone":"second"},{"label":"New grey","value":"13","tone":"main"}]},{"caption":{"en":"Grey 9 has 2 pixels. 45 of 48 pixels are at most this grey, so it moves to 14.","hi-Latn":"Grey 9 mein 2 pixels hain. 48 mein se 45 pixels is grey tak ke hain, isliye wo 14 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,6,3,2,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","main","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"9"},{"label":"At most this grey","value":"45 of 48","tone":"second"},{"label":"New grey","value":"14","tone":"main"}]},{"caption":{"en":"Grey 14 has 3 pixels. 48 of 48 pixels are at most this grey, so it moves to 15.","hi-Latn":"Grey 14 mein 3 pixels hain. 48 mein se 48 pixels is grey tak ke hain, isliye wo 15 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,6,3,2,3],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","main"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"14"},{"label":"At most this grey","value":"48 of 48","tone":"second"},{"label":"New grey","value":"15","tone":"main"}]},{"caption":{"en":"Before, the greys went from 0 to 14. Now they use all the room from 0 to 15.","hi-Latn":"Pehle greys 0 se 14 tak the. Ab wo 0 se 15 tak ki poori jagah lete hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,16,9,6,3,0,0,0,0,2,0,0,0,0,3,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[9,0,0,0,0,0,16,0,0,0,9,0,6,3,2,3],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old greys","value":"0 to 14"},{"label":"New greys","value":"0 to 15","tone":"good"}]}]},{"frames":[{"caption":{"en":"Grey 2 has 10 pixels. 10 of 48 pixels are at most this grey, so it moves to 0.","hi-Latn":"Grey 2 mein 10 pixels hain. 48 mein se 10 pixels is grey tak ke hain, isliye wo 0 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["main","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"2"},{"label":"At most this grey","value":"10 of 48","tone":"second"},{"label":"New grey","value":"0","tone":"main"}]},{"caption":{"en":"Grey 3 has 12 pixels. 22 of 48 pixels are at most this grey, so it moves to 5.","hi-Latn":"Grey 3 mein 12 pixels hain. 48 mein se 22 pixels is grey tak ke hain, isliye wo 5 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"3"},{"label":"At most this grey","value":"22 of 48","tone":"second"},{"label":"New grey","value":"5","tone":"main"}]},{"caption":{"en":"Grey 4 has 3 pixels. 25 of 48 pixels are at most this grey, so it moves to 6.","hi-Latn":"Grey 4 mein 3 pixels hain. 48 mein se 25 pixels is grey tak ke hain, isliye wo 6 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,3,0,0,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","main","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"4"},{"label":"At most this grey","value":"25 of 48","tone":"second"},{"label":"New grey","value":"6","tone":"main"}]},{"caption":{"en":"Grey 11 has 4 pixels. 29 of 48 pixels are at most this grey, so it moves to 8.","hi-Latn":"Grey 11 mein 4 pixels hain. 48 mein se 29 pixels is grey tak ke hain, isliye wo 8 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,3,0,4,0,0,0,0,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","main","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"11"},{"label":"At most this grey","value":"29 of 48","tone":"second"},{"label":"New grey","value":"8","tone":"main"}]},{"caption":{"en":"Grey 12 has 11 pixels. 40 of 48 pixels are at most this grey, so it moves to 12.","hi-Latn":"Grey 12 mein 11 pixels hain. 48 mein se 40 pixels is grey tak ke hain, isliye wo 12 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,3,0,4,0,0,0,11,0,0,0],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","main","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"12"},{"label":"At most this grey","value":"40 of 48","tone":"second"},{"label":"New grey","value":"12","tone":"main"}]},{"caption":{"en":"Grey 13 has 8 pixels. 48 of 48 pixels are at most this grey, so it moves to 15.","hi-Latn":"Grey 13 mein 8 pixels hain. 48 mein se 48 pixels is grey tak ke hain, isliye wo 15 par jaata hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,3,0,4,0,0,0,11,0,0,8],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","main"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old grey","value":"13"},{"label":"At most this grey","value":"48 of 48","tone":"second"},{"label":"New grey","value":"15","tone":"main"}]},{"caption":{"en":"Before, the greys went from 2 to 13. Now they use all the room from 0 to 15.","hi-Latn":"Pehle greys 2 se 13 tak the. Ab wo 0 se 15 tak ki poori jagah lete hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[0,0,10,12,3,0,0,0,0,0,0,4,11,8,0,0],"range":[0,20],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Pixels of each old grey","hi-Latn":"Har purane grey ke pixels"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[10,0,0,0,0,12,3,0,4,0,0,0,11,0,0,8],"range":[0,20],"tones":["good","good","good","good","good","good","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Pixels of each new grey","hi-Latn":"Har naye grey ke pixels"}}],"readouts":[{"label":"Old greys","value":"2 to 13"},{"label":"New greys","value":"0 to 15","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does histogram equalisation find the new grey of a pixel?",
+    "back": "Count each grey, take the running sum F, and map v to round(255 · (F(v) - m) / (N - m)), where m is the count of the smallest grey. One table of 256 entries serves all pixels."
+  },
+  "related": [
+    "ml-photo-shop-night-fix",
+    "ml-grey-copy-for-xerox"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Feeke X-ray ke greys ko phailao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W` line se shuru hota hai. Phir `H` lines hain, har ek mein `W` greys.",
+      "output_format": "Har case ke liye pehle ek line jisme un saare greys `v` ke `v:count` pairs hain jinki ginti `hist` mein 0 nahi hai, sabse chhota `v` pehle. Phir `H` lines, har ek mein nayi photo ke `W` greys.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 150000`\n- `the sum of H · W over all cases ≤ 150000`\n- `every grey is from 0 to 255`",
+      "statement_rules": {
+        "output_when_empty": "Photo mein kam se kam ek pixel hamesha hota hai. Jis photo mein ek hi grey hai wo waise hi wapas aati hai.",
+        "ties": "Jo value theek .5 par khatam hoti hai wo upar round hoti hai."
+      },
+      "hints": [
+        "Naya grey sirf purane grey par depend karta hai, pixel ki jagah par nahi. Zyada se zyada kitne alag jawab nikalne padenge?",
+        "Har grey ko ek baar gino (`np.bincount` hamesha 256 counts de sakta hai, agar tum maango). In counts ka running sum saare 256 greys ka $F$ hai.",
+        "256 naye greys ki ek table banao aur har pixel ko usme dekho: `table[photo]`. Rounding ke liye whole numbers mein raho: a / b ko aadha upar wale rule se round karna `(2 * a + b) // (2 * b)` hi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har aane wale grey ke liye dobara gino ki kitne pixels us grey tak ke hain, aur fraction ko uske remainder ki aadhe se tulna karke round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "256 greys ko ek baar gino, running sum lo, usse whole-number rounding ke saath 256 naye greys ki table banao, aur har pixel ko usme dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan N = 8 aur m = 2 hai, isliye N - m = 6. Grey 101: 255 · 3 / 6 = 127.5, jo upar 128 ho jaata hai. Grey 102: 255 · 4 / 6 = 170. Case 2 mein ek hi grey hai aur wo waisa hi rehta hai."
+            },
+            {
+              "explanation": "N - m = 6 hai aur har grey ka ek pixel hai, isliye naye greys 255 · 1 / 6 = 42.5, upar 43, phir 85, 127.5, upar 128, 170, 212.5, upar 213, aur 255 hain. 64 aur 200 ke beech ka bada gap khatam ho gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "16 greys (256 nahi) wali ek chhoti photo ke do bar charts. Upar, har purana grey kitne pixels mein hai. Neeche, bars ek ek karke apne naye grey par jaate hain aur phail jaate hain. Ek choice se photo badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Histogram equalisation pixel ka naya grey kaise nikalta hai?",
+        "back": "Har grey ko gino, running sum F lo, aur v ko round(255 · (F(v) - m) / (N - m)) par bhejo, jahan m sabse chhote grey ki ginti hai. 256 entries ki ek table saare pixels ke liye kaafi hai."
+      }
+    }
+  }
+}

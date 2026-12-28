@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-layer-size-and-weights",
+  "version": 1,
+  "title": "The order sheet of one layer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "counting"
+    ],
+    "patterns": [
+      "closed-form",
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the output size and the parameter count of a convolution layer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line of 14 whole numbers: `c_in c_out H W kh kw sh sw ph pw dh dw groups bias`, where `s`, `p` and `d` stand for stride, pad and dilation, and `h` and `w` for rows and columns.",
+  "output_format": "For every case one line: `out_h out_w params`, or the word `impossible`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c_in, c_out, groups ≤ 4096`\n- `1 ≤ H, W ≤ 10000`\n- `1 ≤ kh, kw, sh, sw, dh, dw ≤ 100`\n- `0 ≤ ph, pw ≤ 100`\n- `0 ≤ bias ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "c_in",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "c_out",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "sh",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "sw",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "ph",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "pw",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "dh",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "dw",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "groups",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "bias",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Print the word impossible when the groups do not divide the channels or the kernel does not fit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-groups.py"
+      },
+      "expect": "WA",
+      "why": "Gives every output channel weights for all input channels, although it reads only its own group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bias-for-the-layer.py"
+      },
+      "expect": "WA",
+      "why": "Adds a single bias number for the whole layer, not one for each output channel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-towards-zero.py"
+      },
+      "expect": "WA",
+      "why": "Rounds a small negative room up to 0, so a kernel that is slightly too large seems to fit once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 8 32 40 5 3 2 1 2 0 1 2 1 1\n6 4 7 7 3 3 1 1 0 0 1 1 3 0\n6 9 7 7 3 3 1 1 0 0 4 1 3 0\n",
+          "expected": "16 36 368\nimpossible\nimpossible\n",
+          "explanation": "Rows: 32 + 4 - 4 - 1 = 31 free places, 31 / 2 rounds down to 15, so 16. Columns: 40 - 4 - 1 = 35, so 36. Weights 8 · 3 · 15 = 360 and 8 biases. Then 3 groups cannot share 4 channels, and last the kernel reaches over 9 rows of 7."
+        },
+        {
+          "input": "1\n6 9 10 7 3 1 3 2 0 1 2 1 3 1\n",
+          "expected": "2 5 63\n",
+          "explanation": "Rows: 10 - 4 - 1 = 5 and 5 / 3 rounds down to 1, so 2. Columns: 7 + 2 - 0 - 1 = 8, so 5. Each of 9 outputs reads 2 channels with 3 weights each: 54, plus 9 biases."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 0 0 1 1 1 0\n",
+          "note": "the smallest layer"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 0 0 1 1 1 1\n",
+          "note": "the smallest layer with a bias"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4096 4096 10000 10000 100 100 100 100 100 100 100 100 4096 1\n",
+          "note": "all values at their largest"
+        },
+        {
+          "input": "2\n4096 4096 10000 9999 100 100 1 1 100 100 1 1 1 1\n4096 4096 1 1 100 100 1 1 0 0 1 1 1 1\n",
+          "note": "the most weights possible"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 2 5 7 5 7 3 3 0 0 1 1 1 1\n2 2 4 7 5 7 3 3 0 0 1 1 1 1\n2 2 5 6 5 7 3 3 0 0 1 1 1 1\n",
+          "note": "the kernel fits exactly, and misses by one place in one direction"
+        },
+        {
+          "input": "2\n3 5 4 6 2 2 50 60 0 0 1 1 1 0\n3 5 4 6 2 2 1 60 0 0 1 1 1 1\n",
+          "note": "a stride larger than the image"
+        },
+        {
+          "input": "3\n4 6 5 5 1 1 1 1 0 0 1 1 4 1\n6 4 5 5 1 1 1 1 0 0 1 1 4 1\n4 8 5 5 1 1 1 1 0 0 1 1 4 1\n",
+          "note": "groups divide only one of the two channel counts"
+        },
+        {
+          "input": "2\n12 12 9 8 3 3 1 1 1 1 1 1 12 1\n12 12 9 8 3 3 1 1 1 1 1 1 24 1\n",
+          "note": "one group for each channel, and more groups than channels"
+        },
+        {
+          "input": "2\n1 3 6 5 1 1 1 2 0 0 100 100 1 1\n1 3 1 2 3 5 1 1 1 2 1 1 1 0\n",
+          "note": "dilation does nothing to one weight, padding makes the kernel fit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          "tight"
+        ],
+        [
+          14,
+          60,
+          "tight"
+        ],
+        [
+          15,
+          60,
+          "split"
+        ],
+        [
+          16,
+          60,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "large"
+        ],
+        [
+          22,
+          60,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "tight"
+        ],
+        [
+          32,
+          60,
+          "split"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Rows and columns do not affect each other. Solve one direction: how long is the padded side, and how many places does the kernel reach over?",
+    "After the first position, what is left of the padded side is free room. Each further position uses up one stride of that room.",
+    "For the weights, take one output channel: how many input channels does it read, and how many weights for each? Then multiply by the number of output channels, and count the bias the same way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H + W + c_in c_out)",
+      "space": "O(1)",
+      "summary": "Walk the kernel along each side and count its positions, then go through all pairs of channels and add the weights of the pairs in the same group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "The free room after the first position, divided by the stride and rounded down, plus one gives each side; the weights are a product of the counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One side of an image, nine places long with one empty place on each end. The kernel's three weights step along it, and every position adds one output number. Choices change the stride and the dilation.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stride","kind":"choice","label":{"en":"Stride","hi-Latn":"Stride"},"values":["1","2","3"],"start":1},{"id":"dilation","kind":"choice","label":{"en":"Dilation","hi-Latn":"Dilation"},"values":["1","2"],"start":0}],"marks":[{"type":"rects","boxes":[[1,0,2,0.9],[2,0,3,0.9],[3,0,4,0.9],[4,0,5,0.9],[5,0,6,0.9],[6,0,7,0.9],[7,0,8,0.9],[8,0,9,0.9],[9,0,10,0.9]],"tone":"second"},{"type":"rects","boxes":[[0,0,1,0.9],[10,0,11,0.9]],"tone":"mute"},{"type":"segments","pairs":[[0,1.4,3,1.4]],"tone":"main"},{"type":"dots","points":[[0.5,1.4],[1.5,1.4],[2.5,1.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0,1.4,3,1.4]],"tone":"mute"},{"type":"dots","points":[[0.5,1.4],[1.5,1.4],[2.5,1.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[1,2.4,4,2.4]],"tone":"main"},{"type":"dots","points":[[1.5,2.4],[2.5,2.4],[3.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,2.4,4,2.4]],"tone":"mute"},{"type":"dots","points":[[1.5,2.4],[2.5,2.4],[3.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[2,3.4,5,3.4]],"tone":"main"},{"type":"dots","points":[[2.5,3.4],[3.5,3.4],[4.5,3.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,3.4,5,3.4]],"tone":"mute"},{"type":"dots","points":[[2.5,3.4],[3.5,3.4],[4.5,3.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[3,4.4,6,4.4]],"tone":"main"},{"type":"dots","points":[[3.5,4.4],[4.5,4.4],[5.5,4.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,4.4,6,4.4]],"tone":"mute"},{"type":"dots","points":[[3.5,4.4],[4.5,4.4],[5.5,4.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[4,5.4,7,5.4]],"tone":"main"},{"type":"dots","points":[[4.5,5.4],[5.5,5.4],[6.5,5.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[4,5.4,7,5.4]],"tone":"mute"},{"type":"dots","points":[[4.5,5.4],[5.5,5.4],[6.5,5.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[5,6.4,8,6.4]],"tone":"main"},{"type":"dots","points":[[5.5,6.4],[6.5,6.4],[7.5,6.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[5,6.4,8,6.4]],"tone":"mute"},{"type":"dots","points":[[5.5,6.4],[6.5,6.4],[7.5,6.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,7.4,9,7.4]],"tone":"main"},{"type":"dots","points":[[6.5,7.4],[7.5,7.4],[8.5,7.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[6,7.4,9,7.4]],"tone":"mute"},{"type":"dots","points":[[6.5,7.4],[7.5,7.4],[8.5,7.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[7,8.4,10,8.4]],"tone":"main"},{"type":"dots","points":[[7.5,8.4],[8.5,8.4],[9.5,8.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[7,8.4,10,8.4]],"tone":"mute"},{"type":"dots","points":[[7.5,8.4],[8.5,8.4],[9.5,8.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[8,9.4,11,9.4]],"tone":"main"},{"type":"dots","points":[[8.5,9.4],[9.5,9.4],[10.5,9.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0,1.4,5,1.4]],"tone":"main"},{"type":"dots","points":[[0.5,1.4],[2.5,1.4],[4.5,1.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0,1.4,5,1.4]],"tone":"mute"},{"type":"dots","points":[[0.5,1.4],[2.5,1.4],[4.5,1.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[1,2.4,6,2.4]],"tone":"main"},{"type":"dots","points":[[1.5,2.4],[3.5,2.4],[5.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,2.4,6,2.4]],"tone":"mute"},{"type":"dots","points":[[1.5,2.4],[3.5,2.4],[5.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[2,3.4,7,3.4]],"tone":"main"},{"type":"dots","points":[[2.5,3.4],[4.5,3.4],[6.5,3.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,3.4,7,3.4]],"tone":"mute"},{"type":"dots","points":[[2.5,3.4],[4.5,3.4],[6.5,3.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[3,4.4,8,4.4]],"tone":"main"},{"type":"dots","points":[[3.5,4.4],[5.5,4.4],[7.5,4.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,4.4,8,4.4]],"tone":"mute"},{"type":"dots","points":[[3.5,4.4],[5.5,4.4],[7.5,4.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[4,5.4,9,5.4]],"tone":"main"},{"type":"dots","points":[[4.5,5.4],[6.5,5.4],[8.5,5.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[4,5.4,9,5.4]],"tone":"mute"},{"type":"dots","points":[[4.5,5.4],[6.5,5.4],[8.5,5.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[5,6.4,10,6.4]],"tone":"main"},{"type":"dots","points":[[5.5,6.4],[7.5,6.4],[9.5,6.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[5,6.4,10,6.4]],"tone":"mute"},{"type":"dots","points":[[5.5,6.4],[7.5,6.4],[9.5,6.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,7.4,11,7.4]],"tone":"main"},{"type":"dots","points":[[6.5,7.4],[8.5,7.4],[10.5,7.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,2.4,5,2.4]],"tone":"main"},{"type":"dots","points":[[2.5,2.4],[3.5,2.4],[4.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,2.4,5,2.4]],"tone":"mute"},{"type":"dots","points":[[2.5,2.4],[3.5,2.4],[4.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[4,3.4,7,3.4]],"tone":"main"},{"type":"dots","points":[[4.5,3.4],[5.5,3.4],[6.5,3.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[4,3.4,7,3.4]],"tone":"mute"},{"type":"dots","points":[[4.5,3.4],[5.5,3.4],[6.5,3.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,4.4,9,4.4]],"tone":"main"},{"type":"dots","points":[[6.5,4.4],[7.5,4.4],[8.5,4.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[6,4.4,9,4.4]],"tone":"mute"},{"type":"dots","points":[[6.5,4.4],[7.5,4.4],[8.5,4.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[8,5.4,11,5.4]],"tone":"main"},{"type":"dots","points":[[8.5,5.4],[9.5,5.4],[10.5,5.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,2.4,7,2.4]],"tone":"main"},{"type":"dots","points":[[2.5,2.4],[4.5,2.4],[6.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2,2.4,7,2.4]],"tone":"mute"},{"type":"dots","points":[[2.5,2.4],[4.5,2.4],[6.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[4,3.4,9,3.4]],"tone":"main"},{"type":"dots","points":[[4.5,3.4],[6.5,3.4],[8.5,3.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[4,3.4,9,3.4]],"tone":"mute"},{"type":"dots","points":[[4.5,3.4],[6.5,3.4],[8.5,3.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,4.4,11,4.4]],"tone":"main"},{"type":"dots","points":[[6.5,4.4],[8.5,4.4],[10.5,4.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,2.4,6,2.4]],"tone":"main"},{"type":"dots","points":[[3.5,2.4],[4.5,2.4],[5.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,2.4,6,2.4]],"tone":"mute"},{"type":"dots","points":[[3.5,2.4],[4.5,2.4],[5.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,3.4,9,3.4]],"tone":"main"},{"type":"dots","points":[[6.5,3.4],[7.5,3.4],[8.5,3.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,2.4,8,2.4]],"tone":"main"},{"type":"dots","points":[[3.5,2.4],[5.5,2.4],[7.5,2.4]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[3,2.4,8,2.4]],"tone":"mute"},{"type":"dots","points":[[3.5,2.4],[5.5,2.4],[7.5,2.4]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[6,3.4,11,3.4]],"tone":"main"},{"type":"dots","points":[[6.5,3.4],[8.5,3.4],[10.5,3.4]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Position 1 covers places 0 to 2 of 11. 8 places are left, and the next step needs 1.","hi-Latn":"Position 1, 11 mein se jagah 0 se 2 tak dhakti hai. 8 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,2,3],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"8","tone":"good"}]},{"caption":{"en":"Position 2 covers places 1 to 3 of 11. 7 places are left, and the next step needs 1.","hi-Latn":"Position 2, 11 mein se jagah 1 se 3 tak dhakti hai. 7 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,6,7],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"7","tone":"good"}]},{"caption":{"en":"Position 3 covers places 2 to 4 of 11. 6 places are left, and the next step needs 1.","hi-Latn":"Position 3, 11 mein se jagah 2 se 4 tak dhakti hai. 6 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,10,11],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"6","tone":"good"}]},{"caption":{"en":"Position 4 covers places 3 to 5 of 11. 5 places are left, and the next step needs 1.","hi-Latn":"Position 4, 11 mein se jagah 3 se 5 tak dhakti hai. 5 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,14,15],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"4","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"5","tone":"good"}]},{"caption":{"en":"Position 5 covers places 4 to 6 of 11. 4 places are left, and the next step needs 1.","hi-Latn":"Position 5, 11 mein se jagah 4 se 6 tak dhakti hai. 4 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,16,17,18,19],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"5","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"4","tone":"good"}]},{"caption":{"en":"Position 6 covers places 5 to 7 of 11. 3 places are left, and the next step needs 1.","hi-Latn":"Position 6, 11 mein se jagah 5 se 7 tak dhakti hai. 3 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,16,17,20,21,22,23],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"6","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"3","tone":"good"}]},{"caption":{"en":"Position 7 covers places 6 to 8 of 11. 2 places are left, and the next step needs 1.","hi-Latn":"Position 7, 11 mein se jagah 6 se 8 tak dhakti hai. 2 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,16,17,20,21,24,25,26,27],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"7","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"2","tone":"good"}]},{"caption":{"en":"Position 8 covers places 7 to 9 of 11. 1 places are left, and the next step needs 1.","hi-Latn":"Position 8, 11 mein se jagah 7 se 9 tak dhakti hai. 1 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,16,17,20,21,24,25,28,29,30,31],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"8","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"1","tone":"good"}]},{"caption":{"en":"Position 9 covers places 8 to 10 of 11. 0 places are left, and the next step needs 1.","hi-Latn":"Position 9, 11 mein se jagah 8 se 10 tak dhakti hai. 0 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,8,9,12,13,16,17,20,21,24,25,28,29,32,33,34,35],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"9","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Position 1 covers places 0 to 4 of 11. 6 places are left, and the next step needs 1.","hi-Latn":"Position 1, 11 mein se jagah 0 se 4 tak dhakti hai. 6 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,36,37],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"6","tone":"good"}]},{"caption":{"en":"Position 2 covers places 1 to 5 of 11. 5 places are left, and the next step needs 1.","hi-Latn":"Position 2, 11 mein se jagah 1 se 5 tak dhakti hai. 5 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,40,41],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"5","tone":"good"}]},{"caption":{"en":"Position 3 covers places 2 to 6 of 11. 4 places are left, and the next step needs 1.","hi-Latn":"Position 3, 11 mein se jagah 2 se 6 tak dhakti hai. 4 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,42,43,44,45],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"4","tone":"good"}]},{"caption":{"en":"Position 4 covers places 3 to 7 of 11. 3 places are left, and the next step needs 1.","hi-Latn":"Position 4, 11 mein se jagah 3 se 7 tak dhakti hai. 3 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,42,43,46,47,48,49],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"4","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"3","tone":"good"}]},{"caption":{"en":"Position 5 covers places 4 to 8 of 11. 2 places are left, and the next step needs 1.","hi-Latn":"Position 5, 11 mein se jagah 4 se 8 tak dhakti hai. 2 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,42,43,46,47,50,51,52,53],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"5","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"2","tone":"good"}]},{"caption":{"en":"Position 6 covers places 5 to 9 of 11. 1 places are left, and the next step needs 1.","hi-Latn":"Position 6, 11 mein se jagah 5 se 9 tak dhakti hai. 1 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,42,43,46,47,50,51,54,55,56,57],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"6","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"1","tone":"good"}]},{"caption":{"en":"Position 7 covers places 6 to 10 of 11. 0 places are left, and the next step needs 1.","hi-Latn":"Position 7, 11 mein se jagah 6 se 10 tak dhakti hai. 0 jagah bachi hain, aur agle kadam ko 1 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,42,43,46,47,50,51,54,55,58,59,60,61],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"7","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Position 1 covers places 0 to 2 of 11. 8 places are left, and the next step needs 2.","hi-Latn":"Position 1, 11 mein se jagah 0 se 2 tak dhakti hai. 8 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,2,3],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"8","tone":"good"}]},{"caption":{"en":"Position 2 covers places 2 to 4 of 11. 6 places are left, and the next step needs 2.","hi-Latn":"Position 2, 11 mein se jagah 2 se 4 tak dhakti hai. 6 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,62,63],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"6","tone":"good"}]},{"caption":{"en":"Position 3 covers places 4 to 6 of 11. 4 places are left, and the next step needs 2.","hi-Latn":"Position 3, 11 mein se jagah 4 se 6 tak dhakti hai. 4 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,64,65,66,67],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"4","tone":"good"}]},{"caption":{"en":"Position 4 covers places 6 to 8 of 11. 2 places are left, and the next step needs 2.","hi-Latn":"Position 4, 11 mein se jagah 6 se 8 tak dhakti hai. 2 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,64,65,68,69,70,71],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"4","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"2","tone":"good"}]},{"caption":{"en":"Position 5 covers places 8 to 10 of 11. 0 places are left, and the next step needs 2.","hi-Latn":"Position 5, 11 mein se jagah 8 se 10 tak dhakti hai. 0 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,64,65,68,69,72,73,74,75],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"5","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Position 1 covers places 0 to 4 of 11. 6 places are left, and the next step needs 2.","hi-Latn":"Position 1, 11 mein se jagah 0 se 4 tak dhakti hai. 6 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,36,37],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"6","tone":"good"}]},{"caption":{"en":"Position 2 covers places 2 to 6 of 11. 4 places are left, and the next step needs 2.","hi-Latn":"Position 2, 11 mein se jagah 2 se 6 tak dhakti hai. 4 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,76,77],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"4","tone":"good"}]},{"caption":{"en":"Position 3 covers places 4 to 8 of 11. 2 places are left, and the next step needs 2.","hi-Latn":"Position 3, 11 mein se jagah 4 se 8 tak dhakti hai. 2 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,78,79,80,81],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"2","tone":"good"}]},{"caption":{"en":"Position 4 covers places 6 to 10 of 11. 0 places are left, and the next step needs 2.","hi-Latn":"Position 4, 11 mein se jagah 6 se 10 tak dhakti hai. 0 jagah bachi hain, aur agle kadam ko 2 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,78,79,82,83,84,85],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"4","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Position 1 covers places 0 to 2 of 11. 8 places are left, and the next step needs 3.","hi-Latn":"Position 1, 11 mein se jagah 0 se 2 tak dhakti hai. 8 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,2,3],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"8","tone":"good"}]},{"caption":{"en":"Position 2 covers places 3 to 5 of 11. 5 places are left, and the next step needs 3.","hi-Latn":"Position 2, 11 mein se jagah 3 se 5 tak dhakti hai. 5 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,86,87],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"5","tone":"good"}]},{"caption":{"en":"Position 3 covers places 6 to 8 of 11. 2 places are left, and the next step needs 3.","hi-Latn":"Position 3, 11 mein se jagah 6 se 8 tak dhakti hai. 2 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,4,5,88,89,90,91],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"3","tone":"second"},{"label":"Places left","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Position 1 covers places 0 to 4 of 11. 6 places are left, and the next step needs 3.","hi-Latn":"Position 1, 11 mein se jagah 0 se 4 tak dhakti hai. 6 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,36,37],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"1","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"6","tone":"good"}]},{"caption":{"en":"Position 2 covers places 3 to 7 of 11. 3 places are left, and the next step needs 3.","hi-Latn":"Position 2, 11 mein se jagah 3 se 7 tak dhakti hai. 3 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,92,93],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"2","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"3","tone":"good"}]},{"caption":{"en":"Position 3 covers places 6 to 10 of 11. 0 places are left, and the next step needs 3.","hi-Latn":"Position 3, 11 mein se jagah 6 se 10 tak dhakti hai. 0 jagah bachi hain, aur agle kadam ko 3 chahiye."},"panels":[{"type":"plot","x":[0,11],"y":[0,10.4],"marks":[0,1,38,39,94,95,96,97],"xLabel":"place on the padded side","yLabel":"position"}],"readouts":[{"label":"Outputs so far","value":"3","tone":"main"},{"label":"Kernel reaches","value":"5","tone":"second"},{"label":"Places left","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the output side of a convolution, and how many numbers does the layer learn?",
+    "back": "Side = floor((n + 2p - d(k - 1) - 1) / s) + 1, impossible when the part before the division is negative. Learned numbers = out · (in / groups) · kh · kw, plus out for the bias."
+  },
+  "related": [
+    "ml-stamp-slides-over-form",
+    "ml-rangoli-stencil-with-gaps",
+    "ml-separate-counters-then-shuffle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek layer ki order sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case 14 poore numbers ki ek line hai: `c_in c_out H W kh kw sh sw ph pw dh dw groups bias`, jahan `s`, `p` aur `d` ka matlab stride, pad aur dilation hai, aur `h` aur `w` ka matlab rows aur columns.",
+      "output_format": "Har case ke liye ek line: `out_h out_w params`, ya phir shabd `impossible`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c_in, c_out, groups ≤ 4096`\n- `1 ≤ H, W ≤ 10000`\n- `1 ≤ kh, kw, sh, sw, dh, dw ≤ 100`\n- `0 ≤ ph, pw ≤ 100`\n- `0 ≤ bias ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Jab groups se channels poore na bantein ya kernel na aaye, to shabd impossible print hota hai."
+      },
+      "hints": [
+        "Rows aur columns ek doosre par asar nahi daalte. Ek disha hal karo: padded side kitni lambi hai, aur kernel kitni jagahon tak pahunchta hai?",
+        "Pehli position ke baad padded side ka jo hissa bacha, wo khaali jagah hai. Har agli position usme se ek stride kha jaati hai.",
+        "Weights ke liye output ka ek channel lo: wo kitne input channels padhta hai, aur har ek ke liye kitne weights? Phir output channels ki ginti se multiply karo, aur bias bhi aise hi gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kernel ko har side par chalao aur positions gino, phir channels ke saare jode dekho aur ek hi group wale jodon ke weights jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehli position ke baad ki khaali jagah ko stride se divide karke neeche round karo aur ek jodo, har side mil jaati hai; weights ginti ka product hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows: 32 + 4 - 4 - 1 = 31 khaali jagah, 31 / 2 neeche round hokar 15, isliye 16. Columns: 40 - 4 - 1 = 35, isliye 36. Weights 8 · 3 · 15 = 360 aur 8 bias. Phir 3 groups 4 channels nahi baant sakte, aur aakhri mein kernel 7 ki jagah 9 rows tak pahunchta hai."
+            },
+            {
+              "explanation": "Rows: 10 - 4 - 1 = 5 aur 5 / 3 neeche round hokar 1, isliye 2. Columns: 7 + 2 - 0 - 1 = 8, isliye 5. 9 outputs mein se har ek 2 channels padhta hai, har ek ke 3 weights: 54, aur 9 bias."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Image ki ek side, nau jagah lambi, dono siron par ek khaali jagah ke saath. Kernel ke teen weights us par kadam badhate hain, aur har position output mein ek number jodti hai. Choices se stride aur dilation badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Convolution ke output ki side kya hai, aur layer kitne numbers seekhti hai?",
+        "back": "Side = floor((n + 2p - d(k - 1) - 1) / s) + 1, aur division se pehle ka hissa negative ho to namumkin. Seekhe numbers = out · (in / groups) · kh · kw, aur bias ke liye out aur."
+      }
+    }
+  }
+}

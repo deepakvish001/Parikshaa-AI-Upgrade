@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-small-stencils",
+  "version": 1,
+  "title": "Many small stencils or one big one?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cnn",
+      "convolution",
+      "pooling"
+    ],
+    "patterns": [
+      "stacked-convolution",
+      "receptive-field",
+      "vectorised-windows"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the block of 3 by 3 convolutions with a pool at the end, from the paper \"Very Deep Convolutional Networks for Large-Scale Image Recognition\".",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `C H W n` and a line with the `n` output channel counts. Then the photo: `H` lines of `W` numbers for each channel. Then for each layer: one line for each output channel with its `I · 9` weights (input channel by input channel, row by row), and one line with the biases.",
+  "output_format": "For every case a line with the shape of `out`, then its rows, channel by channel, each number with 4 decimals. Then one line `view small big`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4`\n- `1 ≤ C, O ≤ 16, 2 ≤ H, W ≤ 200`\n- `the sum of C · H · W over all cases ≤ 80000`\n- `the sum of O · H · W over all layers of all cases ≤ 600000`\n- `0 ≤ photo number ≤ 9, whole numbers`\n- `-2 ≤ weight, bias ≤ 2, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "photo",
+      "type": "float",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "name": "bias",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer, and the pool always gives at least one place.",
+    "floating": "Values have at most 4 decimals, so the print is exact; they are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Cuts below zero once after the last layer, so the layers before it melt into one linear step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-three-for-every-layer.py"
+      },
+      "expect": "WA",
+      "why": "Takes the view as 3 for each layer, although neighbouring windows overlap and each layer adds only 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-up-the-window-table.py"
+      },
+      "expect": "WA",
+      "why": "Reshapes the windows without moving the channel axis, so a row of the table holds weights of different places."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 5 2\n1 1\n1 2 5 0 3\n4 4 1 2 0\n0 3 3 6 1\n0 0 0 -1 1 0 0 0 0\n0\n0 0 0 0 1 0 0 2 0\n-1\n",
+          "expected": "1 1 2\n8.0000 6.0000\n5 18 25\n",
+          "explanation": "Layer 1 takes away the left neighbour. After the ReLU its rows are 1 1 3 0 3, 4 0 0 1 0 and 0 3 0 3 0. Layer 2 adds twice the pixel below and takes 1 away. Its first rows are 8 0 2 1 2 and 3 5 0 6 0. The pool finds 8 and 6; row 3 and column 5 have no partner."
+        },
+        {
+          "input": "1\n2 2 2 1\n1\n1 2\n3 4\n0 1\n2 0\n0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 -2 0 0 0\n0.5\n",
+          "expected": "1 1 1\n2.5000\n3 18 18\n",
+          "explanation": "Half of channel 0, minus twice the right neighbour in channel 1, plus 0.5: -1, 1.5, 2 and 2.5. The largest is 2.5. One small layer is itself the kernel of view 3, so both prices are 2 · 9 = 18."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 1\n1\n1 2\n3 4\n0 0 0 0 1 0 0 0 0\n0\n",
+          "note": "the smallest photo, one layer"
+        },
+        {
+          "input": "1\n1 2 2 1\n2\n9 9\n9 9\n0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0\n1.5 -1.5\n",
+          "note": "all weights zero: only the bias is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 5 4\n1 1 1 1\n9 9 9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9 9 9 9 9\n2 2 2 2 2 2 2 2 2\n2\n2 2 2 2 2 2 2 2 2\n2\n2 2 2 2 2 2 2 2 2\n2\n2 2 2 2 2 2 2 2 2\n2\n",
+          "note": "largest values through four layers"
+        },
+        {
+          "input": "1\n1 2 3 2\n1 1\n9 9 9\n9 9 9\n-2 -2 -2 -2 -2 -2 -2 -2 -2\n2\n1 1 1 1 1 1 1 1 1\n-2\n",
+          "note": "everything is pushed below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 4 2\n1 1\n1 0 5 2\n3 1 0 4\n0 0 0 0 -1 0 0 0 0\n0\n0 0 0 0 -1 0 0 0 0\n0.5\n",
+          "note": "two negatives would make a positive without the ReLU in between"
+        },
+        {
+          "input": "1\n1 3 3 1\n1\n1 2 0\n3 1 0\n0 0 9\n0 0 0 0 1 0 0 0 0\n0\n",
+          "note": "odd rows and columns: the largest pixel lies in the dropped corner"
+        },
+        {
+          "input": "1\n1 4 4 1\n1\n1 2 3 4\n5 6 7 8\n9 8 7 6\n5 4 3 2\n1 0.5 0 0 0 0 0 0 0\n0\n",
+          "note": "the kernel is not turned round: weights in one corner"
+        },
+        {
+          "input": "1\n3 2 5 1\n1\n1 0 2 0 3\n0 4 0 5 0\n9 9 9 9 9\n1 1 1 1 1\n0 1 0 1 0\n2 0 2 0 2\n0 0 0 0 1 0 0 0 0 0 0 0 0 0.1 0 0 0 0 0 1 0 0 0 0 0 0 0\n0\n",
+          "note": "three channels in, one out, a row of 2 by 5"
+        },
+        {
+          "input": "1\n2 2 3 2\n1 2\n1 2 3\n4 5 6\n6 5 4\n3 2 1\n0 0 0 1 0 0 0 0 0 0 0 0 0 0 1 0 0 0\n0\n0 1 0 0 0 0 0 1 0\n0 0 0 1 0 1 0 0 0\n0.2 -0.2\n",
+          "note": "fewer channels in the middle: small is cheaper even at two layers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          6,
+          "one"
+        ],
+        [
+          14,
+          15,
+          8,
+          "one"
+        ],
+        [
+          15,
+          8,
+          6,
+          "grow"
+        ],
+        [
+          16,
+          10,
+          5,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          90,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          70,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          75,
+          "wide"
+        ],
+        [
+          32,
+          40,
+          14,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one layer first and use it n times. What must happen between two layers so that they do not melt into a single one?",
+    "Take all 3 by 3 windows of the bordered photo in one array. With each window laid out as a row of I · 9 numbers, a layer is one matrix product with the kernels laid out the same way.",
+    "For the view, walk back from one place: it reads 3 pixels in a row of the last input, and the outer two of these each reach one pixel further in the layer before."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of O I H W)",
+      "space": "O(O H W)",
+      "summary": "Compute every output place with loops over channels and weights in whole numbers, and find the view by spreading a set of positions back layer by layer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of O I H W), as one matrix product a layer",
+      "space": "O(I H W)",
+      "summary": "Turn each layer into one matrix product over a table of 3 by 3 windows, cut below zero after each, and pool by a reshape. Each layer widens the view by 2."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A square of 9 by 9 input pixels. With each small layer added, more pixels light up around the middle, and a number says by how many ways each one reaches the middle place. Bars compare the weights of the small layers with one big kernel.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"channels","kind":"choice","label":{"en":"Channels in and out","hi-Latn":"Andar aur bahar channels"},"values":["1","4","16"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"1 small layer: the middle place sees 3 by 3 pixels with 9 weights. One big kernel needs 9.","hi-Latn":"1 chhoti layer: beech ki jagah 3 by 3 pixels dekhti hai, 9 weights ke saath. Ek bade kernel ko 9 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[9,9],"range":[0,81],"tones":["mute","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"3 x 3","tone":"main"},{"label":"Small layers","value":"9","tone":"mute"},{"label":"One big kernel","value":"9","tone":"third"}]},{"caption":{"en":"2 small layers: the middle place sees 5 by 5 pixels with 18 weights. One big kernel needs 25.","hi-Latn":"2 chhoti layers: beech ki jagah 5 by 5 pixels dekhti hai, 18 weights ke saath. Ek bade kernel ko 25 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","1","2","3","2","1","",""],["","","2","4","6","4","2","",""],["","","3","6","9","6","3","",""],["","","2","4","6","4","2","",""],["","","1","2","3","2","1","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","main","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[18,25],"range":[0,81],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"5 x 5","tone":"main"},{"label":"Small layers","value":"18","tone":"good"},{"label":"One big kernel","value":"25","tone":"third"}]},{"caption":{"en":"3 small layers: the middle place sees 7 by 7 pixels with 27 weights. One big kernel needs 49.","hi-Latn":"3 chhoti layers: beech ki jagah 7 by 7 pixels dekhti hai, 27 weights ke saath. Ek bade kernel ko 49 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","1","3","6","7","6","3","1",""],["","3","9","18","21","18","9","3",""],["","6","18","36","42","36","18","6",""],["","7","21","42","49","42","21","7",""],["","6","18","36","42","36","18","6",""],["","3","9","18","21","18","9","3",""],["","1","3","6","7","6","3","1",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","main","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[27,49],"range":[0,81],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"7 x 7","tone":"main"},{"label":"Small layers","value":"27","tone":"good"},{"label":"One big kernel","value":"49","tone":"third"}]},{"caption":{"en":"4 small layers: the middle place sees 9 by 9 pixels with 36 weights. One big kernel needs 81.","hi-Latn":"4 chhoti layers: beech ki jagah 9 by 9 pixels dekhti hai, 36 weights ke saath. Ek bade kernel ko 81 chahiye."},"panels":[{"type":"cells","rows":[["1","4","10","16","19","16","10","4","1"],["4","16","40","64","76","64","40","16","4"],["10","40","100","160","190","160","100","40","10"],["16","64","160","256","304","256","160","64","16"],["19","76","190","304","361","304","190","76","19"],["16","64","160","256","304","256","160","64","16"],["10","40","100","160","190","160","100","40","10"],["4","16","40","64","76","64","40","16","4"],["1","4","10","16","19","16","10","4","1"]],"tones":[["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","main","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[36,81],"range":[0,81],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"9 x 9","tone":"main"},{"label":"Small layers","value":"36","tone":"good"},{"label":"One big kernel","value":"81","tone":"third"}]}]},{"frames":[{"caption":{"en":"1 small layer: the middle place sees 3 by 3 pixels with 144 weights. One big kernel needs 144.","hi-Latn":"1 chhoti layer: beech ki jagah 3 by 3 pixels dekhti hai, 144 weights ke saath. Ek bade kernel ko 144 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[144,144],"range":[0,1296],"tones":["mute","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"3 x 3","tone":"main"},{"label":"Small layers","value":"144","tone":"mute"},{"label":"One big kernel","value":"144","tone":"third"}]},{"caption":{"en":"2 small layers: the middle place sees 5 by 5 pixels with 288 weights. One big kernel needs 400.","hi-Latn":"2 chhoti layers: beech ki jagah 5 by 5 pixels dekhti hai, 288 weights ke saath. Ek bade kernel ko 400 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","1","2","3","2","1","",""],["","","2","4","6","4","2","",""],["","","3","6","9","6","3","",""],["","","2","4","6","4","2","",""],["","","1","2","3","2","1","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","main","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[288,400],"range":[0,1296],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"5 x 5","tone":"main"},{"label":"Small layers","value":"288","tone":"good"},{"label":"One big kernel","value":"400","tone":"third"}]},{"caption":{"en":"3 small layers: the middle place sees 7 by 7 pixels with 432 weights. One big kernel needs 784.","hi-Latn":"3 chhoti layers: beech ki jagah 7 by 7 pixels dekhti hai, 432 weights ke saath. Ek bade kernel ko 784 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","1","3","6","7","6","3","1",""],["","3","9","18","21","18","9","3",""],["","6","18","36","42","36","18","6",""],["","7","21","42","49","42","21","7",""],["","6","18","36","42","36","18","6",""],["","3","9","18","21","18","9","3",""],["","1","3","6","7","6","3","1",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","main","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[432,784],"range":[0,1296],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"7 x 7","tone":"main"},{"label":"Small layers","value":"432","tone":"good"},{"label":"One big kernel","value":"784","tone":"third"}]},{"caption":{"en":"4 small layers: the middle place sees 9 by 9 pixels with 576 weights. One big kernel needs 1296.","hi-Latn":"4 chhoti layers: beech ki jagah 9 by 9 pixels dekhti hai, 576 weights ke saath. Ek bade kernel ko 1296 chahiye."},"panels":[{"type":"cells","rows":[["1","4","10","16","19","16","10","4","1"],["4","16","40","64","76","64","40","16","4"],["10","40","100","160","190","160","100","40","10"],["16","64","160","256","304","256","160","64","16"],["19","76","190","304","361","304","190","76","19"],["16","64","160","256","304","256","160","64","16"],["10","40","100","160","190","160","100","40","10"],["4","16","40","64","76","64","40","16","4"],["1","4","10","16","19","16","10","4","1"]],"tones":[["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","main","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[576,1296],"range":[0,1296],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"9 x 9","tone":"main"},{"label":"Small layers","value":"576","tone":"good"},{"label":"One big kernel","value":"1296","tone":"third"}]}]},{"frames":[{"caption":{"en":"1 small layer: the middle place sees 3 by 3 pixels with 2304 weights. One big kernel needs 2304.","hi-Latn":"1 chhoti layer: beech ki jagah 3 by 3 pixels dekhti hai, 2304 weights ke saath. Ek bade kernel ko 2304 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","1","1","1","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[2304,2304],"range":[0,20740],"tones":["mute","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"3 x 3","tone":"main"},{"label":"Small layers","value":"2304","tone":"mute"},{"label":"One big kernel","value":"2304","tone":"third"}]},{"caption":{"en":"2 small layers: the middle place sees 5 by 5 pixels with 4608 weights. One big kernel needs 6400.","hi-Latn":"2 chhoti layers: beech ki jagah 5 by 5 pixels dekhti hai, 4608 weights ke saath. Ek bade kernel ko 6400 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","1","2","3","2","1","",""],["","","2","4","6","4","2","",""],["","","3","6","9","6","3","",""],["","","2","4","6","4","2","",""],["","","1","2","3","2","1","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","main","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[4608,6400],"range":[0,20740],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"5 x 5","tone":"main"},{"label":"Small layers","value":"4608","tone":"good"},{"label":"One big kernel","value":"6400","tone":"third"}]},{"caption":{"en":"3 small layers: the middle place sees 7 by 7 pixels with 6912 weights. One big kernel needs 12544.","hi-Latn":"3 chhoti layers: beech ki jagah 7 by 7 pixels dekhti hai, 6912 weights ke saath. Ek bade kernel ko 12544 chahiye."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","1","3","6","7","6","3","1",""],["","3","9","18","21","18","9","3",""],["","6","18","36","42","36","18","6",""],["","7","21","42","49","42","21","7",""],["","6","18","36","42","36","18","6",""],["","3","9","18","21","18","9","3",""],["","1","3","6","7","6","3","1",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","main","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,"second","second","second","second","second","second","second",null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[6912,12540],"range":[0,20740],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"7 x 7","tone":"main"},{"label":"Small layers","value":"6912","tone":"good"},{"label":"One big kernel","value":"12544","tone":"third"}]},{"caption":{"en":"4 small layers: the middle place sees 9 by 9 pixels with 9216 weights. One big kernel needs 20736.","hi-Latn":"4 chhoti layers: beech ki jagah 9 by 9 pixels dekhti hai, 9216 weights ke saath. Ek bade kernel ko 20736 chahiye."},"panels":[{"type":"cells","rows":[["1","4","10","16","19","16","10","4","1"],["4","16","40","64","76","64","40","16","4"],["10","40","100","160","190","160","100","40","10"],["16","64","160","256","304","256","160","64","16"],["19","76","190","304","361","304","190","76","19"],["16","64","160","256","304","256","160","64","16"],["10","40","100","160","190","160","100","40","10"],["4","16","40","64","76","64","40","16","4"],["1","4","10","16","19","16","10","4","1"]],"tones":[["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","main","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second"]],"title":{"en":"Ways from each pixel to the middle","hi-Latn":"Har pixel se beech tak ke raaste"}},{"type":"bars","names":["small layers","one big kernel"],"values":[9216,20740],"range":[0,20740],"tones":["good","third"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"View","value":"9 x 9","tone":"main"},{"label":"Small layers","value":"9216","tone":"good"},{"label":"One big kernel","value":"20736","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why are three 3 by 3 layers often chosen over one 7 by 7 layer?",
+    "back": "Both see 7 by 7 pixels. With c channels the three need 27c² weights, the one 49c². And there are three ReLUs in between, so the stack can bend where the single layer cannot."
+  },
+  "related": [
+    "ml-read-the-stamped-digit",
+    "ml-bill-of-a-small-network",
+    "ml-shortcut-past-the-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai chhote stencil ya ek bada?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `C H W n` line se shuru hota hai, phir ek line mein `n` output channel counts. Phir photo: har channel ke liye `W` numbers ki `H` lines. Phir har layer ke liye: har output channel ki ek line jisme uske `I · 9` weights hain (input channel dar input channel, row dar row), aur ek line mein biases.",
+      "output_format": "Har case ke liye `out` ke shape ki line, phir uski rows, channel dar channel, har number 4 decimals ke saath. Phir ek line `view small big`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4`\n- `1 ≤ C, O ≤ 16, 2 ≤ H, W ≤ 200`\n- `the sum of C · H · W over all cases ≤ 80000`\n- `the sum of O · H · W over all layers of all cases ≤ 600000`\n- `0 ≤ photo number ≤ 9, whole numbers`\n- `-2 ≤ weight, bias ≤ 2, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai, aur pool hamesha kam se kam ek jagah deta hai.",
+        "floating": "Values mein zyada se zyada 4 decimals hain, isliye print poora hai; wo 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Pehle ek layer likho aur use n baar chalao. Do layers ke beech kya hona chahiye taaki wo milkar ek hi layer na ban jaayein?",
+        "Border wali photo ki saari 3 by 3 windows ek array mein lo. Har window ko I · 9 numbers ki row bana do, to layer kernels ke saath ek matrix product hai, jo usi tarah bichhe hon.",
+        "View ke liye ek jagah se peeche chalo: wo aakhri input ke 3 pixels ek row mein padhti hai, aur unke bahari do pixels pichhli layer mein ek ek pixel aage tak jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har output jagah ko channels aur weights par loops se poore numbers mein nikalo, aur view ko positions ke set ko layer dar layer peeche failakar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har layer ko 3 by 3 windows ki table par ek matrix product banao, har ek ke baad zero se neeche kaato, aur reshape se pool karo. Har layer view ko 2 se badhati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 1 baayein padosi ko ghatati hai. ReLU ke baad uski rows 1 1 3 0 3, 4 0 0 1 0 aur 0 3 0 3 0 hain. Layer 2 neeche wale pixel ka double jodti hai aur 1 ghatati hai. Uski pehli rows 8 0 2 1 2 aur 3 5 0 6 0 hain. Pool ko 8 aur 6 milte hain; row 3 aur column 5 ka jodidaar nahi."
+            },
+            {
+              "explanation": "Channel 0 ka aadha, minus channel 1 mein daayein padosi ka double, plus 0.5: -1, 1.5, 2 aur 2.5. Sabse bada 2.5 hai. Ek chhoti layer khud view 3 ka kernel hai, isliye dono kharch 2 · 9 = 18 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "9 by 9 input pixels ka square. Har chhoti layer judne par beech ke aas paas aur pixels jalte hain, aur number batata hai ki har pixel kitne raaston se beech ki jagah tak pahunchta hai. Bars chhoti layers ke weights ko ek bade kernel se compare karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek 7 by 7 layer ki jagah aksar teen 3 by 3 layers kyun li jaati hain?",
+        "back": "Dono 7 by 7 pixels dekhte hain. c channels ke saath teen ko 27c² weights chahiye, ek ko 49c². Aur beech mein teen ReLU hain, isliye stack mud sakta hai jahan akeli layer nahi mud sakti."
+      }
+    }
+  }
+}

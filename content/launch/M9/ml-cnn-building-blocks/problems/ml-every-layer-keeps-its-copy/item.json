@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-layer-keeps-its-copy",
+  "version": 1,
+  "title": "Nothing leaves the sketch wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "channels"
+    ],
+    "patterns": [
+      "dense-connections",
+      "gradient-accumulation",
+      "concatenate-channels"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the densely connected block of Huang, Liu, van der Maaten and Weinberger.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `C H W L`. The next line holds `L` pairs `G k`, one for each layer. Then come, one row of numbers a line: `x` in `C · H` lines of `W` numbers; the kernels layer by layer, each one new channel by new channel, seen channel by seen channel, in lines of `k` numbers; and `g` in lines of `W` numbers, channel by channel of the final wall.",
+  "output_format": "For every case, in this order: the final wall, the gradient for `x`, and the gradients of the kernels layer by layer. All are printed as whole numbers, one row of the last axis a line, in the same order as in the input.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ C, G ≤ 32, 1 ≤ H, W ≤ 40`\n- `1 ≤ L ≤ 24, k is 1, 3 or 5`\n- `the sum of the sizes of the final walls over all cases ≤ 40000`\n- `the sum of the sizes of all kernels over all cases ≤ 40000`\n- `-9 ≤ every given number ≤ 9, whole numbers`\n- `every result is smaller than 10^15 in size, so a float holds it exactly`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one channel and one layer.",
+    "floating": "Results are whole numbers and are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-reader-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes the gradient of each reader over the old one instead of adding it, so only one reader counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-later-readers.py"
+      },
+      "expect": "WA",
+      "why": "Gives each layer only its own part of g, without what later layers have sent back to it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-slope-of-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sends gradient back also to numbers that were cut to 0 when they were read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hangs-the-cut-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the sketches on the wall themselves, so the output loses its negative numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2 2\n1 1 1 1\n1 -2\n2\n1\n3\n1 1\n1 1\n1 2\n",
+          "expected": "1 -2\n2 0\n7 0\n10 1\n4\n1\n2\n",
+          "explanation": "Layer 1 reads (1, 0) and hangs (2, 0). Layer 2 reads (1, 0) and (2, 0) and hangs 1 + 6 = 7 and 0. Back: layer 2 sends 1 · 1 to x and 1 · 3 to layer 1 at the first place, and nothing at the second. Layer 1 then has 1 + 3 = 4 and sends 4 · 2 = 8. So x gets 1 + 1 + 8 = 10 and 1."
+        },
+        {
+          "input": "1\n1 2 2 1\n1 3\n1 2\n3 4\n0 0 0\n0 0 1\n0 0 0\n0 0\n0 0\n5 6\n7 8\n",
+          "expected": "1 2\n3 4\n2 0\n4 0\n0 5\n0 7\n8 23 14\n30 70 38\n18 39 20\n",
+          "explanation": "The kernel copies the right neighbour, so the new sketch is 2 0 / 4 0. Its gradient 5 and 7 goes back to the right neighbours; 6 and 8 belong to places outside. The middle of the kernel's gradient is 5 · 1 + 6 · 2 + 7 · 3 + 8 · 4 = 70."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 1\n3\n2\n1\n5\n",
+          "note": "one number, one layer"
+        },
+        {
+          "input": "1\n1 1 1 1\n1 1\n0\n4\n3\n9\n",
+          "note": "the input is 0: the slope of the cut at 0 is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 5\n9\n1 2 3 4 5\n6 7 8 9 1\n2 3 9 4 5\n6 7 8 9 1\n2 3 4 5 6\n-9\n9\n",
+          "note": "a kernel of 5 on a single pixel: only its middle reads anything"
+        },
+        {
+          "input": "1\n2 1 1 2\n2 1 1 1\n9\n9\n9\n9\n9\n9\n9\n9\n-9\n9\n9\n9\n9\n9\n-9\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3 2\n1 1 1 1\n4 -5 6\n3\n2\n1\n1 2 3\n0 0 0\n0 0 0\n",
+          "note": "all of g is on the first input: the kernels get 0"
+        },
+        {
+          "input": "1\n1 1 2 2\n1 1 1 1\n2 3\n-1\n1\n5\n0 0\n0 0\n1 1\n",
+          "note": "a negative sketch is on the wall uncut and is not read later"
+        },
+        {
+          "input": "1\n1 1 1 3\n1 1 1 1 1 1\n1\n1\n1\n1\n1\n1\n1\n0\n0\n0\n1\n",
+          "note": "only the last layer has a gradient: it reaches x by two ways"
+        },
+        {
+          "input": "1\n2 2 3 2\n3 1 1 3\n1 2 0\n-1 3 2\n0 1 1\n2 -2 1\n1\n-1\n0\n2\n2\n1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n0 2 0\n0 0 0\n0 1 0\n0 0 0\n0 0 0\n0 0 0\n1 0 0\n0 0 0\n0 0 0\n0 0 0\n0 -1 0\n1 0 1\n0 1 0\n1 1 1\n0 0 2\n1 1 0\n0 1 1\n2 0 0\n1 0 0\n0 0 1\n1 -1 1\n3 0 0\n1 2 1\n",
+          "note": "layers of different width on a photo that is not square"
+        },
+        {
+          "input": "1\n1 1 2 3\n1 1 1 1 1 1\n5 1\n-2\n-1\n4\n-1\n4\n4\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "everything on the wall is negative after the input: only x itself works"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          "deep"
+        ],
+        [
+          13,
+          40,
+          "line"
+        ],
+        [
+          14,
+          20,
+          "five"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "tower"
+        ],
+        [
+          32,
+          50,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one early sketch. Through how many different places can it change the loss?",
+    "Keep one gradient table as large as the final wall. It starts as a copy of `g`. In which order must the layers be visited so that a sketch's gradient is complete before it is used?",
+    "Go from the last layer to the first. The rows of the table for layer l's own channels are its complete `e`. Send it through `conv_back`, keep only the places where the wall was above 0, and add the result to the rows of all channels hung before."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2 G^2 H W k^2)",
+      "space": "O(size of the wall and of the kernels)",
+      "summary": "Every single product of the forward run is written down in a list; the list is then walked backwards, and each product sends its share to its two factors."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L^2 G^2 H W k^2), one forward and one backward call a layer",
+      "space": "O(size of the wall and of the kernels)",
+      "summary": "One gradient table of the wall's size collects from every reader; the layers are visited from last to first, so each layer's own rows are complete when they are read."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four single numbers hang on a wall: the input x and the results of three layers, joined by lines to every later reader. Press Play: the numbers appear one by one, then gradients run back and pile up on each sketch. A choice makes the input negative.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Input x","hi-Latn":"Input x"},"values":["2","-2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The wall starts with the input x = 2. Every later layer will read it.","hi-Latn":"Deewar input x = 2 se shuru hoti hai. Har baad ki layer ise padhegi."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"main"},{"id":"y1","x":0.33,"y":0.2,"text":"y1","tone":"mute"},{"id":"y2","x":0.67,"y":0.2,"text":"y2","tone":"mute"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[2,0,0,0],"range":[-4,8],"tones":["main","mute","mute","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 1 reads all there is: 2·2 and hangs up y1 = 4.","hi-Latn":"Layer 1 pehle ke saare sketches padhti hai: 2·2, aur y1 = 4 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"main"},{"id":"y2","x":0.67,"y":0.2,"text":"y2","tone":"mute"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1","text":"x 2","tone":"main"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[2,4,0,0],"range":[-4,8],"tones":["second","main","mute","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 2 reads all earlier sketches: (-3)·2 + 2·4 and hangs up y2 = 2.","hi-Latn":"Layer 2 pehle ke saare sketches padhti hai: (-3)·2 + 2·4, aur y2 = 2 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"main"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2","text":"x -3","tone":"main"},{"from":"y1","to":"y2","text":"x 2","tone":"main"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[2,4,2,0],"range":[-4,8],"tones":["second","second","main","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 3 reads all earlier sketches: 1·2 + (-1)·4 + 3·2 and hangs up y3 = 4.","hi-Latn":"Layer 3 pehle ke saare sketches padhti hai: 1·2 + (-1)·4 + 3·2, aur y3 = 4 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 4","tone":"main"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3","text":"x 1","tone":"main"},{"from":"y1","to":"y3","text":"x -1","tone":"main"},{"from":"y2","to":"y3","text":"x 3","tone":"main"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[2,4,2,4],"range":[-4,8],"tones":["second","second","second","main"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Now backwards. The rest of the network sends a gradient of 1 to each sketch on the wall.","hi-Latn":"Ab ulta. Baaki network deewar ke har sketch ko 1 ka gradient bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 4","tone":"second"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[1,1,1,1],"range":[-12,14],"tones":["third","third","third","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}]},{"caption":{"en":"Layer 3 has 1 in all and sends back x: 1, y1: -1, y2: 3. It is added to what is there.","hi-Latn":"Layer 3 ke paas kul 1 hai aur wo wapas bhejti hai x: 1, y1: -1, y2: 3. Ye pehle wale mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 4","tone":"main"}],"edges":[{"from":"y1","to":"x"},{"from":"y2","to":"x"},{"from":"y2","to":"y1"},{"from":"y3","to":"x","text":"1","tone":"good"},{"from":"y3","to":"y1","text":"-1","tone":"good"},{"from":"y3","to":"y2","text":"3","tone":"good"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[2,0,4,1],"range":[-12,14],"tones":["good","good","good","main"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"2","tone":"good"}]},{"caption":{"en":"Layer 2 has 4 in all and sends back x: -12, y1: 8. It is added to what is there.","hi-Latn":"Layer 2 ke paas kul 4 hai aur wo wapas bhejti hai x: -12, y1: 8. Ye pehle wale mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"main"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 4","tone":"second"}],"edges":[{"from":"y1","to":"x"},{"from":"y2","to":"x","text":"-12","tone":"good"},{"from":"y2","to":"y1","text":"8","tone":"good"},{"from":"y3","to":"x"},{"from":"y3","to":"y1"},{"from":"y3","to":"y2"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[-10,8,4,1],"range":[-12,14],"tones":["good","good","main","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"-10","tone":"good"}]},{"caption":{"en":"Layer 1 has 8 in all and sends back x: 16. It is added to what is there.","hi-Latn":"Layer 1 ke paas kul 8 hai aur wo wapas bhejti hai x: 16. Ye pehle wale mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = 2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 4","tone":"main"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 2","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 4","tone":"second"}],"edges":[{"from":"y1","to":"x","text":"16","tone":"good"},{"from":"y2","to":"x"},{"from":"y2","to":"y1"},{"from":"y3","to":"x"},{"from":"y3","to":"y1"},{"from":"y3","to":"y2"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[6,8,4,1],"range":[-12,14],"tones":["good","main","third","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The wall starts with the input x = -2. Every later layer will read it.","hi-Latn":"Deewar input x = -2 se shuru hoti hai. Har baad ki layer ise padhegi."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"main"},{"id":"y1","x":0.33,"y":0.2,"text":"y1","tone":"mute"},{"id":"y2","x":0.67,"y":0.2,"text":"y2","tone":"mute"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[-2,0,0,0],"range":[-4,8],"tones":["main","mute","mute","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 1 reads all there is: 2·0 and hangs up y1 = 0.","hi-Latn":"Layer 1 pehle ke saare sketches padhti hai: 2·0, aur y1 = 0 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"main"},{"id":"y2","x":0.67,"y":0.2,"text":"y2","tone":"mute"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1","text":"x 2","tone":"main"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[-2,0,0,0],"range":[-4,8],"tones":["second","main","mute","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 2 reads all earlier sketches: (-3)·0 + 2·0 and hangs up y2 = 0.","hi-Latn":"Layer 2 pehle ke saare sketches padhti hai: (-3)·0 + 2·0, aur y2 = 0 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"main"},{"id":"y3","x":0.92,"y":0.85,"text":"y3","tone":"mute"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2","text":"x -3","tone":"main"},{"from":"y1","to":"y2","text":"x 2","tone":"main"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[-2,0,0,0],"range":[-4,8],"tones":["second","second","main","mute"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Layer 3 reads all earlier sketches: 1·0 + (-1)·0 + 3·0 and hangs up y3 = 0.","hi-Latn":"Layer 3 pehle ke saare sketches padhti hai: 1·0 + (-1)·0 + 3·0, aur y3 = 0 laga deti hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 0","tone":"main"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3","text":"x 1","tone":"main"},{"from":"y1","to":"y3","text":"x -1","tone":"main"},{"from":"y2","to":"y3","text":"x 3","tone":"main"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[-2,0,0,0],"range":[-4,8],"tones":["second","second","second","main"],"title":{"en":"Numbers on the wall","hi-Latn":"Deewar par numbers"}}]},{"caption":{"en":"Now backwards. The rest of the network sends a gradient of 1 to each sketch on the wall.","hi-Latn":"Ab ulta. Baaki network deewar ke har sketch ko 1 ka gradient bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 0","tone":"second"}],"edges":[{"from":"x","to":"y1"},{"from":"x","to":"y2"},{"from":"y1","to":"y2"},{"from":"x","to":"y3"},{"from":"y1","to":"y3"},{"from":"y2","to":"y3"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[1,1,1,1],"range":[-12,14],"tones":["third","third","third","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}]},{"caption":{"en":"Layer 3 has 1 in all and sends back x: 0, y1: 0, y2: 0. The cut at 0 blocks the way.","hi-Latn":"Layer 3 ke paas kul 1 hai aur wo wapas bhejti hai x: 0, y1: 0, y2: 0. 0 par kaatna raasta rokta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 0","tone":"main"}],"edges":[{"from":"y1","to":"x"},{"from":"y2","to":"x"},{"from":"y2","to":"y1"},{"from":"y3","to":"x","text":"0","tone":"bad"},{"from":"y3","to":"y1","text":"0","tone":"bad"},{"from":"y3","to":"y2","text":"0","tone":"bad"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[1,1,1,1],"range":[-12,14],"tones":["third","third","third","main"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"1","tone":"good"}]},{"caption":{"en":"Layer 2 has 1 in all and sends back x: 0, y1: 0. The cut at 0 blocks the way.","hi-Latn":"Layer 2 ke paas kul 1 hai aur wo wapas bhejti hai x: 0, y1: 0. 0 par kaatna raasta rokta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"second"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"main"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 0","tone":"second"}],"edges":[{"from":"y1","to":"x"},{"from":"y2","to":"x","text":"0","tone":"bad"},{"from":"y2","to":"y1","text":"0","tone":"bad"},{"from":"y3","to":"x"},{"from":"y3","to":"y1"},{"from":"y3","to":"y2"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[1,1,1,1],"range":[-12,14],"tones":["third","third","main","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"1","tone":"good"}]},{"caption":{"en":"Layer 1 has 1 in all and sends back x: 0. The cut at 0 blocks the way.","hi-Latn":"Layer 1 ke paas kul 1 hai aur wo wapas bhejti hai x: 0. 0 par kaatna raasta rokta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.85,"text":"x = -2","tone":"second"},{"id":"y1","x":0.33,"y":0.2,"text":"y1 = 0","tone":"main"},{"id":"y2","x":0.67,"y":0.2,"text":"y2 = 0","tone":"second"},{"id":"y3","x":0.92,"y":0.85,"text":"y3 = 0","tone":"second"}],"edges":[{"from":"y1","to":"x","text":"0","tone":"bad"},{"from":"y2","to":"x"},{"from":"y2","to":"y1"},{"from":"y3","to":"x"},{"from":"y3","to":"y1"},{"from":"y3","to":"y2"}]},{"type":"bars","names":["x","y1","y2","y3"],"values":[1,1,1,1],"range":[-12,14],"tones":["third","main","third","third"],"title":{"en":"Gradient collected so far","hi-Latn":"Ab tak jama gradient"}}],"readouts":[{"label":"Gradient of x","value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a dense block, when is the gradient of layer l's output complete?",
+    "back": "When every later layer has sent its share back. So keep one gradient table for the whole wall, start with g, go from the last layer to the first, and always add."
+  },
+  "related": [
+    "ml-shortcut-past-the-layers",
+    "ml-four-eyes-on-one-photo",
+    "ml-many-small-stencils"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sketch ki deewar se kuch nahi hatta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `C H W L` se shuru hota hai. Agli line mein `L` jode `G k` hain, har layer ke liye ek. Phir, ek line mein numbers ki ek row: `x`, `C · H` lines mein, har line mein `W` numbers; kernels layer dar layer, har ek naye channel dar naye channel, dekhe gaye channel dar channel, `k` numbers ki lines mein; aur `g`, `W` numbers ki lines mein, aakhri deewar ke channel dar channel.",
+      "output_format": "Har case ke liye, isi kram mein: aakhri deewar, `x` ka gradient, aur kernels ke gradients layer dar layer. Sab poore numbers ki tarah print hote hain, ek line mein aakhri axis ki ek row, input wale kram mein.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ C, G ≤ 32, 1 ≤ H, W ≤ 40`\n- `1 ≤ L ≤ 24, k is 1, 3 or 5`\n- `the sum of the sizes of the final walls over all cases ≤ 40000`\n- `the sum of the sizes of all kernels over all cases ≤ 40000`\n- `-9 ≤ every given number ≤ 9, whole numbers`\n- `every result is smaller than 10^15 in size, so a float holds it exactly`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek channel aur ek layer hamesha hoti hai.",
+        "floating": "Results poore numbers hain aur 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek shuru ka sketch lo. Wo kitni alag jagahon se loss ko badal sakta hai?",
+        "Aakhri deewar jitni badi ek gradient table rakho. Wo `g` ki copy se shuru hoti hai. Layers ko kis kram mein lena hoga ki sketch ka gradient istemaal se pehle poora ho?",
+        "Aakhri layer se pehli tak jao. Table mein layer l ke apne channels ki rows hi uska poora `e` hain. Use `conv_back` se guzaro, sirf wo jagah rakho jahan deewar 0 se upar thi, aur result ko pehle lage saare channels ki rows mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Forward run ka har ek product ek list mein likha jaata hai; phir list ulti chali jaati hai, aur har product apna hissa apne dono factors ko bhejta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deewar jitni badi ek gradient table har padhne wale se jama karti hai; layers aakhri se pehli tak li jaati hain, isliye har layer ki apni rows padhe jaane tak poori ho jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 1 (1, 0) padhti hai aur (2, 0) lagati hai. Layer 2 (1, 0) aur (2, 0) padhti hai aur 1 + 6 = 7 aur 0 lagati hai. Wapas: layer 2 pehli jagah par x ko 1 · 1 aur layer 1 ko 1 · 3 bhejti hai, doosri par kuch nahi. Layer 1 ke paas ab 1 + 3 = 4 hai aur wo 4 · 2 = 8 bhejti hai. Isliye x ko 1 + 1 + 8 = 10 aur 1 milta hai."
+            },
+            {
+              "explanation": "Kernel daayein padosi ko copy karta hai, isliye naya sketch 2 0 / 4 0 hai. Uske gradient 5 aur 7 daayein padosiyon ko wapas jaate hain; 6 aur 8 bahar ki jagahon ke hain. Kernel ke gradient ka beech 5 · 1 + 6 · 2 + 7 · 3 + 8 · 4 = 70 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek deewar par chaar akele numbers lage hain: input x aur teen layers ke results, har baad ke padhne wale se lines se jude. Play dabao: numbers ek ek karke aate hain, phir gradients wapas daudte hain aur har sketch par jama hote hain. Ek choice input ko negative banati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Dense block mein layer l ke output ka gradient kab poora hota hai?",
+        "back": "Jab har baad ki layer apna hissa wapas bhej chuki ho. Isliye poori deewar ki ek gradient table rakho, g se shuru karo, aakhri layer se pehli tak jao, aur hamesha jodo."
+      }
+    }
+  }
+}

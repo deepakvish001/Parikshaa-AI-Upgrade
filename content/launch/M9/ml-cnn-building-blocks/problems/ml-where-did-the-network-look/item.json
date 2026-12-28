@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-where-did-the-network-look",
+  "version": 1,
+  "title": "Where did the network look?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "explainability",
+      "softmax"
+    ],
+    "patterns": [
+      "class-activation-map",
+      "gradient-weighting",
+      "stable-softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the class activation map of Zhou and others and the gradient-weighted map of Selvaraju and others, here with the gradient of the log chance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `K h w M c height width`; classes are counted from 0. Then come `maps` in `K · h` lines of `w` numbers, `W` in `M` lines of `K` numbers, and one line with the `M` numbers of `b`.",
+  "output_format": "For every case: one line with `agree`, then map 1 and then map 2, each in `height` lines of `width` numbers. All numbers have 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ K, M ≤ 512, 1 ≤ h ≤ height ≤ 150, 1 ≤ w ≤ width ≤ 150`\n- `the sum of K · h · w over all cases ≤ 40000`\n- `the sum of M · K over all cases ≤ 60000`\n- `the sum of height · width over all cases ≤ 25000`\n- `0 ≤ map number ≤ 99, whole numbers`\n- `-99 ≤ weight, bias ≤ 99, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 511
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one channel, one cell and one class. With a single class the chance is always 1, so map 2 is 0 everywhere.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. When no cell of map 2 is above 0, that is exactly so: no test lies so close to this border that rounding decides."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-difference-of-two-equals.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the chance-weighted mean from the class's own weights, which leaves only rounding or 0 when the class is almost certain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gradient-of-the-score.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gradient of the score instead of the log chance, so the other classes play no part and both maps are always the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-enlarges-before-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Enlarges first and removes the negative cells afterwards, so negative neighbours pull the border of the heat down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-small-table.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the largest cell before enlarging, though the enlarged map may never reach that value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2 0 1 4\n1 3\n4 2\n2 1\n1 1\n0 0\n",
+          "expected": "0.76190476\n0.75000000 0.81250000 0.93750000 1.00000000\n0.33333333 0.50000000 0.83333333 1.00000000\n",
+          "explanation": "Map 1 is 2 · (1, 3) + (4, 2) = (6, 8), enlarged 6, 6.5, 7.5, 8. Both classes like channel 2 equally, so it does not speak for class 0: map 2 follows channel 1 alone, (1, 3), enlarged 1, 1.5, 2.5, 3. The sums of the smaller and the larger numbers are 2.6667 and 3.5."
+        },
+        {
+          "input": "1\n2 2 1 2 0 2 1\n99\n1\n9\n99\n10 -1\n-10 1\n0 0\n",
+          "expected": "1.00000000\n1.00000000\n0.00000000\n1.00000000\n0.00000000\n",
+          "explanation": "The means are 50 and 54, so the scores are 446 and −446: the chance of class 0 is stored as 1. With two classes of opposite weights the gradient still points along the weights of class 0, so both maps are the same: 981 becomes 1, and −89 becomes 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0 1 1\n5\n3\n0\n",
+          "note": "one cell, one class: map 2 is empty, map 1 is not"
+        },
+        {
+          "input": "1\n1 1 2 1 0 2 3\n4 7\n-2\n1\n",
+          "note": "one class with a negative weight: both maps are empty and agree"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 1 2 2\n99\n-99\n99\n99 -99\n",
+          "note": "largest numbers, one cell enlarged"
+        },
+        {
+          "input": "1\n2 1 3 3 2 3 6\n99 0 50\n0 99 20\n90 0\n0 90\n1 2\n99 99 -99\n",
+          "note": "the class that is asked about has almost no chance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 3 1 4 4\n1 2\n3 4\n5 0\n0 5\n1 2\n1 2\n1 2\n5 -5 0\n",
+          "note": "all classes have the same weights: only the bias differs, map 2 is empty"
+        },
+        {
+          "input": "1\n1 1 1 2 0 3 5\n7\n2\n-1\n0 0\n",
+          "note": "negative cells next to positive ones, not square"
+        },
+        {
+          "input": "1\n2 2 3 2 0 5 7\n9 0 0\n0 0 4\n0 9 0\n8 0 0\n2 -3\n-1 1\n1 2\n",
+          "note": "negative neighbours must be cut before enlarging"
+        },
+        {
+          "input": "1\n2 1 3 3 0 1 5\n9 1 0\n0 6 9\n9 5\n-2 1\n-1 0\n0 0 3\n",
+          "note": "a gap of about forty in the scores: the difference of two weights is only noise"
+        },
+        {
+          "input": "1\n3 2 2 3 1 4 6\n1 0\n0 6\n0 7\n2 0\n3 3\n3 3\n1 2 0\n2 1 1\n0 -1 1\n0 1 -1\n",
+          "note": "the asked class is not the first and the maps differ"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "pair"
+        ],
+        [
+          13,
+          30,
+          "sure"
+        ],
+        [
+          14,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          "sure"
+        ],
+        [
+          16,
+          40,
+          "pair"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "fine"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "steep"
+        ],
+        [
+          32,
+          50,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write ln p_c as s_c minus the logarithm of a sum. How does each score change when one cell of channel k grows a little?",
+    "The gradient has the same value in every cell of a channel: W[c, k] minus the chance-weighted mean of W[m, k] over all classes, divided by h · w. When p_c is almost 1 these two numbers are almost equal.",
+    "Rewrite the difference as a sum over the other classes only: p_m · (W[c, k] − W[m, k]). A common factor of all a_k disappears in step 3, so you may use chances computed among the other classes alone."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K h w + M K) steps with very long decimals",
+      "space": "O(K h w + height width)",
+      "summary": "Follow the formulas word for word with decimal numbers long enough to hold how far the chance is from 1."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K h w + M K + height · width)",
+      "space": "O(K h w + M K + height · width)",
+      "summary": "The gradient is a chance-weighted sum of weight differences to the other classes; a softmax over the others alone keeps it exact for any gap, because scaling removes the common factor."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two heat maps of one X-ray, side by side: map 1 from the weights of \"fracture\", map 2 from the gradient. The slider lets the class \"healthy\" also like the long bone. Map 1 never changes, while the bone fades out of map 2 and the crack stays.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"liking","kind":"slider","label":{"en":"Healthy: weight of bone","hi-Latn":"Healthy: haddi ka weight"},"values":["-2","-1","0","0.5","1","1.5","2","2.5","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Healthy likes the bone with -2.0, fracture with 2. In map 2 the bone alone shows 0.36, the crack 1.00. The maps agree to 0.99.","hi-Latn":"Healthy ko haddi -2.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.36 dikhti hai, daraar 1.00. Maps 0.99 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.96","tone":"main"},{"label":"Agree","value":"0.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with -1.0, fracture with 2. In map 2 the bone alone shows 0.35, the crack 1.00. The maps agree to 0.99.","hi-Latn":"Healthy ko haddi -1.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.35 dikhti hai, daraar 1.00. Maps 0.99 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"],["0.0","0.0","0.2","0.4","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.95","tone":"main"},{"label":"Agree","value":"0.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 0.0, fracture with 2. In map 2 the bone alone shows 0.32, the crack 1.00. The maps agree to 0.96.","hi-Latn":"Healthy ko haddi 0.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.32 dikhti hai, daraar 1.00. Maps 0.96 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.94","tone":"main"},{"label":"Agree","value":"0.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 0.5, fracture with 2. In map 2 the bone alone shows 0.29, the crack 1.00. The maps agree to 0.90.","hi-Latn":"Healthy ko haddi 0.5 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.29 dikhti hai, daraar 1.00. Maps 0.90 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.1","0.3","0.1","0.0","0.0"],["0.0","0.0","0.1","0.3","0.1","0.0","0.0"],["0.0","0.0","0.6","1.0","0.1","0.0","0.0"],["0.0","0.0","0.1","0.9","0.6","0.0","0.0"],["0.0","0.0","0.1","0.3","0.1","0.0","0.0"],["0.0","0.0","0.1","0.3","0.1","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.92","tone":"main"},{"label":"Agree","value":"0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 1.0, fracture with 2. In map 2 the bone alone shows 0.23, the crack 1.00. The maps agree to 0.82.","hi-Latn":"Healthy ko haddi 1.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.23 dikhti hai, daraar 1.00. Maps 0.82 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.6","1.0","0.1","0.0","0.0"],["0.0","0.0","0.1","0.8","0.6","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.89","tone":"main"},{"label":"Agree","value":"0.82","tone":"good"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 1.5, fracture with 2. In map 2 the bone alone shows 0.15, the crack 1.00. The maps agree to 0.70.","hi-Latn":"Healthy ko haddi 1.5 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.15 dikhti hai, daraar 1.00. Maps 0.70 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.6","1.0","0.1","0.0","0.0"],["0.0","0.0","0.1","0.8","0.6","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"],["0.0","0.0","0.1","0.2","0.1","0.0","0.0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.85","tone":"main"},{"label":"Agree","value":"0.70","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 2.0, fracture with 2. In map 2 the bone alone shows 0.06, the crack 1.00. The maps agree to 0.56.","hi-Latn":"Healthy ko haddi 2.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.06 dikhti hai, daraar 1.00. Maps 0.56 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.0","0.1","0.0","0.0","0.0"],["0.0","0.0","0.0","0.1","0.0","0.0","0.0"],["0.0","0.0","0.6","1.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.8","0.6","0.0","0.0"],["0.0","0.0","0.0","0.1","0.0","0.0","0.0"],["0.0","0.0","0.0","0.1","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.78","tone":"main"},{"label":"Agree","value":"0.56","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 2.5, fracture with 2. In map 2 the bone alone shows 0.00, the crack 1.00. The maps agree to 0.47.","hi-Latn":"Healthy ko haddi 2.5 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.00 dikhti hai, daraar 1.00. Maps 0.47 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.6","1.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.8","0.6","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.68","tone":"main"},{"label":"Agree","value":"0.47","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Healthy likes the bone with 3.0, fracture with 2. In map 2 the bone alone shows 0.00, the crack 1.00. The maps agree to 0.46.","hi-Latn":"Healthy ko haddi 3.0 pasand hai, fracture ko 2. Map 2 mein akeli haddi 0.00 dikhti hai, daraar 1.00. Maps 0.46 tak milte hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.6","1.0","0.2","0.0","0.0"],["0.0","0.0","0.2","0.9","0.6","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"],["0.0","0.0","0.2","0.3","0.2","0.0","0.0"]],"tones":[["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","second","mute","mute","mute"],["mute","mute","mute","second","mute","mute","mute"]],"title":{"en":"Map 1: weights of fracture","hi-Latn":"Map 1: fracture ke weights"}},{"type":"cells","rows":[["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.6","1.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.8","0.6","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"],["0.0","0.0","0.0","0.0","0.0","0.0","0.0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","mute","mute","mute"],["mute","mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Map 2: gradient of its log chance","hi-Latn":"Map 2: uske log chance ka gradient"}}],"readouts":[{"label":"Chance of fracture","value":"0.56","tone":"main"},{"label":"Agree","value":"0.46","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a heat map from the gradient of ln p_c differ from the class activation map?",
+    "back": "The gradient weights are the chance-weighted sum of W[c] − W[m] over the other classes. What all classes like drops out. With the gradient of the plain score, or two classes with opposite weights, both maps are the same after scaling."
+  },
+  "related": [
+    "ml-turn-channels-up-or-down",
+    "ml-four-eyes-on-one-photo",
+    "ml-shortcut-past-the-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Network ne kahan dekha?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `K h w M c height width` se shuru hota hai; classes 0 se gini jaati hain. Phir `maps`, `K · h` lines mein, har line mein `w` numbers, `W`, `M` lines mein, har line mein `K` numbers, aur ek line mein `b` ke `M` numbers.",
+      "output_format": "Har case ke liye: ek line mein `agree`, phir map 1 aur phir map 2, har ek `height` lines mein, har line mein `width` numbers. Saare numbers 8 decimals ke saath hain. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ K, M ≤ 512, 1 ≤ h ≤ height ≤ 150, 1 ≤ w ≤ width ≤ 150`\n- `the sum of K · h · w over all cases ≤ 40000`\n- `the sum of M · K over all cases ≤ 60000`\n- `the sum of height · width over all cases ≤ 25000`\n- `0 ≤ map number ≤ 99, whole numbers`\n- `-99 ≤ weight, bias ≤ 99, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek channel, ek cell aur ek class hamesha hoti hai. Akeli class ka chance hamesha 1 hota hai, isliye map 2 har jagah 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Jab map 2 ka koi cell 0 se upar nahi hota, to ye theek sach hai: koi test is border ke itna paas nahi ki rounding faisla kare."
+      },
+      "hints": [
+        "ln p_c ko s_c minus ek sum ke logarithm ki tarah likho. Channel k ka ek cell thoda badhe to har score kaise badalta hai?",
+        "Channel ke har cell mein gradient ki value ek hi hai: W[c, k] minus saari classes par W[m, k] ka chance-weighted mean, h · w se divide kiya hua. Jab p_c lagbhag 1 ho to ye do numbers lagbhag barabar hote hain.",
+        "Farq ko sirf doosri classes par sum ki tarah likho: p_m · (W[c, k] − W[m, k]). Saare a_k ka common factor step 3 mein gayab ho jaata hai, isliye tum sirf doosri classes ke beech nikaale hue chances le sakte ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formulas ko shabd dar shabd itne lambe decimals ke saath chalao ki chance 1 se kitna door hai wo bhi bacha rahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gradient doosri classes se weights ke farq ka chance-weighted sum hai; sirf doosri classes par softmax use kisi bhi farq par sahi rakhta hai, kyunki scaling common factor hata deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Map 1 = 2 · (1, 3) + (4, 2) = (6, 8) hai, bada karke 6, 6.5, 7.5, 8. Channel 2 dono classes ko barabar pasand hai, isliye wo class 0 ke liye kuch nahi kehta: map 2 sirf channel 1 ke peeche chalta hai, (1, 3), bada karke 1, 1.5, 2.5, 3. Chhote aur bade numbers ke sums 2.6667 aur 3.5 hain."
+            },
+            {
+              "explanation": "Means 50 aur 54 hain, isliye scores 446 aur −446 hain: class 0 ka chance 1 rakha jaata hai. Ulte weights wali do classes par gradient phir bhi class 0 ke weights ki disha mein hai, isliye dono maps ek jaise hain: 981 se 1 banta hai, aur −89 se 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek X-ray ke do heat maps, saath saath: map 1 \"fracture\" ke weights se, map 2 gradient se. Slider se class \"healthy\" ko bhi lambi haddi pasand aane lagti hai. Map 1 kabhi nahi badalta, jabki map 2 se haddi halki hoti jaati hai aur daraar bachi rehti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "ln p_c ke gradient ka heat map class activation map se kab alag hota hai?",
+        "back": "Gradient ke weights doosri classes par W[c] − W[m] ka chance-weighted sum hain. Jo sab classes ko pasand hai wo nikal jaata hai. Seedhe score ke gradient par, ya ulte weights wali do classes par, scaling ke baad dono maps ek jaise hain."
+      }
+    }
+  }
+}

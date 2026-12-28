@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shortcut-past-the-layers",
+  "version": 1,
+  "title": "The side road that joins at the wrong place",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cnn",
+      "convolution",
+      "debugging"
+    ],
+    "patterns": [
+      "residual-block",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, program and tests; the classic idea is the residual bottleneck block with a projection shortcut, from the paper \"Deep Residual Learning for Image Recognition\".",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `N C H W M O s`. Then come the maps, one row of `W` numbers a line: photo by photo, channel by channel, row by row. Then the kernels, one line for each output channel, input channel by input channel and row by row: `M` lines of `w1`, `M` lines of `w2` and `O` lines of `w3`. When `s` is not 1 or `O` is not `C`, `O` lines of `wp` follow.",
+  "output_format": "For every case a line with the output's shape, then its rows in the same order (photo, channel, row), each number with 4 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 8, 1 ≤ C, M, O ≤ 64, 1 ≤ H, W ≤ 100, 1 ≤ s ≤ 3`\n- `the sum of N · C · H · W over all cases ≤ 60000`\n- `the sum of N · O · H' · W' over all cases ≤ 60000`\n- `-9 ≤ map number ≤ 9, whole numbers`\n- `-2 ≤ weight ≤ 2, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "map",
+      "type": "float",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo, one channel and one pixel.",
+    "floating": "Values have at most 3 decimals, so the print is exact; they are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-early-relu.py"
+      },
+      "expect": "WA",
+      "why": "Adds the last ReLU but leaves the one at the end of the main road, which can still never take anything away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-projects-only-for-new-channels.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the ReLU only, so with stride 2 and equal channels the side road is still the top left corner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-pixels-without-the-kernel.py"
+      },
+      "expect": "WA",
+      "why": "Takes every second pixel of the input when the channels are equal, but the block has learned weights for that road."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-relu-after-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Removes the early ReLU but forgets the one after the sum, so outputs below zero leave the block."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 3 1 2 1\n3 1 6\n0 2 1\n1 -1\n0 0 0 0 1 1 0 0 0\n-0.5\n1\n",
+          "expected": "1 2 1 3\n1.5000 0.0000 3.5000\n3.0000 7.0000 6.0000\n",
+          "explanation": "Channel 0 minus channel 1 is 3, -1, 5, so 3, 0, 5 after the ReLU. The middle step adds the right neighbour: 3, 5, 5. Minus half of that joins channel 0: 1.5, -1.5 and 3.5, and the ReLU makes -1.5 a 0."
+        },
+        {
+          "input": "1\n1 1 3 3 1 1 2\n1 2 3\n4 5 6\n7 8 9\n1\n0 0 0 0 1 0 0 0 0\n-1\n2\n",
+          "expected": "1 1 2 2\n1.0000 3.0000\n7.0000 9.0000\n",
+          "explanation": "With stride 2 the main road reads the corners and gives -1, -3, -7, -9. The side road doubles the same corners: 2, 6, 14, 18. The sums are 1, 3, 7, 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1\n5\n1\n0 0 0 0 1 0 0 0 0\n-0.4\n",
+          "note": "one pixel, the main road takes away"
+        },
+        {
+          "input": "1\n1 1 1 1 1 2 1\n4\n1\n0 0 0 0 0.5 0 0 0 0\n1\n-1\n-1\n0.3\n",
+          "note": "one pixel, one channel more"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3 4 1 1 1\n9 9 9 9\n9 9 9 9\n9 9 9 9\n2\n2 2 2 2 2 2 2 2 2\n2\n",
+          "note": "largest numbers, largest weights"
+        },
+        {
+          "input": "1\n1 2 2 3 1 2 3\n1 2 3\n4 5 6\n-1 -2 -3\n-4 -5 -6\n1 1.5\n0 0 0 0 1 1 0 1 1\n1\n-1\n0.5 -1\n1 1\n",
+          "note": "a stride larger than the photo leaves one place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 3 1 1 1\n-3 2 0\n4 -1 5\n0\n0 0 0 0 0 0 0 0 0\n0\n",
+          "note": "all weights of the main road are zero: the side road alone, below zero cut"
+        },
+        {
+          "input": "1\n1 1 3 5 1 1 2\n1 2 3 4 5\n6 7 8 9 0\n-1 -2 -3 -4 -5\n0.1\n0 0 0 0 1 0 0 0 0\n1\n1\n",
+          "note": "stride 2, equal channels, rows and columns differ"
+        },
+        {
+          "input": "1\n1 3 2 2 1 1 1\n1 2\n3 4\n5 6\n7 8\n-9 -9\n9 9\n0.5 0.5 0\n0 1 0 0 0 0 0 0 0\n-1\n1 0 1\n",
+          "note": "fewer channels than before, no stride"
+        },
+        {
+          "input": "1\n2 1 2 2 1 1 1\n1 2\n3 4\n-1 -2\n-3 -4\n-1\n1 1 1 1 1 1 1 1 1\n0.1\n",
+          "note": "two photos must not mix"
+        },
+        {
+          "input": "1\n1 1 1 4 1 1 1\n2 -3 4 -5\n1\n0 0 0 1 0 1 0 0 0\n-0.3\n",
+          "note": "the ReLU between the first two steps matters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          5,
+          "keep"
+        ],
+        [
+          14,
+          15,
+          5,
+          "stride"
+        ],
+        [
+          15,
+          12,
+          7,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          1,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1,
+          "half"
+        ],
+        [
+          32,
+          60,
+          9,
+          "stride"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the first complaint. What must be true of the main road's number if adding it can never make the input smaller?",
+    "Count the ReLUs in the formula and mark where each one stands. Then do the same in the program.",
+    "The third complaint is about another line. When may the input be used as it is? The program tests only half of that condition, and the slice hides the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N H W (M C + 9 M M + O M))",
+      "space": "O(N (C + M + O) H W)",
+      "summary": "Work out the block for one photo at a time with plain loops over places and channels, in whole numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N H W (M C + 9 M M + O M))",
+      "space": "O(N M H W · 9)",
+      "summary": "Leave the main road without a ReLU at its end, choose the projection whenever the stride or the channels change, add, and cut below zero once at the very end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of the two roads of a block. The upper road passes three small layers, the lower one goes past them, and both meet at a plus sign before the last ReLU. Each step lights up one stop and shows the number there. Choices change the kind of block and the place.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Kind of block","hi-Latn":"Block ka type"},"values":["same shape","new shape"],"start":0},{"id":"place","kind":"choice","label":{"en":"Place in the output","hi-Latn":"Output ki jagah"},"values":["row 0, col 1","row 1, col 2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The input is 2 channels of 5 by 6. At row 0, column 1 it holds -1 and 1.","hi-Latn":"Input 5 by 6 ke 2 channels hai. Row 0, column 1 par usme -1 aur 1 hain."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"main"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"mute"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-1, 1","tone":"main"}]},{"caption":{"en":"The first 1 by 1 layer mixes the channels, and its ReLU leaves 0.00 and 1.50 here.","hi-Latn":"Pehli 1 by 1 layer channels milati hai, aur uska ReLU yahan 0.00 aur 1.50 chhodta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"main"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"main"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.00, 1.50","tone":"main"}]},{"caption":{"en":"The 3 by 3 layer looks at the neighbours too. After its ReLU: 1.70 and 1.50.","hi-Latn":"3 by 3 layer padosiyon ko bhi dekhti hai. Uske ReLU ke baad: 1.70 aur 1.50."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"main"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"main"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"1.70, 1.50","tone":"main"}]},{"caption":{"en":"The last 1 by 1 layer gives -0.95 for channel 0. This number may be below zero.","hi-Latn":"Aakhri 1 by 1 layer channel 0 ke liye -0.95 deti hai. Ye number zero se neeche ho sakta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"main"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"main"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-0.95","tone":"main"}]},{"caption":{"en":"The side road copies the input: -1.00.","hi-Latn":"Side road input ko copy karta hai: -1.00."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"main"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"main"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-1.00","tone":"main"}]},{"caption":{"en":"The roads meet: -0.95 from above and -1.00 from below make -1.95.","hi-Latn":"Raaste milte hain: upar se -0.95 aur neeche se -1.00 milkar -1.95."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"main"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"main"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"main"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-1.95","tone":"main"}]},{"caption":{"en":"The ReLU after the sum turns -1.95 into 0.00.","hi-Latn":"Jod ke baad ka ReLU -1.95 ko 0.00 banata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"second"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"good"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"main"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The input is 2 channels of 5 by 6. At row 1, column 2 it holds 3 and 3.","hi-Latn":"Input 5 by 6 ke 2 channels hai. Row 1, column 2 par usme 3 aur 3 hain."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"main"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"mute"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"3, 3","tone":"main"}]},{"caption":{"en":"The first 1 by 1 layer mixes the channels, and its ReLU leaves 1.50 and 1.50 here.","hi-Latn":"Pehli 1 by 1 layer channels milati hai, aur uska ReLU yahan 1.50 aur 1.50 chhodta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"main"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"main"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"1.50, 1.50","tone":"main"}]},{"caption":{"en":"The 3 by 3 layer looks at the neighbours too. After its ReLU: 2.70 and 0.90.","hi-Latn":"3 by 3 layer padosiyon ko bhi dekhti hai. Uske ReLU ke baad: 2.70 aur 0.90."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"main"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"main"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"2.70, 0.90","tone":"main"}]},{"caption":{"en":"The last 1 by 1 layer gives -2.25 for channel 0. This number may be below zero.","hi-Latn":"Aakhri 1 by 1 layer channel 0 ke liye -2.25 deti hai. Ye number zero se neeche ho sakta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"main"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"main"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-2.25","tone":"main"}]},{"caption":{"en":"The side road copies the input: 3.00.","hi-Latn":"Side road input ko copy karta hai: 3.00."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"main"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"main"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"3.00","tone":"main"}]},{"caption":{"en":"The roads meet: -2.25 from above and 3.00 from below make 0.75.","hi-Latn":"Raaste milte hain: upar se -2.25 aur neeche se 3.00 milkar 0.75."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"main"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"main"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"main"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.75","tone":"main"}]},{"caption":{"en":"The ReLU after the sum turns 0.75 into 0.75.","hi-Latn":"Jod ke baad ka ReLU 0.75 ko 0.75 banata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"copy","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"second"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"good"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 5 x 6","tone":"mute"},{"from":"f","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"2 x 5 x 6","tone":"mute"},{"from":"p","to":"out","tone":"main"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.75","tone":"good"}]}]},{"frames":[{"caption":{"en":"The input is 2 channels of 5 by 6. At row 0, column 2 it holds 8 and 6.","hi-Latn":"Input 5 by 6 ke 2 channels hai. Row 0, column 2 par usme 8 aur 6 hain."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"main"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"mute"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"8, 6","tone":"main"}]},{"caption":{"en":"The first 1 by 1 layer mixes the channels, and its ReLU leaves 5.00 and 2.00 here.","hi-Latn":"Pehli 1 by 1 layer channels milati hai, aur uska ReLU yahan 5.00 aur 2.00 chhodta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"main"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"main"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"5.00, 2.00","tone":"main"}]},{"caption":{"en":"The 3 by 3 layer looks at the neighbours too. After its ReLU: 0.60 and 0.00.","hi-Latn":"3 by 3 layer padosiyon ko bhi dekhti hai. Uske ReLU ke baad: 0.60 aur 0.00."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"main"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"main"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.60, 0.00","tone":"main"}]},{"caption":{"en":"The last 1 by 1 layer gives -0.60 for channel 0. This number may be below zero.","hi-Latn":"Aakhri 1 by 1 layer channel 0 ke liye -0.60 deti hai. Ye number zero se neeche ho sakta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"main"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"main"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-0.60","tone":"main"}]},{"caption":{"en":"The side road must change its shape too. Its own 1 by 1 kernel gives 7.00.","hi-Latn":"Side road ko bhi apna shape badalna hai. Uska apna 1 by 1 kernel 7.00 deta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"main"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"main"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"7.00","tone":"main"}]},{"caption":{"en":"The roads meet: -0.60 from above and 7.00 from below make 6.40.","hi-Latn":"Raaste milte hain: upar se -0.60 aur neeche se 7.00 milkar 6.40."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"main"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"main"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"main"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"6.40","tone":"main"}]},{"caption":{"en":"The ReLU after the sum turns 6.40 into 6.40.","hi-Latn":"Jod ke baad ka ReLU 6.40 ko 6.40 banata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"second"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"good"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"main"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"6.40","tone":"good"}]}]},{"frames":[{"caption":{"en":"The input is 2 channels of 5 by 6. At row 2, column 4 it holds -2 and 8.","hi-Latn":"Input 5 by 6 ke 2 channels hai. Row 2, column 4 par usme -2 aur 8 hain."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"main"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"mute"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-2, 8","tone":"main"}]},{"caption":{"en":"The first 1 by 1 layer mixes the channels, and its ReLU leaves 0.00 and 9.00 here.","hi-Latn":"Pehli 1 by 1 layer channels milati hai, aur uska ReLU yahan 0.00 aur 9.00 chhodta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"main"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"mute"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"main"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.00, 9.00","tone":"main"}]},{"caption":{"en":"The 3 by 3 layer looks at the neighbours too. After its ReLU: 5.85 and 4.30.","hi-Latn":"3 by 3 layer padosiyon ko bhi dekhti hai. Uske ReLU ke baad: 5.85 aur 4.30."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"main"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"mute"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"main"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"5.85, 4.30","tone":"main"}]},{"caption":{"en":"The last 1 by 1 layer gives -3.70 for channel 0. This number may be below zero.","hi-Latn":"Aakhri 1 by 1 layer channel 0 ke liye -3.70 deti hai. Ye number zero se neeche ho sakta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"main"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"mute"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"main"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-3.70","tone":"main"}]},{"caption":{"en":"The side road must change its shape too. Its own 1 by 1 kernel gives 3.00.","hi-Latn":"Side road ko bhi apna shape badalna hai. Uska apna 1 by 1 kernel 3.00 deta hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"main"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"mute"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"main"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"3.00","tone":"main"}]},{"caption":{"en":"The roads meet: -3.70 from above and 3.00 from below make -0.70.","hi-Latn":"Raaste milte hain: upar se -3.70 aur neeche se 3.00 milkar -0.70."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"main"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"mute"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"main"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"main"},{"from":"p","to":"out","tone":"mute"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"-0.70","tone":"main"}]},{"caption":{"en":"The ReLU after the sum turns -0.70 into 0.00.","hi-Latn":"Jod ke baad ka ReLU -0.70 ko 0.00 banata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.06,"y":0.5,"text":"input","tone":"second"},{"id":"a","x":0.26,"y":0.85,"text":"1x1, ReLU","tone":"second"},{"id":"b","x":0.48,"y":0.85,"text":"3x3, ReLU","tone":"second"},{"id":"f","x":0.7,"y":0.85,"text":"1x1","tone":"second"},{"id":"s","x":0.48,"y":0.15,"text":"1x1, step 2","tone":"second"},{"id":"p","x":0.8,"y":0.5,"text":"+","tone":"second"},{"id":"out","x":0.95,"y":0.5,"text":"ReLU","tone":"good"}],"edges":[{"from":"in","to":"a","text":"2 x 5 x 6","tone":"mute"},{"from":"a","to":"b","text":"2 x 5 x 6","tone":"mute"},{"from":"b","to":"f","text":"2 x 3 x 3","tone":"mute"},{"from":"f","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"in","to":"s","text":"2 x 5 x 6","tone":"mute"},{"from":"s","to":"p","text":"3 x 3 x 3","tone":"mute"},{"from":"p","to":"out","tone":"main"}],"title":{"en":"Two roads through one block","hi-Latn":"Ek block ke do raaste"}}],"readouts":[{"label":"Here","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a residual block, where does the last ReLU stand, and when does the shortcut need its own 1 by 1 kernel?",
+    "back": "After the sum, never on the main road before it. The shortcut needs a kernel when the stride is not 1 or the channel count changes."
+  },
+  "related": [
+    "ml-many-small-stencils",
+    "ml-trace-the-photo-shape",
+    "ml-every-layer-keeps-its-copy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Side road jo galat jagah judti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `N C H W M O s` se shuru hota hai. Phir maps aate hain, ek line mein ek row ke `W` numbers: photo dar photo, channel dar channel, row dar row. Phir kernels, har output channel ki ek line, input channel dar input channel aur row dar row: `w1` ki `M` lines, `w2` ki `M` lines aur `w3` ki `O` lines. Jab `s` 1 na ho ya `O`, `C` ke barabar na ho, to `wp` ki `O` lines bhi aati hain.",
+      "output_format": "Har case ke liye output ke shape ki line, phir uski rows isi kram mein (photo, channel, row), har number 4 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 8, 1 ≤ C, M, O ≤ 64, 1 ≤ H, W ≤ 100, 1 ≤ s ≤ 3`\n- `the sum of N · C · H · W over all cases ≤ 60000`\n- `the sum of N · O · H' · W' over all cases ≤ 60000`\n- `-9 ≤ map number ≤ 9, whole numbers`\n- `-2 ≤ weight ≤ 2, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek channel aur ek pixel hamesha hota hai.",
+        "floating": "Values mein zyada se zyada 3 decimals hain, isliye print poora hai; wo 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Pehli shikayat lo. Agar main road ka number jodne se input kabhi chhota nahi hota, to us number ke baare mein kya sach hona chahiye?",
+        "Formula mein ReLU gino aur likho ki har ek kahan khada hai. Phir program mein bhi yahi karo.",
+        "Teesri shikayat ek doosri line ke baare mein hai. Input ko jaisa hai waisa kab le sakte hain? Program us shart ka sirf aadha jaanchta hai, aur slice baaki ko chhupa deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek photo ke liye block ko jagahon aur channels par seedhe loops se, poore numbers mein nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Main road ke ant mein ReLU mat lagao, stride ya channels badlein to projection chuno, jodo, aur bilkul ant mein ek baar zero se neeche kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Channel 0 minus channel 1 se 3, -1, 5 aata hai, ReLU ke baad 3, 0, 5. Beech ka step daayein padosi ko jodta hai: 3, 5, 5. Iska minus aadha channel 0 mein judta hai: 1.5, -1.5 aur 3.5, aur ReLU -1.5 ko 0 banata hai."
+            },
+            {
+              "explanation": "Stride 2 ke saath main road kone padhta hai aur -1, -3, -7, -9 deta hai. Side road unhi konon ko double karta hai: 2, 6, 14, 18. Jod 1, 3, 7, 9 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Block ke do raaston ka naksha. Upar ka raasta teen chhoti layers se guzarta hai, neeche wala unke bagal se jaata hai, aur dono aakhri ReLU se pehle plus sign par milte hain. Har step ek stop jalata hai aur wahan ka number dikhata hai. Choices block ka type aur jagah badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Residual block mein aakhri ReLU kahan hota hai, aur shortcut ko apna 1 by 1 kernel kab chahiye?",
+        "back": "Jodne ke baad, us se pehle main road par kabhi nahi. Shortcut ko kernel tab chahiye jab stride 1 na ho ya channels ki ginti badle."
+      }
+    }
+  }
+}

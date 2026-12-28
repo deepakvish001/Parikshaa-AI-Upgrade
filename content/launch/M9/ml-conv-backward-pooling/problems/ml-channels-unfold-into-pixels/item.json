@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-channels-unfold-into-pixels",
+  "version": 1,
+  "title": "The stadium board with mixed-up colours",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "upsampling",
+      "arrays"
+    ],
+    "patterns": [
+      "pixel-shuffle",
+      "reshape-transpose"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, bug and tests; the classic idea of sub-pixel upsampling (pixel shuffle) with a separate factor for rows and columns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line: the word `up` or `down`, then `N C H W rh rw`, the numbers of the rule above. After `up` comes `x`: `N · C · rh · rw · H` lines of `W` whole numbers, picture by picture, channel by channel, row by row. After `down` comes `y`: `N · C · H · rh` lines of `W · rw` whole numbers in the same order.",
+  "output_format": "For every case first a line with the shape of the result, four numbers. Then its rows, picture by picture, channel by channel, as whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W`\n- `1 ≤ rh, rw ≤ 16`\n- `the sum of N · C · rh · rw · H · W over all cases ≤ 90000`\n- `-999 ≤ every number ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 90000
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 90000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 90000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 90000,
+      "note": "the sum of N * C * rh * rw * H * W over all cases is at most 90000"
+    },
+    {
+      "name": "rh",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "rw",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every picture holds at least one number.",
+    "floating": "All results are whole numbers; the arrays hold them as floats."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-colours-count-fastest.py"
+      },
+      "expect": "WA",
+      "why": "Splits the channels as (rh, rw, C), so the channels of one colour are taken from all over the list; one colour alone looks right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Lets the row place count fast and the column place slowly, which turns each small block over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the way to the pixels and leaves the old channel order in the way back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-stand-side-by-side.py"
+      },
+      "expect": "WA",
+      "why": "Puts whole small pictures beside each other instead of mixing their pixels."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nup 1 2 1 2 1 2\n1 2\n3 4\n5 6\n7 8\n",
+          "expected": "1 2 1 4\n1 3 2 4\n5 7 6 8\n",
+          "explanation": "Colour 0 owns the first two channels, `1 2` and `3 4`. Its large row takes them in turn: 1, 3, then 2, 4."
+        },
+        {
+          "input": "1\ndown 1 1 2 2 2 1\n1 2\n3 4\n5 6\n7 8\n",
+          "expected": "1 2 2 2\n1 2\n5 6\n3 4\n7 8\n",
+          "explanation": "The rows go to the two channels in turn: rows 0 and 2 make channel 0, rows 1 and 3 make channel 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nup 1 1 1 1 1 1\n-5\n",
+          "note": "one number up"
+        },
+        {
+          "input": "1\ndown 1 1 1 1 1 1\n7\n",
+          "note": "one number down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nup 1 1 1 1 16 1\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n-999\n",
+          "note": "the largest factor for the rows"
+        },
+        {
+          "input": "1\ndown 1 2 1 1 1 16\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16\n-1 -2 -3 -4 -5 -6 -7 -8 -9 -10 -11 -12 -13 -14 -15 999\n",
+          "note": "the largest factor for the columns, two colours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nup 2 2 1 3 1 1\n1 2 3\n4 5 6\n7 8 9\n10 11 12\n",
+          "note": "factors of one change nothing"
+        },
+        {
+          "input": "1\ndown 1 2 1 1 2 2\n1 2\n3 4\n5 6\n7 8\n",
+          "note": "two colours down, both factors two"
+        },
+        {
+          "input": "1\nup 2 1 1 1 2 1\n1\n2\n3\n4\n",
+          "note": "two pictures must not mix"
+        },
+        {
+          "input": "1\nup 1 1 1 2 2 3\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n",
+          "note": "rows and columns with different factors"
+        },
+        {
+          "input": "1\nup 1 4 1 1 2 2\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n",
+          "note": "as many colours as places: a wrong split still fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          4,
+          "grey"
+        ],
+        [
+          13,
+          25,
+          3,
+          "square"
+        ],
+        [
+          14,
+          25,
+          2,
+          "single"
+        ],
+        [
+          15,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          100,
+          "wide"
+        ],
+        [
+          23,
+          1,
+          100,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          "square"
+        ],
+        [
+          32,
+          60,
+          4,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a tiny case by hand: two colours, one row, `rh = 1`, `rw = 2`. Which two channels should colour 0 use, and which two does the starter use?",
+    "`reshape` splits a long axis into parts with the slowest part first. Write the channel number of the rule as a slow part, a middle part and a fast part.",
+    "Both functions have the same wrong idea, which is why there and back works. Once the first split is right, the second function is the same steps read backwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · C · rh · rw · H · W)",
+      "space": "O(N · C · rh · rw · H · W)",
+      "summary": "Go through every number of the large picture and copy it from or to the channel that the rule names."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N · C · rh · rw · H · W)",
+      "space": "O(N · C · rh · rw · H · W)",
+      "summary": "Split the channel axis into (C, rh, rw) in this order, move rh next to H and rw next to W, and join them; the way back splits the rows and columns and moves the two parts behind C."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the channels of one small pixel, one under the other, on the right the blocks of large pixels they become, one block for each of two colours. Step by step a line joins each channel to its place in a block.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"factors","kind":"choice","label":{"en":"Rows x columns","hi-Latn":"Rows x columns"},"values":["2 x 2","1 x 3","2 x 1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"8 channels for 2 colours. Each colour will fill its own block of 2 by 2 pixels.","hi-Latn":"2 rangon ke liye 8 channels. Har rang apna 2 by 2 pixels ka block bharega."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":".","tone":"mute"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"0 of 8","tone":"mute"}]},{"caption":{"en":"Channel 0 goes to colour 0, row 0, column 0 of the block.","hi-Latn":"Channel 0 jaata hai rang 0 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"main"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"main"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"1 of 8","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 1 goes to colour 0, row 0, column 1 of the block.","hi-Latn":"Channel 1 jaata hai rang 0 mein, block ki row 0, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"main"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"main"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"2 of 8","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 1","tone":"main"}]},{"caption":{"en":"Channel 2 goes to colour 0, row 1, column 0 of the block.","hi-Latn":"Channel 2 jaata hai rang 0 mein, block ki row 1, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"main"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"main"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"3 of 8","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"1, 0","tone":"main"}]},{"caption":{"en":"Channel 3 goes to colour 0, row 1, column 1 of the block.","hi-Latn":"Channel 3 jaata hai rang 0 mein, block ki row 1, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"main"},{"id":"p3","x":0.72,"y":0.77,"text":"3","tone":"main"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"4 of 8","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"1, 1","tone":"main"}]},{"caption":{"en":"Channel 4 goes to colour 1, row 0, column 0 of the block.","hi-Latn":"Channel 4 jaata hai rang 1 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":"3","tone":"second"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"main"},{"id":"p4","x":0.55,"y":0.41,"text":"4","tone":"main"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"second"},{"from":"k4","to":"p4","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"5 of 8","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 5 goes to colour 1, row 0, column 1 of the block.","hi-Latn":"Channel 5 jaata hai rang 1 mein, block ki row 0, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":"3","tone":"second"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":"4","tone":"third"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"main"},{"id":"p5","x":0.72,"y":0.41,"text":"5","tone":"main"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":".","tone":"mute"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"second"},{"from":"k4","to":"p4","tone":"third"},{"from":"k5","to":"p5","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"6 of 8","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 1","tone":"main"}]},{"caption":{"en":"Channel 6 goes to colour 1, row 1, column 0 of the block.","hi-Latn":"Channel 6 jaata hai rang 1 mein, block ki row 1, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":"3","tone":"second"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":"4","tone":"third"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":"5","tone":"third"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"main"},{"id":"p6","x":0.55,"y":0.25,"text":"6","tone":"main"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"third"},{"id":"p7","x":0.72,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"second"},{"from":"k4","to":"p4","tone":"third"},{"from":"k5","to":"p5","tone":"third"},{"from":"k6","to":"p6","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"7 of 8","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"1, 0","tone":"main"}]},{"caption":{"en":"Channel 7 goes to colour 1, row 1, column 1 of the block.","hi-Latn":"Channel 7 jaata hai rang 1 mein, block ki row 1, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.8214,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.6929,"text":"ch 2","tone":"second"},{"id":"p2","x":0.55,"y":0.77,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.5643,"text":"ch 3","tone":"second"},{"id":"p3","x":0.72,"y":0.77,"text":"3","tone":"second"},{"id":"k4","x":0.08,"y":0.4357,"text":"ch 4","tone":"third"},{"id":"p4","x":0.55,"y":0.41,"text":"4","tone":"third"},{"id":"k5","x":0.08,"y":0.3071,"text":"ch 5","tone":"third"},{"id":"p5","x":0.72,"y":0.41,"text":"5","tone":"third"},{"id":"k6","x":0.08,"y":0.1786,"text":"ch 6","tone":"third"},{"id":"p6","x":0.55,"y":0.25,"text":"6","tone":"third"},{"id":"k7","x":0.08,"y":0.05,"text":"ch 7","tone":"main"},{"id":"p7","x":0.72,"y":0.25,"text":"7","tone":"main"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"second"},{"from":"k4","to":"p4","tone":"third"},{"from":"k5","to":"p5","tone":"third"},{"from":"k6","to":"p6","tone":"third"},{"from":"k7","to":"p7","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"8 of 8","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"1, 1","tone":"main"}]}]},{"frames":[{"caption":{"en":"6 channels for 2 colours. Each colour will fill its own block of 1 by 3 pixels.","hi-Latn":"2 rangon ke liye 6 channels. Har rang apna 1 by 3 pixels ka block bharega."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":".","tone":"mute"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"0 of 6","tone":"mute"}]},{"caption":{"en":"Channel 0 goes to colour 0, row 0, column 0 of the block.","hi-Latn":"Channel 0 jaata hai rang 0 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"main"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"main"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"1 of 6","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 1 goes to colour 0, row 0, column 1 of the block.","hi-Latn":"Channel 1 jaata hai rang 0 mein, block ki row 0, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"main"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"main"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"2 of 6","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 1","tone":"main"}]},{"caption":{"en":"Channel 2 goes to colour 0, row 0, column 2 of the block.","hi-Latn":"Channel 2 jaata hai rang 0 mein, block ki row 0, column 2 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"main"},{"id":"p2","x":0.89,"y":0.93,"text":"2","tone":"main"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"3 of 6","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 2","tone":"main"}]},{"caption":{"en":"Channel 3 goes to colour 1, row 0, column 0 of the block.","hi-Latn":"Channel 3 jaata hai rang 1 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"main"},{"id":"p3","x":0.55,"y":0.41,"text":"3","tone":"main"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":".","tone":"mute"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"4 of 6","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 4 goes to colour 1, row 0, column 1 of the block.","hi-Latn":"Channel 4 jaata hai rang 1 mein, block ki row 0, column 1 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":"3","tone":"third"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"main"},{"id":"p4","x":0.72,"y":0.41,"text":"4","tone":"main"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"third"},{"id":"p5","x":0.89,"y":0.41,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"third"},{"from":"k4","to":"p4","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"5 of 6","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 1","tone":"main"}]},{"caption":{"en":"Channel 5 goes to colour 1, row 0, column 2 of the block.","hi-Latn":"Channel 5 jaata hai rang 1 mein, block ki row 0, column 2 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.77,"text":"ch 1","tone":"second"},{"id":"p1","x":0.72,"y":0.93,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.59,"text":"ch 2","tone":"second"},{"id":"p2","x":0.89,"y":0.93,"text":"2","tone":"second"},{"id":"k3","x":0.08,"y":0.41,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.41,"text":"3","tone":"third"},{"id":"k4","x":0.08,"y":0.23,"text":"ch 4","tone":"third"},{"id":"p4","x":0.72,"y":0.41,"text":"4","tone":"third"},{"id":"k5","x":0.08,"y":0.05,"text":"ch 5","tone":"main"},{"id":"p5","x":0.89,"y":0.41,"text":"5","tone":"main"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"second"},{"from":"k3","to":"p3","tone":"third"},{"from":"k4","to":"p4","tone":"third"},{"from":"k5","to":"p5","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"6 of 6","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 2","tone":"main"}]}]},{"frames":[{"caption":{"en":"4 channels for 2 colours. Each colour will fill its own block of 2 by 1 pixels.","hi-Latn":"2 rangon ke liye 4 channels. Har rang apna 2 by 1 pixels ka block bharega."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":".","tone":"mute"},{"id":"k1","x":0.08,"y":0.65,"text":"ch 1","tone":"second"},{"id":"p1","x":0.55,"y":0.77,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.35,"text":"ch 2","tone":"third"},{"id":"p2","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.05,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.25,"text":".","tone":"mute"}],"edges":[],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"0 of 4","tone":"mute"}]},{"caption":{"en":"Channel 0 goes to colour 0, row 0, column 0 of the block.","hi-Latn":"Channel 0 jaata hai rang 0 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"main"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"main"},{"id":"k1","x":0.08,"y":0.65,"text":"ch 1","tone":"second"},{"id":"p1","x":0.55,"y":0.77,"text":".","tone":"mute"},{"id":"k2","x":0.08,"y":0.35,"text":"ch 2","tone":"third"},{"id":"p2","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.05,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"1 of 4","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 1 goes to colour 0, row 1, column 0 of the block.","hi-Latn":"Channel 1 jaata hai rang 0 mein, block ki row 1, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.65,"text":"ch 1","tone":"main"},{"id":"p1","x":0.55,"y":0.77,"text":"1","tone":"main"},{"id":"k2","x":0.08,"y":0.35,"text":"ch 2","tone":"third"},{"id":"p2","x":0.55,"y":0.41,"text":".","tone":"mute"},{"id":"k3","x":0.08,"y":0.05,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"2 of 4","tone":"mute"},{"label":"Colour","value":"0","tone":"second"},{"label":"Row, column","value":"1, 0","tone":"main"}]},{"caption":{"en":"Channel 2 goes to colour 1, row 0, column 0 of the block.","hi-Latn":"Channel 2 jaata hai rang 1 mein, block ki row 0, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.65,"text":"ch 1","tone":"second"},{"id":"p1","x":0.55,"y":0.77,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.35,"text":"ch 2","tone":"main"},{"id":"p2","x":0.55,"y":0.41,"text":"2","tone":"main"},{"id":"k3","x":0.08,"y":0.05,"text":"ch 3","tone":"third"},{"id":"p3","x":0.55,"y":0.25,"text":".","tone":"mute"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"3 of 4","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"0, 0","tone":"main"}]},{"caption":{"en":"Channel 3 goes to colour 1, row 1, column 0 of the block.","hi-Latn":"Channel 3 jaata hai rang 1 mein, block ki row 1, column 0 par."},"panels":[{"type":"net","nodes":[{"id":"k0","x":0.08,"y":0.95,"text":"ch 0","tone":"second"},{"id":"p0","x":0.55,"y":0.93,"text":"0","tone":"second"},{"id":"k1","x":0.08,"y":0.65,"text":"ch 1","tone":"second"},{"id":"p1","x":0.55,"y":0.77,"text":"1","tone":"second"},{"id":"k2","x":0.08,"y":0.35,"text":"ch 2","tone":"third"},{"id":"p2","x":0.55,"y":0.41,"text":"2","tone":"third"},{"id":"k3","x":0.08,"y":0.05,"text":"ch 3","tone":"main"},{"id":"p3","x":0.55,"y":0.25,"text":"3","tone":"main"}],"edges":[{"from":"k0","to":"p0","tone":"second"},{"from":"k1","to":"p1","tone":"second"},{"from":"k2","to":"p2","tone":"third"},{"from":"k3","to":"p3","tone":"main"}],"title":{"en":"One small pixel, two colours","hi-Latn":"Ek chhota pixel, do rang"}}],"readouts":[{"label":"Placed","value":"4 of 4","tone":"mute"},{"label":"Colour","value":"1","tone":"third"},{"label":"Row, column","value":"1, 0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In pixel shuffle, which channel fills row i, column j of colour c's block?",
+    "back": "Channel c · rh · rw + i · rw + j. So the channel axis splits as (C, rh, rw), rh moves next to H and rw next to W."
+  },
+  "related": [
+    "ml-any-photo-to-fixed-grid",
+    "ml-stamp-out-a-bigger-photo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stadium board ke ulajhe hue rang",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: shabd `up` ya `down`, phir `N C H W rh rw`, upar wale rule ke numbers. `up` ke baad `x` aata hai: `N · C · rh · rw · H` lines, har ek mein `W` whole numbers, picture by picture, channel by channel, row by row. `down` ke baad `y` aata hai: `N · C · H · rh` lines, har ek mein `W · rw` whole numbers, usi order mein.",
+      "output_format": "Har case ke liye pehle ek line mein result ka shape, chaar numbers. Phir uski rows, picture by picture, channel by channel, whole numbers mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W`\n- `1 ≤ rh, rw ≤ 16`\n- `the sum of N · C · rh · rw · H · W over all cases ≤ 90000`\n- `-999 ≤ every number ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har picture mein kam se kam ek number hota hai.",
+        "floating": "Saare results whole numbers hain; arrays unhe floats ki tarah rakhte hain."
+      },
+      "hints": [
+        "Haath se ek chhota case banao: do rang, ek row, `rh = 1`, `rw = 2`. Rang 0 ko kaunse do channels lene chahiye, aur starter kaunse do leta hai?",
+        "`reshape` ek lambi axis ko hisson mein todta hai, sabse dheema hissa pehle. Rule ke channel number ko dheeme, beech ke aur tez hisse mein likho.",
+        "Dono functions mein wahi galat soch hai, isliye jaana aur wapas aana chal jaata hai. Pehla split sahi ho jaye to doosra function wahi steps ulte padhna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Badi picture ke har number par jao aur use us channel se ya us channel mein copy karo jo rule batata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Channel axis ko isi order mein (C, rh, rw) mein todo, rh ko H ke paas aur rw ko W ke paas le jao, aur jodo; wapasi mein rows aur columns ko todkar dono hisse C ke peeche le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rang 0 ke paas pehle do channels hain, `1 2` aur `3 4`. Uski badi row unhe baari baari leti hai: 1, 3, phir 2, 4."
+            },
+            {
+              "explanation": "Rows baari baari do channels mein jaati hain: rows 0 aur 2 channel 0 banati hain, rows 1 aur 3 channel 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek chhote pixel ke channels, ek ke neeche ek, aur daayein bade pixels ke blocks jo wo bante hain, do rangon ke liye ek ek block. Har step mein ek line channel ko block mein uski jagah se jodti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Pixel shuffle mein rang c ke block ki row i, column j ko kaunsa channel bharta hai?",
+        "back": "Channel c · rh · rw + i · rw + j. Isliye channel axis (C, rh, rw) mein tootti hai, rh H ke paas aur rw W ke paas jaata hai."
+      }
+    }
+  }
+}
