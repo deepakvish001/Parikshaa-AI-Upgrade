@@ -8,4 +8,4 @@ $\min(m, n)$ stretches ke baad sirf zero aa sakte hain, isliye hum wahin rukte h
 
 **`stretches(A)` likho.** `A` ek `(m, n)` float array hai. Theek $\min(m, n)$ numbers ka array return karo: stretches, sabse bada pehle. Jo stretch pehle wale ke $10^{-6}$ guna se chhota ho, wo 0 gina jaata hai. Koi test is limit ke paas nahi aata.
 
-Table ki ek side bahut lambi ho sakti hai, par doosri chhoti hai. In numbers ke liye koi ready function mat chalao. `np.linalg.eigvalsh`, jo symmetric square table ke eigenvalues deta hai, chalega.
+Table ki ek side bahut lambi ho sakti hai, par doosri chhoti hai. NumPy mein in numbers ke liye ready function `np.linalg.svd` hai, aur judge use maan leta hai. Par yahan asli baat inhe khud banana hai. Pehle sirf `np.linalg.eigvalsh` se try karo, jo symmetric square table ke eigenvalues deta hai.

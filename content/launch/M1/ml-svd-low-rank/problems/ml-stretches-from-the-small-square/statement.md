@@ -8,4 +8,4 @@ After $\min(m, n)$ stretches only zeros can follow, so we stop there.
 
 **Write `stretches(A)`.** `A` is an `(m, n)` float array. Return an array of exactly $\min(m, n)$ numbers: the stretches, largest first. A stretch smaller than $10^{-6}$ times the first one counts as 0. No test comes near this limit.
 
-One side of the table can be very long, but the other is short. Please do not call a ready function for these numbers. `np.linalg.eigvalsh`, which gives the eigenvalues of a symmetric square table, is allowed.
+One side of the table can be very long, but the other is short. NumPy has a ready function for these numbers, `np.linalg.svd`, and the judge accepts it. But the point here is to build them yourself. Try it first with only `np.linalg.eigvalsh`, which gives the eigenvalues of a symmetric square table.

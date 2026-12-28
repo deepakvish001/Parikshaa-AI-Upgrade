@@ -32,7 +32,7 @@ Let the singular values be 6, 3 and 2. The lights are 36, 9 and 4, in all 49. Th
 
 ### Brute force
 
-For every wish start again and add layer after layer. With 20000 wishes and 60 layers in Python that is slow, and much slower when the singular values are worked out again each time.
+For every wish start again and add layer after layer. With 20000 wishes and 60 layers that is up to 1.2 million small steps. It becomes really slow when the singular values are worked out again for each wish.
 
 ### Optimal
 

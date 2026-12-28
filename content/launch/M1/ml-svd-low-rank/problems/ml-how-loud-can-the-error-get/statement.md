@@ -11,3 +11,4 @@ The office keeps a log. Each line holds $e_{in}$ and $e_{out}$ of one solve with
 - Let $s_1$ and $s_n$ be the largest and the smallest singular value of `A`, the most and the least that `A` can stretch an arrow. `A` counts as **singular** when $s_n \le 10^{-10} \cdot s_1$. Then the worst growth is `np.inf` and every line counts as possible.
 - When $e_{in} = 0$ and `A` is not singular, only $e_{out} = 0$ is possible.
 - In the tests no growth is within 0.1 percent of a limit, and a table that is not singular has a worst growth of at most $10^6$.
+- You may use `np.linalg.svd`. The roots of the eigenvalues of $A^\top A$ are not exact enough here: squaring the table loses a very small $s_n$.

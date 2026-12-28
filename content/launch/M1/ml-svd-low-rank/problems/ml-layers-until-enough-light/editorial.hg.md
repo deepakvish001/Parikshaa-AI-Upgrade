@@ -32,7 +32,7 @@ Maano singular values 6, 3 aur 2 hain. Light 36, 9 aur 4 hai, kul 49. Shares hai
 
 ### Brute force
 
-Har wish ke liye phir se shuru karo aur layer par layer jodo. 20000 wishes aur 60 layers par Python mein ye dheema hai, aur singular values har baar dobara nikalo to bahut zyada dheema.
+Har wish ke liye phir se shuru karo aur layer par layer jodo. 20000 wishes aur 60 layers par ye 1.2 million tak chhote steps hain. Har wish ke liye singular values dobara nikalo to ye sach mein dheema ho jaata hai.
 
 ### Optimal
 

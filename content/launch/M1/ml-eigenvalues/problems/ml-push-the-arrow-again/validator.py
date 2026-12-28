@@ -35,7 +35,7 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
-    n, k = ints(2, 1, 1000)
+    n, k = ints(2, 1, 4000)
     need(n <= 300, "n is at most 300")
     total += n * n
     for i in range(n + 1):

@@ -8,4 +8,4 @@ aur $\text{share}(0) = 0$. Har customer 0 se 1 tak ki ek wish $p$ batata hai. **
 
 Computer round karta hai, isliye share $p$ tak **pahuncha** maana jaata hai jab $\text{share}(k) \ge p - 10^{-9}$. Tests mein share ya to wish ke barabar hai, $10^{-12}$ tak, ya usse kam se kam $10^{-8}$ door.
 
-**`layers_needed(A, wishes)` likho.** `A` ek `(m, n)` float array hai aur `wishes` 1-D float array, kisi bhi order mein. `wishes` jitne lambe do arrays return karo: whole numbers $k$, aur shares $\text{share}(k)$. Agar `A` ka har number 0 ho to chhaapne ko kuch nahi: har $k$ 0 hai aur har share 1.
+**`layers_needed(A, wishes)` likho.** `A` ek `(m, n)` float array hai aur `wishes` 1-D float array, kisi bhi order mein. `wishes` jitne lambe do arrays return karo: whole numbers $k$, aur shares $\text{share}(k)$. Agar `A` ka har number 0 ho to koi layer nahi chahiye: har $k$ 0 hai, aur har share 1 gina jaata hai.

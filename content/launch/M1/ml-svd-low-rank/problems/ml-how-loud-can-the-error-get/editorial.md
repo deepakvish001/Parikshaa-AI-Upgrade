@@ -29,7 +29,7 @@ The singular values of `[[2, 1], [1, 2]]` are 3 and 1. So the worst growth is 3,
 
 ## Coming Up With The Solution
 
-### Example 1: two very different knobs
+### Example 1: a strong and a weak direction
 
 Take the table with 4 and 0.5 on the diagonal. The worst growth is 4 / 0.5 = 8. Let $b = (4, 0)$, so $x = (1, 0)$. Change $b$ by (0, 0.04): that is 1 percent. The solution moves by 0.04 / 0.5 = 0.08, that is 8 percent.
 

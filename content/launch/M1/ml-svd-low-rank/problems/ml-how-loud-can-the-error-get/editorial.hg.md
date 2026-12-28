@@ -29,7 +29,7 @@ Input               Output
 
 ## Hal tak pahuncho
 
-### Example 1: do bahut alag knobs
+### Example 1: ek strong aur ek weak direction
 
 Wo table lo jiske diagonal par 4 aur 0.5 hain. Worst growth 4 / 0.5 = 8 hai. Maano $b = (4, 0)$, to $x = (1, 0)$. $b$ ko (0, 0.04) se badlo: ye 1 percent hai. Solution 0.04 / 0.5 = 0.08 hilta hai, yaani 8 percent.
 

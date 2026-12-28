@@ -8,4 +8,4 @@ with $\text{share}(0) = 0$. Each customer names a wish $p$ from 0 to 1. **For ev
 
 Computers round, so a share **reaches** $p$ when $\text{share}(k) \ge p - 10^{-9}$. In the tests a share is either equal to a wish up to $10^{-12}$ or at least $10^{-8}$ away from it.
 
-**Write `layers_needed(A, wishes)`.** `A` is an `(m, n)` float array and `wishes` a 1-D float array in any order. Return two arrays as long as `wishes`: the whole numbers $k$, and the shares $\text{share}(k)$. If every number in `A` is 0, there is nothing to print: every $k$ is 0 and every share is 1.
+**Write `layers_needed(A, wishes)`.** `A` is an `(m, n)` float array and `wishes` a 1-D float array in any order. Return two arrays as long as `wishes`: the whole numbers $k$, and the shares $\text{share}(k)$. If every number in `A` is 0, no layer is needed: every $k$ is 0, and every share counts as 1.
