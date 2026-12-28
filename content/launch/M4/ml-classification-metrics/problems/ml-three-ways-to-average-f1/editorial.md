@@ -30,7 +30,7 @@ Truth has 9 leaves of disease 0 and 1 of disease 1; the app always says 0. Disea
 
 ### Brute force
 
-For each disease, go over all leaves again. With 1,000 diseases and 100,000 leaves that is 100 million steps, too slow in Python.
+For each disease, go over all leaves again. With 2,000 diseases and 100,000 leaves that is 200 million steps, too slow in Python.
 
 ### Optimal
 

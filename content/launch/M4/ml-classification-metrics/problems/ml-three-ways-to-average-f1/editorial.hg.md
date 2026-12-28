@@ -30,7 +30,7 @@ Truth mein bimaari 0 ke 9 patte aur bimaari 1 ka 1 patta hai; app hamesha 0 keht
 
 ### Brute force
 
-Har bimaari ke liye saare patton par dobara jao. 1,000 bimaariyan aur 100,000 patte hon to 100 million steps hain, Python mein bahut dheema.
+Har bimaari ke liye saare patton par dobara jao. 2,000 bimaariyan aur 100,000 patte hon to 200 million steps hain, Python mein bahut dheema.
 
 ### Optimal
 

@@ -8,6 +8,6 @@ $$\text{precision} = \frac{\text{caught}}{\text{checked}} \qquad \text{recall} =
 
 If there is no fraud at all, recall and saved are both `0`.
 
-**Write `checked_by_team(day, score, fraud, amount, budget)`.** The first four are 1-D arrays with one entry for each transfer, in no special order: the days are mixed, and day numbers may have gaps. `fraud` holds 0 and 1. Return precision, recall and saved. Do not change the inputs.
+**Write `checked_by_team(day, score, fraud, amount, budget)`.** The first four are 1-D arrays with one entry for each transfer, in no special order: the days are mixed, and day numbers may have gaps. `fraud` holds 0 and 1. Return precision, recall and saved. Do not change the inputs. One case can have 30,000 transfers.
 
 The program around your function reads the cases and prints the results.

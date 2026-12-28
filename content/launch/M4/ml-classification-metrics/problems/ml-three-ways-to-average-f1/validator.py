@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, k = ints(2, 1, 100000)
-    need(2 <= k <= 1000, "k is from 2 to 1000")
+    need(2 <= k <= 2000, "k is from 2 to 2000")
     total += n
     ints(n, 0, k - 1)
     ints(n, 0, k - 1)

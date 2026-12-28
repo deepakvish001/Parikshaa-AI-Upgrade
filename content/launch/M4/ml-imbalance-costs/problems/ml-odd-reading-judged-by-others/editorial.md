@@ -36,7 +36,7 @@ Build a new covariance for each row. With 30,000 rows and 6 columns that is over
 
 ### Optimal
 
-With $z_i$ the distance from the full mean, $x_i - \mu_i = c\,z_i$. The sum of products of the others is the full one minus $c\,z_i z_i^\top$. For such a change the inverse is known: $h_i$ becomes $h_i / (1 - c\,h_i)$. So solve once for all rows and get $s_i = c^2 (n-2)\, h_i / (1 - c\,h_i)$.
+With $z_i$ the distance from the full mean, $x_i - \mu_i = c\,z_i$. The sum of products of the others is the full one minus $c\,z_i z_i^\top$. For such a change the inverse is known: $h_i$ becomes $h_i / (1 - c \cdot h_i)$. So solve once for all rows and get $s_i = c^2 (n-2) \cdot h_i / (1 - c \cdot h_i)$.
 
 ## Writing The Solution
 

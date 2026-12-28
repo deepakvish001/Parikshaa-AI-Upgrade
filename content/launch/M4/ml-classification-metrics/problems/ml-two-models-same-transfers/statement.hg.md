@@ -14,6 +14,6 @@ $$S = \frac{F}{m} + \frac{H}{n} \qquad v = S_{AA} + S_{BB} - 2 S_{AB} \qquad se 
 
 Agar $v$ 0 ho, to shak ka size pata nahi, aur hum $z = 0$ maante hain. Tests mein $v$ ya to bilkul 0 hai ya kam se kam $10^{-9}$, isliye $10^{-12}$ se chhoti value ko 0 maano.
 
-**`compare_models(a, b, fraud)` likho.** `a` aur `b` dono models ke scores ke 1-D integer arrays hain, `fraud` 0 aur 1 ka 1-D array, har transfer ki ek entry. $AUC_A$, $AUC_B$, $se$ aur $z$ return karo. Inputs ko mat badalna. Har fraud aur har sahi transfer ke pair ke liye ek cell wali table sabse bade tests mein bahut badi hogi.
+**`compare_models(a, b, fraud)` likho.** `a` aur `b` dono models ke scores ke 1-D integer arrays hain, `fraud` 0 aur 1 ka 1-D array, har transfer ki ek entry. $AUC_A$, $AUC_B$, $se$ aur $z$ return karo. Inputs ko mat badalna. Ek case mein 50,000 transfer ho sakte hain, isliye har fraud aur har sahi transfer ke pair ko dekhne ka time nahi hai, aur saare pairs ki table bahut badi hogi.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

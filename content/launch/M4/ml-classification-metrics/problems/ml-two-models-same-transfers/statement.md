@@ -14,6 +14,6 @@ $$S = \frac{F}{m} + \frac{H}{n} \qquad v = S_{AA} + S_{BB} - 2 S_{AB} \qquad se 
 
 If $v$ is 0, no size of the doubt is known, and we state $z = 0$. In the tests $v$ is either exactly 0 or at least $10^{-9}$, so treat anything smaller than $10^{-12}$ as 0.
 
-**Write `compare_models(a, b, fraud)`.** `a` and `b` are 1-D integer arrays with the scores of the two models, `fraud` a 1-D array of 0 and 1, one entry a transfer. Return $AUC_A$, $AUC_B$, $se$ and $z$. Do not change the inputs. A table with one cell for every pair of a fraud and an honest transfer is too big for the largest tests.
+**Write `compare_models(a, b, fraud)`.** `a` and `b` are 1-D integer arrays with the scores of the two models, `fraud` a 1-D array of 0 and 1, one entry a transfer. Return $AUC_A$, $AUC_B$, $se$ and $z$. Do not change the inputs. One case can have 50,000 transfers, so there is no time to look at every pair of a fraud and an honest transfer, and a table of all the pairs is too big.
 
 The program around your function reads the cases and prints the results.
