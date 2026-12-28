@@ -1,4 +1,4 @@
-A weather station has `n` hourly readings, up to 20000. A table of all pairs of hours would need 3.2 GB, more than the 1 GB we have. So the hours may talk to each other only through `m` chosen **landmark** hours $z_1, \dots, z_m$.
+A weather station has `n` hourly readings, up to 20000. A table of all pairs of hours would need 3.2 GB, more than the 256 MB we have. So the hours may talk to each other only through `m` chosen **landmark** hours $z_1, \dots, z_m$.
 
 The kernel between two hours is
 

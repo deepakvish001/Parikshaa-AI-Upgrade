@@ -1,4 +1,4 @@
-Ek weather station ke paas `n` ghanton ki readings hain, 20000 tak. Ghanton ke saare jodon ki table ko 3.2 GB chahiye, hamare 1 GB se zyada. Isliye ghante aapas mein sirf `m` chune hue **landmark** ghanton $z_1, \dots, z_m$ ke zariye baat kar sakte hain.
+Ek weather station ke paas `n` ghanton ki readings hain, 20000 tak. Ghanton ke saare jodon ki table ko 3.2 GB chahiye, hamare 256 MB se zyada. Isliye ghante aapas mein sirf `m` chune hue **landmark** ghanton $z_1, \dots, z_m$ ke zariye baat kar sakte hain.
 
 Do ghanton ka kernel hai
 
