@@ -387,7 +387,7 @@ export class Runner {
     const port = await freePort();
     const workdir = mkdtempSync(join(tmpdir(), "content-runner-"));
     const child = spawn(process.execPath, [main], {
-      env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", SERVER_JUDGE: "on", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: workdir, RUNNER_FIRST_UID: String(100_000 + port * 64) },
+      env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: workdir, RUNNER_FIRST_UID: String(100_000 + port * 64) },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let log = "";
