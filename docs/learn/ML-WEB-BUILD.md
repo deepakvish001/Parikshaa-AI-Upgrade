@@ -169,6 +169,13 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
   `publish: on`. Baaki items ka version aur hash wahi hai, isliye skip honge. S9: `kth-best-training-stretch-average` v3, `kth-fastest-stretch-of-a-long-run` v3;
   S12: `jeeps-within-walkie-talkie-range` v2; CLASSICS: `classic-travel-card-average-times` v2, `classic-extra-toppers-best-average-pass` v2.
 
+## React, TypeScript aur internet ki sessions (28 Dec, 14:48 UTC se)
+
+Base `claude/web-lane-studio` (cards W4, W5 usi par). TS A `session_01MiRzQ6eoHLCmEthzfDnR8Q` · TS B `session_01MiRzQ8Wnd69Ph1RghytFR7` · TS C `session_01MiRzQ4pQfXKVYsjb1mVzAe` ·
+React A `session_01MiRzQ6keGCf5Mw7vGjoYLa` · B `session_01MiRzQ8PUamHsXgBNEkNVco` · C `session_01MiRzQ5nFy5NZE5hm1kyJk6` · D `session_01MiRzQ5e7a39344FTyqVoKo` ·
+E `session_01MiRzQ91VYBe55RcTHut1EQ` · F `session_01MiRzQ6P9CKmFdFufEWoULi` · G `session_01MiRzQ7QYZXxxtMxxE5Gzq1` · H `session_01MiRzQ7rSHwoHJdKkFFz2ke`.
+Branch `claude/web-ts-a`…`c`, `claude/web-react-a`…`h`. Internet: `claude/web-net` (W10).
+
 ## Coordinator ka agla kaam
 
 1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
