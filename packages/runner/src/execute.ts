@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
-import { chmod, chown, mkdtemp, open, rm, rmdir, writeFile, type FileHandle } from "node:fs/promises";
+import { chmod, chown, lstat, mkdir, mkdtemp, open, readdir, readFile, rm, rmdir, writeFile, type FileHandle } from "node:fs/promises";
 import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
@@ -438,7 +438,9 @@ const METER = [
  * descriptor 3, which no program gets, a frame a test: a line `<place> <stdout bytes> <stderr bytes> <peak KiB> <ms>`,
  * then the two streams. A test that exits other than with 0, runs out of time or writes past the cap gets no frame and
  * is the last: the runner takes it from there. After each test everything it left behind is killed, as the end of its
- * own namespace did: all but this process where it is process 1, else (development, without root) its process group.
+ * own namespace did: all but this process where it is process 1, else (development, without root) its process group; and
+ * each file it left in the run's directory or, in a slot, in the run's own places goes, and the source is put back, so
+ * each test starts as in a sandbox of its own. What cannot be cleared away ends it there: the rest get their own.
  * Undumpable and deaf to signals, as the meter.
  */
 const TOGETHER = [
@@ -454,6 +456,25 @@ const TOGETHER = [
   "        os.kill(-1, signal.SIGKILL) if os.getpid() == 1 else os.killpg(pid, signal.SIGKILL)",
   "    except (ProcessLookupError, PermissionError):",
   "        pass",
+  "import stat",
+  "places = ['.'] + ([p for p in ('/tmp', '/var/tmp', '/dev/shm', '/run/lock', '/run/shm') if os.path.isdir(p) and not os.path.islink(p)] if os.getpid() == 1 else [])",
+  "source = {n: (open(n, 'rb').read(), os.stat(n).st_mode & 0o777) for n in os.listdir('.')}",
+  "def drop(path):",
+  "    if stat.S_ISDIR(os.lstat(path).st_mode):",
+  "        os.chmod(path, 0o700)",
+  "        for n in os.listdir(path): drop(path + '/' + n)",
+  "        os.rmdir(path)",
+  "    else:",
+  "        os.unlink(path)",
+  "def fresh():",
+  "    os.chmod('.', 0o700)",
+  "    for place in places:",
+  "        for n in os.listdir(place):",
+  "            # Not the run's own (the way to its directory): root's.",
+  "            if os.lstat(place + '/' + n).st_uid == os.getuid(): drop(place + '/' + n)",
+  "    for n, (data, mode) in source.items():",
+  "        with open(n, 'xb') as f: f.write(data)",
+  "        os.chmod(n, mode)",
   "def one(data):",
   "    (in_r, in_w), (out_r, out_w), (err_r, err_w) = os.pipe(), os.pipe(), os.pipe()",
   "    began = time.monotonic()",
@@ -520,6 +541,7 @@ const TOGETHER = [
   "        except ChildProcessError:",
   "            pass",
   "for at, text in enumerate(job['inputs']):",
+  "    if at > 0: fresh()",
   "    made = one(text.encode())",
   "    if made is None:",
   "        break",
@@ -701,6 +723,68 @@ export async function runDirectory(workRoot: string, prefix: string, slot: Slot 
       if (spawnSync("umount", [dir]).status !== 0) spawnSync("umount", ["-l", dir]);
       await rm(dir, { recursive: true, force: true, maxRetries: 3 });
     },
+  };
+}
+
+/**
+ * Everything in a directory, by path from it, the directory itself as "": a folder before what is in it. With `known`,
+ * it stops at the first path not among them: a program may leave any number.
+ */
+async function entriesOf(dir: string, known?: { has(path: string): boolean }): Promise<Map<string, { readonly folder: boolean; readonly file: boolean; readonly mode: number; readonly uid: number; readonly gid: number; readonly mark: string }>> {
+  const found = new Map<string, { folder: boolean; file: boolean; mode: number; uid: number; gid: number; mark: string }>();
+  const walk = async (path: string): Promise<void> => {
+    if (known !== undefined && !known.has(path)) throw new Error("not what was built");
+    const at = join(dir, path);
+    const s = await lstat(at, { bigint: true });
+    const folder = s.isDirectory();
+    // The change time is the kernel's own word: no program can set it back.
+    found.set(path, { folder, file: s.isFile(), mode: Number(s.mode & 0o7777n), uid: Number(s.uid), gid: Number(s.gid), mark: `${s.ino} ${s.size} ${s.ctimeNs}` });
+    if (folder) for (const name of await readdir(at)) await walk(join(path, name));
+  };
+  await walk("");
+  return found;
+}
+
+/**
+ * A run's directory as it is now, with the source and what was built, to go back to: every test starts from the built
+ * files alone. The function it gives does that, once nothing of the run's is alive (`sweep`). It looks first, and where
+ * nothing has changed, as after most programs, it writes nothing.
+ */
+export async function keepBuilt(dir: string): Promise<() => Promise<void>> {
+  let built = await entriesOf(dir);
+  const contents = new Map<string, Buffer>();
+  // Files and folders only: a link is not followed, and does not stay.
+  for (const [path, entry] of built) {
+    if (entry.file) contents.set(path, await readFile(join(dir, path)));
+    else if (!entry.folder) built.delete(path);
+  }
+  const marks = (entries: typeof built) => JSON.stringify([...entries].map(([path, e]) => [path, e.mode, e.uid, e.mark]).sort());
+  let before = marks(built);
+  const root = process.getuid?.() === 0;
+  return async () => {
+    let now: string | null = null;
+    try {
+      now = marks(await entriesOf(dir, built));
+    } catch {
+      // Something new, or shut to us (without root): put back.
+    }
+    if (now === before) return;
+    if (!root) await chmod(dir, 0o700);
+    // Not node's own rm, which works by whole paths: folders in folders can be deeper than a path may be long.
+    await new Promise<void>((done, failed) =>
+      spawn("find", [dir, "-mindepth", "1", "-delete"], { stdio: "ignore" })
+        .on("error", failed)
+        .on("close", (code) => (code === 0 ? done() : failed(new Error("the run's directory cannot be cleared")))),
+    );
+    for (const [path, entry] of built) {
+      const at = join(dir, path);
+      if (path !== "" && entry.folder) await mkdir(at);
+      else if (path !== "") await writeFile(at, contents.get(path)!, { flag: "wx" });
+      if (root) await chown(at, entry.uid, entry.gid);
+      await chmod(at, entry.mode);
+    }
+    built = await entriesOf(dir);
+    before = marks(built);
   };
 }
 
@@ -1309,6 +1393,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       };
     }
     const tests: TestResult[] = [];
+    const backToBuilt = request.tests.length > 1 ? await keepBuilt(dir) : async () => undefined;
     const ms = (): number => Number(process.hrtime.bigint() / 1_000_000n);
     const stop = request.stop === undefined ? null : new StopTracker(request.stop, ms, { started: Number(began / 1_000_000n), testMs: limits.timeMs });
     if (request.together === true && request.language === "python" && request.fullOutput === true && request.tests.length > 1 && checker.kind === "exact" && marker === undefined && stop === null) {
@@ -1330,6 +1415,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       const step = stop?.next(index) ?? "run";
       if (step === "stop") break;
       if (step === "skip") continue;
+      await backToBuilt(); // Before the first too: running together may have got nowhere.
       const outcome = await contained(spec.binary === undefined && request.language !== "bash" ? spec.run(limits.memoryMb) : [PEAK, ...spec.run(limits.memoryMb)], {
         cwd: dir,
         stdin: test.input,
