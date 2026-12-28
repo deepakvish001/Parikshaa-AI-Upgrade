@@ -337,6 +337,9 @@ interface Outcome {
   readonly outputExceeded: boolean;
 }
 
+/** Before a program's command, for the meter: read its peak memory as it ends, not what the kernel says after. */
+const PEAK = "--peak";
+
 /**
  * The meter: the innermost wrapper of a test run. It starts the program as its
  * child, waits for it, and reports on descriptor 3, which the program itself
@@ -356,6 +359,13 @@ interface Outcome {
  * report holds in every case, so `contained` takes how the program ended from
  * it (`meterReport`), and from the wrapper's own status when there is none.
  *
+ * The kernel's peak for a child starts at what the meter itself held when it
+ * forked: 8 MB, and 36 as gVisor counts, so a small C program was always said to
+ * use that. With PEAK the meter traces the program for one thing alone, a stop
+ * as its first thread ends, and reads the peak of the program's own memory there
+ * (VmHWM, which exec starts anew). What it could not see it reports as 0, never
+ * as its own.
+ *
  * The program runs as the meter's own uid, so the meter makes itself
  * undumpable before it starts it: the program can then neither trace the
  * meter nor take a copy of its descriptor 3 (pidfd_getfd, which the run's
@@ -373,9 +383,16 @@ const METER = [
   "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
   "for s in deaf: signal.signal(s, signal.SIG_IGN)",
   "argv = sys.argv[1:]",
+  `peak = argv[0] == '${PEAK}'`,
+  "if peak:",
+  "    argv = argv[1:]",
+  "    trace = ctypes.CDLL(None).ptrace",
+  "    trace.restype, trace.argtypes = ctypes.c_long, [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]",
+  "floor = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss + 1024",
   "t0 = time.monotonic()",
   "pid = os.fork()",
   "if pid == 0:",
+  "    if peak: trace(0, 0, None, None)",
   "    for s in deaf: signal.signal(s, signal.SIG_DFL)",
   "    os.close(3)",
   "    try:",
@@ -383,12 +400,32 @@ const METER = [
   "    except OSError as e:",
   "        os.write(2, (str(e) + '\\n').encode())",
   "        os._exit(127)",
-  "_, status, usage = os.wait4(pid, 0)",
+  "held, begun = 0, False",
+  "while True:",
+  "    _, status, usage = os.wait4(pid, 0)",
+  "    if not os.WIFSTOPPED(status):",
+  "        break",
+  "    pass_on = os.WSTOPSIG(status)",
+  "    if not begun:",
+  "        # The stop of its exec: from here, only the end (PTRACE_O_TRACEEXIT), and it goes when the meter does (EXITKILL).",
+  "        begun, pass_on = True, 0",
+  "        trace(0x4200, pid, None, 0x100040)",
+  "    elif status >> 16 == 6:",
+  "        pass_on = 0",
+  "        try:",
+  "            with open('/proc/%d/status' % pid) as f:",
+  "                held = max([int(line.split()[1]) for line in f if line.startswith('VmHWM:')] or [0])",
+  "        except (OSError, ValueError):",
+  "            pass",
+  "    trace(7, pid, None, pass_on)",
+  "# What it started and waited for counts too, where that is more than the meter's own share.",
+  "most = usage.ru_maxrss if not peak or usage.ru_maxrss > floor else 0",
+  "held = max(held, most)",
   "elapsed = int((time.monotonic() - t0) * 1000)",
   "cpu = int((usage.ru_utime + usage.ru_stime) * 1000)",
   "sig = os.WTERMSIG(status) if os.WIFSIGNALED(status) else 0",
   "code = 128 + sig if sig else os.WEXITSTATUS(status)",
-  "os.write(3, ('%d %d %d %d %d\\n' % (usage.ru_maxrss, elapsed, cpu, code, sig)).encode())",
+  "os.write(3, ('%d %d %d %d %d\\n' % (held, elapsed, cpu, code, sig)).encode())",
   "os._exit(code)",
 ].join("\n");
 
@@ -499,7 +536,7 @@ const signalName = (signal: number): string =>
 
 /** The meter's line on one run. */
 export interface MeterReport {
-  /** Peak resident memory, KiB. */
+  /** Peak resident memory, KiB; 0 when the meter could not tell it from its own. */
   readonly maxRssKb: number;
   /** Time the program ran, ms. */
   readonly ranMs: number;
@@ -825,7 +862,7 @@ function contained(
 ): Promise<Outcome> {
   const { limits, slot } = options;
   const measure = options.measure === true && canMeasure();
-  const wrapper = sandboxed(argv, { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
+  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
 
   return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
@@ -934,7 +971,7 @@ function contained(
         // The meter's own clock leaves out the wrappers' start-up.
         timeMs: report.ranMs,
         cpuMs: report.cpuMs,
-        memoryKb: report.maxRssKb,
+        memoryKb: report.maxRssKb === 0 ? null : report.maxRssKb,
         timedOut,
         outputExceeded,
       });
@@ -1167,6 +1204,55 @@ async function check(
   }
 }
 
+/**
+ * What a runtime holds of its own files, KiB by language: Python's, Node's or Java's program and libraries, mapped to be
+ * read. They are no memory of the learner's program, and one copy serves every run, but the kernel's peak counts them,
+ * and gVisor's counts them whole (30, 112 and 165 MB). Measured once, by `measureRuntimes`; none until then.
+ */
+const runtimes = new Map<string, number>();
+/** A run's memory as a learner reads it: without its runtime's own files. */
+const ownKb = (language: string, memoryKb: number | null): number | null => (memoryKb === null ? null : Math.max(0, memoryKb - (runtimes.get(language) ?? 0)));
+
+/** For each language, a program that does nothing but print how its own memory is mapped. */
+const MAPPED: Readonly<Record<Language, string>> = {
+  python: "print(open('/proc/self/smaps').read())",
+  javascript: "process.stdout.write(require('fs').readFileSync('/proc/self/smaps', 'utf8'));",
+  java: "public class Main{public static void main(String[] a)throws Exception{System.out.write(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(\"/proc/self/smaps\")));System.out.flush();}}",
+  c: '#include <stdio.h>\nint main(void){FILE*f=fopen("/proc/self/smaps","r");int c;while((c=getc(f))!=EOF)putchar(c);return 0;}',
+  cpp: '#include <fstream>\n#include <iostream>\nint main(){std::ifstream f("/proc/self/smaps");std::cout<<f.rdbuf();}',
+  bash: "mapfile -t all </proc/self/smaps; printf '%s\\n' \"${all[@]}\"",
+  sql: "",
+};
+
+/** The KiB of a process's memory that are files mapped to be read, from its smaps, leaving out those under `/tmp` (a run's own). */
+export function readOnlyFilesKb(smaps: string): number {
+  let counts = false;
+  let kb = 0;
+  for (const line of smaps.split("\n")) {
+    const mapping = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+\s*(.*)$/.exec(line);
+    if (mapping !== null) counts = !mapping[1]!.includes("w") && mapping[2]!.startsWith("/") && !mapping[2]!.startsWith("/tmp/");
+    else if (counts) kb += Number(/^Rss:\s+(\d+) kB/.exec(line)?.[1] ?? 0);
+  }
+  return kb;
+}
+
+/** Measures what each runtime holds of its own files, for the memory every run after shows. One it cannot measure keeps none. */
+export async function measureRuntimes(options: SandboxOptions): Promise<Readonly<Record<string, number>>> {
+  for (const [language, source] of Object.entries(MAPPED) as [Language, string][]) {
+    if (source === "") continue;
+    try {
+      const r = await execute({ language, source, tests: [{ id: "mapped", input: "", expected: "" }], limits: { timeMs: 10_000, memoryMb: 256 }, fullOutput: true }, options);
+      const kb = r.compiled ? readOnlyFilesKb(r.tests[0]?.stdout ?? "") : 0;
+      if (kb > 0) runtimes.set(language, kb);
+    } catch {
+      // As it was: the memory shown counts the runtime too.
+    }
+  }
+  const python = runtimes.get("python");
+  if (python !== undefined) runtimes.set("sql", python);
+  return Object.fromEntries(runtimes);
+}
+
 /** Build the program, then run it against each test in turn. */
 export async function execute(request: RunRequest, options: SandboxOptions): Promise<RunResult> {
   // `stop.wallMs` counts from here: the compile is part of what the learner waits for.
@@ -1232,7 +1318,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
           id: test.id,
           status: accepts(checker, test.expected, made.stdout) ? "passed" : "wrong_answer",
           timeMs: made.timeMs,
-          memoryKb: made.memoryKb,
+          memoryKb: ownKb(request.language, made.memoryKb),
           stdout: made.stdout,
           stderr: withNote(made.stderr, ""),
         });
@@ -1244,7 +1330,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       const step = stop?.next(index) ?? "run";
       if (step === "stop") break;
       if (step === "skip") continue;
-      const outcome = await contained(spec.run(limits.memoryMb), {
+      const outcome = await contained(spec.binary === undefined && request.language !== "bash" ? spec.run(limits.memoryMb) : [PEAK, ...spec.run(limits.memoryMb)], {
         cwd: dir,
         stdin: test.input,
         limits,
@@ -1270,7 +1356,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         id: test.id,
         status,
         timeMs: outcome.timeMs,
-        memoryKb: outcome.memoryKb,
+        memoryKb: ownKb(request.language, outcome.memoryKb),
         stdout: request.fullOutput === true ? printed : truncate(printed),
         stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb, spec.addressSpaceLimit)),
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
