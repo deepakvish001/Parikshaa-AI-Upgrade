@@ -59,7 +59,7 @@ const pictureSet = (value: string, to: (ref: string) => string | null): string =
 const used = (text: string): string => text.replace(/:user-(in)?valid(?![\w-])/gi, (name, not?: string) => `:is(${name},:where([${USED}]):${not === undefined ? "" : "in"}valid)`);
 
 /** `modules`: our own React (studio-kit's `reactModules`), by the names the page imports it by; each a blob beside the project's. */
-export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | "entry">, modules: readonly (readonly [string, string])[] = []): PreviewPage {
+export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | "entry"> & { readonly check?: boolean }, modules: readonly (readonly [string, string])[] = []): PreviewPage {
   const paths = Object.keys(files);
   const token = (path: string) => `parikshaa-${setup.id}-${paths.indexOf(path)}-`;
   const kit = (i: number) => `parikshaa-${setup.id}-kit${i}-`;
@@ -112,7 +112,7 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
   const blobs = Object.fromEntries(paths.filter((p) => webFileKind(p) !== "html").map((p) => [p, token(p)]));
   const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
   // Both take themselves out, so a check that counts the page's scripts counts the learner's.
-  const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, paths, guard: GUARD, used: USED, kit: modules.map((_m, i) => kit(i)) };
+  const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, check: setup.check === true, paths, guard: GUARD, used: USED, kit: modules.map((_m, i) => kit(i)) };
   const first = `<script type="importmap">${json({ imports })}</script><script>${shimSource()}(${json(shim)},${webProbeSource()},${json(blobs)});document.currentScript.previousElementSibling.remove();document.currentScript.remove();</script>`;
   const head = /<head\b[^>]*>/i.exec(html) ?? /<html\b[^>]*>/i.exec(html) ?? /<!doctype[^>]*>/i.exec(html);
   const at = head === null ? 0 : head.index + head[0].length;

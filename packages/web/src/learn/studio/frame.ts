@@ -105,7 +105,7 @@ export function openFrame(options: {
   readonly stuck?: () => void;
 }): PreviewFrame {
   const id = crypto.randomUUID();
-  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry }, options.modules);
+  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true }, options.modules);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");

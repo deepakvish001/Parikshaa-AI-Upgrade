@@ -205,11 +205,100 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     const Kind = type.startsWith("pointer") ? PointerEvent : MouseEvent;
     return el.dispatchEvent(new Kind(type, { bubbles: !/enter|leave/.test(type), cancelable: true, composed: true, view: window, detail, button: 0, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
   };
-  const focusables = (): HTMLElement[] =>
-    ([...document.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]")] as HTMLElement[]).filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && visible(el));
-  const focusFrom = (el: Element): void => {
+  /** What a person can write in key by key. */
+  const isText = (el: Element): el is HTMLInputElement => el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|url|tel|email|password|number)$/.test((el as HTMLInputElement).type));
+  /** The words on their way into a number field: `2.` is no number yet, and the field gives it back as nothing. */
+  let raw: { readonly el: Element; text: string } | null = null;
+  /** One edit as a hand makes it: said to the page before and after, within `maxlength`, never in a read-only field. */
+  const edit = (el: HTMLInputElement, make: (value: string, from: number, to: number) => readonly [value: string, caret: number], inputType: string, data: string | null): void => {
+    if (el.readOnly || el.disabled) return;
+    const had = raw?.el === el ? raw.text : el.value;
+    const from = el.selectionStart ?? had.length;
+    const to = el.selectionEnd ?? had.length;
+    const [value, caret] = make(had, from, to);
+    if (value === had || (data !== null && el.type !== "number" && el.maxLength >= 0 && value.length > el.maxLength && value.length > had.length)) return;
+    if (!el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, data, inputType }))) return;
+    setValue(el, value);
+    raw = el.type === "number" ? { el, text: value } : null;
+    if (el.selectionStart !== null) el.setSelectionRange(caret, caret);
+    el.dispatchEvent(new InputEvent("input", { bubbles: true, data, inputType }));
+    leaving(el);
+  };
+  /** A browser says `change` when an edited field is left: once, however often it was edited. */
+  const leaving = (el: HTMLElement): void => {
+    const kept = globalThis as unknown as { __parikshaaEdited?: WeakSet<Element> };
+    const edited = (kept.__parikshaaEdited ??= new WeakSet());
+    if (edited.has(el)) return;
+    edited.add(el);
+    el.addEventListener("blur", () => (edited.delete(el), el.dispatchEvent(new Event("change", { bubbles: true }))), { once: true });
+  };
+  const insert = (el: HTMLInputElement, text: string) => edit(el, (v, a, b) => [v.slice(0, a) + text + v.slice(b), a + text.length], "insertText", text);
+  /** A control changed at once, as by an arrow key: both events now. */
+  const settled = (el: Element): void => {
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  /** What a key does by itself in a control, when no script stopped it. */
+  const nativeKey = (at: HTMLElement, key: string): void => {
+    const up = key === "ArrowUp" || key === "ArrowRight";
+    const arrow = up || key === "ArrowDown" || key === "ArrowLeft";
+    if (at.tagName === "SELECT") {
+      const list = at as HTMLSelectElement;
+      const open = [...list.options].filter((o) => !o.disabled && !(o.parentElement as HTMLOptGroupElement).disabled);
+      const i = open.findIndex((o) => o.selected);
+      const to = key === "Home" ? open[0] : key === "End" ? open.at(-1) : arrow ? open[i + (key === "ArrowDown" || key === "ArrowRight" ? 1 : -1)] : undefined;
+      if (to === undefined || to.selected || list.multiple) return;
+      to.selected = true;
+      return settled(list);
+    }
+    if (at.tagName !== "INPUT" && at.tagName !== "TEXTAREA") return;
+    const field = at as HTMLInputElement;
+    if (field.type === "radio" && arrow) {
+      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === field.name && r.form === field.form && !r.disabled && visible(r));
+      const next = group[(group.indexOf(field) + (key === "ArrowDown" || key === "ArrowRight" ? 1 : -1) + group.length) % group.length];
+      if (next === undefined || next === field) return;
+      next.focus();
+      return next.click();
+    }
+    if (field.type === "range" || (field.type === "number" && (key === "ArrowUp" || key === "ArrowDown"))) {
+      if (field.readOnly || (!arrow && key !== "Home" && key !== "End")) return;
+      const was = field.value;
+      if (key === "Home") setValue(field, field.min || "0");
+      else if (key === "End") setValue(field, field.max || "100");
+      else if (up) field.stepUp();
+      else field.stepDown();
+      raw = null;
+      return field.value === was ? undefined : settled(field);
+    }
+    if (!isText(field)) return;
+    const caret = (n: number) => field.selectionStart !== null && field.setSelectionRange(n, n);
+    if (key === "Backspace") edit(field, (v, a, b) => (a === b ? [v.slice(0, Math.max(a - 1, 0)) + v.slice(b), Math.max(a - 1, 0)] : [v.slice(0, a) + v.slice(b), a]), "deleteContentBackward", null);
+    else if (key === "Delete") edit(field, (v, a, b) => [v.slice(0, a) + v.slice(a === b ? b + 1 : b), a], "deleteContentForward", null);
+    else if (key === "Home") caret(0);
+    else if (key === "End") caret(field.value.length);
+    else if (key === "ArrowLeft") caret(Math.max((field.selectionStart ?? 0) - 1, 0));
+    else if (key === "ArrowRight") caret((field.selectionEnd ?? 0) + 1);
+    else if (key === "Enter" && field.tagName === "TEXTAREA") insert(field, "\n");
+    else if (key === "Space") insert(field, " ");
+    else if (key.length === 1) insert(field, key);
+  };
+  /** What Tab stops at, in its order: positive `tabindex` first, by number; one radio of each group; and inside an open modal dialog alone. */
+  const focusables = (): HTMLElement[] => {
+    const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);
+    const all = ([...(modal ?? document).querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]")] as HTMLElement[]).filter((el) => {
+      if (el.tabIndex < 0 || el.matches(":disabled") || el.closest("[inert]") !== null || !visible(el)) return false;
+      const radio = el as HTMLInputElement;
+      if (el.tagName !== "INPUT" || radio.type !== "radio" || radio.name === "") return true;
+      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === radio.name && r.form === radio.form && !r.disabled);
+      return radio === (group.find((r) => r.checked) ?? group.find((r) => r === document.activeElement) ?? group[0]);
+    });
+    const order = (el: HTMLElement): number => (el.tabIndex > 0 ? el.tabIndex : Infinity);
+    return all.map((el, i) => ({ el, i })).sort((x, y) => (order(x.el) === order(y.el) ? x.i - y.i : order(x.el) - order(y.el))).map((x) => x.el);
+  };
+  /** Focus as a pointer gives it (`byHand`), which shows no ring on a button, or as the keyboard does. */
+  const focusFrom = (el: Element, byHand = false): void => {
     for (let at: Element | null = el; at !== null; at = at.parentElement) {
-      if (at.matches("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]") && !at.matches(":disabled")) return (at as HTMLElement).focus();
+      if (at.matches("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]") && !at.matches(":disabled")) return (at as HTMLElement).focus(byHand ? ({ focusVisible: at.matches("input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file]), textarea, [contenteditable]") } as FocusOptions) : undefined);
     }
     (document.activeElement as HTMLElement | null)?.blur?.();
   };
@@ -282,6 +371,8 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         if (!isField(el) && !(el as HTMLElement).isContentEditable) return { kind: "error", why: "not_field", detail: describe(el) };
         (el as HTMLElement).focus();
         if (input.clear && isField(el) && el.tagName !== "SELECT") (el as HTMLInputElement).select();
+        // Written after what is there, wherever the browser put the caret.
+        else if (isText(el) && el.selectionStart !== null) el.setSelectionRange(el.value.length, el.value.length);
         return { kind: "done" };
       }
       case "select": {
@@ -320,11 +411,11 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
             const button = at.matches("button, summary, input[type=submit], input[type=button], input[type=reset]") || (plain === "Enter" && at.matches("a[href]")) || (plain === "Space" && at.matches("input[type=checkbox], input[type=radio]"));
             if (button) at.click();
             else if (plain === "Enter" && at.matches("input")) {
-              const form = (at as HTMLInputElement).form;
-              const submit = form?.querySelector<HTMLElement>("button:not([type]), button[type=submit], input[type=submit]");
-              if (submit != null) submit.click();
-            }
-          }
+              // The form's first submit button, wherever it stands on the page; none when that one is disabled.
+              const submit = [...((at as HTMLInputElement).form?.elements ?? [])].find((el) => /^(submit|image)$/.test((el as HTMLButtonElement).type));
+              (submit as HTMLElement | undefined)?.click();
+            } else nativeKey(at, plain);
+          } else if (go) nativeKey(at, plain);
           (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keyup", { key: code, bubbles: true, cancelable: true, composed: true, shiftKey: mod }));
           return { kind: "done" };
         }
@@ -335,7 +426,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         else if (input.act === "click" || input.act === "dblclick") {
           for (let n = 1; n <= (input.act === "dblclick" ? 2 : 1); n++) {
             mouse(el, "pointerdown", n);
-            if (mouse(el, "mousedown", n)) focusFrom(el);
+            if (mouse(el, "mousedown", n)) focusFrom(el, true);
             mouse(el, "pointerup", n);
             mouse(el, "mouseup", n);
             if (typeof (el as HTMLElement).click === "function") (el as HTMLElement).click();
@@ -346,18 +437,19 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
           if (!isField(el) || el.tagName === "SELECT") return { kind: "error", why: "not_field", detail: describe(el) };
           const box = el as HTMLInputElement;
           box.focus();
-          if (input.clear === true && box.value !== "") {
-            setValue(box, "");
-            box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+          if (/^(date|time|month|week|color|range|datetime-local)$/.test(box.type)) {
+            // Chosen, not written: whole.
+            setValue(box, input.text ?? "");
+            box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+            leaving(box);
+            return { kind: "done" };
           }
-          // A browser says `change` when an edited field is left.
-          box.addEventListener("blur", () => box.dispatchEvent(new Event("change", { bubbles: true })), { once: true });
-          const whole = /^(date|time|month|week|color|range|datetime-local)$/.test(box.type);
-          for (const ch of whole ? [input.text ?? ""] : [...(input.text ?? "")]) {
-            if (!box.dispatchEvent(new KeyboardEvent("keydown", { key: ch, bubbles: true, cancelable: true }))) continue;
-            setValue(box, whole ? ch : box.value + ch);
-            box.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch, inputType: "insertText" }));
-            box.dispatchEvent(new KeyboardEvent("keyup", { key: ch, bubbles: true, cancelable: true }));
+          if (box.selectionStart !== null) box.setSelectionRange(input.clear === true ? 0 : box.value.length, box.value.length);
+          if (input.clear === true && box.value !== "") edit(box, () => ["", 0], "deleteContentBackward", null);
+          for (const ch of input.text ?? "") {
+            const key = ch === "\n" ? "Enter" : ch;
+            if (box.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, composed: true }))) insert(box, ch);
+            box.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, cancelable: true, composed: true }));
           }
         }
         return { kind: "done" };
