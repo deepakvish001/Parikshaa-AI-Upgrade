@@ -630,8 +630,8 @@ function SideNav({
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => moreEdges(list.current), [drilled]);
   // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the
-  // focus stays. Names take other lines once their typeface is here, so it is worked out again then, from where the list
-  // stood before; a list the learner has moved since is left where they put it.
+  // focus stays. Names take other lines once their typeface is here, so it is worked out again as the list changes size,
+  // from where it stood before; a list the learner has moved since is left where they put it.
   const brought = useRef<{ readonly route: string | null; readonly from: number; readonly to: number }>({ route, from: 0, to: 0 });
   useEffect(() => {
     const box = list.current;
@@ -648,13 +648,12 @@ function SideNav({
       brought.current = { route, from, to: box.scrollTop };
     };
     bring();
-    let left = false;
-    void (document.fonts as FontFaceSet | undefined)?.ready.then(() => {
-      if (!left && box.scrollTop === brought.current.to) bring();
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(() => {
+      if (box.scrollTop === brought.current.to) bring();
     });
-    return () => {
-      left = true;
-    };
+    for (const el of [box, ...box.children]) sizes.observe(el);
+    return () => sizes.disconnect();
   }, [route, nav, mini]);
   const part = (group: (typeof LEARN_GROUPS)[number]) => {
     const labelId = `${id}-${group.id}`;
