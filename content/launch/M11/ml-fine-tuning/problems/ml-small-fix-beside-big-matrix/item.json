@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-fix-beside-big-matrix",
+  "version": 1,
+  "title": "A small fix beside a big matrix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "lora",
+      "linear-algebra",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "low-rank-update",
+      "matrix-product",
+      "matrix-rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of a low-rank change beside a frozen matrix (LoRA, Hu and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case begins with a line with `out`, `in`, `r`, `n` and `alpha`. Then come the rows of `W` (`out` lines), of `A` (`r` lines), of `B` (`out` lines) and of `X` (`n` lines).",
+  "output_format": "For every case first a line with the count of trained numbers and the rank. Then the `n` rows of `Y`, then the `out` rows of `M`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ out, in, n ≤ 300`\n- `1 ≤ r ≤ 16`\n- `1 ≤ alpha ≤ 64`\n- `the sum of out · in over all cases ≤ 20000`\n- `the sum of n · (in + out) over all cases ≤ 40000`\n- `-10 ≤ W, X ≤ 10, at most 2 decimals`\n- `-5 ≤ A, B ≤ 5, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "out",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "in",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "alpha",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every matrix has at least one row and one column. If B A is all zeros, the rank is 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-share-by-r.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the fix by alpha and does not divide by r, so a wider fix is also a stronger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rank-is-always-r.py"
+      },
+      "expect": "WA",
+      "why": "Takes the inner size r for the rank, though rows of A or columns of B can depend on each other or be zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smaller-of-two-ranks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smaller rank of A and B, but the product can lose more than that when B ignores what A brings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-full-change.py"
+      },
+      "expect": "WA",
+      "why": "Counts the numbers of the full change, out times in, instead of the two thin matrices that are trained."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1 2\n1.00 0.00 0.00\n0.00 1.00 0.00\n1 0 1\n1\n2\n1.00 2.00 3.00\n",
+          "expected": "5 1\n9.000000 18.000000\n3.000000 0.000000 2.000000\n4.000000 1.000000 4.000000\n",
+          "explanation": "The factor is 2/1 = 2. W x is (1, 2), A x is 4, and 2 · B · 4 is (8, 16), so y is (9, 18). A has 3 numbers and B has 2."
+        },
+        {
+          "input": "1\n2 2 2 2 1\n1.00 0.00\n0.00 1.00\n1 1\n2 2\n1 0\n0 1\n2.00 0.00\n1.00 1.00\n",
+          "expected": "8 1\n3.000000 2.000000\n2.000000 3.000000\n1.500000 0.500000\n1.000000 2.000000\n",
+          "explanation": "The factor is 1/2. The second row of A is twice the first, so the product has rank 1 though r is 2. For such a small W the fix trains 8 numbers beside 4: it pays only for big matrices."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 3\n2.00\n2\n-1\n4.00\n",
+          "note": "one number everywhere"
+        },
+        {
+          "input": "1\n2 3 1 2 8\n1.00 2.00 3.00\n4.00 5.00 6.00\n1 -1 2\n0\n0\n1.00 0.00 0.00\n0.50 0.50 -1.00\n",
+          "note": "B is zero, as at the start of training"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 64\n10.00 -10.00\n5 -5\n5\n10.00 -10.00\n",
+          "note": "largest values and strength"
+        },
+        {
+          "input": "1\n2 1 4 1 3\n0.50\n-0.50\n1\n2\n3\n4\n1 0 0 1\n0 1 1 0\n2.00\n",
+          "note": "r larger than both sides of W"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1 5\n1.00 1.00 1.00\n2.00 0.00 2.00\n0 0 0\n1 2 3\n1 0\n2 0\n1.00 1.00 1.00\n",
+          "note": "A and B have rank 1 each, but B never looks at what A brings"
+        },
+        {
+          "input": "1\n1 1 3 2 2\n0.00\n1\n1\n1\n1 1 -2\n5.00\n-5.00\n",
+          "note": "one input, one output, r 3"
+        },
+        {
+          "input": "1\n3 3 2 2 4\n0.00 1.00 2.00\n3.00 4.00 5.00\n6.00 7.00 8.00\n1 2 3\n0 1 0\n1 0\n0 1\n2 2\n1.00 0.00 0.00\n0.00 0.00 1.00\n",
+          "note": "a square W: rows and columns are easily mixed up"
+        },
+        {
+          "input": "1\n3 2 2 1 2\n1.00 2.00\n3.00 4.00\n5.00 6.00\n1 0\n0 1\n1 1\n2 2\n-1 -1\n1.50 -2.50\n",
+          "note": "columns of B are the same, rows of A are not"
+        },
+        {
+          "input": "1\n2 2 2 1 7\n1.25 0.00\n0.00 -1.25\n3 1\n3 1\n2 -2\n1 -1\n1.00 1.00\n",
+          "note": "two parts of the fix cancel each other fully"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          4,
+          "depend"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          4,
+          "meet"
+        ],
+        [
+          14,
+          20,
+          4,
+          3,
+          3,
+          "zero"
+        ],
+        [
+          15,
+          20,
+          9,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          4,
+          2,
+          3,
+          "depend"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          140,
+          16,
+          140,
+          "full"
+        ],
+        [
+          22,
+          6,
+          55,
+          8,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          140,
+          16,
+          100,
+          "fullmeet"
+        ],
+        [
+          32,
+          4,
+          70,
+          12,
+          40,
+          "fulldepend"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the shapes under the formula for one column `x`. What must change when the inputs are the rows of `X`?",
+    "Turning a product around turns the order of its parts: the row form of `W x` is a product with `W` transposed on the right, and the same goes for `A` and then `B`.",
+    "The rank asked for belongs to the product. It can be smaller than `r`, and even smaller than the ranks of both `A` and `B`, so measure the product itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · out · in + out · in · r)",
+      "space": "O(out · in)",
+      "summary": "Build the merged matrix number by number, multiply every input with it, and find the rank by elimination with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · out · in + out · in · min(out, in))",
+      "space": "O(out · in)",
+      "summary": "Send the rows of X through the transposed W and, beside it, through the transposed A and then B with the factor alpha / r; add the scaled product to W for the merged matrix and measure the rank of the product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables of 5 rows and 6 columns. On the left the change grows, one column of B times one row of A at a time; on the right it is added to the frozen matrix. Controls set the number of pairs and the strength alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pairs","kind":"choice","label":{"en":"Pairs r","hi-Latn":"Pairs r"},"values":["1","2","3"],"start":1},{"id":"alpha","kind":"slider","label":{"en":"Strength alpha","hi-Latn":"Taakat alpha"},"values":["1","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.00","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 1.00. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 1.00. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[1,0,-1,0,2,0],[0,0,0,0,0,0],[-1,0,1,0,-2,0],[2,0,-2,0,4,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[3,0,0,-1,2,1],[0,1,0,2,-1,0],[0,1,-1,0,-2,1],[2,-1,-2,1,6,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.00","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"9 of the 30 places have moved, with 11 trained numbers in A and B.","hi-Latn":"30 mein se 9 jagah badli hain, aur A aur B ke 11 numbers train hue."},"panels":[{"type":"cells","rows":[[1,0,-1,0,2,0],[0,0,0,0,0,0],[-1,0,1,0,-2,0],[2,0,-2,0,4,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[3,0,0,-1,2,1],[0,1,0,2,-1,0],[0,1,-1,0,-2,1],[2,-1,-2,1,6,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.00","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"4.00","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 4.00. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 4.00. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[4,0,-4,0,8,0],[0,0,0,0,0,0],[-4,0,4,0,-8,0],[8,0,-8,0,16,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[6,0,-3,-1,8,1],[0,1,0,2,-1,0],[-3,1,2,0,-8,1],[8,-1,-8,1,18,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"4.00","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"9 of the 30 places have moved, with 11 trained numbers in A and B.","hi-Latn":"30 mein se 9 jagah badli hain, aur A aur B ke 11 numbers train hue."},"panels":[{"type":"cells","rows":[[4,0,-4,0,8,0],[0,0,0,0,0,0],[-4,0,4,0,-8,0],[8,0,-8,0,16,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[6,0,-3,-1,8,1],[0,1,0,2,-1,0],[-3,1,2,0,-8,1],[8,-1,-8,1,18,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"4.00","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"11 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.50","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 0.50. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 0.50. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[0.5,0,-0.5,0,1,0],[0,0,0,0,0,0],[-0.5,0,0.5,0,-1,0],[1,0,-1,0,2,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.5,0,0.5,-1,1,1],[0,1,0,2,-1,0],[0.5,1,-1.5,0,-1,1],[1,-1,-1,1,4,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.50","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 2: each number of B's column times each number of A's row, times 0.50. The change now has rank 2.","hi-Latn":"Pair 2: B ke column ka har number guna A ki row ka har number, guna 0.50. Ab badlaav ki rank 2 hai."},"panels":[{"type":"cells","rows":[[0.5,0,-0.5,0,1,0],[0,1,0,1,0,-1],[-0.5,0,0.5,0,-1,0],[1,0.5,-1,0.5,2,-0.5],[0,-0.5,0,-0.5,0,0.5]],"tones":[[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,"main",null,"main",null,"main"]],"rowNames":["B: 0","B: 2","B: 0","B: 1","B: -1"],"colNames":["A: 0","A: 1","A: 0","A: 1","A: 0","A: -1"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.5,0,0.5,-1,1,1],[0,2,0,3,-1,-1],[0.5,1,-1.5,0,-1,1],[1,-0.5,-1,1.5,4,-0.5],[-1,-0.5,1,-0.5,1,2.5]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.50","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"18 of the 30 places have moved, with 22 trained numbers in A and B.","hi-Latn":"30 mein se 18 jagah badli hain, aur A aur B ke 22 numbers train hue."},"panels":[{"type":"cells","rows":[[0.5,0,-0.5,0,1,0],[0,1,0,1,0,-1],[-0.5,0,0.5,0,-1,0],[1,0.5,-1,0.5,2,-0.5],[0,-0.5,0,-0.5,0,0.5]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.5,0,0.5,-1,1,1],[0,2,0,3,-1,-1],[0.5,1,-1.5,0,-1,1],[1,-0.5,-1,1.5,4,-0.5],[-1,-0.5,1,-0.5,1,2.5]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.50","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"2.00","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 2.00. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 2.00. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[2,0,-2,0,4,0],[0,0,0,0,0,0],[-2,0,2,0,-4,0],[4,0,-4,0,8,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[4,0,-1,-1,4,1],[0,1,0,2,-1,0],[-1,1,0,0,-4,1],[4,-1,-4,1,10,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"2.00","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 2: each number of B's column times each number of A's row, times 2.00. The change now has rank 2.","hi-Latn":"Pair 2: B ke column ka har number guna A ki row ka har number, guna 2.00. Ab badlaav ki rank 2 hai."},"panels":[{"type":"cells","rows":[[2,0,-2,0,4,0],[0,4,0,4,0,-4],[-2,0,2,0,-4,0],[4,2,-4,2,8,-2],[0,-2,0,-2,0,2]],"tones":[[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,"main",null,"main",null,"main"]],"rowNames":["B: 0","B: 2","B: 0","B: 1","B: -1"],"colNames":["A: 0","A: 1","A: 0","A: 1","A: 0","A: -1"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[4,0,-1,-1,4,1],[0,5,0,6,-1,-4],[-1,1,0,0,-4,1],[4,1,-4,3,10,-2],[-1,-2,1,-2,1,4]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"2.00","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"18 of the 30 places have moved, with 22 trained numbers in A and B.","hi-Latn":"30 mein se 18 jagah badli hain, aur A aur B ke 22 numbers train hue."},"panels":[{"type":"cells","rows":[[2,0,-2,0,4,0],[0,4,0,4,0,-4],[-2,0,2,0,-4,0],[4,2,-4,2,8,-2],[0,-2,0,-2,0,2]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[4,0,-1,-1,4,1],[0,5,0,6,-1,-4],[-1,1,0,0,-4,1],[4,1,-4,3,10,-2],[-1,-2,1,-2,1,4]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"2.00","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"22 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.33","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 0.33. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 0.33. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[0.3,0,-0.3,0,0.7,0],[0,0,0,0,0,0],[-0.3,0,0.3,0,-0.7,0],[0.7,0,-0.7,0,1.3,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.3,0,0.7,-1,0.7,1],[0,1,0,2,-1,0],[0.7,1,-1.7,0,-0.7,1],[0.7,-1,-0.7,1,3.3,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.33","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 2: each number of B's column times each number of A's row, times 0.33. The change now has rank 2.","hi-Latn":"Pair 2: B ke column ka har number guna A ki row ka har number, guna 0.33. Ab badlaav ki rank 2 hai."},"panels":[{"type":"cells","rows":[[0.3,0,-0.3,0,0.7,0],[0,0.7,0,0.7,0,-0.7],[-0.3,0,0.3,0,-0.7,0],[0.7,0.3,-0.7,0.3,1.3,-0.3],[0,-0.3,0,-0.3,0,0.3]],"tones":[[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,"main",null,"main",null,"main"]],"rowNames":["B: 0","B: 2","B: 0","B: 1","B: -1"],"colNames":["A: 0","A: 1","A: 0","A: 1","A: 0","A: -1"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.3,0,0.7,-1,0.7,1],[0,1.7,0,2.7,-1,-0.7],[0.7,1,-1.7,0,-0.7,1],[0.7,-0.7,-0.7,1.3,3.3,-0.3],[-1,-0.3,1,-0.3,1,2.3]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.33","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 3: each number of B's column times each number of A's row, times 0.33. The change now has rank 3.","hi-Latn":"Pair 3: B ke column ka har number guna A ki row ka har number, guna 0.33. Ab badlaav ki rank 3 hai."},"panels":[{"type":"cells","rows":[[0.7,0.3,-0.3,-0.3,0.7,0],[0,0.7,0,0.7,0,-0.7],[0,0.3,0.3,-0.3,-0.7,0],[0.7,0.3,-0.7,0.3,1.3,-0.3],[0.3,0,0,-0.7,0,0.3]],"tones":[["main","main",null,"main",null,null],[null,null,null,null,null,null],["main","main",null,"main",null,null],[null,null,null,null,null,null],["main","main",null,"main",null,null]],"rowNames":["B: 1","B: 0","B: 1","B: 0","B: 1"],"colNames":["A: 1","A: 1","A: 0","A: -1","A: 0","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.7,0.3,0.7,-1.3,0.7,1],[0,1.7,0,2.7,-1,-0.7],[1,1.3,-1.7,-0.3,-0.7,1],[0.7,-0.7,-0.7,1.3,3.3,-0.3],[-0.7,0,1,-0.7,1,2.3]],"tones":[["good","good","good","good","good","mute"],["mute","good","mute","good","mute","good"],["mute","good","good","good","good","mute"],["good","good","good","good","good","good"],["good","mute","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.33","tone":"second"},{"label":"Rank of the change","value":"3","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"21 of the 30 places have moved, with 33 trained numbers in A and B.","hi-Latn":"30 mein se 21 jagah badli hain, aur A aur B ke 33 numbers train hue."},"panels":[{"type":"cells","rows":[[0.7,0.3,-0.3,-0.3,0.7,0],[0,0.7,0,0.7,0,-0.7],[0,0.3,0.3,-0.3,-0.7,0],[0.7,0.3,-0.7,0.3,1.3,-0.3],[0.3,0,0,-0.7,0,0.3]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2.7,0.3,0.7,-1.3,0.7,1],[0,1.7,0,2.7,-1,-0.7],[1,1.3,-1.7,-0.3,-0.7,1],[0.7,-0.7,-0.7,1.3,3.3,-0.3],[-0.7,0,1,-0.7,1,2.3]],"tones":[["good","good","good","good","good","mute"],["mute","good","mute","good","mute","good"],["mute","good","good","good","good","mute"],["good","good","good","good","good","good"],["good","mute","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"0.33","tone":"second"},{"label":"Rank of the change","value":"3","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before training the change is zero: the layer works as it always did.","hi-Latn":"Training se pehle badlaav zero hai: layer pehle jaisi hi chalti hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[2,0,1,-1,0,1],[0,1,0,2,-1,0],[1,1,-2,0,0,1],[0,-1,0,1,2,0],[-1,0,1,0,1,2]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.33","tone":"second"},{"label":"Rank of the change","value":"0","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 1: each number of B's column times each number of A's row, times 1.33. The change now has rank 1.","hi-Latn":"Pair 1: B ke column ka har number guna A ki row ka har number, guna 1.33. Ab badlaav ki rank 1 hai."},"panels":[{"type":"cells","rows":[[1.3,0,-1.3,0,2.7,0],[0,0,0,0,0,0],[-1.3,0,1.3,0,-2.7,0],[2.7,0,-2.7,0,5.3,0],[0,0,0,0,0,0]],"tones":[["main",null,"main",null,"main",null],[null,null,null,null,null,null],["main",null,"main",null,"main",null],["main",null,"main",null,"main",null],[null,null,null,null,null,null]],"rowNames":["B: 1","B: 0","B: -1","B: 2","B: 0"],"colNames":["A: 1","A: 0","A: -1","A: 0","A: 2","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[3.3,0,-0.3,-1,2.7,1],[0,1,0,2,-1,0],[-0.3,1,-0.7,0,-2.7,1],[2.7,-1,-2.7,1,7.3,0],[-1,0,1,0,1,2]],"tones":[["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"],["good","mute","good","mute","good","mute"],["good","mute","good","mute","good","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.33","tone":"second"},{"label":"Rank of the change","value":"1","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 2: each number of B's column times each number of A's row, times 1.33. The change now has rank 2.","hi-Latn":"Pair 2: B ke column ka har number guna A ki row ka har number, guna 1.33. Ab badlaav ki rank 2 hai."},"panels":[{"type":"cells","rows":[[1.3,0,-1.3,0,2.7,0],[0,2.7,0,2.7,0,-2.7],[-1.3,0,1.3,0,-2.7,0],[2.7,1.3,-2.7,1.3,5.3,-1.3],[0,-1.3,0,-1.3,0,1.3]],"tones":[[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,null,null,null,null,null],[null,"main",null,"main",null,"main"],[null,"main",null,"main",null,"main"]],"rowNames":["B: 0","B: 2","B: 0","B: 1","B: -1"],"colNames":["A: 0","A: 1","A: 0","A: 1","A: 0","A: -1"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[3.3,0,-0.3,-1,2.7,1],[0,3.7,0,4.7,-1,-2.7],[-0.3,1,-0.7,0,-2.7,1],[2.7,0.3,-2.7,2.3,7.3,-1.3],[-1,-1.3,1,-1.3,1,3.3]],"tones":[["good","mute","good","mute","good","mute"],["mute","good","mute","good","mute","good"],["good","mute","good","mute","good","mute"],["good","good","good","good","good","good"],["mute","good","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.33","tone":"second"},{"label":"Rank of the change","value":"2","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"Pair 3: each number of B's column times each number of A's row, times 1.33. The change now has rank 3.","hi-Latn":"Pair 3: B ke column ka har number guna A ki row ka har number, guna 1.33. Ab badlaav ki rank 3 hai."},"panels":[{"type":"cells","rows":[[2.7,1.3,-1.3,-1.3,2.7,0],[0,2.7,0,2.7,0,-2.7],[0,1.3,1.3,-1.3,-2.7,0],[2.7,1.3,-2.7,1.3,5.3,-1.3],[1.3,0,0,-2.7,0,1.3]],"tones":[["main","main",null,"main",null,null],[null,null,null,null,null,null],["main","main",null,"main",null,null],[null,null,null,null,null,null],["main","main",null,"main",null,null]],"rowNames":["B: 1","B: 0","B: 1","B: 0","B: 1"],"colNames":["A: 1","A: 1","A: 0","A: -1","A: 0","A: 0"],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[4.7,1.3,-0.3,-2.3,2.7,1],[0,3.7,0,4.7,-1,-2.7],[1,2.3,-0.7,-1.3,-2.7,1],[2.7,0.3,-2.7,2.3,7.3,-1.3],[0.3,0,1,-2.7,1,3.3]],"tones":[["good","good","good","good","good","mute"],["mute","good","mute","good","mute","good"],["mute","good","good","good","good","mute"],["good","good","good","good","good","good"],["good","mute","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.33","tone":"second"},{"label":"Rank of the change","value":"3","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]},{"caption":{"en":"21 of the 30 places have moved, with 33 trained numbers in A and B.","hi-Latn":"30 mein se 21 jagah badli hain, aur A aur B ke 33 numbers train hue."},"panels":[{"type":"cells","rows":[[2.7,1.3,-1.3,-1.3,2.7,0],[0,2.7,0,2.7,0,-2.7],[0,1.3,1.3,-1.3,-2.7,0],[2.7,1.3,-2.7,1.3,5.3,-1.3],[1.3,0,0,-2.7,0,1.3]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"The change","hi-Latn":"Badlaav"}},{"type":"cells","rows":[[4.7,1.3,-0.3,-2.3,2.7,1],[0,3.7,0,4.7,-1,-2.7],[1,2.3,-0.7,-1.3,-2.7,1],[2.7,0.3,-2.7,2.3,7.3,-1.3],[0.3,0,1,-2.7,1,3.3]],"tones":[["good","good","good","good","good","mute"],["mute","good","mute","good","mute","good"],["mute","good","good","good","good","mute"],["good","good","good","good","good","good"],["good","mute","mute","good","mute","good"]],"title":{"en":"Frozen matrix + change","hi-Latn":"Frozen matrix + badlaav"}}],"readouts":[{"label":"alpha / r","value":"1.33","tone":"second"},{"label":"Rank of the change","value":"3","tone":"main"},{"label":"Trained","value":"33 numbers","tone":"good"},{"label":"Frozen","value":"30 numbers","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a low-rank fix (LoRA) compute, and what is left after merging?",
+    "back": "y = W x + (alpha / r) B A x with W frozen. Only r · (in + out) numbers are trained. W + (alpha / r) B A gives the same outputs with one matrix of the old size."
+  },
+  "related": [
+    "ml-narrow-door-in-each-layer",
+    "ml-learn-only-agents-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badi matrix ke bagal mein chhota sudhaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `out`, `in`, `r`, `n` aur `alpha` hain. Phir `W` ki rows (`out` lines), `A` ki (`r` lines), `B` ki (`out` lines) aur `X` ki (`n` lines).",
+      "output_format": "Har case ke liye pehle ek line mein train hone wale numbers ki ginti aur rank. Phir `Y` ki `n` rows, phir `M` ki `out` rows, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ out, in, n ≤ 300`\n- `1 ≤ r ≤ 16`\n- `1 ≤ alpha ≤ 64`\n- `the sum of out · in over all cases ≤ 20000`\n- `the sum of n · (in + out) over all cases ≤ 40000`\n- `-10 ≤ W, X ≤ 10, at most 2 decimals`\n- `-5 ≤ A, B ≤ 5, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har matrix mein kam se kam ek row aur ek column hota hai. B A poora zero ho to rank 0 hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek column `x` wale formula ke neeche shapes likho. Jab inputs `X` ki rows hon to kya badalna hoga?",
+        "Product ko palatne par uske hisson ka kram bhi palat jaata hai: `W x` ka row wala roop right side par transposed `W` ke saath product hai, aur `A` aur phir `B` ke saath bhi yahi hai.",
+        "Rank product ki poochhi gayi hai. Wo `r` se kam ho sakti hai, aur `A` aur `B` dono ki rank se bhi kam, isliye product ko hi naapo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Milaayi hui matrix ek ek number karke banao, har input ko usse multiply karo, aur exact fractions ke saath elimination se rank nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "X ki rows ko transposed W se guzaaro, aur bagal mein transposed A aur phir B se, factor alpha / r ke saath; merged matrix ke liye scaled product ko W mein jodo aur product ki rank naapo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Factor 2/1 = 2 hai. W x (1, 2) hai, A x 4 hai, aur 2 · B · 4 matlab (8, 16), isliye y (9, 18) hai. A mein 3 numbers hain aur B mein 2."
+            },
+            {
+              "explanation": "Factor 1/2 hai. A ki doosri row pehli ki dugni hai, isliye r 2 hone par bhi product ki rank 1 hai. Itni chhoti W ke liye sudhaar 4 ke bagal mein 8 numbers train karta hai: faayda sirf badi matrices mein hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "5 rows aur 6 columns ki do tables. Left mein badlaav badhta hai, har baar B ka ek column guna A ki ek row; right mein wo frozen matrix mein judta hai. Controls pairs ki ginti aur taakat alpha tay karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Low-rank sudhaar (LoRA) kya nikaalta hai, aur milaane ke baad kya bachta hai?",
+        "back": "y = W x + (alpha / r) B A x, jahan W frozen hai. Sirf r · (in + out) numbers train hote hain. W + (alpha / r) B A purane size ki ek matrix se wahi outputs deta hai."
+      }
+    }
+  }
+}
