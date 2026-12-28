@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-move-the-peak-across",
+  "version": 1,
+  "title": "Move the peak across",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "optimisation"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "running-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own version with whole powers of two and our own tests; the idea of smoothing activations into weights comes from the SmoothQuant paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `E`; then the `n` numbers of `a`; then the `n` numbers of `w`.",
+  "output_format": "For every case one line: the smallest product and `P`, both with 9 decimals, and the smallest sum as a whole number. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ E ≤ 8`\n- `1 ≤ a, w ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one channel.",
+    "ties": "First the smallest product, then the smallest P, then the smallest sum of the sizes of k.",
+    "floating": "The numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-channel-in-balance.py"
+      },
+      "expect": "WA",
+      "why": "Balances the two peaks inside every channel by the root of their ratio, but only the largest peaks over all channels count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-peak-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first best line of the sweep, which is the largest P among equal products."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-forced-lowest.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the lowest allowed k of every channel, so channels that could stay untouched are moved far to the negative side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-rise.py"
+      },
+      "expect": "WA",
+      "why": "Ends the sweep when the product rises for the first time, although it can fall again further down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-divides-weights.py"
+      },
+      "expect": "WA",
+      "why": "Tries only k from 0 up, so a channel with a large weight peak can not hand it to its activations."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n40 6 10\n3 12 5\n",
+          "expected": "120.000000000 10.000000000 2\n",
+          "explanation": "Untouched, the product is 40 * 12 = 480. With k = 2 for channel 1 its peaks become 10 and 12, so P = 10 and Q = 12. The other two channels stay as they are, and the sum is 2."
+        },
+        {
+          "input": "2\n2 1\n3 50\n40 1\n2 0\n7 3\n2 9\n",
+          "expected": "500.000000000 25.000000000 2\n63.000000000 7.000000000 0\n",
+          "explanation": "In case 1, k = -1 for channel 1 gives the peaks 6 and 20, and k = 1 for channel 2 gives 25 and 2: 25 * 20 = 500. In case 2 E is 0, so nothing may move: 7 * 9 = 63."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n5\n7\n",
+          "note": "one channel: the product never changes, so P goes as low as it can"
+        },
+        {
+          "input": "1\n1 0\n1\n1\n",
+          "note": "one channel that may not move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 8\n1000000 1 1000000 1\n1 1000000 1 1000000\n",
+          "note": "the largest peaks and the widest range"
+        },
+        {
+          "input": "1\n3 8\n1000000 1 1\n1000000 1 1\n",
+          "note": "the largest peaks in one channel, tiny ones beside it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n5 8\n8 5\n",
+          "note": "two different P give the same product: the smaller P wins"
+        },
+        {
+          "input": "1\n4 2\n12 12 12 12\n9 9 9 9\n",
+          "note": "all channels are the same"
+        },
+        {
+          "input": "1\n4 2\n64 1 2 3\n2 8 1 2\n",
+          "note": "a small quiet channel could go far down but may stay at 0"
+        },
+        {
+          "input": "1\n4 3\n64 48 40 7\n1 9 2 30\n",
+          "note": "the product rises on the way and falls again"
+        },
+        {
+          "input": "1\n3 1\n1000 30 7\n1 2 90\n",
+          "note": "one channel stops the walk because it is already at its limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "free"
+        ],
+        [
+          12,
+          40,
+          4,
+          "small"
+        ],
+        [
+          13,
+          40,
+          4,
+          "same"
+        ],
+        [
+          14,
+          40,
+          6,
+          "slope"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          50000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "many"
+        ],
+        [
+          32,
+          60,
+          200,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose somebody tells you that P may not pass a given line. Which k should each channel take then, to keep Q small? The channels no longer depend on each other.",
+    "The best P is one of the values a_j / 2^k, so there are at most n * (2E + 1) lines to try. Go through them from the highest to the lowest: what happens to Q at each step?",
+    "Coming down past the value a_j / 2^k forces channel j to k + 1, and its weight peak only grows, so Q is a running maximum. A channel already at E stops the walk. For the sum, each channel then has a lowest and a highest allowed k; take the one closest to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((2E + 1)^n)",
+      "space": "O(n)",
+      "summary": "Try every choice of all the k together and keep the best by product, then P, then the sum of sizes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n E log(n E))",
+      "space": "O(n E)",
+      "summary": "Sort all values a / 2^k from high to low; each one passed raises one channel, so Q is a running maximum and every possible P is priced in one sweep."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two rows of bars for six channels, activation peaks above and weight peaks below. Two sliders set k for channels c1 and c6. As a bar above falls by half, the bar below it doubles, and the product of the two tallest bars is shown.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k1","kind":"slider","label":{"en":"k of channel c1","hi-Latn":"Channel c1 ka k"},"values":["-1","0","1","2","3"],"start":1},{"id":"k6","kind":"slider","label":{"en":"k of channel c6","hi-Latn":"Channel c6 ka k"},"values":["-1","0","1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Tallest above: c1 with 120. Tallest below: c4 with 14. Product 1680; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 120. Neeche sabse uncha: c4, 14. Product 1680; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[120,9,12,5,13,68],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[1,6,3,14,7,1.5],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"120","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"1680","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 120. Tallest below: c4 with 14. Product 1680; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 120. Neeche sabse uncha: c4, 14. Product 1680; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[120,9,12,5,13,34],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[1,6,3,14,7,3],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"120","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"1680","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 120. Tallest below: c4 with 14. Product 1680; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 120. Neeche sabse uncha: c4, 14. Product 1680; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[120,9,12,5,13,17],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[1,6,3,14,7,6],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"120","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"1680","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 120. Tallest below: c4 with 14. Product 1680; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 120. Neeche sabse uncha: c4, 14. Product 1680; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[120,9,12,5,13,8.5],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[1,6,3,14,7,12],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"120","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"1680","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 120. Tallest below: c6 with 24. Product 2880; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 120. Neeche sabse uncha: c6, 24. Product 2880; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[120,9,12,5,13,4.25],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[1,6,3,14,7,24],"range":[0,25],"tones":["mute","mute","mute","mute","mute","second"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"120","tone":"main"},{"label":"Q","value":"24","tone":"second"},{"label":"product","value":"2880","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 68. Tallest below: c4 with 14. Product 952; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 68. Neeche sabse uncha: c4, 14. Product 952; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[60,9,12,5,13,68],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[2,6,3,14,7,1.5],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"68","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"952","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 60. Tallest below: c4 with 14. Product 840; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 60. Neeche sabse uncha: c4, 14. Product 840; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[60,9,12,5,13,34],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[2,6,3,14,7,3],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"60","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"840","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 60. Tallest below: c4 with 14. Product 840; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 60. Neeche sabse uncha: c4, 14. Product 840; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[60,9,12,5,13,17],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[2,6,3,14,7,6],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"60","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"840","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 60. Tallest below: c4 with 14. Product 840; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 60. Neeche sabse uncha: c4, 14. Product 840; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[60,9,12,5,13,8.5],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[2,6,3,14,7,12],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"60","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"840","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 60. Tallest below: c6 with 24. Product 1440; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 60. Neeche sabse uncha: c6, 24. Product 1440; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[60,9,12,5,13,4.25],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[2,6,3,14,7,24],"range":[0,25],"tones":["mute","mute","mute","mute","mute","second"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"60","tone":"main"},{"label":"Q","value":"24","tone":"second"},{"label":"product","value":"1440","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 68. Tallest below: c4 with 14. Product 952; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 68. Neeche sabse uncha: c4, 14. Product 952; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[30,9,12,5,13,68],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[4,6,3,14,7,1.5],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"68","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"952","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 34. Tallest below: c4 with 14. Product 476; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 34. Neeche sabse uncha: c4, 14. Product 476; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[30,9,12,5,13,34],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[4,6,3,14,7,3],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"34","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"476","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 30. Tallest below: c4 with 14. Product 420; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 30. Neeche sabse uncha: c4, 14. Product 420; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[30,9,12,5,13,17],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[4,6,3,14,7,6],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"30","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"420","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 30. Tallest below: c4 with 14. Product 420; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 30. Neeche sabse uncha: c4, 14. Product 420; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[30,9,12,5,13,8.5],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[4,6,3,14,7,12],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"30","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"420","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 30. Tallest below: c6 with 24. Product 720; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 30. Neeche sabse uncha: c6, 24. Product 720; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[30,9,12,5,13,4.25],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[4,6,3,14,7,24],"range":[0,25],"tones":["mute","mute","mute","mute","mute","second"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"30","tone":"main"},{"label":"Q","value":"24","tone":"second"},{"label":"product","value":"720","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 68. Tallest below: c4 with 14. Product 952; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 68. Neeche sabse uncha: c4, 14. Product 952; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[15,9,12,5,13,68],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[8,6,3,14,7,1.5],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"68","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"952","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 34. Tallest below: c4 with 14. Product 476; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 34. Neeche sabse uncha: c4, 14. Product 476; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[15,9,12,5,13,34],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[8,6,3,14,7,3],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"34","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"476","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 17. Tallest below: c4 with 14. Product 238; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 17. Neeche sabse uncha: c4, 14. Product 238; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[15,9,12,5,13,17],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[8,6,3,14,7,6],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"17","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"238","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 15. Tallest below: c4 with 14. Product 210; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 15. Neeche sabse uncha: c4, 14. Product 210; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[15,9,12,5,13,8.5],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[8,6,3,14,7,12],"range":[0,25],"tones":["mute","mute","mute","second","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"15","tone":"main"},{"label":"Q","value":"14","tone":"second"},{"label":"product","value":"210","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c1 with 15. Tallest below: c6 with 24. Product 360; with no move it is 840.","hi-Latn":"Upar sabse uncha: c1, 15. Neeche sabse uncha: c6, 24. Product 360; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[15,9,12,5,13,4.25],"range":[0,125],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[8,6,3,14,7,24],"range":[0,25],"tones":["mute","mute","mute","mute","mute","second"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"15","tone":"main"},{"label":"Q","value":"24","tone":"second"},{"label":"product","value":"360","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 68. Tallest below: c1 with 16. Product 1088; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 68. Neeche sabse uncha: c1, 16. Product 1088; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[7.5,9,12,5,13,68],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[16,6,3,14,7,1.5],"range":[0,25],"tones":["second","mute","mute","mute","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"68","tone":"main"},{"label":"Q","value":"16","tone":"second"},{"label":"product","value":"1088","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 34. Tallest below: c1 with 16. Product 544; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 34. Neeche sabse uncha: c1, 16. Product 544; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[7.5,9,12,5,13,34],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[16,6,3,14,7,3],"range":[0,25],"tones":["second","mute","mute","mute","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"34","tone":"main"},{"label":"Q","value":"16","tone":"second"},{"label":"product","value":"544","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c6 with 17. Tallest below: c1 with 16. Product 272; with no move it is 840.","hi-Latn":"Upar sabse uncha: c6, 17. Neeche sabse uncha: c1, 16. Product 272; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[7.5,9,12,5,13,17],"range":[0,125],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[16,6,3,14,7,6],"range":[0,25],"tones":["second","mute","mute","mute","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"17","tone":"main"},{"label":"Q","value":"16","tone":"second"},{"label":"product","value":"272","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Tallest above: c5 with 13. Tallest below: c1 with 16. Product 208; with no move it is 840. No setting here does better.","hi-Latn":"Upar sabse uncha: c5, 13. Neeche sabse uncha: c1, 16. Product 208; bina khiskaye 840 hai. Yahan isse behtar kuch nahi."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[7.5,9,12,5,13,8.5],"range":[0,125],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[16,6,3,14,7,12],"range":[0,25],"tones":["second","mute","mute","mute","mute","mute"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"13","tone":"main"},{"label":"Q","value":"16","tone":"second"},{"label":"product","value":"208","tone":"good"}]}]},{"frames":[{"caption":{"en":"Tallest above: c5 with 13. Tallest below: c6 with 24. Product 312; with no move it is 840.","hi-Latn":"Upar sabse uncha: c5, 13. Neeche sabse uncha: c6, 24. Product 312; bina khiskaye 840 hai."},"panels":[{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[7.5,9,12,5,13,4.25],"range":[0,125],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Activation peaks after the move","hi-Latn":"Khiskane ke baad activation chotiyan"}},{"type":"bars","names":["c1","c2","c3","c4","c5","c6"],"values":[16,6,3,14,7,24],"range":[0,25],"tones":["mute","mute","mute","mute","mute","second"],"title":{"en":"Weight peaks after the move","hi-Latn":"Khiskane ke baad weight chotiyan"}}],"readouts":[{"label":"P","value":"13","tone":"main"},{"label":"Q","value":"24","tone":"second"},{"label":"product","value":"312","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you pick a power of two for every channel so that the product of the two largest peaks is smallest?",
+    "back": "Fix a limit for the activation peak; each channel then takes the smallest shift that respects it. Lower the limit through all values a / 2^k in sorted order. The weight peak is a running maximum, so one sweep prices every limit."
+  },
+  "related": [
+    "ml-own-scale-for-each-strip",
+    "ml-cut-tails-or-lose-detail",
+    "ml-watch-before-you-fix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Choti ko us paar le jao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `E`; phir `a` ke `n` numbers; phir `w` ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: sabse chhota product aur `P`, dono 9 decimals ke saath, aur sabse chhota sum ek poore number mein. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ E ≤ 8`\n- `1 ≤ a, w ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek channel hamesha hota hai.",
+        "ties": "Pehle sabse chhota product, phir sabse chhota P, phir k ke sizes ka sabse chhota sum.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maano koi bata de ki P ek di hui line se upar nahi ja sakta. Tab Q ko chhota rakhne ke liye har channel kaunsa k le? Ab channels ek doosre par depend nahi karte.",
+        "Sabse achha P a_j / 2^k values mein se ek hai, isliye try karne ke liye zyada se zyada n * (2E + 1) lines hain. Unhe upar se neeche dekho: har step par Q ka kya hota hai?",
+        "Value a_j / 2^k se neeche aana channel j ko k + 1 par bhejta hai, aur uske weight ki choti sirf badhti hai, isliye Q ek running maximum hai. Jo channel pehle se E par hai wo safar rok deta hai. Sum ke liye phir har channel ka ek sabse chhota aur ek sabse bada allowed k hai; 0 ke sabse paas wala lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare k ka har combination try karo aur product, phir P, phir sizes ke sum se sabse achha rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari values a / 2^k ko bade se chhote kram mein lagao; har paar ki gayi value ek channel ko upar bhejti hai, isliye Q running maximum hai aur har mumkin P ki keemat ek hi baar mein mil jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina chhede product 40 * 12 = 480 hai. Channel 1 ke liye k = 2 lene par uski chotiyan 10 aur 12 ban jaati hain, isliye P = 10 aur Q = 12. Baaki do channels waise hi rehte hain, aur sum 2 hai."
+            },
+            {
+              "explanation": "Case 1 mein channel 1 ka k = -1 chotiyan 6 aur 20 deta hai, aur channel 2 ka k = 1 deta hai 25 aur 2: 25 * 20 = 500. Case 2 mein E 0 hai, isliye kuch nahi khisak sakta: 7 * 9 = 63."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe channels ke bars ki do rows hain, upar activation ki chotiyan aur neeche weight ki. Do sliders channel c1 aur c6 ka k tay karte hain. Upar ka bar aadha hota hai to neeche wala dugna, aur dono sabse unche bars ka product dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har channel ke liye do ki power kaise chunen ki dono sabse badi chotiyon ka product sabse chhota ho?",
+        "back": "Activation ki choti par ek limit rakho; tab har channel wo sabse chhota shift leta hai jo limit maane. Limit ko sorted a / 2^k values se neeche laao. Weight ki choti running maximum hai, isliye ek hi safar har limit ki keemat bata deta hai."
+      }
+    }
+  }
+}
