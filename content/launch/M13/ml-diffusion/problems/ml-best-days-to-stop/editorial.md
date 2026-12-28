@@ -30,7 +30,7 @@ Shares 0.5 and 0.8, one pixel with variance 1. The ratios are 1 and 4. The error
 
 ### Brute force
 
-Try all choices of the stops in between. For 1200 days and 100 jumps there are more of them than atoms in the world.
+Try all choices of the stops in between. For 1600 days and 100 jumps there are more of them than atoms in the world.
 
 ### Optimal
 

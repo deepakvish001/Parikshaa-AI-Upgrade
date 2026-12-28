@@ -30,7 +30,7 @@ Shares 0.5 aur 0.8, ek pixel, variance 1. Ratios 1 aur 4 hain. Shuru wale din ba
 
 ### Brute force
 
-Beech ke stops ke saare chunaav aazmao. 1200 din aur 100 jumps ke liye wo duniya ke atoms se bhi zyada hain.
+Beech ke stops ke saare chunaav aazmao. 1600 din aur 100 jumps ke liye wo duniya ke atoms se bhi zyada hain.
 
 ### Optimal
 

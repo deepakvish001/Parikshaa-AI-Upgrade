@@ -35,9 +35,9 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
-    T, D, K = ints(3, 1, 1200)
+    T, D, K = ints(3, 1, 1600)
     total += T
-    need(total <= 2500 and K <= min(T, 100) and D <= 200, "the limits of T, D and K")
+    need(total <= 3500 and K <= min(T, 100) and D <= 200, "the limits of T, D and K")
     row = line().split()
     need(len(row) == T + 1 and all(len(v.partition(".")[2]) <= 8 for v in row), "T + 1 shares")
     row = [float(v) for v in row]
