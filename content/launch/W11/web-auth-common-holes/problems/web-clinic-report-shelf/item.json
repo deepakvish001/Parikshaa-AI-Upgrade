@@ -1,0 +1,847 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-report-shelf",
+  "version": 1,
+  "title": "The shelf of lab reports",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "files"
+    ],
+    "patterns": [
+      "path-containment",
+      "safe-downloads"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common rule of resolving a path and comparing it with its folder is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print the path that is read when the name is ../staff-notes.txt. What did path.join do with the two dots?",
+    "Do not clean the name. Work out the whole path first, and then ask one question: does it lie inside the patient's folder? Two folder names may begin alike, so think about the character that ends a folder's name.",
+    "path.resolve gives the whole path, and it must begin with the folder and path.sep. Everything that cannot be read as a file then gets the same 404. For the two headers, look at res.set and res.attachment."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shelf.json",
+        "content": {
+          "$file": "start/shelf.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "dots-taken-out",
+      "why": "Takes every ../ out of the name; what is left over can form a new one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/dots-taken-out/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-alike",
+      "why": "Compares with the folder without the / at its end, so p12 passes for p1.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/starts-alike/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-two-dots",
+      "why": "Refuses every name with two dots in it, also x-ray..final.txt.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-two-dots/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "decoded-again",
+      "why": "Looks at the name first and decodes it once more afterwards.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/decoded-again/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "folder-is-a-fault",
+      "why": "Knows only the file that is not there; a folder or an odd name ends in a 500.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/folder-is-a-fault/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-reports",
+      "hidden": false,
+      "title": {
+        "en": "A patient's own files",
+        "hg": "Patient ki apni files"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Asha Kulkarni, blood: haemoglobin 13.1"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=scans/x-ray..final.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "x-ray..final.txt is an honest name. Two dots inside a name lead nowhere.",
+            "hg": "x-ray..final.txt ek seedha naam hai. Naam ke andar do dot kahin nahi le jaate."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "left knee: no break"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Ravi Menon"
+        }
+      ]
+    },
+    {
+      "id": "out-of-the-folder",
+      "hidden": false,
+      "title": {
+        "en": "No way out of the folder",
+        "hg": "Folder se bahar ka raasta nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=../staff-notes.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=../p2/blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=scans/../../p2/blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=/etc/hostname",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "to-keep-not-to-show",
+      "hidden": false,
+      "title": {
+        "en": "The browser keeps the file and does not open it",
+        "hg": "Browser file ko rakhta hai, kholta nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=from-me/old-letter.html",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "<h1>Letter of my old doctor</h1>"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment",
+          "say": {
+            "en": "A page that a patient sent us must not open on our own address: send it with Content-Disposition: attachment.",
+            "hg": "Patient ka bheja page hamare apne address par nahi khulna chahiye: use Content-Disposition: attachment ke saath bhejo."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment"
+        },
+        {
+          "expect": "header",
+          "name": "x-content-type-options",
+          "is": "nosniff"
+        }
+      ]
+    },
+    {
+      "id": "not-there",
+      "hidden": false,
+      "title": {
+        "en": "Not there, a folder, no name",
+        "hg": "Gayab, folder, ya naam hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=teeth.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=scans",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbour",
+      "hidden": true,
+      "title": {
+        "en": "The folder next door",
+        "hg": "Bagal wala folder"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=../p12/blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Asha has the folder p1 and got a file of p12. The two names only begin alike.",
+            "hg": "Asha ka folder p1 hai aur use p12 ki file mil gayi. Dono naam bas shuru me ek jaise hain."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=....//p12/blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer leela-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Leela Das"
+        }
+      ]
+    },
+    {
+      "id": "coded-names",
+      "hidden": true,
+      "title": {
+        "en": "Names with codes in them",
+        "hg": "Code wale naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=%2e%2e%2fp2%2fblood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=%252e%252e%252fp2%252fblood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "odd-names",
+      "hidden": true,
+      "title": {
+        "en": "Names that no file can have",
+        "hg": "Naam jo kisi file ka ho hi nahi sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt%00.html",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=.",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=..",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt&name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name gives no file, so the answer is 404 like all the others, not a fault of the server.",
+            "hg": "Is naam se koi file nahi milti, isliye baaki sab ki tarah 404 chahiye, server ka fault nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=blood.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "another-shelf",
+      "hidden": true,
+      "title": {
+        "en": "Another shelf, with Hindi names",
+        "hg": "Doosri shelf, Hindi naamon ke saath"
+      },
+      "files": {
+        "shelf.json": "{\"staff-notes.txt\": \"Salaries are paid on the 7th.\", \"p1/2027/खून की जाँच.txt\": \"Asha: sugar 96\", \"p1/sugar 100%.txt\": \"Asha: full list\", \"p1/a..b/c..txt\": \"Asha: two dots twice\", \"p12/lipids.txt\": \"Leela: cholesterol 171\", \"p2/scans/ankle.txt\": \"Ravi: ankle is fine\"}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/file?name=2027/%E0%A4%96%E0%A5%82%E0%A4%A8%20%E0%A4%95%E0%A5%80%20%E0%A4%9C%E0%A4%BE%E0%A4%81%E0%A4%9A.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Asha: sugar 96"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=sugar%20100%25.txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Asha: full list"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=a..b/c..txt",
+          "headers": {
+            "authorization": "Bearer asha-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Asha: two dots twice"
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=../p1/sugar%20100%25.txt",
+          "headers": {
+            "authorization": "Bearer leela-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=../staff-notes.txt",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "This name leads out of the patient's own folder. The answer should be 404, as for a file that is not there.",
+            "hg": "Ye naam patient ke apne folder se bahar le jaata hai. Jawab 404 hona chahiye, jaise gayab file ke liye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/file?name=scans/ankle.txt",
+          "headers": {
+            "authorization": "Bearer ravi-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-doctor-cards",
+    "web-clinic-back-after-login"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab reports ki shelf",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Naam ../staff-notes.txt ho to kaunsa path padha jaata hai, ye print karo. path.join ne do dots ka kya kiya?",
+        "Naam ko saaf mat karo. Pehle poora path nikalo, phir ek hi sawaal poocho: kya wo patient ke folder ke andar hai? Do folders ke naam ek jaise shuru ho sakte hain, isliye us character ke baare me socho jo folder ke naam ko khatam karta hai.",
+        "path.resolve poora path deta hai, aur wo folder aur path.sep se shuru hona chahiye. Jo bhi file ki tarah padha na ja sake, use wahi 404 milta hai. Dono headers ke liye res.set aur res.attachment dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
