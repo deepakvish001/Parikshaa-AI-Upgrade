@@ -20,7 +20,7 @@ The shop has 1200 open jobs, and somebody made an index on `bench` alone. **Chan
 |---|---|---|
 | `keys` | entries of the index it walked over | 40 |
 | `looked` | jobs it fetched and looked at | as many as `given` |
-| `sortInMemory` | it had to collect the jobs and sort them | `false` |
+| `sortInMemory` | it had to collect what fits and sort it by itself | `false` |
 
 - The limits hold for **every bench**, busy or quiet, when `minutes` is 30 or more. A quiet bench has few jobs of its own among all the others.
 - `GET /indexes` shows your index. The one on `_id` is always there and does not count.

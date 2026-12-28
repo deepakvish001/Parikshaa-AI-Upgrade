@@ -1,6 +1,6 @@
 ## Idea
 
-Purana program pehle kaam karta hai aur baad me chunta hai. 1534 claims me se har ek ke liye part laata hai, date ka text banata hai, aur phir saat me se chhe phenk deta hai. Uske baad pehli line jaane se pehle poora mahina pakde rakhta hai. Ulta karo: **pehle chuno, phir kaam karo, thoda-thoda karke.**
+Purana program pehle kaam karta hai aur baad me chunta hai. Vivo ke aaj tak ke 911 claims me se har ek ke liye part laata hai aur date ka text banata hai, aur phir char me se teen phenk deta hai. Uske baad pehli line jaane se pehle poora mahina pakde rakhta hai. Ulta karo: **pehle chuno, phir kaam karo, thoda-thoda karke.**
 
 ## Ek-ek kadam
 

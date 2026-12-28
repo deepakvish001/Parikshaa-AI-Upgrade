@@ -14,17 +14,11 @@ const asker = new MongoClient(process.env.MONGO_URL).db();
 /** All stages of a plan in one list, from the top down. */
 const stagesOf = (stage) => (stage ? [stage, ...(stage.inputStages ?? [stage.inputStage]).flatMap(stagesOf)] : []);
 
-/** For a sorted $or MongoDB walks the index once for each side and merges the two. The meter asks for each side by itself. */
-function sidesOf({ lsid, $db, $clusterTime, ...command }) {
-  const sides = command.find && command.sort && Object.keys(command.filter ?? {}).join() === "$or" ? command.filter.$or : null;
-  return sides ? sides.map((filter) => ({ ...command, filter })) : [command];
-}
-
 /** What the commands since startMeter cost: trips, and for each question the index, its stages, keys and documents. */
 export async function readMeter() {
   const trips = sent.length;
   const queries = [];
-  for (const command of sent.flatMap(sidesOf)) {
+  for (const { lsid, $db, $clusterTime, ...command } of sent) {
     if (!["find", "aggregate", "count", "distinct"].includes(Object.keys(command)[0])) continue;
     const explain = await asker.command({ explain: command, verbosity: "executionStats" });
     const { queryPlanner, executionStats } = explain.queryPlanner ? explain : explain.stages[0].$cursor;

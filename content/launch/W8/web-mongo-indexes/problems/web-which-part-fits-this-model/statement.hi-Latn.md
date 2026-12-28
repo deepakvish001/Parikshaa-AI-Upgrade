@@ -17,4 +17,4 @@ Counter par din bhar do sawaal aate hain: "Redmi Note 13 ke liye kya hai?" aur "
 - Documents me aur fields rakh sakte ho, par koi jawab unhe nahi dikhata.
 - `prepare()` **har** start par chalta hai, pehli request se pehle. Tab tak parts collection me hote hain.
 
-`GET /meter` batata hai ki usse pehle wali request ka kharcha kitna tha. Jo search `n` parts deta hai uske liye: `looked` (documents) zyada se zyada `n`, `keys` (indexes me padhi entries) zyada se zyada `2n + 10`.
+`GET /meter` batata hai ki usse pehle wali request ka kharcha kitna tha. Jo search `n` parts deta hai, 100 tak, uske liye: `looked` (documents) zyada se zyada `n`, `keys` (indexes me padhi entries) zyada se zyada `2n + 10`.

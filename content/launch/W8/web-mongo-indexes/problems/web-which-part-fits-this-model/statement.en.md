@@ -17,4 +17,4 @@ At the counter two questions come all day: "what have you got for a Redmi Note 1
 - You may keep more fields in the documents, but no answer shows them.
 - `prepare()` runs at **every** start, before the first request. The parts are in the collection by then.
 
-`GET /meter` tells what the request before it cost. For a search that gives `n` parts: `looked` (documents) at most `n`, `keys` (entries read in indexes) at most `2n + 10`.
+`GET /meter` tells what the request before it cost. For a search that gives `n` parts, up to 100: `looked` (documents) at most `n`, `keys` (entries read in indexes) at most `2n + 10`.

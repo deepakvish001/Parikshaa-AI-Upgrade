@@ -20,7 +20,7 @@ Shop me 1200 khule jobs hain, aur kisi ne sirf `bench` par index banaya hai. **`
 |---|---|---|
 | `keys` | index ki kitni entries par wo chala | 40 |
 | `looked` | kitne jobs usne nikaal kar dekhe | jitna `given` hai |
-| `sortInMemory` | use jobs jama karke sort karne pade | `false` |
+| `sortInMemory` | jo fit hua use jama karke khud sort karna pada | `false` |
 
 - Ye limits **har bench** ke liye hain, busy ho ya shaant, jab `minutes` 30 ya zyada ho. Shaant bench ke apne jobs baaki sab ke beech bas thode se hote hain.
 - `GET /indexes` tumhara index dikhata hai. `_id` wala hamesha rehta hai aur ginti me nahi aata.

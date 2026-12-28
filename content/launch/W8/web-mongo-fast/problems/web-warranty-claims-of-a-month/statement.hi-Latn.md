@@ -1,4 +1,4 @@
-Warranty wali repair ka paisa company shop ko deti hai. Har mahine shop har brand ko uske claims ki file bhejti hai. File sahi hai, par program uske liye saare saalon ke saare claims padhta hai aur poora mahina memory me pakde rakhta hai. **`claims.js` dobara likho.** Baaki files taiyaar hain.
+Warranty wali repair ka paisa company shop ko deti hai. Har mahine shop har brand ko uske claims ki file bhejti hai. File sahi hai, par uske liye program us brand ke aaj tak ke saare claims padhta hai aur poora mahina memory me pakde rakhta hai. **`claims.js` dobara likho.** Baaki files taiyaar hain.
 
 `GET /claims.csv?brand=Vivo&month=2026-02` `writeClaims(brand, month, out)` ko bulata hai:
 
@@ -12,7 +12,6 @@ W-2509,2026-02-02,"Iyer, Meenakshi",Folder display 5,450
 - Har line ke liye `await out.write(claim)` bulao, `{_id, closedOn, customer, part, amount}` ke saath. `part` me `parts` wala **naam** hota hai, ya `null` agar wo part ab nahi rakha jaata. Line ka baaki kaam, aur file ki pehli line, tumhare liye ho chuki hai.
 - `month` koi mahina na ho, jaise `2026-13`, `2026-2` ya `feb`, to kuch mat likho aur `false` lautao: server `400` deta hai.
 - Jis mahine me claims nahi, uski file me sirf pehli line hoti hai.
-- **Jodne se pehle chhaanto**: pehle mahine ke claims chuno, uske baad hi unke parts ke naam lao.
 
 ```json
 {"_id": "W-2509", "brand": "Vivo", "closedOn": "2026-02-02T04:30:00Z", "customer": "Iyer, Meenakshi", "part": "P-14", "amount": 450}
