@@ -2,7 +2,7 @@ A team wants money for a bigger model: "At this size it suddenly learned to solv
 
 The model was trained at `n` sizes $N_1 < N_2 < \ldots < N_n$. At size $N_i$ a token is right with probability $p_i$. An answer of $k$ tokens counts only when **all** its tokens are right, and we take them as independent:
 
-$$A_k(i) = p_i^{\,k}$$
+$$A_k(i) = p_i^{k}$$
 
 For each answer length $k$ in a list, work out two numbers.
 

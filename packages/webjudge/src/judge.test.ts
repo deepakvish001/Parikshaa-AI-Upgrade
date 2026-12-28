@@ -104,6 +104,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
     expect(message(got[3])).toBe("No `#d` on the page.");
   });
 
+  it("names a field by its label's own words, not by what is in the field", async () => {
+    const files = { "index.html": page(`<label>Meal <select><option>Poha</option></select></label><label>Note <textarea>old words</textarea></label>`) };
+    expect(statuses(await judge(files, [check({ expect: "value", on: { label: "Meal" }, is: "Poha" }, { expect: "value", on: { label: "Note" }, is: "old words" })]))).toEqual(["passed"]);
+  });
+
   it("says which script error stopped the page, with its file and line", async () => {
     const got = await judge({ "index.html": page("<p>x</p>", `<script src="app.js"></script>`), "app.js": "\nnope();" }, [check({ expect: "noErrors" })]);
     expect(message(got[0])).toContain("nope is not defined (app.js:2)");

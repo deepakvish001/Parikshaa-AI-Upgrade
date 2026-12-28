@@ -1,0 +1,31 @@
+import sys
+import numpy as np
+
+
+def weigh_runs(x, logits, mu, logvar, betas):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        R, n, d, k, b = [int(v) for v in data[at:at + 5]]
+        at += 5
+        x = np.array(data[at:at + n * d], dtype=np.float64).reshape(n, d)
+        at += n * d
+        size = n * (d + 2 * k)
+        runs = np.array(data[at:at + R * size], dtype=np.float64).reshape(R, size)
+        at += R * size
+        logits = runs[:, :n * d].reshape(R, n, d)
+        mu = runs[:, n * d:n * (d + k)].reshape(R, n, k)
+        logvar = runs[:, n * (d + k):].reshape(R, n, k)
+        betas = np.array(data[at:at + b], dtype=np.float64)
+        at += b
+        elbo, best, loss = weigh_runs(x, logits, mu, logvar, betas)
+        print(" ".join("%.8f" % v for v in elbo))
+        for i, v in zip(best, loss):
+            print("%d %.8f" % (i, v))
+
+
+main()

@@ -105,6 +105,10 @@ describe("a check as data", () => {
     expect(await says({ expect: "source", file: "a.js", lacks: "innerHTML" }, found([]))).toBe("ok");
     expect(await says({ expect: "source", file: "a.js", has: "'http://x'" }, found([]))).toBe("ok");
     expect(await says({ expect: "source", file: "s.css", lacks: "300PX" }, found([]))).toBe("s.css should not use 300PX.");
+    expect(await says({ expect: "source", file: "a.js", lacks: " el " }, found([]))).toBe("ok");
+    expect(await says({ expect: "source", file: "a.js", has: "@ts-ignore" }, found([]))).toBe("a.js should use @ts-ignore.");
+    expect((await runWebCheck(check({ expect: "source", file: "b.ts", lacks: "@ts-ignore" }), host(), { "b.ts": "// @ts-ignore\nx" }, 0)).ok).toBe(false);
+    expect((await runWebCheck(check({ expect: "source", file: "b.ts", lacks: " as " }), host(), { "b.ts": "const last = lassi; class A {}" }, 0)).ok).toBe(true);
     expect(await says({ expect: "source", file: "s.css", lacks: "float" }, found([]))).toBe("ok");
   });
 

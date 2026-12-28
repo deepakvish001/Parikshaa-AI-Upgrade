@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-long-trip-short-memory",
+  "version": 1,
+  "title": "What the helper still remembers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "memory"
+    ],
+    "patterns": [
+      "prefix-sum",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the common idea of a token window with a running summary of the older messages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case has four lines: `n`, `q`, `budget`, `head` and `shrink`; then the `n` values of `tokens`; then the `n` values of `link`; then the `q` values of `moments`.",
+  "output_format": "For every moment one line with three whole numbers: the cut, the tokens of the summary and the tokens of the whole prompt.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 20000`\n- Over all cases the sum of `n` is at most `20000` and the sum of `q` at most `20000`\n- `1 ≤ tokens[i] ≤ 5000`\n- `link[i] = -1` or `1 ≤ link[i] < i`\n- `2 ≤ m ≤ n`\n- `1 ≤ budget ≤ 100000000`\n- `0 ≤ head ≤ 1000` and `1 ≤ shrink ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "link",
+      "type": "int",
+      "min": -1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    },
+    {
+      "name": "head",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "shrink",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a system note, one more message and one moment.",
+    "no_answer": "If no allowed cut fits, the row is -1 0 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-between-call-and-result.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at any place, so a tool result may be sent while its call is folded into the summary."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-summary-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a cut that fits without the summary, and adds the summary only afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-summary-down.py"
+      },
+      "expect": "WA",
+      "why": "Divides the folded tokens with rounding down, so the summary is often one token too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-summary-of-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Charges the head of a summary even when nothing was folded, so a chat that fits whole is cut."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 100 5 10\n20 30 10 60 20 10\n-1 -1 -1 2 -1 -1\n2 4 6\n",
+          "expected": "1 0 50\n2 8 98\n4 15 65\n",
+          "explanation": "At moment 2 all fits. At moment 4 the full chat has 120 tokens; folding message 1 gives a summary of 5 + 3 = 8 and a prompt of 98. At moment 6 the cut 2 gives 128, the cut 3 would lose the call of message 3, and the cut 4 gives 20 + 15 + 30 = 65."
+        },
+        {
+          "input": "2\n2 1 100 0 4\n50 60\n-1 -1\n2\n3 1 40 2 4\n10 21 20\n-1 -1 -1\n3\n",
+          "expected": "-1 0 0\n2 8 38\n",
+          "explanation": "In case 1 the newest message must stay and 110 is over 100. In case 2 the summary of 21 tokens takes 2 + 6 = 8, so the prompt has 10 + 8 + 20 = 38."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1000 1\n1 1\n-1 -1\n2\n",
+          "note": "two messages that fit exactly"
+        },
+        {
+          "input": "1\n2 1 1 0 1\n1 1\n-1 -1\n2\n",
+          "note": "two messages, one token too many"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3000 1000 1000\n1000 1000 1000 1000\n-1 -1 -1 -1\n3 4\n",
+          "note": "largest head: folding helps nothing"
+        },
+        {
+          "input": "1\n5 4 14 0 1\n3 4 5 2 1\n-1 -1 -1 -1 -1\n2 3 4 5\n",
+          "note": "shrink 1 keeps the size as it was"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 30 1 10\n2 5 5 5 5 5 9\n-1 -1 -1 -1 -1 1 -1\n7\n",
+          "note": "one call with its result far away forbids every cut in between"
+        },
+        {
+          "input": "1\n5 1 20 0 100\n2 4 9 9 9\n-1 -1 1 1 1\n5\n",
+          "note": "the whole chat after the note is one call and its results"
+        },
+        {
+          "input": "1\n8 2 34 2 5\n4 6 3 3 9 9 5 8\n-1 -1 -1 -1 2 3 -1 -1\n6 8\n",
+          "note": "two calls whose results cross"
+        },
+        {
+          "input": "2\n4 1 17 1 5\n5 10 6 5\n-1 -1 -1 -1\n4\n4 1 17 1 5\n5 11 6 4\n-1 -1 -1 -1\n4\n",
+          "note": "folded tokens are an exact multiple of shrink and one more"
+        },
+        {
+          "input": "1\n4 3 40 9 3\n10 10 10 10\n-1 -1 -1 -1\n4 2 3\n",
+          "note": "the chat fits whole only because an empty summary is free"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          5,
+          "tight"
+        ],
+        [
+          13,
+          40,
+          7,
+          4,
+          "plain"
+        ],
+        [
+          14,
+          50,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          12,
+          6,
+          "tight"
+        ],
+        [
+          16,
+          30,
+          20,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          20000,
+          "blocks"
+        ],
+        [
+          32,
+          60,
+          300,
+          300,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find which cuts are allowed at all. A call at place `a` with its result at place `b` forbids every cut from `a + 1` to `b`.",
+    "With running totals of the tokens, the size of a prompt for one cut and one moment needs no loop. Split it into a part that knows only the moment and a part that knows only the cut.",
+    "Among cuts of 2 or more, moving the cut to the right never makes the prompt longer. So the first cut that fits can be found by halving. Test the cut 1 on its own, since it has no summary."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q n^2)",
+      "space": "O(n)",
+      "summary": "For each moment try the cuts from the left, look at every kept message for a call that was cut off, and add up the prompt again."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Mark the forbidden cuts with a difference array, write the prompt as a moment part plus a cut part from running totals, and find the first cut that fits with one binary search for all moments."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chat grows message by message as a strip of blocks as wide as their tokens. Below it is the prompt that is sent, with the budget as a line. Old blocks turn grey when they are folded into a small summary block. The control changes the budget.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"choice","label":{"en":"Budget","hi-Latn":"Budget"},"values":["70","95","130"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,12,1]],"tone":"second","labels":["S"]},{"type":"rects","boxes":[[12,0,30,1]],"tone":"main","labels":["Q"]},{"type":"segments","pairs":[[70,0,70,1.3]],"tone":"bad"},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1]],"tone":"main","labels":["Q","C","R"]},{"type":"rects","boxes":[[12,0,30,1]],"tone":"mute","labels":["Q"]},{"type":"rects","boxes":[[30,0,40,1],[40,0,66,1],[66,0,80,1]],"tone":"main","labels":["C","R","A"]},{"type":"rects","boxes":[[12,0,19,1]],"tone":"third","labels":["+"]},{"type":"rects","boxes":[[19,0,29,1],[29,0,55,1],[55,0,69,1]],"tone":"main","labels":["C","R","A"]},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1]],"tone":"mute","labels":["Q","C","R"]},{"type":"rects","boxes":[[66,0,80,1],[80,0,96,1]],"tone":"main","labels":["A","Q"]},{"type":"rects","boxes":[[12,0,23,1]],"tone":"third","labels":["+"]},{"type":"rects","boxes":[[23,0,37,1],[37,0,53,1]],"tone":"main","labels":["A","Q"]},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1]],"tone":"main","labels":["Q","C","R","A","Q","C","R","R"]},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1]],"tone":"mute","labels":["Q","C","R","A","Q","C","R","R"]},{"type":"rects","boxes":[[140,0,155,1]],"tone":"main","labels":["A"]},{"type":"rects","boxes":[[12,0,32,1]],"tone":"third","labels":["+"]},{"type":"rects","boxes":[[32,0,47,1]],"tone":"main","labels":["A"]},{"type":"rects","boxes":[[140,0,155,1],[155,0,175,1]],"tone":"main","labels":["A","Q"]},{"type":"rects","boxes":[[32,0,47,1],[47,0,67,1]],"tone":"main","labels":["A","Q"]},{"type":"segments","pairs":[[95,0,95,1.3]],"tone":"bad"},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1]],"tone":"main","labels":["Q","C","R","A"]},{"type":"rects","boxes":[[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1]],"tone":"main","labels":["C","R","A","Q"]},{"type":"rects","boxes":[[19,0,29,1],[29,0,55,1],[55,0,69,1],[69,0,85,1]],"tone":"main","labels":["C","R","A","Q"]},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1]],"tone":"mute","labels":["Q","C","R","A"]},{"type":"rects","boxes":[[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1]],"tone":"main","labels":["Q","C","R","R"]},{"type":"rects","boxes":[[12,0,25,1]],"tone":"third","labels":["+"]},{"type":"rects","boxes":[[25,0,41,1],[41,0,51,1],[51,0,63,1],[63,0,85,1]],"tone":"main","labels":["Q","C","R","R"]},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1]],"tone":"mute","labels":["Q","C","R","A","Q"]},{"type":"rects","boxes":[[96,0,106,1],[106,0,118,1],[118,0,140,1],[140,0,155,1]],"tone":"main","labels":["C","R","R","A"]},{"type":"rects","boxes":[[12,0,27,1]],"tone":"third","labels":["+"]},{"type":"rects","boxes":[[27,0,37,1],[37,0,49,1],[49,0,71,1],[71,0,86,1]],"tone":"main","labels":["C","R","R","A"]},{"type":"segments","pairs":[[130,0,130,1.3]],"tone":"bad"},{"type":"rects","boxes":[[12,0,30,1],[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1]],"tone":"main","labels":["Q","C","R","A","Q"]},{"type":"rects","boxes":[[30,0,40,1],[40,0,66,1],[66,0,80,1],[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1]],"tone":"main","labels":["C","R","A","Q","C","R","R"]},{"type":"rects","boxes":[[19,0,29,1],[29,0,55,1],[55,0,69,1],[69,0,85,1],[85,0,95,1],[95,0,107,1],[107,0,129,1]],"tone":"main","labels":["C","R","A","Q","C","R","R"]},{"type":"rects","boxes":[[66,0,80,1],[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1],[140,0,155,1]],"tone":"main","labels":["A","Q","C","R","R","A"]},{"type":"rects","boxes":[[23,0,37,1],[37,0,53,1],[53,0,63,1],[63,0,75,1],[75,0,97,1],[97,0,112,1]],"tone":"main","labels":["A","Q","C","R","R","A"]},{"type":"rects","boxes":[[80,0,96,1],[96,0,106,1],[106,0,118,1],[118,0,140,1],[140,0,155,1],[155,0,175,1]],"tone":"main","labels":["Q","C","R","R","A","Q"]},{"type":"rects","boxes":[[25,0,41,1],[41,0,51,1],[51,0,63,1],[63,0,85,1],[85,0,100,1],[100,0,120,1]],"tone":"main","labels":["Q","C","R","R","A","Q"]}],"scenes":[{"frames":[{"caption":{"en":"2 messages, 30 tokens: all fit in 70.","hi-Latn":"2 messages, 30 tokens: sab 70 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,1],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,1,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"30","tone":"main"}]},{"caption":{"en":"4 messages, 66 tokens: all fit in 70.","hi-Latn":"4 messages, 66 tokens: sab 70 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,3],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,3,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"66","tone":"main"}]},{"caption":{"en":"5 messages: 1 old ones become a summary of 7 tokens. The prompt has 69 of 70.","hi-Latn":"5 messages: 1 purane 7 tokens ki summary bante hain. Prompt mein 69 hain, budget 70."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,4,5],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,6,7,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"1","tone":"mute"},{"label":"Summary","value":"7","tone":"third"},{"label":"Prompt","value":"69","tone":"main"}]},{"caption":{"en":"6 messages: 3 old ones become a summary of 11 tokens. The prompt has 53 of 70.","hi-Latn":"6 messages: 3 purane 11 tokens ki summary bante hain. Prompt mein 53 hain, budget 70."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,8,9],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,10,11,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"3","tone":"mute"},{"label":"Summary","value":"11","tone":"third"},{"label":"Prompt","value":"53","tone":"main"}]},{"caption":{"en":"9 messages, and no allowed cut fits in 70.","hi-Latn":"9 messages, aur koi allowed cut 70 mein fit nahi."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,12],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,12,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"none","tone":"bad"}]},{"caption":{"en":"10 messages: 8 old ones become a summary of 20 tokens. The prompt has 47 of 70.","hi-Latn":"10 messages: 8 purane 20 tokens ki summary bante hain. Prompt mein 47 hain, budget 70."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,13,14],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,15,16,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"8","tone":"mute"},{"label":"Summary","value":"20","tone":"third"},{"label":"Prompt","value":"47","tone":"main"}]},{"caption":{"en":"11 messages: 8 old ones become a summary of 20 tokens. The prompt has 67 of 70.","hi-Latn":"11 messages: 8 purane 20 tokens ki summary bante hain. Prompt mein 67 hain, budget 70."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,13,17],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,15,18,2],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"8","tone":"mute"},{"label":"Summary","value":"20","tone":"third"},{"label":"Prompt","value":"67","tone":"main"}]}]},{"frames":[{"caption":{"en":"2 messages, 30 tokens: all fit in 95.","hi-Latn":"2 messages, 30 tokens: sab 95 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,1],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,1,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"30","tone":"main"}]},{"caption":{"en":"4 messages, 66 tokens: all fit in 95.","hi-Latn":"4 messages, 66 tokens: sab 95 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,3],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,3,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"66","tone":"main"}]},{"caption":{"en":"5 messages, 80 tokens: all fit in 95.","hi-Latn":"5 messages, 80 tokens: sab 95 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,20],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,20,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"80","tone":"main"}]},{"caption":{"en":"6 messages: 1 old ones become a summary of 7 tokens. The prompt has 85 of 95.","hi-Latn":"6 messages: 1 purane 7 tokens ki summary bante hain. Prompt mein 85 hain, budget 95."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,4,21],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,6,22,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"1","tone":"mute"},{"label":"Summary","value":"7","tone":"third"},{"label":"Prompt","value":"85","tone":"main"}]},{"caption":{"en":"9 messages: 4 old ones become a summary of 13 tokens. The prompt has 85 of 95.","hi-Latn":"9 messages: 4 purane 13 tokens ki summary bante hain. Prompt mein 85 hain, budget 95."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,23,24],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,25,26,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"4","tone":"mute"},{"label":"Summary","value":"13","tone":"third"},{"label":"Prompt","value":"85","tone":"main"}]},{"caption":{"en":"10 messages: 5 old ones become a summary of 15 tokens. The prompt has 86 of 95.","hi-Latn":"10 messages: 5 purane 15 tokens ki summary bante hain. Prompt mein 86 hain, budget 95."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,27,28],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,29,30,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"5","tone":"mute"},{"label":"Summary","value":"15","tone":"third"},{"label":"Prompt","value":"86","tone":"main"}]},{"caption":{"en":"11 messages: 8 old ones become a summary of 20 tokens. The prompt has 67 of 95.","hi-Latn":"11 messages: 8 purane 20 tokens ki summary bante hain. Prompt mein 67 hain, budget 95."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,13,17],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,15,18,19],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"8","tone":"mute"},{"label":"Summary","value":"20","tone":"third"},{"label":"Prompt","value":"67","tone":"main"}]}]},{"frames":[{"caption":{"en":"2 messages, 30 tokens: all fit in 130.","hi-Latn":"2 messages, 30 tokens: sab 130 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,1],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,1,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"30","tone":"main"}]},{"caption":{"en":"4 messages, 66 tokens: all fit in 130.","hi-Latn":"4 messages, 66 tokens: sab 130 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,3],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,3,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"66","tone":"main"}]},{"caption":{"en":"5 messages, 80 tokens: all fit in 130.","hi-Latn":"5 messages, 80 tokens: sab 130 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,20],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,20,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"80","tone":"main"}]},{"caption":{"en":"6 messages, 96 tokens: all fit in 130.","hi-Latn":"6 messages, 96 tokens: sab 130 mein fit hain."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,32],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,32,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"0","tone":"mute"},{"label":"Summary","value":"0","tone":"third"},{"label":"Prompt","value":"96","tone":"main"}]},{"caption":{"en":"9 messages: 1 old ones become a summary of 7 tokens. The prompt has 129 of 130.","hi-Latn":"9 messages: 1 purane 7 tokens ki summary bante hain. Prompt mein 129 hain, budget 130."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,4,33],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,6,34,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"1","tone":"mute"},{"label":"Summary","value":"7","tone":"third"},{"label":"Prompt","value":"129","tone":"main"}]},{"caption":{"en":"10 messages: 3 old ones become a summary of 11 tokens. The prompt has 112 of 130.","hi-Latn":"10 messages: 3 purane 11 tokens ki summary bante hain. Prompt mein 112 hain, budget 130."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,8,35],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,10,36,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"3","tone":"mute"},{"label":"Summary","value":"11","tone":"third"},{"label":"Prompt","value":"112","tone":"main"}]},{"caption":{"en":"11 messages: 4 old ones become a summary of 13 tokens. The prompt has 120 of 130.","hi-Latn":"11 messages: 4 purane 13 tokens ki summary bante hain. Prompt mein 120 hain, budget 130."},"panels":[{"type":"plot","x":[0,175],"y":[0,1],"marks":[0,23,37],"xLabel":"tokens in the chat","title":{"en":"Q asks, C call, R result, A answer","hi-Latn":"Q sawaal, C call, R result, A jawab"}},{"type":"plot","x":[0,175],"y":[0,1.3],"marks":[0,25,38,31],"xLabel":"tokens sent (red line: budget)","title":{"en":"The prompt, + is the summary","hi-Latn":"Prompt, + summary hai"}}],"readouts":[{"label":"Folded","value":"4","tone":"mute"},{"label":"Summary","value":"13","tone":"third"},{"label":"Prompt","value":"120","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent's chat is over its token budget. What may you fold, and what must stay together?",
+    "back": "Keep the system note and the newest turns, fold the older ones into a summary that costs tokens too. A tool result never stays without its call."
+  },
+  "related": [
+    "ml-desk-loop-knows-when-to-stop",
+    "ml-desk-bill-by-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helper ko ab tak kya yaad hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `q`, `budget`, `head` aur `shrink`; phir `tokens` ki `n` values; phir `link` ki `n` values; phir `moments` ki `q` values.",
+      "output_format": "Har moment ke liye ek line mein teen poore number: cut, summary ke tokens aur poore prompt ke tokens.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 20000`\n- Sab cases mein `n` ka jod zyada se zyada `20000` aur `q` ka jod zyada se zyada `20000`\n- `1 ≤ tokens[i] ≤ 5000`\n- `link[i] = -1` ya `1 ≤ link[i] < i`\n- `2 ≤ m ≤ n`\n- `1 ≤ budget ≤ 100000000`\n- `0 ≤ head ≤ 1000` aur `1 ≤ shrink ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "System note, ek aur message aur ek moment hamesha hote hain.",
+        "no_answer": "Koi allowed cut fit na ho to row -1 0 0 hai."
+      },
+      "hints": [
+        "Pehle dekho ki kaunse cut allowed hain. Jagah `a` ka call aur jagah `b` par uska result `a + 1` se `b` tak ke har cut ko rok dete hain.",
+        "Tokens ke running total ho to ek cut aur ek moment ke prompt ka size bina loop ke milta hai. Use do hisson mein baanto: ek jo sirf moment jaanta hai, ek jo sirf cut jaanta hai.",
+        "2 ya usse bade cuts mein, cut ko daayein le jaane se prompt kabhi lamba nahi hota. Isliye pehla fit hone wala cut aadha aadha karke mil jaata hai. Cut 1 ko alag se dekho, uski summary nahi hoti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har moment ke liye baayein se ek ek cut aazmao, har rakhe hue message mein dekho ki uska call kat to nahi gaya, aur prompt dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mana kiye cuts ko difference array se mark karo, running total se prompt ko moment wale aur cut wale hisse mein likho, aur sab moments ke liye pehla fit cut binary search se dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Moment 2 par sab fit hai. Moment 4 par poori chat 120 tokens ki hai; message 1 ko modne se summary 5 + 3 = 8 aur prompt 98 hai. Moment 6 par cut 2 se 128 aata hai, cut 3 message 3 ka call kho deta, aur cut 4 se 20 + 15 + 30 = 65 aata hai."
+            },
+            {
+              "explanation": "Case 1 mein sabse naya message rehna hi hai aur 110, 100 se zyada hai. Case 2 mein 21 tokens ki summary 2 + 6 = 8 leti hai, isliye prompt 10 + 8 + 20 = 38 ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chat message dar message badhti hai, har block utna chauda hai jitne uske tokens. Neeche bheja gaya prompt hai, budget ek line hai. Purane blocks summary ke chhote block mein mudte hi grey ho jaate hain. Control budget badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ki chat token budget se bahar hai. Kya mod sakte ho, aur kya saath rehna chahiye?",
+        "back": "System note aur sabse naye turns rakho, purane ek summary mein modo jo khud bhi tokens leti hai. Tool ka result apne call ke bina kabhi nahi rehta."
+      }
+    }
+  }
+}

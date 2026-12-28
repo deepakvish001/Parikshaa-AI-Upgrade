@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-may-this-version-go-out",
+  "version": 1,
+  "title": "May this version go out?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1860,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regression-gate",
+      "hypothesis-test"
+    ],
+    "patterns": [
+      "sign-test",
+      "step-down-correction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the exact sign test on paired results and Holm's step-down correction (1979).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `s`, `q` and `alpha`; then the `q` values of `old`; then the `q` values of `new`; then `s` lines with the `q` values of each row of `tags`.",
+  "output_format": "For every case two lines: the `s` raised values with 9 decimals; then $g$ with 9 decimals and the decision. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 60`\n- `1 ≤ q ≤ 30000`\n- `the sum of (s + 2) * q over all cases ≤ 400000`\n- `alpha is 0.01, 0.02, 0.05 or 0.1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum of (s + 2) * q over all cases is at most 400000"
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "new",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "tags",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slice and one question. A slice with no broken and no fixed question has p = 1 and still counts as one of the s slices.",
+    "ties": "Slices with equal p get equal raised values, so their order does not matter.",
+    "floating": "Numbers are compared with a tolerance of 0.000001; the decision must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-factor-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies every value by the number of slices, which is stricter than the rule and hides harm in the later slices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-earlier-slices.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the running maximum, so a slice with a larger p can end with a smaller raised value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-seen.py"
+      },
+      "expect": "WA",
+      "why": "Adds the chances of more harm than seen and leaves out the harm that was seen, so every p is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-to-a-large-power.py"
+      },
+      "expect": "WA",
+      "why": "Starts from one half to the power n, which becomes 0 after about 1,075 throws, and then every chance is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 10 0.05\n1 1 1 1 1 1 1 0 0 1\n0 0 0 0 0 0 0 1 1 1\n1 1 1 1 1 1 1 0 0 0\n0 0 0 0 0 1 1 1 1 1\n0 0 1 1 1 0 0 0 0 1\n",
+          "expected": "0.023437500 0.687500000 0.250000000\n0.980468750 stop\n",
+          "explanation": "Slice 0 has 7 broken and 0 fixed: p is 1/128, times 3 is 0.023438, so it is blocked. Slice 2 has 3 broken: 1/8 times 2 is 0.25. Slice 1 has 2 broken and 2 fixed: 11/16 times 1."
+        },
+        {
+          "input": "2\n2 6 0.05\n0 0 0 0 0 1\n1 1 1 1 1 1\n1 1 1 0 0 0\n0 0 0 0 0 1\n1 4 0.1\n1 0 0 1\n0 1 1 1\n1 1 1 1\n",
+          "expected": "1.000000000 1.000000000\n0.031250000 ship\n0.875000000\n0.500000000 wait\n",
+          "explanation": "In case 1 five questions were fixed and none broke: 1/32 is below 0.05, so ship. In case 2 one broke and two were fixed: 0.5 proves nothing, so wait."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1\n1\n0\n1\n",
+          "note": "one question, broken"
+        },
+        {
+          "input": "1\n1 1 0.05\n1\n1\n1\n",
+          "note": "one question, no change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 7 0.01\n1 1 1 1 1 1 1\n0 0 0 0 0 0 0\n1 1 1 1 1 1 1\n",
+          "note": "the strictest alpha, just enough proof of harm"
+        },
+        {
+          "input": "1\n1 6 0.05\n0 0 0 0 0 1\n1 1 1 1 1 1\n0 0 0 0 0 1\n",
+          "note": "a question in no slice still counts for the gain"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 9 0.05\n1 1 1 1 1 1 1 1 1\n0 0 0 0 0 0 0 0 0\n1 1 1 1 0 0 0 0 0\n0 0 0 0 1 1 1 1 0\n1 1 1 0 0 0 0 0 0\n",
+          "note": "a slice with a larger p must not fall below the one before it"
+        },
+        {
+          "input": "1\n2 5 0.05\n1 1 1 1 1\n0 0 0 0 0\n1 1 1 1 1\n0 0 0 0 0\n",
+          "note": "an empty slice counts as a slice: harm is not proved"
+        },
+        {
+          "input": "1\n1 5 0.05\n1 1 1 1 1\n0 0 0 0 0\n1 1 1 1 1\n",
+          "note": "the same without the empty slice: harm is proved"
+        },
+        {
+          "input": "1\n2 16 0.05\n1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "a gain over all questions, but one slice pays for it"
+        },
+        {
+          "input": "1\n3 4 0.1\n1 0 1 0\n1 0 1 0\n1 1 0 0\n0 0 1 1\n1 1 1 1\n",
+          "note": "no question changed at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          24,
+          "copy"
+        ],
+        [
+          14,
+          30,
+          4,
+          20,
+          "empty"
+        ],
+        [
+          15,
+          40,
+          8,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          12,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          48,
+          1900,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          11,
+          30000,
+          "even"
+        ],
+        [
+          32,
+          10,
+          6,
+          4900,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Broken and fixed are two rows of 0 and 1 over the questions. One matrix product with `tags` counts them for all slices together.",
+    "The chance of exactly `x` heads needs a huge count of ways and a tiny power of one half. Both leave the range of a float for thousands of throws, but their logs do not.",
+    "Keep a table of the logs of the factorials, add the chances from `b` upwards from their logs, and for the slices use the sorted order, falling factors and a running maximum. Then put the values back in the old order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s q^2)",
+      "space": "O(q)",
+      "summary": "Count each slice question by question, add the exact numbers of coin rows as big whole numbers, and find each raised value from all slices with a p that is no larger."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s q)",
+      "space": "O(s q)",
+      "summary": "Count broken and fixed questions with one matrix product, take each tail from a table of log factorials, then raise the sorted values with falling factors and a running maximum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five slices, taken from the most harmed on. On the left the coin's chances for that slice, with the part as bad as seen in red. On the right the raised values, one more at each step, against the dashed line of alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"choice","label":{"en":"Test result","hi-Latn":"Test ka result"},"values":["calm day","one bad slice","two bad slices"],"start":1}],"marks":[{"type":"rects","boxes":[[-0.3,0,0.3,1]],"tone":"main"},{"type":"segments","pairs":[[-0.6,0.05,4.6,0.05]],"tone":"third","dashed":true},{"type":"words","at":[0,1.06],"text":{"en":"1.000"},"tone":"main"},{"type":"rects","boxes":[[0.7,0,1.3,1]],"tone":"main"},{"type":"words","at":[1,1.06],"text":{"en":"1.000"},"tone":"main"},{"type":"rects","boxes":[[1.7,0,2.3,1]],"tone":"main"},{"type":"words","at":[2,1.06],"text":{"en":"1.000"},"tone":"main"},{"type":"rects","boxes":[[2.7,0,3.3,1]],"tone":"main"},{"type":"words","at":[3,1.06],"text":{"en":"1.000"},"tone":"main"},{"type":"rects","boxes":[[3.7,0,4.3,1]],"tone":"main"},{"type":"words","at":[4,1.06],"text":{"en":"1.000"},"tone":"main"},{"type":"rects","boxes":[[-0.3,0,0.3,0.009766]],"tone":"bad"},{"type":"words","at":[0,0.13],"text":{"en":"0.010"},"tone":"bad"},{"type":"rects","boxes":[[0.7,0,1.3,0.3594]],"tone":"main"},{"type":"words","at":[1,0.4194],"text":{"en":"0.359"},"tone":"main"},{"type":"rects","boxes":[[0.7,0,1.3,0.02344]],"tone":"bad"},{"type":"words","at":[1,0.13],"text":{"en":"0.023"},"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.4336]],"tone":"main"},{"type":"words","at":[2,0.4936],"text":{"en":"0.434"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"night: 5 broken, 2 fixed, p 0.227, times 5. Not blocked.","hi-Latn":"night: 5 broken, 2 fixed, p 0.227, guna 5. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.01,0.05,0.16,0.27,0.27,0.16,0.05,0.01],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"night: heads in 7 throws","hi-Latn":"night: 7 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[0,1,2],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.227","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"0","tone":"bad"}]},{"caption":{"en":"pool: 6 broken, 4 fixed, p 0.377, times 4. Not blocked.","hi-Latn":"pool: 6 broken, 4 fixed, p 0.377, guna 4. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10"],"values":[0,0.01,0.04,0.12,0.21,0.25,0.21,0.12,0.04,0.01,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","bad","bad","bad","bad","bad"],"title":{"en":"pool: heads in 10 throws","hi-Latn":"pool: 10 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[0,3,1,2,4],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.377","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"0","tone":"bad"}]},{"caption":{"en":"refund: 4 broken, 3 fixed, p 0.500, times 3. Not blocked.","hi-Latn":"refund: 4 broken, 3 fixed, p 0.500, guna 3. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.01,0.05,0.16,0.27,0.27,0.16,0.05,0.01],"range":[0,0.35],"tones":["mute","mute","mute","mute","bad","bad","bad","bad"],"title":{"en":"refund: heads in 7 throws","hi-Latn":"refund: 7 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[0,3,5,1,2,4,6],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.500","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"0","tone":"bad"}]},{"caption":{"en":"airport: 3 broken, 3 fixed, p 0.656, times 2. Not blocked.","hi-Latn":"airport: 3 broken, 3 fixed, p 0.656, guna 2. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.02,0.09,0.23,0.31,0.23,0.09,0.02],"range":[0,0.35],"tones":["mute","mute","mute","bad","bad","bad","bad"],"title":{"en":"airport: heads in 6 throws","hi-Latn":"airport: 6 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[0,3,5,7,1,2,4,6,8],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.656","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"0","tone":"bad"}]},{"caption":{"en":"Hindi: 2 broken, 6 fixed, p 0.965, times 1. Kept at the value before it.","hi-Latn":"Hindi: 2 broken, 6 fixed, p 0.965, guna 1. Pichhli value par hi rakha."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0,0.03,0.11,0.22,0.27,0.22,0.11,0.03,0],"range":[0,0.35],"tones":["mute","mute","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Hindi: heads in 8 throws","hi-Latn":"Hindi: 8 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[0,3,5,7,9,1,2,4,6,8,10],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.965","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"night: 9 broken, 0 fixed, p 0.002, times 5. Blocked.","hi-Latn":"night: 9 broken, 0 fixed, p 0.002, guna 5. Blocked."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0,0.02,0.07,0.16,0.25,0.25,0.16,0.07,0.02,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"night: heads in 9 throws","hi-Latn":"night: 9 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,1,12],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.002","tone":"second"},{"label":"Raised","value":"0.010","tone":"bad"},{"label":"Blocked so far","value":"1","tone":"bad"}]},{"caption":{"en":"Hindi: 7 broken, 2 fixed, p 0.090, times 4. Not blocked.","hi-Latn":"Hindi: 7 broken, 2 fixed, p 0.090, guna 4. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0,0.02,0.07,0.16,0.25,0.25,0.16,0.07,0.02,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Hindi: heads in 9 throws","hi-Latn":"Hindi: 9 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,13,1,12,14],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.090","tone":"second"},{"label":"Raised","value":"0.359","tone":"main"},{"label":"Blocked so far","value":"1","tone":"bad"}]},{"caption":{"en":"refund: 4 broken, 3 fixed, p 0.500, times 3. Not blocked.","hi-Latn":"refund: 4 broken, 3 fixed, p 0.500, guna 3. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.01,0.05,0.16,0.27,0.27,0.16,0.05,0.01],"range":[0,0.35],"tones":["mute","mute","mute","mute","bad","bad","bad","bad"],"title":{"en":"refund: heads in 7 throws","hi-Latn":"refund: 7 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,13,5,1,12,14,6],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.500","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"1","tone":"bad"}]},{"caption":{"en":"airport: 3 broken, 3 fixed, p 0.656, times 2. Not blocked.","hi-Latn":"airport: 3 broken, 3 fixed, p 0.656, guna 2. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.02,0.09,0.23,0.31,0.23,0.09,0.02],"range":[0,0.35],"tones":["mute","mute","mute","bad","bad","bad","bad"],"title":{"en":"airport: heads in 6 throws","hi-Latn":"airport: 6 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,13,5,7,1,12,14,6,8],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.656","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"1","tone":"bad"}]},{"caption":{"en":"pool: 2 broken, 7 fixed, p 0.980, times 1. Kept at the value before it.","hi-Latn":"pool: 2 broken, 7 fixed, p 0.980, guna 1. Pichhli value par hi rakha."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0,0.02,0.07,0.16,0.25,0.25,0.16,0.07,0.02,0],"range":[0,0.35],"tones":["mute","mute","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"pool: heads in 9 throws","hi-Latn":"pool: 9 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,13,5,7,9,1,12,14,6,8,10],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.980","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"night: 9 broken, 0 fixed, p 0.002, times 5. Blocked.","hi-Latn":"night: 9 broken, 0 fixed, p 0.002, guna 5. Blocked."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0,0.02,0.07,0.16,0.25,0.25,0.16,0.07,0.02,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"night: heads in 9 throws","hi-Latn":"night: 9 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,1,12],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.002","tone":"second"},{"label":"Raised","value":"0.010","tone":"bad"},{"label":"Blocked so far","value":"1","tone":"bad"}]},{"caption":{"en":"refund: 10 broken, 1 fixed, p 0.006, times 4. Blocked.","hi-Latn":"refund: 10 broken, 1 fixed, p 0.006, guna 4. Blocked."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0.01,0.03,0.08,0.16,0.23,0.23,0.16,0.08,0.03,0.01,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","bad","bad"],"title":{"en":"refund: heads in 11 throws","hi-Latn":"refund: 11 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,15,1,12,16],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.006","tone":"second"},{"label":"Raised","value":"0.023","tone":"bad"},{"label":"Blocked so far","value":"2","tone":"bad"}]},{"caption":{"en":"Hindi: 6 broken, 2 fixed, p 0.145, times 3. Not blocked.","hi-Latn":"Hindi: 6 broken, 2 fixed, p 0.145, guna 3. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[0,0.03,0.11,0.22,0.27,0.22,0.11,0.03,0],"range":[0,0.35],"tones":["mute","mute","mute","mute","mute","mute","bad","bad","bad"],"title":{"en":"Hindi: heads in 8 throws","hi-Latn":"Hindi: 8 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,15,17,1,12,16,18],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.145","tone":"second"},{"label":"Raised","value":"0.434","tone":"main"},{"label":"Blocked so far","value":"2","tone":"bad"}]},{"caption":{"en":"airport: 3 broken, 3 fixed, p 0.656, times 2. Not blocked.","hi-Latn":"airport: 3 broken, 3 fixed, p 0.656, guna 2. Blocked nahi."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[0.02,0.09,0.23,0.31,0.23,0.09,0.02],"range":[0,0.35],"tones":["mute","mute","mute","bad","bad","bad","bad"],"title":{"en":"airport: heads in 6 throws","hi-Latn":"airport: 6 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,15,17,7,1,12,16,18,8],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.656","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"2","tone":"bad"}]},{"caption":{"en":"pool: 2 broken, 7 fixed, p 0.980, times 1. Kept at the value before it.","hi-Latn":"pool: 2 broken, 7 fixed, p 0.980, guna 1. Pichhli value par hi rakha."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[0,0.02,0.07,0.16,0.25,0.25,0.16,0.07,0.02,0],"range":[0,0.35],"tones":["mute","mute","bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"pool: heads in 9 throws","hi-Latn":"pool: 9 throws mein heads"}},{"type":"plot","x":[-0.6,4.6],"y":[0,1.12],"marks":[11,15,17,7,9,1,12,16,18,8,10],"xLabel":"place in the order","yLabel":"raised value","title":{"en":"Raised values. Dashed: alpha 0.05","hi-Latn":"Badhi hui values. Dashed: alpha 0.05"}}],"readouts":[{"label":"p","value":"0.980","tone":"second"},{"label":"Raised","value":"1.000","tone":"main"},{"label":"Blocked so far","value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test many slices for harm without one of them looking bad by luck?",
+    "back": "Use only the questions that changed and ask how often a fair coin does so much harm. Sort the p values and multiply by the number of slices still left, with a running maximum. Then all false alarms together stay under alpha."
+  },
+  "related": [
+    "ml-is-that-win-only-luck",
+    "ml-question-was-in-the-book",
+    "ml-marks-sheet-with-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye version bahar ja sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `s`, `q` aur `alpha` ki hai; phir `old` ki `q` values; phir `new` ki `q` values; phir `s` lines jinmein `tags` ki har row ki `q` values hain.",
+      "output_format": "Har case ke liye do lines: `s` badhi hui values 9 decimals ke saath; phir $g$ 9 decimals ke saath aur faisla. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 60`\n- `1 ≤ q ≤ 30000`\n- `the sum of (s + 2) * q over all cases ≤ 400000`\n- `alpha is 0.01, 0.02, 0.05 or 0.1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek slice aur ek sawaal hamesha hota hai. Jis slice mein koi broken ya fixed sawaal nahi, uska p = 1 hai aur wo bhi s slices mein gini jaati hai.",
+        "ties": "Barabar p wali slices ko barabar badhi hui value milti hai, isliye unka order maayne nahi rakhta.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain; faisla bilkul sahi hona chahiye."
+      },
+      "hints": [
+        "Broken aur fixed sawaalon par 0 aur 1 ki do rows hain. `tags` ke saath ek matrix product saari slices ke liye unhe ek saath gin leta hai.",
+        "Theek `x` heads ke chance mein tareekon ki bahut badi ginti hai aur aadhe ki bahut chhoti power. Hazaaron throws par dono float ki range se bahar jaate hain, par unke log nahi.",
+        "Factorials ke log ki ek table rakho, `b` se upar ke chances unke log se jodo, aur slices ke liye sorted order, ghatte factors aur running maximum lagao. Phir values ko purane order mein wapas rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har slice ko sawaal dar sawaal gino, coin rows ki exact ginti ko bade whole numbers mein jodo, aur har badhi hui value un saari slices se nikalo jinka p zyada bada nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Broken aur fixed sawaal ek matrix product se gino, har tail log factorials ki table se nikalo, phir sorted values ko ghatte factors aur running maximum se badhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slice 0 mein 7 broken aur 0 fixed hain: p 1/128 hai, guna 3 matlab 0.023438, isliye blocked. Slice 2 mein 3 broken hain: 1/8 guna 2 matlab 0.25. Slice 1 mein 2 broken aur 2 fixed hain: 11/16 guna 1."
+            },
+            {
+              "explanation": "Case 1 mein paanch sawaal fixed hue aur koi broke nahi hua: 1/32 0.05 se neeche hai, isliye ship. Case 2 mein ek broke aur do fixed hue: 0.5 kuch saabit nahi karta, isliye wait."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch slices, sabse zyada nuksaan wali se shuru. Baayein us slice ke coin chances, aur jitna bura dikha wo hissa laal. Daayein badhi hui values, har kadam par ek aur, alpha ki dashed line ke saamne."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saari slices mein nuksaan kaise jaanchen, taaki koi sirf luck se kharaab na dikhe?",
+        "back": "Sirf badle hue sawaal lo aur poocho ki fair coin itna nuksaan kitni baar karta hai. p values sort karo aur bachi hui slices ki ginti se multiply karo, running maximum ke saath. Tab saare jhoothe alarm milkar alpha ke neeche rehte hain."
+      }
+    }
+  }
+}

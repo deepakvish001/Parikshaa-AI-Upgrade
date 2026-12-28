@@ -338,9 +338,11 @@ async function expectation(step: WebExpectation, host: WebHost, files: WebFiles)
   if (step.expect === "source") {
     const text = files[step.file];
     if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
-    const flat = squash(uncommented(step.file, text)).toLowerCase();
-    if (step.has !== undefined && !flat.includes(squash(step.has).toLowerCase())) return bad(`${step.file} should use ${step.has}.`, `${step.file} me ${step.has} hona chahiye.`);
-    if (step.lacks !== undefined && flat.includes(squash(step.lacks).toLowerCase())) return bad(`${step.file} should not use ${step.lacks}.`, `${step.file} me ${step.lacks} nahi hona chahiye.`);
+    // A space at an end counts (`" as "` is not in "last"); comments do not, but for the one kind that changes a build.
+    const flat = (t: string): string => t.replace(/\s+/g, " ").toLowerCase();
+    const holds = (what: string): boolean => (/@ts-/.test(what) ? flat(text) : flat(uncommented(step.file, text))).includes(flat(what));
+    if (step.has !== undefined && !holds(step.has)) return bad(`${step.file} should use ${squash(step.has)}.`, `${step.file} me ${squash(step.has)} hona chahiye.`);
+    if (step.lacks !== undefined && holds(step.lacks)) return bad(`${step.file} should not use ${squash(step.lacks)}.`, `${step.file} me ${squash(step.lacks)} nahi hona chahiye.`);
     return null;
   }
   if (step.expect === "fits") {

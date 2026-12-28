@@ -1,0 +1,33 @@
+import sys
+import numpy as np
+
+
+def careful_batch(Q, K, V, lengths):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+
+    def block(B, T, cols):
+        nonlocal at
+        size = B * T * cols
+        out = np.array(data[at:at + size], dtype=np.float64).reshape(B, T, cols)
+        at += size
+        return out
+
+    for _ in range(int(data[0])):
+        B, T, d, m = [int(x) for x in data[at:at + 4]]
+        at += 4
+        lengths = np.array(data[at:at + B], dtype=np.int64)
+        at += B
+        Q = block(B, T, d)
+        K = block(B, T, d)
+        V = block(B, T, m)
+        for text in careful_batch(Q, K, V, lengths):
+            for row in text:
+                print(" ".join("%.6f" % x for x in row))
+
+
+main()

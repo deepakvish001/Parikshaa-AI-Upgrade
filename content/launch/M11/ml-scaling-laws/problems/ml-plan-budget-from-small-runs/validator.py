@@ -1,4 +1,5 @@
 import sys
+from fractions import Fraction
 
 DATA = sys.stdin.read().split("\n")
 if DATA and DATA[-1] == "":
@@ -51,6 +52,8 @@ for _ in range(t):
     for _ in range(p):
         n, d = [float(x) for x in line().split()]
         need(1e3 <= n <= 1e13 and 1e3 <= d <= 1e14, "a plan in range")
+        if abs(6 * n * d - C) <= 1e-9 * C:
+            need(Fraction(n) * Fraction(d) == Fraction(n * d) and 6 * Fraction(n) * Fraction(d) == Fraction(C), "6 N D is too close to C")
 need(sk <= 3000 and sp <= 100000, "sums in range")
 
 need(AT == len(DATA), "extra lines at the end")

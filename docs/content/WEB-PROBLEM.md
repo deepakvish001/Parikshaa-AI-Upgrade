@@ -117,8 +117,8 @@ Files may end in `.ts`, `.tsx` and `.jsx`. The item and the checks stay as they 
 - `null` checks bite: write `document.querySelector<HTMLSelectElement>("#day")!` in the files you give. The library is ES2022 with the DOM: no `toSorted`, no `Object.groupBy`.
 - **A build has limits** (12 s of processor time, 512 MB): ordinary code is nowhere near them, a type that calls itself hundreds of times is.
 - **React is 19.3.1, the production build.** No warnings in the console, not even for a missing `key`: a check has to show what goes wrong. `StrictMode` does nothing twice.
-- **To hold "no `any`, no `as`"** use `source` with `lacks`. It cuts the spaces at both ends and looks inside words, so `" as "` would refuse `last` and `case`: write longer pieces (`": any"`, `"<any"`,
-  `"as any"`, `"parcel as"`). Comments are taken out first, so `@ts-ignore` cannot be seen this way: do not promise that it is refused.
+- **To hold "no `any`, no `as`"** use `source` with `lacks`: `": any"`, `"<any"`, `" as "`. A space at either end counts, so `" as "` is not found in `last`. Comments are left out, but for `@ts-ignore`
+  and its like: `{"lacks": "@ts-"}` refuses them.
 - A wrong solution that does not build counts as caught, but teaches little: prefer one that builds and fails a check.
 
 ## Good checks
@@ -133,7 +133,6 @@ Files may end in `.ts`, `.tsx` and `.jsx`. The item and the checks stay as they 
 - The preview gives project files addresses of its own, so a check never looks for `img[src="a.svg"]`: use the `alt`, a role or a class.
 - To see that something sticks or scrolls, focus an element low on the page and compare places with `placed`: there is no scroll step.
 
-- A label **around** a `<select>` takes the options' words into its name. Put `<label for>` beside it, or `{"label": "Day"}` finds nothing.
 
 ## Validate
 
