@@ -25,6 +25,8 @@ interface Step {
   name: string;
   op: string;
   change: Change;
+  /** The path as it was walked last: with the place in the list where the update says `$` or `$[]`. */
+  walked: string[];
   /** Whether a missing path is made (`$set`) or left alone (`$pull`, `$unset`). */
   makes: boolean;
 }
@@ -43,6 +45,13 @@ export function parseUpdate(spec: Doc, options: UpdateOptions = {}): Update {
         throw bad(40, `Updating the path '${path}' would create a conflict at '${p.length < path.length ? p : path}'`);
       }
     }
+    // `a.$[]` and `a.b`: every element, and one field, of the same thing.
+    const parts = path.split(".");
+    for (const p of claimed) {
+      const other = p.split(".");
+      const k = parts.findIndex((x, j) => x !== other[j]);
+      if (k > 0 && parts[k]!.startsWith("$[") !== other[k]!.startsWith("$[")) throw bad(40, `Updating the path '${path}' would create a conflict at '${parts.slice(0, k).join(".")}'`);
+    }
     claimed.push(path);
   };
   const now = new Date();
@@ -57,6 +66,7 @@ export function parseUpdate(spec: Doc, options: UpdateOptions = {}): Update {
     for (const name of Object.keys(fields)) {
       checkPath(name);
       if (op === "$rename") {
+        claim(name);
         const to = fields[name];
         if (typeof to !== "string") throw bad(2, `The 'to' field for $rename must be a string: ${name}: ${show(to)}`);
         checkPath(to);
@@ -64,19 +74,20 @@ export function parseUpdate(spec: Doc, options: UpdateOptions = {}): Update {
         if (to.startsWith(`${name}.`) || name.startsWith(`${to}.`)) throw bad(2, `The source and target field for $rename must not be on the same path: ${name}: ${show(to)}`);
         if (/(^|\.)\$/.test(name)) throw bad(2, `The source field for $rename may not be dynamic: ${name}`);
         if (/(^|\.)\$/.test(to)) throw bad(2, `The destination field for $rename may not be dynamic: ${to}`);
-        claim(name);
         claim(to);
         renames.push({ from: name, to });
         continue;
       }
       claim(name);
-      steps.push({ path: name.split("."), name, op, ...changeOf(op, name, fields[name], now, options) });
+      steps.push({ path: name.split("."), walked: [], name, op, ...changeOf(op, name, fields[name], now, options) });
     }
   }
   steps.sort((a, b) => comparePaths(a.path, b.path));
   const filters = arrayFilters(options, steps);
+  const positional = steps.some((s) => s.path.includes("$"));
   return (doc, seen, inserting) => {
     const out = copy(doc);
+    if (positional && seen.position === undefined) throw bad(2, "The positional operator did not find the match needed from the query.");
     for (const r of renames) rename(out, r.from, r.to);
     for (const s of steps) apply(out, s, 0, out, seen, inserting, filters);
     return out;
@@ -150,7 +161,21 @@ const specOf = (steps: Step[]): Doc => {
 };
 
 /** Goes down one path and changes what is at its end. */
+/** `$setOnInsert` changes nothing here, but a list its path speaks of must still be one. */
+function wantsList(root: Val, s: Step, seen: Seen): void {
+  let v = root;
+  for (const [i, p] of s.path.entries()) {
+    if (p.startsWith("$[")) {
+      if (v === undefined) throw bad(2, `The path '${s.path.slice(0, i).join(".")}' must exist in the document in order to apply array updates.`);
+      if (!Array.isArray(v)) throw bad(2, `Cannot apply array updates to non-array element ${s.path[i - 1]}: ${show(v)}`);
+      return;
+    }
+    v = Array.isArray(v) ? v[p === "$" ? seen.position! : Number(p)] : isDoc(v) ? own(v, p) : undefined;
+  }
+}
+
 function apply(at: Val, s: Step, i: number, root: Doc, seen: Seen, inserting: boolean, filters: Map<string, (v: Val) => boolean>): void {
+  if (s.op === "$setOnInsert" && !inserting) return wantsList(at, s, seen);
   let part = s.path[i]!;
   const last = i === s.path.length - 1;
   if (part === "$") {
@@ -175,15 +200,23 @@ function apply(at: Val, s: Step, i: number, root: Doc, seen: Seen, inserting: bo
 function step(
   at: Val, part: string, s: Step, i: number, last: boolean, root: Doc, seen: Seen, inserting: boolean, filters: Map<string, (v: Val) => boolean>,
 ): void {
+  s.walked[i] = part;
   const list = Array.isArray(at);
   if (list && !INDEX.test(part)) {
-    if (!s.makes) return;
-    throw bad(28, `Cannot create field '${part}' in element {${s.path[i - 1]}: ${show(at)}}`);
+    if (s.op === "$unset") return;
+    if (!s.makes) throw notWalked(s, i - 1, at);
+    throw bad(28, `Cannot create field '${part}' in element {${s.walked[i - 1]}: ${show(at)}}`);
   }
   const value: Val = list ? at[Number(part)] : own(at, part);
   if (last) {
     if (value === undefined && !s.makes) return;
-    const next = s.change(value, inserting);
+    let next: Val;
+    try {
+      next = s.change(value, inserting);
+    } catch (e) {
+      if (e instanceof NeedsId) [e.field, e.path] = [part, s.walked.slice(0, i + 1).join(".")];
+      throw e;
+    }
     if (next === LEAVE) return;
     if (s.op === "$push") seen.forced = true;
     if (next === REMOVE) {
@@ -197,22 +230,27 @@ function step(
   }
   if (value === undefined || value === null || typeof value !== "object" || !(isDoc(value) || Array.isArray(value))) {
     if (value === undefined) {
-      if (!s.makes || s.change(undefined, inserting) === LEAVE) return;
       const next = s.path[i + 1]!;
       if (next.startsWith("$[")) throw bad(2, `The path '${s.path.slice(0, i + 1).join(".")}' must exist in the document in order to apply array updates.`);
+      if (!s.makes) return;
       const made: Doc = {};
       if (list) fill(at, Number(part), made);
       else put(at, part, made);
       apply(made, s, i + 1, root, seen, inserting, filters);
       return;
     }
-    if (!s.makes || s.change(undefined, inserting) === LEAVE) return;
     const next = s.path[i + 1]!;
     if (next.startsWith("$[")) throw bad(2, `Cannot apply array updates to non-array element ${part}: ${show(value)}`);
+    if (s.op === "$unset") return;
+    if (!s.makes) throw notWalked(s, i, value);
     throw bad(28, `Cannot create field '${next === "$" ? seen.position : next}' in element {${part}: ${show(value)}}`);
   }
   apply(value, s, i + 1, root, seen, inserting, filters);
 }
+
+/** `$pull` and `$pop` do not make a path, but they do not pass over one that cannot be walked either. */
+const notWalked = (s: Step, i: number, v: Val): MongoError =>
+  bad(28, `Cannot use the part (${s.path[i + 1]}) of (${s.name}) to traverse the element ({${s.path[i]}: ${show(v)}})`);
 
 function fill(list: Val[], index: number, value: Val): void {
   if (index - list.length > 1_500_000) throw bad(34, `can't backfill more than 1500000 elements`);
@@ -223,17 +261,20 @@ function fill(list: Val[], index: number, value: Val): void {
 function rename(doc: Doc, from: string, to: string): void {
   const src = from.split(".");
   let at: Val = doc;
+  let list: string | undefined;
   for (const [k, p] of src.slice(0, -1).entries()) {
-    if (Array.isArray(at) && !INDEX.test(p)) throw notThrough(from, src, k - 1, at);
-    if (Array.isArray(at)) throw bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${src[k - 1]}'`);
-    at = isDoc(at) ? own(at, p) : undefined;
-    if (at === undefined) return;
+    const next = isDoc(at) ? own(at, p) : at[Number(p)];
+    if (next === undefined) return;
+    if (Array.isArray(next)) {
+      if (!INDEX.test(src[k + 1]!)) throw notThrough(from, src, k, next);
+      list ??= p;
+    } else if (!isDoc(next)) throw list === undefined ? notThrough(from, src, k, next) : inList(from, doc, list);
+    at = next;
   }
   const leaf = src.at(-1)!;
-  if (Array.isArray(at) && !INDEX.test(leaf)) throw notThrough(from, src, src.length - 2, at);
-  if (Array.isArray(at)) throw bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${src.at(-2)}'`);
-  const value = isDoc(at) ? own(at, leaf) : undefined;
+  const value = isDoc(at) ? own(at, leaf) : at[Number(leaf)];
   if (value === undefined) return;
+  if (list !== undefined) throw inList(from, doc, list);
   delete at[leaf];
   let into: Val = doc;
   const dst = to.split(".");
@@ -248,6 +289,8 @@ function rename(doc: Doc, from: string, to: string): void {
   }
 }
 
+const inList = (from: string, doc: Doc, list: string): MongoError =>
+  bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${list}'`);
 const notThrough = (from: string, path: string[], i: number, at: Val): MongoError =>
   bad(28, `cannot use the part (${path[i]} of ${from}) to traverse the element ({${path[i]}: ${show(at)}})`);
 const idText = (doc: Doc): string => `_id: ${show(doc["_id"])}`;
@@ -272,7 +315,7 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
       if (!isNumber(arg)) throw bad(14, `Cannot ${op === "$inc" ? "increment" : "multiply"} with non-numeric argument: {${name}: ${show(arg)}}`);
       return make((v) => {
         if (v === undefined) return op === "$inc" ? arg : isDecimal(arg) ? Decimal128.fromString("0") : 0;
-        if (!isNumber(v)) throw new NotNumber(op, leafName, v);
+        if (!isNumber(v)) throw new NotNumber(op, v);
         return op === "$inc" ? add(v, arg) : multiply(v, arg);
       });
     }
@@ -289,7 +332,7 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
       return make(() => (asked === "date" ? new Date(now) : new Timestamp({ t: Math.floor(now.getTime() / 1000), i: 1 })));
     }
     case "$push":
-      return make(push(leafName, name, arg, options));
+      return make(push(arg, options));
     case "$addToSet": {
       let adds: Val[] = [arg];
       if (isDoc(arg) && Object.keys(arg)[0] === "$each") {
@@ -300,7 +343,7 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
       }
       return make((v) => {
         const list = v === undefined ? [] : v;
-        if (!Array.isArray(list)) throw new NotArray(op, leafName, v);
+        if (!Array.isArray(list)) throw new NotArray(op, v);
         const out = [...list];
         for (const a of adds) if (!out.some((x) => same(x, a, options.collate))) out.push(copy(a));
         return out;
@@ -348,7 +391,7 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
       }
       return make((v) => {
         if (v !== undefined && typeName(v) !== "int" && !isLong(v)) {
-          throw new NotInteger(leafName, v);
+          throw new NotInteger(v);
         }
         let n = v === undefined ? 0n : BigInt(v.toString());
         for (const [k, x] of ops) {
@@ -364,25 +407,29 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
 
 /** Errors that name the document: thrown inside, finished by the caller, who knows its `_id`. */
 export class NeedsId extends Error {
+  /** The field it happened to, by its name and by its whole path. */
+  field = "";
+  path = "";
   finish(_id: Val): MongoError {
     return bad(14, String(_id));
   }
 }
+const idOf = (id: Val): string => (id === undefined ? "{no id}" : `{_id: ${show(id)}}`);
 class NotNumber extends NeedsId {
-  constructor(private readonly op: string, private readonly field: string, private readonly v: Val) {
+  constructor(private readonly op: string, private readonly v: Val) {
     super();
   }
   override finish(id: Val): MongoError {
-    return bad(14, `Cannot apply ${this.op} to a value of non-numeric type. {_id: ${show(id)}} has the field '${this.field}' of non-numeric type ${typeName(this.v)}`);
+    return bad(14, `Cannot apply ${this.op} to a value of non-numeric type. ${idOf(id)} has the field '${this.field}' of non-numeric type ${typeName(this.v)}`);
   }
 }
 class NotArray extends NeedsId {
-  constructor(private readonly op: string, private readonly field: string, private readonly v: Val) {
+  constructor(private readonly op: string, private readonly v: Val) {
     super();
   }
   override finish(id: Val): MongoError {
     if (this.op === "$addToSet") return bad(2, `Cannot apply $addToSet to non-array field. Field named '${this.field}' has non-array type ${typeName(this.v)}`);
-    return bad(2, `The field '${this.field}' must be an array but is of type ${typeName(this.v)} in document {_id: ${show(id)}}`);
+    return bad(2, `The field '${this.path}' must be an array but is of type ${typeName(this.v)} in document ${idOf(id)}`);
   }
 }
 class TooLarge extends NeedsId {
@@ -390,11 +437,11 @@ class TooLarge extends NeedsId {
     super();
   }
   override finish(id: Val): MongoError {
-    return bad(2, `Failed to apply ${this.op} operations to current value ((${typeName(this.v) === "int" ? "NumberInt" : "NumberLong"})${this.v}) for document {_id: ${show(id)}}`);
+    return bad(2, `Failed to apply ${this.op} operations to current value ((${typeName(this.v) === "int" ? "NumberInt" : "NumberLong"})${this.v}) for document ${idOf(id)}`);
   }
 }
 class NotInteger extends NeedsId {
-  constructor(private readonly field: string, private readonly v: Val) {
+  constructor(private readonly v: Val) {
     super();
   }
   override finish(id: Val): MongoError {
@@ -402,7 +449,7 @@ class NotInteger extends NeedsId {
   }
 }
 
-function push(field: string, name: string, arg: Val, options: UpdateOptions): Change {
+function push(arg: Val, options: UpdateOptions): Change {
   let adds: Val[] = [arg];
   let position: number | undefined;
   let slice: number | undefined;
@@ -423,9 +470,8 @@ function push(field: string, name: string, arg: Val, options: UpdateOptions): Ch
       else throw bad(2, `Unrecognized clause in $push: ${k}`);
     }
   }
-  void name;
   return (v) => {
-    if (v !== undefined && !Array.isArray(v)) throw new NotArray("$push", field, v);
+    if (v !== undefined && !Array.isArray(v)) throw new NotArray("$push", v);
     let out: Val[] = v === undefined ? [] : [...v];
     const fresh = adds.map(copy);
     if (position === undefined) out.push(...fresh);
@@ -490,7 +536,8 @@ function arithmetic(a: Val, b: Val, onDoubles: (x: number, y: number) => number,
     }
     return onDoubles(Number(a), Number(b));
   }
-  const n = onDoubles(a, b);
+  // A whole number has no minus zero.
+  const n = onDoubles(a, b) || (Number.isInteger(a) && Number.isInteger(b) ? 0 : onDoubles(a, b));
   if (Number.isInteger(n) && !Number.isSafeInteger(n) && Number.isInteger(a) && Number.isInteger(b)) {
     return whole(onWhole(BigInt(a), BigInt(b))) ?? n;
   }
@@ -518,11 +565,14 @@ export function decimal(a: Val, b: Val, op: "+" | "*"): Decimal128 {
 }
 function digits(v: Val): { c: bigint; e: number } | undefined {
   // A double becomes a decimal of 15 digits, as the server makes it.
-  const text = typeof v === "number" && !Number.isInteger(v) ? Number(v).toPrecision(15) : v.toString();
+  const text = typeName(v) === "double" ? Number(v).toPrecision(15) : v.toString();
   const m = /^(-?)(\d*)\.?(\d*)(?:E([+-]?\d+))?$/i.exec(text);
   if (!m) return undefined;
   return { c: BigInt(`${m[1]}${m[2]}${m[3]}`), e: Number(m[4] ?? 0) - m[3]!.length };
 }
+
+/** `$in` of nothing: the server sees that no document can match, and takes nothing from the filter. */
+const impossible = (f: Doc): boolean => Object.keys(f).some((k) => (k === "$and" ? f[k].some(impossible) : isDoc(f[k]) && Array.isArray(f[k]["$in"]) && !f[k]["$in"].length));
 
 /** The document an upsert starts from: what the filter says a field equals. */
 export function fromFilter(filter: Doc): Doc {
@@ -532,13 +582,16 @@ export function fromFilter(filter: Doc): Doc {
     for (const k of Object.keys(f)) {
       const v = f[k];
       if (k === "$and") for (const x of v) visit(x);
-      else if (k === "$or" && v.length === 1) visit(v[0]);
+      else if (k === "$or") {
+        const can = v.filter((x: Doc) => !impossible(x));
+        if (can.length === 1) visit(can[0]);
+      }
       else if (!k.startsWith("$")) {
         const op = isDoc(v) ? Object.keys(v)[0] : undefined;
         if (op?.startsWith("$") && op !== "$ref") {
           if (Object.hasOwn(v, "$eq")) set(k, v["$eq"]);
           else if (Array.isArray(v["$in"]) && v["$in"].length === 1 && typeName(v["$in"][0]) !== "regex") set(k, v["$in"][0]);
-          else if (Array.isArray(v["$all"]) && v["$all"].length === 1 && !isDoc(v["$all"][0])) set(k, v["$all"][0]);
+          else if (Array.isArray(v["$all"])) for (const x of v["$all"]) if (!(isDoc(x) && Object.keys(x)[0]?.startsWith("$"))) set(k, x);
         } else if (typeName(v) !== "regex") set(k, v);
       }
     }
@@ -554,6 +607,7 @@ export function fromFilter(filter: Doc): Doc {
     found.set(path, v);
   };
   visit(filter);
+  if (impossible(filter)) return out;
   for (const [path, v] of found) {
     const parts = path.split(".");
     let at = out;

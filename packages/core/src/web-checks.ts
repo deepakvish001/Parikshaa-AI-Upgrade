@@ -123,6 +123,8 @@ const EXPECTATIONS: Readonly<Record<WebExpectation["expect"], readonly string[]>
   stays: [],
   source: ["file", "has", "lacks"],
 };
+/** Whether a step, by its name, is one of these. */
+export const isWebStep = (step: object): boolean => ("do" in step ? Object.hasOwn(ACTIONS, String(step.do)) : "expect" in step && Object.hasOwn(EXPECTATIONS, String(step.expect)));
 const PLACES = ["inside", "above", "below", "leftOf", "rightOf", "centeredX", "centeredY", "alignedLeft", "alignedRight", "alignedTop", "alignedBottom"];
 const KEY = /^(?:Shift\+)?(?:Enter|Escape|Tab|Space|Backspace|Delete|Home|End|Arrow(?:Up|Down|Left|Right)|[\x21-\x7e])$/;
 

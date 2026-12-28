@@ -11,6 +11,9 @@ export interface Database {
   command(command: Readonly<Record<string, unknown>>): Promise<Record<string, unknown>>;
 }
 
+/** JSON that a line reader takes as one line: `readline` also breaks at U+2028 and U+2029, which JSON leaves as they are and a document may hold. */
+export const oneLine = (json: string): string => json.replace(/[\u2028\u2029]/g, (c) => (c === "\u2028" ? "\\u2028" : "\\u2029"));
+
 /** `find` on top of a way to run a command. */
 export async function findBy(run: (c: Record<string, unknown>) => Promise<Record<string, unknown>>, collection: string, filter: Readonly<Record<string, unknown>> = {}): Promise<readonly unknown[]> {
   const r = await run({ find: collection, filter, batchSize: 1e6, singleBatch: true });
@@ -41,7 +44,7 @@ export async function control(child: ChildProcess, db = "test"): Promise<Databas
   const { url } = JSON.parse(await next()) as { url: string };
   const command = async (c: Readonly<Record<string, unknown>>): Promise<Record<string, unknown>> => {
     const answer = next();
-    if (!gone) child.stdin!.write(`${JSON.stringify({ $db: db, ...c })}\n`);
+    if (!gone) child.stdin!.write(`${oneLine(JSON.stringify({ $db: db, ...c }))}\n`);
     return JSON.parse(await answer) as Record<string, unknown>;
   };
   return { url, command, find: (collection, filter) => findBy(command, collection, filter) };

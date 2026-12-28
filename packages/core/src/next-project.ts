@@ -1,3 +1,6 @@
+import { envProblems } from "./server-project.js";
+import type { WebSetup } from "./web-project.js";
+
 /**
  * A Next.js problem's files (docs/content/NEXT-PROBLEM.md): the App Router, laid over a small project that is ours
  * (packages/webjudge/next-kit), so package.json, the settings and the packages are never a learner's to change.
@@ -7,8 +10,8 @@
 export const NEXT_LIMITS = { files: 24, fileBytes: 60_000, totalBytes: 180_000 } as const;
 
 const NAME = "[a-z0-9][a-z0-9_-]{0,40}";
-/** A folder of a route: a name, `_kept-out`, `(group)`, `@slot`, `[id]`, `[...rest]` or `[[...rest]]`. */
-const FOLDER = `(?:${NAME}|_${NAME}|@${NAME}|\\(${NAME}\\)|\\[(?:\\.\\.\\.)?[a-zA-Z][a-zA-Z0-9]{0,30}\\]|\\[\\[\\.\\.\\.[a-zA-Z][a-zA-Z0-9]{0,30}\\]\\])`;
+/** A folder of a route: a name, `_kept-out`, `(group)`, `@slot`, `(.)name` and its like, `[id]`, `[...rest]` or `[[...rest]]`. */
+const FOLDER = `(?:\\(\\.{1,3}\\)(?:${NAME}|\\[[a-zA-Z][a-zA-Z0-9]{0,30}\\])|${NAME}|_${NAME}|@${NAME}|\\(${NAME}\\)|\\[(?:\\.\\.\\.)?[a-zA-Z][a-zA-Z0-9]{0,30}\\]|\\[\\[\\.\\.\\.[a-zA-Z][a-zA-Z0-9]{0,30}\\]\\])`;
 const PATH = new RegExp(`^(?:app/(?:${FOLDER}/){0,6}|(?:components|lib)/(?:${NAME}/){0,2})${NAME}(?:\\.module)?\\.(?:css|js|jsx|ts|tsx|json|svg|txt)$`);
 const PUBLIC = new RegExp(`^public/(?:${NAME}/)?${NAME}\\.(?:svg|txt|json)$`);
 const PROXY = /^proxy\.(?:ts|js)$/;
@@ -44,9 +47,23 @@ export function nextFilesProblems(files: unknown): string[] {
   return out;
 }
 
+/** How a Next.js site is built and run: what the judge is sent with its files (server-project.ts, `encodeProject`). */
+export interface NextSettings {
+  readonly runs: "next";
+  /** At build and at run time. `NEXT_PUBLIC_…` is written into the browser's scripts by the build, the rest is the server's alone. */
+  readonly env?: Readonly<Record<string, string>>;
+  readonly cacheComponents?: boolean;
+}
+export const nextSettingsOf = (setup: Pick<WebSetup, "env" | "cacheComponents">): NextSettings => ({ runs: "next", ...(setup.env === undefined ? {} : { env: setup.env }), ...(setup.cacheComponents === true ? { cacheComponents: true } : {}) });
+/** Names that would change Next.js, its compiler or our settings. */
+const NOT_OURS = /^(?:NODE_|NEXT_(?!PUBLIC_)|TURBO|KIT_|CI$|NO_COLOR$)/;
+
 /** What is wrong with a setup beyond its files: the file it opens on, and the layout Next.js will not build without. */
-export function nextSetupProblems(entry: unknown, paths: readonly string[]): string[] {
-  const out: string[] = [];
+export function nextSetupProblems(setup: Readonly<Record<string, unknown>>, paths: readonly string[]): string[] {
+  const { entry, env, cacheComponents } = setup;
+  const out: string[] = env === undefined ? [] : envProblems(env);
+  if (isRecord(env)) for (const name of Object.keys(env)) if (NOT_OURS.test(name)) out.push(`env.${name}: the judge's own`);
+  if (cacheComponents !== undefined && typeof cacheComponents !== "boolean") out.push("cacheComponents: true or false");
   if (typeof entry !== "string" || !paths.includes(entry)) out.push("entry: a file of the list, the one the editor opens on");
   if (!paths.some((p) => /^app\/(?:\([^)]+\)\/)?layout\.(?:tsx|jsx|js)$/.test(p))) out.push("files: app/layout.tsx (or .jsx, .js) is needed: without a root layout Next.js does not build");
   if (!paths.some((p) => /^app\/(?:.+\/)?(?:page|route)\.(?:tsx|ts|jsx|js)$/.test(p))) out.push("files: at least one page or route");
@@ -62,3 +79,6 @@ export function isNextSource(source: string): boolean {
     return false;
   }
 }
+
+/** The settings in what a judge was sent, already known to be a Next.js project. */
+export const decodeNextSettings = (source: string): NextSettings => (JSON.parse(source) as { run: NextSettings }).run;
