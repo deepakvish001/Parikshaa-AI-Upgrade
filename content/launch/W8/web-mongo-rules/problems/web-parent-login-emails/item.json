@@ -1,0 +1,713 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parent-login-emails",
+  "version": 1,
+  "title": "One email, one open login",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "partial-index",
+      "normalised-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which logins must not share an address? Say it in one sentence, and notice which logins the sentence does not speak of.",
+    "What the parent sees and what the database compares need not be the same field. Save a second one, in which two ways of writing one address look the same.",
+    "A unique index can be told to hold only the documents that fit a condition. And think of every write that can bring a document under it: a new login is one, and there is another."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "logins": [
+        {
+          "_id": {
+            "$oid": "66b000000000000000000001"
+          },
+          "name": "Sarita Mahto",
+          "phone": "94310 00201",
+          "active": true
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "logins.js",
+        "content": {
+          "$file": "start/logins.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "logins.js",
+      "content": {
+        "$file": "reference/logins.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "as-it-was-typed",
+      "why": "Compares the addresses as they were typed, so a capital letter makes a second login.",
+      "files": [
+        {
+          "path": "logins.js",
+          "content": {
+            "$file": "wrong/as-it-was-typed/logins.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-small-letters-only",
+      "why": "Saves the address in small letters, and what the parent typed is lost.",
+      "files": [
+        {
+          "path": "logins.js",
+          "content": {
+            "$file": "wrong/keeps-small-letters-only/logins.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-rule-for-everybody",
+      "why": "The rule holds for closed logins and for those without an email too.",
+      "files": [
+        {
+          "path": "logins.js",
+          "content": {
+            "$file": "wrong/one-rule-for-everybody/logins.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opens-without-care",
+      "why": "Does not expect that opening a login can be refused.",
+      "files": [
+        {
+          "path": "logins.js",
+          "content": {
+            "$file": "wrong/opens-without-care/logins.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "as-typed",
+      "hidden": false,
+      "title": {
+        "en": "The email is shown as it was typed",
+        "hg": "Email waisa hi dikhta hai jaisa type hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Wilson Kharkongor",
+            "phone": "94310 00203",
+            "email": "Wilson.K@Mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "Wilson.K@Mail.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Heena Vohra",
+            "phone": "94310 00204",
+            "email": "heena@mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/logins"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].phone",
+          "is": [
+            "94310 00201",
+            "94310 00203",
+            "94310 00204"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "same-address",
+      "hidden": false,
+      "title": {
+        "en": "Capital letters and spaces make no new address",
+        "hg": "Capital letters aur spaces se naya address nahi banta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Wilson Kharkongor",
+            "phone": "94310 00203",
+            "email": "Wilson.K@Mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Banri Kharkongor",
+            "phone": "94310 00205",
+            "email": "wilson.k@mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The same address in small letters: expected 409.",
+            "hg": "Wahi address small letters me: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Banri Kharkongor",
+            "phone": "94310 00205",
+            "email": " WILSON.K@mail.example  "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The same address in capitals, with spaces round it: expected 409.",
+            "hg": "Wahi address capitals me, aas paas spaces ke saath: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/logins"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Banri Kharkongor",
+            "phone": "94310 00205",
+            "email": "banri.k@mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "no-email",
+      "hidden": false,
+      "title": {
+        "en": "Many parents without an email",
+        "hg": "Bina email wale kai parents"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Gopal Mahli",
+            "phone": "94310 00206"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Neither this parent nor Sarita Mahto has an email: expected 201.",
+            "hg": "Na is parent ka email hai, na Sarita Mahto ka: 201 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.active",
+          "is": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Rubina Kazi",
+            "phone": "94310 00207"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/logins"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "closed-is-free",
+      "hidden": false,
+      "title": {
+        "en": "A closed login leaves its address free",
+        "hg": "Band login apna address chhod deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Heena Vohra",
+            "phone": "94310 00204",
+            "email": "Heena@Mail.example"
+          },
+          "save": {
+            "old": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{old}}/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.active",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{old}}/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.active",
+          "is": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{old}}/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Tarun Vohra",
+            "phone": "94310 00208",
+            "email": "heena@mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The only login with this address is closed: expected 201.",
+            "hg": "Is address wala akela login band hai: 201 aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Mona Vohra",
+            "phone": "94310 00209",
+            "email": "HEENA@mail.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "open-again",
+      "hidden": true,
+      "title": {
+        "en": "Opening a login whose address is in use",
+        "hg": "Aisa login kholna jiska address kisi aur ke paas hai"
+      },
+      "seed": {
+        "logins": [
+          {
+            "_id": {
+              "$oid": "66b000000000000000000011"
+            },
+            "phone": "94350 00310",
+            "active": true,
+            "name": "Bhaskar Nath"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Pranab Gogoi",
+            "phone": "94350 00311",
+            "email": "Pranab@Post.example"
+          },
+          "save": {
+            "first": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{first}}/close"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Junali Gogoi",
+            "phone": "94350 00312",
+            "email": "pranab@post.example"
+          },
+          "save": {
+            "second": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{first}}/open"
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "Another open login has this address now: expected 409.",
+            "hg": "Ye address ab ek doosre khule login ka hai: 409 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/logins"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "phone": "94350 00311",
+            "active": false
+          },
+          "say": {
+            "en": "A login that could not be opened should stay closed.",
+            "hg": "Jo login khul nahi saka, use band hi rehna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{second}}/close"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{first}}/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "Pranab@Post.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/{{second}}/open"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "full-and-closed",
+      "hidden": true,
+      "title": {
+        "en": "Many closed, many without an email, and a new start",
+        "hg": "Kai band, kai bina email, aur nayi shuruaat"
+      },
+      "seed": {
+        "logins": [
+          {
+            "_id": {
+              "$oid": "66b000000000000000000021"
+            },
+            "name": "Sohan Panwar",
+            "phone": "98290 00403",
+            "active": true
+          },
+          {
+            "_id": {
+              "$oid": "66b000000000000000000022"
+            },
+            "name": "Rekha Panwar",
+            "phone": "98290 00404",
+            "active": false
+          },
+          {
+            "_id": {
+              "$oid": "66b000000000000000000023"
+            },
+            "name": "Ivan Fernandes",
+            "phone": "98290 00405",
+            "active": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins/66b000000000000000000022/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Ayesha Siddiqui",
+            "phone": "98290 00401",
+            "email": "  Ayesha.S@Post.example "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "  Ayesha.S@Post.example "
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logins",
+          "json": {
+            "name": "Kailash Bishnoi",
+            "phone": "98290 00402",
+            "email": "ayesha.s@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/logins",
+              "json": {
+                "name": "Kailash Bishnoi",
+                "phone": "98290 00500",
+                "email": "Kailash@Post.example"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/logins",
+              "json": {
+                "name": "Kailash Bishnoi",
+                "phone": "98290 00501",
+                "email": "kailash@post.example"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/logins",
+              "json": {
+                "name": "Kailash Bishnoi",
+                "phone": "98290 00502",
+                "email": "KAILASH@post.example"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/logins",
+              "json": {
+                "name": "Kailash Bishnoi",
+                "phone": "98290 00503",
+                "email": " kailash@Post.example"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek email, ek khula login",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kin logins ka address ek nahi ho sakta? Ek sentence me bolo, aur dekho ki sentence kin logins ki baat hi nahi karta.",
+        "Parent jo dekhte hain aur database jise compare karta hai, wo ek hi field hona zaroori nahi. Ek doosra field save karo jisme ek address ke do roop ek jaise dikhein.",
+        "Unique index ko bataya ja sakta hai ki wo sirf un documents ko rakhe jo ek condition me fit hain. Aur har us write ko socho jo document ko iske andar la sakta hai: naya login ek hai, aur ek aur bhi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

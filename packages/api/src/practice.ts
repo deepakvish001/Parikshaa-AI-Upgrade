@@ -1447,7 +1447,7 @@ export class PracticeService {
     if (isWebQuestion(question)) {
       // A page runs in the learner's browser. A server or a program does not: its shown checks, or requests of the learner's own, are done on the judge.
       const runs = webSetupOf(question)?.runs;
-      if (runs === undefined) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
+      if (runs === undefined || runs === "next") throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
       source = { ...answer, source: webSource(question, answer.source) };
       if (input !== undefined) ask = ownAsk(input, runs);
     }
