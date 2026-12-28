@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-film-map-pull-and-push",
+  "version": 1,
+  "title": "Pull and push on the film map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "maps-in-two-dimensions",
+      "neighbours",
+      "gradients"
+    ],
+    "patterns": [
+      "bisection",
+      "pairwise-distances",
+      "gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is one gradient of t-SNE (van der Maaten and Hinton), with the width of each point set by its perplexity.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d` and `perplexity`. Then come `n` lines of `X` and `n` lines of `Y`.",
+  "output_format": "For every case: a line with the loss, then for each film a line with its width and the two numbers of its row of `G`. All with 6 decimals; a difference up to `0.000001` is accepted. If an input array was changed, the program prints `input changed`.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `3 ≤ n ≤ 300`\n- `the sum of n over all cases ≤ 300`\n- `1 ≤ d ≤ 10`\n- `1.2 ≤ perplexity ≤ n - 1.2`\n- `-1000 ≤ X[i][j], Y[i][j] ≤ 1000, at most 3 decimals`\n- `every film has fewer than perplexity - 0.1 films tied as its nearest, so the width always exists`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 300,
+      "note": "the sum over all cases is at most 300"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "perplexity",
+      "type": "float",
+      "min": 1,
+      "max": 299
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least 3 films.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-two-log-bases.py"
+      },
+      "expect": "WA",
+      "why": "Measures the entropy with ln but compares it with the base 2 logarithm of the perplexity, so every width is too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-side-of-the-pair.py"
+      },
+      "expect": "WA",
+      "why": "Uses p of j given i divided by n and does not average it with p of i given j, so the pull is not the same from both ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-weight-in-the-force.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the factor w out of the gradient, so films far apart on the map are pushed much too hard."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-map-rows-add-to-one.py"
+      },
+      "expect": "WA",
+      "why": "Divides w by the sum of its own row and not by the sum over all pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-shift-before-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponentials of the raw distances; for a film far from all others they are all 0 and the division gives no number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1.5\n0\n1\n3\n0 0\n1 0\n0 2\n",
+          "expected": "0.095116\n1.485360 0.003774 0.109801\n0.909593 0.043234 -0.094017\n1.174280 -0.047009 -0.015784\n",
+          "explanation": "Film 3 is far away, so it needs the widest view to have 1.5 neighbours. The first line is the loss."
+        },
+        {
+          "input": "1\n4 2 2.5\n0 0\n1 0\n0 2\n5 5\n0 0\n0 0\n3 0\n0 -1\n",
+          "expected": "0.670705\n3.696303 -0.110009 -0.169363\n3.325992 -0.103397 -0.125285\n2.905706 0.283866 0.023487\n2.205099 -0.070460 0.271161\n",
+          "explanation": "Films 1 and 2 lie on the same spot of the map, so between them there is no direction and no force."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1.8\n0\n2\n5\n1 1\n1 1\n1 1\n",
+          "note": "three films on a line, all on one spot of the map"
+        },
+        {
+          "input": "1\n3 2 1.2\n0 0\n3 0\n0 4\n0 1\n1 0\n2 2\n",
+          "note": "three films in a plane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2.8\n-1000\n1000\n-990\n0\n-1000 -1000\n1000 1000\n0 0\n1000 -1000\n",
+          "note": "the largest distances in the data and on the map"
+        },
+        {
+          "input": "1\n4 1 1.2\n0.001\n0.002\n0.004\n0.008\n0 0\n0.001 0\n0 0.001\n5 5\n",
+          "note": "the smallest perplexity, films very close together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 2.5\n0 0\n1 0\n0 2\n3 1\n900 900\n0 0\n1 1\n2 0\n0 2\n3 3\n",
+          "note": "one film very far from the rest: its exponentials vanish"
+        },
+        {
+          "input": "1\n5 1 2.2\n4\n4\n6\n9\n1\n0 0\n1 0\n2 0\n3 0\n4 0\n",
+          "note": "two films with the same numbers"
+        },
+        {
+          "input": "1\n5 1 2.7\n0\n1\n-1\n4\n-6\n0.5 0.5\n-0.5 0.5\n0.5 -0.5\n-0.5 -0.5\n0 0\n",
+          "note": "two tied nearest films, so the perplexity must be above 2"
+        },
+        {
+          "input": "1\n4 1 2.4\n0\n1\n3\n7\n0 0\n500 0\n0 500\n-500 -500\n",
+          "note": "far apart on the map: tiny weights, strong mismatch"
+        },
+        {
+          "input": "1\n6 1 1.9\n0\n1\n2.5\n50\n51.2\n53\n0 0\n2 0\n4 0\n1 0\n3 0\n5 0\n",
+          "note": "two separate groups in the data that are mixed on the map"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          3,
+          "plain"
+        ],
+        [
+          12,
+          20,
+          9,
+          4,
+          "groups"
+        ],
+        [
+          13,
+          20,
+          8,
+          2,
+          "outlier"
+        ],
+        [
+          14,
+          20,
+          8,
+          3,
+          "stacked"
+        ],
+        [
+          15,
+          20,
+          9,
+          3,
+          "wide"
+        ],
+        [
+          16,
+          20,
+          12,
+          5,
+          "groups"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          10,
+          "plain"
+        ],
+        [
+          22,
+          1,
+          300,
+          6,
+          "groups"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          8,
+          "outlier"
+        ],
+        [
+          32,
+          2,
+          150,
+          5,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work with $\\beta = 1 / (2\\sigma^2)$. When it is 0 all other films count the same; when it is huge only the nearest one counts. In between the perplexity only falls.",
+    "Search between a value that is too small and one that is too large, halving the gap. While no value is too large yet, keep doubling. You can do this for all rows at once with arrays of lower and upper ends.",
+    "For a film far from all others every exponential becomes 0 and the division fails. Subtracting the smallest distance of the row from the whole row changes no $p_{j|i}$, because the common factor cancels."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * (d + rounds))",
+      "space": "O(n^2)",
+      "summary": "Treat one film at a time: search its width on a log scale with plain sums, then write the tables and the gradient as double loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 * (d + rounds))",
+      "space": "O(n^2)",
+      "summary": "Shift each row of squared distances by its minimum, bisect all widths at once on arrays, and get the gradient from the row sums of one weight table and one matrix product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of eight films with arrows at one film: every other film pulls it or pushes it, and a thick dot marks the film. Bars compare the share each film has in the data with its share on the map. The slider changes the perplexity.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"perp","kind":"slider","label":{"en":"Perplexity","hi-Latn":"Perplexity"},"values":["1.5","2.5","4","5.5"],"start":1}],"marks":[{"type":"dots","points":[[-2.2,1.5],[1.6,1.9],[-1.5,-1.6],[-0.4,0.5],[2.3,-0.4],[-2.6,-0.3],[1,-1.9],[0.7,0.3]],"tone":"mute","labels":["F1","F2","F3","F4","F5","F6","F7","F8"]},{"type":"dots","points":[[-2.2,1.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[-2.2,1.5,-0.9978,1.627]],"tone":"good"},{"type":"arrows","pairs":[[-2.2,1.5,-2.577,1.71],[-2.2,1.5,-2.247,1.52],[-2.2,1.5,-2.068,2.095],[-2.2,1.5,-2.239,1.542],[-2.2,1.5,-2.358,1.565]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.2,1.5,-1.492,2.582]],"tone":"main"},{"type":"dots","points":[[-1.5,-1.6]],"tone":"main","big":true},{"type":"arrows","pairs":[[-1.5,-1.6,-0.7706,-0.2075]],"tone":"good"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.585,-1.627],[-1.5,-1.6,-1.037,-2.147],[-1.5,-1.6,-1.797,-1.564],[-1.5,-1.6,-1.658,-1.736]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.5,-1.6,-0.8416,-0.9051]],"tone":"main"},{"type":"dots","points":[[2.3,-0.4]],"tone":"main","big":true},{"type":"arrows","pairs":[[2.3,-0.4,1.845,-0.3907]],"tone":"good"},{"type":"arrows","pairs":[[2.3,-0.4,2.347,-0.4197],[2.3,-0.4,2.397,-0.7202],[2.3,-0.4,2.385,-0.373],[2.3,-0.4,2.509,-0.4695],[2.3,-0.4,2.53,-0.1344],[2.3,-0.4,2.924,-0.6731]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.3,-0.4,3.137,-0.7807]],"tone":"main"},{"type":"dots","points":[[-2.6,-0.3]],"tone":"main","big":true},{"type":"arrows","pairs":[[-2.6,-0.3,-2.145,-0.3093],[-2.6,-0.3,-2.031,-0.553],[-2.6,-0.3,-2.514,-0.2844]],"tone":"good"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.732,-0.895],[-2.6,-0.3,-2.649,-0.3255],[-2.6,-0.3,-3.063,0.247],[-2.6,-0.3,-2.935,-0.4219]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.6,-0.3,-2.469,-0.7422]],"tone":"main"},{"type":"dots","points":[[0.7,0.3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.7,0.3,0.614,0.2844],[0.7,0.3,0.9064,-1.213]],"tone":"good"},{"type":"arrows","pairs":[[0.7,0.3,0.8576,0.2348],[0.7,0.3,0.3984,-0.2362],[0.7,0.3,0.8576,0.4362],[0.7,0.3,2.09,0.04731],[0.7,0.3,0.07577,0.5731]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.7,0.3,1.6,-1.674]],"tone":"main"},{"type":"arrows","pairs":[[-2.2,1.5,-1.39,1.585],[-2.2,1.5,-2.149,1.276]],"tone":"good"},{"type":"arrows","pairs":[[-2.2,1.5,-2.383,1.601],[-2.2,1.5,-2.247,1.52],[-2.2,1.5,-2.068,2.095],[-2.2,1.5,-2.239,1.542],[-2.2,1.5,-2.358,1.565]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.2,1.5,-1.634,2.184]],"tone":"main"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.551,-1.376],[-1.5,-1.6,-1.395,-1.481],[-1.5,-1.6,-1.005,-0.6545]],"tone":"good"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.585,-1.627],[-1.5,-1.6,-1.037,-2.147],[-1.5,-1.6,-1.796,-1.564],[-1.5,-1.6,-1.657,-1.736]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.5,-1.6,-1.026,-0.986]],"tone":"main"},{"type":"arrows","pairs":[[2.3,-0.4,2.012,-0.3941],[2.3,-0.4,2.239,-0.4708]],"tone":"good"},{"type":"arrows","pairs":[[2.3,-0.4,2.347,-0.4197],[2.3,-0.4,2.397,-0.7202],[2.3,-0.4,2.385,-0.373],[2.3,-0.4,2.508,-0.4694],[2.3,-0.4,2.741,-0.5931]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.3,-0.4,2.83,-1.04]],"tone":"main"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.312,-0.3059],[-2.6,-0.3,-2.067,-0.537],[-2.6,-0.3,-2.083,-0.2061]],"tone":"good"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.732,-0.895],[-2.6,-0.3,-2.649,-0.3255],[-2.6,-0.3,-3.063,0.2469],[-2.6,-0.3,-2.935,-0.4218]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.6,-0.3,-2.241,-0.6443]],"tone":"main"},{"type":"arrows","pairs":[[0.7,0.3,0.1833,0.2061],[0.7,0.3,0.7972,-0.413]],"tone":"good"},{"type":"arrows","pairs":[[0.7,0.3,0.8576,0.2348],[0.7,0.3,0.3985,-0.2359],[0.7,0.3,0.8573,0.4358],[0.7,0.3,2.069,0.05108],[0.7,0.3,0.2586,0.4931]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.7,0.3,1.222,-1.028]],"tone":"main"},{"type":"arrows","pairs":[[-2.2,1.5,-1.749,1.547],[-2.2,1.5,-2.13,1.188]],"tone":"good"},{"type":"arrows","pairs":[[-2.2,1.5,-2.071,2.079],[-2.2,1.5,-2.332,1.554]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.2,1.5,-1.74,1.909]],"tone":"main"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.57,-1.288],[-1.5,-1.6,-1.327,-1.405],[-1.5,-1.6,-1.231,-1.086]],"tone":"good"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.562,-1.619],[-1.5,-1.6,-1.069,-2.109],[-1.5,-1.6,-1.71,-1.575],[-1.5,-1.6,-1.614,-1.698]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.5,-1.6,-1.083,-1.181]],"tone":"main"},{"type":"arrows","pairs":[[2.3,-0.4,1.998,-0.3938],[2.3,-0.4,2.196,-0.5195]],"tone":"good"},{"type":"arrows","pairs":[[2.3,-0.4,2.394,-0.7079],[2.3,-0.4,2.362,-0.3806],[2.3,-0.4,2.446,-0.4488],[2.3,-0.4,2.385,-0.437]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.3,-0.4,2.319,-0.9041]],"tone":"main"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.298,-0.3062],[-2.6,-0.3,-2.26,-0.4509],[-2.6,-0.3,-2.213,-0.2296]],"tone":"good"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.729,-0.8787],[-2.6,-0.3,-3.031,0.2091],[-2.6,-0.3,-2.88,-0.4019]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.6,-0.3,-2.45,-0.579]],"tone":"main"},{"type":"arrows","pairs":[[0.7,0.3,0.3126,0.2296],[0.7,0.3,0.7508,-0.07288]],"tone":"good"},{"type":"arrows","pairs":[[0.7,0.3,0.8315,0.2456],[0.7,0.3,0.4258,-0.1874],[0.7,0.3,0.8136,0.3981],[0.7,0.3,1.914,0.07933],[0.7,0.3,0.6154,0.337]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.7,0.3,1.463,-0.7707]],"tone":"main"},{"type":"arrows","pairs":[[-2.2,1.5,-1.885,1.533],[-2.2,1.5,-2.144,1.253]],"tone":"good"},{"type":"arrows","pairs":[[-2.2,1.5,-2.087,2.01],[-2.2,1.5,-2.279,1.533]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.2,1.5,-1.797,1.828]],"tone":"main"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.556,-1.353],[-1.5,-1.6,-1.349,-1.429],[-1.5,-1.6,-1.356,-1.325]],"tone":"good"},{"type":"arrows","pairs":[[-1.5,-1.6,-1.139,-2.027],[-1.5,-1.6,-1.598,-1.588],[-1.5,-1.6,-1.543,-1.637]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-1.5,-1.6,-1.045,-1.361]],"tone":"main"},{"type":"arrows","pairs":[[2.3,-0.4,2.061,-0.3951],[2.3,-0.4,2.265,-0.4402]],"tone":"good"},{"type":"arrows","pairs":[[2.3,-0.4,2.375,-0.6466],[2.3,-0.4,2.368,-0.4227],[2.3,-0.4,2.413,-0.4492]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.3,-0.4,2.294,-0.7558]],"tone":"main"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.361,-0.3049],[-2.6,-0.3,-2.351,-0.4107],[-2.6,-0.3,-2.325,-0.2499]],"tone":"good"},{"type":"arrows","pairs":[[-2.6,-0.3,-2.713,-0.8098],[-2.6,-0.3,-2.961,0.1269],[-2.6,-0.3,-2.799,-0.3724]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[-2.6,-0.3,-2.514,-0.5231]],"tone":"main"},{"type":"arrows","pairs":[[0.7,0.3,0.4246,0.2499],[0.7,0.3,0.7252,0.115]],"tone":"good"},{"type":"arrows","pairs":[[0.7,0.3,0.7794,0.2671],[0.7,0.3,0.4763,-0.09761],[0.7,0.3,0.7428,0.3369],[0.7,0.3,1.768,0.1059],[0.7,0.3,0.5875,0.3492]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0.7,0.3,1.303,-0.4736]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"F1 has width 0.98. F2 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F1 ki width 0.98 hai. F2 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,1,2,3,4],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[11.14,0.8546,1.022,1.201,0.2568,2.544,2.701e-14,0.5363,1.425e-14,3.03,4.238e-10,0.5847,3.776e-10,1.229],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.98","tone":"second"},{"label":"Total force","value":"0.108","tone":"main"}]},{"caption":{"en":"F3 has width 0.74. F4 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F3 ki width 0.74 hai. F4 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,5,6,7,8],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[1.022,1.201,0.5943,0.5832,11.16,2.014,3.267e-12,0.7898,4.334e-12,3.418,0.000002539,1.816,1.696e-7,1.411],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.74","tone":"second"},{"label":"Total force","value":"0.080","tone":"main"}]},{"caption":{"en":"F5 has width 0.24. F6 pulls it most (solid), F8 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F5 ki width 0.24 hai. F6 sabse zyada kheenchti hai (seedha), F8 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,9,10,11,12],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[2.701e-14,0.5363,1.159e-13,1.966,3.267e-12,0.7898,0.000009921,1.465,5.373,0.5329,0.8767,2.699,1.143e-7,3.292],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.24","tone":"second"},{"label":"Total force","value":"0.077","tone":"main"}]},{"caption":{"en":"F6 has width 0.30. F7 pulls it most (solid), F3 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F6 ki width 0.30 hai. F7 sabse zyada kheenchti hai (seedha), F3 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,13,14,15,16],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F7 data","F7 map","F8 data","F8 map"],"values":[1.425e-14,3.03,7.684e-13,0.5678,4.334e-12,3.418,0.000001689,2.057,5.373,0.5329,6.25,0.807,1.753,1.088],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.30","tone":"second"},{"label":"Total force","value":"0.038","tone":"main"}]},{"caption":{"en":"F8 has width 0.39. F7 pulls it most (solid), F4 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F8 ki width 0.39 hai. F7 sabse zyada kheenchti hai (seedha), F4 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,17,18,19,20],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map"],"values":[3.776e-10,1.229,3.78e-8,3.051,1.696e-7,1.411,0.002803,5.925,1.143e-7,3.292,1.753,1.088,10.75,2.248],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.39","tone":"second"},{"label":"Total force","value":"0.181","tone":"main"}]}]},{"frames":[{"caption":{"en":"F1 has width 1.56. F2 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F1 ki width 1.56 hai. F2 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,1,21,22,23],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[7.778,0.8546,2.872,1.201,1.437,2.544,0.000008154,0.5363,0.000006328,3.03,0.0003752,0.5847,0.0003586,1.229],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"1.56","tone":"second"},{"label":"Total force","value":"0.074","tone":"main"}]},{"caption":{"en":"F3 has width 1.12. F4 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F3 ki width 1.12 hai. F4 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,5,24,25,26],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[2.872,1.201,2.198,0.5832,8.224,2.014,0.00001796,0.7898,0.00002031,3.418,0.006733,1.816,0.003448,1.411],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"1.12","tone":"second"},{"label":"Total force","value":"0.065","tone":"main"}]},{"caption":{"en":"F5 has width 0.89. F6 pulls it most (solid), F8 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F5 ki width 0.89 hai. F6 sabse zyada kheenchti hai (seedha), F8 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,9,27,28,29],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.000008154,0.5363,0.000004902,1.966,0.00001796,0.7898,0.003866,1.465,3.594,0.5329,3.184,2.699,0.9639,3.292],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.89","tone":"second"},{"label":"Total force","value":"0.069","tone":"main"}]},{"caption":{"en":"F6 has width 0.79. F7 pulls it most (solid), F3 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F6 ki width 0.79 hai. F7 sabse zyada kheenchti hai (seedha), F3 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,13,30,31,32],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.000006328,3.03,0.00001109,0.5678,0.00002031,3.418,0.001513,2.057,3.594,0.5329,5.905,0.807,5.084,1.088],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"0.79","tone":"second"},{"label":"Total force","value":"0.041","tone":"main"}]},{"caption":{"en":"F8 has width 1.17. F7 pulls it most (solid), F4 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F8 ki width 1.17 hai. F7 sabse zyada kheenchti hai (seedha), F4 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,17,33,34,35],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map"],"values":[0.0003586,1.229,0.001184,3.051,0.003448,1.411,0.09127,5.925,0.9639,3.292,5.084,1.088,6.252,2.248],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"1.17","tone":"second"},{"label":"Total force","value":"0.119","tone":"main"}]}]},{"frames":[{"caption":{"en":"F1 has width 3.01. F2 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F1 ki width 3.01 hai. F2 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,1,36,37,38],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[4.71,0.8546,3.527,1.201,2.584,2.544,0.08435,0.5363,0.08302,3.03,0.2037,0.5847,0.2037,1.229],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"3.01","tone":"second"},{"label":"Total force","value":"0.051","tone":"main"}]},{"caption":{"en":"F3 has width 1.94. F4 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F3 ki width 1.94 hai. F4 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,5,39,40,41],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[3.527,1.201,3.238,0.5832,5.387,2.014,0.2205,0.7898,0.2367,3.418,0.5307,1.816,0.3944,1.411],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"1.94","tone":"second"},{"label":"Total force","value":"0.049","tone":"main"}]},{"caption":{"en":"F5 has width 2.51. F6 pulls it most (solid), F2 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F5 ki width 2.51 hai. F6 sabse zyada kheenchti hai (seedha), F2 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,9,42,43,44],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.08435,0.5363,0.07552,1.966,0.2205,0.7898,0.4378,1.465,3.75,0.5329,3.519,2.699,2.846,3.292],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"2.51","tone":"second"},{"label":"Total force","value":"0.042","tone":"main"}]},{"caption":{"en":"F6 has width 2.63. F8 pulls it most (solid), F3 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F6 ki width 2.63 hai. F8 sabse zyada kheenchti hai (seedha), F3 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,13,45,46,47],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.08302,3.03,0.1045,0.5678,0.2367,3.418,0.3374,2.057,3.75,0.5329,4.054,0.807,4.084,1.088],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"2.63","tone":"second"},{"label":"Total force","value":"0.026","tone":"main"}]},{"caption":{"en":"F8 has width 2.08. F6 pulls it most (solid), F4 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F8 ki width 2.08 hai. F6 sabse zyada kheenchti hai (seedha), F4 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,17,48,49,50],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map"],"values":[0.2037,1.229,0.2774,3.051,0.3944,1.411,0.7534,5.925,2.846,3.292,4.084,1.088,4.342,2.248],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"2.08","tone":"second"},{"label":"Total force","value":"0.110","tone":"main"}]}]},{"frames":[{"caption":{"en":"F1 has width 4.14. F2 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F1 ki width 4.14 hai. F2 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,1,51,52,53],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[3.548,0.8546,3.043,1.201,2.57,2.544,0.4423,0.5363,0.4339,3.03,0.616,0.5847,0.6096,1.229],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"4.14","tone":"second"},{"label":"Total force","value":"0.043","tone":"main"}]},{"caption":{"en":"F3 has width 2.72. F4 pulls it most (solid), F6 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F3 ki width 2.72 hai. F4 sabse zyada kheenchti hai (seedha), F6 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,5,54,55,56],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[3.043,1.201,2.908,0.5832,3.82,2.014,0.7465,0.7898,0.7505,3.418,1.216,1.816,1.028,1.411],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"2.72","tone":"second"},{"label":"Total force","value":"0.043","tone":"main"}]},{"caption":{"en":"F5 has width 3.70. F6 pulls it most (solid), F2 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F5 ki width 3.70 hai. F6 sabse zyada kheenchti hai (seedha), F2 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,9,57,58,59],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F6 data","F6 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.4423,0.5363,0.452,1.966,0.7465,0.7898,0.9864,1.465,3.079,0.5329,2.974,2.699,2.698,3.292],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"3.70","tone":"second"},{"label":"Total force","value":"0.030","tone":"main"}]},{"caption":{"en":"F6 has width 3.81. F8 pulls it most (solid), F3 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F6 ki width 3.81 hai. F8 sabse zyada kheenchti hai (seedha), F3 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,13,60,61,62],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F7 data","F7 map","F8 data","F8 map"],"values":[0.4339,3.03,0.5183,0.5678,0.7505,3.418,0.8353,2.057,3.079,0.5329,3.189,0.807,3.219,1.088],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"3.81","tone":"second"},{"label":"Total force","value":"0.020","tone":"main"}]},{"caption":{"en":"F8 has width 3.03. F6 pulls it most (solid), F4 pushes it most (dashed). Arrows are 12 times longer.","hi-Latn":"F8 ki width 3.03 hai. F6 sabse zyada kheenchti hai (seedha), F4 sabse zyada dhakelti hai (dashed). Arrows 12 guna lambe hain."},"panels":[{"type":"plot","x":[-4,4],"y":[-3,3],"marks":[0,17,63,64,65],"xLabel":"map x","yLabel":"map y","equal":true},{"type":"bars","names":["F1 data","F1 map","F2 data","F2 map","F3 data","F3 map","F4 data","F4 map","F5 data","F5 map","F6 data","F6 map","F7 data","F7 map"],"values":[0.6096,1.229,0.7883,3.051,1.028,1.411,1.375,5.925,2.698,3.292,3.219,1.088,3.287,2.248],"range":[0,13],"tones":["second","third","second","third","second","third","second","third","second","third","second","third","second","third"],"title":{"en":"Share of each pair, in percent","hi-Latn":"Har jodi ka hissa, percent mein"}}],"readouts":[{"label":"Width","value":"3.03","tone":"second"},{"label":"Total force","value":"0.082","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does perplexity fix in t-SNE, and how is it met?",
+    "back": "How many real neighbours each point has. Every point gets its own width: bisect until 2 to the power of the entropy of its row equals the perplexity. Dense places get small widths, lonely points large ones."
+  },
+  "related": [
+    "ml-jetty-map-from-distances",
+    "ml-daily-batches-main-direction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film ke naksha par kheench aur dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `perplexity` se shuru hota hai. Phir `X` ki `n` lines aur `Y` ki `n` lines aati hain.",
+      "output_format": "Har case ke liye: ek line mein loss, phir har film ke liye ek line, jisme uski width aur `G` ki uski row ke do numbers hain. Sab 6 decimals ke saath; `0.000001` tak ka farq chalega. Agar koi input array badla, to program `input changed` print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `3 ≤ n ≤ 300`\n- `the sum of n over all cases ≤ 300`\n- `1 ≤ d ≤ 10`\n- `1.2 ≤ perplexity ≤ n - 1.2`\n- `-1000 ≤ X[i][j], Y[i][j] ≤ 1000, at most 3 decimals`\n- `every film has fewer than perplexity - 0.1 films tied as its nearest, so the width always exists`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 3 films hamesha hoti hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "$\\beta = 1 / (2\\sigma^2)$ ke saath kaam karo. Ye 0 ho to baaki sab films barabar ginti hain; bahut bada ho to sirf sabse paas wali. Beech mein perplexity sirf girti hai.",
+        "Ek bahut chhoti aur ek bahut badi value ke beech dhoondho, har baar gap aadha karo. Jab tak koi value badi nahi mili, double karte jao. Neeche aur upar ke siron ke arrays rakh kar ye saari rows ke liye ek saath ho jaata hai.",
+        "Jo film sabse door hai, uske saare exponentials 0 ho jaate hain aur division toot jaata hai. Row ki sabse chhoti distance poori row se ghata do: koi $p_{j|i}$ nahi badalta, kyunki common factor kat jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek film lo: seedhe sums se uski width log scale par dhoondho, phir tables aur gradient ko double loops se likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Squared distances ki har row se uska minimum ghatao, saari widths ko arrays par ek saath bisect karo, aur gradient ek weight table ke row sums aur ek matrix product se nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Film 3 door hai, isliye 1.5 padosi paane ke liye use sabse chaudi width chahiye. Pehli line loss hai."
+            },
+            {
+              "explanation": "Film 1 aur 2 naksha par ek hi jagah hain, isliye unke beech na koi direction hai na koi zor."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath films ka naksha, jisme ek film par arrows hain: har doosri film use kheenchti ya dhakelti hai, aur bada dot us film ko dikhata hai. Bars har film ka data wala hissa aur naksha wala hissa dikhate hain. Slider perplexity badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "t-SNE mein perplexity kya tay karti hai, aur use kaise paate hain?",
+        "back": "Har point ke asli padosi kitne hain. Har point ko apni width milti hai: tab tak bisect karo jab tak 2 ki power (row ki entropy) perplexity ke barabar na ho. Ghani jagah chhoti width, akele point ko badi."
+      }
+    }
+  }
+}
