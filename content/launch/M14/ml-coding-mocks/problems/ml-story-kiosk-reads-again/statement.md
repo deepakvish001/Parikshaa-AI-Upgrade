@@ -11,4 +11,4 @@ The model has `L` equal layers. A word is a row of `d` numbers. There are `h` he
 
 **Write `kiosk_bill(L, d, h, g, f, v, size, p, T)`.** Return five things: all multiplications with memory, all multiplications without memory, the bytes of the memory at the end (each kept number takes `size` bytes), the name of the largest part with memory, and the name of the largest part without. If parts are equal, take the one that comes first in the list above.
 
-"The answers must be exact whole numbers, and some are far above $10^{20}$."
+"The answers must be exact whole numbers, and some are far above $10^{20}$. A 64-bit whole number, as NumPy uses it, ends near $9 \cdot 10^{18}$ and then goes wrong without a warning. A plain Python `int` has no such end."

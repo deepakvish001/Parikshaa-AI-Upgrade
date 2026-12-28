@@ -11,4 +11,4 @@ Model mein `L` ek jaisi layers hain. Ek word `d` numbers ki row hai. `h` heads h
 
 **`kiosk_bill(L, d, h, g, f, v, size, p, T)` likho.** Paanch cheezein return karo: memory ke saath saari multiplications, bina memory saari multiplications, ant mein memory ke bytes (har rakha hua number `size` bytes leta hai), memory ke saath sabse bade hisse ka naam, aur bina memory sabse bade hisse ka naam. Agar hisse barabar hon, to upar ki list mein jo pehle aata hai wo lo.
 
-"Jawab exact poore numbers hone chahiye, aur kuch $10^{20}$ se bahut upar hain."
+"Jawab exact poore numbers hone chahiye, aur kuch $10^{20}$ se bahut upar hain. NumPy ka 64-bit poora number $9 \cdot 10^{18}$ ke paas khatam ho jaata hai aur phir bina chetavni ke galat ho jaata hai. Seedhe Python `int` ki aisi koi seema nahi."
