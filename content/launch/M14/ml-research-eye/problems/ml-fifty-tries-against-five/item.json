@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fifty-tries-against-five",
+  "version": 1,
+  "title": "Fifty tries against five",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hyperparameter-tuning",
+      "model-comparison"
+    ],
+    "patterns": [
+      "order-statistics",
+      "expected-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is the expected best validation score as a function of the tuning budget.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: the lengths `n` of `ours` and `m` of `base`, then `again`, `top` and `b`; the `n` scores of `ours`; the `m` scores of `base`.",
+  "output_format": "For every case one line: the two averages with 6 decimals, then the two budgets. A difference up to `0.000001`, absolute or relative, is accepted for the averages.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`, and the sum of `n + m` over all cases is at most `4000`\n- `1 ≤ b ≤ top ≤ 2000`, and the sum of `top` over all cases is at most `2000`\n- If `again = 0`, then also `top ≤ n` and `top ≤ m`\n- `0 ≤ score ≤ 100`, at most 2 decimals\n- No gap is so near the limit `0.000001` that rounding could decide",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every side has at least one trial.",
+    "no_answer": "A budget that does not exist is given as 0.",
+    "floating": "The averages are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-puts-trials-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses the power formula even when the b trials must be different, which makes the best look worse than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-trials-in-the-log.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best of the first b trials in the log, which is one lucky or unlucky draw and not the average over all draws."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-both-ends.py"
+      },
+      "expect": "WA",
+      "why": "Compares the two sides at budget 1 and at the full budget only, and misses where, or whether, the order turns in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-by-halving.py"
+      },
+      "expect": "WA",
+      "why": "Halves the range as if the gap could change sign only once, so it misses a lead that comes and goes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 0 2 2\n50.00 60.00 90.00 50.00\n70.00 72.00\n",
+          "expected": "73.333333 72.000000 2 1\n",
+          "explanation": "With one trial ours averages 62.5 against 71, so it is behind at budget 1. The six pairs of ours have the bests 50, 60, 60, 90, 90, 90: average 73.33 against 72, so it is ahead at budget 2."
+        },
+        {
+          "input": "2\n4 2 1 3 2\n50.00 60.00 90.00 50.00\n70.00 72.00\n3 3 0 3 2\n10.00 20.00 40.00\n40.00 10.00 20.00\n",
+          "expected": "70.625000 71.500000 3 1\n33.333333 33.333333 0 0\n",
+          "explanation": "The same scores, but a trial may come again: the best of two draws is now 70.625 against 71.5, and ours gets ahead only at budget 3. In case 2 both sides have the same trials, so nobody is ever ahead."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1 1\n5.00\n4.00\n",
+          "note": "one trial each"
+        },
+        {
+          "input": "1\n1 1 1 7 4\n3.50\n3.50\n",
+          "note": "one trial each, drawn many times"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 0 2 1\n0.00 100.00\n100.00 100.00\n2 2 0 2 2\n0.00 100.00\n100.00 100.00\n",
+          "note": "scores at both ends"
+        },
+        {
+          "input": "1\n1 6 1 2000 1000\n60.00\n10.00 20.00 30.00 40.00 50.00 61.00\n",
+          "note": "one trial against many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 8 0 8 3\n50.00 50.00 50.00 50.00 80.00 80.00 80.00 80.00\n70.00 70.00 70.00 70.00 70.00 70.00 70.00 90.00\n",
+          "note": "behind, then ahead, then behind again"
+        },
+        {
+          "input": "1\n5 5 0 5 5\n31.00 47.00 12.00 90.00 55.00\n90.00 91.00 3.00 4.00 5.00\n",
+          "note": "the full budget is the plain best"
+        },
+        {
+          "input": "1\n3 3 1 11 11\n10.00 20.00 90.00\n80.00 85.00 90.00\n",
+          "note": "equal bests: the gap fades but ours stays behind"
+        },
+        {
+          "input": "1\n6 4 0 4 3\n70.00 70.00 70.00 80.00 80.00 80.00\n75.00 75.00 75.00 75.00\n",
+          "note": "many equal scores"
+        },
+        {
+          "input": "1\n6 6 0 6 1\n95.00 40.00 41.00 42.00 43.00 44.00\n60.00 60.00 60.00 60.00 60.00 60.00\n",
+          "note": "the log starts with its best trial"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          0,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          1,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          0,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          6,
+          5,
+          2,
+          "same"
+        ],
+        [
+          16,
+          40,
+          7,
+          7,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          2000,
+          0,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          2000,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          90,
+          60,
+          0,
+          "cross"
+        ],
+        [
+          32,
+          20,
+          90,
+          60,
+          1,
+          "cross"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort one side's scores. When is the best of a draw at most the `i`-th smallest score?",
+    "That happens when all `b` draws come from the lowest `i` trials. Write its chance $F_b(i)$ for both ways of drawing. The chance that trial `i` is the best is a difference of two neighbours, $F_b(i) - F_b(i-1)$.",
+    "Huge binomials are not needed: going from budget `b` to `b + 1` multiplies $F_b(i)$ by one simple fraction. Keep the array, step through all budgets and look at every one, because the gap can cross zero several times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^top) draws",
+      "space": "O(top)",
+      "summary": "List every possible draw of every budget, take the best of each and average."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) (log n + top))",
+      "space": "O(n + m)",
+      "summary": "Keep the chance that all draws fall among the lowest i trials, move it from one budget to the next with one multiplication, and read every budget's expected best from its differences."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Recorded trials of two models. As the shared budget grows, two curves show the average best score of each. Bars show how likely each trial of our model is to be the best of the draw.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"draw","kind":"choice","label":{"en":"Draws","hi-Latn":"Draws"},"values":["all different","may repeat"],"start":0}],"marks":[{"type":"dots","points":[[1,66.7]],"tone":"main","big":true},{"type":"dots","points":[[1,71.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2]],"tone":"main"},{"type":"dots","points":[[2,74.2]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73]],"tone":"second","dashed":true},{"type":"dots","points":[[2,73]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34]],"tone":"main"},{"type":"dots","points":[[3,78.34]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75]],"tone":"second","dashed":true},{"type":"dots","points":[[3,73.75]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34],[4,81.15]],"tone":"main"},{"type":"dots","points":[[4,81.15]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75],[4,74.2]],"tone":"second","dashed":true},{"type":"dots","points":[[4,74.2]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34],[4,81.15],[5,83.2]],"tone":"main"},{"type":"dots","points":[[5,83.2]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75],[4,74.2],[5,74.5]],"tone":"second","dashed":true},{"type":"dots","points":[[5,74.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34],[4,81.15],[5,83.2],[6,84.75]],"tone":"main"},{"type":"dots","points":[[6,84.75]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75],[4,74.2],[5,74.5],[6,74.71]],"tone":"second","dashed":true},{"type":"dots","points":[[6,74.71]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34],[4,81.15],[5,83.2],[6,84.75],[7,85.92]],"tone":"main"},{"type":"dots","points":[[7,85.92]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75],[4,74.2],[5,74.5],[6,74.71],[7,74.88]],"tone":"second","dashed":true},{"type":"dots","points":[[7,74.88]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,74.2],[3,78.34],[4,81.15],[5,83.2],[6,84.75],[7,85.92],[8,86.82]],"tone":"main"},{"type":"dots","points":[[8,86.82]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,73],[3,73.75],[4,74.2],[5,74.5],[6,74.71],[7,74.88],[8,75]],"tone":"second","dashed":true},{"type":"dots","points":[[8,75]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45]],"tone":"main"},{"type":"dots","points":[[2,73.45]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81]],"tone":"second","dashed":true},{"type":"dots","points":[[2,72.81]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11]],"tone":"main"},{"type":"dots","points":[[3,77.11]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47]],"tone":"second","dashed":true},{"type":"dots","points":[[3,73.47]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11],[4,79.49]],"tone":"main"},{"type":"dots","points":[[4,79.49]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47],[4,73.86]],"tone":"second","dashed":true},{"type":"dots","points":[[4,73.86]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11],[4,79.49],[5,81.17]],"tone":"main"},{"type":"dots","points":[[5,81.17]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47],[4,73.86],[5,74.11]],"tone":"second","dashed":true},{"type":"dots","points":[[5,74.11]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11],[4,79.49],[5,81.17],[6,82.42]],"tone":"main"},{"type":"dots","points":[[6,82.42]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47],[4,73.86],[5,74.11],[6,74.29]],"tone":"second","dashed":true},{"type":"dots","points":[[6,74.29]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11],[4,79.49],[5,81.17],[6,82.42],[7,83.39]],"tone":"main"},{"type":"dots","points":[[7,83.39]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47],[4,73.86],[5,74.11],[6,74.29],[7,74.43]],"tone":"second","dashed":true},{"type":"dots","points":[[7,74.43]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,66.7],[2,73.45],[3,77.11],[4,79.49],[5,81.17],[6,82.42],[7,83.39],[8,84.14]],"tone":"main"},{"type":"dots","points":[[8,84.14]],"tone":"main","big":true},{"type":"line","points":[[1,71.5],[2,72.81],[3,73.47],[4,73.86],[5,74.11],[6,74.29],[7,74.43],[8,74.53]],"tone":"second","dashed":true},{"type":"dots","points":[[8,74.53]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Budget 1 for both: ours 66.70, baseline 71.50. Ours is behind by 4.80.","hi-Latn":"Dono ka budget 1: ours 66.70, baseline 71.50. Ours 4.80 peeche hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[0,1],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"66.70","tone":"main"},{"label":"Baseline","value":"71.50","tone":"second"},{"label":"Gap","value":"-4.80","tone":"bad"}]},{"caption":{"en":"Budget 2 for both: ours 74.20, baseline 73.00. Ours is ahead by 1.20.","hi-Latn":"Dono ka budget 2: ours 74.20, baseline 73.00. Ours 1.20 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[2,3,4,5],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0.02,0.04,0.07,0.09,0.11,0.13,0.16,0.18,0.2],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"74.20","tone":"main"},{"label":"Baseline","value":"73.00","tone":"second"},{"label":"Gap","value":"+1.20","tone":"good"}]},{"caption":{"en":"Budget 3 for both: ours 78.34, baseline 73.75. Ours is ahead by 4.59.","hi-Latn":"Dono ka budget 3: ours 78.34, baseline 73.75. Ours 4.59 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[6,7,8,9],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0.01,0.03,0.05,0.08,0.13,0.17,0.23,0.3],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"78.34","tone":"main"},{"label":"Baseline","value":"73.75","tone":"second"},{"label":"Gap","value":"+4.59","tone":"good"}]},{"caption":{"en":"Budget 4 for both: ours 81.15, baseline 74.20. Ours is ahead by 6.95.","hi-Latn":"Dono ka budget 4: ours 81.15, baseline 74.20. Ours 6.95 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[10,11,12,13],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0.02,0.05,0.1,0.17,0.27,0.4],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"81.15","tone":"main"},{"label":"Baseline","value":"74.20","tone":"second"},{"label":"Gap","value":"+6.95","tone":"good"}]},{"caption":{"en":"Budget 5 for both: ours 83.20, baseline 74.50. Ours is ahead by 8.70.","hi-Latn":"Dono ka budget 5: ours 83.20, baseline 74.50. Ours 8.70 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[14,15,16,17],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0,0.02,0.06,0.14,0.28,0.5],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"83.20","tone":"main"},{"label":"Baseline","value":"74.50","tone":"second"},{"label":"Gap","value":"+8.70","tone":"good"}]},{"caption":{"en":"Budget 6 for both: ours 84.75, baseline 74.71. Ours is ahead by 10.03.","hi-Latn":"Dono ka budget 6: ours 84.75, baseline 74.71. Ours 10.03 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[18,19,20,21],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0,0,0.03,0.1,0.27,0.6],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"84.75","tone":"main"},{"label":"Baseline","value":"74.71","tone":"second"},{"label":"Gap","value":"+10.03","tone":"good"}]},{"caption":{"en":"Budget 7 for both: ours 85.92, baseline 74.88. Ours is ahead by 11.05.","hi-Latn":"Dono ka budget 7: ours 85.92, baseline 74.88. Ours 11.05 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[22,23,24,25],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0,0,0.01,0.06,0.23,0.7],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"85.92","tone":"main"},{"label":"Baseline","value":"74.88","tone":"second"},{"label":"Gap","value":"+11.05","tone":"good"}]},{"caption":{"en":"Budget 8 for both: ours 86.82, baseline 75.00. Ours is ahead by 11.82.","hi-Latn":"Dono ka budget 8: ours 86.82, baseline 75.00. Ours 11.82 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[26,27,28,29],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0,0,0,0.02,0.18,0.8],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"86.82","tone":"main"},{"label":"Baseline","value":"75.00","tone":"second"},{"label":"Gap","value":"+11.82","tone":"good"}]}]},{"frames":[{"caption":{"en":"Budget 1 for both: ours 66.70, baseline 71.50. Ours is behind by 4.80.","hi-Latn":"Dono ka budget 1: ours 66.70, baseline 71.50. Ours 4.80 peeche hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[0,1],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"66.70","tone":"main"},{"label":"Baseline","value":"71.50","tone":"second"},{"label":"Gap","value":"-4.80","tone":"bad"}]},{"caption":{"en":"Budget 2 for both: ours 73.45, baseline 72.81. Ours is ahead by 0.64.","hi-Latn":"Dono ka budget 2: ours 73.45, baseline 72.81. Ours 0.64 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[30,31,32,33],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0.01,0.03,0.05,0.07,0.09,0.11,0.13,0.15,0.17,0.19],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"73.45","tone":"main"},{"label":"Baseline","value":"72.81","tone":"second"},{"label":"Gap","value":"+0.64","tone":"good"}]},{"caption":{"en":"Budget 3 for both: ours 77.11, baseline 73.47. Ours is ahead by 3.64.","hi-Latn":"Dono ka budget 3: ours 77.11, baseline 73.47. Ours 3.64 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[34,35,36,37],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0.01,0.02,0.04,0.06,0.09,0.13,0.17,0.22,0.27],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"77.11","tone":"main"},{"label":"Baseline","value":"73.47","tone":"second"},{"label":"Gap","value":"+3.64","tone":"good"}]},{"caption":{"en":"Budget 4 for both: ours 79.49, baseline 73.86. Ours is ahead by 5.63.","hi-Latn":"Dono ka budget 4: ours 79.49, baseline 73.86. Ours 5.63 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[38,39,40,41],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0.01,0.02,0.04,0.07,0.11,0.17,0.25,0.34],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"79.49","tone":"main"},{"label":"Baseline","value":"73.86","tone":"second"},{"label":"Gap","value":"+5.63","tone":"good"}]},{"caption":{"en":"Budget 5 for both: ours 81.17, baseline 74.11. Ours is ahead by 7.06.","hi-Latn":"Dono ka budget 5: ours 81.17, baseline 74.11. Ours 7.06 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[42,43,44,45],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0.01,0.02,0.05,0.09,0.16,0.26,0.41],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"81.17","tone":"main"},{"label":"Baseline","value":"74.11","tone":"second"},{"label":"Gap","value":"+7.06","tone":"good"}]},{"caption":{"en":"Budget 6 for both: ours 82.42, baseline 74.29. Ours is ahead by 8.13.","hi-Latn":"Dono ka budget 6: ours 82.42, baseline 74.29. Ours 8.13 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[46,47,48,49],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0.01,0.03,0.07,0.14,0.27,0.47],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"82.42","tone":"main"},{"label":"Baseline","value":"74.29","tone":"second"},{"label":"Gap","value":"+8.13","tone":"good"}]},{"caption":{"en":"Budget 7 for both: ours 83.39, baseline 74.43. Ours is ahead by 8.96.","hi-Latn":"Dono ka budget 7: ours 83.39, baseline 74.43. Ours 8.96 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[50,51,52,53],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0.01,0.02,0.05,0.13,0.27,0.52],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"83.39","tone":"main"},{"label":"Baseline","value":"74.43","tone":"second"},{"label":"Gap","value":"+8.96","tone":"good"}]},{"caption":{"en":"Budget 8 for both: ours 84.14, baseline 74.53. Ours is ahead by 9.61.","hi-Latn":"Dono ka budget 8: ours 84.14, baseline 74.53. Ours 9.61 aage hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[60,90],"marks":[54,55,56,57],"xLabel":"budget b","yLabel":"average best","title":{"en":"Ours round, baseline square","hi-Latn":"Ours gol, baseline chaukor"}},{"type":"bars","names":["48","55","57","61","64","66","70","75","83","88"],"values":[0,0,0,0,0,0.01,0.04,0.11,0.26,0.57],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Chance to be the best, trials of ours","hi-Latn":"Best hone ka chance, ours ke trials"}}],"readouts":[{"label":"Ours","value":"84.14","tone":"main"},{"label":"Baseline","value":"74.53","tone":"second"},{"label":"Gap","value":"+9.61","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "One model got 50 tuning trials, the other 5. How do you compare them fairly from the logs?",
+    "back": "Use the expected best of b trials for both, at the same b. Sort the scores; F(i) is the chance that all b draws are among the lowest i. The differences of F weigh the sorted scores. Look at every b, the order can flip."
+  },
+  "related": [
+    "ml-claimed-wins-over-few-seeds",
+    "ml-five-sentences-about-a-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pachaas koshish banaam paanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `ours` ki length `n` aur `base` ki length `m`, phir `again`, `top` aur `b`; `ours` ke `n` scores; `base` ke `m` scores.",
+      "output_format": "Har case ke liye ek line: dono averages 6 decimals ke saath, phir dono budgets. Averages mein `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`, aur saare cases mein `n + m` ka jod zyada se zyada `4000`\n- `1 ≤ b ≤ top ≤ 2000`, aur saare cases mein `top` ka jod zyada se zyada `2000`\n- Agar `again = 0` hai to `top ≤ n` aur `top ≤ m` bhi\n- `0 ≤ score ≤ 100`, zyada se zyada 2 decimals\n- Koi gap had `0.000001` ke itne paas nahi ki rounding se faisla ho",
+      "statement_rules": {
+        "output_when_empty": "Har taraf kam se kam ek trial hota hai.",
+        "no_answer": "Jo budget nahi hai uske liye 0.",
+        "floating": "Averages 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek taraf ke scores sort karo. Draw ka best `i`-th sabse chhote score se zyada kab nahi hota?",
+        "Tab, jab saare `b` draws sabse neeche ke `i` trials se aate hain. Dono tareekon ke liye iska chance $F_b(i)$ likho. Trial `i` ke best hone ka chance do padosiyon ka farq hai, $F_b(i) - F_b(i-1)$.",
+        "Bade binomials ki zaroorat nahi: budget `b` se `b + 1` par jaane mein $F_b(i)$ ek seedhe fraction se multiply hota hai. Array rakho, saare budgets se guzro aur har ek dekho, kyunki gap kai baar zero paar kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har budget ka har possible draw banao, har ek ka best lo aur average nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ye chance rakho ki saare draws sabse neeche ke i trials mein hain, use ek multiplication se agle budget par le jao, aur uske differences se har budget ka expected best padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek trial par ours ka average 62.5 hai aur base ka 71, isliye budget 1 par peeche hai. Ours ke chhe jodon ke best 50, 60, 60, 90, 90, 90 hain: average 73.33, saamne 72, isliye budget 2 par aage hai."
+            },
+            {
+              "explanation": "Wahi scores, par trial dobara aa sakta hai: do draws ka best ab 70.625 hai, saamne 71.5, aur ours budget 3 par hi aage nikalta hai. Case 2 mein dono taraf wahi trials hain, isliye koi kabhi aage nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do models ke likhe hue trials. Saajha budget badhne par do curves har ek ka average best score dikhate hain. Bars dikhate hain ki hamare model ka har trial draw ka best hone ka kitna chance rakhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek model ko 50 tuning trials mile, doosre ko 5. Logs se barabari ki tulna kaise karein?",
+        "back": "Dono ke liye same b par b trials ka expected best lo. Scores sort karo; F(i) ye chance hai ki saare b draws neeche ke i mein hain. F ke differences sorted scores ke weights hain. Har b dekho, order palat sakta hai."
+      }
+    }
+  }
+}
