@@ -22,6 +22,8 @@ interface Bound {
   /** The ends of a run, where they are given, and whether the end itself is in it. */
   lo?: End | undefined;
   hi?: End | undefined;
+  /** Several runs of one field, any of which will do. */
+  any?: Bound[];
   /** No key can be right: `{$gt: 5, $lt: 2}`. */
   empty?: boolean;
   /** The keys alone cannot settle it: `true` when the document must be read, "key" when the key itself can be asked. */
@@ -46,11 +48,14 @@ export interface Ordered {
 export type Plan =
   | { kind: "all"; backward: boolean; sort: boolean; or: boolean }
   | { kind: "id" }
-  | { kind: "index"; index: Index; backward: boolean; sort: boolean; merge: number; multi: boolean; bounds: (Bound | undefined)[] };
+  | { kind: "or"; sort: boolean; parts: { plan: IndexPlan; filter: Doc; match: Match }[] }
+  | { kind: "index"; index: Index; backward: boolean; sort: boolean; merge: number; multi: boolean; bounds: (Bound | undefined)[]; /** Made of the sides of an `$or`. */ sub?: boolean };
 
 export interface Ask {
   filter: Doc;
   match: Match;
+  /** Reads another filter as this one was read. */
+  matcher?: ((filter: Doc) => Match) | undefined;
   sort?: Doc | undefined;
   natural?: "forward" | "backward" | undefined;
   hint?: Val;
@@ -70,6 +75,8 @@ export function read(coll: Collection, ask: Ask): Ordered {
       return { plan: { kind: "id" }, docs: d && match(d) ? [d] : [] };
     }
   }
+  const either = hinted ? undefined : eachSide(coll, ask);
+  if (either) return either;
   const candidates = hinted ? [use(hinted, ask, true, coll)!] : coll.indexes.flatMap((i) => use(i, ask, false, coll) ?? []);
   if (!candidates.length) return scan(coll, ask, false, true);
   const found: Doc[] = [];
@@ -90,6 +97,54 @@ export function read(coll: Collection, ask: Ask): Ordered {
 }
 
 type IndexPlan = Extract<Plan, { kind: "index" }>;
+
+/** The sides of a filter that is one `$or` and not just an `$in`, in the order the server puts them. */
+function sidesOf(filter: Doc): Doc[] | undefined {
+  const sides = Object.keys(filter).length === 1 ? filter["$or"] : undefined;
+  if (!Array.isArray(sides) || sides.length < 2 || !sides.every(isDoc) || fromOr(sides, "").length) return undefined;
+  const KINDS = ["$and", "$or", "$elemMatch", "$size", "$eq", "$lte", "$lt", "$gt", "$gte", "$regex", "$mod", "$exists", "$in"];
+  const kind = (s: Doc): [number, string] => {
+    const [k = "", v] = Object.entries(s)[0] ?? [];
+    const several = Object.keys(s).length > 1 || (!k.startsWith("$") && isDoc(v) && Object.keys(v).length > 1);
+    const op = several ? "$and" : k.startsWith("$") ? k : isRegex(v) ? "$regex" : isDoc(v) && Object.keys(v)[0]?.startsWith("$") ? Object.keys(v)[0]! : "$eq";
+    const at = KINDS.indexOf(op);
+    return [at < 0 ? KINDS.length : at, several ? "" : k];
+  };
+  return sides.map((s: Doc) => ({ s, k: kind(s) })).sort((a, b) => a.k[0] - b.k[0] || (a.k[1] < b.k[1] ? -1 : a.k[1] > b.k[1] ? 1 : 0)).map((x) => x.s);
+}
+
+/** A filter that is one `$or`: each side is planned by itself, if an index serves every one of them. */
+function eachSide(coll: Collection, ask: Ask): Ordered | undefined {
+  const sides = sidesOf(ask.filter);
+  if (!sides || !ask.matcher) return undefined;
+  // In the order asked for, if each side can be read so; or else in any, and sorted.
+  return planSides(coll, ask, sides) ?? (ask.sort ? planSides(coll, { ...ask, sort: undefined }, sides, ask.sort) : undefined);
+}
+
+function planSides(coll: Collection, ask: Ask, sides: Doc[], sorted?: Doc): Ordered | undefined {
+  const parts: { plan: IndexPlan; filter: Doc; match: Match }[] = [];
+  for (const filter of sides) {
+    const match = ask.matcher!(filter);
+    const plans = coll.indexes.flatMap((i) => use(i, { ...ask, filter, match }, false, coll) ?? []).filter((p) => !p.sort && p.bounds[0]);
+    const works = plans.map((p) => (plans.length > 1 ? count(coll, p, 0, undefined, match).keys : 0));
+    const plan = plans[works.indexOf(Math.min(...works))];
+    if (!plan) return undefined;
+    parts.push({ plan, filter, match });
+  }
+  const { index, backward, multi } = parts[0]!.plan;
+  const lead = Object.keys(index.key)[0]!;
+  if (!multi && parts.every((p) => p.plan.index === index && !p.plan.merge && Object.keys(p.filter).join() === lead && !p.plan.bounds[0]!.more)) {
+    // All of them ask one field: it is one scan of several runs.
+    const any = parts.map((p) => p.plan.bounds[0]!);
+    const bound: Bound = { path: lead, run: false, missing: any.some((b) => b.missing), any, has: (key) => any.some((b) => b.has(key)) };
+    const plan: IndexPlan = { kind: "index", index, backward, sort: Boolean(sorted), merge: 0, multi, bounds: [bound, ...parts[0]!.plan.bounds.slice(1)], sub: true };
+    return { plan, docs: arrange(coll, [...coll.docs.values()].filter((d) => ask.match(d)), plan, sorted ? { ...ask, sort: sorted } : ask) };
+  }
+  const found = new Set<Doc>();
+  for (const p of parts) for (const d of arrange(coll, [...coll.docs.values()].filter((d) => p.match(d)), p.plan, { ...ask, sort: undefined })) found.add(d);
+  const by = ask.sort ?? sorted;
+  return { plan: { kind: "or", sort: Boolean(sorted), parts }, docs: by ? stable([...found], by, ask.collated) : [...found] };
+}
 
 function scan(coll: Collection, ask: Ask, backward: boolean, sorts: boolean): Ordered {
   let docs = [...coll.docs.values()].filter((d) => ask.match(d));
@@ -317,16 +372,16 @@ function jumps(p: IndexPlan, entries: Entry[]): (key: Val[] | undefined, from: n
   const order = (i: number, a: Val, b: Val): number => way[i]! * compare(a, b, p.index.collated?.compare);
   const points = p.bounds.map((b) => (b?.holes ? undefined : b?.points?.flatMap((v) => (Array.isArray(v) ? [v[0], v] : [v])).filter((v) => b.has(v))));
   /** Whether something right still comes after this value. */
-  const comes = (i: number, v: Val): boolean => {
-    const b = p.bounds[i]!;
-    if (points[i]) return points[i].some((x) => order(i, x, v) > 0);
+  const comes = (i: number, v: Val, b: Bound = p.bounds[i]!): boolean => {
+    if (b.any) return b.any.some((x) => comes(i, v, x));
+    if (b.points && !b.holes) return (b === p.bounds[i] ? points[i]! : b.points).some((x) => order(i, x, v) > 0);
     if (b.holes) return true;
     return !b.has(v) && way[i]! * (b.lo && compare(v, b.lo.v) <= 0 ? 1 : b.hi && compare(v, b.hi.v) >= 0 ? -1 : b.lo ? -1 : 1) > 0;
   };
   /** Whether a value is the last right one of its field. */
   const final = (i: number, v: Val): boolean => {
     const b = p.bounds[i];
-    if (!b || b.holes) return false;
+    if (!b || b.holes || b.any) return false;
     if (points[i]) return !comes(i, v);
     const end = way[i]! > 0 ? b.hi : b.lo;
     return end !== undefined && end.in && compare(end.v, v) === 0;
@@ -340,6 +395,7 @@ function jumps(p: IndexPlan, entries: Entry[]): (key: Val[] | undefined, from: n
       const c = order(i, key[i], start);
       return c < 0 || (c === 0 && i + 1 < fields.length && early(key, i + 1));
     }
+    if (b.any) return b.any.every((x) => !x.holes && !x.has(key[i]) && comes(i, key[i], x));
     if (!b.has(key[i])) return comes(i, key[i]);
     const end = way[i]! > 0 ? b.lo : b.hi;
     return end !== undefined && end.in && compare(end.v, key[i]) === 0 && i + 1 < fields.length && early(key, i + 1);
@@ -359,21 +415,27 @@ function jumps(p: IndexPlan, entries: Entry[]): (key: Val[] | undefined, from: n
       return i;
     }
     const next = points[at]?.filter((x) => order(at, x, key[at]) > 0).reduce((m, x) => (order(at, x, m) < 0 ? x : m));
-    const { holes } = p.bounds[at]!;
+    const { holes, any } = p.bounds[at]!;
     for (; i < entries.length; i++) {
       const k = entries[i]!.key;
       if (!alike(k, key, at)) break;
       if (next !== undefined) {
         const c = order(at, k[at], next);
         if (c > 0 || (c === 0 && !(at + 1 < fields.length && early(k, at + 1)))) break;
-      } else if (holes ? order(at, k[at], key[at]) > 0 : !early(k, at)) break;
+      } else if (holes ? order(at, k[at], key[at]) > 0 : any ? p.bounds[at]!.has(k[at]) || !comes(at, k[at]) || any.some((x) => comes(at, key[at], x) && !comes(at, k[at], x)) : !early(k, at)) break;
     }
     return i;
   };
 }
 
-/** How many keys and documents the scan would look at, until it has given `limit` of them. */
-export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): { keys: number; docs: number; single: boolean } {
+interface Looked {
+  keys: number;
+  docs: number;
+  single: boolean;
+}
+
+/** The scan, stopping at each document it finds: how many keys and documents it has looked at by then. */
+function* walk(coll: Collection, p: IndexPlan, match: Match): Generator<Looked & { d: Doc }, Looked> {
   if (p.bounds.some((b) => b?.empty)) return { keys: 0, docs: 0, single: true };
   const entries = entriesOf(coll, p);
   // One run of keys has its end set beforehand; several are walked, with a look at the key after each.
@@ -382,7 +444,6 @@ export function count(coll: Collection, p: IndexPlan, _found: number, limit: num
   const single = !last || (last.b!.run && real.every((x, k) => x.i === k && (k === real.length - 1 || x.b!.points?.length === 1)));
   const askKey = p.bounds.map((b, i) => (b?.more === "key" ? { path: Object.keys(p.index.key)[i]!, i } : undefined)).filter((x) => x !== undefined);
   let keys = 0;
-  let given = 0;
   const seen = new Set<Doc>();
   const land = single || p.merge ? undefined : jumps(p, entries);
   let i = land ? land(undefined, 0) : 0;
@@ -402,9 +463,45 @@ export function count(coll: Collection, p: IndexPlan, _found: number, limit: num
     if (seen.has(e.d)) continue;
     if (askKey.length && !p.multi && !match(e.d)) continue;
     seen.add(e.d);
-    if (match(e.d) && limit !== undefined && !p.sort && ++given >= limit) break;
+    if (match(e.d)) yield { d: e.d, keys, docs: seen.size, single };
   }
   return { keys, docs: seen.size, single };
+}
+
+/** How many keys and documents the scan would look at, until it has given `limit` of them. */
+export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): Looked {
+  const steps = walk(coll, p, match);
+  let given = 0;
+  for (let step = steps.next(); ; step = steps.next()) {
+    if (step.done) return step.value;
+    if (limit !== undefined && !p.sort && ++given >= limit) return step.value;
+  }
+}
+
+/** What the sides of an `$or` would look at together: one after the other, or in step if they are merged into an order. */
+function countSides(coll: Collection, plan: Extract<Plan, { kind: "or" }>, ask: Ask, limit = Infinity): { keys: number; docs: number[]; given: number } {
+  const scans = plan.parts.map((p) => ({ steps: walk(coll, p.plan, p.match), at: undefined as Doc | undefined, keys: 0, docs: 0, over: false }));
+  const pull = (s: (typeof scans)[number]): void => {
+    const { value, done } = s.steps.next();
+    [s.keys, s.docs, s.over, s.at] = [value.keys, value.docs, Boolean(done), "d" in value ? (value.d as Doc) : undefined];
+  };
+  const place = new Map(ask.sort ? stable([...coll.docs.values()].filter((d) => ask.match(d)), ask.sort, ask.collated).map((d, i) => [d, i]) : []);
+  const given = new Set<Doc>();
+  if (ask.sort) for (const s of scans) pull(s);
+  while (given.size < limit) {
+    if (ask.sort) {
+      const next = scans.filter((s) => !s.over).reduce<(typeof scans)[number] | undefined>((m, s) => (!m || place.get(s.at!)! < place.get(m.at!)! ? s : m), undefined);
+      if (!next) break;
+      given.add(next.at!);
+      if (given.size < limit) pull(next);
+    } else {
+      const next = scans.find((s) => !s.over);
+      if (!next) break;
+      pull(next);
+      if (!next.over) given.add(next.at!);
+    }
+  }
+  return { keys: scans.reduce((n, s) => n + s.keys, 0), docs: scans.map((s) => s.docs), given: given.size };
 }
 
 // ---- What a filter asks of each field
@@ -626,7 +723,22 @@ export function explainRead(t: Told): Explained {
       }
     }
     top = { stage: "COLLSCAN", direction: plan.backward ? "backward" : "forward" };
-    if (plan.or) top = { stage: "SUBPLAN", inputStage: top };
+  } else if (plan.kind === "or") {
+    const seen = countSides(coll, plan, plan.sort ? { ...t.ask, sort: undefined } : t.ask, plan.sort ? undefined : upTo);
+    ({ keys } = seen);
+    // A side whose filter the keys cannot settle reads its documents itself.
+    const reads = plan.parts.map((p) => !settled(p.plan, p.filter));
+    const sides = plan.parts.flatMap((p, i) => {
+      const scan: Doc = { stage: "IXSCAN", ...about(p.plan.index, p.plan.backward, p.plan.multi) };
+      return Array.from({ length: p.plan.merge || 1 }, () => (reads[i] ? { stage: "FETCH", inputStage: scan } : scan));
+    });
+    docs = seen.docs.reduce((n, d, i) => n + (reads[i] ? d : 0), 0);
+    top = { stage: t.ask.sort && !plan.sort ? "SORT_MERGE" : "OR", inputStages: sides };
+    if (!reads.every(Boolean)) {
+      docs += seen.given;
+      top = { stage: "FETCH", inputStage: top };
+    }
+    if (plan.sort) top = sort(top);
   } else {
     let one_run: boolean;
     ({ keys, docs, single: one_run } = count(coll, plan, t.found, upTo, t.ask.match));
@@ -670,6 +782,7 @@ export function explainRead(t: Told): Explained {
     let out = inner;
     if (t.skip && !skipped) out = skip(out);
     if (t.limit && !sorted) out = { stage: "LIMIT", limitAmount: t.limit, inputStage: out };
+    if (sidesOf(t.ask.filter) && t.ask.hint === undefined && (plan.kind !== "all" || plan.or)) out = { stage: "SUBPLAN", inputStage: out };
     if (t.count === "command") out = { stage: "COUNT", inputStage: out };
     return { winningPlan: out, keys, docs };
   }
@@ -707,7 +820,7 @@ const about = (i: Index, backward: boolean, multi: boolean): Doc => ({
 });
 
 /** Whether the filter asks only what the keys can answer. */
-const settled = (p: IndexPlan, filter: Doc): boolean => Object.keys(filter).every((k) => k in p.index.key) && p.bounds.every((b) => !b || b.more !== true);
+const settled = (p: IndexPlan, filter: Doc): boolean => p.sub || Object.keys(filter).every((k) => k in p.index.key) && p.bounds.every((b) => !b || b.more !== true);
 
 /** What a stage takes of the documents: the fields by name, or `undefined` for all; and what the server calls the stage. */
 export function needsOf(op: string, spec: Val): { needs: string[] | undefined; stage: "PROJECTION_SIMPLE" | "PROJECTION_DEFAULT" | "" } {

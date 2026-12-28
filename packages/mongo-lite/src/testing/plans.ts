@@ -23,12 +23,19 @@ export async function plans(url: string, seed: number, rounds: number): Promise<
     for (const index of INDEXES) {
       for (const t of tables) await t.createIndex(index);
       for (let i = 0; i < rounds; i++) {
-        const filter: Any = { a: ask(6), ...(m.chance(0.5) ? { b: ask(8) } : {}), ...(m.chance(0.5) ? { c: ask(12) } : {}) };
+        const side = (): Any => ({ a: ask(6), ...(m.chance(0.5) ? { b: ask(8) } : {}), ...(m.chance(0.5) ? { c: ask(12) } : {}) });
+        const either = m.chance(0.25);
+        const filter: Any = either ? { $or: [side(), side()] } : side();
         const way = m.one([1, -1]);
         const options: Any = { ...(m.chance(0.25) ? { limit: 1 + m.int(6) } : {}), ...(m.chance(0.25) ? { sort: { a: way * index["a"]!, b: way * index["b"]!, c: way * index["c"]! } } : {}) };
         const [real, mine] = await Promise.all(tables.map(async (t) => {
+          if (either) {
+            // Which side comes first is the server's own affair: held are the documents, and their order if it is asked for.
+            const all = (await t.find(filter, { ...(options.sort ? { sort: { ...options.sort, _id: 1 }, limit: options.limit ?? 0 } : {}) }).toArray()).map((d) => d._id as number);
+            return JSON.stringify(options.sort ? all : all.sort((x, y) => x - y));
+          }
           const e: Any = await t.find(filter, options).explain("executionStats");
-          const stages = (p: Any): string => (p ? `${p.stage} ${stages(p.inputStage)}` : "");
+          const stages = (p: Any): string => (p ? `${p.stage} ${p.inputStages ? `(${p.inputStages.map(stages).join(", ")})` : stages(p.inputStage)}` : "");
           return JSON.stringify([stages(e.queryPlanner.winningPlan), e.executionStats.totalKeysExamined, e.executionStats.totalDocsExamined, (await t.find(filter, options).toArray()).map((d) => d._id)]);
         }));
         asked++;
