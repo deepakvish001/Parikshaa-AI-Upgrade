@@ -1,0 +1,480 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-rent-register",
+  "version": 1,
+  "title": "The old rent register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "typescript"
+    ],
+    "patterns": [
+      "unknown-vs-any"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rent register, entries, rules, checks and editorial; only the language's own `any` and `unknown` are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "First types",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the entries in `register.ts`. Which of them are numbers only to your eye, and texts to JavaScript?",
+    "With `unknown` in both places the compiler lets you do nothing with an entry before you ask `typeof`. Ask for a number first, then for a text.",
+    "A text counts when it is not empty after `trim` and `Number` of it is not `NaN`. Everything that is neither a number nor a text gives `false`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.ts",
+        "content": {
+          "$file": "start/register.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "promise.ts",
+        "content": {
+          "$file": "start/promise.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "amount.ts",
+        "content": {
+          "$file": "start/amount.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "amount.ts",
+      "content": {
+        "$file": "reference/amount.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "called-a-number",
+      "why": "Writes `entry: number`: no error is left, but types are gone when the page runs, so the text is still glued.",
+      "files": [
+        {
+          "path": "amount.ts",
+          "content": {
+            "$file": "wrong/called-a-number/amount.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-of-everything",
+      "why": "Turns every entry into a number, so `null`, `true` and a text of spaces count as amounts.",
+      "files": [
+        {
+          "path": "amount.ts",
+          "content": {
+            "$file": "wrong/number-of-everything/amount.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-the-start-only",
+      "why": "Uses `parseFloat`, which reads 800 out of a longer text.",
+      "files": [
+        {
+          "path": "amount.ts",
+          "content": {
+            "$file": "wrong/reads-the-start-only/amount.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-stays",
+      "why": "Writes the right tests but keeps `any`, so the compiler checks nothing.",
+      "files": [
+        {
+          "path": "amount.ts",
+          "content": {
+            "$file": "wrong/any-stays/amount.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "text-is-a-number",
+      "hidden": false,
+      "title": {
+        "en": "A rent kept as a text is added, not glued",
+        "hg": "Text me likha kiraya judta hai, chipakta nahi"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rooms td:last-child",
+            "nth": 1
+          },
+          "is": "₹1500"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rooms td:last-child",
+            "nth": 2
+          },
+          "is": "₹950"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "ground-floor",
+      "hidden": false,
+      "title": {
+        "en": "The whole ground floor",
+        "hg": "Poora ground floor"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rooms td:last-child"
+          },
+          "are": [
+            "₹1250",
+            "₹1500",
+            "₹950",
+            "cannot be read"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ground-total",
+      "hidden": false,
+      "title": {
+        "en": "The total of the ground floor",
+        "hg": "Ground floor ka total"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹3700"
+        }
+      ]
+    },
+    {
+      "id": "zero-is-real",
+      "hidden": true,
+      "title": {
+        "en": "A rent of 0 is a real entry",
+        "hg": "0 kiraya bhi asli entry hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Floor"
+          },
+          "value": "first"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rooms td:last-child",
+            "nth": 0
+          },
+          "is": "₹50"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "not-an-amount",
+      "hidden": true,
+      "title": {
+        "en": "What is neither a number nor a text cannot be read",
+        "hg": "Jo na number hai na text, wo padha nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Floor"
+          },
+          "value": "first"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rooms td:last-child"
+          },
+          "are": [
+            "₹50",
+            "cannot be read",
+            "cannot be read",
+            "cannot be read",
+            "₹1150"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹1200"
+        }
+      ]
+    },
+    {
+      "id": "odd-texts",
+      "hidden": true,
+      "title": {
+        "en": "Spaces, a longer text and `NaN`",
+        "hg": "Sirf spaces, lamba text aur `NaN`"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Floor"
+          },
+          "value": "terrace"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rooms td:last-child"
+          },
+          "are": [
+            "cannot be read",
+            "cannot be read",
+            "cannot be read",
+            "₹700"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹700"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Another floor, and back again",
+        "hg": "Doosra floor, aur phir wapas"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Floor"
+          },
+          "value": "terrace"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹700"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Floor"
+          },
+          "value": "ground"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rooms td:last-child"
+          },
+          "are": [
+            "₹1250",
+            "₹1500",
+            "₹950",
+            "cannot be read"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹3700"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "The types are not silenced",
+        "hg": "Types ko chup nahi karaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": ":any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": ", any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in amount.ts: let the types show what is wrong.",
+            "hg": "amount.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "amount.ts",
+          "has": "unknown",
+          "say": {
+            "en": "Both functions take an entry nobody has checked yet: write `unknown` for it.",
+            "hg": "Dono functions ko aisi entry milti hai jise kisi ne jaancha nahi: uske liye `unknown` likho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do `any` and `unknown` differ?",
+    "back": "Both take every value. `any` lets you use it unchecked; `unknown` asks for a test such as `typeof` first. Neither changes the value: types are gone when the page runs."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana kiraya register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`register.ts` ki entries dekho. Kaunsi sirf tumhari aankh ke liye number hain, aur JavaScript ke liye text?",
+        "Dono jagah `unknown` likhne par compiler tumhe entry ke saath kuch nahi karne deta jab tak `typeof` se na poochho. Pehle number poochho, phir text.",
+        "Text tab ginta hai jab `trim` ke baad khaali na ho aur uska `Number` `NaN` na ho. Jo na number hai na text, uske liye `false`."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`any` aur `unknown` me kya fark hai?",
+        "back": "Dono har value lete hain. `any` bina jaanch ke istemal karne deta hai; `unknown` pehle `typeof` jaisa test maangta hai. Value koi nahi badalta: page chalte waqt types hote hi nahi."
+      }
+    }
+  }
+}
