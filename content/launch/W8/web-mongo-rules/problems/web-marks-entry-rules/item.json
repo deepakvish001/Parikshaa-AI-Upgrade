@@ -150,10 +150,66 @@
       "id": "good-entries",
       "hidden": false,
       "title": {
-        "en": "Good entries from both programs",
-        "hg": "Dono programs se sahi entries"
+        "en": "Good entries, and more marks than the paper has",
+        "hg": "Sahi entries, aur paper se zyada marks"
       },
       "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 21,
+            "subject": "Maths",
+            "marks": 53,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "marks"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 21
+          },
+          "count": 0,
+          "say": {
+            "en": "Roll 21 should not be saved.",
+            "hg": "Roll 21 save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 21,
+            "subject": "Maths",
+            "marks": 50,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "50 out of 50 is a good entry.",
+            "hg": "50 me se 50 sahi entry hai."
+          }
+        },
         {
           "do": "request",
           "method": "POST",
@@ -218,76 +274,10 @@
           "expect": "db",
           "in": "marks",
           "find": {},
-          "count": 6,
+          "count": 7,
           "say": {
-            "en": "Three were there and three came: there should be six entries.",
-            "hg": "Teen pehle se thi aur teen aayi: chhe entries honi chahiye."
-          }
-        }
-      ]
-    },
-    {
-      "id": "above-the-paper",
-      "hidden": false,
-      "title": {
-        "en": "The page: more marks than the paper has",
-        "hg": "Page: paper se zyada marks"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/marks",
-          "json": {
-            "roll": 21,
-            "subject": "Maths",
-            "marks": 53,
-            "max": 50
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "expect": "json",
-          "at": "$.field",
-          "is": "marks"
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "expect": "db",
-          "in": "marks",
-          "find": {
-            "roll": 21
-          },
-          "count": 0,
-          "say": {
-            "en": "Roll 21 should not be saved.",
-            "hg": "Roll 21 save nahi hona chahiye."
-          }
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/marks",
-          "json": {
-            "roll": 21,
-            "subject": "Maths",
-            "marks": 50,
-            "max": 50
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201,
-          "say": {
-            "en": "50 out of 50 is a good entry.",
-            "hg": "50 me se 50 sahi entry hai."
+            "en": "Three were there and four came: there should be seven entries.",
+            "hg": "Teen pehle se thi aur chaar aayi: saat entries honi chahiye."
           }
         }
       ]
@@ -667,11 +657,11 @@
       ]
     },
     {
-      "id": "another-error",
+      "id": "after-a-restart",
       "hidden": true,
       "title": {
-        "en": "An error that is not about the rules",
-        "hg": "Aisa error jo rules ka nahi hai"
+        "en": "Another kind of error, and a new start",
+        "hg": "Doosri tarah ka error, aur nayi shuruaat"
       },
       "seed": {
         "marks": [
@@ -686,6 +676,18 @@
             "subject": "Hindi",
             "marks": "absent",
             "max": 50
+          },
+          {
+            "roll": 3,
+            "subject": "Science",
+            "marks": 130,
+            "max": 100
+          },
+          {
+            "roll": 4,
+            "subject": "Maths",
+            "marks": 22,
+            "max": 25
           }
         ]
       },
@@ -742,33 +744,7 @@
         {
           "expect": "status",
           "is": 200
-        }
-      ]
-    },
-    {
-      "id": "after-a-restart",
-      "hidden": true,
-      "title": {
-        "en": "The rules after a new start",
-        "hg": "Nayi shuruaat ke baad rules"
-      },
-      "seed": {
-        "marks": [
-          {
-            "roll": 3,
-            "subject": "Science",
-            "marks": 130,
-            "max": 100
-          },
-          {
-            "roll": 4,
-            "subject": "Maths",
-            "marks": 22,
-            "max": 25
-          }
-        ]
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "method": "POST",
@@ -825,10 +801,10 @@
           "expect": "db",
           "in": "marks",
           "find": {},
-          "count": 4,
+          "count": 6,
           "say": {
-            "en": "Two were there, one of them wrong, and two came: there should be four.",
-            "hg": "Do pehle se thi, unme se ek galat, aur do aayi: chaar honi chahiye."
+            "en": "Four were there, two of them wrong, and two came: there should be six.",
+            "hg": "Chaar pehle se thi, unme se do galat, aur do aayi: chhe honi chahiye."
           }
         }
       ]
