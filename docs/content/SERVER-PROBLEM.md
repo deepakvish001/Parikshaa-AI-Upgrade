@@ -34,7 +34,8 @@ Two whole items, always valid, show every step but `db` (for which see "With a d
 
 **A server listens on `process.env.PORT`**: write that line in the starter and say it in the statement. It has 10 seconds to begin. A request has 5 seconds, a program 10.
 
-The project's folder is the current folder, and the program may write there. There is no internet, and no other server than the learner's own (and the database).
+The project's folder is the current folder, and the program may write there. It may start other Node processes (`fork`, `cluster`) and worker threads: two processes or four threads beside it fit in its
+192 MB, a process of ours counted without Node itself. There is no internet, and no other server than the learner's own (and the database).
 
 ## A check
 

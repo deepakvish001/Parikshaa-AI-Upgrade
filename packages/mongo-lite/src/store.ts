@@ -8,6 +8,8 @@ export interface Index {
   name: string;
   key: Doc;
   unique: boolean;
+  /** It has more than one field. */
+  several: boolean;
   sparse: boolean;
   partial?: Doc | undefined;
   expireAfterSeconds?: number | undefined;
@@ -101,7 +103,11 @@ export class Collection {
   private reserve(doc: Doc, id: string): void {
     const added: [Index, string][] = [];
     for (const index of this.indexes) {
-      if (!index.unique) continue;
+      if (!index.unique) {
+        // Two lists side by side cannot be keys of one index: the document is refused.
+        if (index.several) keysOf(index, doc);
+        continue;
+      }
       for (const values of keysOf(index, doc)) {
         const k = values.map((v) => keyOf(v)).join("|");
         const holder = index.held.get(k);
@@ -187,6 +193,7 @@ export function makeIndex(spec: Doc): Index {
     name: spec["name"],
     key,
     unique: spec["unique"] === true,
+    several: Object.keys(key).length > 1,
     sparse: spec["sparse"] === true,
     partial: spec["partialFilterExpression"],
     expireAfterSeconds: spec["expireAfterSeconds"] === undefined ? undefined : Number(spec["expireAfterSeconds"]),
