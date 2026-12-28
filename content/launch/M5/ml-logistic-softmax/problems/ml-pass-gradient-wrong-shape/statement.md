@@ -1,8 +1,8 @@
-**Find the bug.** A typing institute guesses who will pass the clerk's typing test. Student $i$ has $d$ clues $x_{i1}, \dots, x_{id}$ and a result $y_i$: 1 for pass, 0 for fail. With a base $b$ and weights $w_1, \dots, w_d$ the chance of a pass is
+**Find the bug.** A typing institute guesses who will pass the clerk's typing test. Student $i$ has $d$ clues $x_{i1}, \dots, x_{id}$ and a result $y_i$: 1 for pass, 0 for fail. With a base $b$ and weights $w_1, \dots, w_d$ the student has the score $z_i$, and the chance of a pass is $p_i$:
 
 $$p_i = \frac{1}{1 + e^{-z_i}}, \quad z_i = b + w_1 x_{i1} + \dots + w_d x_{id}$$
 
-The loss is the **mean** over the $n$ students of $-\log$ of the chance given to what really happened, plus a penalty on the weights (never on $b$):
+The loss is the **mean** over the $n$ students of $-\log$ of the chance given to what really happened, plus a penalty of strength $\lambda$ (`lam` in the program) on the weights, never on $b$:
 
 $$J = \frac{1}{n} \sum_{i} \left( \log(1 + e^{z_i}) - y_i z_i \right) + \frac{\lambda}{2} \sum_{j} w_j^2$$
 

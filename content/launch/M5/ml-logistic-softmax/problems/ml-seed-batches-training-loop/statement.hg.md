@@ -1,4 +1,4 @@
-Ek kheti school ne `n` chhote plots boye aur har plot ke `d` clues likhe, jaise gehraai aur paani, aur ye bhi ki beej uga ($y = 1$) ya nahi ($y = 0$). Khet mein rakha chhota computer in clues se ugne ka chance seekhta hai:
+Ek kheti school ne `n` chhote plots boye aur har plot $i$ ke `d` clues $x_{i1}, \dots, x_{id}$ likhe, jaise gehraai aur paani, aur ye bhi ki beej uga ($y_i = 1$) ya nahi ($y_i = 0$). Khet mein rakha chhota computer ek base $b$ aur weights $w_1, \dots, w_d$ seekhta hai. Inse har plot ka score $z_i$ banta hai, aur usse ugne ka chance $p_i$:
 
 $$p_i = \frac{1}{1 + e^{-z_i}}, \quad z_i = b + w_1 x_{i1} + \dots + w_d x_{id}$$
 

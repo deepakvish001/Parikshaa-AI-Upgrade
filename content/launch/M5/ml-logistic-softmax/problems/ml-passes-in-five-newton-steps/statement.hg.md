@@ -2,11 +2,11 @@ Police bharti ka ek ground jaanna chahta hai ki candidate running test pass kare
 
 $$z_i = a_i \cdot v, \quad p_i = \frac{1}{1 + e^{-z_i}}, \quad J(v) = \sum_{i} \left( \log(1 + e^{z_i}) - y_i z_i \right) + \frac{\lambda}{2} \|v\|^2$$
 
-Ye candidates par **sum** hai, aur chhoti penalty $\lambda$ **poore** $v$ par hai, base par bhi.
+Yahan $z_i$ score hai, $p_i$ chance aur $J$ loss. Loss candidates par **sum** hai, aur chhoti penalty $\lambda$ (`lam`) **poore** $v$ par hai, base par bhi: $\|v\|^2$ uske squares ka sum hai.
 
 Neeche ki taraf chhote steps mein hazaaron rounds lagte. Ground ke paas sirf `steps` rounds ka time hai, isliye har round ye bhi dekhta hai ki loss kitna **mudta** hai. Ek round ye karta hai:
 
-1. Abhi ke $v$ par slope $g$ aur mod $H$ nikaalo:
+1. Abhi ke $v$ par slope $g$ aur mod (bend, yaani loss kitna mudta hai) $H$ nikaalo:
 
 $$g = \sum_{i} (p_i - y_i) \, a_i + \lambda v, \quad H = \sum_{i} p_i (1 - p_i) \, a_i a_i^\top + \lambda I$$
 

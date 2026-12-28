@@ -33,7 +33,7 @@ Order 0, 1, 2 hai aur shift 1. Pass 0 ke batches 0, 1 aur 2 hain. Pass 1 jagah 1
 
 ### Brute force
 
-Plots aur clues par seedhe loops wahi numbers dete hain. Limits par steps ke liye 8 million multiplications hain aur losses ke liye bhi utne hi, Python mein kai seconds.
+Plots aur clues par seedhe loops wahi numbers dete hain. Limits par steps ke liye 24 million multiplications hain aur losses ke liye bhi utne hi, seedhe Python mein bahut dheema.
 
 ### Optimal
 

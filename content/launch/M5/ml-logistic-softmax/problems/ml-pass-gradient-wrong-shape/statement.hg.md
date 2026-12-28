@@ -1,8 +1,8 @@
-**Bug dhoondo.** Ek typing institute andaaza lagata hai ki clerk ka typing test kaun pass karega. Student $i$ ke $d$ clues $x_{i1}, \dots, x_{id}$ hain aur ek result $y_i$: pass ke liye 1, fail ke liye 0. Base $b$ aur weights $w_1, \dots, w_d$ ke saath pass hone ka chance ye hai
+**Bug dhoondo.** Ek typing institute andaaza lagata hai ki clerk ka typing test kaun pass karega. Student $i$ ke $d$ clues $x_{i1}, \dots, x_{id}$ hain aur ek result $y_i$: pass ke liye 1, fail ke liye 0. Base $b$ aur weights $w_1, \dots, w_d$ ke saath student ka score $z_i$ hai aur pass hone ka chance $p_i$:
 
 $$p_i = \frac{1}{1 + e^{-z_i}}, \quad z_i = b + w_1 x_{i1} + \dots + w_d x_{id}$$
 
-Loss hai $n$ students par $-\log$ ka **mean**, us chance ka jo sach mein hui baat ko diya gaya, aur saath mein weights par penalty ($b$ par kabhi nahi):
+Har student ke liye dekho ki jo sach mein hua, use kitna chance diya gaya tha. Loss is chance ke $-\log$ ka $n$ students par **mean** hai, aur saath mein weights par penalty hai, jiski taakat $\lambda$ (program mein `lam`) hai; $b$ par penalty kabhi nahi:
 
 $$J = \frac{1}{n} \sum_{i} \left( \log(1 + e^{z_i}) - y_i z_i \right) + \frac{\lambda}{2} \sum_{j} w_j^2$$
 

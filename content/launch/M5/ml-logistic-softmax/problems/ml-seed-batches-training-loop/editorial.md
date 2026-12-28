@@ -33,7 +33,7 @@ The order is 0, 1, 2 and the shift is 1. Pass 0 has the batches 0, 1 and 2. Pass
 
 ### Brute force
 
-Plain loops over plots and clues give the same numbers. At the limits that is 8 million multiplications for the steps and as many for the losses, several seconds in Python.
+Plain loops over plots and clues give the same numbers. At the limits that is 24 million multiplications for the steps and as many for the losses, far too slow in plain Python.
 
 ### Optimal
 

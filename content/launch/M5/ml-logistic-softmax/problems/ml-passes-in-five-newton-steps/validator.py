@@ -38,13 +38,13 @@ for _ in range(t):
     head = line().split(" ")
     need(len(head) == 4 and all(v.isdigit() for v in head[:3]), "n, d, steps and lam")
     n, d, steps = map(int, head[:3])
-    need(1 <= n <= 20000 and 1 <= d <= 20 and 1 <= steps <= 12 and 0.01 <= float(head[3]) <= 100, "sizes and lam inside their limits")
+    need(1 <= n <= 20000 and 1 <= d <= 80 and 1 <= steps <= 12 and 0.01 <= float(head[3]) <= 100, "sizes and lam inside their limits")
     total += n * d
     row = line().split(" ")
     need(len(row) == d + 1 and all(-100 <= float(v) <= 100 for v in row), "d + 1 numbers of the start")
     for _ in range(n):
         row = line().split(" ")
         need(len(row) == d + 1 and all(-10 <= float(v) <= 10 for v in row[:d]) and row[d] in ("0", "1"), "d clues and y")
-need(total <= 80000, "the sum of n * d is at most 80000")
+need(total <= 130000, "the sum of n * d is at most 130000")
 
 need(AT == len(DATA), "extra lines at the end")

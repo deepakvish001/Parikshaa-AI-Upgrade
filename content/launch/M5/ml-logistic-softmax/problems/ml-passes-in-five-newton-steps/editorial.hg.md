@@ -33,7 +33,7 @@ Ek clue 1 jiska result 1 hai, penalty 1, aur sirf ek weight, abhi 0. Slope -0.5 
 
 ### Brute force
 
-Candidates aur clues ke jodon par loops har round n · d · d steps lete hain. 4000 candidates, 20 clues aur 12 rounds par ye lagbhag 20 million multiplications hain, seedhe Python mein bahut dheema.
+Candidates aur clues ke jodon par loops har round n · d · d steps lete hain. 1600 candidates, 80 clues aur 12 rounds par ye lagbhag 120 million multiplications hain, seedhe Python mein bahut dheema.
 
 ### Optimal
 

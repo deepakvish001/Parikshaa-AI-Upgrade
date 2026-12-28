@@ -2,7 +2,7 @@ Ek gaon ki kabaddi league mein har match home team ki taraf se likha jaata hai, 
 
 Model ke do weights $w = (w_1, w_2)$ hain aur **koi base nahi**, kyunki do barabar teams ke chances barabar hone chahiye. Numbers $x = (x_1, x_2)$ wale match mein home team ke jeetne ka chance $\frac{1}{1 + e^{-(w_1 x_1 + w_2 x_2)}}$ hai. $w$ ka loss saare matches par $-\log$ ka sum hai, us chance ka jo sach mein hui baat ko diya gaya (natural logarithm):
 
-$$L(w) = \sum_{\text{won}} \log(1 + e^{-(w \cdot x)}) + \sum_{\text{lost}} \log(1 + e^{w \cdot x})$$
+$$L(w) = \sum_{\text{jeete}} \log(1 + e^{-(w \cdot x)}) + \sum_{\text{haare}} \log(1 + e^{w \cdot x})$$
 
 League ka program sabse kam loss wala $w$ dhoondta hai. Kuch leagues mein uske weights thode rounds ke baad theher jaate hain. Kuch mein wo badhte hi jaate hain, aur loss phir bhi dheere dheere girta rehta hai. **Bilkul pakka** batao ki kaunsi baat hai:
 

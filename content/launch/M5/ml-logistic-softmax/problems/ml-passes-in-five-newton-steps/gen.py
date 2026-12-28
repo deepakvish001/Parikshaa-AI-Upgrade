@@ -7,14 +7,14 @@ rng = random.Random(A[0])
 seed, t, n, d, steps, kind = A[0], A[1], A[2], A[3], A[4], A[5]
 out = [str(t)]
 for _ in range(t):
-    if kind == "full":
+    if kind in ("full", "many"):
         a, c, s = n, d, steps
     else:
         a, c, s = rng.randint(2, n), rng.randint(1, d), rng.randint(1, steps)
         if a == c:
             a += 1
     lam = rng.choice([0.01, 0.05, 0.5] if kind in ("apart", "sure") else [0.1, 0.5, 1, 5])
-    size = {"plain": 0, "sure": 40, "apart": 0, "near": 1, "full": 15}[kind]
+    size = {"plain": 0, "sure": 40, "apart": 0, "near": 1, "many": 1, "full": 15}[kind]
     start = [max(-100, min(100, rng.gauss(0, size))) if size else 0.0 for _ in range(c + 1)]
     out.append("%d %d %d %.3f" % (a, c, s, lam))
     out.append(" ".join("%.3f" % (round(v, 3) + 0.0) for v in start))

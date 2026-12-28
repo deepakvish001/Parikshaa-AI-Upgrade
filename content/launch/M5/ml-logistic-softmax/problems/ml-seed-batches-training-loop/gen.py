@@ -7,9 +7,9 @@ rng = random.Random(A[0])
 seed, t, n, d, passes, kind = A[0], A[1], A[2], A[3], A[4], A[5]
 out = [str(t)]
 for _ in range(t):
-    if kind == "full":
+    if kind in ("full", "long"):
         a, c, e = n, d, passes
-        size = rng.choice([64, 100, 150])
+        size = rng.choice([64, 100, 150]) if kind == "full" else 400
         shift = rng.randint(1, 10 ** 9)
     else:
         a, c, e = rng.randint(2, n), rng.randint(1, d), rng.randint(1, passes)

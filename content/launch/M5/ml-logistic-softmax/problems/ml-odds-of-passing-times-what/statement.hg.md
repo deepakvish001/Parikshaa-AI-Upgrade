@@ -1,4 +1,4 @@
-Ek coaching class ke paas student ke exam pass karne ke chance $p$ ka model hai. Model student ke `d` features (padhai ke ghante, mock tests, neend wagairah) ko apne apne weight se guna karke jodta hai, aur ek constant bhi jodta hai:
+Ek coaching class ke paas student ke exam pass karne ke chance $p$ ka model hai. Model student ke `d` features $x_1, \dots, x_d$ (padhai ke ghante, mock tests, neend wagairah) ko apne apne weight $w_1, \dots, w_d$ se guna karke jodta hai, aur ek constant $b$ bhi jodta hai:
 
 $$\log\left(\frac{p}{1 - p}\right) = b + w_1 x_1 + w_2 x_2 + \dots + w_d x_d$$
 

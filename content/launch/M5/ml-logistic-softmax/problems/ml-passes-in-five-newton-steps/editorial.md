@@ -33,7 +33,7 @@ One clue 1 with result 1, the penalty 1, and only one weight, now 0. The slope i
 
 ### Brute force
 
-Loops over candidates and over pairs of clues take n · d · d steps a round. With 4000 candidates, 20 clues and 12 rounds that is about 20 million multiplications, too slow in plain Python.
+Loops over candidates and over pairs of clues take n · d · d steps a round. With 1600 candidates, 80 clues and 12 rounds that is about 120 million multiplications, too slow in plain Python.
 
 ### Optimal
 

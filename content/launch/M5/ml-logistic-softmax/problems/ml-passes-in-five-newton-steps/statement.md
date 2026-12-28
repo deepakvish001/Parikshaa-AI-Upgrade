@@ -2,7 +2,7 @@ A police recruitment ground wants the chance that a candidate passes the running
 
 $$z_i = a_i \cdot v, \quad p_i = \frac{1}{1 + e^{-z_i}}, \quad J(v) = \sum_{i} \left( \log(1 + e^{z_i}) - y_i z_i \right) + \frac{\lambda}{2} \|v\|^2$$
 
-It is a **sum** over the candidates, and the small penalty $\lambda$ is on **all** of $v$, the base too.
+Here $z_i$ is the score, $p_i$ the chance and $J$ the loss. The loss is a **sum** over the candidates, and the small penalty $\lambda$ (`lam`) is on **all** of $v$, the base too: $\|v\|^2$ is the sum of its squares.
 
 Small steps downhill would take thousands of rounds. The ground has time for only `steps` rounds, so each round also looks at how the loss **bends**. One round does this:
 

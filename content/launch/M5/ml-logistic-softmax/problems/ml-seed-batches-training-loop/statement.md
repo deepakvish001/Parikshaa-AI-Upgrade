@@ -1,4 +1,4 @@
-A farm school sowed `n` small plots and noted `d` clues for each one, such as depth and water, and whether the seeds came up ($y = 1$) or not ($y = 0$). A small computer in the field learns the chance of coming up from these clues:
+A farm school sowed `n` small plots and noted `d` clues $x_{i1}, \dots, x_{id}$ for each plot $i$, such as depth and water, and whether the seeds came up ($y_i = 1$) or not ($y_i = 0$). A small computer in the field learns a base $b$ and weights $w_1, \dots, w_d$. They give each plot a score $z_i$ and from it the chance $p_i$ of coming up:
 
 $$p_i = \frac{1}{1 + e^{-z_i}}, \quad z_i = b + w_1 x_{i1} + \dots + w_d x_{id}$$
 

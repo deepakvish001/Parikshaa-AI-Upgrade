@@ -1,4 +1,4 @@
-A coaching class has a model for the chance $p$ that a student passes the exam. The model adds up `d` features of the student (hours of study, mock tests, sleep and so on), each times its weight, plus a constant:
+A coaching class has a model for the chance $p$ that a student passes the exam. The model adds up `d` features $x_1, \dots, x_d$ of the student (hours of study, mock tests, sleep and so on), each times its weight $w_1, \dots, w_d$, plus a constant $b$:
 
 $$\log\left(\frac{p}{1 - p}\right) = b + w_1 x_1 + w_2 x_2 + \dots + w_d x_d$$
 
