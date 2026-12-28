@@ -4,6 +4,7 @@ import { CircleCheck, CircleX, Lock, Maximize2, Minimize2, Minus, Moon, Play, Pl
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
 import { ApiError, type CodeSubmission, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import { usePreferences, type MessageKey } from "../i18n.tsx";
+import { useTheme } from "../look.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "./code-meta.ts";
 import type { CodeEditor as TheEditor } from "./CodeEditor.tsx";
 import { PlainCode } from "./PlainCode.tsx";
@@ -108,6 +109,9 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
   const params = question.function?.params ?? [];
 
   const [prefs, setPrefs] = useEditorPrefs();
+  // A dark page has a dark editor; on a light one it is the candidate's choice.
+  const { dark: pageDark } = useTheme();
+  const dark = pageDark || prefs.dark;
   const [full, setFull] = useState(startFull);
   // On a phone the full-screen workspace shows one pane at a time, by tab.
   const [phoneTab, setPhoneTab] = useState<"problem" | "code" | "result">("code");
@@ -237,7 +241,7 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
             label={t("code.editorFor", { n: number })}
             disabled={disabled}
             onChange={(next) => write({ language, source: next })}
-            dark={prefs.dark}
+            dark={dark}
             fontSize={prefs.fontSize}
             completion={completion}
             onRunShortcut={() => void run()}
@@ -267,10 +271,12 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
       <span className="spacer" />
       {lite ? null : (
         <>
-          <button type="button" className="icon-button" aria-pressed={prefs.dark} title={t("code.dark")} onClick={() => setPrefs({ ...prefs, dark: !prefs.dark })}>
-            <Moon aria-hidden="true" />
-            <span className="visually-hidden">{t("code.dark")}</span>
-          </button>
+          {pageDark ? null : (
+            <button type="button" className="icon-button" aria-pressed={prefs.dark} title={t("code.dark")} onClick={() => setPrefs({ ...prefs, dark: !prefs.dark })}>
+              <Moon aria-hidden="true" />
+              <span className="visually-hidden">{t("code.dark")}</span>
+            </button>
+          )}
           <button
             type="button"
             className="icon-button"
@@ -419,7 +425,7 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
 
   if (aside !== undefined) {
     return (
-      <div className={`workspace standalone${prefs.dark && !lite ? " ws-dark" : ""}`} {...(prefs.dark && !lite ? { "data-theme": "dark" } : {})}>
+      <div className={`workspace standalone${dark && !lite ? " ws-dark" : ""}`} {...(dark && !lite ? { "data-theme": "dark" } : {})}>
         <SplitPane
           direction="row"
           initial={44}
@@ -449,8 +455,8 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
   if (full) {
     return (
       <div
-        className={`workspace full${prefs.dark && !lite ? " ws-dark" : ""}${rail === undefined ? "" : " with-rail"}`}
-        {...(prefs.dark && !lite ? { "data-theme": "dark" } : {})}
+        className={`workspace full${dark && !lite ? " ws-dark" : ""}${rail === undefined ? "" : " with-rail"}`}
+        {...(dark && !lite ? { "data-theme": "dark" } : {})}
         data-phone-tab={phoneTab}
         role="dialog"
         aria-modal="true"

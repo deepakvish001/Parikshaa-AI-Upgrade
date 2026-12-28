@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { setupOnce } from "./setup-once.js";
-import { expectWhole } from "./whole.js";
+import { expectWhole, stillSignIn } from "./whole.js";
 
 /**
  * A new institution's first day, held to its committed images: the form that
@@ -80,6 +80,7 @@ for (const [label, viewport, schemes] of [
         await page.getByRole("button", { name: "Make your institution's account" }).click();
         await expect(page.getByLabel("Institution")).toBeVisible();
         await expect(page.getByText(/The first 25 attempts are free/)).toBeVisible();
+        await stillSignIn(page);
         await settle(page);
         await expect(page).toHaveScreenshot(`console-sign-up-${label}-${scheme}.png`);
       });
