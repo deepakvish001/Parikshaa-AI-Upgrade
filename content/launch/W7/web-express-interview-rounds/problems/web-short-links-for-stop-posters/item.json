@@ -1,0 +1,1210 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-short-links-for-stop-posters",
+  "version": 1,
+  "title": "Short links on the stop posters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "rate-limit",
+      "count-at-once",
+      "validation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own posters, API, files, checks and editorial; the common ideas of a short link with a count and of a limit for each caller are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Interview rounds",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Begin with the rules that need no file: who may ask, what a whole web address is, and how many requests a key has sent. Then the link, then the count.",
+    "Two callers can meet only where your code waits. Which numbers can you look at and change without a wait in between? And for the limit: a single count for each key does not know what happened in the last 60 seconds.",
+    "Read the file once at the start and keep the links in a Map; count there, then wait for a save, one save at a time. For the limit keep the times of each key's requests, drop the old ones, and the oldest that is left gives `Retry-After`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "links.js",
+        "content": {
+          "$file": "start/links.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "links.js",
+      "content": {
+        "$file": "reference/links.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "visit-race",
+      "why": "Loads the file, adds 1 and saves in each request, so visitors at the same moment read the same old number.",
+      "files": [
+        {
+          "path": "links.js",
+          "content": {
+            "$file": "wrong/visit-race/links.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minute-by-minute",
+      "why": "Counts anew when a minute is over, so many requests fit around its end.",
+      "files": [
+        {
+          "path": "links.js",
+          "content": {
+            "$file": "wrong/minute-by-minute/links.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-in-memory",
+      "why": "Never saves the visits, so a restart takes them away.",
+      "files": [
+        {
+          "path": "links.js",
+          "content": {
+            "$file": "wrong/counts-in-memory/links.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-with-http",
+      "why": "Looks only at the first letters, so `https://` with nothing after it is accepted.",
+      "files": [
+        {
+          "path": "links.js",
+          "content": {
+            "$file": "wrong/starts-with-http/links.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "make-and-follow",
+      "hidden": false,
+      "title": {
+        "en": "A link is made, followed and counted",
+        "hg": "Link banta hai, khulta hai, gina jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/fares",
+            "stop": "Dadar TT"
+          },
+          "save": {
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/links/{{code}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "{{code}}",
+            "url": "https://bus.example/fares",
+            "stop": "Dadar TT",
+            "visits": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "https://bus.example/fares"
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "/links/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "{{code}}",
+            "url": "https://bus.example/fares",
+            "stop": "Dadar TT",
+            "visits": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-links",
+      "hidden": false,
+      "title": {
+        "en": "Without a key, a real address or a stop there is no link",
+        "hg": "Key, sahi address ya stop ke bina link nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "json": {
+            "url": "https://bus.example/fares",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "javascript:alert(1)",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "ftp://bus.example/map.pdf",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "bus.example/fares",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/fares",
+            "stop": "   "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-3",
+            "content-type": "application/json"
+          },
+          "body": "{\"url\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "five-a-minute",
+      "hidden": false,
+      "title": {
+        "en": "Five links, then 429 until the minute is over",
+        "hg": "Paanch links, phir minute poora hone tak 429"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/1",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/2",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/3",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/4",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/5",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/6",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/notice/6",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Each key has a limit of its own.",
+            "hg": "Har key ki apni limit hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 60
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/notice/6",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "after-restart",
+      "hidden": false,
+      "title": {
+        "en": "Links and visits are there after a restart",
+        "hg": "Restart ke baad links aur visits wahin hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://bus.example/night-service",
+            "stop": "Swargate"
+          },
+          "save": {
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/links/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stop",
+          "is": "Swargate"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 2,
+          "say": {
+            "en": "Two visits were answered before the restart. Both must still be counted.",
+            "hg": "Restart se pehle do visits ka jawab gaya tha. Dono ginti me rehni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "https://bus.example/night-service"
+        },
+        {
+          "do": "request",
+          "path": "/links/{{code}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "twenty-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Twenty people at the same moment, two posters",
+        "hg": "Ek hi pal me bees log, do posters"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/stop?name=Deccan%20Gymkhana&lang=mr",
+            "stop": "Deccan"
+          },
+          "save": {
+            "a": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/stop?name=Deccan%20Gymkhana&lang=mr",
+            "stop": "Aundh"
+          },
+          "save": {
+            "b": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{b}}"
+            },
+            {
+              "path": "/{{a}}"
+            },
+            {
+              "path": "/{{a}}"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "https://bus.example/stop?name=Deccan%20Gymkhana&lang=mr"
+        },
+        {
+          "do": "request",
+          "path": "/links/{{a}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 14,
+          "say": {
+            "en": "14 of the 20 people followed this link at the same moment, so it must show 14 visits.",
+            "hg": "20 me se 14 log ek hi pal me is link par gaye, isliye 14 visits dikhni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/links/{{b}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 6
+        },
+        {
+          "expect": "json",
+          "at": "$.stop",
+          "is": "Aundh"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/links/{{a}}"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": 14
+        }
+      ]
+    },
+    {
+      "id": "any-sixty-seconds",
+      "hidden": true,
+      "title": {
+        "en": "Any 60 seconds, not each minute of the clock",
+        "hg": "Kisi bhi 60 seconds me, ghadi ke har minute me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "no address",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 50
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office",
+            "content-type": "application/json"
+          },
+          "body": "{\"url\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/2",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/3",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/4",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/5",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "Five requests of this key came in 60 seconds: two of them were answered 400, one for its address and one for a body that is not JSON. Those count too.",
+            "hg": "Is key ki 60 seconds me paanch requests aa chuki hain: do ka jawab 400 tha, ek address ki wajah se aur ek isliye ki body JSON nahi thi. Wo bhi ginti me hain."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "10"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 10
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/5",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "ward-office"
+          },
+          "json": {
+            "url": "https://bus.example/rain/6",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "say": {
+            "en": "In the last 60 seconds this key has sent 5 requests that count: 4 at second 50 and 1 at second 60. The next one is too many.",
+            "hg": "Pichle 60 seconds me is key ki 5 requests ginti me hain: 4 second 50 par aur 1 second 60 par. Agli zyada hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "50"
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/1",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/2",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/3",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/4",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/5",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/6",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/7",
+                "stop": "Dadar TT"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/links",
+              "headers": {
+                "X-Key": "print-shop-7"
+              },
+              "json": {
+                "url": "https://bus.example/mela/8",
+                "stop": "Dadar TT"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 5,
+          "say": {
+            "en": "8 requests of one key came at the same moment: 5 may pass.",
+            "hg": "Ek key ki 8 requests ek hi pal me aayi: 5 hi ja sakti hain."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "odd-ones",
+      "hidden": true,
+      "title": {
+        "en": "Codes nobody made and addresses that lead nowhere",
+        "hg": "Codes jo kisi ne nahi banaye, addresses jo kahin nahi jaate"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/zzzzzz"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/constructor"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/links/zzzzzz"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "https://",
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": 2047,
+            "stop": "Dadar TT"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/links",
+          "headers": {
+            "X-Key": "print-shop-2"
+          },
+          "json": {
+            "url": "http://bus.example/a#top",
+            "stop": "Kothrud"
+          },
+          "save": {
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/{{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "http://bus.example/a#top"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A limit of 5 in any 60 seconds: what do you keep for each key, and what is `Retry-After`?",
+    "back": "The times of its last requests. Drop those older than 60 seconds; if 5 are left, `Retry-After` is the time until the oldest of them is 60 seconds old."
+  },
+  "related": [
+    "web-lost-and-found-desk",
+    "web-last-seat-night-bus",
+    "web-old-bus-app-addresses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stop ke posters par short links",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Un niyamon se shuru karo jinhe file nahi chahiye: kaun poochh sakta hai, poora web address kya hota hai, aur ek key ne kitni requests bheji. Phir link, phir ginti.",
+        "Do callers wahin takra sakte hain jahan aapka code intezaar karta hai. Kaun se numbers bina beech ke intezaar ke dekhe aur badle ja sakte hain? Aur limit ke liye: har key ki ek akeli ginti ko nahi pata ki pichle 60 seconds me kya hua.",
+        "File shuru me ek baar padho aur links ko Map me rakho; wahin gino, phir save ka intezaar karo, ek waqt me ek save. Limit ke liye har key ki requests ke time rakho, purane hatao, aur jo sabse purana bacha wahi `Retry-After` deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kisi bhi 60 seconds me 5 ki limit: har key ke liye kya rakhte ho, aur `Retry-After` kya hai?",
+        "back": "Uski pichli requests ke time. 60 seconds se purane hatao; 5 bache to `Retry-After` wo time hai jab unme sabse purani 60 seconds ki ho jaayegi."
+      }
+    }
+  }
+}

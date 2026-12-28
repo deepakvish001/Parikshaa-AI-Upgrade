@@ -1,0 +1,935 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-last-seat-night-bus",
+  "version": 1,
+  "title": "The last seat on the night bus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "one-at-a-time",
+      "service-layer"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus company, API, files, checks and editorial; the common ideas of a service layer and of one change at a time are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Interview rounds",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Go through the long route and mark each line: is it about a request and an answer, or about seats and money? The second kind moves, and what was a status there becomes an error with a code.",
+    "Between the look at the free seats and the write there is a wait, and others look in that time. Who else changes this number? All of them must take turns.",
+    "Keep one promise in the service: the end of the last change. A new change starts after it and takes its place. What the queue keeps must never be rejected, but the caller must still get the error."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "booking.js",
+        "content": {
+          "$file": "start/booking.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "booking.js",
+      "content": {
+        "$file": "reference/booking.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "race-kept",
+      "why": "Splits the file well and changes nothing else: four buyers still read one free seat.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/race-kept/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel-outside",
+      "why": "Lets bookings go one after another, but not cancels: the same booking is cancelled twice.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/cancel-outside/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "try-again-later",
+      "why": "Sends everybody away while one person is booking, though there are free seats.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/try-again-later/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-split",
+      "why": "Moves only the changes; the two routes that read still go to the store themselves.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/half-split/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "book-find-cancel",
+      "hidden": false,
+      "title": {
+        "en": "One caller: book, find, cancel, as today",
+        "hg": "Akela caller: book, dhoondhna, cancel, aaj jaisa"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/N12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "N12",
+            "from": "Pune",
+            "to": "Hubballi",
+            "leavesAt": "2026-12-28T22:15:00+05:30",
+            "farePaise": 61555,
+            "seatsLeft": 9
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N12/bookings",
+          "json": {
+            "name": "Asha Kulkarni",
+            "phone": "9876543210",
+            "seats": 5
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/bookings/{{id}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "{{id}}",
+            "trip": "N12",
+            "name": "Asha Kulkarni",
+            "phone": "98xxxxxx10",
+            "seats": 5,
+            "paise": 276998
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bookings/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "98xxxxxx10"
+        },
+        {
+          "expect": "json",
+          "at": "$.paise",
+          "is": 276998
+        },
+        {
+          "do": "request",
+          "path": "/trips/N12"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 4
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/bookings/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/bookings/{{id}}"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/trips/N12"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 9
+        }
+      ]
+    },
+    {
+      "id": "refusals",
+      "hidden": false,
+      "title": {
+        "en": "Every refusal in the same words",
+        "hg": "Har mana usi words me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/N99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such trip"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N99/bookings",
+          "json": {
+            "name": "Asha Kulkarni",
+            "phone": "9876543210",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such trip"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N15/bookings",
+          "json": {
+            "name": "Asha Kulkarni",
+            "phone": "9876543210",
+            "seats": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not enough seats",
+            "seatsLeft": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N15/bookings",
+          "json": {
+            "name": "  ",
+            "phone": "9876543210",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Who is travelling?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N15/bookings",
+          "json": {
+            "name": "Asha Kulkarni",
+            "phone": "12345",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The phone number needs 10 digits"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N15/bookings",
+          "json": {
+            "name": "Asha Kulkarni",
+            "phone": "9876543210",
+            "seats": 7
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "One booking is for 1 to 6 seats"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bookings/8"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such booking"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/bookings/8"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such booking"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/trips/N15"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "last-seat",
+      "hidden": false,
+      "title": {
+        "en": "Four buyers for the last seat",
+        "hg": "Aakhri seat ke chaar khareedar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/trips/N7/bookings",
+              "json": {
+                "name": "Asha",
+                "phone": "9876543210",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N7/bookings",
+              "json": {
+                "name": "Bilal",
+                "phone": "9876543211",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N7/bookings",
+              "json": {
+                "name": "Chetan",
+                "phone": "9876543212",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N7/bookings",
+              "json": {
+                "name": "Divya",
+                "phone": "9876543213",
+                "seats": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1,
+          "say": {
+            "en": "N7 has one seat left, so exactly one of the four buyers may get 201.",
+            "hg": "N7 me ek hi seat bachi hai, isliye chaar me se theek ek ko 201 milna chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "path": "/trips/N7"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/N7/bookings",
+          "json": {
+            "name": "Esha",
+            "phone": "9876543214",
+            "seats": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not enough seats",
+            "seatsLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "service-alone",
+      "hidden": false,
+      "title": {
+        "en": "booking.js alone, with another store",
+        "hg": "Akela booking.js, doosre store ke saath"
+      },
+      "files": {
+        "server.js": "// A small server of ours: it uses booking.js without your routes.\nimport http from \"node:http\";\nimport { createBooking } from \"./booking.js\";\n\n// A register of our own, in memory. Set `down` and the next look at a trip fails.\nfunction register(id, seatsLeft) {\n  let trip = { id, from: \"Pune\", to: \"Latur\", leavesAt: \"2026-12-29T22:00:00+05:30\", farePaise: 40000, seatsLeft };\n  const bookings = new Map();\n  let lastId = 500;\n  const pause = () => new Promise((done) => setTimeout(done, 5));\n  return {\n    down: false,\n    async readTrip(asked) {\n      await pause();\n      if (this.down) {\n        this.down = false;\n        throw new Error(\"The line is down\");\n      }\n      return asked === trip.id ? { ...trip } : undefined;\n    },\n    async writeTrip(changed) {\n      await pause();\n      trip = { ...changed };\n    },\n    async addBooking(booking) {\n      await pause();\n      const made = { ...booking, id: ++lastId };\n      bookings.set(made.id, made);\n      return { ...made };\n    },\n    async readBooking(asked) {\n      await pause();\n      const found = bookings.get(asked);\n      return found && { ...found };\n    },\n    async removeBooking(asked) {\n      await pause();\n      bookings.delete(asked);\n    },\n  };\n}\n\n// What came of it: the value, or the refusal.\nconst outcome = (promise) =>\n  promise.then(\n    (value) => value ?? null,\n    (err) => ({ code: err.code, seatsLeft: err.seatsLeft, message: err.code ? undefined : err.message }),\n  );\n\nasync function story() {\n  const booking = createBooking(register(\"L3\", 5));\n  const made = await booking.book(\"L3\", { name: \"Sana Patil\", phone: \"9820012345\", seats: 4 });\n  return {\n    made,\n    found: await booking.find(made.id),\n    tooMany: await outcome(booking.book(\"L3\", { name: \"Om Kale\", phone: \"9820054321\", seats: 2 })),\n    noTrip: await outcome(booking.trip(\"L9\")),\n    cancelled: await outcome(booking.cancel(made.id)),\n    again: await outcome(booking.cancel(made.id)),\n    trip: await booking.trip(\"L3\"),\n  };\n}\n\nhttp\n  .createServer(async (req, res) => {\n    const told = await story().catch((err) => ({ error: err.message }));\n    res.setHeader(\"Content-Type\", \"application/json\");\n    res.end(JSON.stringify(told));\n  })\n  .listen(process.env.PORT);\n",
+        "store.js": "const wrong = () => {\n  throw new Error(\"booking.js must use the store that createBooking is handed\");\n};\nexport const store = { readTrip: wrong, writeTrip: wrong, addBooking: wrong, readBooking: wrong, removeBooking: wrong };\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "absent": true,
+          "say": {
+            "en": "Our small server called `createBooking(store)` with a store of its own, and a function failed. The error is in the answer below.",
+            "hg": "Hamare chhote server ne `createBooking(store)` ko apna store diya, aur ek function fail hua. Error neeche ke jawab me hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.made",
+          "has": {
+            "trip": "L3",
+            "seats": 4,
+            "paise": 144000
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.made.id",
+          "type": "number"
+        },
+        {
+          "expect": "json",
+          "at": "$.found",
+          "has": {
+            "name": "Sana Patil",
+            "seats": 4
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.tooMany",
+          "is": {
+            "code": "NOT_ENOUGH_SEATS",
+            "seatsLeft": 1
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.noTrip.code",
+          "is": "NO_TRIP"
+        },
+        {
+          "expect": "json",
+          "at": "$.cancelled",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.again.code",
+          "is": "NO_BOOKING"
+        },
+        {
+          "expect": "json",
+          "at": "$.trip.seatsLeft",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "id": "many-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Five buyers for three seats, then one booking cancelled twice",
+        "hg": "Teen seats ke paanch khareedar, phir ek booking do baar cancel"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/trips/N15/bookings",
+              "json": {
+                "name": "Farhan",
+                "phone": "9812345670",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N15/bookings",
+              "json": {
+                "name": "Gauri",
+                "phone": "9812345671",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N15/bookings",
+              "json": {
+                "name": "Harish",
+                "phone": "9812345672",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N15/bookings",
+              "json": {
+                "name": "Irfan",
+                "phone": "9812345673",
+                "seats": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/trips/N15/bookings",
+              "json": {
+                "name": "Jaya",
+                "phone": "9812345674",
+                "seats": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 3,
+          "say": {
+            "en": "N15 had three seats left and five people asked at once: three must get one.",
+            "hg": "N15 me teen seats bachi thi aur paanch logon ne ek saath maanga: teen ko milni chahiye."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/trips/N15"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 0
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/bookings/2"
+            },
+            {
+              "method": "DELETE",
+              "path": "/bookings/2"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 1,
+          "say": {
+            "en": "One booking was cancelled twice at the same moment: one 204 and one 404.",
+            "hg": "Ek booking ek hi pal me do baar cancel hui: ek 204 aur ek 404."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/trips/N15"
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "after-a-failure",
+      "hidden": true,
+      "title": {
+        "en": "The store fails once, and two services stay apart",
+        "hg": "Store ek baar fail, aur do services alag rehti hain"
+      },
+      "files": {
+        "server.js": "// A small server of ours: it uses booking.js without your routes.\nimport http from \"node:http\";\nimport { createBooking } from \"./booking.js\";\n\n// A register of our own, in memory. Set `down` and the next look at a trip fails.\nfunction register(id, seatsLeft) {\n  let trip = { id, from: \"Pune\", to: \"Latur\", leavesAt: \"2026-12-29T22:00:00+05:30\", farePaise: 40000, seatsLeft };\n  const bookings = new Map();\n  let lastId = 500;\n  const pause = () => new Promise((done) => setTimeout(done, 5));\n  return {\n    down: false,\n    async readTrip(asked) {\n      await pause();\n      if (this.down) {\n        this.down = false;\n        throw new Error(\"The line is down\");\n      }\n      return asked === trip.id ? { ...trip } : undefined;\n    },\n    async writeTrip(changed) {\n      await pause();\n      trip = { ...changed };\n    },\n    async addBooking(booking) {\n      await pause();\n      const made = { ...booking, id: ++lastId };\n      bookings.set(made.id, made);\n      return { ...made };\n    },\n    async readBooking(asked) {\n      await pause();\n      const found = bookings.get(asked);\n      return found && { ...found };\n    },\n    async removeBooking(asked) {\n      await pause();\n      bookings.delete(asked);\n    },\n  };\n}\n\n// What came of it: the value, or the refusal.\nconst outcome = (promise) =>\n  promise.then(\n    (value) => value ?? null,\n    (err) => ({ code: err.code, seatsLeft: err.seatsLeft, message: err.code ? undefined : err.message }),\n  );\n\nasync function story() {\n  const first = register(\"L3\", 5);\n  const second = register(\"L4\", 5);\n  const day = createBooking(first);\n  const night = createBooking(second);\n  const who = { name: \"Sana Patil\", phone: \"9820012345\", seats: 2 };\n  first.down = true;\n  return {\n    failed: await outcome(day.book(\"L3\", who)),\n    next: await outcome(day.book(\"L3\", who)),\n    notHere: await outcome(day.book(\"L4\", who)),\n    day: (await day.trip(\"L3\")).seatsLeft,\n    night: (await night.trip(\"L4\")).seatsLeft,\n  };\n}\n\nhttp\n  .createServer(async (req, res) => {\n    const told = await story().catch((err) => ({ error: err.message }));\n    res.setHeader(\"Content-Type\", \"application/json\");\n    res.end(JSON.stringify(told));\n  })\n  .listen(process.env.PORT);\n",
+        "store.js": "const wrong = () => {\n  throw new Error(\"booking.js must use the store that createBooking is handed\");\n};\nexport const store = { readTrip: wrong, writeTrip: wrong, addBooking: wrong, readBooking: wrong, removeBooking: wrong };\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.failed.message",
+          "is": "The line is down",
+          "say": {
+            "en": "The store failed. `book` must let that error out to its caller.",
+            "hg": "Store fail hua. `book` ko wo error apne caller tak jaane dena hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "has": {
+            "seats": 2,
+            "paise": 80000
+          },
+          "say": {
+            "en": "After one failed booking the next one must work again.",
+            "hg": "Ek booking fail hone ke baad agli phir se chalni chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.notHere.code",
+          "is": "NO_TRIP"
+        },
+        {
+          "expect": "json",
+          "at": "$.day",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.night",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "id": "routes-alone",
+      "hidden": true,
+      "title": {
+        "en": "Your routes with another booking service",
+        "hg": "Aapke routes, doosri booking service ke saath"
+      },
+      "files": {
+        "booking.js": "// A booking service of ours, in place of yours.\nconst refuse = (code, more) => {\n  throw Object.assign(new Error(code), { code, ...more });\n};\nconst made = { id: 41, trip: \"K1\", name: \"Sana Patil\", phone: \"9820012345\", seats: 2, paise: 90000 };\n\nexport const createBooking = () => ({\n  trip: async (id) => (id === \"K1\" ? { id, from: \"Pune\", to: \"Solapur\", seatsLeft: 17 } : refuse(\"NO_TRIP\")),\n  book: async (id, { seats }) => (seats > 2 ? refuse(\"NOT_ENOUGH_SEATS\", { seatsLeft: 2 }) : made),\n  find: async (id) => (Number(id) === 41 ? made : refuse(\"NO_BOOKING\")),\n  cancel: async (id) => {\n    if (Number(id) !== 41) refuse(\"NO_BOOKING\");\n  },\n});\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/K1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "With a booking service of ours, `GET /trips/K1` did not ask it. `server.js` must never call the store itself.",
+            "hg": "Hamari booking service ke saath `GET /trips/K1` ne usse nahi poochha. `server.js` ko store khud call nahi karna hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.seatsLeft",
+          "is": 17
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/K1/bookings",
+          "json": {
+            "name": "Sana Patil",
+            "phone": "9820012345",
+            "seats": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/bookings/41"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 41,
+            "trip": "K1",
+            "name": "Sana Patil",
+            "seats": 2,
+            "paise": 90000,
+            "phone": "98xxxxxx45"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trips/K1/bookings",
+          "json": {
+            "name": "Sana Patil",
+            "phone": "9820012345",
+            "seats": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not enough seats",
+            "seatsLeft": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bookings/41"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 41,
+            "trip": "K1",
+            "name": "Sana Patil",
+            "seats": 2,
+            "paise": 90000,
+            "phone": "98xxxxxx45"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bookings/42"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such booking"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/bookings/41"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/bookings/42"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A queue of promises: why `last = mine.catch(() => {})` and not `last = mine`?",
+    "back": "If `last` is rejected, every later `last.then(change)` is rejected without running. The caller still gets `mine`, with its error."
+  },
+  "related": [
+    "web-lost-and-found-desk",
+    "web-two-clerks-one-route",
+    "web-depot-api-monday-complaints"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night bus ki aakhri seat",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Lambe route ki har line par nishaan lagao: ye request aur jawab ki baat hai, ya seats aur paise ki? Doosri tarah ki lines jaayengi, aur jo wahan status tha wo code wala error ban jaayega.",
+        "Khaali seats dekhne aur likhne ke beech intezaar hai, aur us beech doosre bhi dekh lete hain. Ye number aur kaun badalta hai? Un sab ko baari-baari aana hai.",
+        "Service me ek promise rakho: pichle badlaav ka ant. Naya badlaav uske baad shuru hota hai aur uski jagah le leta hai. Queue ke paas jo promise hai wo kabhi reject na ho, par caller ko error milna hi chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Promises ki queue: `last = mine.catch(() => {})` kyun, `last = mine` kyun nahi?",
+        "back": "`last` reject ho gaya to baad ka har `last.then(change)` bina chale reject ho jaata hai. Caller ko phir bhi `mine` milta hai, apne error ke saath."
+      }
+    }
+  }
+}
