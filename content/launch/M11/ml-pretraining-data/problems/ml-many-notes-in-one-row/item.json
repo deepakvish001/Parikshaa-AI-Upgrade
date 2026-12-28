@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-notes-in-one-row",
+  "version": 1,
+  "title": "Many short notes in one row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "batching",
+      "debugging"
+    ],
+    "patterns": [
+      "sequence-packing",
+      "document-mask",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, numbers and tests; the classic idea of packing short documents into fixed rows with an attention mask per document.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n`, `width`. Then come `n` notes, one a line: the length `L`, then its `L` words.",
+  "output_format": "For every case the number of rows `R`, then five lines a row: `tokens`; `places`; `goals`; for each place `i` how many places it may look at; for each place `i` the sum of `j + 1` over the places `j` it may look at.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ width ≤ 512`\n- `1 ≤ L ≤ width`\n- `0 ≤ word ≤ 50000`\n- `the sum of L over all cases ≤ 40000`\n- `the sum of R · width · width over all cases ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 512,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note, and every note has at least one word."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goals-cross-notes.py"
+      },
+      "expect": "WA",
+      "why": "Repairs places and mask, but the last word of a note is still asked to guess the first word of the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-empty.py"
+      },
+      "expect": "WA",
+      "why": "Finds the empty places by looking for the word 0, but 0 is a real word too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sees-the-future.py"
+      },
+      "expect": "WA",
+      "why": "Lets every place look at the whole note, so a word can see the very word it has to guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-places-run-on.py"
+      },
+      "expect": "WA",
+      "why": "Counts places from the start of the row, so the second note does not begin at place 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5\n2 7 3\n2 4 0\n3 9 9 8\n",
+          "expected": "2\n7 3 4 0 0\n0 1 0 1 0\n3 -1 0 -1 -1\n1 2 1 2 0\n1 3 3 7 0\n9 9 8 0 0\n0 1 2 0 0\n9 8 -1 -1 -1\n1 2 3 0 0\n1 3 6 0 0\n",
+          "explanation": "The third note does not fit behind the first two, so it opens a new row. The word 4 is at place 0 of its note, looks only at itself, and its goal is the real word 0."
+        },
+        {
+          "input": "2\n2 4\n2 5 5\n2 5 5\n1 3\n1 6\n",
+          "expected": "1\n5 5 5 5\n0 1 0 1\n5 -1 5 -1\n1 2 1 2\n1 3 3 7\n1\n6 0 0\n0 0 0\n-1 -1 -1\n1 0 0\n1 0 0\n",
+          "explanation": "Two equal notes fill a row to the last place, yet the second looks only at its own two words. In case 2 a single word has nothing to guess and two places stay empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 0\n",
+          "note": "one word, one place"
+        },
+        {
+          "input": "1\n1 3\n3 4 5 6\n",
+          "note": "one note fills the row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n1 0\n1 3\n1 3\n1 50000\n",
+          "note": "width 1: every note is a row"
+        },
+        {
+          "input": "1\n3 4\n4 1 2 3 4\n4 1 2 3 4\n4 0 0 0 0\n",
+          "note": "notes of the full width only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5\n3 1 2 3\n4 4 5 6 7\n2 8 9\n1 1\n",
+          "note": "a later small note must not go back to an old row"
+        },
+        {
+          "input": "1\n3 6\n2 0 0\n1 0\n2 0 0\n",
+          "note": "only the word 0"
+        },
+        {
+          "input": "1\n5 5\n1 2\n1 2\n1 0\n1 2\n1 7\n",
+          "note": "notes of one word beside each other"
+        },
+        {
+          "input": "1\n3 6\n3 1 0 2\n3 2 0 1\n1 5\n",
+          "note": "the row is full to the last place, the next note opens a new one"
+        },
+        {
+          "input": "1\n2 4\n2 0 9\n1 9\n",
+          "note": "one empty place at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          3,
+          "small"
+        ],
+        [
+          12,
+          30,
+          6,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          7,
+          7,
+          "exact"
+        ],
+        [
+          14,
+          20,
+          8,
+          12,
+          4,
+          "small"
+        ],
+        [
+          15,
+          30,
+          6,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          15,
+          20,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          85,
+          512,
+          300,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          128,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          550,
+          256,
+          60,
+          "zeros"
+        ],
+        [
+          32,
+          1,
+          20000,
+          16,
+          2,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a row with two notes of two words and write the five results by hand. Compare them with what the starter gives at the third place.",
+    "The packing itself is fine. What is missing is the knowledge which note a place belongs to: `places`, `may_look` and `goals` all need it.",
+    "Keep an array of the same shape as `tokens` with the number of the note, and -1 where nothing is. Two places belong together when their numbers are equal and not -1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R · width^2)",
+      "space": "O(R · width)",
+      "summary": "Remember for each place which note it holds and which word of it, then test every pair of places in plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R · width^2)",
+      "space": "O(R · width^2)",
+      "summary": "Fill an array with the number of the note at each place; comparing it with itself gives the mask, and comparing neighbours tells where a goal exists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One row of eight places filled with short notes. Step by step the table below the row lights up the places that the current word may look at, and the row shows its place number and the word it must guess.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"notes","kind":"choice","label":{"en":"Notes in the row","hi-Latn":"Row ke notes"},"values":["3 + 3 + 2","2 + 2 + 3","6 alone"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"'bus' is at place 0 of note 1. It looks at 1 place(s) and must guess 'was'.","hi-Latn":"'bus' note 1 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'was' guess karna hai."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0",null,null,null,null,null,null,null],["was",null,null,null,null,null,null,null]],"tones":[["main","second","second","third","third","third","second","second"],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'was' is at place 1 of note 1. It looks at 2 place(s) and must guess 'late'.","hi-Latn":"'was' note 1 ki jagah 1 par hai. Ye 2 jagah dekhta hai aur 'late' guess karna hai."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1",null,null,null,null,null,null],["was","late",null,null,null,null,null,null]],"tones":[["second","main","second","third","third","third","second","second"],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'late' ends note 1. It looks at 3 place(s), and there is nothing left to guess.","hi-Latn":"'late' par note 1 khatam hota hai. Ye 3 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2",null,null,null,null,null],["was","late","-",null,null,null,null,null]],"tones":[["second","second","main","third","third","third","second","second"],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"3","tone":"good"}]},{"caption":{"en":"'rain' is at place 0 of note 2. It looks at 1 place(s) and must guess 'in'.","hi-Latn":"'rain' note 2 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'in' guess karna hai."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2","0",null,null,null,null],["was","late","-","in",null,null,null,null]],"tones":[["second","second","second","main","third","third","second","second"],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],[".",".",".","yes",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"2","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'in' is at place 1 of note 2. It looks at 2 place(s) and must guess 'Pune'.","hi-Latn":"'in' note 2 ki jagah 1 par hai. Ye 2 jagah dekhta hai aur 'Pune' guess karna hai."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2","0","1",null,null,null],["was","late","-","in","Pune",null,null,null]],"tones":[["second","second","second","third","main","third","second","second"],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],[".",".",".","yes",".",".",".","."],[".",".",".","yes","yes",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,"main","main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"2","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'Pune' ends note 2. It looks at 3 place(s), and there is nothing left to guess.","hi-Latn":"'Pune' par note 2 khatam hota hai. Ye 3 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2","0","1","2",null,null],["was","late","-","in","Pune","-",null,null]],"tones":[["second","second","second","third","third","main","second","second"],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],[".",".",".","yes",".",".",".","."],[".",".",".","yes","yes",".",".","."],[".",".",".","yes","yes","yes",".","."],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,"good","good",null,null,null],[null,null,null,"main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"2","tone":"main"},{"label":"Looks at","value":"3","tone":"good"}]},{"caption":{"en":"'shop' is at place 0 of note 3. It looks at 1 place(s) and must guess 'open'.","hi-Latn":"'shop' note 3 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'open' guess karna hai."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2","0","1","2","0",null],["was","late","-","in","Pune","-","open",null]],"tones":[["second","second","second","third","third","third","main","second"],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],[".",".",".","yes",".",".",".","."],[".",".",".","yes","yes",".",".","."],[".",".",".","yes","yes","yes",".","."],[".",".",".",".",".",".","yes","."],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,"good","good",null,null,null],[null,null,null,"good","good","good",null,null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"3","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'open' ends note 3. It looks at 2 place(s), and there is nothing left to guess.","hi-Latn":"'open' par note 3 khatam hota hai. Ye 2 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["bus","was","late","rain","in","Pune","shop","open"],["0","1","2","0","1","2","0","1"],["was","late","-","in","Pune","-","open","-"]],"tones":[["second","second","second","third","third","third","second","main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],[".",".",".","yes",".",".",".","."],[".",".",".","yes","yes",".",".","."],[".",".",".","yes","yes","yes",".","."],[".",".",".",".",".",".","yes","."],[".",".",".",".",".",".","yes","yes"]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,"good","good",null,null,null],[null,null,null,"good","good","good",null,null],[null,null,null,null,null,null,"good",null],[null,null,null,null,null,null,"main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"3","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"'lost' is at place 0 of note 1. It looks at 1 place(s) and must guess 'umbrella'.","hi-Latn":"'lost' note 1 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'umbrella' guess karna hai."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0",null,null,null,null,null,null,null],["umbrella",null,null,null,null,null,null,null]],"tones":[["main","second","third","third","second","second","second","mute"],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'umbrella' ends note 1. It looks at 2 place(s), and there is nothing left to guess.","hi-Latn":"'umbrella' par note 1 khatam hota hai. Ye 2 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1",null,null,null,null,null,null],["umbrella","-",null,null,null,null,null,null]],"tones":[["second","main","third","third","second","second","second","mute"],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'found' is at place 0 of note 2. It looks at 1 place(s) and must guess 'keys'.","hi-Latn":"'found' note 2 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'keys' guess karna hai."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0",null,null,null,null,null],["umbrella","-","keys",null,null,null,null,null]],"tones":[["second","second","main","third","second","second","second","mute"],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"2","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'keys' ends note 2. It looks at 2 place(s), and there is nothing left to guess.","hi-Latn":"'keys' par note 2 khatam hota hai. Ye 2 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0","1",null,null,null,null],["umbrella","-","keys","-",null,null,null,null]],"tones":[["second","second","third","main","second","second","second","mute"],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],[".",".","yes","yes",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,"main","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"2","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'school' is at place 0 of note 3. It looks at 1 place(s) and must guess 'shut'.","hi-Latn":"'school' note 3 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'shut' guess karna hai."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0","1","0",null,null,null],["umbrella","-","keys","-","shut",null,null,null]],"tones":[["second","second","third","third","main","second","second","mute"],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],[".",".","yes","yes",".",".",".","."],[".",".",".",".","yes",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,"good","good",null,null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"3","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'shut' is at place 1 of note 3. It looks at 2 place(s) and must guess 'today'.","hi-Latn":"'shut' note 3 ki jagah 1 par hai. Ye 2 jagah dekhta hai aur 'today' guess karna hai."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0","1","0","1",null,null],["umbrella","-","keys","-","shut","today",null,null]],"tones":[["second","second","third","third","second","main","second","mute"],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],[".",".","yes","yes",".",".",".","."],[".",".",".",".","yes",".",".","."],[".",".",".",".","yes","yes",".","."],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,"good","good",null,null,null,null],[null,null,null,null,"good",null,null,null],[null,null,null,null,"main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"3","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'today' ends note 3. It looks at 3 place(s), and there is nothing left to guess.","hi-Latn":"'today' par note 3 khatam hota hai. Ye 3 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0","1","0","1","2",null],["umbrella","-","keys","-","shut","today","-",null]],"tones":[["second","second","third","third","second","second","main","mute"],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],[".",".","yes","yes",".",".",".","."],[".",".",".",".","yes",".",".","."],[".",".",".",".","yes","yes",".","."],[".",".",".",".","yes","yes","yes","."],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,"good","good",null,null,null,null],[null,null,null,null,"good",null,null,null],[null,null,null,null,"good","good",null,null],[null,null,null,null,"main","main","main",null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"3","tone":"main"},{"label":"Looks at","value":"3","tone":"good"}]},{"caption":{"en":"Place 7 is empty: it looks at nothing and has nothing to guess.","hi-Latn":"Jagah 7 khaali hai: ye kuch nahi dekhti aur kuch guess nahi karti."},"panels":[{"type":"cells","rows":[["lost","umbrella","found","keys","school","shut","today",""],["0","1","0","1","0","1","2","0"],["umbrella","-","keys","-","shut","today","-","-"]],"tones":[["second","second","third","third","second","second","second","main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],[".",".","yes",".",".",".",".","."],[".",".","yes","yes",".",".",".","."],[".",".",".",".","yes",".",".","."],[".",".",".",".","yes","yes",".","."],[".",".",".",".","yes","yes","yes","."],[".",".",".",".",".",".",".","."]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,"good","good",null,null,null,null],[null,null,null,null,"good",null,null,null],[null,null,null,null,"good","good",null,null],[null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"none","tone":"main"},{"label":"Looks at","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"'the' is at place 0 of note 1. It looks at 1 place(s) and must guess 'old'.","hi-Latn":"'the' note 1 ki jagah 0 par hai. Ye 1 jagah dekhta hai aur 'old' guess karna hai."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0",null,null,null,null,null,null,null],["old",null,null,null,null,null,null,null]],"tones":[["main","second","second","second","second","second","mute","mute"],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"1","tone":"good"}]},{"caption":{"en":"'old' is at place 1 of note 1. It looks at 2 place(s) and must guess 'bridge'.","hi-Latn":"'old' note 1 ki jagah 1 par hai. Ye 2 jagah dekhta hai aur 'bridge' guess karna hai."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1",null,null,null,null,null,null],["old","bridge",null,null,null,null,null,null]],"tones":[["second","main","second","second","second","second","mute","mute"],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"2","tone":"good"}]},{"caption":{"en":"'bridge' is at place 2 of note 1. It looks at 3 place(s) and must guess 'closes'.","hi-Latn":"'bridge' note 1 ki jagah 2 par hai. Ye 3 jagah dekhta hai aur 'closes' guess karna hai."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2",null,null,null,null,null],["old","bridge","closes",null,null,null,null,null]],"tones":[["second","second","main","second","second","second","mute","mute"],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"3","tone":"good"}]},{"caption":{"en":"'closes' is at place 3 of note 1. It looks at 4 place(s) and must guess 'next'.","hi-Latn":"'closes' note 1 ki jagah 3 par hai. Ye 4 jagah dekhta hai aur 'next' guess karna hai."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2","3",null,null,null,null],["old","bridge","closes","next",null,null,null,null]],"tones":[["second","second","second","main","second","second","mute","mute"],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["yes","yes","yes","yes",".",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],["main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"4","tone":"good"}]},{"caption":{"en":"'next' is at place 4 of note 1. It looks at 5 place(s) and must guess 'week'.","hi-Latn":"'next' note 1 ki jagah 4 par hai. Ye 5 jagah dekhta hai aur 'week' guess karna hai."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2","3","4",null,null,null],["old","bridge","closes","next","week",null,null,null]],"tones":[["second","second","second","second","main","second","mute","mute"],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["yes","yes","yes","yes",".",".",".","."],["yes","yes","yes","yes","yes",".",".","."],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],["good","good","good","good",null,null,null,null],["main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"5","tone":"good"}]},{"caption":{"en":"'week' ends note 1. It looks at 6 place(s), and there is nothing left to guess.","hi-Latn":"'week' par note 1 khatam hota hai. Ye 6 jagah dekhta hai, aur guess karne ko kuch nahi bacha."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2","3","4","5",null,null],["old","bridge","closes","next","week","-",null,null]],"tones":[["second","second","second","second","second","main","mute","mute"],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["yes","yes","yes","yes",".",".",".","."],["yes","yes","yes","yes","yes",".",".","."],["yes","yes","yes","yes","yes","yes",".","."],["","","","","","","",""],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],["good","good","good","good",null,null,null,null],["good","good","good","good","good",null,null,null],["main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"1","tone":"main"},{"label":"Looks at","value":"6","tone":"good"}]},{"caption":{"en":"Place 6 is empty: it looks at nothing and has nothing to guess.","hi-Latn":"Jagah 6 khaali hai: ye kuch nahi dekhti aur kuch guess nahi karti."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2","3","4","5","0",null],["old","bridge","closes","next","week","-","-",null]],"tones":[["second","second","second","second","second","second","main","mute"],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["yes","yes","yes","yes",".",".",".","."],["yes","yes","yes","yes","yes",".",".","."],["yes","yes","yes","yes","yes","yes",".","."],[".",".",".",".",".",".",".","."],["","","","","","","",""]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],["good","good","good","good",null,null,null,null],["good","good","good","good","good",null,null,null],["good","good","good","good","good","good",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"none","tone":"main"},{"label":"Looks at","value":"0","tone":"good"}]},{"caption":{"en":"Place 7 is empty: it looks at nothing and has nothing to guess.","hi-Latn":"Jagah 7 khaali hai: ye kuch nahi dekhti aur kuch guess nahi karti."},"panels":[{"type":"cells","rows":[["the","old","bridge","closes","next","week","",""],["0","1","2","3","4","5","0","0"],["old","bridge","closes","next","week","-","-","-"]],"tones":[["second","second","second","second","second","second","mute","main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["word","place","goal"],"colNames":["0","1","2","3","4","5","6","7"]},{"type":"cells","rows":[["yes",".",".",".",".",".",".","."],["yes","yes",".",".",".",".",".","."],["yes","yes","yes",".",".",".",".","."],["yes","yes","yes","yes",".",".",".","."],["yes","yes","yes","yes","yes",".",".","."],["yes","yes","yes","yes","yes","yes",".","."],[".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".","."]],"tones":[["good",null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good","good",null,null,null,null,null],["good","good","good","good",null,null,null,null],["good","good","good","good","good",null,null,null],["good","good","good","good","good","good",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row i may look at column j","hi-Latn":"Row i column j ko dekh sakti hai"}}],"readouts":[{"label":"Note","value":"none","tone":"main"},{"label":"Looks at","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Several short documents share one training row. Which three things must be made per document?",
+    "back": "Positions start again at 0, attention stays inside the document (and looks only back), and the last word has no target. The document number of each place gives all three."
+  },
+  "related": [
+    "ml-pages-too-strange-or-too-plain",
+    "ml-share-tokens-among-sources",
+    "ml-where-shuffled-page-lands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek row mein kai chhote notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `n`, `width` se shuru hota hai. Phir `n` notes, ek line mein ek: lambai `L`, phir uske `L` words.",
+      "output_format": "Har case ke liye rows ki ginti `R`, phir har row ki paanch lines: `tokens`; `places`; `goals`; har jagah `i` kitni jagahon ko dekh sakti hai; har jagah `i` jin jagahon `j` ko dekh sakti hai unke `j + 1` ka sum.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ width ≤ 512`\n- `1 ≤ L ≤ width`\n- `0 ≤ word ≤ 50000`\n- `the sum of L over all cases ≤ 40000`\n- `the sum of R · width · width over all cases ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note hamesha hota hai, aur har note mein kam se kam ek word."
+      },
+      "hints": [
+        "Do words wale do notes ki ek row lo aur paanchon results haath se likho. Teesri jagah par unhe starter ke result se milao.",
+        "Packing apne aap mein theek hai. Kami is baat ki hai ki kaunsi jagah kis note ki hai: `places`, `may_look` aur `goals` teeno ko ye chahiye.",
+        "`tokens` ke hi shape ka ek array rakho jisme note ka number ho, aur jahan kuch nahi wahan -1. Do jagah saath ki hain jab unke numbers barabar hon aur -1 na hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ke liye yaad rakho ki usme kaunsa note aur uska kaunsa word hai, phir jagahon ke har pair ko seedhe loops mein jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jagah ke note ka number ek array mein bharo; use khud se compare karne par mask milta hai, aur padosiyon ko compare karne par pata chalta hai ki goal kahan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra note pehle do ke peeche nahi aata, isliye nayi row khulti hai. Word 4 apne note ki jagah 0 par hai, sirf khud ko dekhta hai, aur uska goal asli word 0 hai."
+            },
+            {
+              "explanation": "Do barabar notes row ko aakhri jagah tak bharte hain, phir bhi doosra sirf apne do words dekhta hai. Case 2 mein akele word ke paas guess karne ko kuch nahi aur do jagah khaali rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath jagahon ki ek row mein chhote notes bhare hain. Har step par neeche ki table wo jagah roshan karti hai jinhe current word dekh sakta hai, aur row mein uski jagah ka number aur guess karne wala word dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai chhote documents ek training row mein hain. Kaunsi teen cheezein har document ki alag honi chahiye?",
+        "back": "Positions phir 0 se shuru hon, attention document ke andar rahe (aur sirf peeche dekhe), aur aakhri word ka koi target na ho. Har jagah ka document number teeno de deta hai."
+      }
+    }
+  }
+}

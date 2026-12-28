@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-share-tokens-among-sources",
+  "version": 1,
+  "title": "Sharing the token budget among sources",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1840,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-mixing",
+      "optimisation"
+    ],
+    "patterns": [
+      "water-filling",
+      "temperature-sampling",
+      "sort-and-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of temperature-scaled mixing weights and capped water filling.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m`, `B`, `E`, `tau`; then the `m` values of `T`.",
+  "output_format": "For every case one line: the `m` values $x_i$ with 6 decimals, or `-1` when `B` cannot be reached. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 100000`\n- `the sum of m over all cases ≤ 200000`\n- `1 ≤ T_i ≤ 10^9`\n- `1 ≤ B ≤ 10^13`\n- `1 ≤ E ≤ 100, a whole number`\n- `0.1 ≤ tau ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "B",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000000
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one source.",
+    "no_answer": "Print -1 when `E` times the sum of all `T` is less than `B`.",
+    "floating": "Every value is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-and-forget.py"
+      },
+      "expect": "WA",
+      "why": "Cuts each source to its limit but never gives the cut tokens to anyone else, so fewer than B tokens are read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-the-rest-once.py"
+      },
+      "expect": "WA",
+      "why": "Shares the cut tokens out only once, so a source pushed over its limit by them stays over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-temperature-upside-down.py"
+      },
+      "expect": "WA",
+      "why": "Raises the sizes to the power tau instead of 1 / tau, so a high temperature makes big sources even bigger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-by-size.py"
+      },
+      "expect": "WA",
+      "why": "Shares what is left by the raw sizes of the sources instead of their wanted shares."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 200 2 2\n10 40 150\n",
+          "expected": "20.000000 61.297637 118.702363\n",
+          "explanation": "The square roots 3.16, 6.32 and 12.25 give wanted shares 0.146, 0.291 and 0.564. Source 0 would get 29.1 but its limit is 20; the other 180 tokens go to sources 1 and 2 in the ratio 1 to 1.94."
+        },
+        {
+          "input": "2\n3 41 1 2\n1 9 100\n3 111 1 2\n1 9 100\n",
+          "expected": "1.000000 9.000000 31.000000\n-1\n",
+          "explanation": "Shares 1/14, 3/14 and 10/14. Only source 0 is over at first; sharing its extra tokens pushes source 1 to 9.23, over its 9, so it stops too. In case 2 the limits add up to 110, less than 111."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 7 3 1\n5\n",
+          "note": "one source, part of it"
+        },
+        {
+          "input": "1\n1 16 3 1\n5\n",
+          "note": "one source, out of reach"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10000000000000 100 0.1\n1000000000 1000000000 1000000000\n",
+          "note": "the largest budget and sizes"
+        },
+        {
+          "input": "1\n4 300 3 10\n1 9 40 50\n",
+          "note": "budget equal to all limits together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 10 1 0.5\n7 7 7 7\n",
+          "note": "all sizes equal: equal shares"
+        },
+        {
+          "input": "1\n3 50 1 0.1\n10 20 100\n",
+          "note": "small temperature: the largest source takes nearly all"
+        },
+        {
+          "input": "1\n4 400 2 10\n1 2 300 900\n",
+          "note": "large temperature: nearly equal shares, small sources full"
+        },
+        {
+          "input": "1\n3 1 1 1\n5 5 1000000000\n",
+          "note": "one token of budget"
+        },
+        {
+          "input": "1\n5 1100 1 1\n1 10 100 1000 10000\n",
+          "note": "a chain: each source that fills pushes the next one over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "small"
+        ],
+        [
+          12,
+          40,
+          5,
+          "equal"
+        ],
+        [
+          13,
+          40,
+          6,
+          "impossible"
+        ],
+        [
+          14,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          "chain"
+        ],
+        [
+          16,
+          40,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          45000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          15,
+          3000,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          60000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the level that gives every source just its wanted share of `B`. Who goes over the limit, and what happens to the tokens they cannot give?",
+    "A source is at its limit exactly when the level is at least $c_i / q_i$. Sort the sources by this number: the ones at the limit are always a first part of that order.",
+    "If the first `k` sources in that order are at the limit, the level must be (B minus their limits) divided by the wanted shares of the rest. Prefix and suffix sums give this for every `k` at once; take the first `k` where the level does not pass the next source's number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2)",
+      "space": "O(m)",
+      "summary": "Share what is left among the sources not yet at their limit, mark every source that now goes over, and repeat until nobody new goes over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(m)",
+      "summary": "Sort the sources by limit over wanted share; prefix sums of the limits and suffix sums of the shares give the level for every number of full sources, and the first one that fits is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five sources stand as tall empty boxes, their limits. A common level rises step by step and pours tokens into each by its wanted share; a source that reaches the top of its box stops, and the rest keep filling until the budget is used.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tau","kind":"choice","label":{"en":"Temperature","hi-Latn":"Temperature"},"values":["0.5","1","2","5"],"start":1}],"marks":[{"type":"rects","boxes":[[-0.35,0,0.35,240],[0.65,0,1.35,120],[1.65,0,2.35,60],[2.65,0,3.35,24],[3.65,0,4.35,10]],"tone":"mute"},{"type":"words","at":[-0.3,245],"text":{"en":"0 city 1 village 2 sport 3 law 4 poems","hi-Latn":"0 city 1 village 2 sport 3 law 4 poems"},"tone":"mute"},{"type":"rects","boxes":[[-0.35,0,0.35,0],[0.65,0,1.35,0],[1.65,0,2.35,0],[2.65,0,3.35,0],[3.65,0,4.35,0]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,34.7],[0.65,0,1.35,8.674],[1.65,0,2.35,2.169],[2.65,0,3.35,0.347],[3.65,0,4.35,0.06024]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,69.39],[0.65,0,1.35,17.35],[1.65,0,2.35,4.337],[2.65,0,3.35,0.6939],[3.65,0,4.35,0.1205]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,104.1],[0.65,0,1.35,26.02],[1.65,0,2.35,6.506],[2.65,0,3.35,1.041],[3.65,0,4.35,0.1807]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,138.8],[0.65,0,1.35,34.7],[1.65,0,2.35,8.674],[2.65,0,3.35,1.388],[3.65,0,4.35,0.241]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,173.5],[0.65,0,1.35,43.37],[1.65,0,2.35,10.84],[2.65,0,3.35,1.735],[3.65,0,4.35,0.3012]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,208.2],[0.65,0,1.35,52.05],[1.65,0,2.35,13.01],[2.65,0,3.35,2.082],[3.65,0,4.35,0.3614]],"tone":"main"},{"type":"rects","boxes":[[0.65,0,1.35,60.72],[1.65,0,2.35,15.18],[2.65,0,3.35,2.429],[3.65,0,4.35,0.4217]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,240]],"tone":"good"},{"type":"rects","boxes":[[0.65,0,1.35,69.39],[1.65,0,2.35,17.35],[2.65,0,3.35,2.776],[3.65,0,4.35,0.4819]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,21.81],[0.65,0,1.35,10.9],[1.65,0,2.35,5.452],[2.65,0,3.35,2.181],[3.65,0,4.35,0.9086]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,43.61],[0.65,0,1.35,21.81],[1.65,0,2.35,10.9],[2.65,0,3.35,4.361],[3.65,0,4.35,1.817]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,65.42],[0.65,0,1.35,32.71],[1.65,0,2.35,16.35],[2.65,0,3.35,6.542],[3.65,0,4.35,2.726]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,87.22],[0.65,0,1.35,43.61],[1.65,0,2.35,21.81],[2.65,0,3.35,8.722],[3.65,0,4.35,3.634]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,109],[0.65,0,1.35,54.52],[1.65,0,2.35,27.26],[2.65,0,3.35,10.9],[3.65,0,4.35,4.543]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,130.8],[0.65,0,1.35,65.42],[1.65,0,2.35,32.71],[2.65,0,3.35,13.08],[3.65,0,4.35,5.452]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,152.6],[0.65,0,1.35,76.32],[1.65,0,2.35,38.16],[2.65,0,3.35,15.26],[3.65,0,4.35,6.36]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,174.4],[0.65,0,1.35,87.22],[1.65,0,2.35,43.61],[2.65,0,3.35,17.44],[3.65,0,4.35,7.269]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,17.28],[0.65,0,1.35,12.22],[1.65,0,2.35,8.64],[2.65,0,3.35,5.465],[3.65,0,4.35,3.527]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,34.56],[0.65,0,1.35,24.44],[1.65,0,2.35,17.28],[2.65,0,3.35,10.93],[3.65,0,4.35,7.055]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,51.84],[0.65,0,1.35,36.66],[1.65,0,2.35,25.92],[2.65,0,3.35,16.39]],"tone":"main"},{"type":"rects","boxes":[[3.65,0,4.35,10]],"tone":"good"},{"type":"rects","boxes":[[-0.35,0,0.35,69.12],[0.65,0,1.35,48.88],[1.65,0,2.35,34.56],[2.65,0,3.35,21.86]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,86.4],[0.65,0,1.35,61.1],[1.65,0,2.35,43.2]],"tone":"main"},{"type":"rects","boxes":[[2.65,0,3.35,24],[3.65,0,4.35,10]],"tone":"good"},{"type":"rects","boxes":[[-0.35,0,0.35,103.7],[0.65,0,1.35,73.32],[1.65,0,2.35,51.84]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,121],[0.65,0,1.35,85.54]],"tone":"main"},{"type":"rects","boxes":[[1.65,0,2.35,60],[2.65,0,3.35,24],[3.65,0,4.35,10]],"tone":"good"},{"type":"rects","boxes":[[-0.35,0,0.35,138.2],[0.65,0,1.35,97.75]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,15.77],[0.65,0,1.35,13.73],[1.65,0,2.35,11.95],[2.65,0,3.35,9.951],[3.65,0,4.35,8.352]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,31.54],[0.65,0,1.35,27.46],[1.65,0,2.35,23.9],[2.65,0,3.35,19.9]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,47.31],[0.65,0,1.35,41.19],[1.65,0,2.35,35.86]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,63.08],[0.65,0,1.35,54.92],[1.65,0,2.35,47.81]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,78.85],[0.65,0,1.35,68.65],[1.65,0,2.35,59.76]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,94.62],[0.65,0,1.35,82.38]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,110.4],[0.65,0,1.35,96.1]],"tone":"main"},{"type":"rects","boxes":[[-0.35,0,0.35,126.2],[0.65,0,1.35,109.8]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Level 0: 0 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 0: 330 mein se 0 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,2],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"0","tone":"main"},{"label":"Placed","value":"0","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 46: 46 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 46: 330 mein se 46 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,3],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"46","tone":"main"},{"label":"Placed","value":"46","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 92: 92 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 92: 330 mein se 92 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,4],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"92","tone":"main"},{"label":"Placed","value":"92","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 138: 138 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 138: 330 mein se 138 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,5],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"138","tone":"main"},{"label":"Placed","value":"138","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 184: 184 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 184: 330 mein se 184 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,6],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"184","tone":"main"},{"label":"Placed","value":"184","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 230: 230 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 230: 330 mein se 230 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,7],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"230","tone":"main"},{"label":"Placed","value":"230","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 276: 276 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 276: 330 mein se 276 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,8],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7552,0.1888,0.0472,0.007552,0.001311],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"276","tone":"main"},{"label":"Placed","value":"276","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 322: 319 of 330 tokens placed, 1 source at the limit.","hi-Latn":"Level 322: 330 mein se 319 tokens rakhe, 1 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,9,10],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7529,0.1905,0.04762,0.00762,0.001323],"range":[0,1],"tones":["good","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"322","tone":"main"},{"label":"Placed","value":"319","tone":"main"},{"label":"Full","value":"1","tone":"good"}]},{"caption":{"en":"Level 368: 330 of 330 tokens placed, 1 source at the limit.","hi-Latn":"Level 368: 330 mein se 330 tokens rakhe, 1 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,11,10],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.7273,0.2103,0.05257,0.008411,0.00146],"range":[0,1],"tones":["good","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"368","tone":"main"},{"label":"Placed","value":"330","tone":"good"},{"label":"Full","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Level 0: 0 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 0: 330 mein se 0 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,2],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"0","tone":"main"},{"label":"Placed","value":"0","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 41: 41 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 41: 330 mein se 41 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,12],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"41","tone":"main"},{"label":"Placed","value":"41","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 82: 82 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 82: 330 mein se 82 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,13],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"82","tone":"main"},{"label":"Placed","value":"82","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 124: 124 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 124: 330 mein se 124 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,14],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"124","tone":"main"},{"label":"Placed","value":"124","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 165: 165 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 165: 330 mein se 165 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,15],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"165","tone":"main"},{"label":"Placed","value":"165","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 206: 206 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 206: 330 mein se 206 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,16],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"206","tone":"main"},{"label":"Placed","value":"206","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 248: 248 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 248: 330 mein se 248 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,17],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"248","tone":"main"},{"label":"Placed","value":"248","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 289: 289 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 289: 330 mein se 289 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,18],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"289","tone":"main"},{"label":"Placed","value":"289","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 330: 330 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 330: 330 mein se 330 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,19],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.5286,0.2643,0.1322,0.05286,0.02203],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"330","tone":"main"},{"label":"Placed","value":"330","tone":"good"},{"label":"Full","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Level 0: 0 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 0: 330 mein se 0 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,2],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"0","tone":"main"},{"label":"Placed","value":"0","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 47: 47 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 47: 330 mein se 47 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,20],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3666,0.2593,0.1833,0.1159,0.07484],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"47","tone":"main"},{"label":"Placed","value":"47","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 94: 94 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 94: 330 mein se 94 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,21],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3666,0.2593,0.1833,0.1159,0.07484],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"94","tone":"main"},{"label":"Placed","value":"94","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 141: 141 of 330 tokens placed, 1 source at the limit.","hi-Latn":"Level 141: 330 mein se 141 tokens rakhe, 1 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,22,23],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3682,0.2603,0.1841,0.1164,0.07102],"range":[0,1],"tones":["main","main","main","main","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"141","tone":"main"},{"label":"Placed","value":"141","tone":"main"},{"label":"Full","value":"1","tone":"good"}]},{"caption":{"en":"Level 189: 184 of 330 tokens placed, 1 source at the limit.","hi-Latn":"Level 189: 330 mein se 184 tokens rakhe, 1 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,24,23],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3748,0.265,0.1874,0.1185,0.05422],"range":[0,1],"tones":["main","main","main","main","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"189","tone":"main"},{"label":"Placed","value":"184","tone":"main"},{"label":"Full","value":"1","tone":"good"}]},{"caption":{"en":"Level 236: 225 of 330 tokens placed, 2 sources at the limit.","hi-Latn":"Level 236: 330 mein se 225 tokens rakhe, 2 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,25,26],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3845,0.2719,0.1923,0.1068,0.0445],"range":[0,1],"tones":["main","main","main","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"236","tone":"main"},{"label":"Placed","value":"225","tone":"main"},{"label":"Full","value":"2","tone":"good"}]},{"caption":{"en":"Level 283: 263 of 330 tokens placed, 2 sources at the limit.","hi-Latn":"Level 283: 330 mein se 263 tokens rakhe, 2 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,27,26],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3945,0.2789,0.1972,0.09131,0.03805],"range":[0,1],"tones":["main","main","main","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"283","tone":"main"},{"label":"Placed","value":"263","tone":"main"},{"label":"Full","value":"2","tone":"good"}]},{"caption":{"en":"Level 330: 300 of 330 tokens placed, 3 sources at the limit.","hi-Latn":"Level 330: 330 mein se 300 tokens rakhe, 3 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,28,29],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.4025,0.2846,0.1997,0.07987,0.03328],"range":[0,1],"tones":["main","main","good","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"330","tone":"main"},{"label":"Placed","value":"300","tone":"main"},{"label":"Full","value":"3","tone":"good"}]},{"caption":{"en":"Level 377: 330 of 330 tokens placed, 3 sources at the limit.","hi-Latn":"Level 377: 330 mein se 330 tokens rakhe, 3 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,30,29],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.4189,0.2962,0.1818,0.07273,0.0303],"range":[0,1],"tones":["main","main","good","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"377","tone":"main"},{"label":"Placed","value":"330","tone":"good"},{"label":"Full","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Level 0: 0 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 0: 330 mein se 0 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,2],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"0","tone":"main"},{"label":"Placed","value":"0","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 60: 60 of 330 tokens placed, 0 sources at the limit.","hi-Latn":"Level 60: 330 mein se 60 tokens rakhe, 0 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,31],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.2639,0.2298,0.2,0.1665,0.1398],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"60","tone":"main"},{"label":"Placed","value":"60","tone":"main"},{"label":"Full","value":"0","tone":"good"}]},{"caption":{"en":"Level 120: 113 of 330 tokens placed, 1 source at the limit.","hi-Latn":"Level 120: 330 mein se 113 tokens rakhe, 1 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,32,23],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.2796,0.2434,0.2119,0.1764,0.08865],"range":[0,1],"tones":["main","main","main","main","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"120","tone":"main"},{"label":"Placed","value":"113","tone":"main"},{"label":"Full","value":"1","tone":"good"}]},{"caption":{"en":"Level 179: 158 of 330 tokens placed, 2 sources at the limit.","hi-Latn":"Level 179: 330 mein se 158 tokens rakhe, 2 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,33,26],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.2988,0.2601,0.2264,0.1516,0.06315],"range":[0,1],"tones":["main","main","main","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"179","tone":"main"},{"label":"Placed","value":"158","tone":"main"},{"label":"Full","value":"2","tone":"good"}]},{"caption":{"en":"Level 239: 200 of 330 tokens placed, 2 sources at the limit.","hi-Latn":"Level 239: 330 mein se 200 tokens rakhe, 2 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,34,26],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3157,0.2748,0.2393,0.1201,0.05005],"range":[0,1],"tones":["main","main","main","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"239","tone":"main"},{"label":"Placed","value":"200","tone":"main"},{"label":"Full","value":"2","tone":"good"}]},{"caption":{"en":"Level 299: 241 of 330 tokens placed, 2 sources at the limit.","hi-Latn":"Level 299: 330 mein se 241 tokens rakhe, 2 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,35,26],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3268,0.2845,0.2477,0.09948,0.04145],"range":[0,1],"tones":["main","main","main","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"299","tone":"main"},{"label":"Placed","value":"241","tone":"main"},{"label":"Full","value":"2","tone":"good"}]},{"caption":{"en":"Level 359: 271 of 330 tokens placed, 3 sources at the limit.","hi-Latn":"Level 359: 330 mein se 271 tokens rakhe, 3 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,36,29],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3492,0.304,0.2214,0.08856,0.0369],"range":[0,1],"tones":["main","main","good","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"359","tone":"main"},{"label":"Placed","value":"271","tone":"main"},{"label":"Full","value":"3","tone":"good"}]},{"caption":{"en":"Level 418: 300 of 330 tokens placed, 3 sources at the limit.","hi-Latn":"Level 418: 330 mein se 300 tokens rakhe, 3 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,37,29],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3674,0.3198,0.1997,0.07987,0.03328],"range":[0,1],"tones":["main","main","good","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"418","tone":"main"},{"label":"Placed","value":"300","tone":"main"},{"label":"Full","value":"3","tone":"good"}]},{"caption":{"en":"Level 478: 330 of 330 tokens placed, 3 sources at the limit.","hi-Latn":"Level 478: 330 mein se 330 tokens rakhe, 3 source limit par."},"panels":[{"type":"plot","x":[-0.5,4.5],"y":[0,260],"marks":[0,1,38,29],"xLabel":"source","yLabel":"tokens","title":{"en":"Grey: limit E x T","hi-Latn":"Grey: limit E x T"}},{"type":"bars","names":["city","village","sport","law","poems"],"values":[0.3823,0.3328,0.1818,0.07273,0.0303],"range":[0,1],"tones":["main","main","good","good","good"],"title":{"en":"Share of what is read","hi-Latn":"Padhe gaye ka share"}}],"readouts":[{"label":"Level","value":"478","tone":"main"},{"label":"Placed","value":"330","tone":"good"},{"label":"Full","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Mixing weights with a token budget and a repeat limit: how are the tokens shared?",
+    "back": "One common level times the wanted share, cut at each source's limit, with the level set so the total is the budget. Sort by limit over share and use prefix sums to find it."
+  },
+  "related": [
+    "ml-pages-too-strange-or-too-plain",
+    "ml-few-numbers-stand-for-a-page",
+    "ml-where-shuffled-page-lands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token budget ko sources mein baantna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m`, `B`, `E`, `tau`; phir `T` ki `m` values.",
+      "output_format": "Har case ke liye ek line: `m` values $x_i$ 6 decimals ke saath, ya `-1` jab `B` tak pahunchna mumkin na ho. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 100000`\n- `the sum of m over all cases ≤ 200000`\n- `1 ≤ T_i ≤ 10^9`\n- `1 ≤ B ≤ 10^13`\n- `1 ≤ E ≤ 100, a whole number`\n- `0.1 ≤ tau ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek source hamesha hota hai.",
+        "no_answer": "Jab saare `T` ke sum ka `E` guna `B` se kam ho, to -1 print karo.",
+        "floating": "Har value 0.000001 ki relative ya absolute chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Wo level try karo jo har source ko `B` ka bas uska chaha hua share deta hai. Kaun limit se upar jaata hai, aur jo tokens wo nahi de sakte unka kya hota hai?",
+        "Source theek tab limit par hai jab level kam se kam $c_i / q_i$ ho. Sources ko is number se sort karo: limit wale hamesha is kram ka pehla hissa hote hain.",
+        "Agar is kram ke pehle `k` sources limit par hain, to level (B minus unki limits) bata baaki ke chahe hue shares ka sum hona chahiye. Prefix aur suffix sums har `k` ke liye ye ek saath dete hain; pehla `k` lo jahan level agle source ke number se aage na jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo bacha hai use un sources mein baanto jo abhi limit par nahi hain, har us source ko mark karo jo ab upar jaata hai, aur tab tak dohrao jab tak koi naya upar na jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sources ko limit bata chahe hue share se sort karo; limits ke prefix sums aur shares ke suffix sums har ginti ke full sources ka level dete hain, aur pehla jo fit ho wahi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Square roots 3.16, 6.32 aur 12.25 se chahe hue shares 0.146, 0.291 aur 0.564 milte hain. Source 0 ko 29.1 milta par uski limit 20 hai; baaki 180 tokens source 1 aur 2 ko 1 aur 1.94 ke anupaat mein jaate hain."
+            },
+            {
+              "explanation": "Shares 1/14, 3/14 aur 10/14. Pehle sirf source 0 upar hai; uske bache tokens baantne par source 1 9.23 par pahunchta hai, apni 9 se upar, isliye wo bhi rukta hai. Case 2 mein limits ka sum 110 hai, 111 se kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch sources lambe khaali dabbon ki tarah khade hain, ye unki limits hain. Ek saanjha level step by step upar jaata hai aur har ek mein uske chahe hue share se tokens bharta hai; jo source dabbe ke upar tak pahunch jaaye wo ruk jaata hai, aur baaki tab tak bharte hain jab tak budget khatam na ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Token budget aur repeat limit ke saath mixing weights: tokens kaise bante hain?",
+        "back": "Ek saanjha level guna chaha hua share, har source ki limit par kata hua, aur level aisa ki total budget ke barabar ho. Limit bata share se sort karo aur prefix sums se use dhoondho."
+      }
+    }
+  }
+}

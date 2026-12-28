@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-numbers-stand-for-a-page",
+  "version": 1,
+  "title": "A few numbers stand for a whole page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "numpy",
+      "deduplication",
+      "hashing"
+    ],
+    "patterns": [
+      "minhash",
+      "locality-sensitive-hashing",
+      "jaccard"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of MinHash signatures cut into bands (Broder; Indyk and Motwani).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n`, `bands`, `rows`, then a line with the `H` values of `a` and a line with the `H` values of `b`. Then come `n` pages, one a line: the length `L`, then its `L` piece numbers.",
+  "output_format": "For every case a line with `K`, then `K` lines `i j estimate true`, the shares with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 200`\n- `the sum of n over all cases ≤ 200`\n- `1 ≤ bands, rows and H = bands · rows ≤ 128`\n- `1 ≤ L, and the sum of L over all cases ≤ 90000`\n- `0 ≤ x < 2147483647`\n- `1 ≤ a < 2147483647`\n- `0 ≤ b < 2147483647`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum over all cases is at most 200"
+    },
+    {
+      "name": "bands",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 2147483646
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 90000,
+      "note": "the sum over all cases is at most 90000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page always has at least one piece; when no pair is a candidate, print 0 and no more lines for this case.",
+    "floating": "Shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shelf-for-all-bands.py"
+      },
+      "expect": "WA",
+      "why": "Uses one dictionary for all bands, so band 0 of one page can meet band 1 of another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-remainder.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the remainder by P, so every function has its smallest value at the smallest piece and they all say the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-repeats.py"
+      },
+      "expect": "WA",
+      "why": "Works out the union from the lengths of the lists, though a repeated piece counts only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-equal-bands.py"
+      },
+      "expect": "WA",
+      "why": "Estimates by the share of equal bands, which is far below the share of equal numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n1 2 5 1000000000\n0 1 3 7\n3 1 2 3\n4 1 2 3 1\n2 2 9\n",
+          "expected": "1\n0 1 1.000000 1.000000\n",
+          "explanation": "The repeated 1 does not matter, so pages 0 and 1 are the same set with the same signature. Page 2 has the smallest hashes 2, 5, 13 and 410065419 against 1, 3, 8 and 852516360, equal nowhere."
+        },
+        {
+          "input": "1\n3 3 1\n1 2147483646 1\n0 0 5\n2 4 6\n3 4 5 6\n1 5\n",
+          "expected": "1\n0 1 1.000000 0.666667\n",
+          "explanation": "The second function turns the order round, so it finds the largest piece. Pages 0 and 1 agree on the smallest and the largest piece, so the estimate is 1, though only 2 of 3 pieces are shared."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n0\n1 0\n",
+          "note": "one page: no pair"
+        },
+        {
+          "input": "1\n2 1 1\n7\n3\n1 4\n1 4\n",
+          "note": "two equal pages of one piece"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n2147483646 2147483646\n2147483646 0\n2 2147483646 2147483645\n2 2147483646 1\n",
+          "note": "the largest numbers of all"
+        },
+        {
+          "input": "1\n2 8 1\n1 2 3 4 5 6 7 8\n0 0 0 0 0 0 0 0\n2 1 2\n2 1 3\n",
+          "note": "one row in each band, functions that keep the order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1 1\n0 1\n1 5\n1 4\n",
+          "note": "equal numbers, but in different bands: no candidates"
+        },
+        {
+          "input": "1\n3 2 2\n3 5 7 11\n1 1 1 1\n2 10 20\n2 11 21\n2 12 22\n",
+          "note": "nothing in common at all, yet no error"
+        },
+        {
+          "input": "1\n2 1 2\n1 2147483646\n0 0\n2 1 5\n2 1 6\n",
+          "note": "a band is only partly equal"
+        },
+        {
+          "input": "1\n3 2 1\n1073741824 1500000000\n0 9\n3 1 2 3\n2 2 3\n2 1 3\n",
+          "note": "the product wraps past P, the smallest piece is not the smallest hash"
+        },
+        {
+          "input": "1\n2 2 1\n1 5\n2 3\n6 1 1 1 1 1 2\n2 1 2\n",
+          "note": "many repeats inside a page"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          2,
+          5,
+          "shift"
+        ],
+        [
+          13,
+          25,
+          8,
+          6,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          8,
+          5,
+          3,
+          12,
+          "big"
+        ],
+        [
+          15,
+          30,
+          6,
+          1,
+          4,
+          3,
+          "shift"
+        ],
+        [
+          16,
+          10,
+          18,
+          8,
+          4,
+          20,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          32,
+          4,
+          440,
+          "full"
+        ],
+        [
+          22,
+          4,
+          50,
+          16,
+          8,
+          440,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          150,
+          25,
+          5,
+          590,
+          "twins"
+        ],
+        [
+          32,
+          1,
+          200,
+          128,
+          1,
+          200,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make the signature of one tiny page by hand first. Which numbers of the page can change it, and does a repeated piece matter?",
+    "Put all pages end to end in one long array. One hash function is then one line of arithmetic, and the smallest value of each page can be taken part by part.",
+    "For each band use a fresh dictionary from the numbers of the band to the pages that have them. Pages in the same entry are candidates; keep the pairs in a set, since two bands may find the same one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H · total + n^2 · H)",
+      "space": "O(n · H + total)",
+      "summary": "Hash every piece of every page one by one, then compare the signatures of every pair of pages band by band."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H · total + bands · n + the work on the candidates)",
+      "space": "O(total + n · H)",
+      "summary": "Take the smallest hash of all pages at once for each function, and let a dictionary for each band bring equal pages together, so only candidates are ever compared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two pages get twelve signature numbers one by one, and equal ones light up. Below, a curve shows how likely pages of each likeness are to become candidates for the chosen number of rows in a band.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rows","kind":"choice","label":{"en":"Rows in a band","hi-Latn":"Band mein rows"},"values":["2","3","4"],"start":1}],"marks":[{"type":"line","points":[[0,0],[0.025,0.003744],[0.05,0.01491],[0.075,0.03328],[0.1,0.05852],[0.125,0.09016],[0.15,0.1276],[0.175,0.1702],[0.2,0.2172],[0.225,0.2678],[0.25,0.3211],[0.275,0.3761],[0.3,0.4321],[0.325,0.4882],[0.35,0.5435],[0.375,0.5972],[0.4,0.6487],[0.425,0.6974],[0.45,0.7427],[0.475,0.7844],[0.5,0.822],[0.525,0.8555],[0.55,0.8848],[0.575,0.91],[0.6,0.9313],[0.625,0.9488],[0.65,0.9629],[0.675,0.974],[0.7,0.9824],[0.725,0.9886],[0.75,0.993],[0.775,0.9959],[0.8,0.9978],[0.825,0.9989],[0.85,0.9995],[0.875,0.9998],[0.9,1],[0.925,1],[0.95,1],[0.975,1],[1,1]],"tone":"main"},{"type":"segments","pairs":[[0.6667,0,0.6667,0.9706]],"tone":"second","dashed":true},{"type":"dots","points":[[0.6667,0.9706]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.025,0.0000625],[0.05,0.0004999],[0.075,0.001686],[0.1,0.003994],[0.125,0.00779],[0.15,0.01343],[0.175,0.02127],[0.2,0.03162],[0.225,0.04479],[0.25,0.06105],[0.275,0.08063],[0.3,0.1037],[0.325,0.1304],[0.35,0.1608],[0.375,0.1948],[0.4,0.2325],[0.425,0.2735],[0.45,0.3176],[0.475,0.3646],[0.5,0.4138],[0.525,0.4649],[0.55,0.5171],[0.575,0.5698],[0.6,0.6222],[0.625,0.6736],[0.65,0.7231],[0.675,0.7701],[0.7,0.8137],[0.725,0.8533],[0.75,0.8883],[0.775,0.9184],[0.8,0.9433],[0.825,0.963],[0.85,0.9778],[0.875,0.9881],[0.9,0.9946],[0.925,0.9981],[0.95,0.9996],[0.975,1],[1,1]],"tone":"main"},{"type":"segments","pairs":[[0.6667,0,0.6667,0.7548]],"tone":"second","dashed":true},{"type":"dots","points":[[0.6667,0.7548]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.025,0.000001172],[0.05,0.00001875],[0.075,0.00009492],[0.1,0.0003],[0.125,0.0007322],[0.15,0.001518],[0.175,0.002811],[0.2,0.004792],[0.225,0.007669],[0.25,0.01167],[0.275,0.01706],[0.3,0.0241],[0.325,0.0331],[0.35,0.04435],[0.375,0.05816],[0.4,0.07485],[0.425,0.09472],[0.45,0.118],[0.475,0.1451],[0.5,0.176],[0.525,0.211],[0.55,0.2502],[0.575,0.2934],[0.6,0.3406],[0.625,0.3915],[0.65,0.4456],[0.675,0.5024],[0.7,0.5612],[0.725,0.6209],[0.75,0.6806],[0.775,0.7388],[0.8,0.7942],[0.825,0.8454],[0.85,0.8908],[0.875,0.9291],[0.9,0.9593],[0.925,0.9808],[0.95,0.9936],[0.975,0.9991],[1,1]],"tone":"main"},{"type":"segments","pairs":[[0.6667,0,0.6667,0.4832]],"tone":"second","dashed":true},{"type":"dots","points":[[0.6667,0.4832]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Function 0 gives 2 and 2: equal. So far 1 of 1 are equal.","hi-Latn":"Function 0 se 2 aur 2 mile: barabar. Ab tak 1 mein se 1 barabar."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,null,null,null,null,null,null,null,null,null,null,null],[2,null,null,null,null,null,null,null,null,null,null,null],["same",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 1 gives 7 and 7: equal. So far 2 of 2 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 1 se 7 aur 7 mile: barabar. Ab tak 2 mein se 2 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,null,null,null,null,null,null,null,null,null,null],[2,7,null,null,null,null,null,null,null,null,null,null],["same","same",null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 2 gives 29 and 29: equal. So far 3 of 3 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 2 se 29 aur 29 mile: barabar. Ab tak 3 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,null,null,null,null,null,null,null,null,null],[2,7,29,null,null,null,null,null,null,null,null,null],["same","same","same",null,null,null,null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 3 gives 2 and 5: different. So far 3 of 4 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 3 se 2 aur 5 mile: alag. Ab tak 4 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,null,null,null,null,null,null,null,null],[2,7,29,5,null,null,null,null,null,null,null,null],["same","same","same","no",null,null,null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.75","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 4 gives 12 and 8: different. So far 3 of 5 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 4 se 12 aur 8 mile: alag. Ab tak 5 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,null,null,null,null,null,null,null],[2,7,29,5,8,null,null,null,null,null,null,null],["same","same","same","no","no",null,null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.60","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 5 gives 0 and 11: different. So far 3 of 6 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 5 se 0 aur 11 mile: alag. Ab tak 6 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,null,null,null,null,null,null],[2,7,29,5,8,11,null,null,null,null,null,null],["same","same","same","no","no","no",null,null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 6 gives 3 and 3: equal. So far 4 of 7 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 6 se 3 aur 3 mile: barabar. Ab tak 7 mein se 4 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,null,null,null,null,null],[2,7,29,5,8,11,3,null,null,null,null,null],["same","same","same","no","no","no","same",null,null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.57","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 7 gives 8 and 8: equal. So far 5 of 8 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 7 se 8 aur 8 mile: barabar. Ab tak 8 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,8,null,null,null,null],[2,7,29,5,8,11,3,8,null,null,null,null],["same","same","same","no","no","no","same","same",null,null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.62","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 8 gives 19 and 22: different. So far 5 of 9 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 8 se 19 aur 22 mile: alag. Ab tak 9 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,8,19,null,null,null],[2,7,29,5,8,11,3,8,22,null,null,null],["same","same","same","no","no","no","same","same","no",null,null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.56","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 9 gives 14 and 8: different. So far 5 of 10 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 9 se 14 aur 8 mile: alag. Ab tak 10 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,8,19,14,null,null],[2,7,29,5,8,11,3,8,22,8,null,null],["same","same","same","no","no","no","same","same","no","no",null,null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 10 gives 1 and 1: equal. So far 6 of 11 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 10 se 1 aur 1 mile: barabar. Ab tak 11 mein se 6 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,8,19,14,1,null],[2,7,29,5,8,11,3,8,22,8,1,null],["same","same","same","no","no","no","same","same","no","no","same",null]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.55","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 11 gives 0 and 0: equal. So far 7 of 12 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 11 se 0 aur 0 mile: barabar. Ab tak 12 mein se 7 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","1","1","2","2","3","3","4","4","5","5"],[2,7,29,2,12,0,3,8,19,14,1,0],[2,7,29,5,8,11,3,8,22,8,1,0],["same","same","same","no","no","no","same","same","no","no","same","same"]],"tones":[["third","third","second","second","third","third","second","second","third","third","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[0,1,2],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.58","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Function 0 gives 2 and 2: equal. So far 1 of 1 are equal.","hi-Latn":"Function 0 se 2 aur 2 mile: barabar. Ab tak 1 mein se 1 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,null,null,null,null,null,null,null,null,null,null,null],[2,null,null,null,null,null,null,null,null,null,null,null],["same",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 1 gives 7 and 7: equal. So far 2 of 2 are equal.","hi-Latn":"Function 1 se 7 aur 7 mile: barabar. Ab tak 2 mein se 2 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,null,null,null,null,null,null,null,null,null,null],[2,7,null,null,null,null,null,null,null,null,null,null],["same","same",null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 2 gives 29 and 29: equal. So far 3 of 3 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 2 se 29 aur 29 mile: barabar. Ab tak 3 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,null,null,null,null,null,null,null,null,null],[2,7,29,null,null,null,null,null,null,null,null,null],["same","same","same",null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 3 gives 2 and 5: different. So far 3 of 4 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 3 se 2 aur 5 mile: alag. Ab tak 4 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,null,null,null,null,null,null,null,null],[2,7,29,5,null,null,null,null,null,null,null,null],["same","same","same","no",null,null,null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.75","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 4 gives 12 and 8: different. So far 3 of 5 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 4 se 12 aur 8 mile: alag. Ab tak 5 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,null,null,null,null,null,null,null],[2,7,29,5,8,null,null,null,null,null,null,null],["same","same","same","no","no",null,null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.60","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 5 gives 0 and 11: different. So far 3 of 6 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 5 se 0 aur 11 mile: alag. Ab tak 6 mein se 3 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,null,null,null,null,null,null],[2,7,29,5,8,11,null,null,null,null,null,null],["same","same","same","no","no","no",null,null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 6 gives 3 and 3: equal. So far 4 of 7 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 6 se 3 aur 3 mile: barabar. Ab tak 7 mein se 4 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,null,null,null,null,null],[2,7,29,5,8,11,3,null,null,null,null,null],["same","same","same","no","no","no","same",null,null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.57","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 7 gives 8 and 8: equal. So far 5 of 8 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 7 se 8 aur 8 mile: barabar. Ab tak 8 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,8,null,null,null,null],[2,7,29,5,8,11,3,8,null,null,null,null],["same","same","same","no","no","no","same","same",null,null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.62","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 8 gives 19 and 22: different. So far 5 of 9 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 8 se 19 aur 22 mile: alag. Ab tak 9 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,8,19,null,null,null],[2,7,29,5,8,11,3,8,22,null,null,null],["same","same","same","no","no","no","same","same","no",null,null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.56","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 9 gives 14 and 8: different. So far 5 of 10 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 9 se 14 aur 8 mile: alag. Ab tak 10 mein se 5 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,8,19,14,null,null],[2,7,29,5,8,11,3,8,22,8,null,null],["same","same","same","no","no","no","same","same","no","no",null,null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 10 gives 1 and 1: equal. So far 6 of 11 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 10 se 1 aur 1 mile: barabar. Ab tak 11 mein se 6 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,8,19,14,1,null],[2,7,29,5,8,11,3,8,22,8,1,null],["same","same","same","no","no","no","same","same","no","no","same",null]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.55","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]},{"caption":{"en":"Function 11 gives 0 and 0: equal. So far 7 of 12 are equal. Band 0 is all equal: candidates.","hi-Latn":"Function 11 se 0 aur 0 mile: barabar. Ab tak 12 mein se 7 barabar. Band 0 poora barabar: candidates."},"panels":[{"type":"cells","rows":[["0","0","0","1","1","1","2","2","2","3","3","3"],[2,7,29,2,12,0,3,8,19,14,1,0],[2,7,29,5,8,11,3,8,22,8,1,0],["same","same","same","no","no","no","same","same","no","no","same","same"]],"tones":[["third","third","third","second","second","second","third","third","third","second","second","second"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[3,4,5],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.58","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Function 0 gives 2 and 2: equal. So far 1 of 1 are equal.","hi-Latn":"Function 0 se 2 aur 2 mile: barabar. Ab tak 1 mein se 1 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,null,null,null,null,null,null,null,null,null,null,null],[2,null,null,null,null,null,null,null,null,null,null,null],["same",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 1 gives 7 and 7: equal. So far 2 of 2 are equal.","hi-Latn":"Function 1 se 7 aur 7 mile: barabar. Ab tak 2 mein se 2 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,null,null,null,null,null,null,null,null,null,null],[2,7,null,null,null,null,null,null,null,null,null,null],["same","same",null,null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 2 gives 29 and 29: equal. So far 3 of 3 are equal.","hi-Latn":"Function 2 se 29 aur 29 mile: barabar. Ab tak 3 mein se 3 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,null,null,null,null,null,null,null,null,null],[2,7,29,null,null,null,null,null,null,null,null,null],["same","same","same",null,null,null,null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"1.00","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 3 gives 2 and 5: different. So far 3 of 4 are equal.","hi-Latn":"Function 3 se 2 aur 5 mile: alag. Ab tak 4 mein se 3 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,null,null,null,null,null,null,null,null],[2,7,29,5,null,null,null,null,null,null,null,null],["same","same","same","no",null,null,null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.75","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 4 gives 12 and 8: different. So far 3 of 5 are equal.","hi-Latn":"Function 4 se 12 aur 8 mile: alag. Ab tak 5 mein se 3 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,null,null,null,null,null,null,null],[2,7,29,5,8,null,null,null,null,null,null,null],["same","same","same","no","no",null,null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null],["good","good","good","bad","bad",null,null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.60","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 5 gives 0 and 11: different. So far 3 of 6 are equal.","hi-Latn":"Function 5 se 0 aur 11 mile: alag. Ab tak 6 mein se 3 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,null,null,null,null,null,null],[2,7,29,5,8,11,null,null,null,null,null,null],["same","same","same","no","no","no",null,null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null],["good","good","good","bad","bad","bad",null,null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 6 gives 3 and 3: equal. So far 4 of 7 are equal.","hi-Latn":"Function 6 se 3 aur 3 mile: barabar. Ab tak 7 mein se 4 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,null,null,null,null,null],[2,7,29,5,8,11,3,null,null,null,null,null],["same","same","same","no","no","no","same",null,null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null],["good","good","good","bad","bad","bad","good",null,null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.57","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 7 gives 8 and 8: equal. So far 5 of 8 are equal.","hi-Latn":"Function 7 se 8 aur 8 mile: barabar. Ab tak 8 mein se 5 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,8,null,null,null,null],[2,7,29,5,8,11,3,8,null,null,null,null],["same","same","same","no","no","no","same","same",null,null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null],["good","good","good","bad","bad","bad","good","good",null,null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.62","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 8 gives 19 and 22: different. So far 5 of 9 are equal.","hi-Latn":"Function 8 se 19 aur 22 mile: alag. Ab tak 9 mein se 5 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,8,19,null,null,null],[2,7,29,5,8,11,3,8,22,null,null,null],["same","same","same","no","no","no","same","same","no",null,null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null],["good","good","good","bad","bad","bad","good","good","bad",null,null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.56","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 9 gives 14 and 8: different. So far 5 of 10 are equal.","hi-Latn":"Function 9 se 14 aur 8 mile: alag. Ab tak 10 mein se 5 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,8,19,14,null,null],[2,7,29,5,8,11,3,8,22,8,null,null],["same","same","same","no","no","no","same","same","no","no",null,null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null],["good","good","good","bad","bad","bad","good","good","bad","bad",null,null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.50","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 10 gives 1 and 1: equal. So far 6 of 11 are equal.","hi-Latn":"Function 10 se 1 aur 1 mile: barabar. Ab tak 11 mein se 6 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,8,19,14,1,null],[2,7,29,5,8,11,3,8,22,8,1,null],["same","same","same","no","no","no","same","same","no","no","same",null]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null],["good","good","good","bad","bad","bad","good","good","bad","bad","good",null]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.55","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]},{"caption":{"en":"Function 11 gives 0 and 0: equal. So far 7 of 12 are equal.","hi-Latn":"Function 11 se 0 aur 0 mile: barabar. Ab tak 12 mein se 7 barabar."},"panels":[{"type":"cells","rows":[["0","0","0","0","1","1","1","1","2","2","2","2"],[2,7,29,2,12,0,3,8,19,14,1,0],[2,7,29,5,8,11,3,8,22,8,1,0],["same","same","same","no","no","no","same","same","no","no","same","same"]],"tones":[["third","third","third","third","second","second","second","second","third","third","third","third"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"],["good","good","good","bad","bad","bad","good","good","bad","bad","good","good"]],"rowNames":["band","page A","page B",""],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"plot","x":[0,1],"y":[0,1.05],"marks":[6,7,8],"xLabel":"true likeness","yLabel":"chance","title":{"en":"Chance to become candidates","hi-Latn":"Candidate banne ka chance"}}],"readouts":[{"label":"Estimate","value":"0.58","tone":"main"},{"label":"True","value":"0.67","tone":"second"},{"label":"Candidates","value":"not yet","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does the share of equal MinHash numbers estimate the Jaccard likeness, and what do bands add?",
+    "back": "The smallest hash of the union is equally likely to be any piece; it is shared exactly when that piece is in both sets. Bands find pairs without comparing all: chance 1 - (1 - J^r)^b."
+  },
+  "related": [
+    "ml-same-news-printed-twice",
+    "ml-exam-questions-in-training-pages",
+    "ml-share-tokens-among-sources"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore page ki jagah thode se numbers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `n`, `bands`, `rows` se shuru hota hai, phir ek line mein `a` ki `H` values aur ek line mein `b` ki `H` values. Phir `n` pages, ek line mein ek: lambai `L`, phir uske `L` piece numbers.",
+      "output_format": "Har case ke liye ek line mein `K`, phir `K` lines `i j estimate true`, shares 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 200`\n- `the sum of n over all cases ≤ 200`\n- `1 ≤ bands, rows and H = bands · rows ≤ 128`\n- `1 ≤ L, and the sum of L over all cases ≤ 90000`\n- `0 ≤ x < 2147483647`\n- `1 ≤ a < 2147483647`\n- `0 ≤ b < 2147483647`",
+      "statement_rules": {
+        "output_when_empty": "Page mein kam se kam ek piece hamesha hota hai; koi pair candidate na ho to 0 print hota hai aur is case ki koi aur line nahi.",
+        "floating": "Shares 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek chhote page ka signature haath se banao. Page ke kaunse numbers use badal sakte hain, aur dohraya hua piece farq daalta hai kya?",
+        "Saare pages ko ek lambe array mein ek ke baad ek rakho. Tab ek hash function arithmetic ki ek line hai, aur har page ki sabse chhoti value hisse ke hisaab se li ja sakti hai.",
+        "Har band ke liye ek nayi dictionary lo: band ke numbers se un pages tak jinke paas wo hain. Ek hi entry ke pages candidates hain; pairs ko set mein rakho, kyunki do bands ek hi pair dhoondh sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har page ke har piece ko ek ek karke hash karo, phir pages ke har pair ke signatures band by band milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har function ke liye saare pages ki sabse chhoti hash value ek saath lo, aur har band ki ek dictionary se barabar pages ko saath laao, taaki sirf candidates hi compare hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dohraya hua 1 farq nahi daalta, isliye page 0 aur 1 ek hi set hain aur signature bhi ek hai. Page 2 ke sabse chhote hash 2, 5, 13 aur 410065419 hain, 1, 3, 8 aur 852516360 ke saamne, kahin barabar nahi."
+            },
+            {
+              "explanation": "Doosra function kram ulat deta hai, isliye wo sabse bada piece dhoondhta hai. Page 0 aur 1 ka sabse chhota aur sabse bada piece ek hi hai, isliye estimate 1 hai, jabki 3 mein se 2 hi pieces dono mein hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pages ko ek ek karke barah signature numbers milte hain, aur barabar wale roshan hote hain. Neeche ek curve dikhata hai ki band mein chuni hui rows ke saath kis samaanta ke pages kitni baar candidate bante hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar MinHash numbers ka share Jaccard samaanta ka andaza kyun hai, aur bands kya jodte hain?",
+        "back": "Union ka sabse chhota hash kisi bhi piece ka ho sakta hai, barabar chance se; wo saanjha tabhi hai jab piece dono sets mein ho. Bands saare pairs milaye bina jode dhoondhte hain: chance 1 - (1 - J^r)^b."
+      }
+    }
+  }
+}

@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-where-shuffled-page-lands",
+  "version": 1,
+  "title": "Where a shuffled page lands",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1960,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-loading",
+      "probability"
+    ],
+    "patterns": [
+      "shuffle-buffer",
+      "geometric-distribution",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic streaming shuffle buffer, worked out in closed form.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n`, `B`, `q`; then come `q` lines `i p`.",
+  "output_format": "For every pair one line: the chance and the expected place, both with 6 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, B ≤ 10^15`\n- `1 ≤ q, and the sum of q over all cases ≤ 200000`\n- `0 ≤ i, p ≤ n - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000
+    },
+    {
+      "name": "B",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "i",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000
+    },
+    {
+      "name": "p",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one pair.",
+    "floating": "Both numbers are compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-late.py"
+      },
+      "expect": "WA",
+      "why": "Thinks page i can first be chosen B steps after it is read, one step too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-power.py"
+      },
+      "expect": "WA",
+      "why": "Raises 1 - 1/B to the power directly, and for huge B the rounding of 1 - 1/B grows into a large error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-places-by-buffer.py"
+      },
+      "expect": "WA",
+      "why": "Spreads the last pages over B places even when the stream is shorter than the buffer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes the expected wait of B - 1 steps for every page, as if the stream never ended."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 2 4\n0 0\n2 1\n2 3\n4 4\n4 9 2\n1 0\n3 3\n",
+          "expected": "0.500000 0.937500\n0.500000 1.875000\n0.875000 1.875000\n1.000000 3.500000\n0.250000 1.500000\n1.000000 1.500000\n",
+          "explanation": "Page 2 can first be chosen at step 1 and is chosen with chance 1/2 each step, so it is at place 1 with chance 1/2 and by place 3 with chance 7/8. With 9 slots and 4 pages the order is fully random."
+        },
+        {
+          "input": "1\n6 1 2\n3 2\n3 3\n",
+          "expected": "0.000000 3.000000\n1.000000 3.000000\n",
+          "explanation": "With one slot nothing is mixed: page 3 always goes to place 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0 0\n",
+          "note": "one page, one slot"
+        },
+        {
+          "input": "1\n1 1000000000000000 1\n0 0\n",
+          "note": "one page, many slots"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000000 1000000000000000 3\n0 0\n999999999999999 499999999999999\n999999999999999 999999999999999\n",
+          "note": "the largest stream and buffer"
+        },
+        {
+          "input": "1\n1000000000000000 10000000000000 4\n0 9999999999999\n0 30000000000000\n500000000000000 500000000000000\n500000000000000 520000000000000\n",
+          "note": "a huge buffer and long waits: plain powers lose precision"
+        },
+        {
+          "input": "1\n1000000000000000 2 4\n0 0\n0 1\n999999999999999 999999999999998\n999999999999998 999999999999999\n",
+          "note": "the largest stream with a buffer of 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 3 3\n9 6\n9 7\n9 9\n",
+          "note": "the last page read never leaves before the stream ends"
+        },
+        {
+          "input": "1\n5 4 4\n4 0\n4 1\n0 0\n0 4\n",
+          "note": "buffer one smaller than the stream"
+        },
+        {
+          "input": "1\n9 3 3\n7 4\n7 5\n7 6\n",
+          "note": "place before the first possible step"
+        },
+        {
+          "input": "1\n2 2 2\n0 0\n1 0\n",
+          "note": "stream as long as the buffer: a fair draw only"
+        },
+        {
+          "input": "1\n7 100 3\n0 0\n6 3\n3 6\n",
+          "note": "buffer larger than the stream"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "small"
+        ],
+        [
+          12,
+          40,
+          5,
+          "tiny"
+        ],
+        [
+          13,
+          30,
+          6,
+          "small"
+        ],
+        [
+          14,
+          50,
+          3,
+          "small"
+        ],
+        [
+          15,
+          30,
+          4,
+          "tiny"
+        ],
+        [
+          16,
+          40,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          250,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          15000,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          500,
+          "huge"
+        ],
+        [
+          32,
+          30,
+          500,
+          "over"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "From which step on can page `i` be chosen at all? At each step after that, what is the chance it is chosen, whatever happened before?",
+    "Until the stream ends, the step at which the page leaves is a waiting time with the same chance each step. If it is still inside at the end, every one of the last places is equally likely.",
+    "Write $\\rho$ for the chance to survive every step. The expected place mixes \"wait from the first step\" and \"the middle of the last places\" with weights $1 - \\rho$ and $\\rho$. Use $\\log(1 - 1/B)$ computed by `log1p` and $1 - e^x$ by `expm1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B^(n - B) · B! · n)",
+      "space": "O(n^2)",
+      "summary": "Walk every possible choice of slots and every order of the last pages with exact fractions, and add up where each page ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "The page waits for a fixed chance each step from its first possible step until the stream ends, then lands evenly among the last places; both answers come from one survival chance worked out with log1p and expm1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve pages stream through a small buffer. Each step shows the slots, the page chosen to leave, and the pages sent so far; below, bars give the exact chance of each output place for page 4, with the place it really got.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Buffer slots","hi-Latn":"Buffer slots"},"values":["2","3","5","8"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Page 0 leaves for place 0, page 2 comes in. The chance it was page 4 is 0.00.","hi-Latn":"Page 0 jagah 0 par jaata hai, page 2 andar aata hai. Ye page 4 hone ka chance 0.00 tha."},"panels":[{"type":"cells","rows":[[2,1],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0","hi-Latn":"Bheje: 0"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 2 leaves for place 1, page 3 comes in. The chance it was page 4 is 0.00.","hi-Latn":"Page 2 jagah 1 par jaata hai, page 3 andar aata hai. Ye page 4 hone ka chance 0.00 tha."},"panels":[{"type":"cells","rows":[[3,1],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2","hi-Latn":"Bheje: 0 2"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 1 leaves for place 2, page 4 comes in. The chance it was page 4 is 0.00.","hi-Latn":"Page 1 jagah 2 par jaata hai, page 4 andar aata hai. Ye page 4 hone ka chance 0.00 tha."},"panels":[{"type":"cells","rows":[[3,4],["","out"]],"tones":[[null,"main"],[null,"main"]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1","hi-Latn":"Bheje: 0 2 1"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 4 leaves for place 3, page 5 comes in. The chance it was page 4 is 0.50.","hi-Latn":"Page 4 jagah 3 par jaata hai, page 5 andar aata hai. Ye page 4 hone ka chance 0.50 tha."},"panels":[{"type":"cells","rows":[[3,5],["","out"]],"tones":[[null,"main"],[null,"main"]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4","hi-Latn":"Bheje: 0 2 1 4"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 3 leaves for place 4, page 6 comes in. The chance it was page 4 is 0.25.","hi-Latn":"Page 3 jagah 4 par jaata hai, page 6 andar aata hai. Ye page 4 hone ka chance 0.25 tha."},"panels":[{"type":"cells","rows":[[6,5],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3","hi-Latn":"Bheje: 0 2 1 4 3"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 5 leaves for place 5, page 7 comes in. The chance it was page 4 is 0.12.","hi-Latn":"Page 5 jagah 5 par jaata hai, page 7 andar aata hai. Ye page 4 hone ka chance 0.12 tha."},"panels":[{"type":"cells","rows":[[6,7],["","out"]],"tones":[[null,"main"],[null,"main"]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3 5","hi-Latn":"Bheje: 0 2 1 4 3 5"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 6 leaves for place 6, page 8 comes in. The chance it was page 4 is 0.06.","hi-Latn":"Page 6 jagah 6 par jaata hai, page 8 andar aata hai. Ye page 4 hone ka chance 0.06 tha."},"panels":[{"type":"cells","rows":[[8,7],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3 5 6","hi-Latn":"Bheje: 0 2 1 4 3 5 6"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","mute","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 8 leaves for place 7, page 9 comes in. The chance it was page 4 is 0.03.","hi-Latn":"Page 8 jagah 7 par jaata hai, page 9 andar aata hai. Ye page 4 hone ka chance 0.03 tha."},"panels":[{"type":"cells","rows":[[9,7],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3 5 6 8","hi-Latn":"Bheje: 0 2 1 4 3 5 6 8"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","mute","mute","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 9 leaves for place 8, page 10 comes in. The chance it was page 4 is 0.02.","hi-Latn":"Page 9 jagah 8 par jaata hai, page 10 andar aata hai. Ye page 4 hone ka chance 0.02 tha."},"panels":[{"type":"cells","rows":[[10,7],["out",""]],"tones":[["main",null],["main",null]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3 5 6 8 9","hi-Latn":"Bheje: 0 2 1 4 3 5 6 8 9"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","mute","mute","mute","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 7 leaves for place 9, page 11 comes in. The chance it was page 4 is 0.01.","hi-Latn":"Page 7 jagah 9 par jaata hai, page 11 andar aata hai. Ye page 4 hone ka chance 0.01 tha."},"panels":[{"type":"cells","rows":[[10,11],["","out"]],"tones":[[null,"main"],[null,"main"]],"rowNames":["slot",""],"colNames":["0","1"],"title":{"en":"Sent: 0 2 1 4 3 5 6 8 9 7","hi-Latn":"Bheje: 0 2 1 4 3 5 6 8 9 7"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","mute","mute","mute","mute","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"The stream ends; the last 2 pages leave in random order. Page 4 got place 3; its expected place is 4.00.","hi-Latn":"Stream khatam; aakhri 2 pages random kram mein nikalte hain. Page 4 ko jagah 3 mili; uski expected jagah 4.00 hai."},"panels":[{"type":"cells","rows":[[0,2,1,4,3,5,6,8,9,7,11,10]],"tones":[[null,null,null,"good",null,null,null,null,null,null,null,null]],"rowNames":["out"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0.5,0.25,0.125,0.0625,0.03125,0.01562,0.007812,0.003906,0.003906],"range":[0,0.575],"tones":["mute","mute","mute","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"2","tone":"main"},{"label":"Expected","value":"4.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Page 1 leaves for place 0, page 3 comes in. The chance it was page 4 is 0.00.","hi-Latn":"Page 1 jagah 0 par jaata hai, page 3 andar aata hai. Ye page 4 hone ka chance 0.00 tha."},"panels":[{"type":"cells","rows":[[0,3,2],["","out",""]],"tones":[[null,"main",null],[null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1","hi-Latn":"Bheje: 1"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 0 leaves for place 1, page 4 comes in. The chance it was page 4 is 0.00.","hi-Latn":"Page 0 jagah 1 par jaata hai, page 4 andar aata hai. Ye page 4 hone ka chance 0.00 tha."},"panels":[{"type":"cells","rows":[[4,3,2],["out","",""]],"tones":[["main",null,null],["main",null,null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0","hi-Latn":"Bheje: 1 0"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 4 leaves for place 2, page 5 comes in. The chance it was page 4 is 0.33.","hi-Latn":"Page 4 jagah 2 par jaata hai, page 5 andar aata hai. Ye page 4 hone ka chance 0.33 tha."},"panels":[{"type":"cells","rows":[[5,3,2],["out","",""]],"tones":[["main",null,null],["main",null,null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4","hi-Latn":"Bheje: 1 0 4"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 5 leaves for place 3, page 6 comes in. The chance it was page 4 is 0.22.","hi-Latn":"Page 5 jagah 3 par jaata hai, page 6 andar aata hai. Ye page 4 hone ka chance 0.22 tha."},"panels":[{"type":"cells","rows":[[6,3,2],["out","",""]],"tones":[["main",null,null],["main",null,null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5","hi-Latn":"Bheje: 1 0 4 5"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 2 leaves for place 4, page 7 comes in. The chance it was page 4 is 0.15.","hi-Latn":"Page 2 jagah 4 par jaata hai, page 7 andar aata hai. Ye page 4 hone ka chance 0.15 tha."},"panels":[{"type":"cells","rows":[[6,3,7],["","","out"]],"tones":[[null,null,"main"],[null,null,"main"]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5 2","hi-Latn":"Bheje: 1 0 4 5 2"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 6 leaves for place 5, page 8 comes in. The chance it was page 4 is 0.10.","hi-Latn":"Page 6 jagah 5 par jaata hai, page 8 andar aata hai. Ye page 4 hone ka chance 0.10 tha."},"panels":[{"type":"cells","rows":[[8,3,7],["out","",""]],"tones":[["main",null,null],["main",null,null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5 2 6","hi-Latn":"Bheje: 1 0 4 5 2 6"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","mute","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 3 leaves for place 6, page 9 comes in. The chance it was page 4 is 0.07.","hi-Latn":"Page 3 jagah 6 par jaata hai, page 9 andar aata hai. Ye page 4 hone ka chance 0.07 tha."},"panels":[{"type":"cells","rows":[[8,9,7],["","out",""]],"tones":[[null,"main",null],[null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5 2 6 3","hi-Latn":"Bheje: 1 0 4 5 2 6 3"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","mute","mute","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 7 leaves for place 7, page 10 comes in. The chance it was page 4 is 0.04.","hi-Latn":"Page 7 jagah 7 par jaata hai, page 10 andar aata hai. Ye page 4 hone ka chance 0.04 tha."},"panels":[{"type":"cells","rows":[[8,9,10],["","","out"]],"tones":[[null,null,"main"],[null,null,"main"]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5 2 6 3 7","hi-Latn":"Bheje: 1 0 4 5 2 6 3 7"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","mute","mute","mute","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 9 leaves for place 8, page 11 comes in. The chance it was page 4 is 0.03.","hi-Latn":"Page 9 jagah 8 par jaata hai, page 11 andar aata hai. Ye page 4 hone ka chance 0.03 tha."},"panels":[{"type":"cells","rows":[[8,11,10],["","out",""]],"tones":[[null,"main",null],[null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2"],"title":{"en":"Sent: 1 0 4 5 2 6 3 7 9","hi-Latn":"Bheje: 1 0 4 5 2 6 3 7 9"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","mute","mute","mute","mute","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"The stream ends; the last 3 pages leave in random order. Page 4 got place 2; its expected place is 3.94.","hi-Latn":"Stream khatam; aakhri 3 pages random kram mein nikalte hain. Page 4 ko jagah 2 mili; uski expected jagah 3.94 hai."},"panels":[{"type":"cells","rows":[[1,0,4,5,2,6,3,7,9,8,11,10]],"tones":[[null,null,"good",null,null,null,null,null,null,null,null,null]],"rowNames":["out"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0.3333,0.2222,0.1481,0.09877,0.06584,0.0439,0.02926,0.01951,0.01951,0.01951],"range":[0,0.3833],"tones":["mute","mute","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"3","tone":"main"},{"label":"Expected","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"Page 1 leaves for place 0, page 5 comes in. The chance it was page 4 is 0.20.","hi-Latn":"Page 1 jagah 0 par jaata hai, page 5 andar aata hai. Ye page 4 hone ka chance 0.20 tha."},"panels":[{"type":"cells","rows":[[0,5,2,3,4],["","out","","",""]],"tones":[[null,"main",null,null,"bad"],[null,"main",null,null,null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1","hi-Latn":"Bheje: 1"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 3 leaves for place 1, page 6 comes in. The chance it was page 4 is 0.16.","hi-Latn":"Page 3 jagah 1 par jaata hai, page 6 andar aata hai. Ye page 4 hone ka chance 0.16 tha."},"panels":[{"type":"cells","rows":[[0,5,2,6,4],["","","","out",""]],"tones":[[null,null,null,"main","bad"],[null,null,null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3","hi-Latn":"Bheje: 1 3"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 4 leaves for place 2, page 7 comes in. The chance it was page 4 is 0.13.","hi-Latn":"Page 4 jagah 2 par jaata hai, page 7 andar aata hai. Ye page 4 hone ka chance 0.13 tha."},"panels":[{"type":"cells","rows":[[0,5,2,6,7],["","","","","out"]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3 4","hi-Latn":"Bheje: 1 3 4"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 7 leaves for place 3, page 8 comes in. The chance it was page 4 is 0.10.","hi-Latn":"Page 7 jagah 3 par jaata hai, page 8 andar aata hai. Ye page 4 hone ka chance 0.10 tha."},"panels":[{"type":"cells","rows":[[0,5,2,6,8],["","","","","out"]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3 4 7","hi-Latn":"Bheje: 1 3 4 7"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","mute","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 6 leaves for place 4, page 9 comes in. The chance it was page 4 is 0.08.","hi-Latn":"Page 6 jagah 4 par jaata hai, page 9 andar aata hai. Ye page 4 hone ka chance 0.08 tha."},"panels":[{"type":"cells","rows":[[0,5,2,9,8],["","","","out",""]],"tones":[[null,null,null,"main",null],[null,null,null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3 4 7 6","hi-Latn":"Bheje: 1 3 4 7 6"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","mute","mute","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 0 leaves for place 5, page 10 comes in. The chance it was page 4 is 0.07.","hi-Latn":"Page 0 jagah 5 par jaata hai, page 10 andar aata hai. Ye page 4 hone ka chance 0.07 tha."},"panels":[{"type":"cells","rows":[[10,5,2,9,8],["out","","","",""]],"tones":[["main",null,null,null,null],["main",null,null,null,null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3 4 7 6 0","hi-Latn":"Bheje: 1 3 4 7 6 0"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","mute","mute","mute","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"Page 9 leaves for place 6, page 11 comes in. The chance it was page 4 is 0.05.","hi-Latn":"Page 9 jagah 6 par jaata hai, page 11 andar aata hai. Ye page 4 hone ka chance 0.05 tha."},"panels":[{"type":"cells","rows":[[10,5,2,11,8],["","","","out",""]],"tones":[[null,null,null,"main",null],[null,null,null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4"],"title":{"en":"Sent: 1 3 4 7 6 0 9","hi-Latn":"Bheje: 1 3 4 7 6 0 9"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","mute","mute","mute","mute","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Page 4 placed","value":"yes","tone":"good"}]},{"caption":{"en":"The stream ends; the last 5 pages leave in random order. Page 4 got place 2; its expected place is 3.58.","hi-Latn":"Stream khatam; aakhri 5 pages random kram mein nikalte hain. Page 4 ko jagah 2 mili; uski expected jagah 3.58 hai."},"panels":[{"type":"cells","rows":[[1,3,4,7,6,0,9,2,5,8,11,10]],"tones":[[null,null,"good",null,null,null,null,null,null,null,null,null]],"rowNames":["out"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.2,0.16,0.128,0.1024,0.08192,0.06554,0.05243,0.04194,0.04194,0.04194,0.04194,0.04194],"range":[0,0.23],"tones":["mute","mute","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"5","tone":"main"},{"label":"Expected","value":"3.58","tone":"good"}]}]},{"frames":[{"caption":{"en":"Page 0 leaves for place 0, page 8 comes in. The chance it was page 4 is 0.12.","hi-Latn":"Page 0 jagah 0 par jaata hai, page 8 andar aata hai. Ye page 4 hone ka chance 0.12 tha."},"panels":[{"type":"cells","rows":[[8,1,2,3,4,5,6,7],["out","","","","","","",""]],"tones":[["main",null,null,null,"bad",null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Sent: 0","hi-Latn":"Bheje: 0"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.125,0.1094,0.0957,0.08374,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327],"range":[0,0.1437],"tones":["mute","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"8","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 6 leaves for place 1, page 9 comes in. The chance it was page 4 is 0.11.","hi-Latn":"Page 6 jagah 1 par jaata hai, page 9 andar aata hai. Ye page 4 hone ka chance 0.11 tha."},"panels":[{"type":"cells","rows":[[8,1,2,3,4,5,9,7],["","","","","","","out",""]],"tones":[[null,null,null,null,"bad",null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Sent: 0 6","hi-Latn":"Bheje: 0 6"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.125,0.1094,0.0957,0.08374,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327],"range":[0,0.1437],"tones":["mute","mute","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"8","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 7 leaves for place 2, page 10 comes in. The chance it was page 4 is 0.10.","hi-Latn":"Page 7 jagah 2 par jaata hai, page 10 andar aata hai. Ye page 4 hone ka chance 0.10 tha."},"panels":[{"type":"cells","rows":[[8,1,2,3,4,5,9,10],["","","","","","","","out"]],"tones":[[null,null,null,null,"bad",null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["slot",""],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Sent: 0 6 7","hi-Latn":"Bheje: 0 6 7"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.125,0.1094,0.0957,0.08374,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327],"range":[0,0.1437],"tones":["mute","mute","mute","second","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"8","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"Page 5 leaves for place 3, page 11 comes in. The chance it was page 4 is 0.08.","hi-Latn":"Page 5 jagah 3 par jaata hai, page 11 andar aata hai. Ye page 4 hone ka chance 0.08 tha."},"panels":[{"type":"cells","rows":[[8,1,2,3,4,11,9,10],["","","","","","out","",""]],"tones":[[null,null,null,null,"bad","main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["slot",""],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Sent: 0 6 7 5","hi-Latn":"Bheje: 0 6 7 5"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.125,0.1094,0.0957,0.08374,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327],"range":[0,0.1437],"tones":["mute","mute","mute","mute","second","second","second","second","second","second","second","second"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"8","tone":"main"},{"label":"Page 4 placed","value":"not yet","tone":"mute"}]},{"caption":{"en":"The stream ends; the last 8 pages leave in random order. Page 4 got place 7; its expected place is 4.95.","hi-Latn":"Stream khatam; aakhri 8 pages random kram mein nikalte hain. Page 4 ko jagah 7 mili; uski expected jagah 4.95 hai."},"panels":[{"type":"cells","rows":[[0,6,7,5,2,10,11,4,1,9,8,3]],"tones":[[null,null,null,null,null,null,null,"good",null,null,null,null]],"rowNames":["out"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"]},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0.125,0.1094,0.0957,0.08374,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327,0.07327],"range":[0,0.1437],"tones":["mute","mute","mute","mute","mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Chance of each place for page 4","hi-Latn":"Page 4 ki har jagah ka chance"}}],"readouts":[{"label":"Buffer","value":"8","tone":"main"},{"label":"Expected","value":"4.95","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Item i of a stream goes through a shuffle buffer of B slots. How far does it usually move?",
+    "back": "From its first chance on it leaves each step with chance 1/B, so it waits about B - 1 steps; items still inside at the end land evenly in the last min(n, B) places. Mean place: (e + B - 1)(1 - ρ) + ρ(e + (D - 1)/2)."
+  },
+  "related": [
+    "ml-many-notes-in-one-row",
+    "ml-share-tokens-among-sources",
+    "ml-few-numbers-stand-for-a-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shuffle ke baad page kahan pahunchta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `n`, `B`, `q` se shuru hota hai; phir `q` lines `i p`.",
+      "output_format": "Har pair ke liye ek line: chance aur expected jagah, dono 6 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, B ≤ 10^15`\n- `1 ≤ q, and the sum of q over all cases ≤ 200000`\n- `0 ≤ i, p ≤ n - 1`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek pair hota hai.",
+        "floating": "Dono numbers 0.000001 ki relative ya absolute chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Page `i` kis step se chuna ja sakta hai? Uske baad har step par, pehle chahe jo hua ho, uske chune jaane ka chance kya hai?",
+        "Stream khatam hone tak page jis step par nikalta hai wo ek intezaar hai jisme har step par chance same hai. Agar ant mein bhi andar hai, to aakhri jagahon mein se har ek barabar sambhav hai.",
+        "Har step bach jaane ke chance ko $\\rho$ likho. Expected jagah \"pehle step se intezaar\" aur \"aakhri jagahon ka beech\" ka mel hai, weights $1 - \\rho$ aur $\\rho$ ke saath. $\\log(1 - 1/B)$ `log1p` se aur $1 - e^x$ `expm1` se nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slots ke har sambhav chunaav aur aakhri pages ke har kram par exact fractions ke saath chalo, aur jodo ki har page kahan pahunchta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Page apne pehle sambhav step se stream ke ant tak har step ek tay chance ka intezaar karta hai, phir aakhri jagahon mein barabar baant mein girta hai; dono jawab log1p aur expm1 se nikle ek bachne ke chance se aate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page 2 pehli baar step 1 par chuna ja sakta hai aur har step 1/2 chance se chuna jaata hai, isliye jagah 1 par 1/2 chance hai aur jagah 3 tak 7/8. 9 slots aur 4 pages mein kram poora random hai."
+            },
+            {
+              "explanation": "Ek slot ke saath kuch nahi milta: page 3 hamesha jagah 3 par jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah pages ek chhote buffer se guzarte hain. Har step slots, nikalne ke liye chuna gaya page, aur ab tak bheje pages dikhata hai; neeche bars page 4 ki har output jagah ka exact chance dikhate hain, aur wo jagah jo use sach mein mili."
+        }
+      ],
+      "revision_card": {
+        "front": "Stream ka item i B slots ke shuffle buffer se guzarta hai. Wo aam taur par kitna hilta hai?",
+        "back": "Pehle mauke se har step 1/B chance se nikalta hai, isliye lagbhag B - 1 steps rukta hai; ant mein andar bache items aakhri min(n, B) jagahon mein barabar girte hain. Mean jagah: (e + B - 1)(1 - ρ) + ρ(e + (D - 1)/2)."
+      }
+    }
+  }
+}
