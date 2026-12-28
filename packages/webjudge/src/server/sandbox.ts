@@ -346,6 +346,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   let said = "";
   holder.stderr.on("data", (c: Buffer) => (said = (said + c.toString("utf8")).slice(-1000)));
   holder.stdin.on("error", () => undefined);
+  const port = room?.port ?? PORT;
   const memoryMb = room?.memoryMb ?? MEMORY_MB;
   const own = room?.process ?? PROCESS;
   const keeper = databaseOf(slot);
@@ -391,7 +392,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   }
 
   return {
-    port: PORT,
+    port,
     dir: DIR,
     async fresh(files, packages) {
       await Promise.all([end(slot), end(keeper)]);
@@ -423,11 +424,11 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       }, kill, over: () => over };
     },
     async listening() {
-      const at = await caller.ask({ port: PORT }, SLACK_MS);
+      const at = await caller.ask({ port }, SLACK_MS);
       return at === "127.0.0.1" || at === "::1" ? at : null;
     },
     async send(host, requests: readonly ServerSent[]) {
-      const said = await caller.ask({ port: PORT, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
+      const said = await caller.ask({ port, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
       return said === null ? requests.map((): Called => ({ failed: "slow", detail: "" })) : (said as Called[]);
     },
     async database(seed) {

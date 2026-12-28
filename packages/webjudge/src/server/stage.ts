@@ -36,6 +36,8 @@ export interface Database {
 
 /** For a project that needs more than a small server does (a Next.js site and its build: next.ts). */
 export interface Room {
+  /** Where the site listens in the sandbox; on a writer's machine it is any free one. */
+  readonly port: number;
   /** In MB: what the disk holds in all, what the program and all it starts may use, and the heap one Node process gets. */
   readonly diskMb: number;
   readonly memoryMb: number;

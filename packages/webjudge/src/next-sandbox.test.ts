@@ -158,13 +158,13 @@ export default function Page() {
       "app/page.jsx": 'import Link from "next/link";\nimport { stamp } from "@/lib/time";\nimport { City } from "@/components/city";\nexport default async function Page() { return <main><h1>Home</h1><p id="t">{await stamp()}</p><City /><Link href="/two">Two</Link></main>; }\n',
       "components/city.jsx": '"use client";\nexport const City = () => <b>{process.env.NEXT_PUBLIC_CITY}{String(process.env.MARGIN)}</b>;\n',
       "app/two/page.jsx": "export default function Two() { return <h1>Two</h1>; }\n",
-      "app/api/route.js": 'import { z } from "zod";\nexport async function GET() { const mine = await (await fetch(`http://127.0.0.1:${process.env.PORT}/two`)).text(); return Response.json({ ok: z.object({ n: z.number() }).safeParse({ n: "1" }).success, mine: mine.includes("Two"), margin: process.env.MARGIN }); }\n',
+      "app/api/route.js": 'import { z } from "zod";\nexport async function GET() { const mine = await (await fetch(`http://127.0.0.1:${process.env.PORT}/two`)).text(); return Response.json({ ok: z.object({ n: z.number() }).safeParse({ n: "1" }).success, mine: mine.includes("Two"), usual: await fetch("http://localhost:3000/two").then(() => "there", () => "nobody"), margin: process.env.MARGIN }); }\n',
     };
     const got = checksOf(
       await run(
         files,
         [
-          [{ do: "request", path: "/api" }, { expect: "json", is: { ok: false, mine: true, margin: "MARGIN-18" } }],
+          [{ do: "request", path: "/api" }, { expect: "json", is: { ok: false, mine: true, usual: "nobody", margin: "MARGIN-18" } }],
           [{ expect: "text", on: { css: "b" }, is: "Puneundefined" }, { expect: "scripts", has: "Pune", lacks: "MARGIN-18" }, { do: "click", on: { role: "link", name: "Two" } }, { expect: "visible", on: { role: "heading", name: "Two" } }, { do: "back" }, { expect: "visible", on: { role: "heading", name: "Home" } }, { expect: "address", is: "/" }, { expect: "stays" }],
         ],
         undefined,

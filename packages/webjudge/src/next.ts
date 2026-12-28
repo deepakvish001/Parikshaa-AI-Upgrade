@@ -27,6 +27,8 @@ const START_MS = 20_000;
 const MAX_LOG = 200_000;
 
 export const nextRoom = (local?: Room["local"]): Room => ({
+  // Not 3000, the one everybody writes: a site that asks `localhost:3000` in place of `process.env.PORT` fails here as it does for whoever wrote the problem.
+  port: 4317,
   diskMb: 200,
   memoryMb: 1100,
   heapMb: 512,
