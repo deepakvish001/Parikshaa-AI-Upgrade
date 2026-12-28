@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-dhobi-rate-slip",
+  "version": 1,
+  "title": "The laundry's old slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "typeof-and-keyof",
+      "as-const-union"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, rules, checks and editorial; the public idea of reading types from an object and a constant list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The first error names a garment that `rates.ts` knows and `slip.ts` does not. Do not add it by hand: ask for the names of the object.",
+    "`typeof` gives the type of a value, and `keyof` the names in a type. A list keeps its own texts only if TypeScript is told that it never changes.",
+    "Work out the price of one piece first: the wash rate, half of it rounded up, or both. Then leave out lines without pieces, not rows without an amount."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rates.ts",
+        "content": {
+          "$file": "start/rates.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "slip.ts",
+        "content": {
+          "$file": "start/slip.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slip.ts",
+      "content": {
+        "$file": "reference/slip.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "free-item-left-out",
+      "why": "Drops a row when its amount is 0, so the free handkerchiefs are missing from the slip.",
+      "files": [
+        {
+          "path": "slip.ts",
+          "content": {
+            "$file": "wrong/free-item-left-out/slip.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-of-the-whole-line",
+      "why": "Halves and rounds the whole line instead of one piece, so an odd rate comes out a rupee or more too low.",
+      "files": [
+        {
+          "path": "slip.ts",
+          "content": {
+            "$file": "wrong/half-of-the-whole-line/slip.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copied-once-more",
+      "why": "Types the five garments by hand again: right today, and out of date with the next new garment.",
+      "files": [
+        {
+          "path": "slip.ts",
+          "content": {
+            "$file": "wrong/copied-once-more/slip.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-garment",
+      "why": "Makes `Garment` `any`, so a misspelt garment is let in.",
+      "files": [
+        {
+          "path": "slip.ts",
+          "content": {
+            "$file": "wrong/any-garment/slip.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wash",
+      "hidden": false,
+      "title": {
+        "en": "A slip for washing",
+        "hg": "Dhulai ki slip"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "3 x shirt: ₹45",
+            "2 x sweater: ₹90",
+            "4 x handkerchief: free"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "To pay: ₹135"
+        }
+      ]
+    },
+    {
+      "id": "three-services",
+      "hidden": false,
+      "title": {
+        "en": "Three services to choose from",
+        "hg": "Chunne ko teen services"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#service option"
+          },
+          "are": [
+            "wash",
+            "iron",
+            "wash and iron"
+          ],
+          "say": {
+            "en": "The choice should offer wash, iron, and wash and iron, in this order.",
+            "hg": "Choice me wash, iron, aur wash and iron hone chahiye, isi order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wash-and-iron",
+      "hidden": false,
+      "title": {
+        "en": "Wash and iron",
+        "hg": "Dhulai aur iron"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Service"
+          },
+          "value": "wash and iron"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "3 x shirt: ₹69",
+            "2 x sweater: ₹136",
+            "4 x handkerchief: free"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "To pay: ₹205"
+        }
+      ]
+    },
+    {
+      "id": "iron-by-the-piece",
+      "hidden": true,
+      "title": {
+        "en": "Ironing is rounded up for each piece",
+        "hg": "Iron ka daam har piece par upar round hota hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Service"
+          },
+          "value": "iron"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "bedsheet"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "3 x shirt: ₹24",
+            "3 x bedsheet: ₹54",
+            "2 x sweater: ₹46",
+            "4 x handkerchief: free"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "To pay: ₹124"
+        }
+      ]
+    },
+    {
+      "id": "no-pieces",
+      "hidden": true,
+      "title": {
+        "en": "No pieces, no row",
+        "hg": "Pieces nahi to row nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "shirt"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "sweater"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "4 x handkerchief: free"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "To pay: ₹0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "handkerchief"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": []
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Nothing on the slip"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "saree"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "1 x saree: ₹60"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "On a phone",
+        "hg": "Phone par"
+      },
+      "width": 375,
+      "height": 720,
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Service"
+          },
+          "value": "wash and iron"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "saree"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slip li"
+          },
+          "are": [
+            "3 x shirt: ₹69",
+            "2 x saree: ₹180",
+            "2 x sweater: ₹136",
+            "4 x handkerchief: free"
+          ]
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "names-once",
+      "hidden": true,
+      "title": {
+        "en": "The garments are named only in `rates.ts`",
+        "hg": "Kapdon ke naam sirf `rates.ts` me hain"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "shirt",
+          "say": {
+            "en": "Take the garments from rates: the name \"shirt\" should not stand in slip.ts.",
+            "hg": "Kapde rates se lo: \"shirt\" naam slip.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "saree",
+          "say": {
+            "en": "Take the garments from rates: the name \"saree\" should not stand in slip.ts.",
+            "hg": "Kapde rates se lo: \"saree\" naam slip.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "bedsheet",
+          "say": {
+            "en": "Take the garments from rates: the name \"bedsheet\" should not stand in slip.ts.",
+            "hg": "Kapde rates se lo: \"bedsheet\" naam slip.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "sweater",
+          "say": {
+            "en": "Take the garments from rates: the name \"sweater\" should not stand in slip.ts.",
+            "hg": "Kapde rates se lo: \"sweater\" naam slip.ts me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "handkerchief",
+          "say": {
+            "en": "Take the garments from rates: the name \"handkerchief\" should not stand in slip.ts.",
+            "hg": "Kapde rates se lo: \"handkerchief\" naam slip.ts me nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any`, and no `as` other than `as const`",
+        "hg": "`any` nahi, aur `as const` ke alawa `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as any",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as unknown",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as never",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as Garment",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as Service",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as Line",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as SlipRow",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as keyof",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as number",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "slip.ts",
+          "lacks": "as string",
+          "say": {
+            "en": "Leave out `any`, a cast with `as` and `@ts-` comments in slip.ts: let the types show what is wrong.",
+            "hg": "slip.ts me `any`, `as` se cast aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you get a type of the names in an object `rates`, and of the texts in a list `services`?",
+    "back": "`keyof typeof rates` for the object. For the list, write it with `as const`, then `(typeof services)[number]`."
+  },
+  "related": [
+    "web-dues-before-exams"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laundry ki purani slip",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehla error us kapde ka naam leta hai jise `rates.ts` jaanta hai aur `slip.ts` nahi. Use haath se mat jodo: object se uske naam maango.",
+        "`typeof` value ki type deta hai, aur `keyof` type ke naam. List apne texts tabhi yaad rakhti hai jab TypeScript ko bataya jaaye ki wo kabhi nahi badlegi.",
+        "Pehle ek piece ka daam nikaalo: dhulai ka rate, uska aadha upar round karke, ya dono. Phir bina pieces wali lines hatao, bina amount wali rows nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Object `rates` ke naamon ki type, aur list `services` ke texts ki type kaise milti hai?",
+        "back": "Object ke liye `keyof typeof rates`. List ko `as const` ke saath likho, phir `(typeof services)[number]`."
+      }
+    }
+  }
+}
