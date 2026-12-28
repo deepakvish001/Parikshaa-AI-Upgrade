@@ -20,6 +20,14 @@ export type WebAction =
   /** A key by its name (`Enter`, `Escape`, `Tab`, `Shift+Tab`, `ArrowDown`, `Space`, `a`), on an element or on what has focus. */
   | { readonly do: "press"; readonly key: string; readonly on?: WebTarget }
   | { readonly do: "select"; readonly on: WebTarget; readonly value: string }
+  /**
+   * A press that is not let go at once: down on an element, moves (other steps may stand between), up where it then is. Real mouse
+   * events, so only the judge does them. `at`: near the top edge, in the middle (unless given) or near the bottom edge of `to`;
+   * or `x` and `y`, px from its top left corner. `steps`: how many moves on the way, 8 unless given.
+   */
+  | { readonly do: "pointerDown"; readonly on: WebTarget }
+  | { readonly do: "pointerMove"; readonly to: WebTarget; readonly at?: "top" | "center" | "bottom"; readonly x?: number; readonly y?: number; readonly steps?: number }
+  | { readonly do: "pointerUp" }
   | { readonly do: "wait"; readonly ms: number }
   | { readonly do: "resize"; readonly width: number };
 
@@ -70,8 +78,11 @@ export const WEB_CHECK_LIMITS = { steps: 40, checks: 30, bytes: 20_000, waitMs: 
 export const WEB_SETTLE_MS = 1_000;
 const STAYS_MS = 200;
 
-/** Which steps only the judge does: a script cannot make `:hover` true. The Studio's Run says so and leaves the check. */
-export const onlyOnJudge = (check: WebCheck): boolean => check.steps.some((s) => "do" in s && s.do === "hover");
+/**
+ * Which steps only the judge does: a script cannot make `:hover` true, nor press a pointer the browser knows of (which
+ * `setPointerCapture` asks for). The Studio's Run says so and leaves the check.
+ */
+export const onlyOnJudge = (check: WebCheck): boolean => check.steps.some((s) => "do" in s && ["hover", "pointerDown", "pointerMove", "pointerUp"].includes(s.do));
 
 // --- reading one -----------------------------------------------------------------------------------------------------
 
@@ -83,6 +94,9 @@ const ACTIONS: Readonly<Record<WebAction["do"], readonly string[]>> = {
   type: ["on", "text", "clear"],
   press: ["key", "on"],
   select: ["on", "value"],
+  pointerDown: ["on"],
+  pointerMove: ["to", "at", "x", "y", "steps"],
+  pointerUp: [],
   wait: ["ms"],
   resize: ["width"],
 };
@@ -159,6 +173,14 @@ export function webCheckProblems(check: unknown): string[] {
     const some = (...ks: string[]) => ks.some(has) || say(`${name}: needs ${ks.join(" or ")}`);
     if (name === "type") some("text"), text("text");
     if (name === "press" && !(isText(step["key"]) && KEY.test(step["key"]))) say("key: Enter, Escape, Tab, Shift+Tab, Space, an arrow or one character");
+    if (name === "pointerMove") {
+      const bad = targetProblem(step["to"]);
+      if (bad !== null) say(`to: ${bad}`);
+      if (has("at") && !["top", "center", "bottom"].includes(String(step["at"]))) say("at: top, center or bottom");
+      if (has("x") !== has("y") || (has("x") && has("at"))) say("x and y go together, and in place of at");
+      number("x"), number("y");
+      if (has("steps") && !(Number.isInteger(step["steps"]) && (step["steps"] as number) >= 1 && (step["steps"] as number) <= 60)) say("steps: 1 to 60");
+    }
     if (name === "select" || name === "value") some(name === "select" ? "value" : "is"), text("value"), text("is");
     if (name === "wait" && !(isNumber(step["ms"]) && step["ms"] >= 0 && step["ms"] <= WEB_CHECK_LIMITS.waitMs)) say(`ms: 0 to ${WEB_CHECK_LIMITS.waitMs}`);
     if (name === "resize" && !(Number.isInteger(step["width"]) && (step["width"] as number) >= WEB_CHECK_LIMITS.minWidth && (step["width"] as number) <= WEB_CHECK_LIMITS.maxWidth)) say(`width: ${WEB_CHECK_LIMITS.minWidth} to ${WEB_CHECK_LIMITS.maxWidth}`);
@@ -191,6 +213,14 @@ export function webCheckProblems(check: unknown): string[] {
       some("has", "lacks"), text("has"), text("lacks");
     }
   });
+  // One press at a time, let go before the next.
+  let down = false;
+  steps.forEach((s: unknown, i) => {
+    const does = isRecord(s) ? s["do"] : undefined;
+    if (down ? does === "pointerDown" || does === "click" || does === "dblclick" : does === "pointerMove" || does === "pointerUp") out.push(`step ${i + 1}: ${String(does)} ${down ? "while the pointer is down" : "without a pointerDown before it"}`);
+    if (does === "pointerDown") down = true;
+    if (does === "pointerUp") down = false;
+  });
   if (!steps.some((s) => isRecord(s) && "expect" in s)) out.push("steps: nothing is expected");
   if (JSON.stringify(check).length > WEB_CHECK_LIMITS.bytes) out.push(`over ${WEB_CHECK_LIMITS.bytes / 1000} KB`);
   return out;
@@ -207,6 +237,9 @@ export function readWebCheck(text: string): WebCheck | null {
 
 // --- running one -----------------------------------------------------------------------------------------------------
 
+/** The actions a host does; the rest (`wait`, `resize`) are its other methods. */
+export type WebDeed = Exclude<WebAction, { readonly do: "wait" | "resize" }>;
+
 export interface WebLeaving {
   readonly how: "form" | "link" | "script" | "window";
   /** The address it asked for, short. */
@@ -217,7 +250,7 @@ export interface WebLeaving {
 export interface WebHost {
   probe(op: WebProbeOp): Promise<WebProbeAnswer>;
   /** Input as this host makes it; what stopped it, if anything did. `type`, `click` and the rest have a visible target. */
-  act(action: Extract<WebAction, { readonly on?: WebTarget }>): Promise<Extract<WebProbeAnswer, { kind: "error" }> | null>;
+  act(action: WebDeed): Promise<Extract<WebProbeAnswer, { kind: "error" }> | null>;
   resize(width: number): Promise<void>;
   /** The page's uncaught errors so far. */
   errors(): readonly string[];
@@ -472,7 +505,7 @@ export async function runWebCheck(check: WebCheck, host: WebHost, files: WebFile
         // What it acts on may still be on its way, as what it expects may be.
         for (let waited = 0; ; waited += 50) {
           const stopped = await host.act(step);
-          wrong = stopped === null ? null : STOPPED[stopped.why]("on" in step && step.on !== undefined ? show(step.on) : "the page", stopped.detail);
+          wrong = stopped === null ? null : STOPPED[stopped.why]("on" in step && step.on !== undefined ? show(step.on) : "to" in step ? show(step.to) : "the page", stopped.detail);
           if (stopped === null || !["missing", "hidden", "disabled"].includes(stopped.why) || waited >= settleMs) break;
           await host.sleep(50);
         }

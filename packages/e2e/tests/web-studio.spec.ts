@@ -148,6 +148,42 @@ test("the preview marks a used field for :user-invalid as the judge does, and he
   await expect(b).toHaveCSS("color", "rgb(1, 1, 1)");
 });
 
+for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 740]] as const) {
+  test(`Run's own frame is painted, on ${name}: animation frames, and a media query that changes`, async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width, height });
+    // The problem as it is, with one shown check of this test's own.
+    const check = {
+      title: { en: "Follows the width", hg: "Chaudai ke saath" },
+      width: 1100,
+      height: 700,
+      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "30 frames" }],
+    };
+    await page.route((url) => url.pathname === `/api/practice/${web.site}/problems/${FORM}`, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { question: { samples: unknown[] } };
+      body.question.samples = [{ input: JSON.stringify(check), output: "", explanation: null }];
+      await route.fulfill({ response, json: body });
+    });
+    await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+    await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+    if (width < 700) await page.getByRole("tablist", { name: /panes/i }).getByRole("tab", { name: "Code" }).click();
+    await write(
+      page,
+      `<!doctype html><html lang="en"><head><title>x</title></head><body><p id="w"></p><p id="f"></p><script>
+const q = matchMedia("(max-width: 600px)"); const say = () => { w.textContent = q.matches ? "narrow" : "wide"; }; say(); q.addEventListener("change", say);
+let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 30) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+</script></body></html>`,
+    );
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 30_000 });
+    await expect(page.getByText("Every check here passes. Submit to have it judged.")).toBeVisible();
+    // It leaves nothing behind, and the page did not grow by it.
+    await expect(page.locator(".sto-offstage")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
 test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
   test.setTimeout(120_000);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

@@ -71,6 +71,17 @@ describe("a check as data", () => {
     expect(onlyOnJudge(check({ do: "hover", on: { css: "p" } }, { expect: "fits" }))).toBe(true);
   });
 
+  it("takes a pointer's press in order, and leaves it to the judge", () => {
+    const on = { css: "li" };
+    const drag = check({ do: "pointerDown", on }, { do: "pointerMove", to: { css: "ul" }, at: "bottom", steps: 5 }, { expect: "visible", on }, { do: "pointerMove", to: { css: "ul" }, x: 4, y: 9 }, { do: "pointerUp" }, { expect: "visible", on });
+    expect(webCheckProblems(drag)).toEqual([]);
+    expect(onlyOnJudge(drag)).toBe(true);
+    const bad = (...steps: unknown[]) => webCheckProblems({ title: { en: "t", hg: "t" }, steps: [...steps, { expect: "fits" }] }).length;
+    for (const steps of [[{ do: "pointerUp" }], [{ do: "pointerMove", to: on }], [{ do: "pointerDown", on }, { do: "click", on }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, x: 1 }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, at: "left" }], [{ do: "pointerDown", on }, { do: "pointerMove", to: on, x: 1, y: 1, at: "top" }], [{ do: "pointerDown", on }, { do: "pointerMove" }]]) {
+      expect(bad(...steps), JSON.stringify(steps)).toBeGreaterThan(0);
+    }
+  });
+
   it("gives an expectation time to come true, and no more", async () => {
     const late = host(found([]), found([]), found([seen()]));
     expect(await runWebCheck(check({ expect: "visible", on: { css: "p" } }), late, {})).toEqual({ ok: true });

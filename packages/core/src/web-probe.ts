@@ -54,6 +54,8 @@ export type WebProbeOp =
   | { readonly op: "a11y"; readonly rule: WebA11yRule }
   /** Scrolls the element into view and says where to point: `covered` names what is on top of it, if anything is. */
   | { readonly op: "point"; readonly on: WebTarget }
+  /** Where an element is on the screen as it stands, nothing scrolled: for a pointer that is on its way there. */
+  | { readonly op: "place"; readonly on: WebTarget }
   /** The browser's own Run only: the judge sends real input events instead. */
   | { readonly op: "act"; readonly act: "click" | "dblclick" | "hover" | "focus" | "type" | "press"; readonly on?: WebTarget; readonly text?: string; readonly key?: string; readonly clear?: boolean }
   | { readonly op: "prepareType"; readonly on: WebTarget; readonly clear: boolean }
@@ -64,6 +66,7 @@ export type WebProbeAnswer =
   | { readonly kind: "page"; readonly scrollWidth: number; readonly clientWidth: number; readonly title: string }
   | { readonly kind: "a11y"; readonly bad: readonly string[] }
   | { readonly kind: "point"; readonly x: number; readonly y: number; readonly covered: string | null }
+  | { readonly kind: "place"; readonly rect: WebRect; readonly width: number; readonly height: number }
   | { readonly kind: "done" }
   | { readonly kind: "error"; readonly why: "missing" | "hidden" | "disabled" | "selector" | "option" | "not_field"; readonly detail: string };
 
@@ -265,6 +268,13 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         const top = document.elementFromPoint(x, y);
         const reaches = top === null || el.contains(top) || top.contains(el) || [...((el as HTMLInputElement).labels ?? [])].some((l) => l.contains(top));
         return { kind: "point", x, y, covered: reaches ? null : describe(top) };
+      }
+      case "place": {
+        const el = one(input.on);
+        if (el === undefined) return { kind: "error", why: "missing", detail: "" };
+        if (!visible(el)) return { kind: "error", why: "hidden", detail: describe(el) };
+        const box = el.getBoundingClientRect();
+        return { kind: "place", rect: { x: box.left, y: box.top, w: box.width, h: box.height }, width: innerWidth, height: innerHeight };
       }
       case "prepareType": {
         const el = target(input.on);
