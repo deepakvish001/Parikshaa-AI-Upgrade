@@ -31,7 +31,7 @@ Naya session yahin se uthaye.
 |---|---|---|---|
 | V scene player + maths | `session_01MiRzQ5EjeJvsZsj235Z6Pn` | `claude/ml-lane-scene` | juda (migration 0121) |
 | P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | juda (migration 0122) |
-| S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | chal raha |
+| S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | juda (migration 0123); poore tests ka nateeja baaki |
 | M0 (35) | `session_01MiRzQ5VcbhYbgYo2WsTWVG` | `claude/ml-m0` | poora, juda |
 | M1 (56) | `session_01MiRzQ5HeXHm1VhhJR8fcmp` | `claude/ml-m1` | likha; quality jaanch me |
 | M2 (60) | `session_01MiRzQ7CEe5UPBBM92QZFwo` | `claude/ml-m2` | likha; quality jaanch me |
@@ -58,12 +58,32 @@ Naya session yahin se uthaye.
 | M12a (40) | `session_01MiRzQ6985aFk5wqqSKWPXe` | `claude/ml-m12a` | poora, juda |
 | M12b (53) | `session_01MiRzQ6jxb5rtffKkR83Ksy` | `claude/ml-m12b` | likha; quality jaanch me |
 | M13a (36) | `session_01MiRzQ8RNSR8YPKCaaLWbVZ` | `claude/ml-m13a` | likha; quality jaanch me |
-| M13b (48) | `session_01MiRzQ58Xb5PZUakcQ9mwe4` | `claude/ml-m13b` | chal raha |
+| M13b (48) | `session_01MiRzQ58Xb5PZUakcQ9mwe4` | `claude/ml-m13b` | likha; quality jaanch me |
 | M14a (69) | `session_01MiRzQ7Jrkt1Fk8n4g93wGy` | `claude/ml-m14a` | chal raha |
-| M14b (67) | `session_01MiRzQ6fLXWwPG5zJCf5EV5` | `claude/ml-m14b` | chal raha |
+| M14b (67) | `session_01MiRzQ6fLXWwPG5zJCf5EV5` | `claude/ml-m14b` | likha; quality jaanch me |
 
 Seam (commit `3e2006a15`): `language-tracks.json` me 15 track, `packages/core/src/scene.ts`, `docs/content/tools/scene_kit.py`, `=== viz`,
 `docs/content/SESSION-BRIEF-ML.md`, `docs/content/compact-example-ml.txt` (gate se PASS).
+
+## Web content lanes (230 problems, W0–W3; 10 Lane S ke bane hue hain)
+
+Brief `docs/content/SESSION-BRIEF-WEB.md`; cards `docs/content/curriculum/language-tracks.json`. Har lane sirf apne chapter ke folder chhooti hai.
+
+| Lane | Chapters | Naye |
+|---|---|---|
+| `web-a` | web-first-page, web-text-and-headings, web-links-and-lists (W0) | 24 |
+| `web-b` | web-images-and-media, web-tables, web-forms-and-labels (W0) | 21 |
+| `web-c` | web-form-rules, web-landmarks-and-meaning (W0), web-styled-forms-and-tables (W1) | 19 |
+| `web-d` | web-selectors-and-cascade, web-box-model (W1) | 19 |
+| `web-e` | web-colours-and-type, web-units-and-variables (W1) | 17 |
+| `web-f` | web-flex-rows, web-position-and-pseudo (W1) | 18 |
+| `web-g` | web-grid-and-breakpoints, web-responsive-pages (W1) | 20 |
+| `web-h` | web-states-and-motion (W1), web-time-and-waiting, web-kept-state (W2) | 17 |
+| `web-i` | web-finding-and-changing, web-clicks-and-state, web-reading-inputs (W2) | 22 |
+| `web-j` | web-lists-from-data, web-event-flow, web-forms-in-script (W2) | 21 |
+| `web-k` | W3 poora: dialogs, tabs, menus, choosers, messages, moving things | 22 |
+
+Branch `claude/web-<lane ka akshar>`. Sessions ke pate neeche "Web sessions" me.
 
 ## Jodte waqt ki jaanch (lanes ke messages se)
 

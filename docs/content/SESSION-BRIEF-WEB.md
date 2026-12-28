@@ -2,7 +2,7 @@
 
 About 900 web problems, from the first tag to whole components, written in many sessions at once; premium quality; every small topic covered; **every
 problem seen in a real browser before it is done**. Your folder (`W…`), chapters and counts are in your first message; your branch is yours alone. The coordinator
-joins, imports and updates the tracker. Touch only `content/launch/<your folder>/`. Open no pull request.
+joins, imports and updates the tracker. Touch only your chapters' folders in `content/launch/`. Open no pull request.
 
 **Ours only.** Never open a site of front-end challenges or its solutions, and never write from memory of one. HTML, CSS and the DOM belong to everyone; the
 story, page, names, texts, data, checks, hints and editorial are your own. The famous stock tasks (counter, todo list, accordion, star rating, holy grail, tic-tac-toe,
@@ -28,6 +28,8 @@ for the keyboard [web-hostel-block-tabs](../../content/launch/W3/web-tabs/proble
 - After each chapter: count its levels, commit (`Content W1: web-flex-rows (8 problems)`) and push. Push at least every 30 minutes, items that PASS only.
 - Never print whole files or logs. Never use an API key from the environment. Nothing goes to staging or a database.
 - At the end: `send_message` to the session that created you in at most 5 lines: counts per level, topics not covered, what you trust least.
+
+- **A chapter that already holds a problem** (ten do): it counts in the card. Leave its files alone but for `placement.position`; positions 1, 2, … run through the whole chapter, easiest first.
 
 ## The problem
 
