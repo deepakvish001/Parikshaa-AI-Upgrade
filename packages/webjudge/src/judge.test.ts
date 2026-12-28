@@ -33,7 +33,7 @@ afterAll(() => rm(workRoot, { recursive: true, force: true }));
 const words = (en: string) => ({ en, hg: en });
 const check = (...steps: WebStep[]): WebCheck => ({ title: words("a check"), steps });
 const judge = async (files: WebFiles, checks: readonly (WebCheck | string)[], stop?: RunRequest["stop"]): Promise<readonly TestResult[]> => {
-  const result = await webJudge(chromium!)(
+  const result = await webJudge(() => chromium!)(
     { language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i + 1}`, input: typeof c === "string" ? c : JSON.stringify(c), expected: "" })), ...(stop === undefined ? {} : { stop }) },
     { workRoot, slot },
   );
@@ -160,7 +160,7 @@ box.addEventListener("drop", (e) => { e.preventDefault(); log.textContent += "dr
   });
 
   it("refuses a project without a page and a check it cannot read", async () => {
-    expect((await webJudge(chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
+    expect((await webJudge(() => chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
     expect(statuses(await judge({ "index.html": page("") }, ["{}"]))).toEqual(["checker_error"]);
   });
 
