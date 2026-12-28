@@ -49,8 +49,9 @@ export class Collection {
   }
 
   setValidator(options: CollectionOptions): void {
+    const validate = validatorOf(options);
     this.options = options;
-    this.validate = validatorOf(options);
+    this.validate = validate;
   }
 
   /** Refuses a document the collection's validator does not take. */
@@ -102,7 +103,7 @@ export class Collection {
     for (const index of this.indexes) {
       if (!index.unique) continue;
       for (const values of keysOf(index, doc)) {
-        const k = values.map((v) => keyOf(v ?? null)).join("|");
+        const k = values.map((v) => keyOf(v)).join("|");
         const holder = index.held.get(k);
         if (holder !== undefined && holder !== id) {
           for (const [i, key] of added) i.held.delete(key);
@@ -120,23 +121,31 @@ export class Collection {
     for (const index of this.indexes) {
       if (!index.unique) continue;
       for (const values of keysOf(index, doc)) {
-        const k = values.map((v) => keyOf(v ?? null)).join("|");
+        const k = values.map((v) => keyOf(v)).join("|");
         if (index.held.get(k) === id) index.held.delete(k);
       }
     }
   }
 
   addIndex(index: Index): void {
+    try {
+      this.fillIndex(index);
+    } catch (e) {
+      if (!(e instanceof MongoError)) throw e;
+      throw new MongoError(e.code, `Index build failed: ${globalThis.crypto.randomUUID()}: Collection ${this.ns} ( ${this.uuid} ) :: caused by :: ${e.message}`, e.extra);
+    }
+    this.indexes.push(index);
+  }
+  private fillIndex(index: Index): void {
     for (const [id, doc] of this.docs) {
       for (const values of keysOf(index, doc)) {
         if (!index.unique) continue;
-        const k = values.map((v) => keyOf(v ?? null)).join("|");
+        const k = values.map((v) => keyOf(v)).join("|");
         const holder = index.held.get(k);
         if (holder !== undefined && holder !== id) throw duplicate(this.ns, index, values);
         index.held.set(k, id);
       }
     }
-    this.indexes.push(index);
   }
 
   /** A second collection with the same documents, which changes apart from this one: what a transaction works on. */
@@ -153,8 +162,8 @@ export class Collection {
 function duplicate(ns: string, index: Index, values: Val[]): MongoError {
   const fields = Object.keys(index.key);
   const keyValue: Doc = {};
-  fields.forEach((f, i) => put(keyValue, f, values[i] ?? null));
-  const text = `{ ${fields.map((f, i) => `${f}: ${show(values[i] ?? null)}`).join(", ")} }`;
+  fields.forEach((f, i) => put(keyValue, f, values[i] === undefined ? null : values[i]));
+  const text = `{ ${fields.map((f, i) => `${f}: ${values[i] === undefined ? "undefined" : show(values[i])}`).join(", ")} }`;
   return new MongoError(11000, `E11000 duplicate key error collection: ${ns} index: ${index.name} dup key: ${text}`, { keyPattern: index.key, keyValue });
 }
 
@@ -192,7 +201,8 @@ export function keysOf(index: Index, doc: Doc): Val[][] {
   if (index.covers && !index.covers(doc)) return [];
   const fields = Object.keys(index.key);
   const each = fields.map((f) => valuesAt(doc, f.split(".")));
-  if (index.sparse && each.every((vs) => vs.values.every((v) => v === undefined))) return [];
+  if (index.sparse && each.every((vs) => vs.values.every((v) => v === MISSING))) return [];
+  for (const vs of each) if (vs.values.includes(MISSING)) vs.values = vs.values.map((v) => (v === MISSING ? null : v));
   const lists = each.filter((vs) => vs.list);
   if (lists.length > 1) {
     const roots = new Set(fields.filter((_, i) => each[i]!.list).map((f, _i) => listRoot(doc, f.split("."))));
@@ -205,7 +215,13 @@ export function keysOf(index: Index, doc: Doc): Val[][] {
     return Array.from({ length: n }, (_, k) => each.map((vs) => (vs.list ? vs.values[k] : vs.values[0])));
   }
   const n = lists[0]?.values.length ?? 1;
-  return Array.from({ length: n }, (_, k) => each.map((vs) => (vs.list ? vs.values[k] : vs.values[0])));
+  const seen = new Set<string>();
+  return Array.from({ length: n }, (_, k) => each.map((vs) => (vs.list ? vs.values[k] : vs.values[0]))).filter((key) => {
+    // A value that is in a list twice is one key.
+    if (n === 1) return true;
+    const id = key.map((v) => keyOf(v)).join("|");
+    return !seen.has(id) && Boolean(seen.add(id));
+  });
 }
 
 function listRoot(doc: Val, path: string[]): string {
@@ -217,6 +233,10 @@ function listRoot(doc: Val, path: string[]): string {
   return path.join(".");
 }
 
+/** Stands for a field that is not there, while the keys of a document are worked out. */
+const MISSING = Symbol("missing");
+
+/** The keys at a path. An empty list is `undefined`: MongoDB keeps it apart from a missing field, and before it. */
 function valuesAt(doc: Val, path: string[]): { values: Val[]; list: boolean } {
   let v = doc;
   for (let i = 0; i < path.length; i++) {
@@ -225,13 +245,14 @@ function valuesAt(doc: Val, path: string[]): { values: Val[]; list: boolean } {
     const rest = path.slice(i + 1);
     if (!rest.length) return { values: v.length ? v : [undefined], list: true };
     if (/^\d+$/.test(rest[0]!) && Number(rest[0]) < v.length) {
-      const got = valuesAt({ v: v[Number(rest[0])] }, ["v", ...rest.slice(1)]);
-      return got;
+      const x = v[Number(rest[0])];
+      if (rest.length === 1) return { values: [Array.isArray(x) && !x.length ? undefined : x], list: true };
+      return valuesAt({ v: x }, ["v", ...rest.slice(1)]);
     }
-    const values = v.flatMap((x) => (isDoc(x) ? valuesAt(x, rest).values : [undefined]));
-    return { values: values.length ? values : [undefined], list: true };
+    const values = v.flatMap((x) => (isDoc(x) ? valuesAt(x, rest).values : [MISSING]));
+    return { values: values.length ? values : [MISSING], list: true };
   }
-  return { values: [v], list: false };
+  return { values: [v === undefined ? MISSING : v], list: false };
 }
 
 export class Store {
