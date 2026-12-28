@@ -1,4 +1,4 @@
-Ek recipe site par aise sawaal aate hain: "jeera aur haldi ho, par lahsun na ho". Har sawaal ke liye har recipe padhna bahut dheema hai, isliye site har word ki ek list rakhti hai: jin recipes mein wo word hai unke numbers, badhte kram mein, **har recipe ek hi baar**, chahe word usme kai baar aaya ho.
+Ek recipe site par aise sawaal aate hain: "jeera aur haldi ho, par lahsun na ho". Badi site par har sawaal ke liye har recipe padhna bekaar ki mehnat hai, isliye site har word ki ek list rakhti hai: jin recipes mein wo word hai unke numbers, badhte kram mein, **har recipe ek hi baar**, chahe word usme kai baar aaya ho.
 
 Ek sawaal mein kuch **needed** words hote hain aur zyada se zyada ek **banned** word. Jawab aise banta hai:
 

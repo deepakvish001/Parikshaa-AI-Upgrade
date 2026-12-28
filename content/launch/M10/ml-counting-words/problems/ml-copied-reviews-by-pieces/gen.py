@@ -21,11 +21,12 @@ def text(want):
 
 out = [str(t)]
 for _ in range(t):
-    c = n if kind == "full" else rng.randint(1, n)
-    k = rng.randint(3, 5) if kind == "full" else (rng.randint(4, 8) if kind == "short" else rng.randint(1, 5))
-    m = 64 if kind == "full" else rng.randint(1, 16)
-    p = 2147483647 if kind == "full" else rng.choice([257, 1009, 65537, 1000003, 2147483647])
-    need = rng.randint(m // 4, m // 2) if kind == "full" else rng.randint(1, max(1, m // 2))
+    full = kind in ("full", "wide")
+    c = n if full else rng.randint(1, n)
+    k = 6 if kind == "wide" else rng.randint(3, 5) if kind == "full" else (rng.randint(4, 8) if kind == "short" else rng.randint(1, 5))
+    m = 128 if kind == "wide" else 64 if kind == "full" else rng.randint(1, 16)
+    p = 2147483647 if full else rng.choice([257, 1009, 65537, 1000003, 2147483647])
+    need = rng.randint(m // 4, m // 2) if full else rng.randint(1, max(1, m // 2))
     texts = []
     for _ in range(c):
         if texts and rng.random() < 0.6:

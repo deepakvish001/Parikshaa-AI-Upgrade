@@ -41,7 +41,7 @@ for _ in range(t):
     shown += q * min(k, n)
     for _ in range(n + q):
         ints(v, 0, 50)
-need(cells <= 200000, "the sum of (N + Q) times V is at most 200000")
+need(cells <= 400000, "the sum of (N + Q) times V is at most 400000")
 need(pairs <= 500000, "the sum of Q times N is at most 500000")
 need(shown <= 20000, "the sum of Q times min(k, N) is at most 20000")
 
