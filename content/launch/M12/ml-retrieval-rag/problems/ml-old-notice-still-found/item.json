@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-old-notice-still-found",
+  "version": 1,
+  "title": "The old notice is still found",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "stale-index",
+      "debugging"
+    ],
+    "patterns": [
+      "last-of-each-group",
+      "filter-before-top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the common fault of a search index that keeps old versions and deleted documents.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `q`, `k`. Then come `n` lines, one for each row of the log in the order of the log: `notice`, `version`, `gone` and the `d` numbers of the vector. Then come `q` lines with the questions, `d` numbers each.",
+  "output_format": "One line for every question of every case: id and score of each notice found, best first, separated by spaces. If the board is empty the line is `none`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ d ≤ 6`\n- `the sum of n · d over all cases ≤ 100000`\n- `1 ≤ q ≤ 40, 1 ≤ k ≤ 50`\n- `1 ≤ notice ≤ 1000000, 1 ≤ version ≤ 1000000`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "notice",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "gone",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no notice is on the board, the list is empty and the program prints none.",
+    "ties": "Equal scores: smaller notice id first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-row-is-the-newest.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the order of the log and ignores the version, so a row that came late brings an old text back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removals-dropped-first.py"
+      },
+      "expect": "WA",
+      "why": "Throws the removal rows away before looking for the newest row, so the text from before the removal is on the board again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filters-after-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best k of the newest rows first and drops the removed notices afterwards, so the list is too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-once-gone-always-gone.py"
+      },
+      "expect": "WA",
+      "why": "Drops every notice that was ever removed, also one that was written again later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 2 2\n7 1 0 5 0\n7 2 0 1 1\n3 1 0 2 2\n9 1 0 4 1\n9 2 1 0 0\n4 1 0 0 3\n1 0\n0 1\n",
+          "expected": "3 2 7 1\n4 3 3 2\n",
+          "explanation": "Notice 7 now has the text `1 1`, notice 9 is gone. For the first question the scores on the board are 7: 1, 3: 2, 4: 0. For the second they are 1, 2 and 3."
+        },
+        {
+          "input": "2\n3 1 1 3\n5 3 0 2\n5 1 0 9\n6 4 0 2\n1\n2 1 1 1\n1 1 0 4\n1 2 1 4\n1\n",
+          "expected": "5 2 6 2\nnone\n",
+          "explanation": "In case 1 version 1 of notice 5 came late, so version 3 counts; both scores are 2 and the smaller id is first. In case 2 the only notice was taken down."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n8 1 0 3\n2\n",
+          "note": "one row, on the board"
+        },
+        {
+          "input": "1\n1 1 1 5\n8 1 1 3\n2\n",
+          "note": "one row, a removal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 6 1 50\n1000000 1000000 0 1000 1000 1000 1000 1000 1000\n999999 1 0 -1000 -1000 -1000 -1000 -1000 -1000\n1000000 999999 0 -1000 -1000 -1000 -1000 -1000 -1000\n1000 1000 1000 1000 1000 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\n2 1 1 2\n2 1 0 4\n1 1 0 5\n1\n2 1 1 3\n2 1 0 4\n1 1 0 5\n-1\n",
+          "note": "exactly k notices, and one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 2\n3 1 0 9\n3 2 1 0\n3 3 0 5\n4 1 0 7\n1\n",
+          "note": "taken down and written again"
+        },
+        {
+          "input": "1\n4 1 2 2\n3 3 0 5\n3 2 1 0\n4 1 0 7\n3 1 0 9\n1\n-1\n",
+          "note": "written again, but the rows arrive in the wrong order"
+        },
+        {
+          "input": "1\n7 1 1 3\n1 1 0 90\n1 2 0 80\n1 3 0 70\n1 4 0 1\n2 1 0 60\n2 2 0 2\n3 1 0 3\n1\n",
+          "note": "many old texts score higher than all the new ones"
+        },
+        {
+          "input": "1\n6 2 1 2\n5 1 0 1 1\n6 7 1 9 9\n7 7 1 8 8\n8 7 1 7 7\n9 1 0 1 2\n9 2 0 1 0\n1 1\n",
+          "note": "removed notices have the best vectors"
+        },
+        {
+          "input": "1\n5 2 2 3\n50 1 0 1 -1\n40 1 0 1 -1\n30 1 0 1 -1\n20 2 1 1 -1\n20 3 0 1 -1\n0 0\n1 1\n",
+          "note": "all scores are equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          2,
+          3,
+          4,
+          "old"
+        ],
+        [
+          12,
+          40,
+          12,
+          2,
+          3,
+          4,
+          "gone"
+        ],
+        [
+          13,
+          40,
+          10,
+          3,
+          3,
+          5,
+          "ties"
+        ],
+        [
+          14,
+          40,
+          10,
+          2,
+          3,
+          5,
+          "single"
+        ],
+        [
+          15,
+          40,
+          14,
+          2,
+          3,
+          3,
+          "back"
+        ],
+        [
+          16,
+          40,
+          14,
+          3,
+          2,
+          6,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          16000,
+          6,
+          40,
+          50,
+          "full"
+        ],
+        [
+          22,
+          5,
+          3500,
+          5,
+          40,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          250,
+          3,
+          6,
+          20,
+          "old"
+        ],
+        [
+          32,
+          60,
+          250,
+          3,
+          6,
+          20,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the first sample and write down by hand what is on the board. At which line of the program does a notice that belongs in the answer get lost?",
+    "Rows that are not on the board take places among the best `k`. Decide what is on the board before you look at any score.",
+    "Sort the rows by notice and then by version: the last row of each notice is the one that counts. Drop it if `gone` is 1. Score only the rows that remain."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 + q · n · d)",
+      "space": "O(n)",
+      "summary": "For every row look through the whole log for a newer row of the same notice, then score the rows that have none and are not removals."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q · n · d)",
+      "space": "O(q · n)",
+      "summary": "Sort once by notice and version, keep the last row of each notice, drop the removals, and only then score and take the best k."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A notice board with one lane for each notice and one box for each version. Boxes appear in the order their rows reach the log, some of them late. The green box of a lane is what hangs on the board now; bars show its score.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ask","kind":"choice","label":{"en":"Question","hi-Latn":"Question"},"values":["exam dates","money matters"],"start":0}],"marks":[{"type":"rects","boxes":[[0.58,3.12,1.42,3.88]],"tone":"good","labels":["text 1"]},{"type":"words","at":[0.2,3.5],"text":{"en":"exam"},"tone":"mute"},{"type":"words","at":[0.2,2.5],"text":{"en":"fees"},"tone":"mute"},{"type":"words","at":[0.2,1.5],"text":{"en":"sports"},"tone":"mute"},{"type":"words","at":[0.2,0.5],"text":{"en":"bus"},"tone":"mute"},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,2.12,1.42,2.88]],"tone":"good","labels":["text 1","text 1"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,2.12,1.42,2.88],[1.58,0.12,2.42,0.88]],"tone":"good","labels":["text 1","text 1","text 2"]},{"type":"rects","boxes":[[0.58,2.12,1.42,2.88],[1.58,0.12,2.42,0.88],[2.58,3.12,3.42,3.88]],"tone":"good","labels":["text 1","text 2","text 3"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88]],"tone":"mute","labels":["text 1"]},{"type":"rects","boxes":[[0.58,2.12,1.42,2.88],[1.58,0.12,2.42,0.88],[2.58,3.12,3.42,3.88],[0.58,1.12,1.42,1.88]],"tone":"good","labels":["text 1","text 2","text 3","text 1"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[1.58,3.12,2.42,3.88]],"tone":"mute","labels":["text 1","text 2"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,1.12,1.42,1.88],[1.58,3.12,2.42,3.88]],"tone":"mute","labels":["text 1","text 1","text 2"]},{"type":"rects","boxes":[[1.58,1.12,2.42,1.88]],"tone":"bad","labels":["down"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,1.12,1.42,1.88],[1.58,3.12,2.42,3.88],[0.58,0.12,1.42,0.88]],"tone":"mute","labels":["text 1","text 1","text 2","text 1"]},{"type":"rects","boxes":[[1.58,0.12,2.42,0.88],[2.58,3.12,3.42,3.88]],"tone":"good","labels":["text 2","text 3"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,2.12,1.42,2.88],[0.58,1.12,1.42,1.88],[1.58,3.12,2.42,3.88],[0.58,0.12,1.42,0.88]],"tone":"mute","labels":["text 1","text 1","text 1","text 2","text 1"]},{"type":"rects","boxes":[[1.58,1.12,2.42,1.88],[1.58,2.12,2.42,2.88]],"tone":"bad","labels":["down","down"]},{"type":"rects","boxes":[[1.58,0.12,2.42,0.88],[2.58,3.12,3.42,3.88],[2.58,2.12,3.42,2.88]],"tone":"good","labels":["text 2","text 3","text 3"]},{"type":"rects","boxes":[[0.58,3.12,1.42,3.88],[0.58,2.12,1.42,2.88],[0.58,1.12,1.42,1.88],[1.58,3.12,2.42,3.88],[0.58,0.12,1.42,0.88],[1.58,2.12,2.42,2.88]],"tone":"mute","labels":["text 1","text 1","text 1","text 2","text 1","down"]}],"scenes":[{"frames":[{"caption":{"en":"Version 1 of 'exam' goes up on the board with score 6.","hi-Latn":"'exam' ka version 1 board par lagta hai, score 6."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[6,0,0,0],"range":[0,8],"tones":["good","mute","mute","mute"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"1","tone":"main"},{"label":"On the board","value":"1","tone":"good"}]},{"caption":{"en":"Version 1 of 'fees' goes up on the board with score 2.","hi-Latn":"'fees' ka version 1 board par lagta hai, score 2."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[5,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[6,2,0,0],"range":[0,8],"tones":["good","good","mute","mute"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"2","tone":"main"},{"label":"On the board","value":"2","tone":"good"}]},{"caption":{"en":"Version 2 of 'bus' goes up on the board with score 3.","hi-Latn":"'bus' ka version 2 board par lagta hai, score 3."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[6,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[6,2,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"3","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 3 of 'exam' goes up on the board with score 1.","hi-Latn":"'exam' ka version 3 board par lagta hai, score 1."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,8,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,2,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"4","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 1 of 'sports' goes up on the board with score 5.","hi-Latn":"'sports' ka version 1 board par lagta hai, score 5."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[9,8,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,2,5,3],"range":[0,8],"tones":["good","good","good","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"5","tone":"main"},{"label":"On the board","value":"4","tone":"good"}]},{"caption":{"en":"Version 2 of 'exam' arrives late. Version 3 is newer, so the board does not change.","hi-Latn":"'exam' ka version 2 der se aata hai. Version 3 naya hai, isliye board nahi badalta."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[9,10,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,2,5,3],"range":[0,8],"tones":["good","good","good","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"6","tone":"main"},{"label":"On the board","value":"4","tone":"good"}]},{"caption":{"en":"Version 2 takes 'sports' down. Nothing of this lane is on the board now.","hi-Latn":"Version 2 'sports' ko hata deta hai. Is lane ka ab kuch bhi board par nahi hai."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,11,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,2,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"7","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 1 of 'bus' arrives late. Version 2 is newer, so the board does not change.","hi-Latn":"'bus' ka version 1 der se aata hai. Version 2 naya hai, isliye board nahi badalta."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,13,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,2,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"8","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 2 takes 'fees' down. Nothing of this lane is on the board now.","hi-Latn":"Version 2 'fees' ko hata deta hai. Is lane ka ab kuch bhi board par nahi hai."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[14,15,16,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,0,0,3],"range":[0,8],"tones":["good","mute","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"9","tone":"main"},{"label":"On the board","value":"2","tone":"good"}]},{"caption":{"en":"Version 3 of 'fees' goes up on the board with score 4.","hi-Latn":"'fees' ka version 3 board par lagta hai, score 4."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[17,18,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,4,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"10","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Version 1 of 'exam' goes up on the board with score 1.","hi-Latn":"'exam' ka version 1 board par lagta hai, score 1."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,0,0,0],"range":[0,8],"tones":["good","mute","mute","mute"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"1","tone":"main"},{"label":"On the board","value":"1","tone":"good"}]},{"caption":{"en":"Version 1 of 'fees' goes up on the board with score 5.","hi-Latn":"'fees' ka version 1 board par lagta hai, score 5."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[5,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,5,0,0],"range":[0,8],"tones":["good","good","mute","mute"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"2","tone":"main"},{"label":"On the board","value":"2","tone":"good"}]},{"caption":{"en":"Version 2 of 'bus' goes up on the board with score 3.","hi-Latn":"'bus' ka version 2 board par lagta hai, score 3."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[6,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[1,5,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"3","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 3 of 'exam' goes up on the board with score 4.","hi-Latn":"'exam' ka version 3 board par lagta hai, score 4."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,8,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,5,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"4","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 1 of 'sports' goes up on the board with score 2.","hi-Latn":"'sports' ka version 1 board par lagta hai, score 2."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[9,8,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,5,2,3],"range":[0,8],"tones":["good","good","good","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"5","tone":"main"},{"label":"On the board","value":"4","tone":"good"}]},{"caption":{"en":"Version 2 of 'exam' arrives late. Version 3 is newer, so the board does not change.","hi-Latn":"'exam' ka version 2 der se aata hai. Version 3 naya hai, isliye board nahi badalta."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[9,10,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,5,2,3],"range":[0,8],"tones":["good","good","good","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"6","tone":"main"},{"label":"On the board","value":"4","tone":"good"}]},{"caption":{"en":"Version 2 takes 'sports' down. Nothing of this lane is on the board now.","hi-Latn":"Version 2 'sports' ko hata deta hai. Is lane ka ab kuch bhi board par nahi hai."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,11,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,5,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"7","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 1 of 'bus' arrives late. Version 2 is newer, so the board does not change.","hi-Latn":"'bus' ka version 1 der se aata hai. Version 2 naya hai, isliye board nahi badalta."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[7,13,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,5,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"8","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]},{"caption":{"en":"Version 2 takes 'fees' down. Nothing of this lane is on the board now.","hi-Latn":"Version 2 'fees' ko hata deta hai. Is lane ka ab kuch bhi board par nahi hai."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[14,15,16,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,0,0,3],"range":[0,8],"tones":["good","mute","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"9","tone":"main"},{"label":"On the board","value":"2","tone":"good"}]},{"caption":{"en":"Version 3 of 'fees' goes up on the board with score 4.","hi-Latn":"'fees' ka version 3 board par lagta hai, score 4."},"panels":[{"type":"plot","x":[-0.2,3.6],"y":[0,4],"marks":[17,18,12,1,2,3,4],"xLabel":"version","title":{"en":"One lane for each notice","hi-Latn":"Har notice ki ek lane"}},{"type":"bars","names":["exam","fees","sports","bus"],"values":[4,4,0,3],"range":[0,8],"tones":["good","good","mute","good"],"title":{"en":"Score of what is on the board","hi-Latn":"Board par jo hai uska score"}}],"readouts":[{"label":"Rows in the log","value":"10","tone":"main"},{"label":"On the board","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must a search index drop old and deleted rows before it takes the best k?",
+    "back": "Every dead row that gets into the best k pushes out a live one, and an old vector scores a text nobody can read any more. First find the newest row of each document, drop the deleted ones, then score and cut."
+  },
+  "related": [
+    "ml-closest-note-by-angle",
+    "ml-pack-the-question-bag",
+    "ml-only-open-near-rooms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana notice ab bhi milta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `n`, `d`, `q`, `k` se shuru hota hai. Phir `n` lines hain, log ke kram mein log ki har row ke liye ek: `notice`, `version`, `gone` aur vector ke `d` numbers. Phir `q` lines mein questions hain, har ek mein `d` numbers.",
+      "output_format": "Har case ke har question ke liye ek line: mile hue har notice ki id aur score, sabse achha pehle, beech mein space. Agar board khaali hai to line `none` hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ d ≤ 6`\n- `the sum of n · d over all cases ≤ 100000`\n- `1 ≤ q ≤ 40, 1 ≤ k ≤ 50`\n- `1 ≤ notice ≤ 1000000, 1 ≤ version ≤ 1000000`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Agar board par koi notice nahi hai to list khaali hai aur program none print karta hai.",
+        "ties": "Score barabar ho to chhoti notice id pehle."
+      },
+      "hints": [
+        "Pehla sample lo aur haath se likho ki board par kya hai. Program ki kis line par jawab wala notice kho jaata hai?",
+        "Jo rows board par nahi hain, wo best `k` mein jagah le leti hain. Koi bhi score dekhne se pehle tay karo ki board par kya hai.",
+        "Rows ko notice aur phir version se sort karo: har notice ki aakhri row hi ginti hai. Uska `gone` 1 ho to use hatao. Sirf bachi rows ko score do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye poore log mein usi notice ki nayi row dhoondho, phir jin rows ki koi nayi row nahi aur jo hatane wali nahi, unhe score do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Notice aur version se ek baar sort karo, har notice ki aakhri row rakho, hatane wali rows nikaalo, aur tabhi score karke best k lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Notice 7 par ab text `1 1` hai, notice 9 hat chuka hai. Pehle question ke liye board par scores 7: 1, 3: 2, 4: 0 hain. Doosre ke liye 1, 2 aur 3 hain."
+            },
+            {
+              "explanation": "Case 1 mein notice 5 ka version 1 der se aaya, isliye version 3 ginta hai; dono scores 2 hain aur chhoti id pehle hai. Case 2 mein iklauta notice hata diya gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek notice board jisme har notice ki ek lane hai aur har version ka ek box. Boxes us kram mein aate hain jisme rows log mein pahunchti hain, kuch der se. Lane ka hara box wo hai jo abhi board par hai; bars uska score dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Search index ko best k lene se pehle purani aur deleted rows kyun hatani chahiye?",
+        "back": "Best k mein aayi har bekaar row ek asli row ko bahar karti hai, aur purana vector aise text ko score deta hai jo ab koi nahi padh sakta. Pehle har document ki sabse nayi row lo, deleted hatao, phir score karke cut karo."
+      }
+    }
+  }
+}

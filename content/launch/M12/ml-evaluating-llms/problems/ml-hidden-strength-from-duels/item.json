@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hidden-strength-from-duels",
+  "version": 1,
+  "title": "Hidden strength from duels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pairwise-comparison",
+      "maximum-likelihood"
+    ],
+    "patterns": [
+      "newton-method",
+      "bradley-terry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the Bradley-Terry model of paired comparisons (1952) with a small prior.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has one line with `k` and `a`, then `k` lines with the `k` values of each row of `wins`.",
+  "output_format": "For every case two lines: the `k` strengths, then the `k` doubts, with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 150`\n- `the sum of k * k over all cases ≤ 60000`\n- `0 ≤ wins[i, j] ≤ 1000, a multiple of 0.5`\n- `0.1 ≤ a ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 150,
+      "note": "the sum of k * k over all cases is at most 60000"
+    },
+    {
+      "name": "wins",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one version. A version with no real duel has only the pretended ones.",
+    "floating": "All numbers are compared with a tolerance of 0.00001, so fit until the strengths stop moving."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-climbing-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes two rounds and trusts them, although lopsided records need several more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-doubt-from-the-diagonal-only.py"
+      },
+      "expect": "WA",
+      "why": "Turns each diagonal entry over by itself, as if the strengths of the rivals were known exactly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-house-only-loses.py"
+      },
+      "expect": "WA",
+      "why": "Gives every version the pretended wins but not the pretended losses, so an unbeaten version runs away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-win-rate-as-strength.py"
+      },
+      "expect": "WA",
+      "why": "Uses the log odds of each version's own win rate, which forgets how strong its rivals were."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1.00\n0 3 0\n1 0 4\n0 0 0\n",
+          "expected": "0.925287 0.341488 -1.390488\n1.119299 1.018459 1.263950\n",
+          "explanation": "Version 0 beat version 1 three times out of four, and version 1 beat version 2 in all four duels. Version 0 never met version 2, yet it stands highest. Version 2 has the largest doubt: it never won."
+        },
+        {
+          "input": "2\n1 2.00\n0\n2 0.50\n0 2.5\n2.5 0\n",
+          "expected": "0.000000\n1.000000\n0.000000 0.000000\n1.477098 1.477098\n",
+          "explanation": "With no real duel only the house is left: strength 0 and doubt 1. Two equal versions both get 0; their real duels tell about the gap, so each doubt is smaller than the 2 of the house duels alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.10\n0\n",
+          "note": "one version, a small prior"
+        },
+        {
+          "input": "1\n2 1.00\n0 1\n0 0\n",
+          "note": "one duel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.10\n0 1000\n0 0\n",
+          "note": "a thousand wins and no loss"
+        },
+        {
+          "input": "1\n3 10.00\n0 1 0\n0 0 0\n0 0 0\n",
+          "note": "the largest prior against one duel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.50\n0 5 0\n0 0 5\n5 0 0\n",
+          "note": "a circle: everyone beats the next one, all are equal"
+        },
+        {
+          "input": "1\n4 0.50\n0 3 0 1\n2 0 0 6.5\n0 0 0 0\n4 1.5 0 0\n",
+          "note": "a version that met nobody"
+        },
+        {
+          "input": "1\n4 0.25\n0 9 0 0\n1 0 0 0\n0 0 0 2\n0 0 7 0\n",
+          "note": "two groups that never met"
+        },
+        {
+          "input": "1\n3 0.10\n0 900 0\n800 0 700\n0 1000 0\n",
+          "note": "many duels in a pair, a small prior: small steps crawl here"
+        },
+        {
+          "input": "1\n3 1.50\n0 0.5 2\n0.5 0 0\n2 0 0\n",
+          "note": "only ties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "dense"
+        ],
+        [
+          12,
+          30,
+          6,
+          "sparse"
+        ],
+        [
+          13,
+          25,
+          5,
+          "sweep"
+        ],
+        [
+          14,
+          30,
+          6,
+          "groups"
+        ],
+        [
+          15,
+          30,
+          3,
+          "dense"
+        ],
+        [
+          16,
+          20,
+          8,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          150,
+          "full"
+        ],
+        [
+          22,
+          6,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          150,
+          "chain"
+        ],
+        [
+          32,
+          40,
+          35,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the slope of $L$ for one strength. It is wins minus expected wins, added over all rivals and the house. At the best place it is 0 for every version.",
+    "You need the second derivatives for the doubts anyway. The entry for two versions is minus (duels between them) times $P(1 - P)$; the diagonal holds the sum for all rivals plus the house.",
+    "Use them for the search too: solve one linear system for the step, and take half the step again while it makes $L$ smaller. A few rounds are enough even when small steps would crawl."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * k^2 + k^3)",
+      "space": "O(k^2)",
+      "summary": "Write each strength as the log of a positive power, set one power at a time to the value that balances its wins, and go round until nothing moves; then invert the table of second derivatives by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds * k^3)",
+      "space": "O(k^2)",
+      "summary": "Climb with the second derivatives, one linear system a round with the step halved when it overshoots; the last system also gives the doubts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A helper beat one rival of strength 0 six times out of six. A dot walks along the strength; the dashed line of the real duels alone keeps rising for ever, the solid line with house duels has a top.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"choice","label":{"en":"House duels each way","hi-Latn":"House duels, har taraf"},"values":["0.5","1","2"],"start":1}],"marks":[{"type":"line","points":[[0,-4.159],[0.1667,-3.68],[0.3333,-3.242],[0.5,-2.844],[0.6667,-2.486],[0.8333,-2.165],[1,-1.88],[1.167,-1.627],[1.333,-1.404],[1.5,-1.208],[1.667,-1.038],[1.833,-0.8899],[2,-0.7616],[2.167,-0.6508],[2.333,-0.5553],[2.5,-0.4733],[2.667,-0.4031],[2.833,-0.3429],[3,-0.2915],[3.167,-0.2477],[3.333,-0.2103],[3.5,-0.1785],[3.667,-0.1514],[3.833,-0.1284],[4,-0.1089],[4.167,-0.09231],[4.333,-0.07823],[4.5,-0.06629],[4.667,-0.05616],[4.833,-0.04757],[5,-0.04029]],"tone":"second","dashed":true},{"type":"line","points":[[0,-4.852],[0.1667,-4.376],[0.3333,-3.949],[0.5,-3.569],[0.6667,-3.234],[0.8333,-2.943],[1,-2.693],[1.167,-2.481],[1.333,-2.304],[1.5,-2.16],[1.667,-2.044],[1.833,-1.955],[2,-1.888],[2.167,-1.843],[2.333,-1.815],[2.5,-1.802],[2.667,-1.804],[2.833,-1.817],[3,-1.84],[3.167,-1.872],[3.333,-1.912],[3.5,-1.958],[3.667,-2.01],[3.833,-2.067],[4,-2.127],[4.167,-2.191],[4.333,-2.258],[4.5,-2.327],[4.667,-2.399],[4.833,-2.472],[5,-2.547]],"tone":"main"},{"type":"segments","pairs":[[0,-4.852,0.55,-3.202]],"tone":"third"},{"type":"dots","points":[[0,-4.852]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-4.64,1.05,-2.39]],"tone":"third"},{"type":"dots","points":[[0.5,-3.569]],"tone":"main","big":true},{"type":"segments","pairs":[[0.45,-3.453,1.55,-1.932]],"tone":"third"},{"type":"dots","points":[[1,-2.693]],"tone":"main","big":true},{"type":"segments","pairs":[[0.95,-2.587,2.05,-1.733]],"tone":"third"},{"type":"dots","points":[[1.5,-2.16]],"tone":"main","big":true},{"type":"segments","pairs":[[1.45,-2.072,2.55,-1.705]],"tone":"third"},{"type":"dots","points":[[2,-1.888]],"tone":"main","big":true},{"type":"segments","pairs":[[2.015,-1.801,3.115,-1.801]],"tone":"third"},{"type":"dots","points":[[2.565,-1.801]],"tone":"good","big":true},{"type":"segments","pairs":[[2.45,-1.748,3.55,-1.933]],"tone":"third"},{"type":"dots","points":[[3,-1.84]],"tone":"main","big":true},{"type":"segments","pairs":[[2.95,-1.796,4.05,-2.12]],"tone":"third"},{"type":"dots","points":[[3.5,-1.958]],"tone":"main","big":true},{"type":"segments","pairs":[[3.45,-1.921,4.55,-2.333]],"tone":"third"},{"type":"dots","points":[[4,-2.127]],"tone":"main","big":true},{"type":"segments","pairs":[[3.95,-2.095,5,-2.539]],"tone":"third"},{"type":"dots","points":[[4.5,-2.327]],"tone":"main","big":true},{"type":"segments","pairs":[[4.45,-2.298,5,-2.547]],"tone":"third"},{"type":"dots","points":[[5,-2.547]],"tone":"main","big":true},{"type":"line","points":[[0,-5.545],[0.1667,-5.073],[0.3333,-4.656],[0.5,-4.293],[0.6667,-3.982],[0.8333,-3.72],[1,-3.506],[1.167,-3.335],[1.333,-3.205],[1.5,-3.111],[1.667,-3.051],[1.833,-3.02],[2,-3.015],[2.167,-3.034],[2.333,-3.074],[2.5,-3.131],[2.667,-3.204],[2.833,-3.291],[3,-3.389],[3.167,-3.497],[3.333,-3.614],[3.5,-3.738],[3.667,-3.869],[3.833,-4.005],[4,-4.145],[4.167,-4.29],[4.333,-4.438],[4.5,-4.588],[4.667,-4.742],[4.833,-4.897],[5,-5.054]],"tone":"main"},{"type":"segments","pairs":[[0,-5.545,0.55,-3.895]],"tone":"third"},{"type":"dots","points":[[0,-5.545]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-5.303,1.05,-3.181]],"tone":"third"},{"type":"dots","points":[[0.5,-4.293]],"tone":"main","big":true},{"type":"segments","pairs":[[0.45,-4.139,1.55,-2.873]],"tone":"third"},{"type":"dots","points":[[1,-3.506]],"tone":"main","big":true},{"type":"segments","pairs":[[0.95,-3.364,2.05,-2.859]],"tone":"third"},{"type":"dots","points":[[1.5,-3.111]],"tone":"main","big":true},{"type":"segments","pairs":[[1.396,-3.014,2.496,-3.014]],"tone":"third"},{"type":"dots","points":[[1.946,-3.014]],"tone":"good","big":true},{"type":"segments","pairs":[[1.95,-2.915,3.05,-3.347]],"tone":"third"},{"type":"dots","points":[[2.5,-3.131]],"tone":"main","big":true},{"type":"segments","pairs":[[2.45,-3.047,3.55,-3.73]],"tone":"third"},{"type":"dots","points":[[3,-3.389]],"tone":"main","big":true},{"type":"segments","pairs":[[2.95,-3.317,4.05,-4.159]],"tone":"third"},{"type":"dots","points":[[3.5,-3.738]],"tone":"main","big":true},{"type":"segments","pairs":[[3.45,-3.674,4.55,-4.616]],"tone":"third"},{"type":"dots","points":[[4,-4.145]],"tone":"main","big":true},{"type":"segments","pairs":[[3.95,-4.087,5,-5.044]],"tone":"third"},{"type":"dots","points":[[4.5,-4.588]],"tone":"main","big":true},{"type":"segments","pairs":[[4.45,-4.533,5,-5.054]],"tone":"third"},{"type":"dots","points":[[5,-5.054]],"tone":"main","big":true},{"type":"line","points":[[0,-6.931],[0.1667,-6.466],[0.3333,-6.07],[0.5,-5.741],[0.6667,-5.477],[0.8333,-5.276],[1,-5.133],[1.167,-5.044],[1.333,-5.006],[1.5,-5.014],[1.667,-5.063],[1.833,-5.15],[2,-5.269],[2.167,-5.418],[2.333,-5.592],[2.5,-5.789],[2.667,-6.005],[2.833,-6.238],[3,-6.486],[3.167,-6.746],[3.333,-7.017],[3.5,-7.298],[3.667,-7.586],[3.833,-7.881],[4,-8.181],[4.167,-8.487],[4.333,-8.797]],"tone":"main"},{"type":"segments","pairs":[[0,-6.931,0.55,-5.281]],"tone":"third"},{"type":"dots","points":[[0,-6.931]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-6.628,1.05,-4.764]],"tone":"third"},{"type":"dots","points":[[0.5,-5.741]],"tone":"main","big":true},{"type":"segments","pairs":[[0.45,-5.512,1.55,-4.753]],"tone":"third"},{"type":"dots","points":[[1,-5.133]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8363,-5.004,1.936,-5.004]],"tone":"third"},{"type":"dots","points":[[1.386,-5.004]],"tone":"good","big":true},{"type":"segments","pairs":[[1.45,-4.825,2.55,-5.714]],"tone":"third"},{"type":"dots","points":[[2,-5.269]],"tone":"main","big":true},{"type":"segments","pairs":[[1.95,-5.106,3.05,-6.472]],"tone":"third"},{"type":"dots","points":[[2.5,-5.789]],"tone":"main","big":true},{"type":"segments","pairs":[[2.45,-5.647,3.55,-7.325]],"tone":"third"},{"type":"dots","points":[[3,-6.486]],"tone":"main","big":true},{"type":"segments","pairs":[[2.95,-6.359,4.05,-8.236]],"tone":"third"},{"type":"dots","points":[[3.5,-7.298]],"tone":"main","big":true},{"type":"segments","pairs":[[3.45,-7.18,4.55,-9.183]],"tone":"third"},{"type":"dots","points":[[4,-8.181]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Strength 0.00: the six wins pull up by 3.00, the house pulls down by only 0.00.","hi-Latn":"Strength 0.00: chhe wins 3.00 se upar kheenchti hain, house sirf 0.00 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,2,3],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[3,0],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Chance to win","value":"0.50","tone":"second"},{"label":"Slope","value":"3.00","tone":"third"}]},{"caption":{"en":"Strength 0.50: the six wins pull up by 2.27, the house pulls down by only 0.12.","hi-Latn":"Strength 0.50: chhe wins 2.27 se upar kheenchti hain, house sirf 0.12 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,4,5],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[2.27,0.12],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.50","tone":"main"},{"label":"Chance to win","value":"0.62","tone":"second"},{"label":"Slope","value":"2.14","tone":"third"}]},{"caption":{"en":"Strength 1.00: the six wins pull up by 1.61, the house pulls down by only 0.23.","hi-Latn":"Strength 1.00: chhe wins 1.61 se upar kheenchti hain, house sirf 0.23 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,6,7],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.61,0.23],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.00","tone":"main"},{"label":"Chance to win","value":"0.73","tone":"second"},{"label":"Slope","value":"1.38","tone":"third"}]},{"caption":{"en":"Strength 1.50: the six wins pull up by 1.09, the house pulls down by only 0.32.","hi-Latn":"Strength 1.50: chhe wins 1.09 se upar kheenchti hain, house sirf 0.32 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,8,9],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.09,0.32],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.50","tone":"main"},{"label":"Chance to win","value":"0.82","tone":"second"},{"label":"Slope","value":"0.78","tone":"third"}]},{"caption":{"en":"Strength 2.00: the six wins pull up by 0.72, the house pulls down by only 0.38.","hi-Latn":"Strength 2.00: chhe wins 0.72 se upar kheenchti hain, house sirf 0.38 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,10,11],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.72,0.38],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"2.00","tone":"main"},{"label":"Chance to win","value":"0.88","tone":"second"},{"label":"Slope","value":"0.33","tone":"third"}]},{"caption":{"en":"Strength 2.56: the two pulls are equal, 0.43 each. This is the top.","hi-Latn":"Strength 2.56: dono khichaav barabar hain, 0.43 har ek. Yahi choti hai."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,12,13],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.43,0.43],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"2.56","tone":"good"},{"label":"Chance to win","value":"0.93","tone":"second"},{"label":"Slope","value":"0","tone":"third"}]},{"caption":{"en":"Strength 3.00: too high. The house pulls down by 0.45, the wins up by only 0.28.","hi-Latn":"Strength 3.00: zyada hai. House 0.45 se neeche kheenchta hai, wins sirf 0.28 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,14,15],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.28,0.45],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.00","tone":"main"},{"label":"Chance to win","value":"0.95","tone":"second"},{"label":"Slope","value":"-0.17","tone":"third"}]},{"caption":{"en":"Strength 3.50: too high. The house pulls down by 0.47, the wins up by only 0.18.","hi-Latn":"Strength 3.50: zyada hai. House 0.47 se neeche kheenchta hai, wins sirf 0.18 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,16,17],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.18,0.47],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.50","tone":"main"},{"label":"Chance to win","value":"0.97","tone":"second"},{"label":"Slope","value":"-0.29","tone":"third"}]},{"caption":{"en":"Strength 4.00: too high. The house pulls down by 0.48, the wins up by only 0.11.","hi-Latn":"Strength 4.00: zyada hai. House 0.48 se neeche kheenchta hai, wins sirf 0.11 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,18,19],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.11,0.48],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.00","tone":"main"},{"label":"Chance to win","value":"0.98","tone":"second"},{"label":"Slope","value":"-0.37","tone":"third"}]},{"caption":{"en":"Strength 4.50: too high. The house pulls down by 0.49, the wins up by only 0.07.","hi-Latn":"Strength 4.50: zyada hai. House 0.49 se neeche kheenchta hai, wins sirf 0.07 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,20,21],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.07,0.49],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.50","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-0.42","tone":"third"}]},{"caption":{"en":"Strength 5.00: too high. The house pulls down by 0.49, the wins up by only 0.04.","hi-Latn":"Strength 5.00: zyada hai. House 0.49 se neeche kheenchta hai, wins sirf 0.04 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,1,22,23],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.04,0.49],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"5.00","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-0.45","tone":"third"}]}]},{"frames":[{"caption":{"en":"Strength 0.00: the six wins pull up by 3.00, the house pulls down by only 0.00.","hi-Latn":"Strength 0.00: chhe wins 3.00 se upar kheenchti hain, house sirf 0.00 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,25,26],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[3,0],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Chance to win","value":"0.50","tone":"second"},{"label":"Slope","value":"3.00","tone":"third"}]},{"caption":{"en":"Strength 0.50: the six wins pull up by 2.27, the house pulls down by only 0.24.","hi-Latn":"Strength 0.50: chhe wins 2.27 se upar kheenchti hain, house sirf 0.24 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,27,28],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[2.27,0.24],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.50","tone":"main"},{"label":"Chance to win","value":"0.62","tone":"second"},{"label":"Slope","value":"2.02","tone":"third"}]},{"caption":{"en":"Strength 1.00: the six wins pull up by 1.61, the house pulls down by only 0.46.","hi-Latn":"Strength 1.00: chhe wins 1.61 se upar kheenchti hain, house sirf 0.46 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,29,30],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.61,0.46],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.00","tone":"main"},{"label":"Chance to win","value":"0.73","tone":"second"},{"label":"Slope","value":"1.15","tone":"third"}]},{"caption":{"en":"Strength 1.50: the six wins pull up by 1.09, the house pulls down by only 0.64.","hi-Latn":"Strength 1.50: chhe wins 1.09 se upar kheenchti hain, house sirf 0.64 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,31,32],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.09,0.64],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.50","tone":"main"},{"label":"Chance to win","value":"0.82","tone":"second"},{"label":"Slope","value":"0.46","tone":"third"}]},{"caption":{"en":"Strength 1.95: the two pulls are equal, 0.75 each. This is the top.","hi-Latn":"Strength 1.95: dono khichaav barabar hain, 0.75 har ek. Yahi choti hai."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,33,34],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.75,0.75],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.95","tone":"good"},{"label":"Chance to win","value":"0.88","tone":"second"},{"label":"Slope","value":"0","tone":"third"}]},{"caption":{"en":"Strength 2.50: too high. The house pulls down by 0.85, the wins up by only 0.46.","hi-Latn":"Strength 2.50: zyada hai. House 0.85 se neeche kheenchta hai, wins sirf 0.46 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,35,36],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.46,0.85],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"2.50","tone":"main"},{"label":"Chance to win","value":"0.92","tone":"second"},{"label":"Slope","value":"-0.39","tone":"third"}]},{"caption":{"en":"Strength 3.00: too high. The house pulls down by 0.91, the wins up by only 0.28.","hi-Latn":"Strength 3.00: zyada hai. House 0.91 se neeche kheenchta hai, wins sirf 0.28 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,37,38],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.28,0.91],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.00","tone":"main"},{"label":"Chance to win","value":"0.95","tone":"second"},{"label":"Slope","value":"-0.62","tone":"third"}]},{"caption":{"en":"Strength 3.50: too high. The house pulls down by 0.94, the wins up by only 0.18.","hi-Latn":"Strength 3.50: zyada hai. House 0.94 se neeche kheenchta hai, wins sirf 0.18 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,39,40],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.18,0.94],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.50","tone":"main"},{"label":"Chance to win","value":"0.97","tone":"second"},{"label":"Slope","value":"-0.77","tone":"third"}]},{"caption":{"en":"Strength 4.00: too high. The house pulls down by 0.96, the wins up by only 0.11.","hi-Latn":"Strength 4.00: zyada hai. House 0.96 se neeche kheenchta hai, wins sirf 0.11 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,41,42],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.11,0.96],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.00","tone":"main"},{"label":"Chance to win","value":"0.98","tone":"second"},{"label":"Slope","value":"-0.86","tone":"third"}]},{"caption":{"en":"Strength 4.50: too high. The house pulls down by 0.98, the wins up by only 0.07.","hi-Latn":"Strength 4.50: zyada hai. House 0.98 se neeche kheenchta hai, wins sirf 0.07 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,43,44],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.07,0.98],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.50","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-0.91","tone":"third"}]},{"caption":{"en":"Strength 5.00: too high. The house pulls down by 0.99, the wins up by only 0.04.","hi-Latn":"Strength 5.00: zyada hai. House 0.99 se neeche kheenchta hai, wins sirf 0.04 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,24,45,46],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.04,0.99],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"5.00","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-0.95","tone":"third"}]}]},{"frames":[{"caption":{"en":"Strength 0.00: the six wins pull up by 3.00, the house pulls down by only 0.00.","hi-Latn":"Strength 0.00: chhe wins 3.00 se upar kheenchti hain, house sirf 0.00 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,48,49],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[3,0],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Chance to win","value":"0.50","tone":"second"},{"label":"Slope","value":"3.00","tone":"third"}]},{"caption":{"en":"Strength 0.50: the six wins pull up by 2.27, the house pulls down by only 0.49.","hi-Latn":"Strength 0.50: chhe wins 2.27 se upar kheenchti hain, house sirf 0.49 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,50,51],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[2.27,0.49],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"0.50","tone":"main"},{"label":"Chance to win","value":"0.62","tone":"second"},{"label":"Slope","value":"1.78","tone":"third"}]},{"caption":{"en":"Strength 1.00: the six wins pull up by 1.61, the house pulls down by only 0.92.","hi-Latn":"Strength 1.00: chhe wins 1.61 se upar kheenchti hain, house sirf 0.92 se neeche."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,52,53],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.61,0.92],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.00","tone":"main"},{"label":"Chance to win","value":"0.73","tone":"second"},{"label":"Slope","value":"0.69","tone":"third"}]},{"caption":{"en":"Strength 1.39: the two pulls are equal, 1.20 each. This is the top.","hi-Latn":"Strength 1.39: dono khichaav barabar hain, 1.20 har ek. Yahi choti hai."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,54,55],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[1.2,1.2],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"1.39","tone":"good"},{"label":"Chance to win","value":"0.80","tone":"second"},{"label":"Slope","value":"0","tone":"third"}]},{"caption":{"en":"Strength 2.00: too high. The house pulls down by 1.52, the wins up by only 0.72.","hi-Latn":"Strength 2.00: zyada hai. House 1.52 se neeche kheenchta hai, wins sirf 0.72 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,56,57],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.72,1.52],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"2.00","tone":"main"},{"label":"Chance to win","value":"0.88","tone":"second"},{"label":"Slope","value":"-0.81","tone":"third"}]},{"caption":{"en":"Strength 2.50: too high. The house pulls down by 1.70, the wins up by only 0.46.","hi-Latn":"Strength 2.50: zyada hai. House 1.70 se neeche kheenchta hai, wins sirf 0.46 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,58,59],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.46,1.7],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"2.50","tone":"main"},{"label":"Chance to win","value":"0.92","tone":"second"},{"label":"Slope","value":"-1.24","tone":"third"}]},{"caption":{"en":"Strength 3.00: too high. The house pulls down by 1.81, the wins up by only 0.28.","hi-Latn":"Strength 3.00: zyada hai. House 1.81 se neeche kheenchta hai, wins sirf 0.28 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,60,61],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.28,1.81],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.00","tone":"main"},{"label":"Chance to win","value":"0.95","tone":"second"},{"label":"Slope","value":"-1.53","tone":"third"}]},{"caption":{"en":"Strength 3.50: too high. The house pulls down by 1.88, the wins up by only 0.18.","hi-Latn":"Strength 3.50: zyada hai. House 1.88 se neeche kheenchta hai, wins sirf 0.18 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,62,63],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.18,1.88],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"3.50","tone":"main"},{"label":"Chance to win","value":"0.97","tone":"second"},{"label":"Slope","value":"-1.71","tone":"third"}]},{"caption":{"en":"Strength 4.00: too high. The house pulls down by 1.93, the wins up by only 0.11.","hi-Latn":"Strength 4.00: zyada hai. House 1.93 se neeche kheenchta hai, wins sirf 0.11 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0,47,64,65],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.11,1.93],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.00","tone":"main"},{"label":"Chance to win","value":"0.98","tone":"second"},{"label":"Slope","value":"-1.82","tone":"third"}]},{"caption":{"en":"Strength 4.50: too high. The house pulls down by 1.96, the wins up by only 0.07.","hi-Latn":"Strength 4.50: zyada hai. House 1.96 se neeche kheenchta hai, wins sirf 0.07 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.07,1.96],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"4.50","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-1.89","tone":"third"}]},{"caption":{"en":"Strength 5.00: too high. The house pulls down by 1.97, the wins up by only 0.04.","hi-Latn":"Strength 5.00: zyada hai. House 1.97 se neeche kheenchta hai, wins sirf 0.04 se upar."},"panels":[{"type":"plot","x":[0,5],"y":[-9,0],"marks":[0],"xLabel":"strength","yLabel":"log likelihood","title":{"en":"Dashed: real duels. Solid: with house","hi-Latn":"Dashed: asli duels. Seedhi: house bhi"}},{"type":"bars","names":["real duels up","house down"],"values":[0.04,1.97],"range":[0,3.2],"tones":["second","bad"],"title":{"en":"The two pulls on the strength","hi-Latn":"Strength par do khichaav"}}],"readouts":[{"label":"Strength","value":"5.00","tone":"main"},{"label":"Chance to win","value":"0.99","tone":"second"},{"label":"Slope","value":"-1.93","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a strength fitted from duels need a prior, and what does it cost?",
+    "back": "An unbeaten helper has a likelihood that rises for ever, so its strength is endless. A few pretended wins and losses against a fixed rival give a top, and tie groups that never met to one scale. All strengths shrink a little towards 0."
+  },
+  "related": [
+    "ml-ladder-after-every-duel",
+    "ml-judge-likes-the-first-seat",
+    "ml-is-that-win-only-luck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Duels se chhupi taaqat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line hai jismein `k` aur `a` hain, phir `k` lines jinmein `wins` ki har row ki `k` values hain.",
+      "output_format": "Har case ke liye do lines: `k` strengths, phir `k` doubts, 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 150`\n- `the sum of k * k over all cases ≤ 60000`\n- `0 ≤ wins[i, j] ≤ 1000, a multiple of 0.5`\n- `0.1 ≤ a ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek version hamesha hota hai. Jis version ka koi asli duel nahi, uske paas sirf maane hue duels hain.",
+        "floating": "Saare numbers 0.00001 ki chhoot ke saath dekhe jaate hain, isliye tab tak fit karo jab tak strengths hilna band na karen."
+      },
+      "hints": [
+        "Ek strength ke liye $L$ ka slope nikalo. Wo wins minus expected wins hai, saare rivals aur house par joda hua. Sabse achhi jagah par wo har version ke liye 0 hai.",
+        "Doubts ke liye second derivatives waise bhi chahiye. Do versions ki entry minus (unke beech ke duels) guna $P(1 - P)$ hai; diagonal mein saare rivals ka sum aur house ka hissa hai.",
+        "Search mein bhi inhe use karo: step ke liye ek linear system solve karo, aur jab tak step $L$ ko chhota kare, use aadha karte jao. Kuch hi rounds kaafi hain, wahan bhi jahan chhote steps rengte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har strength ko ek positive power ka log maano, ek ek power ko us value par rakho jo uski wins ko balance kare, aur tab tak ghoomo jab tak kuch na hile; phir second derivatives ki table ko haath se invert karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Second derivatives ke saath chadho, har round mein ek linear system aur step zyada ho to aadha; aakhri system hi doubts bhi de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Version 0 ne version 1 ko chaar mein se teen baar haraya, aur version 1 ne version 2 ko chaaron duels mein. Version 0 kabhi version 2 se nahi mila, phir bhi sabse upar hai. Version 2 ka doubt sabse bada hai: wo kabhi nahi jeeta."
+            },
+            {
+              "explanation": "Asli duel na ho to sirf house bachta hai: strength 0 aur doubt 1. Do barabar versions dono ko 0 milta hai; unke asli duels farq ke baare mein batate hain, isliye har doubt akele house duels ke 2 se chhota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek helper ne strength 0 wale rival ko chhe mein se chhe baar haraya. Dot strength par chalta hai; sirf asli duels wali dashed line hamesha chadhti rehti hai, house duels wali seedhi line ki ek choti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Duels se fit ki hui strength ko prior kyun chahiye, aur uski keemat kya hai?",
+        "back": "Jo helper kabhi nahi hara uski likelihood hamesha badhti hai, isliye strength anant. Ek fix rival ke saath kuch maane hue wins aur losses use ek choti dete hain, aur jo groups kabhi nahi mile unhe ek scale par laate hain. Saari strengths 0 ki taraf thodi sikudti hain."
+      }
+    }
+  }
+}

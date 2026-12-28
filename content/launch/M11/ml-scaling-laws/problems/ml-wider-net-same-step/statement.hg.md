@@ -2,7 +2,7 @@ Ek team patle model (width $n_0$) par learning rate tune karti hai aur chahti ha
 
 $$h_1 = W x, \quad h_2 = U h_1, \quad f = v^\top h_2$$
 
-Yahan $x$ mein $d$ numbers hain, $W$ $n \times d$ hai (**input** layer), $U$ $n \times n$ hai (**hidden** layer) aur $v$ mein $n$ numbers hain (**output** layer). Tumhe kachche numbers $Z_W$, $Z_U$, $z_v$ milte hain aur unse weights do mein se ek tareeke se bante hain. $m = n / n_0$ likho.
+Yahan $x$ mein $d$ numbers hain, $W$ $n \times d$ hai (**input** layer), $U$ $n \times n$ hai (**hidden** layer) aur $v$ mein $n$ numbers hain (**output** layer). Tumhe kachche numbers $Z_{W}$, $Z_{U}$, $z_{v}$ milte hain aur unse weights do mein se ek tareeke se bante hain: **plain**, ya **muP** (maximal update parametrisation ka chhota naam). $m = n / n_0$ likho.
 
 | layer | plain: weight | plain: rate | muP: weight | muP: rate |
 |---|---|---|---|---|

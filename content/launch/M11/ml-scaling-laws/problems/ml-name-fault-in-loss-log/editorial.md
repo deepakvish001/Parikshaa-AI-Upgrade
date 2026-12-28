@@ -13,7 +13,7 @@ Input               Output
 82 63 55 54 54 54
 ```
 
-In case 1 the best validation window ends at step 4. Later it rises by a third while the training sum keeps falling, so the answer is `overfits 4`.
+In case 1 the best validation window ends at step 4. Later it rises by more than a third while the training sum keeps falling, so the answer is `overfits 4`.
 
 ## Understand The Problem
 

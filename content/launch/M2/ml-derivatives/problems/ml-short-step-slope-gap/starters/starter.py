@@ -1,0 +1,23 @@
+import sys
+import numpy as np
+
+
+def step_slopes(a, b, c, d, x, steps):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        a, b, c, d, x = [float(v) for v in data[at:at + 5]]
+        m = int(data[at + 5])
+        at += 6
+        steps = np.array(data[at:at + m], dtype=np.float64)
+        at += m
+        guesses, gaps = step_slopes(a, b, c, d, x, steps)
+        print(" ".join("%.6f" % v for v in guesses))
+        print(" ".join("%.6f" % v for v in gaps))
+
+
+main()

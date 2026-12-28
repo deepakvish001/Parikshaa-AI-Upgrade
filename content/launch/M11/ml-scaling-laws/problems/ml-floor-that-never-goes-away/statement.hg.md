@@ -8,7 +8,7 @@ $$E = \sum_{j} w_j \left( y_j - c - a \cdot N_j^{-b} \right)^2$$
 
 Exponent $b$ di hui list `powers` se hi aana chahiye. List ke har $b$ ke liye sabse achhi law wo joda $c \ge 0$, $a \ge 0$ hai jiska $E$ sabse chhota ho. Phir exponents ko milao:
 
-- $E^*$ sabse chhoti error hai. Jo error $E^*$ se $10^{-9}$ ke andar ho, wo uske **barabar** maani jaati hai.
+- $E^{\star}$ sabse chhoti error hai. Jo error $E^{\star}$ se $10^{-9}$ ke andar ho, wo uske **barabar** maani jaati hai.
 - Agar flat law $a = 0$ barabar walon mein hai, to use chuno, aur $b = 0$ batao.
 - Warna barabar walon mein **sabse chhota** $b$ chuno.
 

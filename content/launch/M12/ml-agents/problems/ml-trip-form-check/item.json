@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-trip-form-check",
+  "version": 1,
+  "title": "The desk reads the form before the train",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "tool-calls"
+    ],
+    "patterns": [
+      "validation",
+      "dictionary-lookup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own travel desk story, fault words and tests; the general idea of checking a tool call against its schema.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines of JSON: the form, then the call. In JSON `true`, `false` and `null` stand for `True`, `False` and `None`. The program around your function reads them.",
+  "output_format": "For every case first the number of faults, then one line per fault: the name and the fault.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b ≤ 200` for the number of boxes `b` in a form\n- `0 ≤ m ≤ 400` for the number of names `m` in a call\n- `-1000000 ≤ x ≤ 1000000` for every number `x`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "form",
+      "type": "string",
+      "note": "JSON list of 1 to 200 boxes with different names"
+    },
+    {
+      "name": "call",
+      "type": "string",
+      "note": "JSON object with 0 to 400 names"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A form with no fault prints 0 and nothing more.",
+    "ties": "A box with several faults reports only the first in the order missing, type, range, word.",
+    "case": "Texts are compared letter by letter, capitals included."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-is-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Uses isinstance, for which True and False are whole numbers, so a flag passes in a number box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-looks-missing.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value and not the name, so 0, False and an empty text count as not filled."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limits-not-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Refuses a value that is exactly the smallest or the largest allowed one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n[{\"name\":\"train\",\"type\":\"int\",\"must\":true,\"low\":10000,\"high\":99999,\"words\":null},{\"name\":\"class\",\"type\":\"text\",\"must\":true,\"low\":null,\"high\":null,\"words\":[\"sleeper\",\"chair\"]},{\"name\":\"seats\",\"type\":\"int\",\"must\":true,\"low\":1,\"high\":6,\"words\":null}]\n{\"seats\":6,\"class\":\"Sleeper\",\"coach\":\"B2\"}\n[{\"name\":\"tatkal\",\"type\":\"flag\",\"must\":true,\"low\":null,\"high\":null,\"words\":null},{\"name\":\"fare\",\"type\":\"number\",\"must\":false,\"low\":0,\"high\":null,\"words\":null}]\n{\"tatkal\":false}\n",
+          "expected": "3\ntrain missing\nclass word\ncoach unknown\n0\n",
+          "explanation": "In case 1 `train` is not there, `Sleeper` has a capital letter that the list does not have, and the form has no box `coach`; 6 seats are just allowed. In case 2 `false` is a real answer and `fare` may be absent."
+        },
+        {
+          "input": "1\n[{\"name\":\"seats\",\"type\":\"int\",\"must\":true,\"low\":1,\"high\":6,\"words\":null},{\"name\":\"fare\",\"type\":\"number\",\"must\":true,\"low\":0,\"high\":500,\"words\":null}]\n{\"seats\":true,\"fare\":500.5}\n",
+          "expected": "2\nseats type\nfare range\n",
+          "explanation": "`true` is a flag, not a whole number, so `seats` has the wrong type. The fare is a number, but it is above 500."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\":\"a\",\"type\":\"text\",\"must\":true,\"low\":null,\"high\":null,\"words\":null}]\n{\"a\":\"\"}\n",
+          "note": "one box, filled well"
+        },
+        {
+          "input": "1\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":null,\"high\":null,\"words\":null}]\n{}\n",
+          "note": "an empty call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":2,\"high\":5,\"words\":null}]\n{\"a\":2}\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":2,\"high\":5,\"words\":null}]\n{\"a\":5}\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":2,\"high\":5,\"words\":null}]\n{\"a\":1}\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":2,\"high\":5,\"words\":null}]\n{\"a\":6}\n",
+          "note": "exactly on both limits, and one step outside"
+        },
+        {
+          "input": "2\n[{\"name\":\"a\",\"type\":\"number\",\"must\":true,\"low\":1000000,\"high\":1000000,\"words\":null}]\n{\"a\":1000000}\n[{\"name\":\"a\",\"type\":\"number\",\"must\":true,\"low\":-1000000,\"high\":-1000000,\"words\":null}]\n{\"a\":-999999.5}\n",
+          "note": "largest numbers and low equal to high"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n[{\"name\":\"a\",\"type\":\"number\",\"must\":true,\"low\":0,\"high\":5,\"words\":null},{\"name\":\"b\",\"type\":\"flag\",\"must\":true,\"low\":null,\"high\":null,\"words\":null}]\n{\"a\":true,\"b\":1}\n[{\"name\":\"a\",\"type\":\"int\",\"must\":false,\"low\":null,\"high\":null,\"words\":null}]\n{\"a\":false}\n[{\"name\":\"a\",\"type\":\"flag\",\"must\":true,\"low\":null,\"high\":null,\"words\":null}]\n{\"a\":0}\n",
+          "note": "flags in number boxes and numbers in flag boxes"
+        },
+        {
+          "input": "2\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":1,\"high\":9,\"words\":null}]\n{\"a\":3.0}\n[{\"name\":\"a\",\"type\":\"number\",\"must\":true,\"low\":1,\"high\":9,\"words\":null}]\n{\"a\":3.0}\n",
+          "note": "a whole number with a decimal point"
+        },
+        {
+          "input": "1\n[{\"name\":\"a\",\"type\":\"text\",\"must\":false,\"low\":null,\"high\":null,\"words\":[\"x\"]},{\"name\":\"b\",\"type\":\"flag\",\"must\":true,\"low\":null,\"high\":null,\"words\":null}]\n{\"b\":null,\"a\":null}\n",
+          "note": "null is there, but it fits no type"
+        },
+        {
+          "input": "1\n[{\"name\":\"a\",\"type\":\"int\",\"must\":true,\"low\":null,\"high\":0,\"words\":null},{\"name\":\"b\",\"type\":\"flag\",\"must\":true,\"low\":null,\"high\":null,\"words\":null},{\"name\":\"c\",\"type\":\"text\",\"must\":true,\"low\":null,\"high\":null,\"words\":[\"veg\"]}]\n{\"a\":0,\"b\":false,\"c\":\"\"}\n",
+          "note": "zero, false and empty text are filled boxes"
+        },
+        {
+          "input": "1\n[{\"name\":\"m\",\"type\":\"int\",\"must\":false,\"low\":null,\"high\":null,\"words\":null}]\n{\"z\":1,\"m\":\"4\",\"b\":null,\"a\":2}\n",
+          "note": "unknown names keep the order of the call"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "types"
+        ],
+        [
+          13,
+          40,
+          5,
+          "holes"
+        ],
+        [
+          14,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          3,
+          "types"
+        ],
+        [
+          16,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          200,
+          "full"
+        ],
+        [
+          22,
+          60,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "types"
+        ],
+        [
+          32,
+          60,
+          40,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the form, not the call: only the form knows which boxes are absent. The unknown names need a second, short walk.",
+    "A box can be filled with `0`, `False` or an empty text. Ask whether the name is there, not whether the value looks empty.",
+    "In Python `True` counts as a whole number for `isinstance`. Look at the exact type of the value, and do it before any comparison with the limits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b * c)",
+      "space": "O(b + c)",
+      "summary": "Turn the call into a list of pairs and search it from the start for every box of the form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b + c)",
+      "space": "O(b + c)",
+      "summary": "Walk the form once with a dictionary lookup per box and stop at its first fault, then walk the call once for names outside the form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A hotel form as a table with one row per box: the rule, what the model wrote and the verdict. Each step reads one more row and marks it as fine or faulty.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"call","kind":"choice","label":{"en":"Filled form","hi-Latn":"Bhara hua form"},"values":["good","careless","mixed"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The form has 4 boxes. The model filled 3. Nothing is read yet.","hi-Latn":"Form mein 4 boxes hain. Model ne 3 bhare. Abhi kuch padha nahi gaya."},"panels":[{"type":"cells","rows":[["whole 1-14","must","14",""],["up to 900","must","850.5",""],["veg / jain","may","-",""],["yes / no","must","no",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"0","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"nights: it is from 1 to 14. Verdict: fine.","hi-Latn":"nights: ye 1 se 14 ke beech hai. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","14","fine"],["up to 900","must","850.5",""],["veg / jain","may","-",""],["yes / no","must","no",""]],"tones":[[null,null,"main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"1","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"rent: it is not above 900. Verdict: fine.","hi-Latn":"rent: ye 900 se upar nahi hai. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","14","fine"],["up to 900","must","850.5","fine"],["veg / jain","may","-",""],["yes / no","must","no",""]],"tones":[[null,null,null,"good"],[null,null,"main","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"2","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"meal: it may stay away. Verdict: fine.","hi-Latn":"meal: iska na hona theek hai. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","14","fine"],["up to 900","must","850.5","fine"],["veg / jain","may","-","fine"],["yes / no","must","no",""]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,"main","good"],[null,null,null,null]],"rowNames":["nights","rent","meal","lift"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"3","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"lift: yes and no are both answers. Verdict: fine.","hi-Latn":"lift: yes aur no dono jawab hain. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","14","fine"],["up to 900","must","850.5","fine"],["veg / jain","may","-","fine"],["yes / no","must","no","fine"]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,"main","good"]],"rowNames":["nights","rent","meal","lift"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"4","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The form has 4 boxes. The model filled 4. Nothing is read yet.","hi-Latn":"Form mein 4 boxes hain. Model ne 4 bhare. Abhi kuch padha nahi gaya."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15",""],["up to 900","must","cheap",""],["veg / jain","may","Veg",""],["yes / no","must","-",""],["no box","may","1",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"0","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"nights: it is outside 1 to 14. Verdict: range.","hi-Latn":"nights: ye 1 se 14 ke bahar hai. Faisla: range."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15","range"],["up to 900","must","cheap",""],["veg / jain","may","Veg",""],["yes / no","must","-",""],["no box","may","1",""]],"tones":[[null,null,"main","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"1","tone":"main"},{"label":"Faults","value":"1","tone":"bad"}]},{"caption":{"en":"rent: a text is not a number. Verdict: type.","hi-Latn":"rent: text number nahi hota. Faisla: type."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15","range"],["up to 900","must","cheap","type"],["veg / jain","may","Veg",""],["yes / no","must","-",""],["no box","may","1",""]],"tones":[[null,null,null,"bad"],[null,null,"main","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"2","tone":"main"},{"label":"Faults","value":"2","tone":"bad"}]},{"caption":{"en":"meal: this exact word is not on the list. Verdict: word.","hi-Latn":"meal: theek yahi word list mein nahi hai. Faisla: word."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15","range"],["up to 900","must","cheap","type"],["veg / jain","may","Veg","word"],["yes / no","must","-",""],["no box","may","1",""]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,"main","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"3","tone":"main"},{"label":"Faults","value":"3","tone":"bad"}]},{"caption":{"en":"lift: a must box is not there. Verdict: missing.","hi-Latn":"lift: zaroori box hai hi nahi. Faisla: missing."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15","range"],["up to 900","must","cheap","type"],["veg / jain","may","Veg","word"],["yes / no","must","-","missing"],["no box","may","1",""]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,"main","bad"],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"4","tone":"main"},{"label":"Faults","value":"4","tone":"bad"}]},{"caption":{"en":"pool: the form has no such box. Verdict: unknown.","hi-Latn":"pool: form mein aisa box nahi hai. Faisla: unknown."},"panels":[{"type":"cells","rows":[["whole 1-14","must","15","range"],["up to 900","must","cheap","type"],["veg / jain","may","Veg","word"],["yes / no","must","-","missing"],["no box","may","1","unknown"]],"tones":[[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,"main","bad"]],"rowNames":["nights","rent","meal","lift","pool"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"5","tone":"main"},{"label":"Faults","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The form has 4 boxes. The model filled 5. Nothing is read yet.","hi-Latn":"Form mein 4 boxes hain. Model ne 5 bhare. Abhi kuch padha nahi gaya."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes",""],["up to 900","must","900",""],["veg / jain","may","jain",""],["yes / no","must","yes",""],["no box","may","Puri",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"0","tone":"main"},{"label":"Faults","value":"0","tone":"good"}]},{"caption":{"en":"nights: yes is not a whole number. Verdict: type.","hi-Latn":"nights: yes poora number nahi hai. Faisla: type."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes","type"],["up to 900","must","900",""],["veg / jain","may","jain",""],["yes / no","must","yes",""],["no box","may","Puri",""]],"tones":[[null,null,"main","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"1","tone":"main"},{"label":"Faults","value":"1","tone":"bad"}]},{"caption":{"en":"rent: it is not above 900. Verdict: fine.","hi-Latn":"rent: ye 900 se upar nahi hai. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes","type"],["up to 900","must","900","fine"],["veg / jain","may","jain",""],["yes / no","must","yes",""],["no box","may","Puri",""]],"tones":[[null,null,null,"bad"],[null,null,"main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"2","tone":"main"},{"label":"Faults","value":"1","tone":"bad"}]},{"caption":{"en":"meal: it is on the list. Verdict: fine.","hi-Latn":"meal: ye list mein hai. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes","type"],["up to 900","must","900","fine"],["veg / jain","may","jain","fine"],["yes / no","must","yes",""],["no box","may","Puri",""]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,"main","good"],[null,null,null,null],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"3","tone":"main"},{"label":"Faults","value":"1","tone":"bad"}]},{"caption":{"en":"lift: yes and no are both answers. Verdict: fine.","hi-Latn":"lift: yes aur no dono jawab hain. Faisla: fine."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes","type"],["up to 900","must","900","fine"],["veg / jain","may","jain","fine"],["yes / no","must","yes","fine"],["no box","may","Puri",""]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,"main","good"],[null,null,null,null]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"4","tone":"main"},{"label":"Faults","value":"1","tone":"bad"}]},{"caption":{"en":"city: the form has no such box. Verdict: unknown.","hi-Latn":"city: form mein aisa box nahi hai. Faisla: unknown."},"panels":[{"type":"cells","rows":[["whole 1-14","must","yes","type"],["up to 900","must","900","fine"],["veg / jain","may","jain","fine"],["yes / no","must","yes","fine"],["no box","may","Puri","unknown"]],"tones":[[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,"main","bad"]],"rowNames":["nights","rent","meal","lift","city"],"colNames":["rule","need","written","verdict"]}],"readouts":[{"label":"Rows read","value":"5","tone":"main"},{"label":"Faults","value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In what order do you check one box of a tool call, and what is the trap with True?",
+    "back": "Is the name there, is the type right, is the value in range or on the list. Check the exact type: in Python True passes as a whole number for isinstance."
+  },
+  "related": [
+    "ml-find-calls-in-a-reply",
+    "ml-desk-bill-by-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train se pehle form ki jaanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein JSON ki do lines hain: form, phir call. JSON mein `true`, `false` aur `null` ka matlab `True`, `False` aur `None` hai. Function ke aas paas ka program inhe padhta hai.",
+      "output_format": "Har case ke liye pehle faults ki ginti, phir har fault ki ek line: naam aur fault.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b ≤ 200`, jahan `b` ek form ke boxes ki ginti hai\n- `0 ≤ m ≤ 400`, jahan `m` ek call ke naamon ki ginti hai\n- `-1000000 ≤ x ≤ 1000000` har number `x` ke liye",
+      "statement_rules": {
+        "output_when_empty": "Bina fault wale form par 0 print hota hai aur kuch nahi.",
+        "ties": "Kai faults wale box ka sirf pehla fault aata hai, kram missing, type, range, word.",
+        "case": "Texts letter by letter milaye jaate hain, capitals ke saath."
+      },
+      "hints": [
+        "Form par chalo, call par nahi: kaunsa box gayab hai ye sirf form jaanta hai. Unknown naam ke liye ek doosra chhota chakkar chahiye.",
+        "Box mein `0`, `False` ya khaali text bhi bhara ho sakta hai. Ye poocho ki naam hai ya nahi, ye nahi ki value khaali dikhti hai ya nahi.",
+        "Python mein `isinstance` ke liye `True` bhi poora number hai. Value ka exact type dekho, aur limits se milane se pehle dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Call ko pairs ki list bana lo aur form ke har box ke liye use shuru se dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Form par ek baar chalo, har box ke liye dictionary mein dekho aur pehle fault par ruko; phir call par ek baar chal kar form ke bahar ke naam nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein `train` hai hi nahi, `Sleeper` mein capital letter hai jo list mein nahi, aur form mein `coach` naam ka box nahi hai; 6 seats abhi allowed hain. Case 2 mein `false` asli jawab hai aur `fare` gayab ho sakta hai."
+            },
+            {
+              "explanation": "`true` ek flag hai, poora number nahi, isliye `seats` ka type galat hai. Fare number to hai, par 500 se upar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Hotel ka form ek table mein, har box ki ek row: niyam, model ne kya likha aur faisla. Har step ek aur row padhta hai aur use theek ya galat batata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tool call ke ek box ko kis kram mein jaanchte hain, aur True ka jaal kya hai?",
+        "back": "Naam hai ya nahi, type sahi hai ya nahi, value range ya list mein hai ya nahi. Exact type dekho: Python mein isinstance ke liye True bhi poora number hai."
+      }
+    }
+  }
+}

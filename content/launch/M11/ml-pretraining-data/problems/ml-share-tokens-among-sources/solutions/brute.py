@@ -8,7 +8,8 @@ def share_budget(T, B, E, tau):
     logs = [math.log(x) / tau for x in T]
     top = max(logs)
     w = [math.exp(v - top) for v in logs]
-    q = [v / sum(w) for v in w]
+    s = sum(w)
+    q = [v / s for v in w]
     c = [E * x for x in T]
     full = [False] * len(T)
     while True:
