@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-timetable-by-api-date",
+  "version": 1,
+  "title": "A timetable for apps of three ages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "version-in-header",
+      "step-back"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of dated API versions in a header is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Versions and change",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Settle the version once, before any route is reached: read the header, refuse or go on, and set what every answer must carry.",
+    "Always begin with the newest form. Write one small function that goes from the newest to the middle version, and one from the middle to the oldest.",
+    "Look at who else holds the object that timetables.js gives you. Each of your functions should hand back a new object and leave the one it got as it was."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "timetables.js",
+        "content": {
+          "$file": "start/timetables.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "newest-by-default",
+      "why": "Gives the newest version when no header is sent, which breaks the first apps.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/newest-by-default/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nearest-date",
+      "why": "Takes the nearest earlier version for a date that is no version.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nearest-date/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vary-on-good-only",
+      "why": "Sets Vary only beside a good answer, so a cache may give one app's error to another.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/vary-on-good-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-in-place",
+      "why": "The step back writes into the timetable in memory, so the next app gets the old form.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/changed-in-place/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "newest",
+      "hidden": false,
+      "title": {
+        "en": "The newest version",
+        "hg": "Sabse naya version"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/12A",
+          "headers": {
+            "api-version": "2026-03-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "stops": [
+              {
+                "code": "RKB",
+                "name": "Rankala Bus Stand"
+              },
+              {
+                "code": "MHL",
+                "name": "Mahalaxmi Temple"
+              },
+              {
+                "code": "SHU",
+                "name": "Shahupuri"
+              }
+            ],
+            "trips": [
+              {
+                "leaves": "06:15",
+                "lowFloor": true
+              },
+              {
+                "leaves": "07:40",
+                "lowFloor": false
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2026-03-01"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        }
+      ]
+    },
+    {
+      "id": "no-header",
+      "hidden": false,
+      "title": {
+        "en": "No header: the oldest version",
+        "hg": "Header nahi: sabse purana version"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/12A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "stops": [
+              "Rankala Bus Stand",
+              "Mahalaxmi Temple",
+              "Shahupuri"
+            ],
+            "times": [
+              "06:15",
+              "07:40"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-04-01"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        }
+      ]
+    },
+    {
+      "id": "in-between",
+      "hidden": false,
+      "title": {
+        "en": "The version in between",
+        "hg": "Beech wala version"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/12A",
+          "headers": {
+            "api-version": "2025-10-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "12A",
+            "stops": [
+              "Rankala Bus Stand",
+              "Mahalaxmi Temple",
+              "Shahupuri"
+            ],
+            "trips": [
+              {
+                "leaves": "06:15",
+                "lowFloor": true
+              },
+              {
+                "leaves": "07:40",
+                "lowFloor": false
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-10-01"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        }
+      ]
+    },
+    {
+      "id": "unknown-version",
+      "hidden": false,
+      "title": {
+        "en": "A version there never was",
+        "hg": "Version jo kabhi tha hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/12A",
+          "headers": {
+            "api-version": "2024-01-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Unknown version",
+            "versions": [
+              "2025-04-01",
+              "2025-10-01",
+              "2026-03-01"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "one-after-another",
+      "hidden": true,
+      "title": {
+        "en": "Old and new apps, one after another",
+        "hg": "Purani aur nayi apps, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2025-04-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "7",
+            "stops": [
+              "Railway Station",
+              "Shivaji University"
+            ],
+            "times": [
+              "08:05",
+              "12:30",
+              "18:20"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-04-01"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2026-03-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "7",
+            "stops": [
+              {
+                "code": "STN",
+                "name": "Railway Station"
+              },
+              {
+                "code": "UNI",
+                "name": "Shivaji University"
+              }
+            ],
+            "trips": [
+              {
+                "leaves": "08:05",
+                "lowFloor": false
+              },
+              {
+                "leaves": "12:30",
+                "lowFloor": true
+              },
+              {
+                "leaves": "18:20",
+                "lowFloor": true
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2026-03-01"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2025-10-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "7",
+            "stops": [
+              "Railway Station",
+              "Shivaji University"
+            ],
+            "trips": [
+              {
+                "leaves": "08:05",
+                "lowFloor": false
+              },
+              {
+                "leaves": "12:30",
+                "lowFloor": true
+              },
+              {
+                "leaves": "18:20",
+                "lowFloor": true
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-10-01"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2026-03-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "7",
+            "stops": [
+              {
+                "code": "STN",
+                "name": "Railway Station"
+              },
+              {
+                "code": "UNI",
+                "name": "Shivaji University"
+              }
+            ],
+            "trips": [
+              {
+                "leaves": "08:05",
+                "lowFloor": false
+              },
+              {
+                "leaves": "12:30",
+                "lowFloor": true
+              },
+              {
+                "leaves": "18:20",
+                "lowFloor": true
+              }
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2026-03-01"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "route": "7",
+            "stops": [
+              "Railway Station",
+              "Shivaji University"
+            ],
+            "times": [
+              "08:05",
+              "12:30",
+              "18:20"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-04-01"
+        }
+      ]
+    },
+    {
+      "id": "date-in-between",
+      "hidden": true,
+      "title": {
+        "en": "Another date, and a word that is no date",
+        "hg": "Koi doosri date, aur aisa word jo date nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2025-12-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Unknown version",
+            "versions": [
+              "2025-04-01",
+              "2025-10-01",
+              "2026-03-01"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "2027-01-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Unknown version",
+            "versions": [
+              "2025-04-01",
+              "2025-10-01",
+              "2026-03-01"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/timetables/7",
+          "headers": {
+            "api-version": "latest"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Unknown version",
+            "versions": [
+              "2025-04-01",
+              "2025-10-01",
+              "2026-03-01"
+            ]
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "headers-on-errors",
+      "hidden": true,
+      "title": {
+        "en": "The headers on errors",
+        "hg": "Errors ke headers"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timetables/99",
+          "headers": {
+            "api-version": "2025-10-01"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such route"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-10-01"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "api-version",
+          "is": "2025-04-01"
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        },
+        {
+          "do": "request",
+          "path": "/timetables/12A",
+          "headers": {
+            "api-version": "v2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "vary",
+          "has": "api-version"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "An API takes its version from a header. What does a request without the header get, and which header must every answer carry?",
+    "back": "The oldest version: the first apps never sent one and must not break. Every answer, errors too, carries Vary with the name of that header, so a cache does not mix the versions."
+  },
+  "related": [
+    "web-pass-api-two-shapes",
+    "web-fare-gets-new-name",
+    "web-old-bus-app-addresses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen zamane ki apps, ek timetable",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Version ek hi baar tay karo, kisi bhi route se pehle: header padho, mana karo ya aage bhejo, aur jo har jawab me hona chahiye wo laga do.",
+        "Shuruaat hamesha sabse naye form se karo. Ek chhota function sabse naye se beech wale tak, aur ek beech wale se sabse purane tak.",
+        "Dekho ki timetables.js se mila object aur kiske paas hai. Aapka har function naya object lautaye, aur jo mila tha use waisa hi chhode."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "API apna version header se leti hai. Bina header wali request ko kya milta hai, aur har jawab me kaun sa header hona chahiye?",
+        "back": "Sabse purana version: pehli apps ne header kabhi bheja nahi, aur wo tootni nahi chahiye. Har jawab me, errors me bhi, Vary me us header ka naam ho, taaki cache versions ko mila na de."
+      }
+    }
+  }
+}
