@@ -24,12 +24,12 @@ Input          Output
 1.0 0.0
 ```
 
-Sirf stall 7 ginta hai. Advantages 3, -1.5 aur -1.5 ko 3 se divide karte hain, aur har ek token ke one-hot minus chances ko guna karta hai, minus sign ke saath.
+Sirf stall 7 gina jaata hai. Advantages 3, -1.5 aur -1.5 ko 3 se divide karte hain, aur har ek token ke one-hot minus chances ko guna karta hai, minus sign ke saath.
 
 ## Samasya samjho
 
 - Ek stall ke advantages ka jod hamesha 0 hota hai.
-- Stall ek hi baar ginta hai, chaahe do slogans hon ya do sau.
+- Stall ek hi baar gina jaata hai, chaahe uske do slogans hon ya do sau.
 - Mask 0 wali jagah par koi bhi token aur koi bhi scores ho sakte hain: uska slope nahi hai.
 
 > **Note:** Apna mark baseline se bahar rehna chahiye. Jo baseline khud slogan par nirbhar ho wo tay nahi rehti, aur poore mean ke saath dhakka (n - 1) / n ke factor se chhota ho jaata hai.
@@ -62,4 +62,4 @@ Time complexity O(N log N + N * T * V) hai aur extra space O(N * T * V) hai.
 
 Aam galti: Saare slogans ka ek saath average lena. Tab sabse zyada slogans wala stall tay karta hai ki model kya seekhe.
 
-**Apne aap ko sum se hatao, aur tumhari behnein bata dengi ki tumhare marks ki keemat kya hai.**
+**Apne aap ko sum se hatao, aur tumhare saathi bata denge ki tumhare marks ki keemat kya hai.**

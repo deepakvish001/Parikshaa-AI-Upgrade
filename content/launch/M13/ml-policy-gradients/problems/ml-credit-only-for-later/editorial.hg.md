@@ -31,11 +31,11 @@ Points 1 aur 2, phir ek khaali cell mein 10; gamma 0.5. Sahi credits doosri move
 
 ### Brute force
 
-Har move ke liye baad ke points gamma ki powers ke saath jodo. 1,000 moves ke game mein aadha million jod lagte hain, aise 40 games mein 20 million.
+Har move ke liye baad ke points gamma ki powers ke saath jodo. 1,000 moves ke game mein 500,000 jod lagte hain, aise 40 games mein 20 million.
 
 ### Optimal
 
-Lengths se asli cells ka mask banao, aur points ki ek copy jisme baaki saare cells 0 hon. Phir aakhri column se pehle tak chalo aur har game ka ek running credit rakho: apne points plus gamma guna uske baad ka credit. Game ke ant se pehle running credit 0 rehta hai, jaisa hona chahiye. Mask loss aur moves ki ginti ke liye ek baar aur chahiye.
+Lengths se asli cells ka mask banao, aur points ki ek copy jisme baaki saare cells 0 hon. Phir aakhri column se pehle tak chalo aur har game ka ek running credit rakho: apne points plus gamma guna uske baad ka credit. Jab tak safar game ke ant ke baad wale cells mein hai, running credit 0 rehta hai, jaisa hona chahiye. Mask loss aur moves ki ginti ke liye ek baar aur chahiye.
 
 ## Code likho
 

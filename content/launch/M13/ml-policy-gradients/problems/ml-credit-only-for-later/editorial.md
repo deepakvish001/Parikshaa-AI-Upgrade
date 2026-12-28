@@ -31,11 +31,11 @@ Points 1 and 2, then a spare 10; gamma 0.5. The right credits are 2 for the seco
 
 ### Brute force
 
-For each move add the later points with their powers of gamma. A game of 1,000 moves needs half a million additions, 40 such games 20 million.
+For each move add the later points with their powers of gamma. A game of 1,000 moves needs 500,000 additions, 40 such games 20 million.
 
 ### Optimal
 
-Make a mask of the real cells from the lengths, and a copy of the points with 0 in all other cells. Then go from the last column to the first and keep one running credit a game: own points plus gamma times the credit after it. Before a game's end the running credit is 0, just as it should be. The mask is needed once more for the loss and its number of moves.
+Make a mask of the real cells from the lengths, and a copy of the points with 0 in all other cells. Then go from the last column to the first and keep one running credit a game: own points plus gamma times the credit after it. While the sweep is still in the cells after a game's end, the running credit stays 0, just as it should. The mask is needed once more for the loss and its number of moves.
 
 ## Writing The Solution
 

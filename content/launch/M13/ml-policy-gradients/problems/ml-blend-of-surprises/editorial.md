@@ -40,7 +40,7 @@ gamma 1, lam 0.5, all values 0. Rewards 2 and 4, then the bell at a place worth 
 
 ### Brute force
 
-Walk from each cell to the end of its trip. A trip of 1,000 steps costs half a million steps for each robot, too slow in plain Python.
+Walk from each cell to the end of its trip. A trip of 1,000 steps costs 500,000 steps for each robot, which is slow in plain Python.
 
 ### Optimal
 

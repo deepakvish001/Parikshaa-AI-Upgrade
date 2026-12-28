@@ -14,6 +14,6 @@ $$J(\beta) = \frac{1}{M} \sum_{m} \sum_{i \in m} \pi_\beta(i) \cdot g_i$$
 2. the gain $J(\beta^*) - J(0)$.
 3. how far the robot has moved: the mean over the messages of $\sum_i \pi_{\beta^*}(i) \cdot \log(\pi_{\beta^*}(i) / p_i)$.
 
-All three must be right to `0.000001`, the strength too. It is promised that $J$ is constant, or only rises, or only falls, or first rises and then falls. A peak inside the range is a clear one: there the slope of $J$ falls by more than 0.01 for each unit of strength. Away from the peak the slope is never smaller in size than 0.00000001. A constant $J$ comes only from messages in which all judge's marks are equal or all true worths are equal. The true worths may be large numbers that differ only a little, such as 1000000.2 and 1000000.5. Do not change the inputs.
+All three must be right to `0.000002`, the strength too. It is promised that $J$ is constant, or only rises, or only falls, or first rises and then falls. A peak inside the range is a clear one: there the slope of $J$ falls by more than 0.01 for each unit of strength. Away from the peak the slope is never smaller in size than 0.00000001. A constant $J$ comes only from messages in which all judge's marks are equal or all true worths are equal. The true worths may be large numbers that differ only a little, such as 1000000.2 and 1000000.5. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

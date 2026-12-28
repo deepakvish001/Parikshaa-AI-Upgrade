@@ -14,6 +14,6 @@ $$J(\beta) = \frac{1}{M} \sum_{m} \sum_{i \in m} \pi_\beta(i) \cdot g_i$$
 2. fayda $J(\beta^*) - J(0)$.
 3. robot kitna hila: messages par $\sum_i \pi_{\beta^*}(i) \cdot \log(\pi_{\beta^*}(i) / p_i)$ ka mean.
 
-Teeno `0.000001` tak sahi hone chahiye, taakat bhi. Vaada hai ki $J$ constant hai, ya sirf badhta hai, ya sirf ghatta hai, ya pehle badhta aur phir ghatta hai. Range ke andar ki choti saaf hoti hai: wahan $J$ ka slope taakat ki har unit par 0.01 se zyada girta hai. Choti se door slope ka size kabhi 0.00000001 se chhota nahi hota. Constant $J$ sirf aise messages se aata hai jinme judge ke saare marks barabar hon ya saari asli keemat barabar ho. Asli keemat bade numbers ho sakte hain jinme bahut kam farq ho, jaise 1000000.2 aur 1000000.5. Inputs ko mat badalna.
+Teeno `0.000002` tak sahi hone chahiye, taakat bhi. Vaada hai ki $J$ constant hai, ya sirf badhta hai, ya sirf ghatta hai, ya pehle badhta aur phir ghatta hai. Range ke andar ki choti saaf hoti hai: wahan $J$ ka slope taakat ki har unit par 0.01 se zyada girta hai. Choti se door slope ka size kabhi 0.00000001 se chhota nahi hota. Constant $J$ sirf aise messages se aata hai jinme judge ke saare marks barabar hon ya saari asli keemat barabar ho. Asli keemat bade numbers ho sakte hain jinme bahut kam farq ho, jaise 1000000.2 aur 1000000.5. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

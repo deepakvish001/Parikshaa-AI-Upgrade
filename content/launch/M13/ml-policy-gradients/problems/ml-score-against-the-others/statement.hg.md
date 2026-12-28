@@ -6,7 +6,7 @@ $$A_i = R_i - (\text{mean mark of the other slogans of its stall})$$
 
 yaani apne marks minus usi stall ke baaki slogans ke marks ka mean. Jis stall ka ek hi slogan hai uske paas baaki koi nahi: wo **chhod diya jaata hai**, aur uske slogan ka advantage 0 hai.
 
-Slogan `T` tokens ki ek row hai. Jagah $t$ ke liye model ne `V` scores `logits[i, t]` diye; chances unka softmax hain. Jo token likha gaya wo `tokens[i, t]` hai. Sirf `mask[i, t] = 1` wali jagah ginti hain. Baaki jagah token `-1` ho sakta hai aur uska koi matlab nahi. $M_i$ slogan $i$ ki wo jagah hain jo ginti hain. $G$ un stalls ki ginti hai jo chhode nahi gaye, aur loss hai
+Slogan `T` tokens ki ek row hai. Jagah $t$ ke liye model ne `V` scores `logits[i, t]` diye; chances unka softmax hain. Jo token likha gaya wo `tokens[i, t]` hai. Sirf `mask[i, t] = 1` wali jagah gini jaati hain. Baaki jagah token `-1` ho sakta hai aur uska koi matlab nahi. $M_i$ slogan $i$ ki wo jagah hain jo gini jaati hain. $G$ un stalls ki ginti hai jo chhode nahi gaye, aur loss hai
 
 $$L = -\frac{1}{G} \sum_{g} \frac{1}{n_g} \sum_{i \in g} A_i \sum_{t \in M_i} \log p_{i,t}(\text{token}_{i,t})$$
 

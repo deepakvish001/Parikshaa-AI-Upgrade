@@ -32,7 +32,7 @@ Do snacks ke scores 1 aur 0, ek dekha gaya number, 2. Chances 0.731 aur 0.269 ha
 
 ### Brute force
 
-Visitor ek ek, snack ek ek, weight ek ek karke chalo. Jawab sahi hai, par 10,000 visitors, 200 snacks aur 8 numbers matlab dheeme Python loops mein 16 million steps.
+Visitor ek ek, snack ek ek, weight ek ek karke chalo. Jawab sahi hai, par 5,400 visitors, 500 snacks aur 32 numbers matlab dheeme Python loops mein 86 million steps.
 
 ### Optimal
 

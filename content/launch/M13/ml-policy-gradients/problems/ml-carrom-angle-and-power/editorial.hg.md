@@ -10,7 +10,7 @@ Input      Output
 0 -1 0
 ```
 
-Raw 0 par dabaane se kuch nahi badalta, isliye sirf normal density ginti hai: ek spread door hone ka -0.5 aur constant ka -0.9189.
+Raw 0 par dabaane se kuch nahi badalta, isliye sirf normal density maayne rakhti hai: ek spread door hone ka -0.5 aur constant ka -0.9189.
 
 ## Samasya samjho
 

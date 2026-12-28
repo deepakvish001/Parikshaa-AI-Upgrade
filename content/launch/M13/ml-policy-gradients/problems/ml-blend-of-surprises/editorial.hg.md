@@ -20,7 +20,7 @@ Input         Output
 3 0 2 6
 ```
 
-Row 1 deliver karti hai, isliye uske aage kuch nahi aur shabaashi -2 hai. Row 3 ghanti se khatam hoti hai, isliye jagah ki value 6 ginti hai aur tail nahi.
+Row 1 deliver karti hai, isliye uske aage kuch nahi aur shabaashi -2 hai. Row 3 ghanti se khatam hoti hai, isliye jagah ki value 6 gini jaati hai aur tail nahi.
 
 ## Samasya samjho
 
@@ -36,11 +36,11 @@ Row 1 deliver karti hai, isliye uske aage kuch nahi aur shabaashi -2 hai. Row 3 
 
 gamma 1, lam 0.5, saari values 0. Rewards 2 aur 4, phir ghanti ek jagah par jiski keemat 6 hai, phir 100 wali nayi trip. Surprises 2 aur 4 + 6 = 10 hain. Shabaashi 10, phir 2 + 0.5 · 10 = 7. 100 kisi ko nahi chhoota.
 
-**Kyun ye example?** Isme dono rules ek saath chahiye: value ginti hai, agli row nahi.
+**Kyun ye example?** Isme dono rules ek saath chahiye: value gini jaati hai, agli row nahi.
 
 ### Brute force
 
-Har cell se uski trip ke ant tak chalo. 1,000 steps ki trip mein har robot ke liye aadha million steps lagte hain, plain Python mein bahut dheema.
+Har cell se uski trip ke ant tak chalo. 1,000 steps ki trip mein har robot ke liye 500,000 steps lagte hain, jo plain Python mein dheema hai.
 
 ### Optimal
 

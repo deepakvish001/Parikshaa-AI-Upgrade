@@ -35,11 +35,11 @@ Chances 0.8 aur 0.2, reference 0.5 aur 0.5. Log ratios 0.4700 aur -0.9163 hain. 
 
 ### Brute force
 
-Ek baar mein ek token, W ka ek number: 8,000 tokens, 72 weights aur har ek ke teen softmax. Har answer ki behnein dhoondhne mein N * N baar aur dekhna padta hai.
+Ek baar mein ek token, W ka ek number: 8,000 tokens, 72 weights aur har ek ke teen softmax. Har answer ke liye usi sawaal ke baaki answers dhoondhne mein N * N baar aur dekhna padta hai.
 
 ### Optimal
 
-Score z(u) ke liye p(v) ka slope p(v) * (1 agar u = v) - p(v) * p(u) hai. Ise p * log(p / q) ke sum mein daalo to p * (log(p / q) - KL) milta hai, kyunki log p ke slopes, p se wazan dekar, 0 jodte hain. Free hissa -A * r * (one-hot - p) deta hai. Dono rows jodo, 1 / (N * lambai) se wazan do, aur H ke saath ek product W ka slope de deta hai. Har jagah log chances ke saath kaam karo, taaki log ke andar koi chance kabhi 0 na ho.
+Score z(u) ke liye p(v) ka slope p(v) * (1 agar u = v) - p(v) * p(u) hai. Ise p * log(p / q) ke sum mein daalo to p * (log(p / q) - KL) milta hai, kyunki log p ke slopes ka jod, p se wazan dekar, 0 hota hai. Free hissa -A * r * (one-hot - p) deta hai. Dono rows jodo, 1 / (N * lambai) se wazan do, aur H ke saath ek product W ka slope de deta hai. Har jagah log chances ke saath kaam karo, taaki log ke andar koi chance kabhi 0 na ho.
 
 ## Code likho
 

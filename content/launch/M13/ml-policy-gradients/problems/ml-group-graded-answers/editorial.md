@@ -35,7 +35,7 @@ Chances 0.8 and 0.2, reference 0.5 and 0.5. The log ratios are 0.4700 and -0.916
 
 ### Brute force
 
-One token at a time, one number of W at a time: 8,000 tokens with 72 weights and three softmaxes each. Finding the sisters of each answer costs another N * N looks.
+One token at a time, one number of W at a time: 8,000 tokens with 72 weights and three softmaxes each. Finding the other answers to the same question costs another N * N looks.
 
 ### Optimal
 

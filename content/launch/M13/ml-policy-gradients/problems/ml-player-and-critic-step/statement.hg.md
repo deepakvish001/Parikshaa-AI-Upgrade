@@ -1,4 +1,4 @@
-Tara ne ek chhota board game banaya: ek token nadi ke patthar se patthar par koodta hai. Do seekhne wale kaam baant-te hain. **Player** chhalaang chunta hai. **Coach** andaza lagata hai ki ek patthar se aage kitne points aur aayenge. **Har ek chhalaang** ke baad dono usse seekhte hain.
+Tara ne ek chhota board game banaya: ek token nadi ke patthar se patthar par koodta hai. Do seekhne wale kaam baantte hain. **Player** chhalaang chunta hai. **Coach** andaza lagata hai ki ek patthar se aage kitne points aur aayenge. **Har ek chhalaang** ke baad dono usse seekhte hain.
 
 Patthar `s` ko numbers `X[s]` batate hain, inhe $x$ kaho. Player table `theta` (har feature ki ek row, har chhalaang ka ek column) se chhalaangon ko score deta hai aur scores ko chances mein badalta hai. Coach ka andaza $v(s)$ hai.
 

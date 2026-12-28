@@ -37,7 +37,7 @@ Chances 0.4, 0.5, 0.1, marks 0, 1, 2, keemat 0, 1, 0. Marks ka mean 0.7, keemat 
 
 ### Brute force
 
-Slope ko jodon par likho: chance guna chance guna marks ka farq guna keemat ka farq. Ye bilkul sahi hai, par 1,000 replies wale ek message mein har step par aadha million jode hain.
+Slope ko jodon par likho: chance guna chance guna marks ka farq guna keemat ka farq. Ye bilkul sahi hai, par 1,000 replies wale ek message mein har step par 500,000 jode hain.
 
 ### Optimal
 

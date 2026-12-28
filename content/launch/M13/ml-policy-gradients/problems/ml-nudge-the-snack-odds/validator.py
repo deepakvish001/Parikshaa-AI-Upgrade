@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, k, d = ints(3, 1, 10000)
-    need(k <= 200 and d <= 8, "k is at most 200 and d at most 8")
+    need(k <= 500 and d <= 32, "k is at most 500 and d at most 32")
     total += n
     for _ in range(k):
         row = [float(x) for x in line().split()]

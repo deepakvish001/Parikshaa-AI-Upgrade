@@ -32,7 +32,7 @@ Two snacks with scores 1 and 0, one number seen, 2. The chances are 0.731 and 0.
 
 ### Brute force
 
-Go visitor by visitor, snack by snack, weight by weight. That is right, but 10,000 visitors with 200 snacks and 8 numbers are 16 million steps in slow Python loops.
+Go visitor by visitor, snack by snack, weight by weight. That is right, but 5,400 visitors with 500 snacks and 32 numbers are 86 million steps in slow Python loops.
 
 ### Optimal
 

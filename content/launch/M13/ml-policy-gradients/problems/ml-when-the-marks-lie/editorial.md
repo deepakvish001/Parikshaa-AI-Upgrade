@@ -37,7 +37,7 @@ Chances 0.4, 0.5, 0.1, marks 0, 1, 2, worths 0, 1, 0. The mean mark is 0.7, the 
 
 ### Brute force
 
-Write the slope over pairs: chance times chance times difference in marks times difference in worths. It is exact, but one message with 1,000 replies has half a million pairs in every step.
+Write the slope over pairs: chance times chance times difference in marks times difference in worths. It is exact, but one message with 1,000 replies has 500,000 pairs in every step.
 
 ### Optimal
 
