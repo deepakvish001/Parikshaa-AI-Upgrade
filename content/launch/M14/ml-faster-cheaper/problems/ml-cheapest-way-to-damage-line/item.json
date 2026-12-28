@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cheapest-way-to-damage-line",
+  "version": 1,
+  "title": "The cheapest sure way to find the damage line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "active-learning",
+      "labelling-cost"
+    ],
+    "patterns": [
+      "interval-dp",
+      "minimax",
+      "vectorised-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of learning a threshold with few labels and of planning for the worst answer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` values of `cost`.",
+  "output_format": "For every case one line: the smallest worst bill and the first photo.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `the sum of n over all cases ≤ 500`\n- `1 ≤ cost[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all cases is at most 500"
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo.",
+    "ties": "The smallest number among the first photos that reach the smallest worst bill."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-asks-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Halves the unknown stretch each time, which gives the fewest questions but not the smallest bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-photo-first.py"
+      },
+      "expect": "WA",
+      "why": "Always asks about the cheapest photo that is still unknown, even when it settles almost nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-for-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "Adds the bills of both sides, although after one answer only one side is still unknown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-photo-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Finds the right bill but returns the largest of the equally good first photos."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n5 2 4\n",
+          "expected": "7 1\n",
+          "explanation": "Ask about photo 1 for 2. If it is 1, only photo 0 is unknown (5 more); if it is 0, only photo 2 (4 more). The worst bill is 2 + 5 = 7. Starting with photo 0 or 2 can cost 11."
+        },
+        {
+          "input": "2\n4\n1 6 6 2\n1\n9\n",
+          "expected": "13 0\n9 0\n",
+          "explanation": "In case 1 photo 0 costs 1, and the other three can cost 12 more: ask photo 2, then photo 1. Photo 2 first gives 6 + 7 = 13 as well, so the smaller number 0 is returned. In case 2 the single photo must be asked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one photo at the smallest cost"
+        },
+        {
+          "input": "1\n2\n3 8\n",
+          "note": "two photos: both orders cost the sum"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1000000\n",
+          "note": "one photo at the largest cost"
+        },
+        {
+          "input": "1\n7\n1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "all costs at the maximum"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n1 1 100 1 1\n",
+          "note": "the middle photo is very costly"
+        },
+        {
+          "input": "1\n6\n4 4 4 4 4 4\n",
+          "note": "equal costs, an even number of photos: two or more good first photos"
+        },
+        {
+          "input": "1\n7\n1 1 1 50 60 70 80\n",
+          "note": "cheap photos only at the left end"
+        },
+        {
+          "input": "1\n7\n80 70 60 50 1 1 1\n",
+          "note": "cheap photos only at the right end"
+        },
+        {
+          "input": "1\n8\n1 2 4 8 16 32 64 128\n",
+          "note": "each photo costs more than all before it together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          15,
+          30,
+          8,
+          "spike"
+        ],
+        [
+          16,
+          30,
+          7,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          500,
+          "spike"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          500,
+          "hill"
+        ],
+        [
+          32,
+          1,
+          500,
+          "rise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You ask about photo `i` and hear 1. Which photos are still unknown? And if you hear 0? What shape do the unknown photos always have?",
+    "The unknown photos are always one unbroken stretch. If you know the smallest worst bill of every shorter stretch, one more question decides the longer one: its cost, and then the worse of the two sides.",
+    "For one stretch all choices of the first photo can be tried with a single array expression: costs, plus the larger of the row of left bills and the row of right bills. Keep a second table with rows and columns swapped, so both are plain rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^n)",
+      "space": "O(n)",
+      "summary": "Keep the range of places where the change can still be, try every useful question, and follow both answers to the end, again and again without a memory."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3), with the inner loop done by NumPy",
+      "space": "O(n^2)",
+      "summary": "The unknown photos always form one stretch. Fill a table with the smallest worst bill of each stretch, short ones first: the best choice of cost plus the worse side, over all photos of the stretch at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight photos in order, with a bar for the price of each visit and a row with the labels known so far. Move the place of the change and choose a plan: the questions come one by one, the unknown stretch shrinks and the money paid grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"zeros","kind":"slider","label":{"en":"Photos truly fine","hi-Latn":"Asli theek photos"},"values":["0","2","3","5","7"],"start":3},{"id":"plan","kind":"choice","label":{"en":"Plan","hi-Latn":"Plan"},"values":["planned","middle"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 20.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 20 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 4.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 4."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","main","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","1","1","1","1"]],"tones":[[null,null,null,null,"bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 2","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 2 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 2.","hi-Latn":"Photo 2 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 2."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","main","mute","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","1","1","1","1","1","1"]],"tones":[[null,null,"bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 4","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 0 costs Rs 8 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 0 ka kharch Rs 8, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["main","mute","third","mute","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["1","1","1","1","1","1","1","1"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 12","tone":"good"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 48.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 48 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 3.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 3."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","1","1","1","1","1"]],"tones":[[null,null,null,"bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 15","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 1 costs Rs 8 and says 1, so all after it are 1 too. Still unknown: 1.","hi-Latn":"Photo 1 ka kharch Rs 8, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","main","mute","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","1","1","1","1","1","1","1"]],"tones":[[null,"bad","bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 23","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 0 costs Rs 8 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 0 ka kharch Rs 8, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["main","third","mute","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["1","1","1","1","1","1","1","1"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 31","tone":"good"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 20.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 20 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 4.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 4."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","main","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","1","1","1","1"]],"tones":[[null,null,null,null,"bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 2","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 2 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 2.","hi-Latn":"Photo 2 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 2."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","main","mute","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","1","1","1","1","1","1"]],"tones":[[null,null,"bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 4","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 0 costs Rs 8 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 0 ka kharch Rs 8, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["main","second","third","mute","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","?","1","1","1","1","1","1"]],"tones":[["good",null,"bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 12","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 1 costs Rs 8 and says 0, so all before it are 0 too. Still unknown: 0.","hi-Latn":"Photo 1 ka kharch Rs 8, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["third","main","third","mute","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","1","1","1","1","1","1"]],"tones":[["good","good","bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 20","tone":"good"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 48.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 48 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 3.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 3."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","1","1","1","1","1"]],"tones":[[null,null,null,"bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 15","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 1 costs Rs 8 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 1 ka kharch Rs 8, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","main","second","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","?","1","1","1","1","1"]],"tones":[["good","good",null,"bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 23","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 2 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 2 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","third","main","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","1","1","1","1","1","1"]],"tones":[["good","good","bad","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 25","tone":"good"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 20.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 20 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 1, so all after it are 1 too. Still unknown: 4.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 4."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","main","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","1","1","1","1"]],"tones":[[null,null,null,null,"bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 2","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 2 costs Rs 2 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 2 ka kharch Rs 2, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","main","second","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","?","1","1","1","1"]],"tones":[["good","good","good",null,"bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 4","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","third","main","third","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","1","1","1","1","1"]],"tones":[["good","good","good","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 19","tone":"good"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 48.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 48 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 3.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 3."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","1","1","1","1","1"]],"tones":[[null,null,null,"bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 15","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 1 costs Rs 8 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 1 ka kharch Rs 8, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","main","second","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","?","1","1","1","1","1"]],"tones":[["good","good",null,"bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 23","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 2 costs Rs 2 and says 0, so all before it are 0 too. Still unknown: 0.","hi-Latn":"Photo 2 ka kharch Rs 2, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","third","main","third","mute","mute","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","1","1","1","1","1"]],"tones":[["good","good","good","bad","bad","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 25","tone":"good"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 20.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 20 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 0, so all before it are 0 too. Still unknown: 3.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 3."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","main","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","?","?","?"]],"tones":[["good","good","good","good","good",null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 2","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 6 costs Rs 3 and says 1, so all after it are 1 too. Still unknown: 1.","hi-Latn":"Photo 6 ka kharch Rs 3, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","third","second","main","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","?","1","1"]],"tones":[["good","good","good","good","good",null,"bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 5","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 5 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 5 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","third","main","third","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","1","1","1"]],"tones":[["good","good","good","good","good","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 20","tone":"good"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 48.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 48 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 0, so all before it are 0 too. Still unknown: 4.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 4."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","main","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","?","?","?","?"]],"tones":[["good","good","good","good",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 15","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 5 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 1.","hi-Latn":"Photo 5 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","third","second","main","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","?","1","1","1"]],"tones":[["good","good","good","good",null,"bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 30","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 0, so all before it are 0 too. Still unknown: 0.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","third","main","third","mute","mute"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","1","1","1"]],"tones":[["good","good","good","good","good","bad","bad","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 32","tone":"good"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 20.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 20 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 4 costs Rs 2 and says 0, so all before it are 0 too. Still unknown: 3.","hi-Latn":"Photo 4 ka kharch Rs 2, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 3."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","main","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","?","?","?"]],"tones":[["good","good","good","good","good",null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 2","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 6 costs Rs 3 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 6 ka kharch Rs 3, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","third","mute","main","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","0","0","?"]],"tones":[["good","good","good","good","good","good","good",null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 5","tone":"main"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]},{"caption":{"en":"Photo 7 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 7 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","mute","third","mute","third","main"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","0","0","1"]],"tones":[["good","good","good","good","good","good","good","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 20","tone":"good"},{"label":"Worst bill","value":"Rs 20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is known yet. This plan never pays more than Rs 48.","hi-Latn":"Abhi kuch pata nahi. Ye plan kabhi Rs 48 se zyada nahi deta."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["?","?","?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 0","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 3 costs Rs 15 and says 0, so all before it are 0 too. Still unknown: 4.","hi-Latn":"Photo 3 ka kharch Rs 15, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 4."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","main","second","second","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","?","?","?","?"]],"tones":[["good","good","good","good",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 15","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 5 costs Rs 15 and says 0, so all before it are 0 too. Still unknown: 2.","hi-Latn":"Photo 5 ka kharch Rs 15, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 2."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","third","mute","main","second","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","0","?","?"]],"tones":[["good","good","good","good","good","good",null,null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 30","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 6 costs Rs 3 and says 0, so all before it are 0 too. Still unknown: 1.","hi-Latn":"Photo 6 ka kharch Rs 3, jawaab 0, isliye usse pehle sab 0 hain. Ab bhi unknown: 1."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","third","mute","third","main","second"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","0","0","?"]],"tones":[["good","good","good","good","good","good","good",null]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 33","tone":"main"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]},{"caption":{"en":"Photo 7 costs Rs 15 and says 1, so all after it are 1 too. Still unknown: 0.","hi-Latn":"Photo 7 ka kharch Rs 15, jawaab 1, isliye uske baad sab 1 hain. Ab bhi unknown: 0."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8,8,2,15,2,15,3,15],"range":[0,16],"tones":["mute","mute","mute","third","mute","third","third","main"],"title":{"en":"Price of asking, Rs","hi-Latn":"Poochne ki keemat, Rs"}},{"type":"cells","rows":[["0","0","0","0","0","0","0","1"]],"tones":[["good","good","good","good","good","good","good","bad"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Known labels","hi-Latn":"Pata labels"}}],"readouts":[{"label":"Paid","value":"Rs 48","tone":"good"},{"label":"Worst bill","value":"Rs 48","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Labels cost different amounts and the pool is sorted 0 then 1. Which photo do you ask about first?",
+    "back": "After any answers the unknown items are one stretch. The smallest worst bill of a stretch is the smallest, over its items, of the cost plus the worse of the two sides. Fill short stretches first."
+  },
+  "related": [
+    "ml-offer-rows-worth-scoring",
+    "ml-drop-facts-then-repair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Damage ki line pakka dhoondne ka sabse sasta tareeka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `cost` ki `n` values.",
+      "output_format": "Har case ke liye ek line: sabse chhota sabse bura bill aur pehli photo.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `the sum of n over all cases ≤ 500`\n- `1 ≤ cost[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha hoti hai.",
+        "ties": "Jo pehli photos sabse chhote sabse bure bill tak pahunchti hain, unmein sabse chhota number."
+      },
+      "hints": [
+        "Tumne photo `i` ke baare mein poocha aur 1 suna. Kaunsi photos ab bhi unknown hain? Aur 0 suna to? Unknown photos ka aakaar hamesha kaisa hota hai?",
+        "Unknown photos hamesha ek bina toota hissa hoti hain. Agar har chhote hisse ka sabse chhota sabse bura bill pata ho, to ek aur sawaal bade hisse ko tay karta hai: uska kharch, aur phir dono taraf mein se jo bura ho.",
+        "Ek hisse ke liye pehli photo ke saare chunaav ek hi array expression se dekhe ja sakte hain: costs, plus baayein bills ki row aur daayein bills ki row mein se bada. Doosra table rakho jisme rows aur columns badle hue hon, taaki dono seedhi rows hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Badlaav ki bachi hui jagahon ka range rakho, har kaam ka sawaal aazmao, aur dono jawaabon ko ant tak chalao, bina kuch yaad rakhe baar baar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Unknown photos hamesha ek hissa banati hain. Har hisse ka sabse chhota sabse bura bill ek table mein bharo, chhote pehle: hisse ki saari photos par ek saath, cost plus dono taraf mein se bura, aur unmein sabse chhota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 1 ke baare mein 2 mein poocho. Jawaab 1 ho to sirf photo 0 unknown hai (5 aur); 0 ho to sirf photo 2 (4 aur). Sabse bura bill 2 + 5 = 7. Photo 0 ya 2 se shuru karne par 11 lag sakta hai."
+            },
+            {
+              "explanation": "Case 1 mein photo 0 ka kharch 1 hai, aur baaki teen par 12 aur lag sakta hai: photo 2 poocho, phir photo 1. Photo 2 pehle ho to bhi 6 + 7 = 13, isliye chhota number 0 return hota hai. Case 2 mein akeli photo ka poochna hi padega."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath photos kram mein, har visit ki keemat ka ek bar aur ab tak pata labels ki ek row. Badlaav ki jagah hilao aur plan chuno: sawaal ek ek karke aate hain, unknown hissa chhota hota hai aur diya gaya paisa badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Labels ke kharch alag hain aur pool pehle 0 phir 1 hai. Sabse pehle kis photo ke baare mein poochoge?",
+        "back": "Kisi bhi jawaab ke baad unknown items ek hi hissa hote hain. Hisse ka sabse chhota sabse bura bill: har item par cost plus dono taraf mein se bura, aur unmein sabse chhota. Chhote hisse pehle bharo."
+      }
+    }
+  }
+}

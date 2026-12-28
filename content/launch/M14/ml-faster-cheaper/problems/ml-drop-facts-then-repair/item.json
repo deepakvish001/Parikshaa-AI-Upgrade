@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-drop-facts-then-repair",
+  "version": 1,
+  "title": "Drop a fact, let the others make up for it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pruning",
+      "least-squares"
+    ],
+    "patterns": [
+      "inverse-downdate",
+      "greedy-removal",
+      "second-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of second-order pruning with repair (Hassibi and Stork, Optimal Brain Surgeon, 1993), here on a linear model where it is exact.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `cut`. Then come `n` lines, each with the `d` numbers of a row of `X` and then its `y`.",
+  "output_format": "For every case three lines: the removed facts in order; the rise of each round with 6 decimals; the `d` final weights with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 100, d ≤ n ≤ 1000`\n- `1 ≤ cut ≤ d`\n- `the sum of n · d over all cases ≤ 100000`\n- `-100 ≤ X[i][j] ≤ 100 and -500 ≤ y[i] ≤ 500, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "at most n"
+    },
+    {
+      "name": "cut",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "at most d"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -500,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one fact is always removed; a formula without facts has only zero weights.",
+    "ties": "Rises within 0.0000001 of the smallest are equal; the fact with the smallest number goes.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-smallest-weight.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest weight, although a small weight on a column with large numbers can matter a lot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-others-stand-still.py"
+      },
+      "expect": "WA",
+      "why": "Measures the rise as if the other weights did not move, so a fact that another one could replace looks costly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-repair-after-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sets the weight to 0 and leaves the others as they were, so the later rises and the final weights are not the best ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-inverse.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the weights but goes on with the inverse of all facts, which still lets the removed fact help."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n10 0 4\n0 1 1\n10 0 6\n0 1 3\n",
+          "expected": "1\n2.000000\n0.500000 0.000000\n",
+          "explanation": "The best weights are 0.5 and 2 with error 1. Without fact 1 the misses are 1, 1, 1, 3 and the error is 3: a rise of 2. Without fact 0 the rise is 12.5. So fact 1 goes, although its weight is the larger one."
+        },
+        {
+          "input": "2\n3 2 1\n1 1 2\n1 2 3\n1 3 4\n3 2 2\n1 1 2\n1 2 3\n1 3 4\n",
+          "expected": "0\n0.142857\n0.000000 1.428571\n0 1\n0.142857 9.523810\n0.000000 0.000000\n",
+          "explanation": "The best weights are 1 and 1 with error 0. Without fact 0 the other weight moves to 20/14 and the error is 0.142857; without fact 1 it is 0.666667. In case 2 fact 1 goes as well, and the error becomes 29/3 = 9.666667."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2 6\n",
+          "note": "one row and one fact"
+        },
+        {
+          "input": "1\n3 1 1\n1 2\n2 3\n-1 4\n",
+          "note": "one fact, several rows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n100 -100 500\n100 100 -500\n-100 50 500\n",
+          "note": "largest values, both facts go"
+        },
+        {
+          "input": "1\n3 3 3\n2 1 0 3\n0 3 1 -2\n1 0 4 5\n",
+          "note": "as many rows as facts, all of them removed: the first error is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n1 2 0 0\n0 1 1 0\n3 0 1 0\n1 1 5 0\n",
+          "note": "the answers are all zero: every rise is 0 and the smallest number goes first"
+        },
+        {
+          "input": "1\n4 4 3\n2 0 0 0 4\n0 2 0 0 -4\n0 0 2 0 4\n0 0 0 2 6\n",
+          "note": "equal rises: columns that do not touch each other"
+        },
+        {
+          "input": "1\n5 3 2\n1 1.1 0 5\n2 1.9 1 9\n3 3.1 0 14\n4 3.9 1 18\n5 5 -1 21\n",
+          "note": "two nearly equal facts: each can stand in for the other"
+        },
+        {
+          "input": "1\n5 4 3\n3 0 0 0 6\n0 3 0 0 0\n0 0 3 0 -3\n0 0 0 3 0\n1 2 -1 2 3\n",
+          "note": "two facts are useless and the fit is perfect"
+        },
+        {
+          "input": "1\n5 3 2\n100 0.01 1 51\n-90 0.05 2 -43\n80 0.02 -1 38\n-70 0.09 0 -34\n60 0.04 3 36\n",
+          "note": "columns of very different size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          "whole"
+        ],
+        [
+          12,
+          40,
+          9,
+          4,
+          "exact"
+        ],
+        [
+          13,
+          30,
+          12,
+          5,
+          "plain"
+        ],
+        [
+          14,
+          30,
+          12,
+          6,
+          "alike"
+        ],
+        [
+          15,
+          20,
+          14,
+          6,
+          "whole"
+        ],
+        [
+          16,
+          15,
+          15,
+          7,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          100,
+          "wide"
+        ],
+        [
+          22,
+          10,
+          200,
+          45,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          100,
+          "twins"
+        ],
+        [
+          32,
+          12,
+          150,
+          50,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Around its lowest point the error is a perfect bowl. If you move the weights by a step, the rise depends only on the step and on the table of column products. Which step is the cheapest one that brings a chosen weight to 0?",
+    "The cheapest step for weight `j` goes along column `j` of the inverse of the table of column products. The rise is the weight squared, divided by the matching diagonal number of that inverse, and by `n`.",
+    "After a removal you need the inverse of the smaller table. It comes from the old inverse by taking away one column times one row, divided by the diagonal number. No new inverse is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(cut · d · (n · d^2 + d^3))",
+      "space": "O(d^2)",
+      "summary": "In every round leave out each fact in turn, solve the least squares problem of the others from the start and measure the error on all rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2 + d^3 + cut · d^2)",
+      "space": "O(d^2)",
+      "summary": "Invert the table of column products once. Weight squared over the diagonal of the inverse gives every rise at once; one column of the inverse repairs the weights, and one column times one row turns it into the inverse for the facts that are left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of the error over two weights, drawn as rings around the lowest point. One weight is set to 0 and the point jumps to an axis; then the other weight slides to the lowest place on that axis. A bar chart compares the rise before and after the slide. A slider changes how alike the two facts are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alike","kind":"slider","label":{"en":"How alike the facts are","hi-Latn":"Facts kitne ek jaise"},"values":["-0.6","0","0.3","0.6","0.8"],"start":3},{"id":"cut","kind":"choice","label":{"en":"Weight to remove","hi-Latn":"Kaunsa weight hatana"},"values":["weight 1","weight 2"],"start":0}],"marks":[{"type":"line","points":[[1.5,1.9],[1.548,1.818],[1.558,1.708],[1.53,1.577],[1.467,1.433],[1.371,1.288],[1.25,1.15],[1.112,1.029],[0.9665,0.9335],[0.8232,0.8697],[0.692,0.842],[0.5817,0.8523],[0.5,0.9],[0.4523,0.9817],[0.442,1.092],[0.4697,1.223],[0.5335,1.367],[0.6291,1.512],[0.75,1.65],[0.8879,1.771],[1.033,1.867],[1.177,1.93],[1.308,1.958],[1.418,1.948],[1.5,1.9]],"tone":"mute"},{"type":"line","points":[[2,2.4],[2.095,2.237],[2.116,2.016],[2.061,1.754],[1.933,1.467],[1.742,1.176],[1.5,0.9],[1.224,0.6582],[0.933,0.467],[0.6464,0.3393],[0.384,0.284],[0.1635,0.3047],[0,0.4],[-0.09534,0.5635],[-0.116,0.784],[-0.06066,1.046],[0.06699,1.333],[0.2582,1.624],[0.5,1.9],[0.7759,2.142],[1.067,2.333],[1.354,2.461],[1.616,2.516],[1.837,2.495],[2,2.4]],"tone":"mute"},{"type":"line","points":[[2.5,2.9],[2.643,2.655],[2.674,2.324],[2.591,1.93],[2.4,1.5],[2.113,1.064],[1.75,0.65],[1.336,0.2873],[0.8995,0.0004809],[0.4697,-0.191],[0.07596,-0.274],[-0.2548,-0.243],[-0.5,-0.1],[-0.643,0.1452],[-0.674,0.476],[-0.591,0.8697],[-0.3995,1.3],[-0.1127,1.736],[0.25,2.15],[0.6638,2.513],[1.1,2.8],[1.53,2.991],[1.924,3.074],[2.255,3.043],[2.5,2.9]],"tone":"mute"},{"type":"segments","pairs":[[0,-1.5,0,4]],"tone":"third","dashed":true},{"type":"dots","points":[[1,1.4]],"tone":"good","big":true},{"type":"arrows","pairs":[[1,1.4,0,1.4]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,1.4]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,1.4,0,1.1]],"tone":"main"},{"type":"dots","points":[[0,1.1]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,1.4,0,0.8]],"tone":"main"},{"type":"dots","points":[[0,0.8]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-1.5,0,4,0]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[1,1.4,1,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,0.58,0]],"tone":"main"},{"type":"dots","points":[[0.58,0]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,0.16,0]],"tone":"main"},{"type":"dots","points":[[0.16,0]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1.316,1.716],[1.387,1.624],[1.432,1.516],[1.447,1.4],[1.432,1.284],[1.387,1.176],[1.316,1.084],[1.224,1.013],[1.116,0.968],[1,0.9528],[0.8843,0.968],[0.7764,1.013],[0.6838,1.084],[0.6127,1.176],[0.568,1.284],[0.5528,1.4],[0.568,1.516],[0.6127,1.624],[0.6838,1.716],[0.7764,1.787],[0.8843,1.832],[1,1.847],[1.116,1.832],[1.224,1.787],[1.316,1.716]],"tone":"mute"},{"type":"line","points":[[1.632,2.032],[1.775,1.847],[1.864,1.631],[1.894,1.4],[1.864,1.169],[1.775,0.9528],[1.632,0.7675],[1.447,0.6254],[1.231,0.536],[1,0.5056],[0.7685,0.536],[0.5528,0.6254],[0.3675,0.7675],[0.2254,0.9528],[0.136,1.169],[0.1056,1.4],[0.136,1.631],[0.2254,1.847],[0.3675,2.032],[0.5528,2.175],[0.7685,2.264],[1,2.294],[1.231,2.264],[1.447,2.175],[1.632,2.032]],"tone":"mute"},{"type":"line","points":[[1.949,2.349],[2.162,2.071],[2.296,1.747],[2.342,1.4],[2.296,1.053],[2.162,0.7292],[1.949,0.4513],[1.671,0.2381],[1.347,0.1041],[1,0.05836],[0.6528,0.1041],[0.3292,0.2381],[0.05132,0.4513],[-0.1619,0.7292],[-0.2959,1.053],[-0.3416,1.4],[-0.2959,1.747],[-0.1619,2.071],[0.05132,2.349],[0.3292,2.562],[0.6528,2.696],[1,2.742],[1.347,2.696],[1.671,2.562],[1.949,2.349]],"tone":"mute"},{"type":"line","points":[[1.277,1.677],[1.366,1.57],[1.429,1.451],[1.463,1.329],[1.466,1.211],[1.437,1.107],[1.378,1.022],[1.293,0.9631],[1.189,0.934],[1.071,0.9366],[0.9488,0.9708],[0.8299,1.034],[0.7226,1.123],[0.6343,1.23],[0.5708,1.349],[0.5366,1.471],[0.534,1.589],[0.5631,1.693],[0.622,1.778],[0.7067,1.837],[0.8113,1.866],[0.9289,1.863],[1.051,1.829],[1.17,1.766],[1.277,1.677]],"tone":"mute"},{"type":"line","points":[[1.555,1.955],[1.731,1.74],[1.858,1.502],[1.927,1.258],[1.932,1.023],[1.874,0.8134],[1.756,0.6441],[1.587,0.5263],[1.377,0.468],[1.142,0.4732],[0.8976,0.5417],[0.6598,0.6686],[0.4453,0.8453],[0.2686,1.06],[0.1417,1.298],[0.07325,1.542],[0.068,1.777],[0.1263,1.987],[0.2441,2.156],[0.4134,2.274],[0.6227,2.332],[0.8577,2.327],[1.102,2.258],[1.34,2.131],[1.555,1.955]],"tone":"mute"},{"type":"line","points":[[1.832,2.232],[2.097,1.91],[2.288,1.554],[2.39,1.187],[2.398,0.834],[2.311,0.5201],[2.134,0.2661],[1.88,0.08939],[1.566,0.001994],[1.213,0.009868],[0.8464,0.1125],[0.4898,0.3028],[0.1679,0.5679],[-0.09717,0.8898],[-0.2875,1.246],[-0.3901,1.613],[-0.398,1.966],[-0.3106,2.28],[-0.1339,2.534],[0.1201,2.711],[0.434,2.798],[0.7866,2.79],[1.154,2.688],[1.51,2.497],[1.832,2.232]],"tone":"mute"},{"type":"arrows","pairs":[[0,1.4,0,1.55]],"tone":"main"},{"type":"dots","points":[[0,1.55]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,1.4,0,1.7]],"tone":"main"},{"type":"dots","points":[[0,1.7]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,1.21,0]],"tone":"main"},{"type":"dots","points":[[1.21,0]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,1.42,0]],"tone":"main"},{"type":"dots","points":[[1.42,0]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1.25,1.65],[1.371,1.512],[1.467,1.367],[1.53,1.223],[1.558,1.092],[1.548,0.9817],[1.5,0.9],[1.418,0.8523],[1.308,0.842],[1.177,0.8697],[1.033,0.9335],[0.8879,1.029],[0.75,1.15],[0.6291,1.288],[0.5335,1.433],[0.4697,1.577],[0.442,1.708],[0.4523,1.818],[0.5,1.9],[0.5817,1.948],[0.692,1.958],[0.8232,1.93],[0.9665,1.867],[1.112,1.771],[1.25,1.65]],"tone":"mute"},{"type":"line","points":[[1.5,1.9],[1.742,1.624],[1.933,1.333],[2.061,1.046],[2.116,0.784],[2.095,0.5635],[2,0.4],[1.837,0.3047],[1.616,0.284],[1.354,0.3393],[1.067,0.467],[0.7759,0.6582],[0.5,0.9],[0.2582,1.176],[0.06699,1.467],[-0.06066,1.754],[-0.116,2.016],[-0.09534,2.237],[-2.22e-16,2.4],[0.1635,2.495],[0.384,2.516],[0.6464,2.461],[0.933,2.333],[1.224,2.142],[1.5,1.9]],"tone":"mute"},{"type":"line","points":[[1.75,2.15],[2.113,1.736],[2.4,1.3],[2.591,0.8697],[2.674,0.476],[2.643,0.1452],[2.5,-0.1],[2.255,-0.243],[1.924,-0.274],[1.53,-0.191],[1.1,0.0004809],[0.6638,0.2873],[0.25,0.65],[-0.1127,1.064],[-0.3995,1.5],[-0.591,1.93],[-0.674,2.324],[-0.643,2.655],[-0.5,2.9],[-0.2548,3.043],[0.07596,3.074],[0.4697,2.991],[0.8995,2.8],[1.336,2.513],[1.75,2.15]],"tone":"mute"},{"type":"arrows","pairs":[[0,1.4,0,2]],"tone":"main"},{"type":"dots","points":[[0,2]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,1.84,0]],"tone":"main"},{"type":"dots","points":[[1.84,0]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[1.236,1.636],[1.411,1.445],[1.558,1.251],[1.667,1.067],[1.73,0.9055],[1.744,0.778],[1.707,0.6929],[1.622,0.656],[1.495,0.6698],[1.333,0.7333],[1.149,0.8423],[0.9553,0.9893],[0.7643,1.164],[0.5893,1.355],[0.4423,1.549],[0.3333,1.733],[0.2698,1.895],[0.256,2.022],[0.2929,2.107],[0.378,2.144],[0.5055,2.13],[0.6667,2.067],[0.8506,1.958],[1.045,1.811],[1.236,1.636]],"tone":"mute"},{"type":"line","points":[[1.471,1.871],[1.821,1.489],[2.115,1.101],[2.333,0.7333],[2.46,0.411],[2.488,0.156],[2.414,-0.01421],[2.244,-0.08803],[1.989,-0.06045],[1.667,0.06667],[1.299,0.2846],[0.9107,0.5786],[0.5286,0.9286],[0.1786,1.311],[-0.1154,1.699],[-0.3333,2.067],[-0.4604,2.389],[-0.488,2.644],[-0.4142,2.814],[-0.244,2.888],[0.01096,2.86],[0.3333,2.733],[0.7011,2.515],[1.089,2.221],[1.471,1.871]],"tone":"mute"},{"type":"line","points":[[1.707,2.107],[2.232,1.534],[2.673,0.9517],[3,0.4],[3.191,-0.08356],[3.232,-0.466],[3.121,-0.7213],[2.866,-0.8321],[2.484,-0.7907],[2,-0.6],[1.448,-0.273],[0.866,0.1679],[0.2929,0.6929],[-0.2321,1.266],[-0.673,1.848],[-1,2.4],[-1.191,2.884],[-1.232,3.266],[-1.121,3.521],[-0.866,3.632],[-0.4836,3.591],[-4.441e-16,3.4],[0.5517,3.073],[1.134,2.632],[1.707,2.107]],"tone":"mute"},{"type":"arrows","pairs":[[0,1.4,0,1.8]],"tone":"main"},{"type":"dots","points":[[0,1.8]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,1.4,0,2.2]],"tone":"main"},{"type":"dots","points":[[0,2.2]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,1.56,0]],"tone":"main"},{"type":"dots","points":[[1.56,0]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,2.12,0]],"tone":"main"},{"type":"dots","points":[[2.12,0]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,3,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 1 becomes 0 and the other stays at 1.4. The error rises by 1.00.","hi-Latn":"Weight 1 zero hua aur doosra 1.4 par raha. Error 1.00 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.10 along the axis. The rise falls to 0.73.","hi-Latn":"Doosra weight axis par 1.10 tak jaata hai. Rise gir kar 0.73 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,3,4,5,7,8],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.73],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.10"},{"label":"Rise","value":"0.73","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 0.80 and the rise only 0.64, not 1.00.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 0.80 hai aur rise sirf 0.64, 1.00 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,3,4,5,9,10],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.64],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"0.80"},{"label":"Rise","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,11,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 2 becomes 0 and the other stays at 1.0. The error rises by 1.96.","hi-Latn":"Weight 2 zero hua aur doosra 1.0 par raha. Error 1.96 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]},{"caption":{"en":"The other weight moves to 0.58 along the axis. The rise falls to 1.43.","hi-Latn":"Doosra weight axis par 0.58 tak jaata hai. Rise gir kar 1.43 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,11,4,12,14,15],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.431],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.58"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.43","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 0.16 and the rise only 1.25, not 1.96.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 0.16 hai aur rise sirf 1.25, 1.96 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[0,1,2,11,4,12,16,17],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.254],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.16"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.25","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,3,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 1 becomes 0 and the other stays at 1.4. The error rises by 1.00.","hi-Latn":"Weight 1 zero hua aur doosra 1.4 par raha. Error 1.00 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]},{"caption":{"en":"The facts are not alike, so the other weight cannot help: the rise stays 1.00.","hi-Latn":"Facts bilkul ek jaise nahi hain, isliye doosra weight madad nahi kar sakta: rise 1.00 hi rehta hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,11,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 2 becomes 0 and the other stays at 1.0. The error rises by 1.96.","hi-Latn":"Weight 2 zero hua aur doosra 1.0 par raha. Error 1.96 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]},{"caption":{"en":"The facts are not alike, so the other weight cannot help: the rise stays 1.96.","hi-Latn":"Facts bilkul ek jaise nahi hain, isliye doosra weight madad nahi kar sakta: rise 1.96 hi rehta hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[18,19,20,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,3,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 1 becomes 0 and the other stays at 1.4. The error rises by 1.00.","hi-Latn":"Weight 1 zero hua aur doosra 1.4 par raha. Error 1.00 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.55 along the axis. The rise falls to 0.93.","hi-Latn":"Doosra weight axis par 1.55 tak jaata hai. Rise gir kar 0.93 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,3,4,5,24,25],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.9325],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.55"},{"label":"Rise","value":"0.93","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 1.70 and the rise only 0.91, not 1.00.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 1.70 hai aur rise sirf 0.91, 1.00 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,3,4,5,26,27],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.91],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.70"},{"label":"Rise","value":"0.91","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,11,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 2 becomes 0 and the other stays at 1.0. The error rises by 1.96.","hi-Latn":"Weight 2 zero hua aur doosra 1.0 par raha. Error 1.96 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.21 along the axis. The rise falls to 1.83.","hi-Latn":"Doosra weight axis par 1.21 tak jaata hai. Rise gir kar 1.83 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,11,4,12,28,29],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.828],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.21"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.83","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 1.42 and the rise only 1.78, not 1.96.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 1.42 hai aur rise sirf 1.78, 1.96 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[21,22,23,11,4,12,30,31],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.784],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.42"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.78","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,3,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 1 becomes 0 and the other stays at 1.4. The error rises by 1.00.","hi-Latn":"Weight 1 zero hua aur doosra 1.4 par raha. Error 1.00 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.70 along the axis. The rise falls to 0.73.","hi-Latn":"Doosra weight axis par 1.70 tak jaata hai. Rise gir kar 0.73 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,3,4,5,26,27],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.73],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.70"},{"label":"Rise","value":"0.73","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 2.00 and the rise only 0.64, not 1.00.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 2.00 hai aur rise sirf 0.64, 1.00 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,3,4,5,35,36],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.64],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"2.00"},{"label":"Rise","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,11,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 2 becomes 0 and the other stays at 1.0. The error rises by 1.96.","hi-Latn":"Weight 2 zero hua aur doosra 1.0 par raha. Error 1.96 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.42 along the axis. The rise falls to 1.43.","hi-Latn":"Doosra weight axis par 1.42 tak jaata hai. Rise gir kar 1.43 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,11,4,12,30,31],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.431],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.42"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.43","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 1.84 and the rise only 1.25, not 1.96.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 1.84 hai aur rise sirf 1.25, 1.96 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[32,33,34,11,4,12,37,38],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.254],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.84"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.25","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,3,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 1 becomes 0 and the other stays at 1.4. The error rises by 1.00.","hi-Latn":"Weight 1 zero hua aur doosra 1.4 par raha. Error 1.00 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,3,4,5,6],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,1],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"1.00","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.80 along the axis. The rise falls to 0.52.","hi-Latn":"Doosra weight axis par 1.80 tak jaata hai. Rise gir kar 0.52 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,3,4,5,42,43],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.52],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"1.80"},{"label":"Rise","value":"0.52","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 2.20 and the rise only 0.36, not 1.00.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 2.20 hai aur rise sirf 0.36, 1.00 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,3,4,5,44,45],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1,0.36],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"0.00"},{"label":"w2","value":"2.20"},{"label":"Rise","value":"0.36","tone":"main"}]}]},{"frames":[{"caption":{"en":"The best weights are 1.0 and 1.4. Every ring outside them is a larger error.","hi-Latn":"Sabse achhe weights 1.0 aur 1.4 hain. Unke bahar har ring bada error hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,11,4],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[0,0],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"1.40"},{"label":"Rise","value":"0.00","tone":"main"}]},{"caption":{"en":"Weight 2 becomes 0 and the other stays at 1.0. The error rises by 1.96.","hi-Latn":"Weight 2 zero hua aur doosra 1.0 par raha. Error 1.96 badha."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,11,4,12,13],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.96],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.00"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.96","tone":"main"}]},{"caption":{"en":"The other weight moves to 1.56 along the axis. The rise falls to 1.02.","hi-Latn":"Doosra weight axis par 1.56 tak jaata hai. Rise gir kar 1.02 hota hai."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,11,4,12,46,47],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,1.019],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"1.56"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"1.02","tone":"main"}]},{"caption":{"en":"Lowest place on the axis: the other weight is 2.12 and the rise only 0.71, not 1.96.","hi-Latn":"Axis ki sabse neechi jagah: doosra weight 2.12 hai aur rise sirf 0.71, 1.96 nahi."},"panels":[{"type":"plot","x":[-1.5,4],"y":[-1.5,4],"marks":[39,40,41,11,4,12,48,49],"xLabel":"w1","yLabel":"w2","equal":true,"title":{"en":"Equal error","hi-Latn":"Barabar error"}},{"type":"bars","names":["cut only","now"],"values":[1.96,0.7056],"range":[0,2.2],"tones":["bad","main"],"title":{"en":"Rise of the error","hi-Latn":"Error ka rise"}}],"readouts":[{"label":"w1","value":"2.12"},{"label":"w2","value":"0.00"},{"label":"Rise","value":"0.71","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How much does a least squares model lose when one weight is removed and the others are refitted?",
+    "back": "Weight squared, divided by the matching diagonal number of the inverse of the column products, and by n. The same column of the inverse says how the others move."
+  },
+  "related": [
+    "ml-offer-rows-worth-scoring",
+    "ml-cheapest-way-to-damage-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek fact hatao, baaki uski bharpai karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `cut` hain. Phir `n` lines, har ek mein `X` ki row ke `d` numbers aur phir uska `y`.",
+      "output_format": "Har case ke liye teen lines: hataaye gaye facts kram mein; har round ka rise 6 decimals ke saath; `d` aakhri weights 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 100, d ≤ n ≤ 1000`\n- `1 ≤ cut ≤ d`\n- `the sum of n · d over all cases ≤ 100000`\n- `-100 ≤ X[i][j] ≤ 100 and -500 ≤ y[i] ≤ 500, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek fact hamesha hatta hai; bina facts ke formula mein saare weights zero hain.",
+        "ties": "Sabse chhote se 0.0000001 ke andar wale rises barabar hain; sabse chhote number wala fact jaata hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Apne sabse neeche wale point ke aas paas error ek poora bowl hai. Weights ko ek step hilao to rise sirf us step aur column products ke table par tika hai. Chune hue weight ko 0 par laane wala sabse sasta step kaunsa hai?",
+        "Weight `j` ke liye sabse sasta step column products ke table ke inverse ke column `j` ki disha mein hai. Rise hai weight ka square, bhaag us inverse ka wahi diagonal number, aur bhaag `n`.",
+        "Ek fact hatane ke baad chhote table ka inverse chahiye. Wo purane inverse se ek column guna ek row, bhaag diagonal number, ghatane par milta hai. Naya inverse nikaalne ki zaroorat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein baari baari har fact chhodo, baaki ka least squares shuru se hal karo aur saari rows par error naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Column products ke table ka inverse ek baar nikaalo. Weight ka square bhaag inverse ka diagonal saare rises ek saath deta hai; inverse ka ek column weights ki bharpai karta hai, aur ek column guna ek row use bache facts ka inverse bana deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse achhe weights 0.5 aur 2 hain, error 1. Fact 1 ke bina misses 1, 1, 1, 3 hain aur error 3: rise 2. Fact 0 ke bina rise 12.5 hai. Isliye fact 1 jaata hai, jabki uska weight bada hai."
+            },
+            {
+              "explanation": "Sabse achhe weights 1 aur 1 hain, error 0. Fact 0 ke bina doosra weight 20/14 par jaata hai aur error 0.142857 hai; fact 1 ke bina 0.666667. Case 2 mein fact 1 bhi jaata hai, aur error 29/3 = 9.666667 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights par error ka naksha, sabse neeche wale point ke chaaron taraf rings. Ek weight 0 hota hai aur point axis par kood jaata hai; phir doosra weight us axis ki sabse neechi jagah par sarakta hai. Bar chart sarakne se pehle aur baad ka rise dikhata hai. Slider badalta hai ki do facts kitne ek jaise hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Least squares model ka ek weight hata kar baaki dobara fit karein to error kitna badhta hai?",
+        "back": "Weight ka square, bhaag column products ke inverse ka wahi diagonal number, bhaag n. Inverse ka wahi column batata hai ki baaki weights kaise hilenge."
+      }
+    }
+  }
+}
