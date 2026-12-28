@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { isWebPath, WEB_LIMITS, webFileKind, type WebFiles, type WebSetup } from "@parikshaa/core/web";
+import { isProjectPath, SERVER_FILES, WEB_LIMITS, webFileKind, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core/web";
 import { useLearn } from "../context.tsx";
 import { Lock } from "../icons.tsx";
 import type { Tri } from "../screens.ts";
@@ -7,11 +7,14 @@ import { fill } from "../text.ts";
 import { Page, Pencil, Plus, Trash } from "./glyphs.tsx";
 import { SW } from "./words.ts";
 
+/** How many files a project that runs so may have. */
+export const filesMost = (runs?: WebRuns): number => (runs === undefined ? WEB_LIMITS.files : SERVER_FILES);
+
 /** Why `name` cannot be a file here; null when it can. `was`: the file being renamed. */
-export function nameProblem(name: string, files: WebFiles, was?: string): Tri | null {
-  if (!isWebPath(name)) return SW.badName;
+export function nameProblem(name: string, files: WebFiles, was?: string, runs?: WebRuns): Tri | null {
+  if (!isProjectPath(name, runs)) return runs === undefined ? SW.badName : SW.badNameRuns;
   if (name !== was && Object.hasOwn(files, name)) return SW.taken;
-  return was === undefined && Object.keys(files).length >= WEB_LIMITS.files ? SW.tooMany : null;
+  return was === undefined && Object.keys(files).length >= filesMost(runs) ? SW.tooMany : null;
 }
 
 /** What may be renamed or deleted: never the page that opens, nor a file of the problem's own that is read only. */
@@ -71,6 +74,7 @@ export function FileList({
                 <NameForm
                   start={path}
                   files={files}
+                  runs={setup.runs}
                   onDone={(name) => {
                     if (name !== null && name !== path) onRename(path, name);
                     done(name ?? path);
@@ -85,9 +89,9 @@ export function FileList({
                 <KindMark path={path} />
                 <span className="sto-file-n">{path}</span>
                 {path === setup.entry ? (
-                  <span className="sto-file-tag" title={t(SW.entry)}>
+                  <span className="sto-file-tag" title={t(setup.runs === undefined ? SW.entry : SW.entryRuns)}>
                     <Page />
-                    <span className="ln-sr">{t(SW.entry)}</span>
+                    <span className="ln-sr">{t(setup.runs === undefined ? SW.entry : SW.entryRuns)}</span>
                   </span>
                 ) : null}
                 {own?.readOnly === true ? (
@@ -125,6 +129,7 @@ export function FileList({
             <NameForm
               start=""
               files={files}
+              runs={setup.runs}
               onDone={(name) => {
                 if (name !== null) onAdd(name);
                 done(name);
@@ -137,7 +142,7 @@ export function FileList({
   );
 }
 
-function NameForm({ start, files, onDone }: { readonly start: string; readonly files: WebFiles; readonly onDone: (name: string | null) => void }) {
+function NameForm({ start, files, runs, onDone }: { readonly start: string; readonly files: WebFiles; readonly runs: WebRuns | undefined; readonly onDone: (name: string | null) => void }) {
   const { t } = useLearn();
   const id = useId();
   const [name, setName] = useState(start);
@@ -151,7 +156,7 @@ function NameForm({ start, files, onDone }: { readonly start: string; readonly f
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const to = name.trim();
-    const why = nameProblem(to, files, start === "" ? undefined : start);
+    const why = nameProblem(to, files, start === "" ? undefined : start, runs);
     setWrong(why);
     if (why === null) onDone(to);
     else field.current?.focus();
@@ -168,7 +173,7 @@ function NameForm({ start, files, onDone }: { readonly start: string; readonly f
         ref={field}
         className="ln-input"
         aria-label={start === "" ? t(SW.fileName) : fill(t(SW.renameFile), { file: start })}
-        placeholder="about.html"
+        placeholder={runs === undefined ? "about.html" : "routes/orders.js"}
         value={name}
         maxLength={80}
         spellCheck={false}
@@ -183,7 +188,7 @@ function NameForm({ start, files, onDone }: { readonly start: string; readonly f
       />
       {wrong === null ? null : (
         <p id={`${id}-why`} role="alert">
-          {fill(t(wrong), { n: WEB_LIMITS.files })}
+          {fill(t(wrong), { n: filesMost(runs) })}
         </p>
       )}
       <span className="sto-name-acts">

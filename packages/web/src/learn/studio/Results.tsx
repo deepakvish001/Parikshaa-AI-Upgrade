@@ -53,7 +53,7 @@ export function shownCheck(input: string | null): WebCheck | null {
 }
 
 /** Run's results: the visible checks, each as it comes. */
-export function RunResults({ checks, results, running, changed, words }: { readonly checks: readonly WebCheck[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
+export function RunResults({ checks, results, running, changed, words, note, wait }: { /** Said before the first run, in place of a page's words. */ readonly note?: string; /** Said while it runs. */ readonly wait?: string; readonly checks: readonly WebCheck[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
   const { t } = useLearn();
   const told = results.filter((r) => r !== undefined);
   const here = checks.length - told.filter((r) => r.state === "judge").length;
@@ -63,7 +63,7 @@ export function RunResults({ checks, results, running, changed, words }: { reado
   return (
     <>
       <p className={told.length === 0 && !running ? "ln-faint lw-small" : "sto-sum"} role="status">
-        {running ? t(SW.running) : told.length === 0 ? t(SW.testsNote) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
+        {running ? (wait ?? t(SW.running)) : told.length === 0 ? (note ?? t(SW.testsNote)) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
         {changed && told.length > 0 && !running ? <span className="ln-faint"> {t(SW.changed)}</span> : null}
       </p>
       <ol className="sto-checks">
