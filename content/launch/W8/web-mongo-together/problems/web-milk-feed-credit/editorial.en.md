@@ -30,7 +30,7 @@ On your own machine, transactions need a replica set; a single plain `mongod` re
 
 - **No transaction, debit first.** If the other account does not exist, the credit is gone. Putting it back by hand helps only until the program stops in between.
 - **One call without the session.** The entry looks right in every quiet test. When the function runs a second time, there are two of them.
-- **The balance is read before the transaction.** Five transfers all see enough, and the account falls below 0.
+- **The balance is read before the transaction.** Four transfers all see enough, and the account falls below 0.
 - **`return` in place of `throw`.** A function that ends quietly counts as done, and its writes are committed.
 
 ## The whole solution
