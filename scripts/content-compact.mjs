@@ -24,6 +24,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toleranceFor } from "./content-tolerance.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CARDS = join(ROOT, "docs", "content", "briefs", "CHAPTER-CARDS-S6-S12.md");
@@ -591,7 +592,8 @@ function dryRun(body, id) {
 }
 
 /** `exact` (the default), `tokens`, `unordered`, or a number: how far an answer with decimals may be off. */
-const checkerOf = (kind = "exact") => (["exact", "tokens", "unordered"].includes(kind) ? { kind } : Number(kind) > 0 ? { kind: "numbers", tolerance: Number(kind) } : bad(`meta: checker ${kind}`));
+/** A tolerance is never narrower than two steps of the last decimal the reference prints: content-tolerance.mjs. */
+const checkerOf = (kind = "exact", program = "") => (["exact", "tokens", "unordered"].includes(kind) ? { kind } : Number(kind) > 0 ? { kind: "numbers", tolerance: toleranceFor(Number(kind), program) } : bad(`meta: checker ${kind}`));
 
 /** The item's files, by path inside its folder. `place` is its chapter's stage, module and base. */
 export function make(text, place, { runSamples = true } = {}) {
@@ -758,7 +760,7 @@ export function make(text, place, { runSamples = true } = {}) {
     generators: [{ name: "gen", lang: "python", src: { $file: "gen.py" } }],
     validator: { lang: "python", src: { $file: "validator.py" } },
     test_plan: plan,
-    checker: judge === null ? checkerOf(meta.checker) : { kind: "custom", source: { $file: "checker.py" } },
+    checker: judge === null ? checkerOf(meta.checker, programs.python) : { kind: "custom", source: { $file: "checker.py" } },
     limits: { time_ms: times, memory_mb: Number(meta.memory ?? 256) },
     hints: hints.en,
     approaches: [
