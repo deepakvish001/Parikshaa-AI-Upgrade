@@ -1,8 +1,8 @@
 > **Nasreen Baig, accounts, Sharma Classes se**
 >
-> Saturday ko maine parents ko phone karne ke liye poori fees ki list dekhi, page dar page, **Next** se. Upar ki line kehti hai 24 students. Maine 22 naam gine. Page 1 par aakhri Imran Qureshi hai, page 2 par pehla Jatin Mehra, aur Ishita Bose, jise in dono ke beech hona chahiye aur jiske ₹10,200 baaki hain, kisi page par nahi hai. "ish" search karun to wo mil jaati hai.
+> Saturday ko maine poori fees ki list dekhi, page dar page, **Next** se. Upar ki line kehti hai 24 students. Maine 22 naam gine. Page 1 par aakhri Imran Qureshi hai, page 2 par pehla Jatin Mehra, aur Ishita Bose, jise in dono ke beech hona chahiye, kisi page par nahi hai. "ish" search karun to wo mil jaati hai.
 >
-> Doosri baat: main "ra" likhti hoon, **Fees due** par tick karti hoon, aur mujhe Rahul Verma aur Ravi Shankar chahiye. Mujhe wo saare aath milte hain jinka kuch baaki hai, Zoya Mirza bhi, jaise maine kuch likha hi nahi. Sirf search sahi hai aur sirf tick bhi sahi hai.
+> Doosri baat: main "ra" likhti hoon, **Fees due** par tick karti hoon, aur mujhe Rahul Verma aur Ravi Shankar chahiye. Mujhe wo saare aath milte hain jinka kuch baaki hai. Sirf search sahi hai aur sirf tick bhi sahi hai.
 
 **Pata lagao kyun, aur theek karo.**
 

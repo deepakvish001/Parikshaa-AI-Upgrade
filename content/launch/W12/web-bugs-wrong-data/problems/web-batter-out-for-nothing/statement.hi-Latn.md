@@ -1,6 +1,6 @@
 > **Meenal, scorer, Shivaji Ground se**
 >
-> Rohan Pawar aaj dopahar 0 par out hua, bowled Kulkarni. Maine use chuna, 0 aur "b Kulkarni" likha aur **Save** dabaya. Remark aa gaya, par scorecard ab bhi "Yet to bat" kehta hai. Phir maine Sahil ka remark, "Check with the umpire", khaali kiya, kyunki umpire faisla de chuke hain. Save dabaya, aur purana remark wapas aa gaya. Baaki scores aur remarks theek se badalte hain.
+> Rohan Pawar aaj dopahar 0 par out hua, bowled Kulkarni. Maine use chuna, 0 aur "b Kulkarni" likha aur **Save** dabaya. Remark aa gaya, par scorecard ab bhi "Yet to bat" kehta hai. Phir maine Sahil ka remark, "Check with the umpire", khaali kiya. Save dabaya, aur purana remark wapas aa gaya. Baaki scores aur remarks theek se badalte hain.
 >
 > **Aur Vikas, announcer se:** jab bhi koi **Top scorers** kholta hai, scorecard agli baar load hone par batting order bigda hua milta hai, sabke liye. Server restart karne tak aisa hi rahta hai.
 

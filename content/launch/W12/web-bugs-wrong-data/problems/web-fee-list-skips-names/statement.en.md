@@ -1,8 +1,8 @@
 > **From: Nasreen Baig, accounts, Sharma Classes**
 >
-> On Saturday I went through the whole fee list to phone the parents, page by page with **Next**. The line on top says 24 students. I counted 22 names. Imran Qureshi is the last on page 1, Jatin Mehra the first on page 2, and Ishita Bose, who should stand between them and owes us ₹10,200, is on no page. When I search "ish" she is there.
+> On Saturday I went through the fee list page by page with **Next**. The top line says 24 students, I counted 22 names. Imran Qureshi is the last on page 1, Jatin Mehra the first on page 2, and Ishita Bose, who should stand between them, is on no page. When I search "ish" she is there.
 >
-> The other thing: I type "ra", tick **Fees due**, and want Rahul Verma and Ravi Shankar. I get all eight who owe something, Zoya Mirza too, as if I had typed nothing. The search alone is right and the tick alone is right.
+> The other thing: I type "ra", tick **Fees due**, and want Rahul Verma and Ravi Shankar. I get all eight who owe something. The search alone is right and the tick alone is right.
 
 **Find out why and repair it.**
 

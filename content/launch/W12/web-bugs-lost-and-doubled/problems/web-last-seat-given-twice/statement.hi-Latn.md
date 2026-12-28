@@ -1,6 +1,6 @@
 > **Vandana Kulkarni, club office, Shivaji Ground, Nashik se**
 >
-> Monday shaam ko Pune ke final wali bus me ek seat baaki thi. Maine Imran aur Joseph dono se kaha tha ki chhe baje shayad jagah nikle, to dono phone lekar baithe the aur dono ne theek 6:00 baje **Book** dabaya. Dono ko ticket number ke saath confirmation mila, aur dono ne ₹400 de diye. Page kehta hai 0 seats baaki, par driver ki list me 20 seats ki bus par 21 seats biki hain.
+> Monday shaam ko Pune ke final wali bus me ek seat baaki thi. Imran aur Joseph dono phone lekar baithe the aur dono ne theek 6:00 baje **Book** dabaya. Dono ko ticket number ke saath confirmation mila, aur dono ne ₹400 de diye. Page kehta hai 0 seats baaki, par driver ki list me 20 seats ki bus par 21 seats biki hain.
 >
 > Baad me maine apne computer par try kiya, ek booking ke baad doosri: doosri ko "Not enough seats" mila, jaisa hona chahiye. Cancel karna bhi chalta hai.
 

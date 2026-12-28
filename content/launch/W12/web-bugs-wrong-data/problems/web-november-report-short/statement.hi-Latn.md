@@ -2,7 +2,7 @@
 >
 > Maine 1 se 30 November 2026 tak ki report maangi. Wo 38,600 rupees kehti hai. Meri cash book me 45,100 hain. Gangapur Road XI ka 30 November ka match, shaam 7:00 baje, 6,500 rupees, usme hai hi nahi.
 >
-> Ek baat aur. Night Riders ne 9 November ko raat 2:00 baje floodlights me khela. Report me 9 November hai hi nahi. Unke 6,000 rupees 8 November me hain, Panchavati ke saath. Usi page ka booking register dono matches ka din aur time sahi dikhata hai, to bookings theek hain. Mahine ke beech ke din bhi sahi hain.
+> Ek baat aur. Night Riders ne 9 November ko raat 2:00 baje floodlights me khela. Report me 9 November hai hi nahi. Unke 6,000 rupees 8 November me hain, Panchavati ke saath. Usi page ka booking register dono matches ka din aur time sahi dikhata hai, to bookings theek hain.
 
 **Pata lagao kyun, aur theek karo.** Wajah ek se zyada ho sakti hai.
 

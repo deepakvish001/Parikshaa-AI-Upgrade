@@ -1,6 +1,6 @@
 > **From: Vandana Kulkarni, club office, Shivaji Ground, Nashik**
 >
-> On Monday evening one seat was left on our bus to the final in Pune. I had told both Imran and Joseph that a place might come free at six, so both sat at their phones and pressed **Book** at 6:00 sharp. Both got a confirmation with a ticket number, and both have paid ₹400. The page says 0 seats left, but the driver's list has 21 seats sold on a bus of 20.
+> On Monday evening one seat was left on our bus to the final in Pune. Imran and Joseph both sat at their phones and pressed **Book** at 6:00 sharp. Both got a confirmation with a ticket number, and both have paid ₹400. The page says 0 seats left, but the driver's list has 21 seats sold on a bus of 20.
 >
 > I tried it afterwards on my own computer, one booking after the other: the second one was told "Not enough seats", as it should be. Cancelling works too.
 
