@@ -158,4 +158,8 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
 2. Sab jude: `content-launch-dupes`, har stage ki ginti card se, kuch sawaal haath se dekhna, `--no-run` gate, `npm run check`, clients, budget, e2e.
 3. PR → CI hara → staging deploy → "Content import (VM)" `M0`…`M14` → live dekhna. Production alag faisla hai.
-4. Web ke baaki problems (kareeb 900) Studio part 1 ke chalne ke baad, alag lanes me.
+4. Web ke baaki problems (kul 900) alag lanes me: Internet 40, HTML 60, CSS 90, DOM aur components 80, TypeScript 60, React 140, Node 60, Express 100, MongoDB 80,
+   Next.js 80, login/testing/deploy 70, full-stack bug dhoondo 40; upar se 12 project.
+
+**Owner ki manzoori (28 Dec 2026, 14:31 UTC):** "GitHub hara hote hi merge karke staging par live karo". Yani PR #210 hari hote hi merge, staging deploy, import aur staging par switch.
+Production alag faisla hai.
