@@ -468,6 +468,14 @@ probe ko haath se chalane ki command. `/proc` capability ki line na dikhaye to b
 nahi. `setup-server.sh` (aur isliye *Deploy API (VM)*) API ke baad runner ka intezaar karta hai, API ke container se,
 jaise API use bulati hai; runner na aaye to deploy laal.
 
+**Deploy purane runner ko tabhi hataata hai jab naya chal kar dikha de:** `setup-server.sh` naya image banakar use ek alag container me,
+bilkul service wali settings ke saath, `--self-test` se chalata hai. Wahan fail ho to deploy laal, aur API aur purana runner jaise the
+waise chalte rehte hain. Haath se: `sudo ./scripts/setup-server.sh --try-runner`.
+
+**gVisor ka version:** runner ko 31 August 2026 (`20260831`) ya uske baad ka `runsc` chahiye; usse purane `/proc` me `NoNewPrivs` nahi
+dikhate, aur self-test mana kar deta hai. `setup-server.sh` `runsc` sirf pehli baar install karta hai, khud upgrade nahi karta. VM par
+upgrade: `sudo apt-get install --only-upgrade runsc`, phir deploy.
+
 **Har code run (aur har content item jiska code chalta hai) RE, stderr `unshare: unshare failed: Operation not permitted`** (staging, 1 Dec
 2026: S0-S5 ke 888 me se 888 dsa-problems): runner ke container me CAP_SYS_ADMIN nahi. Upar wali line
 (`docker-compose.yml` ya `parikshaa-start` me) hai ya nahi dekhiye, phir deploy dobara. Naya runner is haal me shuru hi nahi hota; log me

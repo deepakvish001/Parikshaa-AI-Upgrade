@@ -362,19 +362,21 @@ interface Outcome {
  * filter allows), and so cannot write a report of its own. Python's own
  * SIGINT handler goes too: without a handler, process 1 of a namespace cannot
  * be signalled from inside it, so the program cannot stop the meter before it
- * reports. (The program itself gets the default SIGINT either way: exec
- * resets a handler.)
+ * reports. gVisor lets it: so the meter ignores every signal a program might
+ * send it that can be ignored, and gives each back its default for the program.
  */
 const METER = [
   "import ctypes, os, sys, time, resource, signal",
   "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
   "# PR_SET_DUMPABLE (4) to 0: exec makes the program dumpable again, as ever.",
   "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
-  "signal.signal(signal.SIGINT, signal.SIG_DFL)",
+  "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
+  "for s in deaf: signal.signal(s, signal.SIG_IGN)",
   "argv = sys.argv[1:]",
   "t0 = time.monotonic()",
   "pid = os.fork()",
   "if pid == 0:",
+  "    for s in deaf: signal.signal(s, signal.SIG_DFL)",
   "    os.close(3)",
   "    try:",
   "        os.execvp(argv[0], argv)",
@@ -400,13 +402,14 @@ const METER = [
  * then the two streams. A test that exits other than with 0, runs out of time or writes past the cap gets no frame and
  * is the last: the runner takes it from there. After each test everything it left behind is killed, as the end of its
  * own namespace did: all but this process where it is process 1, else (development, without root) its process group.
- * Undumpable and without a SIGINT handler, as the meter.
+ * Undumpable and deaf to signals, as the meter.
  */
 const TOGETHER = [
   "import ctypes, json, os, resource, select, signal, sys, time",
   "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
   "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
-  "signal.signal(signal.SIGINT, signal.SIG_DFL)",
+  "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
+  "for s in deaf: signal.signal(s, signal.SIG_IGN)",
   "job = json.loads(sys.stdin.buffer.read())",
   "argv, limit, cap = job['argv'], job['timeMs'] / 1000, job['cap']",
   "def leftovers(pid):",
@@ -420,6 +423,7 @@ const TOGETHER = [
   "    pid = os.fork()",
   "    if pid == 0:",
   "        try:",
+  "            for s in deaf: signal.signal(s, signal.SIG_DFL)",
   "            os.setsid()",
   "            os.dup2(in_r, 0), os.dup2(out_w, 1), os.dup2(err_w, 2)",
   "            os.close(3)",
@@ -968,9 +972,19 @@ const atCpuLimit = (outcome: Outcome, limits: Limits): boolean =>
  * its peak resident memory, or its fixed-size data, which C and C++ map whole
  * under the address-space limit before main runs. Such a program can fail in
  * the loader or at its first allocation having touched little of its arrays.
+ *
+ * Only for a language whose address space is limited (`capped`). Java's and
+ * JavaScript's own process holds a lot whatever the program does (212 and 126 MB
+ * before it does anything, as gVisor counts), and each says so itself when its
+ * heap is full: a crash of theirs that says something else is that, unless the
+ * kernel killed it. Of 64 MB or more, the last ten count as nearly all: what is
+ * taken in whole pieces, or counted a little low, stops short of nine tenths.
  */
-const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null): boolean =>
-  Math.max(outcome.memoryKb ?? 0, fixedKb ?? 0) >= limits.memoryMb * 1024 * 0.9;
+const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null, capped: boolean): boolean => {
+  const cap = limits.memoryMb * 1024;
+  const from = limits.memoryMb >= 64 ? Math.min(cap * 0.9, cap - 10 * 1024) : cap * 0.9;
+  return (capped || outcome.signal === "SIGKILL") && Math.max(outcome.memoryKb ?? 0, fixedKb ?? 0) >= from;
+};
 
 /**
  * How a run ended, before its output is judged; null when it ended normally.
@@ -980,11 +994,11 @@ const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null): bool
  * an abort, a segfault) is a runtime error, or a memory limit when the program
  * said it ran out of memory or held nearly all it may.
  */
-function failure(outcome: Outcome, limits: Limits, fixedKb: number | null): TestStatus | null {
+function failure(outcome: Outcome, limits: Limits, fixedKb: number | null, capped: boolean): TestStatus | null {
   if (outcome.outputExceeded) return "output_limit";
   if (outcome.timedOut || atCpuLimit(outcome, limits)) return "time_limit";
   if (outcome.exitCode === 0 && outcome.signal === null) return null;
-  return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb));
+  return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb, capped));
 }
 
 /** KiB as whole MB, for a learner's note. */
@@ -1051,7 +1065,7 @@ const SIGNAL_MEANING: Readonly<Record<string, string>> = {
  * instead of what the signal usually means: a SIGSEGV there is a failed
  * allocation, not a bad index. Empty for every other end.
  */
-function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null): string {
+function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null, capped: boolean): string {
   if (outcome.timedOut || outcome.outputExceeded) return "";
   if (status === "time_limit") return `Stopped at the processor-time limit of ${cpuSeconds(limits)} s (${outcome.signal ?? "killed"}).`;
   if (status === "memory_limit") {
@@ -1061,7 +1075,7 @@ function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: 
       return `${ended}: the program's global and static arrays take ${megabytes(fixedKb)} MB of the ${limit} MB memory limit, which leaves too little for the rest of the program.`;
     }
     // A crash with no word of its own (malloc gave NULL, and the program used it): memory, not an index.
-    if (outcome.signal !== null && nearCap(outcome, limits, fixedKb)) {
+    if (outcome.signal !== null && nearCap(outcome, limits, fixedKb, capped)) {
       return `${ended} after using nearly all of the ${limit} MB memory limit: it most likely ran out of memory.`;
     }
   }
@@ -1242,7 +1256,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
 
       const { printed, result } = marker === undefined ? { printed: outcome.stdout, result: null } : splitResult(outcome.stdout, marker);
       const judged = marker === undefined ? outcome.stdout : result;
-      let status = failure(outcome, limits, fixedKb);
+      let status = failure(outcome, limits, fixedKb, spec.addressSpaceLimit);
       let checkerMessage: string | undefined;
       if (status === null) {
         if (judged === null) status = "wrong_answer";
@@ -1258,7 +1272,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         timeMs: outcome.timeMs,
         memoryKb: outcome.memoryKb,
         stdout: request.fullOutput === true ? printed : truncate(printed),
-        stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb)),
+        stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb, spec.addressSpaceLimit)),
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });
