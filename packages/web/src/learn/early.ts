@@ -207,9 +207,12 @@ export function earlyReads(site: string, pathname: string, search: string, signe
     }
     case "study-plans":
       return [index, ...((config?.["features"] as Record<string, unknown> | undefined)?.["stageTests"] === false ? [] : [`/stage-tests?${lang}`]), ...shell];
+    case "ml":
+    case "web":
+      return [`/problems?family=${head}&${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
     case "practice":
     case "sql":
-      return [`/problems?${lang}`, `/tracks?${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
+      return [`/problems?family=dsa&${lang}`, `/tracks?${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
     case "problems":
       return slug === null ? shell : [`/problems/${slug}?${lang}&embeds=1`, ...shell];
     case "lessons":
