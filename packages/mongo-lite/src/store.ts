@@ -1,3 +1,4 @@
+import { type Collated, readCollation } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import { type Match, parse } from "./match.js";
 import { Blocked, type Transaction } from "./transactions.js";
@@ -16,6 +17,7 @@ export interface Index {
   /** The index as it was asked for: what `listIndexes` tells. */
   spec: Doc;
   covers: Match | undefined;
+  collated: Collated | undefined;
   /** For a unique index: each key held, and the document that holds it. */
   held: Map<string, string>;
 }
@@ -27,10 +29,27 @@ export interface CollectionOptions {
   [name: string]: Val;
 }
 
+/** The documents by their keys. It counts its changes, so that what was made from them can be kept until the next one. */
+export class Docs extends Map<string, Doc> {
+  version = 0;
+  override set(id: string, doc: Doc): this {
+    this.version = (this.version ?? 0) + 1; // The constructor of a map sets before the field is there.
+    return super.set(id, doc);
+  }
+  override delete(id: string): boolean {
+    this.version++;
+    return super.delete(id);
+  }
+  override clear(): void {
+    this.version++;
+    super.clear();
+  }
+}
+
 /** The documents are never changed in place: an update puts a new one where the old one stood. */
 export class Collection {
   readonly uuid = globalThis.crypto.randomUUID();
-  docs = new Map<string, Doc>();
+  docs = new Docs();
   indexes: Index[] = [];
   /** The transactions that hold documents here, by the documents' keys. */
   readonly locks = new Map<string, Transaction>();
@@ -109,7 +128,7 @@ export class Collection {
         continue;
       }
       for (const values of keysOf(index, doc)) {
-        const k = values.map((v) => keyOf(v)).join("|");
+        const k = values.map((v) => keyOf(v, index.collated?.key)).join("|");
         const holder = index.held.get(k);
         if (holder !== undefined && holder !== id) {
           for (const [i, key] of added) i.held.delete(key);
@@ -127,7 +146,7 @@ export class Collection {
     for (const index of this.indexes) {
       if (!index.unique) continue;
       for (const values of keysOf(index, doc)) {
-        const k = values.map((v) => keyOf(v)).join("|");
+        const k = values.map((v) => keyOf(v, index.collated?.key)).join("|");
         if (index.held.get(k) === id) index.held.delete(k);
       }
     }
@@ -146,7 +165,7 @@ export class Collection {
     for (const [id, doc] of this.docs) {
       for (const values of keysOf(index, doc)) {
         if (!index.unique) continue;
-        const k = values.map((v) => keyOf(v)).join("|");
+        const k = values.map((v) => keyOf(v, index.collated?.key)).join("|");
         const holder = index.held.get(k);
         if (holder !== undefined && holder !== id) throw duplicate(this.ns, index, values);
         index.held.set(k, id);
@@ -158,7 +177,7 @@ export class Collection {
   fork(): Collection {
     const c = new Collection(this.db, this.name, this.options);
     c.validate = this.validate;
-    c.docs = new Map(this.docs);
+    c.docs = new Docs(this.docs);
     c.indexes = this.indexes.map((i) => ({ ...i, held: new Map(i.held) }));
     return c;
   }
@@ -170,7 +189,7 @@ function duplicate(ns: string, index: Index, values: Val[]): MongoError {
   const keyValue: Doc = {};
   fields.forEach((f, i) => put(keyValue, f, values[i] === undefined ? null : values[i]));
   const text = `{ ${fields.map((f, i) => `${f}: ${values[i] === undefined ? "undefined" : show(values[i])}`).join(", ")} }`;
-  return new MongoError(11000, `E11000 duplicate key error collection: ${ns} index: ${index.name} dup key: ${text}`, { keyPattern: index.key, keyValue });
+  return new MongoError(11000, `E11000 duplicate key error collection: ${ns} index: ${index.name}${index.collated ? ` collation: ${show(index.spec["collation"])}` : ""} dup key: ${text}`, { keyPattern: index.key, keyValue, ...(index.collated ? { collation: index.spec["collation"] } : {}) });
 }
 
 export function indexName(key: Doc): string {
@@ -188,7 +207,6 @@ export function makeIndex(spec: Doc): Index {
     }
     if (f === "$**" || f.endsWith(".$**")) throw notHere("wildcard indexes ($**)");
   }
-  if (spec["collation"] && spec["collation"]["locale"] !== "simple") throw notHere("an index with a collation");
   return {
     name: spec["name"],
     key,
@@ -199,6 +217,7 @@ export function makeIndex(spec: Doc): Index {
     expireAfterSeconds: spec["expireAfterSeconds"] === undefined ? undefined : Number(spec["expireAfterSeconds"]),
     spec,
     covers: spec["partialFilterExpression"] ? parse(spec["partialFilterExpression"]) : undefined,
+    collated: spec["collation"] ? readCollation(spec["collation"]) : undefined,
     held: new Map(),
   };
 }
@@ -226,7 +245,7 @@ export function keysOf(index: Index, doc: Doc): Val[][] {
   return Array.from({ length: n }, (_, k) => each.map((vs) => (vs.list ? vs.values[k] : vs.values[0]))).filter((key) => {
     // A value that is in a list twice is one key.
     if (n === 1) return true;
-    const id = key.map((v) => keyOf(v)).join("|");
+    const id = key.map((v) => keyOf(v, index.collated?.key)).join("|");
     return !seen.has(id) && Boolean(seen.add(id));
   });
 }
