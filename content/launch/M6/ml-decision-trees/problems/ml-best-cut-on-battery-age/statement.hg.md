@@ -2,13 +2,13 @@ Ek scooter dukaan apne darwaaze par ek sawaal poochna chahti hai: "kya aapki bat
 
 Cut har us scooter ko left group mein bhejta hai jiska `age <= cut` ho, baaki ko right mein. Jis group mein fault $c$ ka hissa $p_c$ hai, wo itna mila-jula hai
 
-$$mix = 1 - \sum_{c} p_c^2$$
+$$\text{mix} = 1 - \sum_{c} p_c^2$$
 
 aur jo cut $n$ mein se $n_L$ aur $n_R$ scooters ke group banaye, uska score hai
 
-$$score = \frac{n_L}{n} \cdot mix_L + \frac{n_R}{n} \cdot mix_R$$
+$$\text{score} = \frac{n_L}{n} \cdot \text{mix}_L + \frac{n_R}{n} \cdot \text{mix}_R$$
 
-Chhota score behtar hai. Sirf ye cuts chalte hain:
+jahan $\text{mix}_L$ left group ka mix hai aur $\text{mix}_R$ right group ka. Chhota score behtar hai. Sirf ye cuts chalte hain:
 
 - cut do **alag** ages ke theek beech mein ho, jo ages ko kram mein rakhne par padosi hon;
 - dono groups mein kam se kam `min_part` scooters hon.

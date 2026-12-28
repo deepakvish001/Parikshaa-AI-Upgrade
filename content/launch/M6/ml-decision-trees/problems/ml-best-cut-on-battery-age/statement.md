@@ -2,13 +2,13 @@ A scooter shop wants one question at its door: "is your battery at most ... mont
 
 A cut sends every scooter with `age <= cut` to the left group and the others to the right. A group in which fault $c$ has the share $p_c$ is mixed by
 
-$$mix = 1 - \sum_{c} p_c^2$$
+$$\text{mix} = 1 - \sum_{c} p_c^2$$
 
 and a cut that makes groups of $n_L$ and $n_R$ scooters out of $n$ has the score
 
-$$score = \frac{n_L}{n} \cdot mix_L + \frac{n_R}{n} \cdot mix_R$$
+$$\text{score} = \frac{n_L}{n} \cdot \text{mix}_L + \frac{n_R}{n} \cdot \text{mix}_R$$
 
-Smaller is better. Only these cuts are allowed:
+where $\text{mix}_L$ and $\text{mix}_R$ are the mixes of the left and the right group. Smaller is better. Only these cuts are allowed:
 
 - the cut is exactly halfway between two **different** ages that are neighbours when the ages are put in order;
 - each of the two groups has at least `min_part` scooters.
