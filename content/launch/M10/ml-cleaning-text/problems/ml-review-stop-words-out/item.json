@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-review-stop-words-out",
+  "version": 1,
+  "title": "Small words out, \"nahi\" stays",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "stop-words"
+    ],
+    "patterns": [
+      "set-lookup",
+      "filter-a-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, words and tests; the classic idea of removing stop words from a text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `words`, `stop` and `keep`. Each line starts with the number of words in it, then the words follow.",
+  "output_format": "For every case two lines: the words that stay, with one space between them, or `-` if none stay; then the share with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ number of words in each list ≤ 20000`\n- `the sum of all list lengths over all cases ≤ 60000`\n- `a word has 1 to 12 plain letters, a to z or A to Z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "list_length",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "the sum over all lists and cases is at most 60000"
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `-` for no words; the share of an empty review is 0.",
+    "case": "Capital and small letters are the same when words are compared; kept words are printed as written.",
+    "floating": "The share is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-as-written.py"
+      },
+      "expect": "WA",
+      "why": "Compares the words as they are written, so `Hai` at the start of a review is not found in the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-keep-list.py"
+      },
+      "expect": "WA",
+      "why": "Drops every stop word and never looks at the keep list, so a `nahi` is lost and the meaning turns round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-different-words.py"
+      },
+      "expect": "WA",
+      "why": "Works the share out from the different words, so a word that comes many times counts only once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 kapda accha nahi hai bhai\n4 hai ka nahi aur\n1 nahi\n4 rang ka kya hai\n3 hai ka kya\n0\n",
+          "expected": "kapda accha nahi bhai\n0.800000\nrang\n0.250000\n",
+          "explanation": "In case 1 both `nahi` and `hai` are stop words, but the keep list saves `nahi`: 4 of 5 words stay. In case 2 only `rang` stays, 1 of 4."
+        },
+        {
+          "input": "2\n2 hai aur\n2 aur hai\n1 bina\n3 Saste BILL wala\n1 ka\n1 ka\n",
+          "expected": "-\n0.000000\nSaste BILL wala\n1.000000\n",
+          "explanation": "In case 1 every word goes, so `-` is printed and the share is 0. In case 2 no word is on the stop list, and the words keep their capital letters."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n1 hai\n0\n",
+          "note": "a review with no words"
+        },
+        {
+          "input": "1\n1 accha\n0\n0\n",
+          "note": "one word, no lists"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 nahi\n1 nahi\n0\n1 nahi\n1 nahi\n1 nahi\n",
+          "note": "one word that is dropped, and one that is saved"
+        },
+        {
+          "input": "2\n2 abcdefghijkl ABCDEFGHIJKL\n1 abcdefghijkl\n0\n0\n0\n0\n",
+          "note": "longest words, everything empty next to them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 Hai kapda HAI accha\n1 hai\n0\n",
+          "note": "capital letters in the review"
+        },
+        {
+          "input": "1\n4 nahi ka Nahi rang\n2 NAHI KA\n1 Nahi\n",
+          "note": "capital letters in both lists"
+        },
+        {
+          "input": "1\n6 rang rang rang hai hai ka\n2 hai ka\n0\n",
+          "note": "the same word many times: the share counts them all"
+        },
+        {
+          "input": "1\n3 accha rang hai\n1 hai\n2 accha bina\n",
+          "note": "a keep word that is not a stop word changes nothing"
+        },
+        {
+          "input": "1\n4 haina kapda ka kaka\n2 ka hai\n0\n",
+          "note": "a stop word inside a longer word is not a match"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          0,
+          0,
+          "all"
+        ],
+        [
+          14,
+          40,
+          10,
+          6,
+          0,
+          "saved"
+        ],
+        [
+          15,
+          50,
+          15,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          3,
+          14,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20000,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          6000,
+          4000,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          14,
+          4,
+          "mix"
+        ],
+        [
+          32,
+          3,
+          10000,
+          6000,
+          4000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one word of the review, which two questions decide whether it goes or stays?",
+    "Compare small-letter copies, but put the word itself into the answer, not its copy.",
+    "First work out the words that really go: the stop list without the keep list, all in small letters. Put them in a set, so that one question costs the same however long the list is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (s + k))",
+      "space": "O(n)",
+      "summary": "For every word of the review, walk through the whole keep list and the whole stop list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + s + k)",
+      "space": "O(n + s + k)",
+      "summary": "Make one set of the words that really go, the stop words without the keep words in small letters, and pass over the review once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A review of 14 words. A slider makes the stop list longer and the words on it go grey, while a curve shows the share of the review that is left. A second control turns the keep list on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Words on the stop list","hi-Latn":"Stop list ke words"},"values":["0","1","2","3","4","5","6"],"start":2},{"id":"keep","kind":"choice","label":{"en":"Keep list","hi-Latn":"Keep list"},"values":["empty","nahi, bina"],"start":0}],"marks":[{"type":"line","points":[[0,100],[1,85.71],[2,78.57],[3,71.43],[4,57.14],[5,50],[6,42.86]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,100]],"tone":"main","big":true},{"type":"line","points":[[0,100],[1,85.71],[2,78.57],[3,71.43],[4,71.43],[5,64.29],[6,64.29]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,85.71]],"tone":"main","big":true},{"type":"dots","points":[[2,78.57]],"tone":"main","big":true},{"type":"dots","points":[[3,71.43]],"tone":"main","big":true},{"type":"dots","points":[[4,57.14]],"tone":"main","big":true},{"type":"dots","points":[[4,71.43]],"tone":"main","big":true},{"type":"dots","points":[[5,50]],"tone":"main","big":true},{"type":"dots","points":[[5,64.29]],"tone":"main","big":true},{"type":"dots","points":[[6,42.86]],"tone":"main","big":true},{"type":"dots","points":[[6,64.29]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The stop list is empty: all 14 words stay.","hi-Latn":"Stop list khaali hai: saare 14 words rehte hain."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,1],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"14","tone":"main"},{"label":"Share","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The stop list is empty: all 14 words stay.","hi-Latn":"Stop list khaali hai: saare 14 words rehte hain."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,1],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"14","tone":"main"},{"label":"Share","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: hai. 12 of 14 words are left.","hi-Latn":"List mein juda aakhri word: hai. 14 mein se 12 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["main","main","main","main","mute","main","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,3],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"12","tone":"main"},{"label":"Share","value":"0.86","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: hai. 12 of 14 words are left.","hi-Latn":"List mein juda aakhri word: hai. 14 mein se 12 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["main","main","main","main","mute","main","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,3],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"12","tone":"main"},{"label":"Share","value":"0.86","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: ye. 11 of 14 words are left.","hi-Latn":"List mein juda aakhri word: ye. 14 mein se 11 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","main","mute","main","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,4],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"11","tone":"main"},{"label":"Share","value":"0.79","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: ye. 11 of 14 words are left.","hi-Latn":"List mein juda aakhri word: ye. 14 mein se 11 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","main","mute","main","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,4],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"11","tone":"main"},{"label":"Share","value":"0.79","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: aur. 10 of 14 words are left.","hi-Latn":"List mein juda aakhri word: aur. 14 mein se 10 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","main","mute","mute","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,5],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"10","tone":"main"},{"label":"Share","value":"0.71","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: aur. 10 of 14 words are left.","hi-Latn":"List mein juda aakhri word: aur. 14 mein se 10 words bache."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","main","mute","mute","main"],["main","main","main","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,5],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"10","tone":"main"},{"label":"Share","value":"0.71","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: nahi. 8 of 14 words are left. Without nahi the review sounds happy: wrong!","hi-Latn":"List mein juda aakhri word: nahi. 14 mein se 8 words bache. nahi ke bina review khush lagta hai: galat!"},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","mute","mute","mute","main"],["main","main","mute","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,6],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"8","tone":"main"},{"label":"Share","value":"0.57","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: nahi. 10 of 14 words are left. The keep list saves nahi.","hi-Latn":"List mein juda aakhri word: nahi. 14 mein se 10 words bache. Keep list nahi ko bacha leti hai."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","good","mute","mute","main"],["main","main","good","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,7],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"10","tone":"main"},{"label":"Share","value":"0.71","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: bhi. 7 of 14 words are left. Without nahi the review sounds happy: wrong!","hi-Latn":"List mein juda aakhri word: bhi. 14 mein se 7 words bache. nahi ke bina review khush lagta hai: galat!"},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","mute","mute","mute","main"],["mute","main","mute","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,8],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"7","tone":"main"},{"label":"Share","value":"0.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: bhi. 9 of 14 words are left. The keep list saves nahi.","hi-Latn":"List mein juda aakhri word: bhi. 14 mein se 9 words bache. Keep list nahi ko bacha leti hai."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","good","mute","mute","main"],["mute","main","good","mute","main","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,9],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"9","tone":"main"},{"label":"Share","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: bina. 6 of 14 words are left. Without nahi the review sounds happy: wrong!","hi-Latn":"List mein juda aakhri word: bina. 14 mein se 6 words bache. nahi ke bina review khush lagta hai: galat!"},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","mute","mute","mute","main"],["mute","main","mute","mute","mute","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[0,10],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"6","tone":"main"},{"label":"Share","value":"0.43","tone":"main"}]}]},{"frames":[{"caption":{"en":"Last word added to the list: bina. 9 of 14 words are left. The keep list saves nahi.","hi-Latn":"List mein juda aakhri word: bina. 14 mein se 9 words bache. Keep list nahi ko bacha leti hai."},"panels":[{"type":"cells","rows":[["ye","kapda","accha","nahi","hai","aur","rang"],["bhi","pakka","nahi","hai","bina","bill","mila"]],"tones":[["mute","main","main","good","mute","mute","main"],["mute","main","good","mute","good","main","main"]],"title":{"en":"Grey words are dropped","hi-Latn":"Grey words nikal gaye"}},{"type":"plot","x":[0,6.3],"y":[0,105],"marks":[2,11],"xLabel":"words on the stop list","yLabel":"percent left"}],"readouts":[{"label":"Words left","value":"9","tone":"main"},{"label":"Share","value":"0.64","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why should you read a stop word list before you use it?",
+    "back": "Ready-made lists hold words like `nahi` and `bina` that turn the meaning round. Take the keep list away from the stop list, then filter once with a set."
+  },
+  "related": [
+    "ml-chat-tidy-one-line",
+    "ml-reviews-to-equal-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote words bahar, \"nahi\" andar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `words`, `stop` aur `keep`. Har line pehle apne words ki ginti batati hai, phir words aate hain.",
+      "output_format": "Har case ke liye do lines: bache hue words, beech mein ek space ke saath, ya `-` agar koi na bache; phir share, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ number of words in each list ≤ 20000`\n- `the sum of all list lengths over all cases ≤ 60000`\n- `a word has 1 to 12 plain letters, a to z or A to Z`",
+      "statement_rules": {
+        "output_when_empty": "Koi word na bache to `-` print karo; khaali review ka share 0 hai.",
+        "case": "Words milaate samay capital aur small letters ek hi hain; bache words jaise likhe the waise print hote hain.",
+        "floating": "Share 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Review ke ek word ke liye kaunse do sawaal tay karte hain ki wo jaayega ya rahega?",
+        "Milao small letters wali copy se, par jawab mein asli word rakho, copy nahi.",
+        "Pehle wo words nikaalo jo sach mein jaate hain: stop list minus keep list, sab small letters mein. Unhe ek set mein rakho, taaki list kitni bhi lambi ho, ek sawaal ka kharch utna hi rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Review ke har word ke liye poori keep list aur poori stop list par chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo words sach mein jaate hain unka ek set banao, small letters mein stop words minus keep words, aur review par ek baar chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein `nahi` aur `hai` dono stop words hain, par keep list `nahi` ko bacha leti hai: 5 mein se 4 words rehte hain. Case 2 mein sirf `rang` rehta hai, 4 mein se 1."
+            },
+            {
+              "explanation": "Case 1 mein har word nikal jaata hai, isliye `-` print hota hai aur share 0 hai. Case 2 mein koi word stop list mein nahi, aur words ke capital letters waise hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "14 words ka ek review. Slider stop list ko lamba karta hai aur uske words grey ho jaate hain, aur ek curve dikhata hai ki review ka kitna share bacha. Doosra control keep list chalu karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Stop word list ko use karne se pehle padhna kyun chahiye?",
+        "back": "Bani banayi lists mein `nahi` aur `bina` jaise words hote hain jo matlab ulta kar dete hain. Stop list mein se keep list ghatao, phir set se ek baar filter karo."
+      }
+    }
+  }
+}

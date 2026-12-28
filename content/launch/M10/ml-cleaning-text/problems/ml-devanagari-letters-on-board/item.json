@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-devanagari-letters-on-board",
+  "version": 1,
+  "title": "A signboard that never cuts a letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "unicode",
+      "devanagari"
+    ],
+    "patterns": [
+      "scan-with-state",
+      "group-characters"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rule, words and tests; the classic idea of counting the letters a reader sees and not the code points.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `w`; then the code points of the name as 4-digit hexadecimal numbers.",
+  "output_format": "For every case two lines: the number of visible letters in the whole name; then the code points of the text to paint, as 4-digit hexadecimal numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w ≤ 10000`\n- a name has `1` to `10000` code points, and all names together at most `50000`\n- code points used: `0020` to `007E`, `0900` to `097F`, and `200C`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10000,
+      "note": "given as hexadecimal code points, at most 50000 over all cases"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A name always has at least one code point.",
+    "ties": "A name with exactly `w` letters fits and is painted whole."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-marks-without-width.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the category `Mn`, so vowel signs that stand beside the letter, like `093E`, are counted as letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-joined-consonants.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a consonant after the halant belongs to the letter before it, so a joined letter is cut in two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-anything-after-halant.py"
+      },
+      "expect": "WA",
+      "why": "Joins whatever comes after the halant, so a space, a digit or a vowel after a word that ends in a halant is swallowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dot-gets-no-cell.py"
+      },
+      "expect": "WA",
+      "why": "Paints all `w` letters and then the full stop, so the text needs one cell more than the board has."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n0915 093F 0924 093E 092C\n2\n0915 093F 0924 093E 092C\n",
+          "expected": "3\n0915 093F 0924 093E 092C\n3\n0915 093F 002E\n",
+          "explanation": "The letters are `0915 093F`, `0924 093E` and `092C`. Three cells hold them all. With two cells one whole letter is painted, then the full stop `002E`."
+        },
+        {
+          "input": "2\n2\n0928 092E 0938 094D 0924 0947\n2\n0915 094D 200C 0937\n",
+          "expected": "3\n0928 002E\n2\n0915 094D 200C 0937\n",
+          "explanation": "In case 1 `0938 094D 0924 0947` is one letter, because `0924` comes right after the halant. In case 2 the sign `200C` stands between the halant and `0937`, so `0937` starts a new letter: 2 letters, and they fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0915\n",
+          "note": "one code point"
+        },
+        {
+          "input": "1\n1\n0915 0916\n",
+          "note": "one cell, two letters: only the full stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n0915 0916 0917\n3\n0915 0916 0917 0918\n",
+          "note": "exactly as many letters as cells, then one more"
+        },
+        {
+          "input": "1\n10000\n0939 093F 0902\n",
+          "note": "the largest board, a name of one letter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n093E 0902 0915\n5\n094D 0915 093E\n",
+          "note": "the name begins with marks"
+        },
+        {
+          "input": "1\n4\n091C 0917 0924 094D 0020 0905 094D 0031 0915 094D 0905\n",
+          "note": "a halant before a space, a digit and a vowel"
+        },
+        {
+          "input": "2\n2\n0938 094D 0924 094D 0930 0940 0915\n1\n0938 094D 0924 094D 0930 0940\n",
+          "note": "three consonants joined into one letter"
+        },
+        {
+          "input": "1\n2\n0915 094D 093C 0937 0958 094D 095F\n",
+          "note": "a nukta between the halant and the next consonant"
+        },
+        {
+          "input": "1\n6\n0041 0062 0020 0031 0967 0964 0965 093C\n",
+          "note": "Latin letters, digits and a danda are letters of their own"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "word"
+        ],
+        [
+          12,
+          40,
+          15,
+          "word"
+        ],
+        [
+          13,
+          40,
+          12,
+          "any"
+        ],
+        [
+          14,
+          40,
+          25,
+          "any"
+        ],
+        [
+          15,
+          40,
+          14,
+          "halant"
+        ],
+        [
+          16,
+          50,
+          30,
+          "halant"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          400,
+          "halant"
+        ],
+        [
+          32,
+          60,
+          800,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not count yet. For one code point, which facts decide whether it starts a new letter?",
+    "You need the code point itself and the one just before it, nothing more. Write down the places where a letter starts.",
+    "The number of starts is the number of letters. If the name is too long, the letter number `w` starts at the place where the cut belongs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Describe one visible letter as a pattern and let a pattern matcher cut the name into a list of letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Go over the code points once, note every place where a letter starts, and cut only at such a place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A name of nine code points in a row of cells. A reader moves over them and writes under each one the number of the visible letter it belongs to. Below, the board shows what is painted for 3 or 4 cells.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"choice","label":{"en":"Cells on the board","hi-Latn":"Board ke cells"},"values":["3","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nine code points, but a reader sees fewer letters. Which ones belong together?","hi-Latn":"Nau code points hain, par padhne wale ko kam letters dikhte hain. Kaunse saath hain?"},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"0"}]},{"caption":{"en":"0938 is the first code point: letter 1 starts.","hi-Latn":"0938 pehla code point hai: letter 1 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1",null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"094D is a mark: it stays with letter 1.","hi-Latn":"094D ek mark hai: letter 1 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1",null,null,null,null,null,null,null]],"tones":[[null,"third",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0915 is a consonant right after the halant: it joins letter 1.","hi-Latn":"0915 consonant theek halant ke baad hai: letter 1 mein judta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1",null,null,null,null,null,null]],"tones":[[null,null,"third",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0942 is a mark: it stays with letter 1.","hi-Latn":"0942 ek mark hai: letter 1 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1",null,null,null,null,null]],"tones":[[null,null,null,"third",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main",null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0932 is a consonant with no halant before it: letter 2 starts.","hi-Latn":"0932 consonant hai aur pehle halant nahi: letter 2 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2",null,null,null,null]],"tones":[[null,null,null,null,"third",null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second",null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"2","tone":"main"}]},{"caption":{"en":"0935 is a consonant with no halant before it: letter 3 starts.","hi-Latn":"0935 consonant hai aur pehle halant nahi: letter 3 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3",null,null,null]],"tones":[[null,null,null,null,null,"third",null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main",null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"3","tone":"main"}]},{"caption":{"en":"093E is a mark: it stays with letter 3.","hi-Latn":"093E ek mark hai: letter 3 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3",null,null]],"tones":[[null,null,null,null,null,null,"third",null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main",null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"3","tone":"main"}]},{"caption":{"en":"0932 is a consonant with no halant before it: letter 4 starts.","hi-Latn":"0932 consonant hai aur pehle halant nahi: letter 4 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4",null]],"tones":[[null,null,null,null,null,null,null,"third",null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second",null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"}]},{"caption":{"en":"0940 is a mark: it stays with letter 4.","hi-Latn":"0940 ek mark hai: letter 4 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4","4"]],"tones":[[null,null,null,null,null,null,null,null,"third"],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second","second"]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"}]},{"caption":{"en":"4 letters do not fit in 3 cells: 2 whole letters, then the full stop.","hi-Latn":"4 letters 3 cells mein nahi aate: 2 poore letters, phir full stop."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4","4"]],"tones":[[null,null,null,null,null,null,null,null,"third"],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second","second"]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[["letter 1","letter 2","."]],"tones":[["good","good","bad"]],"title":{"en":"The board: 3 cells","hi-Latn":"Board: 3 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"},{"label":"Cells","value":"3"}]}]},{"frames":[{"caption":{"en":"Nine code points, but a reader sees fewer letters. Which ones belong together?","hi-Latn":"Nau code points hain, par padhne wale ko kam letters dikhte hain. Kaunse saath hain?"},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"0"}]},{"caption":{"en":"0938 is the first code point: letter 1 starts.","hi-Latn":"0938 pehla code point hai: letter 1 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1",null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"094D is a mark: it stays with letter 1.","hi-Latn":"094D ek mark hai: letter 1 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1",null,null,null,null,null,null,null]],"tones":[[null,"third",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0915 is a consonant right after the halant: it joins letter 1.","hi-Latn":"0915 consonant theek halant ke baad hai: letter 1 mein judta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1",null,null,null,null,null,null]],"tones":[[null,null,"third",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0942 is a mark: it stays with letter 1.","hi-Latn":"0942 ek mark hai: letter 1 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1",null,null,null,null,null]],"tones":[[null,null,null,"third",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main",null,null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"1","tone":"main"}]},{"caption":{"en":"0932 is a consonant with no halant before it: letter 2 starts.","hi-Latn":"0932 consonant hai aur pehle halant nahi: letter 2 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2",null,null,null,null]],"tones":[[null,null,null,null,"third",null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second",null,null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"2","tone":"main"}]},{"caption":{"en":"0935 is a consonant with no halant before it: letter 3 starts.","hi-Latn":"0935 consonant hai aur pehle halant nahi: letter 3 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3",null,null,null]],"tones":[[null,null,null,null,null,"third",null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main",null,null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"3","tone":"main"}]},{"caption":{"en":"093E is a mark: it stays with letter 3.","hi-Latn":"093E ek mark hai: letter 3 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3",null,null]],"tones":[[null,null,null,null,null,null,"third",null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main",null,null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"3","tone":"main"}]},{"caption":{"en":"0932 is a consonant with no halant before it: letter 4 starts.","hi-Latn":"0932 consonant hai aur pehle halant nahi: letter 4 shuru."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4",null]],"tones":[[null,null,null,null,null,null,null,"third",null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second",null]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"}]},{"caption":{"en":"0940 is a mark: it stays with letter 4.","hi-Latn":"0940 ek mark hai: letter 4 ke saath rehta hai."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4","4"]],"tones":[[null,null,null,null,null,null,null,null,"third"],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second","second"]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[[null,null,null,null]],"tones":[[null,null,null,null]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"}]},{"caption":{"en":"4 letters and 4 cells: the whole name fits.","hi-Latn":"4 letters aur 4 cells: poora naam aa gaya."},"panels":[{"type":"cells","rows":[["0938","094D","0915","0942","0932","0935","093E","0932","0940"],["cons.","halant","cons.","sign","cons.","cons.","sign","cons.","sign"],["1","1","1","1","2","3","3","4","4"]],"tones":[[null,null,null,null,null,null,null,null,"third"],[null,null,null,null,null,null,null,null,null],["main","main","main","main","second","main","main","second","second"]],"rowNames":["code point","kind","letter no."]},{"type":"cells","rows":[["letter 1","letter 2","letter 3","letter 4"]],"tones":[["good","good","good","good"]],"title":{"en":"The board: 4 cells","hi-Latn":"Board: 4 cells"}}],"readouts":[{"label":"Letters","value":"4","tone":"main"},{"label":"Cells","value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is `len(name)` not the number of letters in a Devanagari name?",
+    "back": "`len` counts code points. Vowel signs, dots and the halant are marks that stay with their letter, and a consonant after a halant joins it too. Count the places where a letter starts, and cut only there."
+  },
+  "related": [
+    "ml-village-names-same-letters",
+    "ml-chat-links-and-smileys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board jo kisi letter ko nahi kaatta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `w`; phir naam ke code points, 4 digit ke hexadecimal numbers mein.",
+      "output_format": "Har case ke liye do lines: poore naam ke dikhne wale letters ki ginti; phir paint karne wale text ke code points, 4 digit ke hexadecimal numbers mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ w ≤ 10000`\n- ek naam mein `1` se `10000` code points hain, aur sab naamon mein kul zyada se zyada `50000`\n- code points jo aate hain: `0020` se `007E`, `0900` se `097F`, aur `200C`",
+      "statement_rules": {
+        "output_when_empty": "Naam mein kam se kam ek code point hamesha hota hai.",
+        "ties": "Jis naam mein theek `w` letters hain wo aa jaata hai aur poora paint hota hai."
+      },
+      "hints": [
+        "Abhi mat gino. Ek code point ke liye kaunsi baatein tay karti hain ki wo naya letter shuru karta hai?",
+        "Tumhe sirf wo code point aur theek usse pehle wala chahiye, aur kuch nahi. Jahan jahan letter shuru hota hai, wo jagah likh lo.",
+        "Jitne starts, utne letters. Naam lamba ho to `w` number ka letter jahan shuru hota hai, cut wahin lagna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek dikhne wale letter ko pattern ki tarah likho aur pattern matcher se naam ko letters ki list mein kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Code points par ek baar chalo, har wo jagah note karo jahan letter shuru hota hai, aur sirf aisi jagah par kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Letters hain `0915 093F`, `0924 093E` aur `092C`. Teen cells mein sab aa jaate hain. Do cells mein ek poora letter paint hota hai, phir full stop `002E`."
+            },
+            {
+              "explanation": "Case 1 mein `0938 094D 0924 0947` ek hi letter hai, kyunki `0924` theek halant ke baad aata hai. Case 2 mein halant aur `0937` ke beech `200C` hai, isliye `0937` naya letter shuru karta hai: 2 letters, aur dono aa jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau code points ka ek naam cells ki row mein. Reader un par chalta hai aur har ek ke neeche likhta hai ki wo kaunse dikhne wale letter ka hissa hai. Neeche board dikhata hai ki 3 ya 4 cells mein kya paint hoga."
+        }
+      ],
+      "revision_card": {
+        "front": "Devanagari naam ke letters ki ginti `len(name)` kyun nahi hai?",
+        "back": "`len` code points ginta hai. Vowel signs, bindu aur halant marks hain jo apne letter ke saath rehte hain, aur halant ke baad ka consonant bhi usi mein judta hai. Wo jagah gino jahan letter shuru hota hai, aur wahin kaato."
+      }
+    }
+  }
+}
