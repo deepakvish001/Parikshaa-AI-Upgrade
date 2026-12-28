@@ -7,7 +7,9 @@ import { type MatchOptions, parse } from "./match.js";
 import { deviation, numberOf, percentiles, Sum } from "./numbers.js";
 import { parseAddFields, parseProjection, type Project } from "./project.js";
 import { compare, type Doc, isDecimal, isDoc, isNumber, keyOf, ObjectId, own, put, same, show, typeName, type Val } from "./values.js";
+import { densify, fill } from "./fill.js";
 import { windowFields } from "./window.js";
+import { type Places, readMerge, readOut } from "./write-out.js";
 
 // The aggregation pipeline: each stage is read once and turns a list of documents into the next.
 
@@ -17,8 +19,8 @@ export interface Context {
   collated: Collated | undefined;
   /** The documents of another collection of the same database. */
   read: (collection: string) => Doc[];
-  /** Writes what `$out` and `$merge` say. */
-  write: (stage: "$out" | "$merge", spec: Val, docs: Doc[], ctx: Context) => void;
+  /** Where `$out` and `$merge` write. */
+  places: Places;
   /** The variables around this pipeline: `let` of a `$lookup`, or of the command. */
   vars: Env["vars"];
 }
@@ -55,6 +57,14 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
     if (name === "$documents" && i > 0) throw bad(40602, "$documents is only valid as the first stage in a pipeline");
     return make(s[name], ctx, name);
   });
+  // A limit or a skip goes before the stages that only change each document: what is cut off is never looked at.
+  const names = stages.map((s: Doc) => Object.keys(s)[0]!);
+  for (let i = 1; i < all.length; i++) {
+    for (let k = i; k > 0 && (names[k] === "$limit" || names[k] === "$skip") && ONE_TO_ONE.has(names[k - 1]!); k--) {
+      [all[k - 1], all[k]] = [all[k]!, all[k - 1]!];
+      [names[k - 1], names[k]] = [names[k]!, names[k - 1]!];
+    }
+  }
   return (docs, vars) => {
     let now = docs;
     for (const s of all) now = s(now, vars);
@@ -62,11 +72,20 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
   };
 }
 
+const ONE_TO_ONE = new Set(["$project", "$addFields", "$set", "$unset", "$replaceRoot", "$replaceWith"]);
 const NOT_HERE: Record<string, string> = {
   $geoNear: "location queries ($geoNear)", $search: "Atlas Search ($search)", $searchMeta: "Atlas Search ($searchMeta)", $vectorSearch: "vector search ($vectorSearch)",
   $changeStream: "change streams (watch)", $collStats: "$collStats", $indexStats: "$indexStats", $currentOp: "$currentOp", $listSessions: "$listSessions",
   $planCacheStats: "$planCacheStats", $rankFusion: "$rankFusion", $scoreFusion: "$scoreFusion", $score: "$score",
 };
+
+/** Refuses a list with a stage that is none. */
+export function checkStages(list: Val[]): void {
+  for (const s of list) {
+    const name = isDoc(s) ? Object.keys(s)[0] : undefined;
+    if (name !== undefined && !Object.hasOwn(STAGES, name) && !NOT_HERE[name]) throw bad(40324, `Unrecognized pipeline stage name: '${name}'`);
+  }
+}
 
 type Make = (spec: Val, ctx: Context, name: string) => Stage;
 const each = (f: (d: Doc, e: Env) => Val): Stage => (docs, vars) => docs.map((d) => f(d, env(d, vars)));
@@ -233,7 +252,7 @@ const STAGES: Record<string, Make> = {
     return each((d, e) => {
       const v = f(e);
       if (!isDoc(v)) {
-        throw bad(40228, `'${name === "$replaceRoot" ? "newRoot' expression " : "replacement document' "} must evaluate to an object, but resulting value was: ${show(v)}. Type of resulting value: '${typeName(v)}'. Input document: ${show(d)}`);
+        throw bad(40228, `'${name === "$replaceRoot" ? "newRoot' expression " : "replacement document' "} must evaluate to an object, but resulting value was: ${show(v)}. Type of resulting value: '${typeName(v)}'. Input document: ${used(of, d)}`);
       }
       return v;
     });
@@ -385,21 +404,23 @@ const STAGES: Record<string, Make> = {
   $setWindowFields(spec, ctx) {
     return windowFields(spec, ctx);
   },
-  $densify() {
-    throw notHere("$densify");
+  $densify(spec, ctx) {
+    return densify(spec, ctx);
   },
-  $fill() {
-    throw notHere("$fill");
+  $fill(spec, ctx) {
+    return fill(spec, ctx);
   },
   $out(spec, ctx) {
-    return (docs) => {
-      ctx.write("$out", spec, docs, ctx);
+    const write = readOut(spec, ctx.db);
+    return (docs, vars) => {
+      write(docs, ctx.places, vars);
       return [];
     };
   },
   $merge(spec, ctx) {
-    return (docs) => {
-      ctx.write("$merge", spec, docs, ctx);
+    const write = readMerge(spec, ctx);
+    return (docs, vars) => {
+      write(docs, ctx.places, vars);
       return [];
     };
   },
@@ -408,6 +429,18 @@ STAGES["$set"] = STAGES["$addFields"]!;
 STAGES["$replaceWith"] = STAGES["$replaceRoot"]!;
 
 const typeClass = (v: Val): string => (isNumber(v) ? "number" : typeName(v));
+
+/** The part of a document that an expression reads, as the server shows it in an error. */
+function used(e: Val, d: Doc): string {
+  const names = new Set<string>();
+  const visit = (x: Val): void => {
+    if (typeof x === "string" && /^\$[^$]/.test(x)) names.add(x.slice(1).split(".")[0]!);
+    else if (Array.isArray(x)) x.forEach(visit);
+    else if (isDoc(x)) Object.values(x).forEach(visit);
+  };
+  visit(e);
+  return `{${Object.keys(d).filter((k) => names.has(k)).map((k) => `${k}: ${show(d[k])}`).join(", ")}}`;
+}
 
 export function setAt(d: Doc, path: string[], v: Val, i = 0): Doc {
   const out: Doc = { ...d };

@@ -3,9 +3,9 @@
 The learner writes Node: an HTTP server (plain `node:http` or Express) or a program that runs in the terminal. It is a **web problem** whose setup says what it runs. The item, folder, words, hints,
 editorials, wrong solutions and translations are as in [WEB-PROBLEM.md](WEB-PROBLEM.md); this page says only what differs. **From 28 Dec 2026 this form only grows: nothing here changes its meaning.**
 
-Two whole items, always valid, show every step but `db`:
-[web-milk-ledger-bill](../../content/launch/W6/web-node-programs/problems/web-milk-ledger-bill) (a program: `run`, `output`, `exit`, `file`) and
-[web-lost-and-found-desk](../../content/launch/W7/web-express-first-api/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
+Two whole items, always valid, show every step but `db` (for which see "With a database"):
+[web-milk-ledger-bill](../../content/launch/W6/web-node-command-line/problems/web-milk-ledger-bill) (a program: `run`, `output`, `exit`, `file`) and
+[web-lost-and-found-desk](../../content/launch/W7/web-express-interview-rounds/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
 
 ## Setup
 
@@ -29,7 +29,7 @@ Two whole items, always valid, show every step but `db`:
 | `start` | The whole command: `node`, Node's own options if any (`--name` or `--name=value`), then the entry, then fixed words if any |
 | `packages` | What may be imported beside Node itself, `[]` for nothing: `express` 5.3.0, `zod` 4.6.7, `jsonwebtoken` 9.0.3, `cookie-parser` 1.4.7, `mongodb` 8.0.0. Name them in the statement: any other import is an error that says so. No `npm install` |
 | `env` | Optional. Names in capitals. `PORT`, `MONGO_URL`, `PATH`, `HOME`, `TZ` (UTC) are the judge's. `NODE_ENV` is not set unless you set it |
-| `seed` | Optional: with it the problem has a MongoDB database, its address in `process.env.MONGO_URL`, holding these documents when a check starts. Extended JSON, by collection. Needs `mongodb` in `packages` |
+| `seed` | Optional: with it the problem has a MongoDB database, its address in `process.env.MONGO_URL`, holding these documents when a check starts. Extended JSON, by collection. Needs `mongodb` in `packages`. See "With a database" |
 | `files` | `.js .json .txt .html .css .svg`, at most one folder deep, the limits of a web problem. **No TypeScript yet.** `import` and `require` both work; no `package.json` is needed |
 
 **A server listens on `process.env.PORT`**: write that line in the starter and say it in the statement. It has 10 seconds to begin. A request has 5 seconds, a program 10.
@@ -69,11 +69,11 @@ The project's folder is the current folder, and the program may write there. The
 | `{"expect": "status", "is": 201}` | or `"oneOf": [400, 422]`, or `"not": 500` |
 | `{"expect": "header", "name": "location", "is": "/orders/{{id}}"}` | or `has`, `lacks` (any case), `"absent": true` |
 | `{"expect": "json", "at": "$.items[0].name", "is": "chai"}` | See below. `at` is the whole body unless given |
-| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has` |
+| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has`. For `is`, `\r\n` counts as `\n`, and spaces at line ends and empty lines at the end never count |
 | `{"expect": "log", "lacks": "4417"}` | All the program has written since the check began, `console.log` and errors: `has`, `lacks`, `times`. Waits up to a second for it |
 | `{"expect": "running"}` | The server has not stopped |
 | `{"expect": "file", …}` | As for a program, below |
-| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed. **Waits for the database of session 3B: the form is this, but it cannot be run yet** |
+| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed; a saved one is asked as `"find": {"_id": {"$oid": "{{id}}"}}` |
 | `{"expect": "source", "file": "server.js", "lacks": "eval("}` | A file's own text without comments; only for a rule no request can show |
 
 They speak of the last request. **After a `together`** each holds for **every** answer; `"of": 0` picks one by its place; and `{"expect": "status", "is": 201, "times": 1}` says how many of them got it.
@@ -100,6 +100,16 @@ They speak of the last request. **After a `together`** each holds for **every** 
 | `{"expect": "file", "path": "bill.json", "at": "$.days", "is": 3}` | A file as it is now. With `at` it is read as JSON and all of the `json` table holds; without, `is`, `has`, `lacks`, `times`. Or `"absent": true` |
 
 Any step may have `"say": {"en": "…", "hg": "…"}`, shown when it fails in place of the made sentence ("POST /items status: expected 201, got 200"). The learner also sees each request with its answer and their own log.
+
+## With a database
+
+The database is ours ([mongo-lite](../../packages/mongo-lite/README.md)), and the official driver talks to it as to any server. A `seed` is what makes a problem have one.
+
+- The program connects with `new MongoClient(process.env.MONGO_URL)` and uses `client.db()`, **without a name**: the address holds it. Give that line in the starter.
+- A collection of the seed is a list of documents, or `{"docs": […], "indexes": [{"key": {"no": 1}, "unique": true}], "validator": {…}}`.
+- `_id` and dates as extended JSON: `{"$oid": "65a000000000000000000001"}`, `{"$date": "2026-01-02T00:00:00Z"}`, in the seed, in `find` and in `has` alike.
+- A `restart` keeps what is in it; the next check starts from the seed again. A hidden check brings other documents with its own `seed`.
+- What it does not have it refuses in words, never with a wrong answer. Tell the session of mongo-lite if a reference meets one.
 
 ## Good checks
 

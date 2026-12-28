@@ -1,0 +1,42 @@
+# The Next.js judges, on a machine of their own (docs/learn/WEB-STUDIO.md, "Next.js": which one, and why). Nothing else starts them: no script, no
+# deploy and no profile of docker-compose.yml. Three for a machine with 4 processors, each pinned to one: gVisor wastes a third of its time when one
+# sandbox spans four. Needs gVisor on the host, as the code runner does.
+#
+#   NEXT_RUNNER_TOKEN=… NEXT_JUDGE_ADDRESS=10.0.0.5 docker compose -f docker-compose.nextjudge.yml up -d --build
+#
+# NEXT_JUDGE_ADDRESS is this machine's PRIVATE address, or one behind HTTPS: the token and the submissions pass there in the clear.
+# Then, for the API: NEXT_RUNNER_URLS=http://10.0.0.5:4201,http://10.0.0.5:4202,http://10.0.0.5:4203 and the same NEXT_RUNNER_TOKEN.
+name: parikshaa-next
+
+x-judge: &judge
+  image: parikshaa-nextjudge
+  build:
+    context: .
+    dockerfile: Dockerfile.nextjudge
+  runtime: runsc
+  restart: unless-stopped
+  # gVisor's own capability, never the host's: see the runner's notes in docker-compose.yml.
+  cap_add: [SYS_ADMIN]
+  environment:
+    RUNNER_TOKEN: ${NEXT_RUNNER_TOKEN:?set NEXT_RUNNER_TOKEN (32+ characters, not the code runner's)}
+  read_only: true
+  tmpfs:
+    - /tmp:size=512m,mode=1777,exec
+  # A submission is stopped at 1.1 GB, its disk of 200 MB and its browser beside it.
+  mem_limit: 2g
+  pids_limit: 512
+  cpus: 1
+
+services:
+  judge-1:
+    <<: *judge
+    cpuset: "1"
+    ports: ["${NEXT_JUDGE_ADDRESS:-127.0.0.1}:4201:4000"]
+  judge-2:
+    <<: *judge
+    cpuset: "2"
+    ports: ["${NEXT_JUDGE_ADDRESS:-127.0.0.1}:4202:4000"]
+  judge-3:
+    <<: *judge
+    cpuset: "3"
+    ports: ["${NEXT_JUDGE_ADDRESS:-127.0.0.1}:4203:4000"]

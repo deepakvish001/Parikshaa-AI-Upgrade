@@ -230,6 +230,8 @@ export interface WebItem extends Common {
     readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[];
     /** A server side (docs/content/SERVER-PROBLEM.md): with `runs`, `start` and `packages` are there too. */
     readonly runs?: WebRuns;
+    /** Of a Next.js site alone. */
+    readonly cache_components?: boolean;
     readonly start?: string;
     readonly packages?: readonly ServerPackage[];
     readonly env?: Readonly<Record<string, string>>;
