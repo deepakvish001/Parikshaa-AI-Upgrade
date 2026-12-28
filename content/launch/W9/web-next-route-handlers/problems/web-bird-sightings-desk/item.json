@@ -1,0 +1,519 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bird-sightings-desk",
+  "version": 1,
+  "title": "Birds seen on the way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "typescript"
+    ],
+    "patterns": [
+      "post-handler",
+      "unknown-body",
+      "broken-json"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/sightings/route.ts",
+    "allow_new": true,
+    "files": [
+      {
+        "path": "app/api/sightings/route.ts",
+        "content": {
+          "$file": "start/app/api/sightings/route.ts"
+        }
+      },
+      {
+        "path": "lib/sightings.ts",
+        "content": {
+          "$file": "start/lib/sightings.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/sightings/page.tsx",
+        "content": {
+          "$file": "start/app/sightings/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/sightings/route.ts",
+      "content": {
+        "$file": "reference/app/api/sightings/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trusts-the-type",
+      "why": "Says that the body is a sighting and tests only for empty fields; a count sent as text goes into the list.",
+      "files": [
+        {
+          "path": "app/api/sightings/route.ts",
+          "content": {
+            "$file": "wrong/trusts-the-type/app/api/sightings/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-all-that-came",
+      "why": "Checks the two fields, then stores the whole body, so a sender can choose the id.",
+      "files": [
+        {
+          "path": "app/api/sightings/route.ts",
+          "content": {
+            "$file": "wrong/keeps-all-that-came/app/api/sightings/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-json",
+      "why": "Reads the body without a catch, so half a JSON text is answered with a 500.",
+      "files": [
+        {
+          "path": "app/api/sightings/route.ts",
+          "content": {
+            "$file": "wrong/broken-json/app/api/sightings/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-error-only",
+      "why": "Stops at the first wrong field, so the walker mends one thing and is refused again for the next.",
+      "files": [
+        {
+          "path": "app/api/sightings/route.ts",
+          "content": {
+            "$file": "wrong/first-error-only/app/api/sightings/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beside-the-page",
+      "why": "Puts the handler into the folder of the page; one address cannot have both, and the project does not build.",
+      "files": [
+        {
+          "path": "app/sightings/route.ts",
+          "content": {
+            "$file": "wrong/beside-the-page/app/sightings/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "added",
+      "hidden": false,
+      "title": {
+        "en": "A good sighting is added, and the page shows it",
+        "hg": "Sahi sighting jud jaati hai, aur page use dikhata hai"
+      },
+      "fresh": true,
+      "path": "/sightings",
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": " Snow pigeon ",
+            "count": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "bird": "Snow pigeon",
+            "count": 6
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/sightings"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$[2].bird",
+          "is": "Snow pigeon"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li:last-child"
+          },
+          "is": "6 × Snow pigeon"
+        }
+      ]
+    },
+    {
+      "id": "both-wrong",
+      "hidden": false,
+      "title": {
+        "en": "Two wrong fields, two errors",
+        "hg": "Do galat fields, do errors"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "",
+            "count": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.bird",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "type": "string",
+          "say": {
+            "en": "Both fields are wrong, and the answer names only one.",
+            "hg": "Dono fields galat hain, aur jawab ek ka hi naam leta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "Snow pigeon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.bird",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/sightings"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "not-json",
+      "hidden": false,
+      "title": {
+        "en": "Half a JSON text is a 400",
+        "hg": "Aadha JSON text 400 hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "body": "{\"bird\": \"Snow pig",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A body that is not JSON should be a 400: the sender made the mistake, not the server.",
+            "hg": "Jo body JSON nahi wo 400 honi chahiye: galti bhejne wale ki hai, server ki nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.body",
+          "type": "string"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "wrong-kinds",
+      "hidden": true,
+      "title": {
+        "en": "Values of the wrong kind",
+        "hg": "Galat kism ki values"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "Snow pigeon",
+            "count": "6"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "Snow pigeon",
+            "count": 2.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "Snow pigeon",
+            "count": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": 7,
+            "count": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.bird",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.count",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/api/sightings"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "not-an-object",
+      "hidden": true,
+      "title": {
+        "en": "JSON that is not an object",
+        "hg": "JSON jo object nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "body": "null",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.body",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": "Snow pigeon"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors.body",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "own-id",
+      "hidden": true,
+      "title": {
+        "en": "Nobody chooses their own id",
+        "hg": "Koi apni id khud nahi chunta"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sightings",
+          "json": {
+            "bird": "Snow pigeon",
+            "count": 1,
+            "id": 1,
+            "rare": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "bird": "Snow pigeon",
+            "count": 1
+          },
+          "say": {
+            "en": "Only bird and count are taken from the sender. The id is given by the list.",
+            "hg": "Bhejne wale se sirf bird aur count liye jaate hain. Id list deti hai."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The word `as` is a promise that you make to TypeScript. Nobody has checked the body; the sender may write anything.",
+    "Call the body `unknown`. TypeScript then lets you touch it only after you have asked `typeof`, and that is the check you need.",
+    "`request.json()` throws for half a text, and gives `null` for the text `null`. Turn the first into the second, and one test catches both."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-beds-at-the-hut",
+    "web-pass-waiting-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raaste me dikhe pakshi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`as` shabd TypeScript se kiya hua ek vaada hai. Body ko kisi ne jaancha nahi; bhejne wala kuch bhi likh sakta hai.",
+        "Body ko `unknown` kaho. Tab TypeScript use tabhi chhoone deta hai jab tumne `typeof` pooch liya ho, aur yahi jaanch chahiye.",
+        "`request.json()` aadhe text par throw karta hai, aur text `null` ke liye `null` deta hai. Pehle ko doosra bana do, to ek hi test dono ko pakad leta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
