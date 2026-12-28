@@ -7,7 +7,7 @@ Training makes $T$ steps. Step $t = 1, 2, \ldots, T$ looks at a small batch of $
 1. With the weights as they are now, find the rows of the batch that are **too close**: their margin $y_i\,(w \cdot x_i)$ is below $1 - 10^{-9}$. (A margin that is 1 up to rounding is not too close.)
 2. Shrink the weights and add the push of those rows. The step size is $\eta_t = \frac{1}{\lambda t}$:
 
-$$w \leftarrow (1 - \eta_t \lambda)\,w + \frac{\eta_t}{k} \sum_{\text{too close}} y_i\,x_i$$
+$$w_{\text{new}} = (1 - \eta_t \lambda)\,w + \frac{\eta_t}{k} \sum_{\text{too close}} y_i\,x_i$$
 
 3. The best weights are never longer than $\frac{1}{\sqrt{\lambda}}$. So if $\|w\|$ is larger than that, multiply $w$ by one number that makes its length exactly $\frac{1}{\sqrt{\lambda}}$.
 

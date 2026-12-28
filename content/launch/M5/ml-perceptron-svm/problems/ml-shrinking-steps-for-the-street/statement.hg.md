@@ -7,7 +7,7 @@ Training $T$ steps karti hai. Step $t = 1, 2, \ldots, T$ sirf $k$ rows ka ek chh
 1. Abhi ke weights se batch ki wo rows dhoondho jo **bahut paas** hain: unka margin $y_i\,(w \cdot x_i)$, $1 - 10^{-9}$ se kam hai. (Jo margin rounding tak 1 hai, wo bahut paas nahi hai.)
 2. Weights ko sikodo aur un rows ka dhakka jodo. Step size $\eta_t = \frac{1}{\lambda t}$ hai:
 
-$$w \leftarrow (1 - \eta_t \lambda)\,w + \frac{\eta_t}{k} \sum_{\text{too close}} y_i\,x_i$$
+$$w_{\text{new}} = (1 - \eta_t \lambda)\,w + \frac{\eta_t}{k} \sum_{\text{too close}} y_i\,x_i$$
 
 3. Sabse achhe weights kabhi $\frac{1}{\sqrt{\lambda}}$ se lambe nahi hote. Isliye agar $\|w\|$ isse bada ho, to $w$ ko ek aise number se guna karo ki uski length theek $\frac{1}{\sqrt{\lambda}}$ ho jaaye.
 

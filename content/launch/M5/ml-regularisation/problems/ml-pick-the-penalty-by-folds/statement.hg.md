@@ -2,7 +2,7 @@ Ek hostel warden mahine ka bijli bill kuch clues se guess karta hai, jaise bhare
 
 Har mahina `K` **folds** mein se ek mein hai. Penalty $\lambda$ aur fold $k$ ke liye fold $k$ ke **bahar** ke saare mahinon se seekho: wo base $b$ aur weights $w$ nikalo jo ise sabse chhota karen (base par penalty nahi lagti):
 
-$$\sum_{i \notin k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
+$$\sum_{i \text{ not in } k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
 
 Phir $E_k$ is model ki fold $k$ **ke** mahinon par mean squared galti hai. Is tarah ek penalty ke `K` numbers milte hain. Unka seedha mean $M(\lambda)$ hai, aur unka **standard error** ye hai:
 

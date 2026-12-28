@@ -2,7 +2,7 @@ A hostel warden guesses the electricity bill of a month from a few clues, such a
 
 Every month belongs to one of `K` **folds**. For a penalty $\lambda$ and a fold $k$, learn from all months **outside** fold $k$: find the base $b$ and the weights $w$ that make this the smallest (the base pays no penalty):
 
-$$\sum_{i \notin k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
+$$\sum_{i \text{ not in } k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
 
 Then $E_k$ is the mean squared miss of this model on the months **of** fold $k$. This gives `K` numbers for the penalty. Their plain mean is $M(\lambda)$, and their **standard error** is
 

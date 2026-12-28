@@ -2,7 +2,7 @@ Ek bakery ek chhota model train karti hai jo guess karta hai ki kitne cake biken
 
 **Training.** Saare weights 0 se shuru karo. Ek step $w$ ko error ki slope ke ulta le jaata hai, step size $s$ = `step` ke saath:
 
-$$w \leftarrow w - \frac{s}{n} X^\top (Xw - y)$$
+$$w_{\text{new}} = w - \frac{s}{n} X^\top (Xw - y)$$
 
 Yahan koi penalty nahi hai. Training `steps` steps ke baad ruk jaati hai, aur `steps` 1,000,000,000 tak ho sakta hai.
 

@@ -1,6 +1,6 @@
 **Find the bug.** A fruit seller learns to tell sweet mangoes (`1`) from sour ones (`-1`) by a few whole numbers of each mango. A rule has weights $w$ and a bias $b$, all 0 at the start. The mangoes are shown in the order of the rows, and the whole list is shown `passes` times. For each shown mango:
 
-- if $y\,(w \cdot x + b) \le 0$ the guess is a mistake, and then $w \leftarrow w + y\,x$ and $b \leftarrow b + y$;
+- if $y\,(w \cdot x + b) \le 0$ the guess is a mistake, and then $w_{\text{new}} = w + y\,x$ and $b_{\text{new}} = b + y$;
 - otherwise $w$ and $b$ stay as they are.
 
 The last weights depend too much on the last few mangoes. So the seller wants the **average rule**. Let $T = n \cdot \text{passes}$ be the number of times a mango is shown, and let $w_s$ and $b_s$ be the weights and the bias just after mango number $s$ was shown and handled. Then

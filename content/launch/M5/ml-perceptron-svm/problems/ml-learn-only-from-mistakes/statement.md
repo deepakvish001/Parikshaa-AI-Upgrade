@@ -8,7 +8,7 @@ A positive score guesses `1` and a negative score guesses `-1`. The guess is rig
 
 The seeds are shown one by one, from the first row to the last. After a right guess nothing changes. After a mistake the rule changes at once, before the next seed is shown:
 
-$$w \leftarrow w + y\,x, \qquad b \leftarrow b + y$$
+$$w_{\text{new}} = w + y\,x, \qquad b_{\text{new}} = b + y$$
 
 One walk over all rows is a pass. Training ends after the first pass with no mistake, or after `passes` passes, whichever comes first.
 

@@ -8,7 +8,7 @@ Positive score ka andaza `1` hai aur negative score ka `-1`. Andaza tabhi sahi h
 
 Beej ek ek karke dikhaye jaate hain, pehli row se aakhri tak. Sahi andaze ke baad kuch nahi badalta. Galti ke baad rule turant badalta hai, agla beej dikhane se pehle:
 
-$$w \leftarrow w + y\,x, \qquad b \leftarrow b + y$$
+$$w_{\text{new}} = w + y\,x, \qquad b_{\text{new}} = b + y$$
 
 Saari rows par ek baar chalna ek pass hai. Training pehle aise pass ke baad rukti hai jisme koi galti na ho, ya `passes` passes ke baad, jo bhi pehle aaye.
 

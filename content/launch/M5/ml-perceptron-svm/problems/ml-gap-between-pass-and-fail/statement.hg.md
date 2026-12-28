@@ -2,7 +2,7 @@ Ek tutor exam mein pass (`1`) aur fail (`-1`) students ke beech ek border kheenc
 
 Student $i$ ki **signed distance** batati hai ki wo border se kitna door hai:
 
-$$m_i = \frac{y_i\,(w \cdot x_i + b)}{\|w\|}, \qquad \|w\| = \sqrt{\textstyle\sum_j w_j^2}$$
+$$m_i = \frac{y_i\,(w \cdot x_i + b)}{\|w\|}, \qquad \|w\| = \sqrt{\sum_j w_j^2}$$
 
 Ye sahi side par positive hai aur galat side par negative. Border ka **gap** saare students mein sabse chhota $m_i$ hai, isliye koi galat side par ho to gap negative hota hai.
 

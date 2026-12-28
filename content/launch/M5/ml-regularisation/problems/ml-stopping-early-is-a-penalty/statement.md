@@ -2,7 +2,7 @@ A bakery trains a small model that guesses how many cakes will sell. The longer 
 
 **Training.** Start with all weights 0. One step moves $w$ against the slope of the error, with the step size $s$ = `step`:
 
-$$w \leftarrow w - \frac{s}{n} X^\top (Xw - y)$$
+$$w_{\text{new}} = w - \frac{s}{n} X^\top (Xw - y)$$
 
 There is no penalty here. The training stops after `steps` steps, and `steps` can be as large as 1,000,000,000.
 

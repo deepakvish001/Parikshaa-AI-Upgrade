@@ -1,6 +1,6 @@
 **Bug dhoondho.** Ek phal wala har aam ke kuch whole numbers dekh kar meethe aam (`1`) ko khatte aam (`-1`) se alag karna seekh raha hai. Rule mein weights $w$ aur ek bias $b$ hain, shuru mein sab 0. Aam rows ke kram mein dikhaye jaate hain, aur poori list `passes` baar dikhayi jaati hai. Har dikhaye gaye aam ke liye:
 
-- agar $y\,(w \cdot x + b) \le 0$ ho to andaza galti hai, aur tab $w \leftarrow w + y\,x$ aur $b \leftarrow b + y$;
+- agar $y\,(w \cdot x + b) \le 0$ ho to andaza galti hai, aur tab $w_{\text{new}} = w + y\,x$ aur $b_{\text{new}} = b + y$;
 - warna $w$ aur $b$ waise hi rehte hain.
 
 Aakhri weights aakhri kuch aamon par bahut zyada tike hote hain. Isliye phal wale ko **average rule** chahiye. Maano $T = n \cdot \text{passes}$ ye ginti hai ki aam kul kitni baar dikhaye gaye, aur $w_s$ aur $b_s$ wo weights aur bias hain jo aam number $s$ ko dikhane aur nibtane ke theek baad the. Tab

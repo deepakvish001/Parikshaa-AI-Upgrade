@@ -2,7 +2,7 @@ A tutor draws a border between students who passed an exam (`1`) and students wh
 
 The **signed distance** of student $i$ says how far the student is from the border:
 
-$$m_i = \frac{y_i\,(w \cdot x_i + b)}{\|w\|}, \qquad \|w\| = \sqrt{\textstyle\sum_j w_j^2}$$
+$$m_i = \frac{y_i\,(w \cdot x_i + b)}{\|w\|}, \qquad \|w\| = \sqrt{\sum_j w_j^2}$$
 
 It is positive on the correct side and negative on the wrong side. The **gap** of the border is the smallest $m_i$ of all students, so it is negative when somebody is on the wrong side.
 
