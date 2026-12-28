@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-balls-until-the-wicket",
+  "version": 1,
+  "title": "Waiting for the first wicket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "geometric-distribution",
+      "quantiles"
+    ],
+    "patterns": [
+      "survival-probability",
+      "solve-with-logs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the geometric distribution, its tail and its quantile.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Distributions",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `p`, `m` and `r`; then the `m` whole numbers of `k`; then the `r` numbers of `q`.",
+  "output_format": "For every case first a line with the mean; then `m` lines, one for each `k`, with $P(K = k)$ and $P(K > k)$; then one line with the `r` fewest numbers of balls. All but the last line have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0.00001 ≤ p ≤ 1, at most 5 decimals`\n- `1 ≤ m, r ≤ 1000, and the sums of m and of r over all cases ≤ 10000 each`\n- `1 ≤ k ≤ 1000000`\n- `0.0001 ≤ q ≤ 0.999, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.00001"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.0001 to 0.999"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one k and one q.",
+    "ties": "When n balls reach the chance q exactly, or miss it by at most 10^-12, n is enough.",
+    "floating": "Numbers with decimals are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-ball-too-many-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the small slack, so when n balls reach q exactly a rounding error in the logs pushes the answer to n + 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sure-wicket-needs-no-ball.py"
+      },
+      "expect": "WA",
+      "why": "Lets p = 1 go through the logs; the division gives 0 and nobody checks that at least one ball is needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-k-empty-balls-first.py"
+      },
+      "expect": "WA",
+      "why": "Lets k balls go without a wicket before the wicket on ball k, instead of k - 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n0.2 2 2\n1 3\n0.5 0.9\n",
+          "expected": "5.000000\n0.200000 0.800000\n0.128000 0.512000\n4 11\n",
+          "explanation": "On ball 3: 0.8 x 0.8 x 0.2 = 0.128; none in three balls: 0.512. After 3 balls the chance of a wicket is 0.488, after 4 it is 0.5904, so 0.5 needs 4 balls."
+        },
+        {
+          "input": "1\n0.5 1 2\n2\n0.75 0.76\n",
+          "expected": "2.000000\n0.250000 0.250000\n2 3\n",
+          "explanation": "Two balls reach 0.75 exactly, which is enough for the first question. For 0.76 a third ball is needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.4 1 1\n1\n0.3\n",
+          "note": "one question of each kind"
+        },
+        {
+          "input": "1\n0.9 1 1\n2\n0.0001\n",
+          "note": "a very easy chance: one ball is enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.00001 3 3\n1 100000 1000000\n0.999 0.5 0.0001\n",
+          "note": "the smallest p, far balls, the longest wait"
+        },
+        {
+          "input": "1\n0.99999 3 2\n1 2 1000000\n0.999 0.0001\n",
+          "note": "the largest p below 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 3\n1 2 1000000\n0.0001 0.5 0.999\n",
+          "note": "every ball takes a wicket"
+        },
+        {
+          "input": "3\n0.1 1 3\n1\n0.1 0.19 0.271\n0.3 1 3\n2\n0.3 0.51 0.657\n0.6 1 2\n3\n0.6 0.936\n",
+          "note": "n balls reach the chance exactly"
+        },
+        {
+          "input": "1\n0.3 1 4\n3\n0.5099 0.51 0.5101 0.6571\n",
+          "note": "just below and just above an exact chance"
+        },
+        {
+          "input": "1\n0.05 1 6\n20\n0.05 0.0975 0.9 0.99 0.999 0.5\n",
+          "note": "one k and many q"
+        },
+        {
+          "input": "1\n0.25 6 1\n4 1 4 9 2 1\n0.7\n",
+          "note": "many k and one q, not in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          20,
+          6,
+          "sure"
+        ],
+        [
+          14,
+          30,
+          6,
+          "big"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          166,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          166,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          150,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must happen on each of the first k balls for \"no wicket yet\"? The balls do not affect each other, so their chances multiply.",
+    "For a wicket exactly on ball k, only k - 1 balls go without one first. For the fewest balls, turn the question round: when is the chance of still having no wicket small enough?",
+    "You need (1 - p)^n to be at most 1 - q plus the small slack. Take logs of both sides and divide (the log of 1 - p is negative, so the sign turns), round up, and never go below 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k + n)",
+      "space": "O(1)",
+      "summary": "For every question walk ball by ball and keep multiplying the chance that no wicket has fallen yet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + r)",
+      "space": "O(m + r)",
+      "summary": "A power of 1 - p gives both chances for all k at once, and the fewest balls come from one division of logs, rounded up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of length 1 stands for all the ways the spell can go. Each ball cuts off the same share of what is left. The pieces fall into the lower plot as the chance that the first wicket comes on that ball. A dashed mark shows when 0.8 of the strip is used up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"choice","label":{"en":"Wicket chance per ball","hi-Latn":"Har ball wicket chance"},"values":["0.15","0.3","0.5"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,1,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,0.15,1]],"tone":"main"},{"type":"segments","pairs":[[0.8,0,0.8,1.2]],"tone":"good","dashed":true},{"type":"rects","boxes":[[0.6,0,1.4,0.15]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.15,1]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.2775,1]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.1275]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1]],"tone":"second"},{"type":"rects","boxes":[[0.2775,0,0.3859,1]],"tone":"main"},{"type":"rects","boxes":[[2.6,0,3.4,0.1084]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1]],"tone":"second"},{"type":"rects","boxes":[[0.3859,0,0.478,1]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.09212]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1]],"tone":"second"},{"type":"rects","boxes":[[0.478,0,0.5563,1]],"tone":"main"},{"type":"rects","boxes":[[4.6,0,5.4,0.0783]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1]],"tone":"second"},{"type":"rects","boxes":[[0.5563,0,0.6229,1]],"tone":"main"},{"type":"rects","boxes":[[5.6,0,6.4,0.06656]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1],[0.5563,0,0.6229,1]],"tone":"second"},{"type":"rects","boxes":[[0.6229,0,0.6794,1]],"tone":"main"},{"type":"rects","boxes":[[6.6,0,7.4,0.05657]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783],[5.6,0,6.4,0.06656]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1],[0.5563,0,0.6229,1],[0.6229,0,0.6794,1]],"tone":"second"},{"type":"rects","boxes":[[0.6794,0,0.7275,1]],"tone":"main"},{"type":"rects","boxes":[[7.6,0,8.4,0.04809]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783],[5.6,0,6.4,0.06656],[6.6,0,7.4,0.05657]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1],[0.5563,0,0.6229,1],[0.6229,0,0.6794,1],[0.6794,0,0.7275,1]],"tone":"second"},{"type":"rects","boxes":[[0.7275,0,0.7684,1]],"tone":"main"},{"type":"rects","boxes":[[8.6,0,9.4,0.04087]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783],[5.6,0,6.4,0.06656],[6.6,0,7.4,0.05657],[7.6,0,8.4,0.04809]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1],[0.5563,0,0.6229,1],[0.6229,0,0.6794,1],[0.6794,0,0.7275,1],[0.7275,0,0.7684,1]],"tone":"second"},{"type":"rects","boxes":[[0.7684,0,0.8031,1]],"tone":"main"},{"type":"rects","boxes":[[9.6,0,10.4,0.03474]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783],[5.6,0,6.4,0.06656],[6.6,0,7.4,0.05657],[7.6,0,8.4,0.04809],[8.6,0,9.4,0.04087]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.15,1],[0.15,0,0.2775,1],[0.2775,0,0.3859,1],[0.3859,0,0.478,1],[0.478,0,0.5563,1],[0.5563,0,0.6229,1],[0.6229,0,0.6794,1],[0.6794,0,0.7275,1],[0.7275,0,0.7684,1],[0.7684,0,0.8031,1]],"tone":"second"},{"type":"rects","boxes":[[0.8031,0,0.8327,1]],"tone":"main"},{"type":"rects","boxes":[[10.6,0,11.4,0.02953]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.15],[1.6,0,2.4,0.1275],[2.6,0,3.4,0.1084],[3.6,0,4.4,0.09212],[4.6,0,5.4,0.0783],[5.6,0,6.4,0.06656],[6.6,0,7.4,0.05657],[7.6,0,8.4,0.04809],[8.6,0,9.4,0.04087],[9.6,0,10.4,0.03474]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.3,1]],"tone":"second"},{"type":"rects","boxes":[[0.3,0,0.51,1]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.21]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1]],"tone":"second"},{"type":"rects","boxes":[[0.51,0,0.657,1]],"tone":"main"},{"type":"rects","boxes":[[2.6,0,3.4,0.147]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1]],"tone":"second"},{"type":"rects","boxes":[[0.657,0,0.7599,1]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.1029]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1]],"tone":"second"},{"type":"rects","boxes":[[0.7599,0,0.8319,1]],"tone":"main"},{"type":"rects","boxes":[[4.6,0,5.4,0.07203]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1]],"tone":"second"},{"type":"rects","boxes":[[0.8319,0,0.8824,1]],"tone":"main"},{"type":"rects","boxes":[[5.6,0,6.4,0.05042]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1],[0.8319,0,0.8824,1]],"tone":"second"},{"type":"rects","boxes":[[0.8824,0,0.9176,1]],"tone":"main"},{"type":"rects","boxes":[[6.6,0,7.4,0.03529]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203],[5.6,0,6.4,0.05042]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1],[0.8319,0,0.8824,1],[0.8824,0,0.9176,1]],"tone":"second"},{"type":"rects","boxes":[[0.9176,0,0.9424,1]],"tone":"main"},{"type":"rects","boxes":[[7.6,0,8.4,0.02471]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203],[5.6,0,6.4,0.05042],[6.6,0,7.4,0.03529]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1],[0.8319,0,0.8824,1],[0.8824,0,0.9176,1],[0.9176,0,0.9424,1]],"tone":"second"},{"type":"rects","boxes":[[0.9424,0,0.9596,1]],"tone":"main"},{"type":"rects","boxes":[[8.6,0,9.4,0.01729]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203],[5.6,0,6.4,0.05042],[6.6,0,7.4,0.03529],[7.6,0,8.4,0.02471]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1],[0.8319,0,0.8824,1],[0.8824,0,0.9176,1],[0.9176,0,0.9424,1],[0.9424,0,0.9596,1]],"tone":"second"},{"type":"rects","boxes":[[0.9596,0,0.9718,1]],"tone":"main"},{"type":"rects","boxes":[[9.6,0,10.4,0.01211]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203],[5.6,0,6.4,0.05042],[6.6,0,7.4,0.03529],[7.6,0,8.4,0.02471],[8.6,0,9.4,0.01729]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.3,1],[0.3,0,0.51,1],[0.51,0,0.657,1],[0.657,0,0.7599,1],[0.7599,0,0.8319,1],[0.8319,0,0.8824,1],[0.8824,0,0.9176,1],[0.9176,0,0.9424,1],[0.9424,0,0.9596,1],[0.9596,0,0.9718,1]],"tone":"second"},{"type":"rects","boxes":[[0.9718,0,0.9802,1]],"tone":"main"},{"type":"rects","boxes":[[10.6,0,11.4,0.008474]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.21],[2.6,0,3.4,0.147],[3.6,0,4.4,0.1029],[4.6,0,5.4,0.07203],[5.6,0,6.4,0.05042],[6.6,0,7.4,0.03529],[7.6,0,8.4,0.02471],[8.6,0,9.4,0.01729],[9.6,0,10.4,0.01211]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"second"},{"type":"rects","boxes":[[0.5,0,0.75,1]],"tone":"main"},{"type":"rects","boxes":[[1.6,0,2.4,0.25]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1]],"tone":"second"},{"type":"rects","boxes":[[0.75,0,0.875,1]],"tone":"main"},{"type":"rects","boxes":[[2.6,0,3.4,0.125]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1]],"tone":"second"},{"type":"rects","boxes":[[0.875,0,0.9375,1]],"tone":"main"},{"type":"rects","boxes":[[3.6,0,4.4,0.0625]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1]],"tone":"second"},{"type":"rects","boxes":[[0.9375,0,0.9688,1]],"tone":"main"},{"type":"rects","boxes":[[4.6,0,5.4,0.03125]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1]],"tone":"second"},{"type":"rects","boxes":[[0.9688,0,0.9844,1]],"tone":"main"},{"type":"rects","boxes":[[5.6,0,6.4,0.01562]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1],[0.9688,0,0.9844,1]],"tone":"second"},{"type":"rects","boxes":[[0.9844,0,0.9922,1]],"tone":"main"},{"type":"rects","boxes":[[6.6,0,7.4,0.007812]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125],[5.6,0,6.4,0.01562]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1],[0.9688,0,0.9844,1],[0.9844,0,0.9922,1]],"tone":"second"},{"type":"rects","boxes":[[0.9922,0,0.9961,1]],"tone":"main"},{"type":"rects","boxes":[[7.6,0,8.4,0.003906]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125],[5.6,0,6.4,0.01562],[6.6,0,7.4,0.007812]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1],[0.9688,0,0.9844,1],[0.9844,0,0.9922,1],[0.9922,0,0.9961,1]],"tone":"second"},{"type":"rects","boxes":[[0.9961,0,0.998,1]],"tone":"main"},{"type":"rects","boxes":[[8.6,0,9.4,0.001953]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125],[5.6,0,6.4,0.01562],[6.6,0,7.4,0.007812],[7.6,0,8.4,0.003906]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1],[0.9688,0,0.9844,1],[0.9844,0,0.9922,1],[0.9922,0,0.9961,1],[0.9961,0,0.998,1]],"tone":"second"},{"type":"rects","boxes":[[0.998,0,0.999,1]],"tone":"main"},{"type":"rects","boxes":[[9.6,0,10.4,0.0009766]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125],[5.6,0,6.4,0.01562],[6.6,0,7.4,0.007812],[7.6,0,8.4,0.003906],[8.6,0,9.4,0.001953]],"tone":"second"},{"type":"rects","boxes":[[0,0,0.5,1],[0.5,0,0.75,1],[0.75,0,0.875,1],[0.875,0,0.9375,1],[0.9375,0,0.9688,1],[0.9688,0,0.9844,1],[0.9844,0,0.9922,1],[0.9922,0,0.9961,1],[0.9961,0,0.998,1],[0.998,0,0.999,1]],"tone":"second"},{"type":"rects","boxes":[[0.999,0,0.9995,1]],"tone":"main"},{"type":"rects","boxes":[[10.6,0,11.4,0.0004883]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,0.5],[1.6,0,2.4,0.25],[2.6,0,3.4,0.125],[3.6,0,4.4,0.0625],[4.6,0,5.4,0.03125],[5.6,0,6.4,0.01562],[6.6,0,7.4,0.007812],[7.6,0,8.4,0.003906],[8.6,0,9.4,0.001953],[9.6,0,10.4,0.0009766]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Ball 1 takes 0.15 of what is left: 0.150. No wicket yet: 0.850.","hi-Latn":"Ball 1 bache hue ka 0.15 leti hai: 0.150. Abhi tak wicket nahi: 0.850."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,1,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[3],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.150","tone":"main"},{"label":"Wicket by now","value":"0.150","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 2 takes 0.15 of what is left: 0.128. No wicket yet: 0.722.","hi-Latn":"Ball 2 bache hue ka 0.15 leti hai: 0.128. Abhi tak wicket nahi: 0.722."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,4,5,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[6,7],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.128","tone":"main"},{"label":"Wicket by now","value":"0.278","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 3 takes 0.15 of what is left: 0.108. No wicket yet: 0.614.","hi-Latn":"Ball 3 bache hue ka 0.15 leti hai: 0.108. Abhi tak wicket nahi: 0.614."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,8,9,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[10,11],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.108","tone":"main"},{"label":"Wicket by now","value":"0.386","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 4 takes 0.15 of what is left: 0.092. No wicket yet: 0.522.","hi-Latn":"Ball 4 bache hue ka 0.15 leti hai: 0.092. Abhi tak wicket nahi: 0.522."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,12,13,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[14,15],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.092","tone":"main"},{"label":"Wicket by now","value":"0.478","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 5 takes 0.15 of what is left: 0.078. No wicket yet: 0.444.","hi-Latn":"Ball 5 bache hue ka 0.15 leti hai: 0.078. Abhi tak wicket nahi: 0.444."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,16,17,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[18,19],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.078","tone":"main"},{"label":"Wicket by now","value":"0.556","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 6 takes 0.15 of what is left: 0.067. No wicket yet: 0.377.","hi-Latn":"Ball 6 bache hue ka 0.15 leti hai: 0.067. Abhi tak wicket nahi: 0.377."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,20,21,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[22,23],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.067","tone":"main"},{"label":"Wicket by now","value":"0.623","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 7 takes 0.15 of what is left: 0.057. No wicket yet: 0.321.","hi-Latn":"Ball 7 bache hue ka 0.15 leti hai: 0.057. Abhi tak wicket nahi: 0.321."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,24,25,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[26,27],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.057","tone":"main"},{"label":"Wicket by now","value":"0.679","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 8 takes 0.15 of what is left: 0.048. No wicket yet: 0.272.","hi-Latn":"Ball 8 bache hue ka 0.15 leti hai: 0.048. Abhi tak wicket nahi: 0.272."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,28,29,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[30,31],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.048","tone":"main"},{"label":"Wicket by now","value":"0.728","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 9 takes 0.15 of what is left: 0.041. No wicket yet: 0.232.","hi-Latn":"Ball 9 bache hue ka 0.15 leti hai: 0.041. Abhi tak wicket nahi: 0.232."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,32,33,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[34,35],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.041","tone":"main"},{"label":"Wicket by now","value":"0.768","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 10 takes 0.15 of what is left: 0.035. No wicket yet: 0.197. The 0.8 mark was reached on ball 10.","hi-Latn":"Ball 10 bache hue ka 0.15 leti hai: 0.035. Abhi tak wicket nahi: 0.197. 0.8 ka nishaan ball 10 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,36,37,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[38,39],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.035","tone":"main"},{"label":"Wicket by now","value":"0.803","tone":"second"},{"label":"Balls for 0.8","value":"10","tone":"good"}]},{"caption":{"en":"Ball 11 takes 0.15 of what is left: 0.030. No wicket yet: 0.167. The 0.8 mark was reached on ball 10.","hi-Latn":"Ball 11 bache hue ka 0.15 leti hai: 0.030. Abhi tak wicket nahi: 0.167. 0.8 ka nishaan ball 10 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,40,41,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[42,43],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.030","tone":"main"},{"label":"Wicket by now","value":"0.833","tone":"second"},{"label":"Balls for 0.8","value":"10","tone":"good"}]}]},{"frames":[{"caption":{"en":"Ball 1 takes 0.30 of what is left: 0.300. No wicket yet: 0.700.","hi-Latn":"Ball 1 bache hue ka 0.30 leti hai: 0.300. Abhi tak wicket nahi: 0.700."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,44,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[45],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.300","tone":"main"},{"label":"Wicket by now","value":"0.300","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 2 takes 0.30 of what is left: 0.210. No wicket yet: 0.490.","hi-Latn":"Ball 2 bache hue ka 0.30 leti hai: 0.210. Abhi tak wicket nahi: 0.490."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,46,47,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[48,49],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.210","tone":"main"},{"label":"Wicket by now","value":"0.510","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 3 takes 0.30 of what is left: 0.147. No wicket yet: 0.343.","hi-Latn":"Ball 3 bache hue ka 0.30 leti hai: 0.147. Abhi tak wicket nahi: 0.343."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,50,51,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[52,53],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.147","tone":"main"},{"label":"Wicket by now","value":"0.657","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 4 takes 0.30 of what is left: 0.103. No wicket yet: 0.240.","hi-Latn":"Ball 4 bache hue ka 0.30 leti hai: 0.103. Abhi tak wicket nahi: 0.240."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,54,55,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[56,57],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.103","tone":"main"},{"label":"Wicket by now","value":"0.760","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 5 takes 0.30 of what is left: 0.072. No wicket yet: 0.168. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 5 bache hue ka 0.30 leti hai: 0.072. Abhi tak wicket nahi: 0.168. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,58,59,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[60,61],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.072","tone":"main"},{"label":"Wicket by now","value":"0.832","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 6 takes 0.30 of what is left: 0.050. No wicket yet: 0.118. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 6 bache hue ka 0.30 leti hai: 0.050. Abhi tak wicket nahi: 0.118. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,62,63,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[64,65],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.050","tone":"main"},{"label":"Wicket by now","value":"0.882","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 7 takes 0.30 of what is left: 0.035. No wicket yet: 0.082. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 7 bache hue ka 0.30 leti hai: 0.035. Abhi tak wicket nahi: 0.082. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,66,67,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[68,69],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.035","tone":"main"},{"label":"Wicket by now","value":"0.918","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 8 takes 0.30 of what is left: 0.025. No wicket yet: 0.058. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 8 bache hue ka 0.30 leti hai: 0.025. Abhi tak wicket nahi: 0.058. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,70,71,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[72,73],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.025","tone":"main"},{"label":"Wicket by now","value":"0.942","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 9 takes 0.30 of what is left: 0.017. No wicket yet: 0.040. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 9 bache hue ka 0.30 leti hai: 0.017. Abhi tak wicket nahi: 0.040. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,74,75,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[76,77],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.017","tone":"main"},{"label":"Wicket by now","value":"0.960","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 10 takes 0.30 of what is left: 0.012. No wicket yet: 0.028. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 10 bache hue ka 0.30 leti hai: 0.012. Abhi tak wicket nahi: 0.028. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,78,79,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[80,81],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.012","tone":"main"},{"label":"Wicket by now","value":"0.972","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]},{"caption":{"en":"Ball 11 takes 0.30 of what is left: 0.008. No wicket yet: 0.020. The 0.8 mark was reached on ball 5.","hi-Latn":"Ball 11 bache hue ka 0.30 leti hai: 0.008. Abhi tak wicket nahi: 0.020. 0.8 ka nishaan ball 5 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,82,83,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[84,85],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.008","tone":"main"},{"label":"Wicket by now","value":"0.980","tone":"second"},{"label":"Balls for 0.8","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Ball 1 takes 0.50 of what is left: 0.500. No wicket yet: 0.500.","hi-Latn":"Ball 1 bache hue ka 0.50 leti hai: 0.500. Abhi tak wicket nahi: 0.500."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,86,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[87],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.500","tone":"main"},{"label":"Wicket by now","value":"0.500","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 2 takes 0.50 of what is left: 0.250. No wicket yet: 0.250.","hi-Latn":"Ball 2 bache hue ka 0.50 leti hai: 0.250. Abhi tak wicket nahi: 0.250."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,88,89,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[90,91],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.250","tone":"main"},{"label":"Wicket by now","value":"0.750","tone":"second"},{"label":"Balls for 0.8","value":"not yet","tone":"good"}]},{"caption":{"en":"Ball 3 takes 0.50 of what is left: 0.125. No wicket yet: 0.125. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 3 bache hue ka 0.50 leti hai: 0.125. Abhi tak wicket nahi: 0.125. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,92,93,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[94,95],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.125","tone":"main"},{"label":"Wicket by now","value":"0.875","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 4 takes 0.50 of what is left: 0.062. No wicket yet: 0.062. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 4 bache hue ka 0.50 leti hai: 0.062. Abhi tak wicket nahi: 0.062. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,96,97,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[98,99],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.062","tone":"main"},{"label":"Wicket by now","value":"0.938","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 5 takes 0.50 of what is left: 0.031. No wicket yet: 0.031. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 5 bache hue ka 0.50 leti hai: 0.031. Abhi tak wicket nahi: 0.031. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,100,101,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[102,103],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.031","tone":"main"},{"label":"Wicket by now","value":"0.969","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 6 takes 0.50 of what is left: 0.016. No wicket yet: 0.016. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 6 bache hue ka 0.50 leti hai: 0.016. Abhi tak wicket nahi: 0.016. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,104,105,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[106,107],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.016","tone":"main"},{"label":"Wicket by now","value":"0.984","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 7 takes 0.50 of what is left: 0.008. No wicket yet: 0.008. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 7 bache hue ka 0.50 leti hai: 0.008. Abhi tak wicket nahi: 0.008. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,108,109,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[110,111],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.008","tone":"main"},{"label":"Wicket by now","value":"0.992","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 8 takes 0.50 of what is left: 0.004. No wicket yet: 0.004. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 8 bache hue ka 0.50 leti hai: 0.004. Abhi tak wicket nahi: 0.004. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,112,113,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[114,115],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.004","tone":"main"},{"label":"Wicket by now","value":"0.996","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 9 takes 0.50 of what is left: 0.002. No wicket yet: 0.002. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 9 bache hue ka 0.50 leti hai: 0.002. Abhi tak wicket nahi: 0.002. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,116,117,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[118,119],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.002","tone":"main"},{"label":"Wicket by now","value":"0.998","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 10 takes 0.50 of what is left: 0.001. No wicket yet: 0.001. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 10 bache hue ka 0.50 leti hai: 0.001. Abhi tak wicket nahi: 0.001. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,120,121,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[122,123],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.001","tone":"main"},{"label":"Wicket by now","value":"0.999","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]},{"caption":{"en":"Ball 11 takes 0.50 of what is left: 0.000. No wicket yet: 0.000. The 0.8 mark was reached on ball 3.","hi-Latn":"Ball 11 bache hue ka 0.50 leti hai: 0.000. Abhi tak wicket nahi: 0.000. 0.8 ka nishaan ball 3 par poora hua."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.2],"marks":[0,124,125,2],"xLabel":"chance used up"},{"type":"plot","x":[0,12],"y":[0,0.55],"marks":[126,127],"xLabel":"ball of the first wicket","yLabel":"chance"}],"readouts":[{"label":"On this ball","value":"0.000","tone":"main"},{"label":"Wicket by now","value":"1.000","tone":"second"},{"label":"Balls for 0.8","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do you know about the number of tries until the first success, each with chance p?",
+    "back": "On try k: (1 - p)^(k - 1) p. Later than k: (1 - p)^k. Mean 1 / p. Tries for chance q: log(1 - q) / log(1 - p), rounded up, at least 1."
+  },
+  "related": [
+    "ml-sixes-in-the-over",
+    "ml-delay-from-a-plain-draw",
+    "ml-rain-mark-three-monsoons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle wicket ka intezaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `p`, `m` aur `r`; phir `k` ke `m` whole numbers; phir `q` ke `r` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein mean; phir `m` lines, har `k` ke liye ek, jisme $P(K = k)$ aur $P(K > k)$; phir ek line mein `r` sabse kam balls ki ginti. Aakhri line chhod kar sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0.00001 ≤ p ≤ 1, at most 5 decimals`\n- `1 ≤ m, r ≤ 1000, and the sums of m and of r over all cases ≤ 10000 each`\n- `1 ≤ k ≤ 1000000`\n- `0.0001 ≤ q ≤ 0.999, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek k aur ek q hamesha hota hai.",
+        "ties": "Agar n balls theek q tak pahunchti hain, ya zyada se zyada 10^-12 kam reh jaati hain, to n kaafi hai.",
+        "floating": "Decimal wale numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "\"Abhi tak wicket nahi\" ke liye pehli k balls mein se har ek par kya hona chahiye? Balls ek doosre par asar nahi daalti, isliye unke chance guna hote hain.",
+        "Theek ball k par wicket ke liye pehle sirf k - 1 balls khaali jaati hain. Sabse kam balls ke liye sawaal ulta karo: abhi tak wicket na milne ka chance kab kaafi chhota hota hai?",
+        "(1 - p)^n ko zyada se zyada 1 - q aur wo chhoti si chhoot hona chahiye. Dono taraf log lo aur divide karo (1 - p ka log negative hai, isliye nishaan palat jaata hai), upar ko round karo, aur 1 se neeche kabhi mat jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye ball by ball chalo aur ab tak wicket na girne ka chance guna karte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "1 - p ki power se har k ke dono chance ek saath milte hain, aur sabse kam balls logs ke ek division ko upar round karne se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ball 3 par: 0.8 x 0.8 x 0.2 = 0.128; teen balls mein ek bhi nahi: 0.512. 3 balls ke baad wicket ka chance 0.488 hai, 4 ke baad 0.5904, isliye 0.5 ke liye 4 balls chahiye."
+            },
+            {
+              "explanation": "Do balls theek 0.75 tak pahunchti hain, jo pehle sawaal ke liye kaafi hai. 0.76 ke liye teesri ball chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Lambai 1 ki ek patti spell ke saare tareeke dikhati hai. Har ball bache hue hisse ka utna hi share kaat leti hai. Neeche ke plot mein wahi tukde us ball par pehle wicket ka chance ban jaate hain. Ek dashed nishaan dikhata hai ki patti ka 0.8 kab poora hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Pehli safalta tak ki koshishon ke baare mein kya pata hai, jab har ek ka chance p ho?",
+        "back": "Koshish k par: (1 - p)^(k - 1) p. k ke baad: (1 - p)^k. Mean 1 / p. Chance q ke liye koshishein: log(1 - q) / log(1 - p), upar round, kam se kam 1."
+      }
+    }
+  }
+}

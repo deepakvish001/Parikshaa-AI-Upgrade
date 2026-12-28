@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sixes-in-the-over",
+  "version": 1,
+  "title": "How many sixes in the session",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "binomial-distribution",
+      "pdf-and-cdf"
+    ],
+    "patterns": [
+      "log-space",
+      "reverse-cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the binomial distribution worked out with logarithms.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Distributions",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `p` and `m`; then the `m` whole numbers of `k`.",
+  "output_format": "For every case `m` lines, one for each count of `k`: the chance of exactly that many and of at least that many, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `0 ≤ p ≤ 1, at most 6 decimals`\n- `1 ≤ m ≤ 1000, and the sum of m over all cases ≤ 20000`\n- `0 ≤ k ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ball and one count.",
+    "no_answer": "A count larger than n gets the chance 0 for both numbers.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-formula-for-any-n.py"
+      },
+      "expect": "RE",
+      "why": "Uses the formula as it stands; for a long session the number of orders does not fit in a float and the program stops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-zero-chance.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of p and of 1 - p even when one of them is 0, and 0 times minus infinity is not a number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-instead-of-at-least.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the asked count itself out of \"at least\"."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 0.25 3\n1 3 5\n",
+          "expected": "0.421875 0.683594\n0.046875 0.050781\n0.000000 0.000000\n",
+          "explanation": "Exactly one six: 4 orders, each 0.25 x 0.75^3, so 108/256. At least one: 1 - 81/256. Five sixes in four balls cannot happen."
+        },
+        {
+          "input": "2\n1 0.5 1\n0\n3 0.1 2\n3 0\n",
+          "expected": "0.500000 1.000000\n0.001000 0.001000\n0.729000 1.000000\n",
+          "explanation": "\"At least 0\" always happens, so it is 1. In the second case three sixes in three balls have the chance 0.1^3, and no six 0.9^3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.3 1\n1\n",
+          "note": "one ball, one count"
+        },
+        {
+          "input": "1\n1 0.3 1\n2\n",
+          "note": "one ball, a count that cannot happen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n50 0.000001 2\n0 1\n50 0.999999 3\n50 49 0\n",
+          "note": "the smallest and the largest chance above 0 and below 1"
+        },
+        {
+          "input": "1\n10 0.5 3\n10 11 10000\n",
+          "note": "counts far above n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 0 3\n0 1 6\n",
+          "note": "a six never happens"
+        },
+        {
+          "input": "1\n6 1 4\n0 5 6 7\n",
+          "note": "every ball is a six"
+        },
+        {
+          "input": "1\n1100 0.5 5\n550 530 500 600 0\n",
+          "note": "the number of orders is too large for a float"
+        },
+        {
+          "input": "1\n900 0.7 4\n630 600 660 640\n",
+          "note": "the power of 1 - p alone would become 0"
+        },
+        {
+          "input": "1\n12 0.4 6\n5 0 5 12 5 1\n",
+          "note": "the same count again and again, counts not in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "coarse"
+        ],
+        [
+          12,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "sure"
+        ],
+        [
+          14,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          60,
+          "rare"
+        ],
+        [
+          16,
+          20,
+          40,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          5000,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5000,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          5000,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a small n the formula works as it stands. For n = 3000 the number of orders is too large for a float and the powers are too small for one, though their product is a normal number.",
+    "Products become sums when you take logarithms. Add up the logs of 1, 2, ..., n once, and the log of every factorial is ready.",
+    "Work out the chance of every j from 0 to n, then add them up from the top end down: that gives \"at least j\" for all j. Treat p = 0 and p = 1 on their own, because the log of 0 is not a number you can use."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Play the balls one at a time and keep the chance of every number of sixes so far; each ball either adds a six or does not."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n)",
+      "summary": "Build the logs of all factorials with one running sum, turn the log of each chance back at the end, and take a running sum from the top for \"at least\"."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show the chance of each number of sixes. With every step one more ball is bowled and the hill of bars moves right and gets flatter. The bars for three sixes or more are marked, and their total grows. The chance of a six can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"choice","label":{"en":"Chance of a six","hi-Latn":"Chhakke ka chance"},"values":["0.1","0.25","0.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"After 1 ball: the likeliest count is 0 (chance 0.900). Three or more sixes: 0.000.","hi-Latn":"1 ball ke baad: sabse sambhav ginti 0 hai (chance 0.900). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.9,0.1,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"1"},{"label":"Mean n x p","value":"0.10","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 2 balls: the likeliest count is 0 (chance 0.810). Three or more sixes: 0.000.","hi-Latn":"2 ball ke baad: sabse sambhav ginti 0 hai (chance 0.810). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.81,0.18,0.01,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"2"},{"label":"Mean n x p","value":"0.20","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 3 balls: the likeliest count is 0 (chance 0.729). Three or more sixes: 0.001.","hi-Latn":"3 ball ke baad: sabse sambhav ginti 0 hai (chance 0.729). Teen ya zyada chhakke: 0.001."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.729,0.243,0.027,0.001,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"3"},{"label":"Mean n x p","value":"0.30","tone":"main"},{"label":"At least 3","value":"0.001","tone":"good"}]},{"caption":{"en":"After 4 balls: the likeliest count is 0 (chance 0.656). Three or more sixes: 0.004.","hi-Latn":"4 ball ke baad: sabse sambhav ginti 0 hai (chance 0.656). Teen ya zyada chhakke: 0.004."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.656,0.292,0.049,0.004,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"4"},{"label":"Mean n x p","value":"0.40","tone":"main"},{"label":"At least 3","value":"0.004","tone":"good"}]},{"caption":{"en":"After 5 balls: the likeliest count is 0 (chance 0.590). Three or more sixes: 0.009.","hi-Latn":"5 ball ke baad: sabse sambhav ginti 0 hai (chance 0.590). Teen ya zyada chhakke: 0.009."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.59,0.328,0.073,0.008,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"5"},{"label":"Mean n x p","value":"0.50","tone":"main"},{"label":"At least 3","value":"0.009","tone":"good"}]},{"caption":{"en":"After 6 balls: the likeliest count is 0 (chance 0.531). Three or more sixes: 0.016.","hi-Latn":"6 ball ke baad: sabse sambhav ginti 0 hai (chance 0.531). Teen ya zyada chhakke: 0.016."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.531,0.354,0.098,0.015,0.001,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"6"},{"label":"Mean n x p","value":"0.60","tone":"main"},{"label":"At least 3","value":"0.016","tone":"good"}]},{"caption":{"en":"After 7 balls: the likeliest count is 0 (chance 0.478). Three or more sixes: 0.026.","hi-Latn":"7 ball ke baad: sabse sambhav ginti 0 hai (chance 0.478). Teen ya zyada chhakke: 0.026."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.478,0.372,0.124,0.023,0.003,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"7"},{"label":"Mean n x p","value":"0.70","tone":"main"},{"label":"At least 3","value":"0.026","tone":"good"}]},{"caption":{"en":"After 8 balls: the likeliest count is 0 (chance 0.430). Three or more sixes: 0.038.","hi-Latn":"8 ball ke baad: sabse sambhav ginti 0 hai (chance 0.430). Teen ya zyada chhakke: 0.038."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.43,0.383,0.149,0.033,0.005,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"8"},{"label":"Mean n x p","value":"0.80","tone":"main"},{"label":"At least 3","value":"0.038","tone":"good"}]},{"caption":{"en":"After 9 balls: the likeliest count is 1 (chance 0.387). Three or more sixes: 0.053.","hi-Latn":"9 ball ke baad: sabse sambhav ginti 1 hai (chance 0.387). Teen ya zyada chhakke: 0.053."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.387,0.387,0.172,0.045,0.007,0.001,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"9"},{"label":"Mean n x p","value":"0.90","tone":"main"},{"label":"At least 3","value":"0.053","tone":"good"}]},{"caption":{"en":"After 10 balls: the likeliest count is 1 (chance 0.387). Three or more sixes: 0.070.","hi-Latn":"10 ball ke baad: sabse sambhav ginti 1 hai (chance 0.387). Teen ya zyada chhakke: 0.070."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.349,0.387,0.194,0.057,0.011,0.001,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"10"},{"label":"Mean n x p","value":"1.00","tone":"main"},{"label":"At least 3","value":"0.070","tone":"good"}]},{"caption":{"en":"After 11 balls: the likeliest count is 1 (chance 0.384). Three or more sixes: 0.090.","hi-Latn":"11 ball ke baad: sabse sambhav ginti 1 hai (chance 0.384). Teen ya zyada chhakke: 0.090."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.314,0.384,0.213,0.071,0.016,0.002,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"11"},{"label":"Mean n x p","value":"1.10","tone":"main"},{"label":"At least 3","value":"0.090","tone":"good"}]},{"caption":{"en":"After 12 balls: the likeliest count is 1 (chance 0.377). Three or more sixes: 0.111.","hi-Latn":"12 ball ke baad: sabse sambhav ginti 1 hai (chance 0.377). Teen ya zyada chhakke: 0.111."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.282,0.377,0.23,0.085,0.021,0.004,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"12"},{"label":"Mean n x p","value":"1.20","tone":"main"},{"label":"At least 3","value":"0.111","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 1 ball: the likeliest count is 0 (chance 0.750). Three or more sixes: 0.000.","hi-Latn":"1 ball ke baad: sabse sambhav ginti 0 hai (chance 0.750). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.75,0.25,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"1"},{"label":"Mean n x p","value":"0.25","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 2 balls: the likeliest count is 0 (chance 0.562). Three or more sixes: 0.000.","hi-Latn":"2 ball ke baad: sabse sambhav ginti 0 hai (chance 0.562). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.562,0.375,0.062,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"2"},{"label":"Mean n x p","value":"0.50","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 3 balls: the likeliest count is 0 (chance 0.422). Three or more sixes: 0.016.","hi-Latn":"3 ball ke baad: sabse sambhav ginti 0 hai (chance 0.422). Teen ya zyada chhakke: 0.016."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.422,0.422,0.141,0.016,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"3"},{"label":"Mean n x p","value":"0.75","tone":"main"},{"label":"At least 3","value":"0.016","tone":"good"}]},{"caption":{"en":"After 4 balls: the likeliest count is 1 (chance 0.422). Three or more sixes: 0.051.","hi-Latn":"4 ball ke baad: sabse sambhav ginti 1 hai (chance 0.422). Teen ya zyada chhakke: 0.051."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.316,0.422,0.211,0.047,0.004,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"4"},{"label":"Mean n x p","value":"1.00","tone":"main"},{"label":"At least 3","value":"0.051","tone":"good"}]},{"caption":{"en":"After 5 balls: the likeliest count is 1 (chance 0.396). Three or more sixes: 0.104.","hi-Latn":"5 ball ke baad: sabse sambhav ginti 1 hai (chance 0.396). Teen ya zyada chhakke: 0.104."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.237,0.396,0.264,0.088,0.015,0.001,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"5"},{"label":"Mean n x p","value":"1.25","tone":"main"},{"label":"At least 3","value":"0.104","tone":"good"}]},{"caption":{"en":"After 6 balls: the likeliest count is 1 (chance 0.356). Three or more sixes: 0.169.","hi-Latn":"6 ball ke baad: sabse sambhav ginti 1 hai (chance 0.356). Teen ya zyada chhakke: 0.169."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.178,0.356,0.297,0.132,0.033,0.004,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"6"},{"label":"Mean n x p","value":"1.50","tone":"main"},{"label":"At least 3","value":"0.169","tone":"good"}]},{"caption":{"en":"After 7 balls: the likeliest count is 1 (chance 0.311). Three or more sixes: 0.244.","hi-Latn":"7 ball ke baad: sabse sambhav ginti 1 hai (chance 0.311). Teen ya zyada chhakke: 0.244."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.133,0.311,0.311,0.173,0.058,0.012,0.001,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"7"},{"label":"Mean n x p","value":"1.75","tone":"main"},{"label":"At least 3","value":"0.244","tone":"good"}]},{"caption":{"en":"After 8 balls: the likeliest count is 2 (chance 0.311). Three or more sixes: 0.321.","hi-Latn":"8 ball ke baad: sabse sambhav ginti 2 hai (chance 0.311). Teen ya zyada chhakke: 0.321."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.1,0.267,0.311,0.208,0.087,0.023,0.004,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"8"},{"label":"Mean n x p","value":"2.00","tone":"main"},{"label":"At least 3","value":"0.321","tone":"good"}]},{"caption":{"en":"After 9 balls: the likeliest count is 2 (chance 0.300). Three or more sixes: 0.399.","hi-Latn":"9 ball ke baad: sabse sambhav ginti 2 hai (chance 0.300). Teen ya zyada chhakke: 0.399."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.075,0.225,0.3,0.234,0.117,0.039,0.009,0.001,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"9"},{"label":"Mean n x p","value":"2.25","tone":"main"},{"label":"At least 3","value":"0.399","tone":"good"}]},{"caption":{"en":"After 10 balls: the likeliest count is 2 (chance 0.282). Three or more sixes: 0.474.","hi-Latn":"10 ball ke baad: sabse sambhav ginti 2 hai (chance 0.282). Teen ya zyada chhakke: 0.474."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.056,0.188,0.282,0.25,0.146,0.058,0.016,0.003,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"10"},{"label":"Mean n x p","value":"2.50","tone":"main"},{"label":"At least 3","value":"0.474","tone":"good"}]},{"caption":{"en":"After 11 balls: the likeliest count is 2 (chance 0.258). Three or more sixes: 0.545.","hi-Latn":"11 ball ke baad: sabse sambhav ginti 2 hai (chance 0.258). Teen ya zyada chhakke: 0.545."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.042,0.155,0.258,0.258,0.172,0.08,0.027,0.006,0.001,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"11"},{"label":"Mean n x p","value":"2.75","tone":"main"},{"label":"At least 3","value":"0.545","tone":"good"}]},{"caption":{"en":"After 12 balls: the likeliest count is 3 (chance 0.258). Three or more sixes: 0.609.","hi-Latn":"12 ball ke baad: sabse sambhav ginti 3 hai (chance 0.258). Teen ya zyada chhakke: 0.609."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.032,0.127,0.232,0.258,0.194,0.103,0.04,0.011,0.002,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"12"},{"label":"Mean n x p","value":"3.00","tone":"main"},{"label":"At least 3","value":"0.609","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 1 ball: the likeliest count is 0 (chance 0.500). Three or more sixes: 0.000.","hi-Latn":"1 ball ke baad: sabse sambhav ginti 0 hai (chance 0.500). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.5,0.5,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"1"},{"label":"Mean n x p","value":"0.50","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 2 balls: the likeliest count is 1 (chance 0.500). Three or more sixes: 0.000.","hi-Latn":"2 ball ke baad: sabse sambhav ginti 1 hai (chance 0.500). Teen ya zyada chhakke: 0.000."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.25,0.5,0.25,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"2"},{"label":"Mean n x p","value":"1.00","tone":"main"},{"label":"At least 3","value":"0.000","tone":"good"}]},{"caption":{"en":"After 3 balls: the likeliest count is 1 (chance 0.375). Three or more sixes: 0.125.","hi-Latn":"3 ball ke baad: sabse sambhav ginti 1 hai (chance 0.375). Teen ya zyada chhakke: 0.125."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.125,0.375,0.375,0.125,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"3"},{"label":"Mean n x p","value":"1.50","tone":"main"},{"label":"At least 3","value":"0.125","tone":"good"}]},{"caption":{"en":"After 4 balls: the likeliest count is 2 (chance 0.375). Three or more sixes: 0.312.","hi-Latn":"4 ball ke baad: sabse sambhav ginti 2 hai (chance 0.375). Teen ya zyada chhakke: 0.312."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.062,0.25,0.375,0.25,0.062,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"4"},{"label":"Mean n x p","value":"2.00","tone":"main"},{"label":"At least 3","value":"0.312","tone":"good"}]},{"caption":{"en":"After 5 balls: the likeliest count is 2 (chance 0.312). Three or more sixes: 0.500.","hi-Latn":"5 ball ke baad: sabse sambhav ginti 2 hai (chance 0.312). Teen ya zyada chhakke: 0.500."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.031,0.156,0.312,0.312,0.156,0.031,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"5"},{"label":"Mean n x p","value":"2.50","tone":"main"},{"label":"At least 3","value":"0.500","tone":"good"}]},{"caption":{"en":"After 6 balls: the likeliest count is 3 (chance 0.312). Three or more sixes: 0.656.","hi-Latn":"6 ball ke baad: sabse sambhav ginti 3 hai (chance 0.312). Teen ya zyada chhakke: 0.656."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.016,0.094,0.234,0.312,0.234,0.094,0.016,0,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"6"},{"label":"Mean n x p","value":"3.00","tone":"main"},{"label":"At least 3","value":"0.656","tone":"good"}]},{"caption":{"en":"After 7 balls: the likeliest count is 3 (chance 0.273). Three or more sixes: 0.773.","hi-Latn":"7 ball ke baad: sabse sambhav ginti 3 hai (chance 0.273). Teen ya zyada chhakke: 0.773."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.008,0.055,0.164,0.273,0.273,0.164,0.055,0.008,0,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"7"},{"label":"Mean n x p","value":"3.50","tone":"main"},{"label":"At least 3","value":"0.773","tone":"good"}]},{"caption":{"en":"After 8 balls: the likeliest count is 4 (chance 0.273). Three or more sixes: 0.855.","hi-Latn":"8 ball ke baad: sabse sambhav ginti 4 hai (chance 0.273). Teen ya zyada chhakke: 0.855."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.004,0.031,0.109,0.219,0.273,0.219,0.109,0.031,0.004,0,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"8"},{"label":"Mean n x p","value":"4.00","tone":"main"},{"label":"At least 3","value":"0.855","tone":"good"}]},{"caption":{"en":"After 9 balls: the likeliest count is 4 (chance 0.246). Three or more sixes: 0.910.","hi-Latn":"9 ball ke baad: sabse sambhav ginti 4 hai (chance 0.246). Teen ya zyada chhakke: 0.910."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.002,0.018,0.07,0.164,0.246,0.246,0.164,0.07,0.018,0.002,0,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"9"},{"label":"Mean n x p","value":"4.50","tone":"main"},{"label":"At least 3","value":"0.910","tone":"good"}]},{"caption":{"en":"After 10 balls: the likeliest count is 5 (chance 0.246). Three or more sixes: 0.945.","hi-Latn":"10 ball ke baad: sabse sambhav ginti 5 hai (chance 0.246). Teen ya zyada chhakke: 0.945."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0.001,0.01,0.044,0.117,0.205,0.246,0.205,0.117,0.044,0.01,0.001,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"10"},{"label":"Mean n x p","value":"5.00","tone":"main"},{"label":"At least 3","value":"0.945","tone":"good"}]},{"caption":{"en":"After 11 balls: the likeliest count is 5 (chance 0.226). Three or more sixes: 0.967.","hi-Latn":"11 ball ke baad: sabse sambhav ginti 5 hai (chance 0.226). Teen ya zyada chhakke: 0.967."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0.005,0.027,0.081,0.161,0.226,0.226,0.161,0.081,0.027,0.005,0,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"11"},{"label":"Mean n x p","value":"5.50","tone":"main"},{"label":"At least 3","value":"0.967","tone":"good"}]},{"caption":{"en":"After 12 balls: the likeliest count is 6 (chance 0.226). Three or more sixes: 0.981.","hi-Latn":"12 ball ke baad: sabse sambhav ginti 6 hai (chance 0.226). Teen ya zyada chhakke: 0.981."},"panels":[{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0.003,0.016,0.054,0.121,0.193,0.226,0.193,0.121,0.054,0.016,0.003,0],"range":[0,1],"tones":["main","main","main","good","good","good","good","good","good","good","good","good","good"],"title":{"en":"Chance of each number of sixes","hi-Latn":"Chhakkon ki har ginti ka chance"}}],"readouts":[{"label":"Balls","value":"12"},{"label":"Mean n x p","value":"6.00","tone":"main"},{"label":"At least 3","value":"0.981","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute binomial chances when n is in the thousands?",
+    "back": "Add the logs: log n! - log j! - log (n - j)! + j log p + (n - j) log (1 - p), then take the exponential. Handle p = 0 and p = 1 alone. Sum from the top for \"at least\"."
+  },
+  "related": [
+    "ml-runs-off-one-ball",
+    "ml-balls-until-the-wicket",
+    "ml-monsoon-calls-in-an-hour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Session mein kitne chhakke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `p` aur `m`; phir `k` ke `m` whole numbers.",
+      "output_format": "Har case ke liye `m` lines, `k` ki har ginti ke liye ek: theek utne aur kam se kam utne ka chance, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `0 ≤ p ≤ 1, at most 6 decimals`\n- `1 ≤ m ≤ 1000, and the sum of m over all cases ≤ 20000`\n- `0 ≤ k ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ball aur ek ginti hamesha hoti hai.",
+        "no_answer": "n se badi ginti ke dono chance 0 hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chhote n ke liye formula jaisa hai waisa chalta hai. n = 3000 par kram ki ginti float ke liye bahut badi hai aur powers bahut chhoti, jabki unka product ek aam number hai.",
+        "Logarithm lene par products sums ban jaate hain. 1, 2, ..., n ke logs ek baar jodte jao, to har factorial ka log taiyaar hai.",
+        "0 se n tak har j ka chance nikaalo, phir upar ke sire se neeche ki taraf jodo: isse har j ke liye \"kam se kam j\" mil jaata hai. p = 0 aur p = 1 ko alag dekho, kyunki 0 ka log kaam ka number nahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balls ek ek karke khelo aur ab tak ke chhakkon ki har ginti ka chance rakho; har ball ya to ek chhakka jodti hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek running sum se saare factorials ke logs banao, har chance ke log ko aakhir mein wapas badlo, aur \"kam se kam\" ke liye upar se running sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Theek ek chhakka: 4 kram, har ek 0.25 x 0.75^3, yaani 108/256. Kam se kam ek: 1 - 81/256. Chaar balls mein paanch chhakke ho hi nahi sakte."
+            },
+            {
+              "explanation": "\"Kam se kam 0\" hamesha hota hai, isliye 1 hai. Doosre case mein teen balls par teen chhakkon ka chance 0.1^3 hai, aur ek bhi nahi ka 0.9^3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars chhakkon ki har ginti ka chance dikhate hain. Har step mein ek ball aur hoti hai aur bars ki pahaadi daayein khisakti aur chapti hoti hai. Teen ya zyada chhakkon wale bars alag dikhte hain aur unka jod badhta hai. Chhakke ka chance badal sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "n hazaaron mein ho to binomial chance kaise nikaalte hain?",
+        "back": "Logs jodo: log n! - log j! - log (n - j)! + j log p + (n - j) log (1 - p), phir exponential lo. p = 0 aur p = 1 ko alag dekho. \"Kam se kam\" ke liye upar se jodo."
+      }
+    }
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-dice-sum-chance",
+  "version": 1,
+  "title": "Two dice while the train is late",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 820,
+  "tags": {
+    "topics": [
+      "numpy",
+      "probability",
+      "sample-space"
+    ],
+    "patterns": [
+      "count-equally-likely-outcomes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a chance as good outcomes over all equally likely outcomes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `a`, `b` and `s`.",
+  "output_format": "For every case one line: the chance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a, b ≤ 100`\n- `0 ≤ s ≤ 250`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 250
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each die has at least one face, so there is always at least one outcome.",
+    "floating": "The chance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-sum-equally-likely.py"
+      },
+      "expect": "WA",
+      "why": "Treats the possible sums 2 to a + b as equally likely, though a middle sum can be made in many more ways than the largest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-faces-that-do-not-exist.py"
+      },
+      "expect": "WA",
+      "why": "Counts b - (s - x) + 1 good faces for a first number x without stopping at b, so a small target gives more good faces than the die has."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 4 8\n3 3 7\n",
+          "expected": "0.250000\n0.000000\n",
+          "explanation": "In case 1 there are 24 pairs. The first die needs at least 4: one pair with 4, two with 5, three with 6. That is 6 of 24. In case 2 the largest sum is 6, so 7 is never reached."
+        },
+        {
+          "input": "2\n2 8 10\n1 4 3\n",
+          "expected": "0.062500\n0.750000\n",
+          "explanation": "In case 1 only the pair (2, 8) is enough: 1 of 16. In case 2 the first die always shows 1, so the second must show 2, 3 or 4: 3 of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n",
+          "note": "one face on each die, target just reached"
+        },
+        {
+          "input": "1\n1 1 3\n",
+          "note": "one face on each die, target just missed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n100 100 0\n100 100 2\n100 100 101\n100 100 200\n100 100 250\n",
+          "note": "largest dice, target at the bottom, middle and top"
+        },
+        {
+          "input": "4\n1 100 51\n100 1 51\n1 100 101\n100 1 102\n",
+          "note": "one die with one face, the other with 100"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n6 6 0\n6 6 1\n2 9 2\n9 2 2\n",
+          "note": "target smaller than any sum"
+        },
+        {
+          "input": "4\n6 6 12\n6 6 13\n5 7 12\n5 7 13\n",
+          "note": "only the largest pair, and one above it"
+        },
+        {
+          "input": "3\n6 6 3\n2 2 3\n10 3 3\n",
+          "note": "only the smallest pair fails"
+        },
+        {
+          "input": "4\n3 8 7\n8 3 7\n4 20 6\n20 4 6\n",
+          "note": "the same two dice in the other order"
+        },
+        {
+          "input": "4\n12 3 12\n3 12 12\n7 7 7\n7 7 8\n",
+          "note": "target equal to the faces of one die"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          9,
+          "edge"
+        ],
+        [
+          14,
+          40,
+          12,
+          "low"
+        ],
+        [
+          15,
+          40,
+          8,
+          "flat"
+        ],
+        [
+          16,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          100,
+          "full"
+        ],
+        [
+          22,
+          60,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          100,
+          "low"
+        ],
+        [
+          32,
+          60,
+          50,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write all the pairs for a die with 2 faces and a die with 3 faces. How many are there, and which of them have a sum of 4 or more?",
+    "You need two counts only: all the pairs, and the pairs whose sum is at least `s`. Two loops, one inside the other, visit every pair once.",
+    "Add 1 to a counter each time the sum of the pair is `s` or more. At the end divide the counter by `a` times `b`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a)",
+      "space": "O(1)",
+      "summary": "For each number on the first die, work out the smallest second number that is enough and count the faces from there up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a * b)",
+      "space": "O(a * b)",
+      "summary": "Make the table of all sums, mark the cells that are at least s, and divide the number of marked cells by the number of cells."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of all 24 pairs of a die with 4 faces and a die with 6 faces, each cell holding its sum. Moving the target lights the cells that reach it, and the bars below show in how many ways each sum is made.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"target","kind":"slider","label":{"en":"Target sum","hi-Latn":"Target sum"},"values":["2","3","4","5","6","7","8","9","10"],"start":4}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Target 2: reached by 24 of the 24 pairs (coloured), so the chance is 24/24 = 1.000.","hi-Latn":"Target 2: 24 pairs mein se 24 kaafi hain (rangeen), isliye chance 24/24 = 1.000 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["good","good","good","good","good","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"24","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"1.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 3: reached by 23 of the 24 pairs (coloured), so the chance is 23/24 = 0.958.","hi-Latn":"Target 3: 24 pairs mein se 23 kaafi hain (rangeen), isliye chance 23/24 = 0.958 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","good","good","good","good","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"23","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.958","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 4: reached by 21 of the 24 pairs (coloured), so the chance is 21/24 = 0.875.","hi-Latn":"Target 4: 24 pairs mein se 21 kaafi hain (rangeen), isliye chance 21/24 = 0.875 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","good","good","good","good"],["mute","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","good","good","good","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"21","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.875","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 5: reached by 18 of the 24 pairs (coloured), so the chance is 18/24 = 0.750.","hi-Latn":"Target 5: 24 pairs mein se 18 kaafi hain (rangeen), isliye chance 18/24 = 0.750 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","good","good","good"],["mute","mute","good","good","good","good"],["mute","good","good","good","good","good"],["good","good","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","good","good","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"18","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.750","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 6: reached by 14 of the 24 pairs (coloured), so the chance is 14/24 = 0.583.","hi-Latn":"Target 6: 24 pairs mein se 14 kaafi hain (rangeen), isliye chance 14/24 = 0.583 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","mute","good","good"],["mute","mute","mute","good","good","good"],["mute","mute","good","good","good","good"],["mute","good","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","good","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"14","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.583","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 7: reached by 10 of the 24 pairs (coloured), so the chance is 10/24 = 0.417.","hi-Latn":"Target 7: 24 pairs mein se 10 kaafi hain (rangeen), isliye chance 10/24 = 0.417 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","good","good"],["mute","mute","mute","good","good","good"],["mute","mute","good","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","good","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"10","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.417","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 8: reached by 6 of the 24 pairs (coloured), so the chance is 6/24 = 0.250.","hi-Latn":"Target 8: 24 pairs mein se 6 kaafi hain (rangeen), isliye chance 6/24 = 0.250 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","good","good"],["mute","mute","mute","good","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","good","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"6","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.250","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 9: reached by 3 of the 24 pairs (coloured), so the chance is 3/24 = 0.125.","hi-Latn":"Target 9: 24 pairs mein se 3 kaafi hain (rangeen), isliye chance 3/24 = 0.125 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","good"],["mute","mute","mute","mute","good","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"3","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.125","tone":"main"}]}]},{"frames":[{"caption":{"en":"Target 10: reached by 1 of the 24 pairs (coloured), so the chance is 1/24 = 0.042.","hi-Latn":"Target 10: 24 pairs mein se 1 kaafi hain (rangeen), isliye chance 1/24 = 0.042 hai."},"panels":[{"type":"cells","rows":[[2,3,4,5,6,7],[3,4,5,6,7,8],[4,5,6,7,8,9],[5,6,7,8,9,10]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","good"]],"rowNames":["first 1","first 2","first 3","first 4"],"colNames":["2nd 1","2nd 2","2nd 3","2nd 4","2nd 5","2nd 6"],"title":{"en":"Sum of every pair","hi-Latn":"Har pair ka sum"}},{"type":"bars","names":["2","3","4","5","6","7","8","9","10"],"values":[1,2,3,4,4,4,3,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","good"],"title":{"en":"Ways to make each sum","hi-Latn":"Har sum kitne tareekon se"}}],"readouts":[{"label":"Reach it","value":"1","tone":"good"},{"label":"All pairs","value":"24"},{"label":"Chance","value":"0.042","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is a chance equal to \"good outcomes over all outcomes\"?",
+    "back": "When all outcomes are equally likely. For two dice the outcomes are the pairs, not the sums: a sum of 7 has six pairs, a sum of 12 only one."
+  },
+  "related": [
+    "ml-clinic-chairs-line-up",
+    "ml-rain-on-cloudy-days",
+    "ml-two-trains-late-together"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train late hai, do dice chal rahe hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `a`, `b` aur `s` hain.",
+      "output_format": "Har case ke liye ek line: chance, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a, b ≤ 100`\n- `0 ≤ s ≤ 250`",
+      "statement_rules": {
+        "output_when_empty": "Har dice par kam se kam ek face hai, isliye kam se kam ek outcome hamesha hota hai.",
+        "floating": "Chance 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek 2 faces wala dice aur ek 3 faces wala dice lo, aur unke saare pairs likho. Kul kitne pairs hain, aur unmein se kinka sum 4 ya zyada hai?",
+        "Sirf do ginti chahiye: saare pairs, aur wo pairs jinka sum kam se kam `s` hai. Do loops, ek ke andar ek, har pair ko ek baar dekhte hain.",
+        "Jab bhi pair ka sum `s` ya zyada ho, counter mein 1 jodo. Ant mein counter ko `a` guna `b` se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle dice ke har number ke liye doosre dice ka sabse chhota kaafi number nikaalo aur wahan se upar ke faces gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare sums ki table banao, jo cells kam se kam s hain unhe mark karo, aur marked cells ki ginti ko kul cells se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 24 pairs hain. Pehle dice par kam se kam 4 chahiye: 4 ke saath ek pair, 5 ke saath do, 6 ke saath teen. Yaani 24 mein se 6. Case 2 mein sabse bada sum 6 hai, isliye 7 kabhi nahi aata."
+            },
+            {
+              "explanation": "Case 1 mein sirf pair (2, 8) kaafi hai: 16 mein se 1. Case 2 mein pehla dice hamesha 1 dikhata hai, isliye doosre par 2, 3 ya 4 chahiye: 4 mein se 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "4 faces aur 6 faces wale dice ke saare 24 pairs ki table, har cell mein uska sum. Target badalne par wahan pahunchne wale cells jalte hain, aur neeche ke bars dikhate hain ki har sum kitne tareekon se banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chance kab \"good outcomes bata saare outcomes\" ke barabar hota hai?",
+        "back": "Jab saare outcomes ka chance barabar ho. Do dice ke liye outcomes pairs hain, sums nahi: sum 7 ke chhah pairs hain, sum 12 ka sirf ek."
+      }
+    }
+  }
+}

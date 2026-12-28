@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fever-share-across-clinics",
+  "version": 1,
+  "title": "Which clinic do the fevers come from?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "probability",
+      "total-probability"
+    ],
+    "patterns": [
+      "weighted-average",
+      "split-by-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the law of total probability and turning it round to the share of each group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` values of `patients`; then the `n` values of `rates`.",
+  "output_format": "For every case two lines: the overall rate; then the `n` shares. All with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `0 ≤ patients ≤ 1000000, at least one of them above 0`\n- `0 ≤ rate ≤ 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "patients",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody has fever, the rate and every share are 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-rates.py"
+      },
+      "expect": "WA",
+      "why": "Takes the simple average of the rates, so a clinic with ten patients pulls the overall rate as much as one with ten thousand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-from-rates-only.py"
+      },
+      "expect": "WA",
+      "why": "Splits the fevers by the rates alone and forgets how many patients each clinic has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-fever-gives-nan.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the fevers without a check, so a healthy week gives nan and not 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n200 50 50\n0.1000 0.4000 0.2000\n",
+          "expected": "0.166667\n0.400000 0.400000 0.200000\n",
+          "explanation": "The clinics have 20, 20 and 10 fever patients, 50 of 300 in all: 0.166667. Of the 50 fevers the first two clinics hold 20 and 20, and the last one 10."
+        },
+        {
+          "input": "2\n1\n40\n0.2500\n2\n30 90\n0.3000 0.1000\n",
+          "expected": "0.250000\n1.000000\n0.150000\n0.500000 0.500000\n",
+          "explanation": "In case 1 there is one clinic, so all the fevers come from it. In case 2 both clinics have 9 fever patients, 18 of 120, though the first rate is three times the second."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n1.0000\n",
+          "note": "one patient with fever"
+        },
+        {
+          "input": "1\n1\n1\n0.0000\n",
+          "note": "one patient without fever"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000000 1000000 1000000 1\n1.0000 0.0000 0.5000 1.0000\n",
+          "note": "largest counts, rates at both ends"
+        },
+        {
+          "input": "1\n3\n1 1000000 0\n0.0001 0.0001 1.0000\n",
+          "note": "smallest rate that can be written"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n10 20 30 40\n0.0000 0.0000 0.0000 0.0000\n",
+          "note": "no fever anywhere"
+        },
+        {
+          "input": "1\n3\n0 50 0\n0.9000 0.0000 0.4000\n",
+          "note": "fever rates only where nobody came"
+        },
+        {
+          "input": "1\n5\n0 8 0 2 0\n0.5000 0.2500 0.1000 1.0000 0.0000\n",
+          "note": "empty clinics between the others"
+        },
+        {
+          "input": "2\n4\n7 7 7 7\n0.1000 0.2000 0.3000 0.4000\n3\n5 1 300\n0.2000 0.2000 0.2000\n",
+          "note": "equal clinics: the plain average is right here"
+        },
+        {
+          "input": "1\n2\n3 999997\n1.0000 0.0010\n",
+          "note": "a tiny clinic full of fever beside a huge healthy one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          5,
+          "healthy"
+        ],
+        [
+          15,
+          40,
+          8,
+          "equal"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          "uneven"
+        ],
+        [
+          32,
+          60,
+          10,
+          "healthy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A clinic with 900 patients should pull the overall rate far more than one with 10. How many fever patients does each clinic have?",
+    "`patients * rates` is the number of fever patients at each clinic. Add these up: what do you divide the sum by for the overall rate?",
+    "For the overall rate divide the sum of fever patients by all the patients. For the shares divide each clinic's fever patients by the sum of fever patients, unless that sum is 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn each rate into tenths of a thousandth and add whole numbers clinic by clinic, so nothing is rounded before the last division."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Multiply counts by rates to get the fever patients of every clinic; their sum over all patients is the rate, and each part over that sum is the share."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three clinics as three blocks side by side: the width is the clinic's part of all patients, the height is its fever rate. The slider makes clinic C bigger; the dashed line of the overall rate rises and the bars of the fever shares change.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"slider","label":{"en":"Patients at clinic C","hi-Latn":"Clinic C ke patients"},"values":["20","40","60","80","100","120","140","160","180","200"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,0.5556,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.5556,0,0.8889,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.8889,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.2222,1,0.2222]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.5,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.5,0,0.8,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.8,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.26,1,0.26]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.4545,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.4545,0,0.7273,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.7273,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.2909,1,0.2909]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.4167,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.4167,0,0.6667,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.6667,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.3167,1,0.3167]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.3846,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.3846,0,0.6154,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.6154,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.3385,1,0.3385]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.3571,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.3571,0,0.5714,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.5714,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.3571,1,0.3571]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.3333,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.3333,0,0.5333,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.5333,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.3733,1,0.3733]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.3125,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.3125,0,0.5,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.5,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.3875,1,0.3875]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.2941,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.2941,0,0.4706,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.4706,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.4,1,0.4]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0,0.2778,0.1]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[0.2778,0,0.4444,0.3]],"tone":"third","labels":["B"]},{"type":"rects","boxes":[[0.4444,0,1,0.6]],"tone":"main","labels":["C"]},{"type":"segments","pairs":[[0,0.4111,1,0.4111]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"C has 20 of 180 patients and 12 of the 40 fevers. The overall rate (dashed) is 0.222.","hi-Latn":"C mein 180 mein se 20 patients aur 40 mein se 12 bukhaar hain. Overall rate (dashed) 0.222 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[0,1,2,3],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.25,0.45,0.3],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.222","tone":"bad"},{"label":"A","value":"0.25","tone":"second"},{"label":"B","value":"0.45","tone":"third"},{"label":"C","value":"0.30","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 40 of 200 patients and 24 of the 52 fevers. The overall rate (dashed) is 0.260.","hi-Latn":"C mein 200 mein se 40 patients aur 52 mein se 24 bukhaar hain. Overall rate (dashed) 0.260 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[4,5,6,7],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.1923,0.3462,0.4615],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.260","tone":"bad"},{"label":"A","value":"0.19","tone":"second"},{"label":"B","value":"0.35","tone":"third"},{"label":"C","value":"0.46","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 60 of 220 patients and 36 of the 64 fevers. The overall rate (dashed) is 0.291.","hi-Latn":"C mein 220 mein se 60 patients aur 64 mein se 36 bukhaar hain. Overall rate (dashed) 0.291 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[8,9,10,11],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.1562,0.2812,0.5625],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.291","tone":"bad"},{"label":"A","value":"0.16","tone":"second"},{"label":"B","value":"0.28","tone":"third"},{"label":"C","value":"0.56","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 80 of 240 patients and 48 of the 76 fevers. The overall rate (dashed) is 0.317.","hi-Latn":"C mein 240 mein se 80 patients aur 76 mein se 48 bukhaar hain. Overall rate (dashed) 0.317 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[12,13,14,15],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.1316,0.2368,0.6316],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.317","tone":"bad"},{"label":"A","value":"0.13","tone":"second"},{"label":"B","value":"0.24","tone":"third"},{"label":"C","value":"0.63","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 100 of 260 patients and 60 of the 88 fevers. The overall rate (dashed) is 0.338.","hi-Latn":"C mein 260 mein se 100 patients aur 88 mein se 60 bukhaar hain. Overall rate (dashed) 0.338 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[16,17,18,19],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.1136,0.2045,0.6818],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.338","tone":"bad"},{"label":"A","value":"0.11","tone":"second"},{"label":"B","value":"0.20","tone":"third"},{"label":"C","value":"0.68","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 120 of 280 patients and 72 of the 100 fevers. The overall rate (dashed) is 0.357.","hi-Latn":"C mein 280 mein se 120 patients aur 100 mein se 72 bukhaar hain. Overall rate (dashed) 0.357 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[20,21,22,23],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.1,0.18,0.72],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.357","tone":"bad"},{"label":"A","value":"0.10","tone":"second"},{"label":"B","value":"0.18","tone":"third"},{"label":"C","value":"0.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 140 of 300 patients and 84 of the 112 fevers. The overall rate (dashed) is 0.373.","hi-Latn":"C mein 300 mein se 140 patients aur 112 mein se 84 bukhaar hain. Overall rate (dashed) 0.373 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[24,25,26,27],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.08929,0.1607,0.75],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.373","tone":"bad"},{"label":"A","value":"0.09","tone":"second"},{"label":"B","value":"0.16","tone":"third"},{"label":"C","value":"0.75","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 160 of 320 patients and 96 of the 124 fevers. The overall rate (dashed) is 0.388.","hi-Latn":"C mein 320 mein se 160 patients aur 124 mein se 96 bukhaar hain. Overall rate (dashed) 0.388 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[28,29,30,31],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.08065,0.1452,0.7742],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.388","tone":"bad"},{"label":"A","value":"0.08","tone":"second"},{"label":"B","value":"0.15","tone":"third"},{"label":"C","value":"0.77","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 180 of 340 patients and 108 of the 136 fevers. The overall rate (dashed) is 0.400.","hi-Latn":"C mein 340 mein se 180 patients aur 136 mein se 108 bukhaar hain. Overall rate (dashed) 0.400 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[32,33,34,35],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.07353,0.1324,0.7941],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.400","tone":"bad"},{"label":"A","value":"0.07","tone":"second"},{"label":"B","value":"0.13","tone":"third"},{"label":"C","value":"0.79","tone":"main"}]}]},{"frames":[{"caption":{"en":"C has 200 of 360 patients and 120 of the 148 fevers. The overall rate (dashed) is 0.411.","hi-Latn":"C mein 360 mein se 200 patients aur 148 mein se 120 bukhaar hain. Overall rate (dashed) 0.411 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,0.8],"marks":[36,37,38,39],"xLabel":"part of all patients","yLabel":"fever rate","title":{"en":"Area = fever patients","hi-Latn":"Area = bukhaar wale patients"}},{"type":"bars","names":["A","B","C"],"values":[0.06757,0.1216,0.8108],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Share of all fevers","hi-Latn":"Saare bukhaar mein hissa"}}],"readouts":[{"label":"Overall rate","value":"0.411","tone":"bad"},{"label":"A","value":"0.07","tone":"second"},{"label":"B","value":"0.12","tone":"third"},{"label":"C","value":"0.81","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Groups have sizes w and rates r. What is the overall rate, and what is each group's share of the cases?",
+    "back": "The cases of a group are w * r. Overall rate: sum of w * r over sum of w. Share of a group: its w * r over the sum of all w * r."
+  },
+  "related": [
+    "ml-rare-fever-positive-card",
+    "ml-rain-on-cloudy-days",
+    "ml-cards-from-one-faulty-box"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bukhaar ke patients kis clinic se aate hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `patients` ki `n` values; phir `rates` ki `n` values.",
+      "output_format": "Har case ke liye do lines: overall rate; phir `n` hisse. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `0 ≤ patients ≤ 1000000, at least one of them above 0`\n- `0 ≤ rate ≤ 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi ko bukhaar nahi hai, to rate aur har hissa 0 hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "900 patients wali clinic ko overall rate par 10 patients wali se bahut zyada asar daalna chahiye. Har clinic mein bukhaar wale kitne patients hain?",
+        "`patients * rates` har clinic ke bukhaar wale patients ki ginti hai. Inka sum lo: overall rate ke liye is sum ko kisse divide karoge?",
+        "Overall rate ke liye bukhaar walon ke sum ko saare patients se divide karo. Hisson ke liye har clinic ke bukhaar walon ko bukhaar walon ke sum se divide karo, jab tak wo sum 0 na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rate ko das hazaarven hisson mein badlo aur clinic ke baad clinic whole numbers jodo, taaki aakhri division se pehle kuch round na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counts ko rates se multiply karke har clinic ke bukhaar wale patients nikaalo; unka sum bata saare patients rate hai, aur har part bata wahi sum hissa hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clinics mein 20, 20 aur 10 bukhaar wale patients hain, kul 300 mein se 50: 0.166667. 50 bukhaar mein se pehli do clinics mein 20 aur 20 hain, aur aakhri mein 10."
+            },
+            {
+              "explanation": "Case 1 mein ek hi clinic hai, isliye saare bukhaar wahin ke hain. Case 2 mein dono clinics mein 9 bukhaar wale patients hain, 120 mein se 18, jabki pehla rate doosre ka teen guna hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen clinics teen blocks hain, ek ke baad ek: chaudai saare patients mein clinic ka hissa hai, oonchai uska bukhaar rate. Slider clinic C ko bada karta hai; overall rate ki dashed line upar jaati hai aur bukhaar ke hisson ke bars badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Groups ke size w hain aur rates r. Overall rate kya hai, aur cases mein har group ka hissa kya hai?",
+        "back": "Ek group ke cases w * r hain. Overall rate: w * r ka sum bata w ka sum. Group ka hissa: uska w * r bata saare w * r ka sum."
+      }
+    }
+  }
+}
