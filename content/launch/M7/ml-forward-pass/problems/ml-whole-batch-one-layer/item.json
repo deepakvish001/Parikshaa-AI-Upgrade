@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-whole-batch-one-layer",
+  "version": 1,
+  "title": "One layer, the whole tray at once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neural-networks",
+      "matrix-product"
+    ],
+    "patterns": [
+      "matrix-multiplication",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the forward pass of one dense layer for a batch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d_in` and `d_out`. Then come the rows of `X`, then the `d_in` rows of `W`, then one line with `b`. If `n` is `0`, one box comes alone: one line holds its `d_in` numbers and `X` has shape `(d_in,)`.",
+  "output_format": "For every case: one line with the shape of the returned array, then its rows, every number with 6 decimals. An array of shape `(d_out,)` is printed as one row. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 5000`\n- `1 ≤ d_in, d_out ≤ 300`\n- `the numbers in X and W over all cases ≤ 60000`\n- `the numbers in the answers over all cases ≤ 60000`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "d_in",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d_out",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "n = 0 does not mean an empty batch: it means one box with X of shape (d_in,).",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-before-the-bias.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the weighted sum at zero first and adds the bias after, so a negative bias can give a negative output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-single-box-becomes-a-batch.py"
+      },
+      "expect": "WA",
+      "why": "Turns every input into a table with two axes, so a box that came alone gets back the shape of a batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-weights-by-neuron.py"
+      },
+      "expect": "WA",
+      "why": "Takes the numbers of W as one row per neuron, although each column is a neuron; the shapes agree but the numbers are mixed up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 2\n1 2 0\n0 -1 3\n1 -1\n0 2\n2 1\n-2 0.5\n0 2 3\n2 -3\n1 0 -1\n1 -1 0.5\n1.5 -4 0\n",
+          "expected": "2 2\n0.000000 3.500000\n4.000000 1.500000\n3\n0.500000 0.000000 0.000000\n",
+          "explanation": "In case 1, box 1 and neuron 1 give 1 - 2 = -1, which becomes 0; neuron 2 gives -1 + 4 + 0.5 = 3.5. In case 2 the box came alone, so the shape is (3,): 2 - 3 + 1.5 = 0.5, and the sums -1 and -3.5 become 0."
+        },
+        {
+          "input": "1\n1 1 3\n-2\n3 -1 0.5\n1 1 1\n",
+          "expected": "1 3\n0.000000 3.000000 0.000000\n",
+          "explanation": "A batch of one box keeps both axes: (1, 3). The sums are -6 + 1 = -5, 2 + 1 = 3 and -1 + 1 = 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n2\n-1\n",
+          "note": "one box in a batch, one measurement, one neuron"
+        },
+        {
+          "input": "1\n0 1 1\n3\n-2\n1\n",
+          "note": "one box alone, one measurement, one neuron"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n100 100\n-100 100\n100 -100\n100 -100\n100 100\n",
+          "note": "the largest values, both signs"
+        },
+        {
+          "input": "1\n1 3 2\n0.01 0.01 0.01\n0.01 100\n0.01 100\n0.01 100\n-100 -3\n",
+          "note": "the smallest bias against a small sum"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n1 1 1\n2 2 2\n1 1\n1 1\n1 1\n10 -5\n",
+          "note": "as many boxes as neurons: a bias given to rows would not be noticed"
+        },
+        {
+          "input": "1\n2 2 3\n1 2\n3 1\n-1 -1 -1\n-1 -2 -1\n4 0 1\n",
+          "note": "the sums are all negative, a positive bias saves one neuron"
+        },
+        {
+          "input": "1\n0 2 2\n1 1\n-1 2\n-1 2\n-3 -3\n",
+          "note": "negative bias on sums that are already negative"
+        },
+        {
+          "input": "1\n1 2 2\n1 0\n0 7\n3 0\n0 0\n",
+          "note": "a square W with different halves"
+        },
+        {
+          "input": "1\n3 2 2\n0 0\n0 0\n0 0\n5 5\n5 5\n1.25 -1.25\n",
+          "note": "every measurement is zero: only the bias is left"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          4,
+          "whole"
+        ],
+        [
+          14,
+          40,
+          1,
+          5,
+          4,
+          "alone"
+        ],
+        [
+          15,
+          40,
+          4,
+          4,
+          4,
+          "square"
+        ],
+        [
+          16,
+          30,
+          6,
+          5,
+          6,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          15,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          180,
+          160,
+          180,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1,
+          20,
+          30,
+          "alone"
+        ],
+        [
+          32,
+          60,
+          9,
+          15,
+          9,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one number of the answer: row `i` of `X`, column `j` of `W`, and one number of `b`.",
+    "The operator `@` does this for every row and column at once. `b` has as many numbers as the result has columns, so adding it gives each neuron its own bias.",
+    "What does `@` return when its left side has only one axis? You may not need a special case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d_in · d_out)",
+      "space": "O(n · d_out)",
+      "summary": "For each box and each neuron, add up the products one at a time, add the bias and cut at zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d_in · d_out)",
+      "space": "O(n · d_out)",
+      "summary": "One matrix product does all boxes and neurons together; the bias is added along the columns, and the maximum with 0 is taken for each number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a table of three boxes with one row lit. On the right one column for each of two neurons: its weights, its bias, its sum z and the value after ReLU. Each step moves to the next neuron or box, and a control changes the first neuron's bias.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bias","kind":"choice","label":{"en":"Bias of neuron 1","hi-Latn":"Neuron 1 ka bias"},"values":["-2","0","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Box 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (-2.0) = -0.75. After ReLU: 0.00.","hi-Latn":"Dibba 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (-2.0) = -0.75. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["-0.75",null],["0.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. After ReLU: 0.00.","hi-Latn":"Dibba 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["-0.75","0.00"],["0.00","0.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (-2.0) = -4.50. After ReLU: 0.00.","hi-Latn":"Dibba 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (-2.0) = -4.50. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["-4.50",null],["0.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. After ReLU: 4.00.","hi-Latn":"Dibba 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. ReLU ke baad: 4.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["-4.50","4.00"],["0.00","4.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"4.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (-2.0) = 1.00. After ReLU: 1.00.","hi-Latn":"Dibba 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (-2.0) = 1.00. ReLU ke baad: 1.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["1.00",null],["1.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"1.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. After ReLU: 1.50.","hi-Latn":"Dibba 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. ReLU ke baad: 1.50."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["-2.0","-1.0"],["1.00","1.50"],["1.00","1.50"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"1.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"Box 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (0.0) = 1.25. After ReLU: 1.25.","hi-Latn":"Dibba 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (0.0) = 1.25. ReLU ke baad: 1.25."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["1.25",null],["1.25",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"1.25","tone":"main"}]},{"caption":{"en":"Box 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. After ReLU: 0.00.","hi-Latn":"Dibba 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["1.25","0.00"],["1.25","0.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (0.0) = -2.50. After ReLU: 0.00.","hi-Latn":"Dibba 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (0.0) = -2.50. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["-2.50",null],["0.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. After ReLU: 4.00.","hi-Latn":"Dibba 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. ReLU ke baad: 4.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["-2.50","4.00"],["0.00","4.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"4.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (0.0) = 3.00. After ReLU: 3.00.","hi-Latn":"Dibba 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (0.0) = 3.00. ReLU ke baad: 3.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["3.00",null],["3.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"3.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. After ReLU: 1.50.","hi-Latn":"Dibba 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. ReLU ke baad: 1.50."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["0.0","-1.0"],["3.00","1.50"],["3.00","1.50"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"1.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"Box 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (2.0) = 3.25. After ReLU: 3.25.","hi-Latn":"Dibba 1, neuron 1: (2.0)(1.0) + (1.0)(-1.0) + (0.5)(0.5) + (2.0) = 3.25. ReLU ke baad: 3.25."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["3.25",null],["3.25",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"3.25","tone":"main"}]},{"caption":{"en":"Box 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. After ReLU: 0.00.","hi-Latn":"Dibba 1, neuron 2: (2.0)(-0.5) + (1.0)(1.0) + (0.5)(2.0) + (-1.0) = 0.00. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["3.25","0.00"],["3.25","0.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 1","hi-Latn":"Layer, dibba 1 ke liye"}}],"readouts":[{"label":"Box","value":"1","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (2.0) = -0.50. After ReLU: 0.00.","hi-Latn":"Dibba 2, neuron 1: (0.0)(1.0) + (3.0)(-1.0) + (1.0)(0.5) + (2.0) = -0.50. ReLU ke baad: 0.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["-0.50",null],["0.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"0.00","tone":"main"}]},{"caption":{"en":"Box 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. After ReLU: 4.00.","hi-Latn":"Dibba 2, neuron 2: (0.0)(-0.5) + (3.0)(1.0) + (1.0)(2.0) + (-1.0) = 4.00. ReLU ke baad: 4.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["-0.50","4.00"],["0.00","4.00"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 2","hi-Latn":"Layer, dibba 2 ke liye"}}],"readouts":[{"label":"Box","value":"2","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"4.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (2.0) = 5.00. After ReLU: 5.00.","hi-Latn":"Dibba 3, neuron 1: (1.0)(1.0) + (-1.0)(-1.0) + (2.0)(0.5) + (2.0) = 5.00. ReLU ke baad: 5.00."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["5.00",null],["5.00",null]],"tones":[["third",null],["third",null],["third",null],["third",null],["main",null],["main",null]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"1","tone":"third"},{"label":"Output","value":"5.00","tone":"main"}]},{"caption":{"en":"Box 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. After ReLU: 1.50.","hi-Latn":"Dibba 3, neuron 2: (1.0)(-0.5) + (-1.0)(1.0) + (2.0)(2.0) + (-1.0) = 1.50. ReLU ke baad: 1.50."},"panels":[{"type":"cells","rows":[["2.0","1.0","0.5"],["0.0","3.0","1.0"],["1.0","-1.0","2.0"]],"tones":[[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["box 1","box 2","box 3"],"colNames":["x1","x2","x3"],"title":{"en":"The batch X","hi-Latn":"Batch X"}},{"type":"cells","rows":[["1.0","-0.5"],["-1.0","1.0"],["0.5","2.0"],["2.0","-1.0"],["5.00","1.50"],["5.00","1.50"]],"tones":[[null,"third"],[null,"third"],[null,"third"],[null,"third"],[null,"main"],[null,"main"]],"rowNames":["w1","w2","w3","b","z","after"],"colNames":["neuron 1","neuron 2"],"title":{"en":"The layer, for box 3","hi-Latn":"Layer, dibba 3 ke liye"}}],"readouts":[{"label":"Box","value":"3","tone":"second"},{"label":"Neuron","value":"2","tone":"third"},{"label":"Output","value":"1.50","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does one layer handle a batch of rows without a loop?",
+    "back": "Z = X @ W + b, with X of shape (n, d_in) and W of shape (d_in, d_out). The bias of shape (d_out,) is added to every row. Then ReLU is taken for each number."
+  },
+  "related": [
+    "ml-shapes-through-the-layers",
+    "ml-judge-scores-to-shares",
+    "ml-hidden-layer-wrong-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek layer, poori tray ek saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d_in` aur `d_out` hain. Phir `X` ki rows, phir `W` ki `d_in` rows, phir ek line mein `b`. Agar `n` `0` ho to ek dibba akela aaya hai: ek line mein uske `d_in` numbers hain aur `X` ka shape `(d_in,)` hai.",
+      "output_format": "Har case ke liye: ek line mein return hue array ka shape, phir uski rows, har number 6 decimals ke saath. `(d_out,)` shape ka array ek row mein print hota hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 5000`\n- `1 ≤ d_in, d_out ≤ 300`\n- `the numbers in X and W over all cases ≤ 60000`\n- `the numbers in the answers over all cases ≤ 60000`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "n = 0 ka matlab khaali batch nahi hai: ek dibba akela hai aur X ka shape (d_in,) hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Jawab ka ek number dekho: `X` ki row `i`, `W` ka column `j`, aur `b` ka ek number.",
+        "Operator `@` ye kaam har row aur column ke liye ek saath karta hai. `b` mein utne hi numbers hain jitne result mein columns, isliye use jodne par har neuron ko apna bias milta hai.",
+        "Jab `@` ke baayein taraf sirf ek axis ho to wo kya lautata hai? Shayad alag case ki zaroorat hi na pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dibbe aur har neuron ke liye products ek ek karke jodo, bias jodo aur zero par kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saare dibbe aur neurons ek saath kar deta hai; bias columns ke hisaab se judta hai, aur har number ka 0 ke saath maximum liya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dibba 1 aur neuron 1 se 1 - 2 = -1 aata hai, jo 0 ban jaata hai; neuron 2 se -1 + 4 + 0.5 = 3.5. Case 2 mein dibba akela aaya, isliye shape (3,) hai: 2 - 3 + 1.5 = 0.5, aur sums -1 aur -3.5 dono 0 ban jaate hain."
+            },
+            {
+              "explanation": "Ek dibbe ka batch dono axes rakhta hai: (1, 3). Sums hain -6 + 1 = -5, 2 + 1 = 3 aur -1 + 1 = 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein teen dibbon ki table hai jisme ek row chamakti hai. Daayein do neurons ka ek ek column hai: weights, bias, sum z aur ReLU ke baad ki value. Har step agle neuron ya dibbe par jaata hai, aur ek control pehle neuron ka bias badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek layer rows ke batch ko bina loop ke kaise sambhalti hai?",
+        "back": "Z = X @ W + b, jahan X ka shape (n, d_in) aur W ka (d_in, d_out) hai. (d_out,) shape ka bias har row mein judta hai. Phir har number par ReLU lagta hai."
+      }
+    }
+  }
+}

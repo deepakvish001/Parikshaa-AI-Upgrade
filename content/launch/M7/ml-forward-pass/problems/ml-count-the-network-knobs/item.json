@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-count-the-network-knobs",
+  "version": 1,
+  "title": "How many knobs, how many bytes?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neural-networks",
+      "parameters",
+      "memory"
+    ],
+    "patterns": [
+      "counting",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own task, numbers and tests; the classic idea is counting the parameters, memory and work of dense layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `L`, `bits` and `n`; then the `L + 1` sizes; then the `L` values of `has_bias`.",
+  "output_format": "For every case two lines: the parameters of each layer; then the total, the bytes and the multiply-adds.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 50`\n- `1 ≤ size ≤ 1000000`\n- `bits ∈ {4, 8, 16, 32, 64}`\n- `1 ≤ n ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "bits",
+      "type": "int",
+      "min": 4,
+      "max": 64
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer.",
+    "floating": "All answers are whole numbers and are compared exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-per-input.py"
+      },
+      "expect": "WA",
+      "why": "Gives a layer one bias for every number coming in, but there is one bias for every neuron, so for every output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-every-layer.py"
+      },
+      "expect": "WA",
+      "why": "Rounds each layer up to whole bytes, though the parameters are stored without gaps and only the end is rounded."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sixty-four-bit-overflow.py"
+      },
+      "expect": "WA",
+      "why": "Counts in NumPy's 64-bit integers, which wrap round without an error when a huge batch meets huge layers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 32 10\n3 4 2\n1 0\n2 4 1\n2 1 3\n1 0\n",
+          "expected": "16 8\n24 96 200\n3 3\n6 3 5\n",
+          "explanation": "Case 1: 3 · 4 + 4 = 16 and 4 · 2 = 8 without a bias; 24 parameters of 4 bytes are 96, and 10 rows use 12 + 8 = 20 weights each. Case 2: 6 parameters of 4 bits are 24 bits, exactly 3 bytes, and 2 + 3 = 5 multiply-adds."
+        },
+        {
+          "input": "1\n2 16 64\n100 30 5\n1 1\n",
+          "expected": "3030 155\n3185 6370 201600\n",
+          "explanation": "The layers have 3000 + 30 and 150 + 5 parameters. Each takes 2 bytes. The multiply-adds are 64 · (3000 + 150)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 1\n1 1\n0\n",
+          "note": "one weight of 4 bits still needs one byte"
+        },
+        {
+          "input": "1\n1 64 1\n1 1\n1\n",
+          "note": "one weight and one bias"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 64 10000000\n1000000 1000000 1000000\n1 1\n",
+          "note": "the largest layer and batch: the work passes 64 bits"
+        },
+        {
+          "input": "1\n1 4 10000000\n1000000 1000000\n0\n",
+          "note": "one huge layer without a bias"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 2\n3 1 3 1\n0 0 0\n",
+          "note": "odd counts in 4 bits: one rounding at the end"
+        },
+        {
+          "input": "1\n1 32 3\n20 1\n1\n",
+          "note": "many numbers in, one neuron: one bias"
+        },
+        {
+          "input": "1\n1 32 3\n1 20\n1\n",
+          "note": "one number in, many neurons: many biases"
+        },
+        {
+          "input": "1\n3 8 4\n5 4 3 2\n0 1 0\n",
+          "note": "biases in the middle layer only"
+        },
+        {
+          "input": "1\n2 4 5\n2 3 3\n0 1\n",
+          "note": "a half byte is left over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "odd"
+        ],
+        [
+          14,
+          40,
+          4,
+          6,
+          "nobias"
+        ],
+        [
+          15,
+          40,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          4,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          50,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          1000000,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          49,
+          1000,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the table `W` of one layer. How many numbers are in it, and how many biases stand under its columns?",
+    "For one row of `X`, every weight is used exactly once. So the multiply-adds follow from the number of weights, without the biases.",
+    "Add up all bits first and round once: `(total * bits + 7) // 8`. Think about how large the last answer can get, and keep plain Python integers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · weights)",
+      "space": "O(L)",
+      "summary": "Walk over every weight and bias, count each one, and walk over every row again to count the multiply-adds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Each layer has inputs times outputs weights and one bias per output; bytes come from the total, and multiply-adds are n times all weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chain of sizes 6, a hidden width, and 3, with a bar for each layer that shows its weights and biases. A slider makes the hidden width larger, a control switches the biases on or off, and the steps count one layer after the other.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"slider","label":{"en":"Hidden width","hi-Latn":"Hidden width"},"values":["2","4","6","8","10","12"],"start":1},{"id":"bias","kind":"choice","label":{"en":"Biases","hi-Latn":"Biases"},"values":["yes","no"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Layer 1: 6 x 2 = 12 weights and 2 biases. So far 14 parameters.","hi-Latn":"Layer 1: 6 x 2 = 12 weights aur 2 biases. Ab tak 14 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,2,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"14","tone":"main"},{"label":"So far","value":"14","tone":"second"}]},{"caption":{"en":"Layer 2: 2 x 2 = 4 weights and 2 biases. So far 20 parameters.","hi-Latn":"Layer 2: 2 x 2 = 4 weights aur 2 biases. Ab tak 20 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,2,4,2,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"6","tone":"main"},{"label":"So far","value":"20","tone":"second"}]},{"caption":{"en":"Layer 3: 2 x 3 = 6 weights and 3 biases. So far 29 parameters.","hi-Latn":"Layer 3: 2 x 3 = 6 weights aur 3 biases. Ab tak 29 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,2,4,2,6,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"9","tone":"main"},{"label":"So far","value":"29","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 2 = 12 weights and 0 biases. So far 12 parameters.","hi-Latn":"Layer 1: 6 x 2 = 12 weights aur 0 biases. Ab tak 12 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"12","tone":"main"},{"label":"So far","value":"12","tone":"second"}]},{"caption":{"en":"Layer 2: 2 x 2 = 4 weights and 0 biases. So far 16 parameters.","hi-Latn":"Layer 2: 2 x 2 = 4 weights aur 0 biases. Ab tak 16 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,0,4,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"4","tone":"main"},{"label":"So far","value":"16","tone":"second"}]},{"caption":{"en":"Layer 3: 2 x 3 = 6 weights and 0 biases. So far 22 parameters.","hi-Latn":"Layer 3: 2 x 3 = 6 weights aur 0 biases. Ab tak 22 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"2","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"2","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[12,0,4,0,6,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"6","tone":"main"},{"label":"So far","value":"22","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 4 = 24 weights and 4 biases. So far 28 parameters.","hi-Latn":"Layer 1: 6 x 4 = 24 weights aur 4 biases. Ab tak 28 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,4,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"28","tone":"main"},{"label":"So far","value":"28","tone":"second"}]},{"caption":{"en":"Layer 2: 4 x 4 = 16 weights and 4 biases. So far 48 parameters.","hi-Latn":"Layer 2: 4 x 4 = 16 weights aur 4 biases. Ab tak 48 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,4,16,4,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"20","tone":"main"},{"label":"So far","value":"48","tone":"second"}]},{"caption":{"en":"Layer 3: 4 x 3 = 12 weights and 3 biases. So far 63 parameters.","hi-Latn":"Layer 3: 4 x 3 = 12 weights aur 3 biases. Ab tak 63 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,4,16,4,12,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"15","tone":"main"},{"label":"So far","value":"63","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 4 = 24 weights and 0 biases. So far 24 parameters.","hi-Latn":"Layer 1: 6 x 4 = 24 weights aur 0 biases. Ab tak 24 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"24","tone":"main"},{"label":"So far","value":"24","tone":"second"}]},{"caption":{"en":"Layer 2: 4 x 4 = 16 weights and 0 biases. So far 40 parameters.","hi-Latn":"Layer 2: 4 x 4 = 16 weights aur 0 biases. Ab tak 40 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,0,16,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"16","tone":"main"},{"label":"So far","value":"40","tone":"second"}]},{"caption":{"en":"Layer 3: 4 x 3 = 12 weights and 0 biases. So far 52 parameters.","hi-Latn":"Layer 3: 4 x 3 = 12 weights aur 0 biases. Ab tak 52 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"4","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"4","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[24,0,16,0,12,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"12","tone":"main"},{"label":"So far","value":"52","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 6 = 36 weights and 6 biases. So far 42 parameters.","hi-Latn":"Layer 1: 6 x 6 = 36 weights aur 6 biases. Ab tak 42 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,6,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"42","tone":"main"},{"label":"So far","value":"42","tone":"second"}]},{"caption":{"en":"Layer 2: 6 x 6 = 36 weights and 6 biases. So far 84 parameters.","hi-Latn":"Layer 2: 6 x 6 = 36 weights aur 6 biases. Ab tak 84 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,6,36,6,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"42","tone":"main"},{"label":"So far","value":"84","tone":"second"}]},{"caption":{"en":"Layer 3: 6 x 3 = 18 weights and 3 biases. So far 105 parameters.","hi-Latn":"Layer 3: 6 x 3 = 18 weights aur 3 biases. Ab tak 105 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,6,36,6,18,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"21","tone":"main"},{"label":"So far","value":"105","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 6 = 36 weights and 0 biases. So far 36 parameters.","hi-Latn":"Layer 1: 6 x 6 = 36 weights aur 0 biases. Ab tak 36 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"36","tone":"main"},{"label":"So far","value":"36","tone":"second"}]},{"caption":{"en":"Layer 2: 6 x 6 = 36 weights and 0 biases. So far 72 parameters.","hi-Latn":"Layer 2: 6 x 6 = 36 weights aur 0 biases. Ab tak 72 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,0,36,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"36","tone":"main"},{"label":"So far","value":"72","tone":"second"}]},{"caption":{"en":"Layer 3: 6 x 3 = 18 weights and 0 biases. So far 90 parameters.","hi-Latn":"Layer 3: 6 x 3 = 18 weights aur 0 biases. Ab tak 90 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"6","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"6","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[36,0,36,0,18,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"18","tone":"main"},{"label":"So far","value":"90","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 8 = 48 weights and 8 biases. So far 56 parameters.","hi-Latn":"Layer 1: 6 x 8 = 48 weights aur 8 biases. Ab tak 56 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,8,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"56","tone":"main"},{"label":"So far","value":"56","tone":"second"}]},{"caption":{"en":"Layer 2: 8 x 8 = 64 weights and 8 biases. So far 128 parameters.","hi-Latn":"Layer 2: 8 x 8 = 64 weights aur 8 biases. Ab tak 128 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,8,64,8,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"72","tone":"main"},{"label":"So far","value":"128","tone":"second"}]},{"caption":{"en":"Layer 3: 8 x 3 = 24 weights and 3 biases. So far 155 parameters.","hi-Latn":"Layer 3: 8 x 3 = 24 weights aur 3 biases. Ab tak 155 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,8,64,8,24,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"27","tone":"main"},{"label":"So far","value":"155","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 8 = 48 weights and 0 biases. So far 48 parameters.","hi-Latn":"Layer 1: 6 x 8 = 48 weights aur 0 biases. Ab tak 48 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"48","tone":"main"},{"label":"So far","value":"48","tone":"second"}]},{"caption":{"en":"Layer 2: 8 x 8 = 64 weights and 0 biases. So far 112 parameters.","hi-Latn":"Layer 2: 8 x 8 = 64 weights aur 0 biases. Ab tak 112 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,0,64,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"64","tone":"main"},{"label":"So far","value":"112","tone":"second"}]},{"caption":{"en":"Layer 3: 8 x 3 = 24 weights and 0 biases. So far 136 parameters.","hi-Latn":"Layer 3: 8 x 3 = 24 weights aur 0 biases. Ab tak 136 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"8","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"8","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[48,0,64,0,24,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"24","tone":"main"},{"label":"So far","value":"136","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 10 = 60 weights and 10 biases. So far 70 parameters.","hi-Latn":"Layer 1: 6 x 10 = 60 weights aur 10 biases. Ab tak 70 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,10,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"70","tone":"main"},{"label":"So far","value":"70","tone":"second"}]},{"caption":{"en":"Layer 2: 10 x 10 = 100 weights and 10 biases. So far 180 parameters.","hi-Latn":"Layer 2: 10 x 10 = 100 weights aur 10 biases. Ab tak 180 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,10,100,10,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"110","tone":"main"},{"label":"So far","value":"180","tone":"second"}]},{"caption":{"en":"Layer 3: 10 x 3 = 30 weights and 3 biases. So far 213 parameters.","hi-Latn":"Layer 3: 10 x 3 = 30 weights aur 3 biases. Ab tak 213 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,10,100,10,30,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"33","tone":"main"},{"label":"So far","value":"213","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 10 = 60 weights and 0 biases. So far 60 parameters.","hi-Latn":"Layer 1: 6 x 10 = 60 weights aur 0 biases. Ab tak 60 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"60","tone":"main"},{"label":"So far","value":"60","tone":"second"}]},{"caption":{"en":"Layer 2: 10 x 10 = 100 weights and 0 biases. So far 160 parameters.","hi-Latn":"Layer 2: 10 x 10 = 100 weights aur 0 biases. Ab tak 160 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,0,100,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"100","tone":"main"},{"label":"So far","value":"160","tone":"second"}]},{"caption":{"en":"Layer 3: 10 x 3 = 30 weights and 0 biases. So far 190 parameters.","hi-Latn":"Layer 3: 10 x 3 = 30 weights aur 0 biases. Ab tak 190 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"10","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"10","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[60,0,100,0,30,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"30","tone":"main"},{"label":"So far","value":"190","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 12 = 72 weights and 12 biases. So far 84 parameters.","hi-Latn":"Layer 1: 6 x 12 = 72 weights aur 12 biases. Ab tak 84 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,12,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"84","tone":"main"},{"label":"So far","value":"84","tone":"second"}]},{"caption":{"en":"Layer 2: 12 x 12 = 144 weights and 12 biases. So far 240 parameters.","hi-Latn":"Layer 2: 12 x 12 = 144 weights aur 12 biases. Ab tak 240 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,12,144,12,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"156","tone":"main"},{"label":"So far","value":"240","tone":"second"}]},{"caption":{"en":"Layer 3: 12 x 3 = 36 weights and 3 biases. So far 279 parameters.","hi-Latn":"Layer 3: 12 x 3 = 36 weights aur 3 biases. Ab tak 279 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,12,144,12,36,3],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"39","tone":"main"},{"label":"So far","value":"279","tone":"second"}]}]},{"frames":[{"caption":{"en":"Layer 1: 6 x 12 = 72 weights and 0 biases. So far 72 parameters.","hi-Latn":"Layer 1: 6 x 12 = 72 weights aur 0 biases. Ab tak 72 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"second"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"mute"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"main"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,0,0,0,0,0],"range":[0,150],"tones":["main","third","mute","mute","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"72","tone":"main"},{"label":"So far","value":"72","tone":"second"}]},{"caption":{"en":"Layer 2: 12 x 12 = 144 weights and 0 biases. So far 216 parameters.","hi-Latn":"Layer 2: 12 x 12 = 144 weights aur 0 biases. Ab tak 216 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"second"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"mute"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"main"},{"from":"s2","to":"s3","text":"layer 3","tone":"mute"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,0,144,0,0,0],"range":[0,150],"tones":["mute","mute","main","third","mute","mute"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"144","tone":"main"},{"label":"So far","value":"216","tone":"second"}]},{"caption":{"en":"Layer 3: 12 x 3 = 36 weights and 0 biases. So far 252 parameters.","hi-Latn":"Layer 3: 12 x 3 = 36 weights aur 0 biases. Ab tak 252 parameters."},"panels":[{"type":"net","nodes":[{"id":"s0","x":0.08,"y":0.5,"text":"6","tone":"mute"},{"id":"s1","x":0.36,"y":0.5,"text":"12","tone":"mute"},{"id":"s2","x":0.64,"y":0.5,"text":"12","tone":"second"},{"id":"s3","x":0.92,"y":0.5,"text":"3","tone":"second"}],"edges":[{"from":"s0","to":"s1","text":"layer 1","tone":"mute"},{"from":"s1","to":"s2","text":"layer 2","tone":"mute"},{"from":"s2","to":"s3","text":"layer 3","tone":"main"}],"title":{"en":"Numbers between the layers","hi-Latn":"Layers ke beech ke numbers"}},{"type":"bars","names":["W1","b1","W2","b2","W3","b3"],"values":[72,0,144,0,36,0],"range":[0,150],"tones":["mute","mute","mute","mute","main","third"],"title":{"en":"Knobs in each table","hi-Latn":"Har table ke knobs"}}],"readouts":[{"label":"Layer","value":"36","tone":"main"},{"label":"So far","value":"252","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many parameters has a dense layer from d_in to d_out, and how many multiply-adds does a batch of n rows cost?",
+    "back": "d_in · d_out weights, plus d_out if it has a bias. The batch costs n · d_in · d_out multiply-adds."
+  },
+  "related": [
+    "ml-shapes-through-the-layers",
+    "ml-widest-hidden-under-budget",
+    "ml-whole-batch-one-layer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne knobs, kitne bytes?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `L`, `bits` aur `n`; phir `L + 1` sizes; phir `has_bias` ki `L` values.",
+      "output_format": "Har case ke liye do lines: har layer ke parameters; phir total, bytes aur multiply-adds.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 50`\n- `1 ≤ size ≤ 1000000`\n- `bits ∈ {4, 8, 16, 32, 64}`\n- `1 ≤ n ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai.",
+        "floating": "Saare jawab poore numbers hain aur bilkul barabar dekhe jaate hain."
+      },
+      "hints": [
+        "Ek layer ki table `W` banao. Usme kitne numbers hain, aur uske columns ke neeche kitne biases?",
+        "`X` ki ek row ke liye har weight theek ek baar kaam aata hai. Isliye multiply-adds weights ki ginti se nikalte hain, biases ke bina.",
+        "Pehle saare bits jodo, phir ek baar round karo: `(total * bits + 7) // 8`. Socho ki aakhri jawab kitna bada ho sakta hai, aur Python ke apne integers rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har weight aur bias par jao, ek ek gino, aur multiply-adds ginne ke liye har row par dobara chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har layer mein inputs guna outputs weights hain aur har output ka ek bias; bytes total se nikalte hain, aur multiply-adds n guna saare weights hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: 3 · 4 + 4 = 16 aur bina bias ke 4 · 2 = 8; 4 bytes wale 24 parameters 96 bytes hain, aur 10 rows mein har ek 12 + 8 = 20 weights lagati hai. Case 2: 4 bits wale 6 parameters 24 bits hain, theek 3 bytes, aur 2 + 3 = 5 multiply-adds."
+            },
+            {
+              "explanation": "Layers mein 3000 + 30 aur 150 + 5 parameters hain. Har ek 2 bytes leta hai. Multiply-adds 64 · (3000 + 150) hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sizes 6, ek hidden width aur 3 ki chain, aur har layer ke weights aur biases dikhata ek bar. Slider hidden width badhata hai, ek control biases ko on ya off karta hai, aur steps ek ke baad ek layer ginte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "d_in se d_out wali dense layer mein kitne parameters hain, aur n rows ke batch mein kitne multiply-adds lagte hain?",
+        "back": "d_in · d_out weights, aur bias ho to d_out aur. Batch mein n · d_in · d_out multiply-adds lagte hain."
+      }
+    }
+  }
+}
