@@ -1,0 +1,1411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-class-diary-pages",
+  "version": 1,
+  "title": "The class diary, a few entries at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "cursor-pagination",
+      "query-to-filter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do the parts one by one: first only `cls`, then `subject`, then `limit`, and `after` last. What should the filter hold when a part was not sent?",
+    "The newest entry has the greatest `_id`. So what is true of the `_id` of every entry that belongs after the one in `after`?",
+    "To know whether more entries follow, let the database give you one more than the page needs. Send only the page. The extra one just tells you what `next` must be."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "diary": [
+        {
+          "_id": {
+            "$oid": "665000000000000000000003"
+          },
+          "cls": "7B",
+          "subject": "Science",
+          "text": "Draw a seed that sprouts"
+        },
+        {
+          "_id": {
+            "$oid": "665000000000000000000001"
+          },
+          "cls": "7B",
+          "subject": "Maths",
+          "text": "Learn the names of angles"
+        },
+        {
+          "_id": {
+            "$oid": "665000000000000000000005"
+          },
+          "cls": "7B",
+          "subject": "Maths",
+          "text": "Sums 4 to 9 on page 31"
+        },
+        {
+          "_id": {
+            "$oid": "665000000000000000000002"
+          },
+          "cls": "8A",
+          "subject": "Science",
+          "text": "Bring a magnet"
+        },
+        {
+          "_id": {
+            "$oid": "665000000000000000000004"
+          },
+          "cls": "7B",
+          "subject": "Maths",
+          "text": "Measure five angles at home"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "diary.js",
+        "content": {
+          "$file": "start/diary.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "diary.js",
+      "content": {
+        "$file": "reference/diary.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "next-when-nothing-is-left",
+      "why": "Gives a `next` whenever the page is full, even when it was the last one.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/next-when-nothing-is-left/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-fields-in-the-filter",
+      "why": "Puts `cls` and `subject` into the filter even when they were not sent: nothing fits.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/empty-fields-in-the-filter/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-query-as-filter",
+      "why": "Takes everything after the `?` as the filter, so an unknown part finds nothing and a double one is no error.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/whole-query-as-filter/diary.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-side-of-after",
+      "why": "Goes on to the greater ids, which are the newer entries, in place of the older ones.",
+      "files": [
+        {
+          "path": "diary.js",
+          "content": {
+            "$file": "wrong/wrong-side-of-after/diary.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-diary",
+      "hidden": false,
+      "title": {
+        "en": "The whole diary, newest first",
+        "hg": "Poori diary, sabse nayi pehle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000005",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Sums 4 to 9 on page 31"
+              },
+              {
+                "id": "665000000000000000000004",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Measure five angles at home"
+              },
+              {
+                "id": "665000000000000000000003",
+                "cls": "7B",
+                "subject": "Science",
+                "text": "Draw a seed that sprouts"
+              },
+              {
+                "id": "665000000000000000000002",
+                "cls": "8A",
+                "subject": "Science",
+                "text": "Bring a magnet"
+              },
+              {
+                "id": "665000000000000000000001",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Learn the names of angles"
+              }
+            ],
+            "next": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-class",
+      "hidden": false,
+      "title": {
+        "en": "One class, one subject",
+        "hg": "Ek class, ek subject"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary?cls=7B&subject=Maths"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000005",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Sums 4 to 9 on page 31"
+              },
+              {
+                "id": "665000000000000000000004",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Measure five angles at home"
+              },
+              {
+                "id": "665000000000000000000001",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Learn the names of angles"
+              }
+            ],
+            "next": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?subject=Science"
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": "665000000000000000000003",
+              "cls": "7B",
+              "subject": "Science",
+              "text": "Draw a seed that sprouts"
+            },
+            {
+              "id": "665000000000000000000002",
+              "cls": "8A",
+              "subject": "Science",
+              "text": "Bring a magnet"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=3A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [],
+            "next": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=8A&from=sms"
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": "665000000000000000000002",
+              "cls": "8A",
+              "subject": "Science",
+              "text": "Bring a magnet"
+            }
+          ],
+          "say": {
+            "en": "`from=sms` must change nothing: expected the one entry of 8A.",
+            "hg": "`from=sms` se kuch nahi badalna chahiye: 8A ki ek entry aani chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-by-page",
+      "hidden": false,
+      "title": {
+        "en": "Page by page, while a teacher writes",
+        "hg": "Page dar page, jab teacher likh rahe hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary?cls=7B&limit=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000005",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Sums 4 to 9 on page 31"
+              },
+              {
+                "id": "665000000000000000000004",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Measure five angles at home"
+              },
+              {
+                "id": "665000000000000000000003",
+                "cls": "7B",
+                "subject": "Science",
+                "text": "Draw a seed that sprouts"
+              }
+            ],
+            "next": "665000000000000000000003"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/diary",
+          "json": {
+            "cls": "7B",
+            "subject": "Hindi",
+            "text": "Write a letter to a friend"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=7B&limit=3&after=665000000000000000000003"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000001",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Learn the names of angles"
+              }
+            ],
+            "next": null
+          },
+          "say": {
+            "en": "The second page must go on after the entry with that id, only for 7B, and nothing follows it.",
+            "hg": "Doosra page us id wali entry ke baad se chalna chahiye, sirf 7B ke liye, aur uske aage kuch nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=7B&limit=1"
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].text",
+          "is": [
+            "Write a letter to a friend"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad-parts",
+      "hidden": false,
+      "title": {
+        "en": "Parts that cannot be right",
+        "hg": "Hisse jo sahi ho hi nahi sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary?limit=0"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit=0`: expected 400.",
+            "hg": "`limit=0`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=21"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit=21`: expected 400.",
+            "hg": "`limit=21`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?after=yesterday"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`after=yesterday`: expected 400.",
+            "hg": "`after=yesterday`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=7B&cls=8A"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`cls` given twice: expected 400.",
+            "hg": "`cls` do baar: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": "665000000000000000000005",
+              "cls": "7B",
+              "subject": "Maths",
+              "text": "Sums 4 to 9 on page 31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full-last-page",
+      "hidden": true,
+      "title": {
+        "en": "The last page is exactly full",
+        "hg": "Aakhri page theek bhara hua"
+      },
+      "seed": {
+        "diary": [
+          {
+            "_id": {
+              "$oid": "665000000000000000000032"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 2"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000037"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 7"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003c"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 12"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000041"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 17"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000046"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 22"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000043"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 19"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003e"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 14"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000039"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 9"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000034"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 4"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000030"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 0"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000031"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 1"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000035"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 5"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000036"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 6"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003a"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 10"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003b"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 11"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003f"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 15"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000040"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 16"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000044"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 20"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000045"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 21"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000033"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 3"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000038"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 8"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003d"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 13"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000042"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 18"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary?cls=4C&limit=4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000045",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 21"
+              },
+              {
+                "id": "665000000000000000000042",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 18"
+              },
+              {
+                "id": "66500000000000000000003f",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 15"
+              },
+              {
+                "id": "66500000000000000000003c",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 12"
+              }
+            ],
+            "next": "66500000000000000000003c"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?cls=4C&limit=4&after=66500000000000000000003c"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000039",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 9"
+              },
+              {
+                "id": "665000000000000000000036",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 6"
+              },
+              {
+                "id": "665000000000000000000033",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 3"
+              },
+              {
+                "id": "665000000000000000000030",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 0"
+              }
+            ],
+            "next": null
+          },
+          "say": {
+            "en": "The second page holds the last 4 entries of the class, and nothing follows: `next` must be `null`.",
+            "hg": "Doosre page par class ki aakhri 4 entries hain, aur aage kuch nahi: `next` `null` hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-at-first",
+      "hidden": true,
+      "title": {
+        "en": "Ten without a limit, twenty at most",
+        "hg": "Bina limit ke das, zyada se zyada bees"
+      },
+      "seed": {
+        "diary": [
+          {
+            "_id": {
+              "$oid": "665000000000000000000032"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 2"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000037"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 7"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003c"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 12"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000041"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 17"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000046"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 22"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000043"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 19"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003e"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 14"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000039"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 9"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000034"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 4"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000030"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 0"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000031"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 1"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000035"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 5"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000036"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 6"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003a"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 10"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003b"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 11"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003f"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 15"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000040"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 16"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000044"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 20"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000045"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 21"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000033"
+            },
+            "cls": "4C",
+            "subject": "Tamil",
+            "text": "Work no 3"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000038"
+            },
+            "cls": "9D",
+            "subject": "Drawing",
+            "text": "Work no 8"
+          },
+          {
+            "_id": {
+              "$oid": "66500000000000000000003d"
+            },
+            "cls": "9D",
+            "subject": "Tamil",
+            "text": "Work no 13"
+          },
+          {
+            "_id": {
+              "$oid": "665000000000000000000042"
+            },
+            "cls": "4C",
+            "subject": "Drawing",
+            "text": "Work no 18"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000046",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 22"
+              },
+              {
+                "id": "665000000000000000000045",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 21"
+              },
+              {
+                "id": "665000000000000000000044",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 20"
+              },
+              {
+                "id": "665000000000000000000043",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 19"
+              },
+              {
+                "id": "665000000000000000000042",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 18"
+              },
+              {
+                "id": "665000000000000000000041",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 17"
+              },
+              {
+                "id": "665000000000000000000040",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 16"
+              },
+              {
+                "id": "66500000000000000000003f",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 15"
+              },
+              {
+                "id": "66500000000000000000003e",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 14"
+              },
+              {
+                "id": "66500000000000000000003d",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 13"
+              }
+            ],
+            "next": "66500000000000000000003d"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000046",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 22"
+              },
+              {
+                "id": "665000000000000000000045",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 21"
+              },
+              {
+                "id": "665000000000000000000044",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 20"
+              },
+              {
+                "id": "665000000000000000000043",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 19"
+              },
+              {
+                "id": "665000000000000000000042",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 18"
+              },
+              {
+                "id": "665000000000000000000041",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 17"
+              },
+              {
+                "id": "665000000000000000000040",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 16"
+              },
+              {
+                "id": "66500000000000000000003f",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 15"
+              },
+              {
+                "id": "66500000000000000000003e",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 14"
+              },
+              {
+                "id": "66500000000000000000003d",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 13"
+              },
+              {
+                "id": "66500000000000000000003c",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 12"
+              },
+              {
+                "id": "66500000000000000000003b",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 11"
+              },
+              {
+                "id": "66500000000000000000003a",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 10"
+              },
+              {
+                "id": "665000000000000000000039",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 9"
+              },
+              {
+                "id": "665000000000000000000038",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 8"
+              },
+              {
+                "id": "665000000000000000000037",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 7"
+              },
+              {
+                "id": "665000000000000000000036",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 6"
+              },
+              {
+                "id": "665000000000000000000035",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 5"
+              },
+              {
+                "id": "665000000000000000000034",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 4"
+              },
+              {
+                "id": "665000000000000000000033",
+                "cls": "4C",
+                "subject": "Tamil",
+                "text": "Work no 3"
+              }
+            ],
+            "next": "665000000000000000000033"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=20&after=665000000000000000000033"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000032",
+                "cls": "9D",
+                "subject": "Drawing",
+                "text": "Work no 2"
+              },
+              {
+                "id": "665000000000000000000031",
+                "cls": "9D",
+                "subject": "Tamil",
+                "text": "Work no 1"
+              },
+              {
+                "id": "665000000000000000000030",
+                "cls": "4C",
+                "subject": "Drawing",
+                "text": "Work no 0"
+              }
+            ],
+            "next": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-bad-parts",
+      "hidden": true,
+      "title": {
+        "en": "More parts that cannot be right",
+        "hg": "Aur hisse jo sahi nahi ho sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/diary?limit=2.5"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit=2.5`: expected 400.",
+            "hg": "`limit=2.5`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=many"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit=many`: expected 400.",
+            "hg": "`limit=many`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=-3"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit=-3`: expected 400.",
+            "hg": "`limit=-3`: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?after=66500000000000000000000z"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "24 characters with a `z` in `after`: expected 400.",
+            "hg": "`after` me 24 characters, ek `z` ke saath: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?subject=Maths&subject=Maths"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`subject` given twice: expected 400.",
+            "hg": "`subject` do baar: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?limit=2&limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`limit` given twice: expected 400.",
+            "hg": "`limit` do baar: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?after=665000000000000000000004&after=665000000000000000000002"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`after` given twice: expected 400.",
+            "hg": "`after` do baar: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/diary?after=665000000000000000000002"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": "665000000000000000000001",
+                "cls": "7B",
+                "subject": "Maths",
+                "text": "Learn the names of angles"
+              }
+            ],
+            "next": null
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Class diary, thodi thodi entries",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Hisse ek ek karke karo: pehle sirf `cls`, phir `subject`, phir `limit`, aur `after` sabse baad me. Jo hissa bheja nahi gaya, uske liye filter me kya hona chahiye?",
+        "Sabse nayi entry ka `_id` sabse bada hai. To jo entries `after` wali entry ke baad aati hain, un sabke `_id` ke baare me kya sach hai?",
+        "Aage aur entries hain ya nahi, ye jaanne ke liye database se page ki zaroorat se ek zyada maango. Bhejo sirf page. Extra wali bas ye batati hai ki `next` kya hoga."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

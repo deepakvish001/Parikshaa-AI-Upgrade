@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-notice-board",
+  "version": 1,
+  "title": "Eight in the morning at the notice board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "one-client"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Count: how many times does the line with `openDb()` run when five parents look at the notices?",
+    "Code inside a route runs for every request. Code outside all routes runs once, when the program starts.",
+    "In this kind of file you may write `await` outside every function. The order of the lines then decides what is ready before the server listens."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "notices": [
+        {
+          "_id": {
+            "$oid": "66a1c0de0000000000000001"
+          },
+          "title": "Fees by Friday",
+          "on": "2026-07-10"
+        },
+        {
+          "_id": {
+            "$oid": "66a1c0de0000000000000002"
+          },
+          "title": "Sports day at 7",
+          "on": "2026-07-18"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "school-db.js",
+        "content": {
+          "$file": "start/school-db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "opens-in-a-middleware",
+      "why": "Opens the database in a middleware, which runs for every request.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/opens-in-a-middleware/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listens-first",
+      "why": "Listens first and opens the database after that: the first who ask get an error.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/listens-first/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-in-memory",
+      "why": "Reads the notices into a variable at the start, so new ones never reach the database.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/list-in-memory/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opens-at-the-first-request",
+      "why": "Opens only when the first request comes; when many come together, each of them opens one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/opens-at-the-first-request/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-first-request",
+      "hidden": false,
+      "title": {
+        "en": "The very first request",
+        "hg": "Sabse pehli request"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The first request came right after the server began to listen. It should get 200: the database must be open by then.",
+            "hg": "Pehli request server ke sunna shuru karte hi aayi. Use 200 milna chahiye: tab tak database khula hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "title": "Fees by Friday",
+              "on": "2026-07-10"
+            },
+            {
+              "title": "Sports day at 7",
+              "on": "2026-07-18"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "one-after-the-other",
+      "hidden": false,
+      "title": {
+        "en": "Four requests, one opening",
+        "hg": "Chaar requests, ek hi baar khula"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "title": "Bring a water bottle",
+            "on": "2026-07-14"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "log",
+          "has": "db: open",
+          "times": 1,
+          "say": {
+            "en": "Four requests came one after the other. The database should be opened one time, not for each of them.",
+            "hg": "Chaar requests ek ke baad ek aayi. Database ek hi baar khulna chahiye, har request ke liye nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": false,
+      "title": {
+        "en": "A new notice, then a restart",
+        "hg": "Naya notice, phir restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "title": "Bring a water bottle",
+            "on": "2026-07-14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Bring a water bottle",
+            "on": "2026-07-14"
+          }
+        },
+        {
+          "expect": "db",
+          "in": "notices",
+          "find": {
+            "title": "Bring a water bottle",
+            "on": "2026-07-14"
+          },
+          "count": 1
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "title": "Fees by Friday",
+              "on": "2026-07-10"
+            },
+            {
+              "title": "Sports day at 7",
+              "on": "2026-07-18"
+            },
+            {
+              "title": "Bring a water bottle",
+              "on": "2026-07-14"
+            }
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the restart all three notices should still be there.",
+            "hg": "Restart ke baad bhi teenon notices wahin hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "before-anybody-asks",
+      "hidden": true,
+      "title": {
+        "en": "Open before anybody asks",
+        "hg": "Kisi ke maangne se pehle khula"
+      },
+      "steps": [
+        {
+          "expect": "log",
+          "has": "db: open",
+          "times": 1,
+          "say": {
+            "en": "The program has started and nobody has asked for anything. `db: open` should already be in the log, one time.",
+            "hg": "Program start ho chuka hai aur abhi kisi ne kuch nahi maanga. Log me `db: open` pehle se hona chahiye, ek baar."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "db: open\nThe notice board is ready",
+          "say": {
+            "en": "In the log, `db: open` should stand just above `The notice board is ready`: first open, then listen.",
+            "hg": "Log me `db: open` theek `The notice board is ready` ke upar hona chahiye: pehle kholo, phir suno."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "title": "Fees by Friday",
+              "on": "2026-07-10"
+            },
+            {
+              "title": "Sports day at 7",
+              "on": "2026-07-18"
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "eight-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Eight parents at the same moment",
+        "hg": "Ek hi pal me aath parents"
+      },
+      "seed": {
+        "notices": [
+          {
+            "_id": {
+              "$oid": "66a1c0de0000000000000009"
+            },
+            "title": "Library closed",
+            "on": "2026-08-05"
+          },
+          {
+            "_id": {
+              "$oid": "66a1c0de0000000000000007"
+            },
+            "title": "Bring a cap",
+            "on": "2026-08-01"
+          },
+          {
+            "_id": {
+              "$oid": "66a1c0de0000000000000008"
+            },
+            "title": "Bus 3 comes late",
+            "on": "2026-08-02"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            },
+            {
+              "path": "/notices"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [
+            {
+              "title": "Bus 3 comes late",
+              "on": "2026-08-02"
+            },
+            {
+              "title": "Bring a cap",
+              "on": "2026-08-01"
+            },
+            {
+              "title": "Library closed",
+              "on": "2026-08-05"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "log",
+          "has": "db: open",
+          "times": 1,
+          "say": {
+            "en": "Eight requests came at the same moment. The database should be opened one time.",
+            "hg": "Aath requests ek hi pal me aayi. Database ek hi baar khulna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "title": "PTA meeting",
+            "on": "2026-08-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "count": 4
+        },
+        {
+          "expect": "log",
+          "has": "db: open",
+          "times": 2,
+          "say": {
+            "en": "The program started two times, so `db: open` should be in the log two times.",
+            "hg": "Program do baar start hua, isliye log me `db: open` do baar hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah aath baje ka notice board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Gino: jab paanch parents notices dekhte hain, to `openDb()` wali line kitni baar chalti hai?",
+        "Route ke andar ka code har request par chalta hai. Saare routes ke bahar ka code ek baar chalta hai, jab program start hota hai.",
+        "Is tarah ki file me aap `await` kisi bhi function ke bahar likh sakte ho. Phir lines ka kram tay karta hai ki server ke sunne se pehle kya taiyaar hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
