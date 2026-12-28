@@ -47,6 +47,7 @@ export const QA = {
   closed: "How it is worked out opens once you get it right, or after three tries.",
   answer: "Answer it",
   none: "No questions here yet.",
+  noneYet: "No questions yet",
   quick: "Quick 10",
   timed: "Timed mock, {n} min",
   mistakes: "{n} mistakes",
@@ -63,7 +64,7 @@ export function AreaCards({ label, areas, base, current }: { readonly label: str
           <span className="ln-grow">
             <b>{area.name}</b> <span className="qa-line">{area.line}</span>
             <Bar done={right} of={of} />{" "}
-            <small>{fill(QA.right, { right, n: of })}</small>
+            <small>{of === 0 ? QA.noneYet : fill(QA.right, { right, n: of })}</small>
           </span>
         </ScreenLink>
       ))}

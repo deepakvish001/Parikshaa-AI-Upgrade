@@ -96,6 +96,8 @@ async function onFixedDay(page: Page, site: string) {
   });
 }
 const masks = (page: Page) => [page.locator(DATED)];
+/** A set of questions runs on the page's own clock: how long it took so far is never the same twice. */
+const timed = (page: Page) => [page.getByRole("timer"), page.locator(".qz-sum p")];
 
 async function open(page: Page, path: string, theme: "light" | "dark", signedIn = true, site = SITE) {
   await page.clock.setFixedTime(new Date(`${path === "/potd" ? POTD_DAY : istDay()}T13:30:00Z`));
@@ -240,8 +242,18 @@ for (const theme of ["dark", "light"] as const) {
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
       await expectWhole(page, `learn-aptitude-hub-1440-${theme}.png`, { mask: masks(page) });
+      // Practised: the topic's folder open in the sheet.
+      await page.goto(`/practice/${APT}/aptitude/quant?at=percentages`);
+      await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+      await expect(page.getByRole("table")).toBeVisible();
+      await expectWhole(page, `learn-aptitude-sheet-1440-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expectWhole(page, `learn-aptitude-set-1440-${theme}.png`, { mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-1440-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
+      // Ended early: what was answered, and the way back to each.
+      await page.getByRole("button", { name: "Finish" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByRole("region", { name: "Your answers" })).toBeVisible();
+      await expectWhole(page, `learn-aptitude-result-1440-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
@@ -352,8 +364,18 @@ for (const theme of ["dark", "light"] as const) {
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
       await expectWhole(page, `learn-aptitude-hub-390-${theme}.png`, { mask: masks(page) });
+      // Practised: the topic's folder open in the sheet.
+      await page.goto(`/practice/${APT}/aptitude/quant?at=percentages`);
+      await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+      await expect(page.getByRole("table")).toBeVisible();
+      await expectWhole(page, `learn-aptitude-sheet-390-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expectWhole(page, `learn-aptitude-set-390-${theme}.png`, { mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-390-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
+      // Ended early: what was answered, and the way back to each.
+      await page.getByRole("button", { name: "Finish" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByRole("region", { name: "Your answers" })).toBeVisible();
+      await expectWhole(page, `learn-aptitude-result-390-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
