@@ -1,45 +1,30 @@
 ## Samasya
 
-**Jaane hue matkon par chhota network shuru se train karo aur naye matkon ke liye batao ki wo chatkenge ya nahi, kam se kam 82 percent sahi.**
+**Jaane hue matkon par chhota network shuru se train karo aur naye matkon ke liye batao ki wo chatkenge ya nahi, kam se kam 84 percent sahi.**
 
 ```text
-Input            Output
-1                1 0 1 0 1
-3 12 6 5
-952.7 7.46 1
-1150.2 8.16 0
-1150.2 22.86 1
-946.6 21.38 0
-971.1 7.51 1
-1132.5 8.35 0
-1130.5 23.08 1
-967.9 21.17 0
-958.3 6.92 1
-1125.2 8.46 0
-1130.0 21.40 1
-951.0 23.10 0
-950.5 8.92 1
-1154.0 7.52 0
-1137.4 23.25 1
-955.0 22.96 0
-962.9 8.30 1
-1135.7 7.33 0
-950.5 7.73
-1132.7 8.85
-1135.7 21.97
-957.6 21.90
-958.6 8.30
+Input
+1
+31 12 6 5
+1125.2 17.42 11.72 3.69 1.342 10.72 7.79 59.6 0.219 58.3 1
+948.2 16.19 9.94 6.48 2.034 7.14 8.19 38.4 0.264 29.3 0
+...
+1132.8 17.33 11.50 3.67 1.416 10.85 7.76 58.4 0.209 58.7
+...
+
+Output
+1 0 1 0 1
 ```
 
-Labels chaar dheron ke hisaab se hain jinme aamne saamne ke kone ek jaise hain, aur network garam aur geele ya thande aur sookhe par 1 kehna seekhta hai.
+Yahan sirf pehle do training matke aur pehla naya matka dikhaya hai; poora input statement mein hai. 18 jaane hue matkon ka label line ke ant mein hai, 5 naye matkon ka nahi, aur output un 5 mein se har ek ke liye 0 ya 1 kehta hai.
 
 ## Samasya samjho
 
-- Dono numbers ke size bahut alag hain; sabse pehle scaling hoti hai.
+- Dason numbers ke size bahut alag hain; sabse pehle scaling hoti hai.
 - Validation matke epoch chunte hain; un par kabhi train nahi hota.
 - Kuch labels galat hain, isliye training matkon par 100 percent lakshya nahi hai.
 
-> **Note:** Hamara program badi bhattiyon par lagbhag 90 percent ya zyada laata hai, seedhi line zyada se zyada lagbhag 76. Bar jaan boojh kar inke beech hai.
+> **Note:** Hamara program badi bhattiyon par lagbhag 90 percent ya zyada laata hai, seedhi line lagbhag 55, aur 15 sabse paas ke jaane hue matkon ka vote lagbhag 75. Das numbers ho to sabse paas ka matka bhi door hota hai, isliye sirf yaad rakhna kaafi nahi.
 
 ## Hal tak pahuncho
 
@@ -51,7 +36,7 @@ Training garmi 1000, 1050 aur 1100 ka mean 1050 aur spread 40.8 hai. 1100 wala m
 
 ### Brute force
 
-Wahi loop plain Python mein, matka dar matka. 200 matkon par chalta hai, par poore batches ke arrays se bahut dheema hai.
+Wahi loop plain Python mein, matka dar matka. 600 matkon par chalta hai, par poore batches ke arrays se bahut dheema hai.
 
 ### Optimal
 

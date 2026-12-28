@@ -39,7 +39,7 @@ List what `step` and `shuffle` write to: `w`, `speed`, `order`, `place`, `dice`,
 
 ## Writing The Solution
 
-Read the input, call `pack`, and print what it returns.
+Read the input, play the run, call `pack` and `unpack` at every power cut, and print the state at the end.
 
 [[code-tabs]]
 

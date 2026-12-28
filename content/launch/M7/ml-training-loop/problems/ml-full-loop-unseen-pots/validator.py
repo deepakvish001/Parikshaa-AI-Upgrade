@@ -32,17 +32,19 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+RANGES = [(900, 1200), (3, 27), (4, 16), (1, 15), (0.2, 3.2), (0, 40), (4, 14), (20, 90), (0.05, 0.85), (10, 110)]
 t = ints(1, 1, 5)[0]
 total = 0
 for _ in range(t):
     kiln, n, v, m = ints(4, 0, 1000)
-    need(kiln <= 5 and 12 <= n <= 600 and 6 <= v <= 300 and m >= 1, "kiln, n, v or m out of range")
+    need(kiln <= 40 and 12 <= n <= 700 and 6 <= v <= 350 and m >= 1, "kiln, n, v or m out of range")
     total += n
     for i in range(n + v + m):
         row = line().split()
-        need(len(row) == (3 if i < n + v else 2), "heat, water and, for known pots, a label")
-        need(900 <= float(row[0]) <= 1200 and 3 <= float(row[1]) <= 27, "heat or water out of range")
-        need(i >= n + v or row[2] in ("0", "1"), "a label is 0 or 1")
-need(total <= 1500, "the sum of n is at most 1500")
+        need(len(row) == (11 if i < n + v else 10), "ten numbers and, for known pots, a label")
+        for x, (lo, hi) in zip(row, RANGES):
+            need(lo <= float(x) <= hi, "a number is out of its range")
+        need(i >= n + v or row[10] in ("0", "1"), "a label is 0 or 1")
+need(total <= 2800, "the sum of n is at most 2800")
 
 need(AT == len(DATA), "extra lines at the end")

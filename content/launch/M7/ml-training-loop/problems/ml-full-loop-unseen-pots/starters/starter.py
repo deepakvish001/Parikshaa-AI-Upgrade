@@ -12,11 +12,11 @@ def main():
     for _ in range(int(data[0])):
         n, v, m = [int(x) for x in data[at + 1:at + 4]]
         at += 4
-        pots = np.array(data[at:at + 3 * (n + v)], dtype=np.float64).reshape(n + v, 3)
-        at += 3 * (n + v)
-        new = np.array(data[at:at + 2 * m], dtype=np.float64).reshape(m, 2)
-        at += 2 * m
-        out = learn_and_tell(pots[:n, :2], pots[:n, 2], pots[n:, :2], pots[n:, 2], new)
+        pots = np.array(data[at:at + 11 * (n + v)], dtype=np.float64).reshape(n + v, 11)
+        at += 11 * (n + v)
+        new = np.array(data[at:at + 10 * m], dtype=np.float64).reshape(m, 10)
+        at += 10 * m
+        out = learn_and_tell(pots[:n, :10], pots[:n, 10], pots[n:, :10], pots[n:, 10], new)
         print(" ".join(str(int(x)) for x in out))
 
 

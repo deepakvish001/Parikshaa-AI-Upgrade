@@ -39,7 +39,7 @@ Likho ki `step` aur `shuffle` kis kis mein likhte hain: `w`, `speed`, `order`, `
 
 ## Code likho
 
-Input padho, `pack` ko call karo, aur jo wo lautaye use print karo.
+Input padho, run chalao, har baar bijli jaane par `pack` aur `unpack` ko call karo, aur ant ka state print karo.
 
 [[code-tabs]]
 
