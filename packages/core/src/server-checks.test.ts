@@ -145,7 +145,7 @@ describe("doing a server's check", () => {
   });
 
   it("saves a cookie's value alone, and holds a header to one of several and an object to its fields", async () => {
-    const h = host((_r, n) => ({ ...json({ id: 1, name: "a" }), headers: [["set-cookie", "a=1"], ["set-cookie", "sid=s3cret; Path=/; HttpOnly"], ["x-n", String(n)]] }));
+    const h = host((_r, n) => ({ ...json({ id: 1, name: "a" }), headers: [["set-cookie", "a=1"], ["set-cookie", "sid=; Path=/a; Expires=Thu, 01 Jan 1970 00:00:00 GMT"], ["set-cookie", "sid=s3cret; Path=/; HttpOnly"], ["x-n", String(n)]] }));
     const first = { ...get, save: { sid: "cookie:sid" } };
     expect((await run([first, { expect: "header", name: "x-n", oneOf: ["0", "1"] }, { expect: "json", fields: ["name", "id"] }, { expect: "body", lacks: "{{sid}}" }], h)).message).toBeUndefined();
     expect((await run([first, { expect: "json", fields: ["id"] }], h)).message?.en).toContain("expected the fields id, got id, name");
