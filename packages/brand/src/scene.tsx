@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { guardScene, type SceneControl, type SceneDoc, type SceneFrame, type SceneMark, type SceneTone } from "@parikshaa/core/scene";
 import { Seg, useMedia } from "./kit";
-import { between, drawn, langOfText, say, short, type DrawnPanel, type Lang } from "./scene-math";
+import { between, drawn, full, langOfName, langOfText, nameIn, say, short, type DrawnPanel, type Lang } from "./scene-math";
 import { Panel, slotOf, ToneSign } from "./scene-panels";
 
 /**
@@ -44,6 +44,11 @@ export interface SceneWords {
   readonly from: string;
   readonly to: string;
   readonly boxes: string;
+  /** The two ends of a line without an arrow. */
+  readonly one: string;
+  readonly other: string;
+  /** A bar's value that is not known yet. */
+  readonly unknown: string;
   /** Beside a y axis that grows downwards. */
   readonly down: string;
 }
@@ -69,6 +74,9 @@ export const SCENE_WORDS: SceneWords = {
   from: "From",
   to: "To",
   boxes: "Box",
+  one: "One end",
+  other: "Other end",
+  unknown: "not known yet",
   down: "from the top down",
 };
 
@@ -167,9 +175,9 @@ function useWidth(first: number): readonly [(el: HTMLElement | null) => void, nu
  * The readouts' columns: each as wide as its widest label or value in any frame, as many in a row as fit; so a value
  * that gains a digit moves nothing, and a second row is there from the start.
  */
-export function readoutRoom(all: readonly SceneFrame[], width: number): { readonly columns: string; readonly rows: number } | null {
+export function readoutRoom(all: readonly SceneFrame[], width: number, lang: Lang): { readonly columns: string; readonly rows: number } | null {
   const needs: number[] = [];
-  for (const f of all) f.readouts?.forEach((r, k) => (needs[k] = Math.max(needs[k] ?? 64, r.label.length * 7.8 + 20, r.value.length * 11.2)));
+  for (const f of all) f.readouts?.forEach((r, k) => (needs[k] = Math.max(needs[k] ?? 64, nameIn(r.label, lang).length * 7.8 + 20, r.value.length * 11.2)));
   if (needs.length === 0) return null;
   const GAP = 24;
   for (let per = needs.length; per > 0; per--) {
@@ -308,7 +316,7 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
     [all, doc, each, beside, share, lang],
   );
   const tallest = Math.max(...slots.map((s) => s.height));
-  const outs = useMemo(() => readoutRoom(all, width), [all, width]);
+  const outs = useMemo(() => readoutRoom(all, width, lang), [all, width, lang]);
   /** The longest captions: which of them takes the most lines depends on where they break, so several keep the room. */
   const rooms = useMemo(() => [...new Set(all.map((f) => say(f.caption, lang)))].sort((a, b) => b.length - a.length).slice(0, 20), [all, lang]);
 
@@ -317,18 +325,18 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
   const controls = doc.controls.map((c, k) => {
     if (k === swept) return null;
     const label = say(c.label, lang);
-    const value = c.values[safe[k]!]!;
+    const value = nameIn(c.values[safe[k]!], lang);
     return (
       <div key={c.id} className={`sc-control sc-control-${c.kind}`}>
         <span className="sc-control-l" lang={langOfText(c.label, lang)} aria-hidden="true">
           {label}
         </span>
         {c.kind === "choice" ? (
-          <Seg<string> label={label} value={String(safe[k])} onChange={(v) => pick(k, Number(v))} items={c.values.map((v, j) => ({ id: String(j), label: v }))} />
+          <Seg<string> label={label} value={String(safe[k])} onChange={(v) => pick(k, Number(v))} items={c.values.map((v, j) => ({ id: String(j), label: nameIn(v, lang) }))} />
         ) : (
           <>
             <Range label={label} count={c.values.length} at={safe[k]!} onPick={(v) => pick(k, v)} says={value} />
-            <output className="sc-control-v" style={{ minWidth: `${Math.max(...c.values.map((v) => v.length))}ch` }} aria-hidden="true">
+            <output className="sc-control-v" style={{ minWidth: `${Math.max(...c.values.map((v) => nameIn(v, lang).length))}ch` }} aria-hidden="true">
               {value}
             </output>
           </>
@@ -338,7 +346,7 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
   });
   const bar = controls.some((c) => c !== null) ? <div className="sc-controls">{controls}</div> : null;
   const sweptControl = swept === -1 ? undefined : doc.controls[swept]!;
-  const stepWords = sweptControl === undefined ? words.of(at + 1, n) : sweptControl.values[at]!;
+  const stepWords = sweptControl === undefined ? words.of(at + 1, n) : nameIn(sweptControl.values[at], lang);
   const playWord = playing ? words.pause : last && n > 1 ? words.again : words.play;
   const moved = at !== (swept === -1 ? 0 : first[swept]) || safe.some((v, k) => v !== first[k]);
 
@@ -364,9 +372,9 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
           <dl className="sc-outs" style={{ gridTemplateColumns: outs.columns, gridTemplateRows: `repeat(${outs.rows}, 46px)` }} aria-label={words.now} data-content>
             {(frame.readouts ?? []).map((r, k) => (
               <div key={k} className="sc-out" data-tone={r.tone ?? "mute"}>
-                <dt>
+                <dt lang={langOfName(r.label, lang)}>
                   {r.tone === undefined || r.tone === "mute" ? null : <ToneSign tone={r.tone} />}
-                  {r.label}
+                  {nameIn(r.label, lang)}
                 </dt>
                 <dd>{r.value.replace(/(^|[\s(])-(?=[\d.])/g, "$1−")}</dd>
               </div>
@@ -406,7 +414,7 @@ function Player({ doc, alt, lang, words, place, className }: { readonly doc: Sce
                 </>
               ) : (
                 <>
-                  {say(sweptControl.label, lang)} <b style={{ minWidth: `${Math.max(...sweptControl.values.map((v) => v.length))}ch` }}>{sweptControl.values[at]}</b>
+                  {say(sweptControl.label, lang)} <b style={{ minWidth: `${Math.max(...sweptControl.values.map((v) => nameIn(v, lang).length))}ch` }}>{stepWords}</b>
                 </>
               )}
             </span>
@@ -474,12 +482,12 @@ function FrameTable({ panels, lang, words }: { readonly panels: readonly DrawnPa
     <>
       {panels.map((p, k) => {
         const name = say(p.title, lang) || `${words.values} ${k + 1}`;
-        if (p.type === "plot") return sheet(k, name, [words.what, p.xLabel === undefined && p.yLabel === undefined && p.yDown !== true ? words.values : `(${p.xLabel ?? "x"}, ${p.yLabel ?? "y"}${p.yDown === true ? ` ${words.down}` : ""})`], p.marks.map((m) => [`${MARK_NAMES[m.type]}${toned(m.tone)}`, markWords(m, lang)]));
-        if (p.type === "bars") return sheet(k, name, [words.what, words.values], p.values.map((v, i) => [`${p.names[i]}${toned(p.tones?.[i])}`, short(v)]));
+        if (p.type === "plot") return sheet(k, name, [words.what, p.xLabel === undefined && p.yLabel === undefined && p.yDown !== true ? words.values : `(${nameIn(p.xLabel, lang) || "x"}, ${nameIn(p.yLabel, lang) || "y"}${p.yDown === true ? ` ${words.down}` : ""})`], p.marks.map((m) => [`${MARK_NAMES[m.type]}${toned(m.tone)}`, markWords(m, lang)]));
+        if (p.type === "bars") return sheet(k, name, [words.what, words.values], p.values.map((v, i) => [`${p.names[i]}${toned(p.tones?.[i])}`, v === null ? words.unknown : (p.shown?.[i] ?? "") !== "" ? p.shown![i] : p.plain === true ? full(v) : short(v)]));
         if (p.type === "net") {
           const text = new Map(p.nodes.map((x) => [x.id, `${x.text}${toned(x.tone)}`]));
           const alone = p.nodes.filter((x) => !p.edges.some((e) => e.from === x.id || e.to === x.id));
-          return sheet(k, name, [words.from, words.to, words.values], [...p.edges.map((e) => [text.get(e.from)!, text.get(e.to)!, `${e.text ?? ""}${toned(e.tone)}`]), ...alone.map((x) => [text.get(x.id)!, "", ""])]);
+          return sheet(k, name, p.arrows === false ? [words.one, words.other, words.values] : [words.from, words.to, words.values], [...p.edges.map((e) => [text.get(e.from)!, text.get(e.to)!, `${e.text ?? ""}${toned(e.tone)}`]), ...alone.map((x) => [text.get(x.id)!, "", ""])]);
         }
         return sheet(k, name, ["", ...(p.colNames ?? p.rows[0]!.map((_c, i) => String(i)))], p.rows.map((row, r) => [p.rowNames?.[r] ?? String(r), ...row.map((c, i) => `${c === null ? "" : typeof c === "number" ? short(c) : c}${toned(p.tones?.[r]?.[i])}`)]));
       })}

@@ -1,6 +1,6 @@
 import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 import type { ScenePanel, SceneTone } from "@parikshaa/core/scene";
-import { langOfText, say, short, ticks, type DrawnMark, type DrawnPanel, type DrawnPlot, type Lang } from "./scene-math";
+import { full, langOfName, langOfText, nameIn, say, short, ticks, type DrawnMark, type DrawnPanel, type DrawnPlot, type Lang } from "./scene-math";
 
 /**
  * The four panels of a scene (scene.tsx), each drawn for the width it has: one unit of the drawing is one CSS pixel, so
@@ -52,7 +52,7 @@ export interface Slot {
 /* ---------------- plot ---------------- */
 
 /** Dots on one level and what crosses it, no name on the y axis: a number line, which needs no height and no y axis. */
-export function isStrip(p: { readonly yLabel?: string | undefined; readonly y: readonly [number, number]; readonly marks: readonly DrawnMark[] }): boolean {
+export function isStrip(p: { readonly yLabel?: unknown; readonly y: readonly [number, number]; readonly marks: readonly DrawnMark[] }): boolean {
   if (p.yLabel !== undefined) return false;
   const levels = new Set<number>();
   for (const m of p.marks) {
@@ -64,9 +64,12 @@ export function isStrip(p: { readonly yLabel?: string | undefined; readonly y: r
   return levels.size === 1;
 }
 
-const plotLeft = (p: DrawnPlot): number => clamp(Math.max(...[2, 3, 4, 5, 6].flatMap((n) => ticks(p.y[0], p.y[1], n).map((v) => wide(short(v), 7.3))), 10) + 12, 28, 62);
+/** How a panel writes its numbers. */
+const written = (plain: boolean | undefined) => (plain === true ? full : short);
+const hides = (p: DrawnPlot, axis: "x" | "y"): boolean => p.hideNumbers?.includes(axis) === true;
+const plotLeft = (p: DrawnPlot): number => hides(p, "y") ? 14 : clamp(Math.max(...[2, 3, 4, 5, 6].flatMap((n) => ticks(p.y[0], p.y[1], n).map((v) => wide(written(p.plain)(v), 7.3))), 10) + 12, 28, p.plain === true ? 90 : 62);
 const plotRoom = (p: DrawnPlot, room: Slot["plot"], w: number) => {
-  return { left: room.strip ? 14 : room.left, right: 14, top: p.yLabel === undefined ? 10 : 26, bottom: p.xLabel === undefined ? 24 : 40, w };
+  return { left: room.strip ? 14 : room.left, right: 14, top: p.yLabel === undefined ? 10 : 26, bottom: (p.xLabel === undefined ? 24 : 40) - (hides(p, "x") ? 14 : 0), w };
 };
 
 function plotHeight(p: DrawnPlot, room: Slot["plot"], w: number, share: number): number {
@@ -100,14 +103,17 @@ function Plot({ p, room, w, h, lang, uid }: { readonly p: DrawnPlot; readonly ro
   // With `yDown` the smallest value, row 0, stands at the top; the x axis stays under the drawing.
   const [yLo, yHi] = p.yDown === true ? [y1, y0] : [y0, y1];
   const Y = (v: number) => r1(yLo + ((v - p.y[0]) / (p.y[1] - p.y[0])) * (yHi - yLo));
-  const tx = ticks(p.x[0], p.x[1], clamp((x1 - x0) / 64, 2, 8));
-  const ty = strip ? [] : ticks(p.y[0], p.y[1], clamp((y0 - y1) / 40, 2, 6));
+  const say4 = written(p.plain);
+  // A number's room in full may be wide: fewer of them then.
+  const every = p.plain === true ? Math.max(64, wide(full(p.x[1]), 7.3) + 22) : 64;
+  const tx = hides(p, "x") ? [] : ticks(p.x[0], p.x[1], clamp((x1 - x0) / every, 2, 8));
+  const ty = strip || hides(p, "y") ? [] : ticks(p.y[0], p.y[1], clamp((y0 - y1) / 40, 2, 6));
   const inX = (v: number) => p.x[0] < v && v < p.x[1];
   const inY = (v: number) => p.y[0] < v && v < p.y[1];
   // Labels are put where they cover no big dot and no other label.
   const taken: Box[] = [];
   for (const k of p.marks) if (k.type === "dots" && k.big === true) for (const q of k.points) taken.push({ x: X(q[0]) - 6, y: Y(q[1]) - 6, w: 12, h: 12 });
-  if (p.yLabel !== undefined) taken.push({ x: Math.max(2, x0 - m.left + 4), y: Math.max(12, y1 - 12) - 11, w: wide(p.yLabel, 6.8), h: 14 });
+  if (p.yLabel !== undefined) taken.push({ x: Math.max(2, x0 - m.left + 4), y: Math.max(12, y1 - 12) - 11, w: wide(nameIn(p.yLabel, lang), 6.8), h: 14 });
   const place = (cx: number, cy: number, text: string, gap: number, own?: Box): { x: number; y: number } => {
     const ww = wide(text, 6.6);
     const spots = [[cx - ww / 2, cy - gap - 13], [cx - ww / 2, cy + gap], [cx + gap, cy - 7], [cx - gap - ww, cy - 7], [cx + gap - 2, cy - gap - 11], [cx - gap - ww + 2, cy - gap - 11]] as const;
@@ -219,11 +225,12 @@ function Plot({ p, room, w, h, lang, uid }: { readonly p: DrawnPlot; readonly ro
       <g clipPath={`url(#${clip})`}>{marks}</g>
       <g clipPath={`url(#${clip}-d)`}>{dots}</g>
       <g className="sc-ticks">
-        {tx.map((v) => <text key={v} x={X(v)} y={y0 + 16} textAnchor="middle">{short(v)}</text>)}
-        {ty.map((v) => <text key={v} x={x0 - 7} y={Y(v) + 3.5} textAnchor="end">{short(v)}</text>)}
+        {/* In full, the last one may be wider than the margin: it stays inside. */}
+        {tx.map((v) => <text key={v} x={p.plain === true ? Math.min(X(v), r1(w - wide(full(v), 7.3) / 2 - 1)) : X(v)} y={y0 + 16} textAnchor="middle">{say4(v)}</text>)}
+        {ty.map((v) => <text key={v} x={x0 - 7} y={Y(v) + 3.5} textAnchor="end">{say4(v)}</text>)}
       </g>
-      {p.xLabel === undefined ? null : <text className="sc-axis-name" x={(x0 + x1) / 2} y={y0 + 33} textAnchor="middle">{p.xLabel}</text>}
-      {p.yLabel === undefined ? null : <text className="sc-axis-name" x={Math.max(2, x0 - m.left + 4)} y={Math.max(12, y1 - 12)}>{p.yLabel}</text>}
+      {p.xLabel === undefined ? null : <text className="sc-axis-name" x={(x0 + x1) / 2} y={y0 + (hides(p, "x") ? 19 : 33)} textAnchor="middle" lang={langOfName(p.xLabel, lang)}>{nameIn(p.xLabel, lang)}</text>}
+      {p.yLabel === undefined ? null : <text className="sc-axis-name" x={Math.max(2, x0 - m.left + 4)} y={Math.max(12, y1 - 12)} lang={langOfName(p.yLabel, lang)}>{nameIn(p.yLabel, lang)}</text>}
       {words}
     </svg>
   );
@@ -350,6 +357,11 @@ function CellsPanel({ p, room, w, title, words }: { readonly p: Cells; readonly 
 
 /** A bar's value: three digits, as its length shows no more. */
 const tall = (v: number): string => short(Number(v.toPrecision(Math.abs(v) >= 1000 ? 4 : 3)));
+/** What a bar says: the writer's own words for it, else its number; nothing for one not known yet. */
+const barWords = (p: Bars, i: number): string => {
+  const v = p.values[i];
+  return v === null || v === undefined ? "" : p.shown?.[i] !== undefined && p.shown[i] !== "" ? p.shown[i].replace(/^-(?=[\d.])/, "−") : p.plain === true ? full(v) : tall(v);
+};
 /** The widest name and value of any frame's bars, and whether they all have room to stand. */
 interface BarRoom {
   readonly up: boolean;
@@ -359,7 +371,7 @@ interface BarRoom {
 const ROW = 28;
 const barRoom = (all: readonly Bars[], w: number): BarRoom => {
   const names = Math.max(...all.flatMap((p) => p.names.map((n) => wide(n, 6.8))), 0);
-  const values = Math.max(...all.flatMap((p) => p.values.map((v) => wide(tall(v), 7.3))), 0);
+  const values = Math.max(...all.flatMap((p) => p.values.map((_v, i) => wide(barWords(p, i), 7.3))), 0);
   return { up: all.every((p) => (w - 24) / p.values.length >= Math.max(30, names + 6, values + 4)), names: clamp(names + 10, 20, w * 0.36), values: values + 8 };
 };
 const barsHeight = (p: Bars, room: BarRoom, w: number, share: number): number => (room.up ? clamp(w * 0.4, 150, share > 1 ? 180 : 230) : p.values.length * ROW + 8);
@@ -382,8 +394,16 @@ function BarsPanel({ p, room, w, h, uid }: { readonly p: Bars; readonly room: Ba
       </g>
       {p.values.map((v, i) => {
         const tone = p.tones?.[i] ?? "main";
-        const end = at(v);
         const mid = up ? 8 + step * (i + 0.5) : 4 + step * (i + 0.5);
+        // Not known yet: its name, and an empty place where the bar will stand.
+        if (v === null)
+          return (
+            <g key={i} className="sc-bar sc-bar-none">
+              {up ? <path d={`M${r1(mid - thick / 2)} ${r1(zero)}v-10M${r1(mid + thick / 2)} ${r1(zero)}v-10`} /> : <path d={`M${r1(zero)} ${r1(mid - thick / 2)}h10M${r1(zero)} ${r1(mid + thick / 2)}h10`} />}
+              {up ? <text className="sc-name" x={r1(mid)} y={h - 7} textAnchor="middle">{p.names[i]}</text> : <text className="sc-name" x={names - 8} y={mid + 4} textAnchor="end">{p.names[i]}</text>}
+            </g>
+          );
+        const end = at(v);
         const box = up ? { x: mid - thick / 2, y: Math.min(end, zero), width: thick, height: Math.max(Math.abs(end - zero), 1) } : { x: Math.min(end, zero), y: mid - thick / 2, width: Math.max(Math.abs(end - zero), 1), height: thick };
         const shape = { x: r1(box.x), y: r1(box.y), width: r1(box.width), height: r1(box.height), rx: Math.min(4, box.width / 2, box.height / 2) };
         return (
@@ -392,13 +412,13 @@ function BarsPanel({ p, room, w, h, uid }: { readonly p: Bars; readonly room: Ba
             {tone === "second" || tone === "third" || tone === "bad" ? <rect className="sc-bar-hatch" {...shape} fill={`url(#sc-${tone}-${uid})`} /> : null}
             {up ? (
               <>
-                <text className="sc-value" x={r1(mid)} y={r1(v < base ? Math.max(end, zero) + 13 : Math.min(end, zero) - 5)} textAnchor="middle">{tall(v)}</text>
+                <text className="sc-value" x={r1(mid)} y={r1(v < base ? Math.max(end, zero) + 13 : Math.min(end, zero) - 5)} textAnchor="middle">{barWords(p, i)}</text>
                 <text className="sc-name" x={r1(mid)} y={h - 7} textAnchor="middle">{p.names[i]}</text>
               </>
             ) : (
               <>
                 <text className="sc-name" x={names - 8} y={mid + 4} textAnchor="end">{p.names[i]}</text>
-                <text className="sc-value" x={r1(Math.max(end, zero) + 6)} y={mid + 4}>{tall(v)}</text>
+                <text className="sc-value" x={r1(Math.max(end, zero) + 6)} y={mid + 4}>{barWords(p, i)}</text>
               </>
             )}
           </g>
@@ -492,15 +512,15 @@ function NetPanel({ p, room: s, w, title, words }: { readonly p: Net; readonly r
         const cx = (a.x + b.x) / 2 + nx * bow;
         const cy = clamp((a.y + b.y) / 2 + ny * bow, 4, s.h - 4);
         const start = leave(a, cx, cy, 1);
-        const end = leave(b, cx, cy, 3);
+        const end = leave(b, cx, cy, p.arrows === false ? 1 : 3);
         const back = Math.hypot(end.x - cx, end.y - cy) || 1;
         const ux = (end.x - cx) / back;
         const uy = (end.y - cy) / back;
         const tip = `M${r1(end.x)} ${r1(end.y)}L${r1(end.x - ux * 8 - uy * 4)} ${r1(end.y - uy * 8 + ux * 4)}L${r1(end.x - ux * 8 + uy * 4)} ${r1(end.y - uy * 8 - ux * 4)}Z`;
         return (
           <g key={i} className="sc-edge" data-tone={e.tone ?? "mute"}>
-            <path className="sc-stem" d={`M${r1(start.x)} ${r1(start.y)}Q${r1(cx)} ${r1(cy)} ${r1(end.x - ux * 6)} ${r1(end.y - uy * 6)}`} />
-            <path className="sc-head" d={tip} />
+            <path className="sc-stem" d={`M${r1(start.x)} ${r1(start.y)}Q${r1(cx)} ${r1(cy)} ${r1(end.x - ux * (p.arrows === false ? 0 : 6))} ${r1(end.y - uy * (p.arrows === false ? 0 : 6))}`} />
+            {p.arrows === false ? null : <path className="sc-head" d={tip} />}
           </g>
         );
       })}
