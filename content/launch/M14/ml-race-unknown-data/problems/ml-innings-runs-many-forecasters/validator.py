@@ -41,7 +41,7 @@ t = ints(1, 1, 40)[0]
 total = 0
 for _ in range(t):
     seed, kind, n, q, m = ints(5, 0, 10 ** 9)
-    need(kind <= 2 and 50 <= n <= 2000 and 20 <= q <= 2000 and 5 <= m <= 12, "sizes within the limits")
+    need(kind <= 2 and 25 <= n <= 2000 and 10 <= q <= 2000 and 5 <= m <= 12, "sizes within the limits")
     total += n + q
     for _ in range(n):
         numbers(m + 1)

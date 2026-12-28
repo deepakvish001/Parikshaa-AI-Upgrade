@@ -1,5 +1,7 @@
 import sys
 
+import numpy as np
+
 DATA = sys.stdin.read().split("\n")
 if DATA and DATA[-1] == "":
     DATA.pop()
@@ -32,6 +34,18 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+def curve(x, again, top):
+    """The average best for every budget from 1 to top."""
+    x, n = np.sort(np.array(x)), len(x)
+    i = np.arange(n + 1)
+    low, out = i / n, []
+    for size in range(1, top + 1):
+        out.append((x * np.diff(low)).sum())
+        if size < top:
+            low = low * i / n if again else low * np.maximum(i - size, 0) / (n - size)
+    return np.array(out)
+
+
 t = ints(1, 1, 60)[0]
 total = budgets = 0
 for _ in range(t):
@@ -41,8 +55,12 @@ for _ in range(t):
     total += n + m
     budgets += top
     need(total <= 4000 and budgets <= 2000, "sums of sizes")
+    curves = []
     for k in (n, m):
         row = line().split()
         need(len(row) == k and all(0 <= float(v) <= 100 and len(v.partition(".")[2]) <= 2 for v in row), "scores from 0 to 100 with at most 2 decimals")
+        curves.append(curve([float(v) for v in row], again, top))
+    gap = np.abs(curves[0] - curves[1])
+    need(np.abs(gap - 0.000001).min() >= 0.0000001, "a gap is too close to a limit")
 
 need(AT == len(DATA), "extra lines at the end")

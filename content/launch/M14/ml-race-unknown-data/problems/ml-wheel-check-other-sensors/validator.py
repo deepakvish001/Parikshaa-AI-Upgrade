@@ -36,7 +36,7 @@ t = ints(1, 1, 30)[0]
 total = 0
 for _ in range(t):
     seed, kind, n, q, d, g = ints(6, 0, 10 ** 9)
-    need(kind <= 2 and 40 <= n <= 3000 and 20 <= q <= 4000 and 2 <= d <= 8 and 1 <= g <= 10 and q >= 20 * g, "sizes within the limits")
+    need(kind <= 2 and 20 <= n <= 3000 and 20 <= q <= 4000 and 2 <= d <= 8 and 1 <= g <= 10 and q >= 20 * g, "sizes within the limits")
     total += n + q
     for _ in range(n):
         row = ints(d + 2, -10000, 10000)

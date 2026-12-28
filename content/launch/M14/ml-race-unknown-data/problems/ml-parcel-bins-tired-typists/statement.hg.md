@@ -12,7 +12,7 @@ Score ek test file ke saare cases ke saare naye parcels par nikalta hai:
 
 $$\text{score} = \frac{\#\{\text{new parcels with the right bin}\}}{\#\{\text{new parcels}\}}$$
 
-Jawab tab pass hota hai jab $\text{score} \ge 0.88$.
+Jawab tab pass hota hai jab $\text{score} \ge 0.84$.
 
 **`sort_parcels(old, typed, new)` likho.** `old` shape `(n, d)` ka float array hai, `typed` mein `n` type kiye bins hain, aur `new` ki shape `(q, d)` hai. 0 se 2 tak ke `q` whole numbers return karo. Inputs ko mat badalna.
 

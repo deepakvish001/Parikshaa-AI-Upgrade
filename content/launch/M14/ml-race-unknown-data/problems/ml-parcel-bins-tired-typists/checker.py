@@ -86,4 +86,4 @@ def judge_share(top_of, bar):
     print("score %.4f, bar %.2f" % (share, bar))
 
 
-judge_share(lambda ticket: 3, 0.88)
+judge_share(lambda ticket: 3, 0.84)

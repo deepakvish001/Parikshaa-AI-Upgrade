@@ -12,7 +12,7 @@ The score is taken over all new parcels of all cases in one test file:
 
 $$\text{score} = \frac{\#\{\text{new parcels with the right bin}\}}{\#\{\text{new parcels}\}}$$
 
-An answer passes when $\text{score} \ge 0.88$.
+An answer passes when $\text{score} \ge 0.84$.
 
 **Write `sort_parcels(old, typed, new)`.** `old` is a float array of shape `(n, d)`, `typed` holds the `n` typed bins, and `new` has the shape `(q, d)`. Return `q` whole numbers from 0 to 2. Do not change the inputs.
 
