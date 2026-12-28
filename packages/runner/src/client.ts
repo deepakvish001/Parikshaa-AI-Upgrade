@@ -9,6 +9,8 @@ import type { RunRequest, RunResult } from "./execute.js";
  */
 export interface CodeRunner {
   run(request: RunRequest): Promise<RunResult>;
+  /** How many programs of this language's judge are running or waiting there now; null where it cannot be said. */
+  ahead?(language: RunRequest["language"]): Promise<number | null>;
 }
 
 /** Raised when the runner cannot be reached or refuses the work. */
@@ -63,6 +65,17 @@ export class HttpCodeRunner implements CodeRunner {
     this.#url = url.replace(/\/$/, "");
     this.#token = token;
     this.#timeoutMs = options.timeoutMs ?? 120_000;
+  }
+
+  /** From its `/health`, which needs no token. */
+  async ahead(): Promise<number | null> {
+    try {
+      const response = await fetch(`${this.#url}/health`, { signal: AbortSignal.timeout(2_000) });
+      const { free, waiting } = (await response.json()) as { free?: unknown; waiting?: unknown };
+      return typeof free === "number" && typeof waiting === "number" ? waiting + (free === 0 ? 1 : 0) : null;
+    } catch {
+      return null;
+    }
   }
 
   async run(request: RunRequest): Promise<RunResult> {

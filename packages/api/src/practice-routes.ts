@@ -475,6 +475,26 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     },
   );
 
+  routes.get(
+    "/practice/:site/judge-queue",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "How many programs are before one sent to the judge of Node problems now",
+        description: "For a learner who waits for Run or Submit there. Null when the judge does not say.",
+        security: LEARNER,
+        params: siteParams,
+        response: { 200: z.object({ ahead: z.number().int().nullable() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      return reply.send({ ahead: await practice.judgeAhead() });
+    },
+  );
+
   routes.post(
     "/practice/:site/problems/:problem/run",
     {

@@ -63,7 +63,7 @@ describe("a Node problem on a site", () => {
 
   beforeAll(async () => {
     db = await freshDatabase();
-    const wired = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: (r) => (seen.push(r), serverJudge(r)) } });
+    const wired = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: (r) => (seen.push(r), serverJudge(r)), ahead: async () => 3 } });
     app = wired.app;
     const org = await addOrganisation(wired.identity, "org-a", "NIT");
     await addStaff(wired.identity, org, "owner@nit.test", "owner");
@@ -106,7 +106,19 @@ describe("a Node problem on a site", () => {
     // The problem's own read-only file is put back, and no hidden check was sent.
     expect(seen.at(-1)!.source).toContain("[1, 2]");
     expect(JSON.stringify(seen.at(-1)!.tests)).not.toContain("/seats/9");
-    expect((await run(files.reference, { input: "{}" })).statusCode).toBe(422);
+  });
+
+  it("sends one request of the learner's own, as a request and nothing else", async () => {
+    const own = (await run(files.reference, { input: JSON.stringify({ method: "GET", path: "/seats/1", steps: [{ do: "run" }] }) })).json();
+    expect(own.results).toHaveLength(1);
+    expect([own.results[0].status, own.results[0].expectedOutput]).toEqual(["ran", null]);
+    expect(JSON.parse(own.results[0].stdout).exchanges[0].answer).toMatchObject({ status: 200, body: '{"n":1}' });
+    for (const input of ["{}", "GET /", JSON.stringify({ method: "GET", path: "http://1.1.1.1/" }), JSON.stringify({ method: "GET", path: "/", headers: { "a b": "x" } })]) expect((await run(files.reference, { input })).statusCode, input).toBeOneOf([422, 429]);
+  });
+
+  it("says how many programs are before one sent now, to a learner alone", async () => {
+    expect((await call("GET", asha, `${S}/judge-queue`)).json()).toEqual({ ahead: 3 });
+    expect((await call("GET", null, `${S}/judge-queue`)).statusCode).toBe(401);
   });
 
   it("judges every check on Submit, a hidden one by its verdict alone", async () => {
@@ -118,6 +130,7 @@ describe("a Node problem on a site", () => {
   });
 
   it("holds a learner's Runs to a rate of their own", async () => {
+    asha = (await call("POST", null, `${S}/signup`, { name: "Imran", email: "imran@example.com", password: "a long enough password" })).json().token;
     const codes = [];
     for (let i = 0; i < 7; i++) codes.push((await run(files.reference)).statusCode);
     expect(codes).toContain(429);

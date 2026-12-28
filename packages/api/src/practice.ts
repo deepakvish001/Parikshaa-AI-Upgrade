@@ -32,6 +32,9 @@ import {
   decodeWebFiles,
   encodeWebFiles,
   isServerQuestion,
+  ownRequest,
+  readServerCheck,
+  SERVER_LANGUAGE,
   isWebQuestion,
   submittedFiles,
   WEB_LANGUAGE,
@@ -1409,17 +1412,26 @@ export class PracticeService {
     return this.runOn(learner, problem, answer, input, this.#lane(contest));
   }
 
+  /** How many programs are before one sent now to the judge of Node problems, for whoever is waiting there: kept for a second, for all alike. */
+  async judgeAhead(): Promise<number | null> {
+    const now = this.#now();
+    if (this.#ahead === null || now - this.#ahead.at > 1_000) this.#ahead = { at: now, count: this.#judge?.ahead(SERVER_LANGUAGE) ?? Promise.resolve(null) };
+    return this.#ahead.count;
+  }
+  #ahead: { readonly at: number; readonly count: Promise<number | null> } | null = null;
+
   /** The same on a problem the caller has opened to the learner by a rule of its own (a stage test's attempt). */
   async runOn(learner: Learner, problem: PracticeProblem, answer: CodeAnswer, input: string | undefined, lane: JudgeLane) {
     const question = this.#code(problem, answer.language);
     const server = isServerQuestion(question);
     if (isWebQuestion(question) && !server) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
-    if (server && input !== undefined) throw new PracticeError("invalid", "This problem is run on its own checks");
     this.#limit(server ? this.#serverRuns : this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
     const samples = sampleTests(question);
+    const own = server && input !== undefined ? ownRequest(input, readServerCheck(samples[0]?.input ?? "")?.env) : null;
+    if (server && input !== undefined && own === null) throw new PracticeError("invalid", "A request has a method, a path from / on, and headers, json or body");
     const tests =
-      input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
+      input !== undefined ? [{ id: "custom", input: own === null ? input : JSON.stringify(own), expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
     // A Node program runs where Submit does, on the shown checks alone, all of them: the learner reads each one's requests.
     const result = await this.#run(question, server ? { ...answer, source: webSource(question, answer.source) } : answer, tests, lane, server ? { stop: WEB_SUBMIT_STOP } : { ownInput: input !== undefined });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };

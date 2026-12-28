@@ -266,6 +266,12 @@ export class JudgeQueue {
     return this.#contentConcurrency;
   }
 
+  /** How many programs stand before one sent now to this language's judge: here and there. Null when that judge does not say. */
+  async ahead(language: Parameters<CodeRunner["run"]>[0]["language"]): Promise<number | null> {
+    const there = await (this.#runner.ahead?.(language) ?? Promise.resolve(null)).catch(() => null);
+    return there === null ? null : there + this.#contest.length + this.#lanes.practice.length;
+  }
+
   /** What is running and waiting now, and what has been served and turned away since start. */
   stats() {
     return {

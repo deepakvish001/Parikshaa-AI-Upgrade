@@ -205,6 +205,21 @@ export function readServerCheck(text: string): ServerCheck | null {
   }
 }
 
+/**
+ * One request of the learner's own (the Studio's Requests panel), as a check that expects only that the program lives:
+ * sent as a check's are, with the same limits. `env` is the shown checks' own, or a program that needs it would not start.
+ */
+export function ownRequest(text: string, env: ServerCheck["env"]): ServerCheck | null {
+  try {
+    const { method, path, headers, json, body } = JSON.parse(text) as Partial<ServerRequest>;
+    const request = { method, path, ...(headers === undefined ? {} : { headers }), ...(json === undefined ? {} : { json }), ...(body === undefined ? {} : { body }) } as ServerRequest;
+    const check: ServerCheck = { title: { en: "Your request", hg: "Aapka request" }, ...(env === undefined ? {} : { env }), steps: [{ do: "request", ...request }, { expect: "running" }] };
+    return serverCheckProblems(check).length === 0 ? check : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Whether a check runs the program to its end, and so starts no server. */
 export const runsToEnd = (check: ServerCheck): boolean => check.steps.some((s) => "do" in s && s.do === "run");
 
