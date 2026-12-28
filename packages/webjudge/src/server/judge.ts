@@ -1,5 +1,8 @@
-import { readServerCheck, runServerCheck, SERVER_PROGRAM_MS, type ServerCheck, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
+import { isServerStep, readServerCheck, runPageStep, runServerCheck, type PageOwnStep, type WebStep, SERVER_PROGRAM_MS, type ServerCheck, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
 import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
+import { BrowserGone, CdpTimeout, PageHung } from "../cdp.js";
+import type { OpenPage } from "../page.js";
+import { askSite, CRASHED, HUNG, SiteBrowser } from "../site.js";
 import { TEXT_BYTES, type Database, type Program, type Stage } from "./stage.js";
 
 /**
@@ -15,6 +18,8 @@ const START_MS = 10_000;
 const STOP_MS = 3_000;
 /** The most one check may take in all: a server that answers each request late must not hold the queue. */
 const CHECK_MS = 25_000;
+/** What a page shows may wait for an answer of its server. */
+const PAGE_SETTLE_MS = 2_000;
 /** How long what a program left behind may still write once it has ended. */
 const LEFT_MS = 300;
 /** Of each text a learner is shown; less of each when all of a check's together are too long. */
@@ -59,7 +64,7 @@ interface Judged {
 }
 
 /** One check, on a stage made fresh for it. */
-async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, stage: Stage): Promise<Judged> {
+async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, stage: Stage, browser: SiteBrowser): Promise<Judged> {
   await stage.fresh({ ...files, ...(check.files ?? {}) }, run.packages);
   const { dir } = stage;
   const seed = check.seed ?? run.seed;
@@ -86,6 +91,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   let program: Program | null = null;
   let exit: number | null | undefined;
   let address = "127.0.0.1";
+  let page: OpenPage | null = null;
 
   const ended = (p: Program): Promise<number | null> =>
     new Promise((resolve) => {
@@ -151,6 +157,11 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
       return db.find(collection, filter);
     },
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    // The address is one name for the browser, whichever of the two the server listens on.
+    other: async (step) => {
+      page ??= await browser.open(check, { origin: `http://localhost:${stage.port}`, path: check.path ?? "/", ask: askSite((requests) => stage.send(address, requests)) });
+      return runPageStep(step as WebStep | PageOwnStep, page, files, PAGE_SETTLE_MS);
+    },
   };
 
   if (run.runs === "server") {
@@ -161,9 +172,23 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   const tooLong = new Promise<ServerOutcome>((resolve) => {
     timer = setTimeout(() => resolve({ ok: false, message: words(`This check took over ${CHECK_MS / 1000} seconds in all.`, `Is check me kul ${CHECK_MS / 1000} second se zyada lage.`), seen: [] }), CHECK_MS);
   });
-  const outcome = await Promise.race([runServerCheck(check, host, files), tooLong]);
-  clearTimeout(timer);
-  over = true;
+  // A page that hangs the browser, or takes it down, is that check's verdict; the next gets a new browser.
+  const done = runServerCheck(check, host, files).catch(async (error: unknown): Promise<ServerOutcome> => {
+    if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
+    page = null;
+    await browser.end();
+    return { ok: false, message: error instanceof PageHung ? HUNG : CRASHED, seen: [] };
+  });
+  let outcome: ServerOutcome;
+  try {
+    outcome = await Promise.race([done, tooLong]);
+  } finally {
+    clearTimeout(timer);
+    over = true;
+    done.catch(() => undefined);
+    // One still busy when the time ran out goes with its browser: closing its page could wait for it.
+    if (page !== null) await (page as OpenPage).close().catch(() => browser.end());
+  }
   return { outcome, log: log.text() + note };
 }
 
@@ -186,16 +211,22 @@ export function shown({ message, step, seen }: ServerOutcome, log: string): stri
   return text;
 }
 
-export async function judgeServer(files: WebFiles, run: ServerRun, request: RunRequest, options: SandboxOptions, stageOf: (options: SandboxOptions) => Promise<Stage>): Promise<RunResult> {
+export async function judgeServer(files: WebFiles, run: ServerRun, request: RunRequest, options: SandboxOptions, stageOf: (options: SandboxOptions) => Promise<Stage>, chromium: () => string): Promise<RunResult> {
   const stage = await stageOf(options);
+  const looks = request.tests.some((t) => readServerCheck(t.input)?.steps.some((s) => !isServerStep(s)) === true);
+  const browser = new SiteBrowser(looks ? chromium() : "", options);
   try {
-    return await judgeAll(files, run, request, stage);
+    return await judgeAll(files, run, request, stage, browser);
   } finally {
-    await stage.close();
+    try {
+      await browser.end();
+    } finally {
+      await stage.close();
+    }
   }
 }
 
-async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, stage: Stage): Promise<RunResult> {
+async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, stage: Stage, browser: SiteBrowser): Promise<RunResult> {
   const tests: TestResult[] = [];
   const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? SERVER_WALL_MS, SERVER_WALL_MS) }, () => performance.now(), { testMs: 2_000 });
   for (const [index, test] of request.tests.entries()) {
@@ -208,7 +239,7 @@ async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, st
     let found: TestResult;
     if (check === null) found = result("checker_error", "", "This check could not be read.");
     else {
-      const { outcome, log } = await judgeCheck(check, files, run, stage);
+      const { outcome, log } = await judgeCheck(check, files, run, stage, browser);
       found = result(outcome.ok ? "passed" : "wrong_answer", shown(outcome, log));
     }
     tests.push(found);
