@@ -83,7 +83,7 @@ Brief `docs/content/SESSION-BRIEF-WEB.md`; cards `docs/content/curriculum/langua
 | `web-j` | web-lists-from-data, web-event-flow, web-forms-in-script (W2) | 21 |
 | `web-k` | W3 poora: dialogs, tabs, menus, choosers, messages, moving things | 22 |
 
-Branch `claude/web-<lane ka akshar>`. Sessions ke pate neeche "Web sessions" me.
+Branch `claude/web-<lane ka akshar>`. Sessions (28 Dec, 13:52 UTC se): A `session_01MiRzQ92qeH4RDfiq3VCj5J` · B `session_01MiRzQ8yiNNwYRonv4qZAXD` · C `session_01MiRzQ6emYR9QENQQYcN5v8` · D `session_01MiRzQ6ewxFwK37n22HXywF` · E `session_01MiRzQ6DuaAkoiiUQnED1W7` · F `session_01MiRzQ7QmD3tczMZDLZW6UK` · G `session_01MiRzQ8dCqBWVc7UarZKuSy` · H `session_01MiRzQ8qV2Sh6gkXo8F8cjU` · I `session_01MiRzQ7FAju5Fe8m95THUVR` · J `session_01MiRzQ5jhRUQ1CqmysCvqE6` · K `session_01MiRzQ9NTbKNQeqhakYPypD`.
 
 ## Jodte waqt ki jaanch (lanes ke messages se)
 

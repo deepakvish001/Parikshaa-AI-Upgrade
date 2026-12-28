@@ -1,0 +1,587 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-drinks-break-clock",
+  "version": 1,
+  "title": "The drinks break clock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "timers"
+    ],
+    "patterns": [
+      "interval",
+      "end-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of counting down from an end time is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Time and waiting",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The page is not always called on time, so the number of calls says nothing sure. What does?",
+    "When the break starts you already know the moment it ends. Keep that moment, and ask the clock again at every look.",
+    "Do not let the rest fall below zero, stop when it is zero, and keep one variable that says whether a break is running. It must be reset at the end too."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-the-ticks",
+      "why": "Takes one second off at each call, so the time the phone slept is lost.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/counts-the-ticks/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-over",
+      "why": "A press during a break begins the 2 minutes 25 seconds again.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/starts-over/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-for-exact-zero",
+      "why": "Stops only when the time left is exactly zero; a phone that wakes up late goes below it.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/waits-for-exact-zero/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-one-break",
+      "why": "The interval is cleared but its variable is not, so a second break never starts.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-one-break/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs",
+      "hidden": false,
+      "title": {
+        "en": "The break starts and counts down",
+        "hg": "Break shuru hota hai aur ulti ginti chalti hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "2:25"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Drinks break"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "lacks": "2:25",
+          "say": {
+            "en": "A little more than a second after the start, the time left should have gone down.",
+            "hg": "Start ke ek second se zyada baad bacha hua time kam ho jaana chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "2:2",
+          "say": {
+            "en": "A little more than a second later, the time left should be a little under 2:25.",
+            "hg": "Ek second se zyada hone par bacha hua time 2:25 se thoda kam hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "sleeps",
+      "hidden": false,
+      "title": {
+        "en": "Right again after the phone has slept",
+        "hg": "Phone ke sone ke baad bhi sahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "1:4",
+          "say": {
+            "en": "After the phone has slept, the time left should be 40 seconds less.",
+            "hg": "Phone ke sone ke baad bacha hua time 40 seconds kam hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Drinks break"
+        }
+      ]
+    },
+    {
+      "id": "over",
+      "hidden": false,
+      "title": {
+        "en": "At the end: 0:00 and Play!",
+        "hg": "End par: 0:00 aur Play!"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "0:00",
+          "say": {
+            "en": "When the time is over, the board should say 0:00, never less.",
+            "hg": "Time khatam hone par board par 0:00 hona chahiye, usse kam kabhi nahi."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Play!"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-digits",
+      "hidden": true,
+      "title": {
+        "en": "Seconds always have two digits",
+        "hg": "Seconds ke hamesha do digits"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "1:0",
+          "say": {
+            "en": "The seconds need two digits, like 1:09.",
+            "hg": "Seconds ke do digits chahiye, jaise 1:09."
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-twice",
+      "hidden": true,
+      "title": {
+        "en": "Start during a break changes nothing",
+        "hg": "Break ke beech Start se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "1:4",
+          "say": {
+            "en": "Pressing Start during a break should not start it over.",
+            "hg": "Break ke beech Start dabane se wo phir se shuru nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Drinks break"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "1:0",
+          "say": {
+            "en": "Pressing Start during a break should not start it over.",
+            "hg": "Break ke beech Start dabane se wo phir se shuru nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-break",
+      "hidden": true,
+      "title": {
+        "en": "A second break is a full one",
+        "hg": "Doosra break bhi poora hota hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Play!"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "0:00"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Start the break"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#call"
+          },
+          "is": "Drinks break",
+          "say": {
+            "en": "After a break is over, Start should begin a new one.",
+            "hg": "Break khatam hone ke baad Start se naya break shuru hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "2:2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone sleeps for 40 seconds"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "has": "1:4"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does a countdown by `setInterval` run late?",
+    "back": "Its calls come late or are lost. Keep the end time and work out the rest from the clock."
+  },
+  "related": [
+    "web-geyser-auto-off",
+    "web-mandi-rate-calls",
+    "web-gate-parcel-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drinks break ki ghadi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ko hamesha time par nahi bulaya jaata, isliye calls ki ginti se kuch pakka pata nahi chalta. Kis cheez se chalta hai?",
+        "Break shuru hote hi tumhe pata hai ki wo kis pal khatam hoga. Wo pal yaad rakho, aur har baar ghadi se dobara poochho.",
+        "Bacha hua time zero se neeche mat jaane do, zero par ruk jao, aur ek variable rakho jo bataye ki break chal raha hai. End par use bhi reset karna hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`setInterval` se ginti peeche kyun reh jaati hai?",
+        "back": "Uski calls der se aati hain ya kho jaati hain. End ka time rakho aur baaki ghadi se nikaalo."
+      }
+    }
+  }
+}
