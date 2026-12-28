@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-door-sensor-yes-or-no",
+  "version": 1,
+  "title": "Does the bank door slide open?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neuron",
+      "step-function"
+    ],
+    "patterns": [
+      "weighted-sum",
+      "step-activation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the neuron with a step output.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `b`. The next line holds the `d` weights. Then come `n` lines with `d` readings each.",
+  "output_format": "For every case two lines: the `n` decisions, `1` or `0`, and then how many of them are `1`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `-1000 ≤ reading, weight ≤ 1000`\n- `-1000000 ≤ b ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of n times d over all cases is at most 60000"
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one moment and one sensor.",
+    "ties": "A score of exactly 0 opens the door."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shut-at-exactly-zero.py"
+      },
+      "expect": "WA",
+      "why": "Opens the door only for a score above zero, so a score of exactly 0 is decided the wrong way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-as-the-line-to-pass.py"
+      },
+      "expect": "WA",
+      "why": "Compares the weighted sum with the bias itself, but the sum has to reach minus the bias."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 -5\n2 1\n2 1\n1 2\n3 0\n1 3 4\n-1 -2 0\n3 1 9\n",
+          "expected": "1 0 1\n2\n0\n0\n",
+          "explanation": "In case 1 the scores are 0, −1 and 1, so the first and the third moment open the door. In case 2 the score is −3 − 2 + 0 + 4 = −1: shut."
+        },
+        {
+          "input": "1\n2 1 0\n0\n5\n-7\n",
+          "expected": "1 1\n2\n",
+          "explanation": "The weight and the bias are 0, so both scores are 0 and the door opens both times."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 -1\n0\n0\n",
+          "note": "one reading just below zero"
+        },
+        {
+          "input": "1\n1 1 -3\n1\n3\n",
+          "note": "one reading at zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1000000\n1000 1000 1000\n1000 1000 1000\n-1000 -1000 -1000\n",
+          "note": "largest scores on both sides"
+        },
+        {
+          "input": "1\n3 1 -1000000\n1000\n1000\n999\n-1000\n",
+          "note": "the bias alone holds back the largest reading"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0\n1 -1\n3 3\n-2 -2\n0 0\n1000 1000\n",
+          "note": "every score is exactly zero"
+        },
+        {
+          "input": "1\n3 2 -10\n1 1\n1 1\n4 5\n-9 0\n",
+          "note": "never opens"
+        },
+        {
+          "input": "1\n3 2 10\n1 1\n-5 -5\n4 5\n-9 0\n",
+          "note": "always opens"
+        },
+        {
+          "input": "1\n2 2 0\n1 -2\n1 0\n1 1\n",
+          "note": "as many moments as sensors"
+        },
+        {
+          "input": "1\n4 1 2\n-1\n1\n2\n3\n4\n",
+          "note": "a positive bias with negative sums"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "small"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "nobias"
+        ],
+        [
+          13,
+          30,
+          8,
+          3,
+          "onoff"
+        ],
+        [
+          14,
+          40,
+          6,
+          5,
+          "zero"
+        ],
+        [
+          15,
+          40,
+          10,
+          2,
+          "small"
+        ],
+        [
+          16,
+          40,
+          6,
+          5,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          50,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          5,
+          "tie"
+        ],
+        [
+          32,
+          20,
+          100,
+          30,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work in two: first the score of every row, then the decision for every score.",
+    "Comparing an array with a number gives an array of `True` and `False`, one for each row. Read the rule of the step again to choose the right comparison.",
+    "Turn `True` and `False` into `1` and `0` with `astype`, and the sum of that array is how many times the door opened."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "Work out the score of one moment at a time and compare it with zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "Get all scores with one matrix times vector product, compare the whole array with zero and add up the ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six moments as dots on the step graph, which jumps from 0 to 1 at a score of zero. Moving the bias slides all the dots left or right together, and the table shows which moments open the door.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bias","kind":"slider","label":{"en":"Bias","hi-Latn":"Bias"},"values":["-6","-5","-4","-3","-2","-1","0","1","2","3","4","5","6"],"start":4}],"marks":[{"type":"segments","pairs":[[-10,0,0,0],[0,1,15,1]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[-9,0],[-8,0],[-5,0],[-3,0],[-1,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,1]],"tone":"good","big":true},{"type":"dots","points":[[-8,0],[-7,0],[-4,0],[-2,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,1],[3,1]],"tone":"good","big":true},{"type":"dots","points":[[-7,0],[-6,0],[-3,0],[-1,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,1],[4,1]],"tone":"good","big":true},{"type":"dots","points":[[-6,0],[-5,0],[-2,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,1],[2,1],[5,1]],"tone":"good","big":true},{"type":"dots","points":[[-5,0],[-4,0],[-1,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,1],[3,1],[6,1]],"tone":"good","big":true},{"type":"dots","points":[[-4,0],[-3,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,1],[2,1],[4,1],[7,1]],"tone":"good","big":true},{"type":"dots","points":[[-3,0],[-2,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,1],[3,1],[5,1],[8,1]],"tone":"good","big":true},{"type":"dots","points":[[-2,0],[-1,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,1],[4,1],[6,1],[9,1]],"tone":"good","big":true},{"type":"dots","points":[[-1,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,1],[3,1],[5,1],[7,1],[10,1]],"tone":"good","big":true},{"type":"dots","points":[[0,1],[1,1],[4,1],[6,1],[8,1],[11,1]],"tone":"good","big":true},{"type":"dots","points":[[1,1],[2,1],[5,1],[7,1],[9,1],[12,1]],"tone":"good","big":true},{"type":"dots","points":[[2,1],[3,1],[6,1],[8,1],[10,1],[13,1]],"tone":"good","big":true},{"type":"dots","points":[[3,1],[4,1],[7,1],[9,1],[11,1],[14,1]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"With bias -6 the scores run from -9 to 2. The door opens at 1 of 6 moments.","hi-Latn":"Bias -6 ke saath scores -9 se 2 tak hain. Darwaza 6 mein se 1 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,2,3],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-9,"shut"],[1,4,-8,"shut"],[1,1,-5,"shut"],[2,1,-3,"shut"],[4,3,-1,"shut"],[4,0,2,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -6","hi-Latn":"Weights 2 aur -1, bias -6"}}],"readouts":[{"label":"Bias","value":"-6","tone":"main"},{"label":"Opened","value":"1","tone":"good"},{"label":"Shut","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias -5 the scores run from -8 to 3. The door opens at 2 of 6 moments.","hi-Latn":"Bias -5 ke saath scores -8 se 3 tak hain. Darwaza 6 mein se 2 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,4,5],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-8,"shut"],[1,4,-7,"shut"],[1,1,-4,"shut"],[2,1,-2,"shut"],[4,3,0,"open"],[4,0,3,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -5","hi-Latn":"Weights 2 aur -1, bias -5"}}],"readouts":[{"label":"Bias","value":"-5","tone":"main"},{"label":"Opened","value":"2","tone":"good"},{"label":"Shut","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias -4 the scores run from -7 to 4. The door opens at 2 of 6 moments.","hi-Latn":"Bias -4 ke saath scores -7 se 4 tak hain. Darwaza 6 mein se 2 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,6,7],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-7,"shut"],[1,4,-6,"shut"],[1,1,-3,"shut"],[2,1,-1,"shut"],[4,3,1,"open"],[4,0,4,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -4","hi-Latn":"Weights 2 aur -1, bias -4"}}],"readouts":[{"label":"Bias","value":"-4","tone":"main"},{"label":"Opened","value":"2","tone":"good"},{"label":"Shut","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias -3 the scores run from -6 to 5. The door opens at 3 of 6 moments.","hi-Latn":"Bias -3 ke saath scores -6 se 5 tak hain. Darwaza 6 mein se 3 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,8,9],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-6,"shut"],[1,4,-5,"shut"],[1,1,-2,"shut"],[2,1,0,"open"],[4,3,2,"open"],[4,0,5,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -3","hi-Latn":"Weights 2 aur -1, bias -3"}}],"readouts":[{"label":"Bias","value":"-3","tone":"main"},{"label":"Opened","value":"3","tone":"good"},{"label":"Shut","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias -2 the scores run from -5 to 6. The door opens at 3 of 6 moments.","hi-Latn":"Bias -2 ke saath scores -5 se 6 tak hain. Darwaza 6 mein se 3 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,10,11],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-5,"shut"],[1,4,-4,"shut"],[1,1,-1,"shut"],[2,1,1,"open"],[4,3,3,"open"],[4,0,6,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -2","hi-Latn":"Weights 2 aur -1, bias -2"}}],"readouts":[{"label":"Bias","value":"-2","tone":"main"},{"label":"Opened","value":"3","tone":"good"},{"label":"Shut","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias -1 the scores run from -4 to 7. The door opens at 4 of 6 moments.","hi-Latn":"Bias -1 ke saath scores -4 se 7 tak hain. Darwaza 6 mein se 4 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,12,13],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-4,"shut"],[1,4,-3,"shut"],[1,1,0,"open"],[2,1,2,"open"],[4,3,4,"open"],[4,0,7,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias -1","hi-Latn":"Weights 2 aur -1, bias -1"}}],"readouts":[{"label":"Bias","value":"-1","tone":"main"},{"label":"Opened","value":"4","tone":"good"},{"label":"Shut","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 0 the scores run from -3 to 8. The door opens at 4 of 6 moments.","hi-Latn":"Bias 0 ke saath scores -3 se 8 tak hain. Darwaza 6 mein se 4 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,14,15],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-3,"shut"],[1,4,-2,"shut"],[1,1,1,"open"],[2,1,3,"open"],[4,3,5,"open"],[4,0,8,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 0","hi-Latn":"Weights 2 aur -1, bias 0"}}],"readouts":[{"label":"Bias","value":"0","tone":"main"},{"label":"Opened","value":"4","tone":"good"},{"label":"Shut","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 1 the scores run from -2 to 9. The door opens at 4 of 6 moments.","hi-Latn":"Bias 1 ke saath scores -2 se 9 tak hain. Darwaza 6 mein se 4 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,16,17],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-2,"shut"],[1,4,-1,"shut"],[1,1,2,"open"],[2,1,4,"open"],[4,3,6,"open"],[4,0,9,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 1","hi-Latn":"Weights 2 aur -1, bias 1"}}],"readouts":[{"label":"Bias","value":"1","tone":"main"},{"label":"Opened","value":"4","tone":"good"},{"label":"Shut","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 2 the scores run from -1 to 10. The door opens at 5 of 6 moments.","hi-Latn":"Bias 2 ke saath scores -1 se 10 tak hain. Darwaza 6 mein se 5 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,18,19],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,-1,"shut"],[1,4,0,"open"],[1,1,3,"open"],[2,1,5,"open"],[4,3,7,"open"],[4,0,10,"open"]],"tones":[[null,null,"main","bad"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 2","hi-Latn":"Weights 2 aur -1, bias 2"}}],"readouts":[{"label":"Bias","value":"2","tone":"main"},{"label":"Opened","value":"5","tone":"good"},{"label":"Shut","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 3 the scores run from 0 to 11. The door opens at 6 of 6 moments.","hi-Latn":"Bias 3 ke saath scores 0 se 11 tak hain. Darwaza 6 mein se 6 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,20],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,0,"open"],[1,4,1,"open"],[1,1,4,"open"],[2,1,6,"open"],[4,3,8,"open"],[4,0,11,"open"]],"tones":[[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 3","hi-Latn":"Weights 2 aur -1, bias 3"}}],"readouts":[{"label":"Bias","value":"3","tone":"main"},{"label":"Opened","value":"6","tone":"good"},{"label":"Shut","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 4 the scores run from 1 to 12. The door opens at 6 of 6 moments.","hi-Latn":"Bias 4 ke saath scores 1 se 12 tak hain. Darwaza 6 mein se 6 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,21],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,1,"open"],[1,4,2,"open"],[1,1,5,"open"],[2,1,7,"open"],[4,3,9,"open"],[4,0,12,"open"]],"tones":[[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 4","hi-Latn":"Weights 2 aur -1, bias 4"}}],"readouts":[{"label":"Bias","value":"4","tone":"main"},{"label":"Opened","value":"6","tone":"good"},{"label":"Shut","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 5 the scores run from 2 to 13. The door opens at 6 of 6 moments.","hi-Latn":"Bias 5 ke saath scores 2 se 13 tak hain. Darwaza 6 mein se 6 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,22],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,2,"open"],[1,4,3,"open"],[1,1,6,"open"],[2,1,8,"open"],[4,3,10,"open"],[4,0,13,"open"]],"tones":[[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 5","hi-Latn":"Weights 2 aur -1, bias 5"}}],"readouts":[{"label":"Bias","value":"5","tone":"main"},{"label":"Opened","value":"6","tone":"good"},{"label":"Shut","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"With bias 6 the scores run from 3 to 14. The door opens at 6 of 6 moments.","hi-Latn":"Bias 6 ke saath scores 3 se 14 tak hain. Darwaza 6 mein se 6 pal khulta hai."},"panels":[{"type":"plot","x":[-10,15],"y":[-0.3,1.3],"marks":[0,1,23],"xLabel":"score z","yLabel":"output","title":{"en":"The step: a jump at zero","hi-Latn":"Step: zero par ek chhalaang"}},{"type":"cells","rows":[[0,3,3,"open"],[1,4,4,"open"],[1,1,7,"open"],[2,1,9,"open"],[4,3,11,"open"],[4,0,14,"open"]],"tones":[[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"],[null,null,"main","good"]],"colNames":["x1","x2","z","door"],"title":{"en":"Weights 2 and -1, bias 6","hi-Latn":"Weights 2 aur -1, bias 6"}}],"readouts":[{"label":"Bias","value":"6","tone":"main"},{"label":"Opened","value":"6","tone":"good"},{"label":"Shut","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a neuron with a step output give, and what happens at a score of exactly 0?",
+    "back": "`1` when `z = x @ w + b` is at least 0, else `0`. A score of exactly 0 counts as yes, so the test is `z >= 0`."
+  },
+  "related": [
+    "ml-judge-card-weighted-total",
+    "ml-three-ways-to-bend-score",
+    "ml-two-doors-one-neuron-mistakes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank ka darwaza khulega ya nahi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `b` hain. Agli line mein `d` weights hain. Phir `n` lines aati hain, har ek mein `d` readings.",
+      "output_format": "Har case ke liye do lines: `n` faisle, `1` ya `0`, aur phir unmein se kitne `1` hain.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `-1000 ≤ reading, weight ≤ 1000`\n- `-1000000 ≤ b ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pal aur ek sensor hamesha hota hai.",
+        "ties": "Score theek 0 ho to darwaza khulta hai."
+      },
+      "hints": [
+        "Kaam ko do hisson mein baanto: pehle har row ka score, phir har score ka faisla.",
+        "Array ko ek number se compare karo to `True` aur `False` ka array milta hai, har row ke liye ek. Sahi comparison chunne ke liye step ka niyam dobara padho.",
+        "`True` aur `False` ko `astype` se `1` aur `0` banao, aur us array ka sum hi batata hai ki darwaza kitni baar khula."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek pal ka score nikalo aur use zero se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix guna vector product se saare scores lo, poore array ko zero se compare karo aur ones ko jod lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein scores 0, −1 aur 1 hain, isliye pehla aur teesra pal darwaza kholte hain. Case 2 mein score −3 − 2 + 0 + 4 = −1 hai: band."
+            },
+            {
+              "explanation": "Weight aur bias 0 hain, isliye dono scores 0 hain aur darwaza dono baar khulta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Step ke graph par chhe pal dots ki tarah hain; graph score zero par 0 se 1 par kood jaata hai. Bias badalne se saare dots saath mein khisakte hain, aur table dikhati hai ki kaunse pal darwaza kholte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Step output wala neuron kya deta hai, aur score theek 0 ho to kya hota hai?",
+        "back": "`z = x @ w + b` kam se kam 0 ho to `1`, warna `0`. Score theek 0 ho to jawab haan hai, isliye test `z >= 0` hai."
+      }
+    }
+  }
+}

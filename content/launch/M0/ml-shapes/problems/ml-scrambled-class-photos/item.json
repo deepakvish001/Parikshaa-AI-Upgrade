@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-scrambled-class-photos",
+  "version": 1,
+  "title": "The class photos came out scrambled",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "array-shapes",
+      "axes"
+    ],
+    "patterns": [
+      "transpose",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic fault of re-cutting an image batch where its axes had to be moved.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Reading shapes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `b h w c`. Then come `b · h` lines, photo after photo and row after row. Each line has `w · c` numbers: the pixels from left to right, each with its `c` colours together.",
+  "output_format": "For every case: a line with the shape of the returned array, then its rows, one a line: photo after photo, inside it plane after plane, inside it row after row.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, h, w ≤ 200`\n- `1 ≤ c ≤ 4`\n- `the sum of b · h · w · c over all cases ≤ 60000`\n- `0 ≤ number ≤ 255, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo with one pixel and one colour."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-cuts-again.py"
+      },
+      "expect": "WA",
+      "why": "The program of the starter: it cuts the same line of numbers in new places, so each plane mixes the colours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swaps-two-axes.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the colour axis with the row axis, so every plane has one colour but the photo lies on its side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-then-cut.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the axes and then forces the asked shape with a reshape, which scrambles rows and columns when they are not in order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3\n200 90 10 210 95 20\n220 80 30 230 85 40\n",
+          "expected": "1 3 2 2\n200 210\n220 230\n90 95\n80 85\n10 20\n30 40\n",
+          "explanation": "One photo with 4 pixels. The first number of every pixel is red: 200, 210, 220, 230. They make plane 0."
+        },
+        {
+          "input": "2\n2 1 3 2\n1 50 2 60 3 70\n4 80 5 90 6 99\n1 2 1 1\n7\n8\n",
+          "expected": "2 2 1 3\n1 2 3\n50 60 70\n4 5 6\n80 90 99\n1 1 2 1\n7\n8\n",
+          "explanation": "In case 1 there are two photos of 3 pixels with 2 colours; the photos stay apart. In case 2 there is one colour, so the numbers look the same as before."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n",
+          "note": "one pixel, one colour"
+        },
+        {
+          "input": "1\n1 1 1 3\n9 8 7\n",
+          "note": "one pixel, three colours"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 4\n0 255 0 255 255 0 255 0\n",
+          "note": "four colours, lowest and highest numbers"
+        },
+        {
+          "input": "1\n1 2 1 4\n1 2 3 4\n5 6 7 8\n",
+          "note": "two rows, one column, four colours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n",
+          "note": "all four sizes are 2: the shape shows no fault"
+        },
+        {
+          "input": "1\n1 3 3 3\n1 101 201 2 102 202 3 103 203\n4 104 204 5 105 205 6 106 206\n7 107 207 8 108 208 9 109 209\n",
+          "note": "three rows, three columns, three colours"
+        },
+        {
+          "input": "1\n1 1 4 3\n1 11 21 2 12 22 3 13 23 4 14 24\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n1 4 1 3\n1 11 21\n2 12 22\n3 13 23\n4 14 24\n",
+          "note": "one column"
+        },
+        {
+          "input": "1\n3 2 2 1\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n",
+          "note": "one colour in a batch of three"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          4,
+          "same"
+        ],
+        [
+          14,
+          20,
+          3,
+          "square"
+        ],
+        [
+          15,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          3,
+          "grey"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          200,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          4,
+          "same"
+        ],
+        [
+          32,
+          60,
+          6,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one photo with 1 row, 2 pixels and 3 colours. Write its 6 numbers in a line. Which of them does the returned red plane hold, and which should it hold?",
+    "The starter keeps all numbers in their old reading order and only cuts the line in new places. The red numbers do not stand together in that line, so no cut can collect them.",
+    "You need to give the axes a new order instead. Write for each place of the new shape which old axis comes there: the colour axis was number 3."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · h · w · c)",
+      "space": "O(b · h · w · c)",
+      "summary": "For each photo, plane, row and column, read the right number straight from its place in the input line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b · h · w · c)",
+      "space": "O(b · h · w · c)",
+      "summary": "Give the four axes a new order, photos, colours, rows, columns, so that every number keeps its own row, column and colour."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tiny photo of six pixels, each with a red, a green and a blue number, and under it three planes. Play follows one pixel at a time and shows where its three numbers stand, in the planes we want and in the planes the hurried program gives.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"planes","kind":"choice","label":{"en":"Planes to look at","hi-Latn":"Kaunse planes dekhein"},"values":["wanted","hurried"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Pixel 1 is at row 0, column 0. Now R1 in plane 0, G1 in plane 1, B1 in plane 2, each at that same row and column.","hi-Latn":"Pixel 1 row 0, column 0 par hai. Ab R1 plane 0 mein, G1 plane 1 mein, B1 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[["main","second","third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[["main",null,null,null,"second",null,null,null,"third",null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"1"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Pixel 2 is at row 0, column 1. Now R2 in plane 0, G2 in plane 1, B2 in plane 2, each at that same row and column.","hi-Latn":"Pixel 2 row 0, column 1 par hai. Ab R2 plane 0 mein, G2 plane 1 mein, B2 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,"main","second","third",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[[null,"main",null,null,null,"second",null,null,null,"third",null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"2"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Pixel 3 is at row 0, column 2. Now R3 in plane 0, G3 in plane 1, B3 in plane 2, each at that same row and column.","hi-Latn":"Pixel 3 row 0, column 2 par hai. Ab R3 plane 0 mein, G3 plane 1 mein, B3 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,"main","second","third"],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[[null,null,"main",null,null,null,"second",null,null,null,"third"],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"3"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Pixel 4 is at row 1, column 0. Now R4 in plane 0, G4 in plane 1, B4 in plane 2, each at that same row and column.","hi-Latn":"Pixel 4 row 1, column 0 par hai. Ab R4 plane 0 mein, G4 plane 1 mein, B4 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],["main","second","third",null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,"second",null,null,null,"third",null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"4"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Pixel 5 is at row 1, column 1. Now R5 in plane 0, G5 in plane 1, B5 in plane 2, each at that same row and column.","hi-Latn":"Pixel 5 row 1, column 1 par hai. Ab R5 plane 0 mein, G5 plane 1 mein, B5 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","second","third",null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,"second",null,null,null,"third",null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"5"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Pixel 6 is at row 1, column 2. Now R6 in plane 0, G6 in plane 1, B6 in plane 2, each at that same row and column.","hi-Latn":"Pixel 6 row 1, column 2 par hai. Ab R6 plane 0 mein, G6 plane 1 mein, B6 plane 2 mein, har ek usi row aur column par."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,"second",null,null,null,"third"]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"6"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]},{"caption":{"en":"Each plane holds one colour, and the pixels 1 to 6 keep their places.","hi-Latn":"Har plane mein ek hi colour hai, aur pixels 1 se 6 apni jagah par hain."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[["main","second","third",null,"main","second","third",null,"main","second","third"],["main","second","third",null,"main","second","third",null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","R2","R3",null,"G1","G2","G3",null,"B1","B2","B3"],["R4","R5","R6",null,"G4","G5","G6",null,"B4","B5","B6"]],"tones":[["main","main","main",null,"second","second","second",null,"third","third","third"],["main","main","main",null,"second","second","second",null,"third","third","third"]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"all"},{"label":"In a plane of its colour","value":"18 of 18","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pixel 1 is at row 0, column 0. Now R1 in plane 0, G1 in plane 0, B1 in plane 0: not one spot in three planes.","hi-Latn":"Pixel 1 row 0, column 0 par hai. Ab R1 plane 0 mein, G1 plane 0 mein, B1 plane 0 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[["main","second","third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[["main","second","third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"1"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"Pixel 2 is at row 0, column 1. Now R2 in plane 0, G2 in plane 0, B2 in plane 0: not one spot in three planes.","hi-Latn":"Pixel 2 row 0, column 1 par hai. Ab R2 plane 0 mein, G2 plane 0 mein, B2 plane 0 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,"main","second","third",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],["main","second","third",null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"2"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"Pixel 3 is at row 0, column 2. Now R3 in plane 1, G3 in plane 1, B3 in plane 1: not one spot in three planes.","hi-Latn":"Pixel 3 row 0, column 2 par hai. Ab R3 plane 1 mein, G3 plane 1 mein, B3 plane 1 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,"main","second","third"],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[[null,null,null,null,"main","second","third",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"3"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"Pixel 4 is at row 1, column 0. Now R4 in plane 1, G4 in plane 1, B4 in plane 1: not one spot in three planes.","hi-Latn":"Pixel 4 row 1, column 0 par hai. Ab R4 plane 1 mein, G4 plane 1 mein, B4 plane 1 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],["main","second","third",null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","second","third",null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"4"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"Pixel 5 is at row 1, column 1. Now R5 in plane 2, G5 in plane 2, B5 in plane 2: not one spot in three planes.","hi-Latn":"Pixel 5 row 1, column 1 par hai. Ab R5 plane 2 mein, G5 plane 2 mein, B5 plane 2 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","second","third",null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,"main","second","third"],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"5"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"Pixel 6 is at row 1, column 2. Now R6 in plane 2, G6 in plane 2, B6 in plane 2: not one spot in three planes.","hi-Latn":"Pixel 6 row 1, column 2 par hai. Ab R6 plane 2 mein, G6 plane 2 mein, B6 plane 2 mein: teeno planes mein ek hi jagah nahi."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"6"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]},{"caption":{"en":"The shape is right, but every plane holds red, green and blue numbers.","hi-Latn":"Shape sahi hai, par har plane mein red, green aur blue numbers hain."},"panels":[{"type":"cells","rows":[["R1","G1","B1",null,"R2","G2","B2",null,"R3","G3","B3"],["R4","G4","B4",null,"R5","G5","B5",null,"R6","G6","B6"]],"tones":[["main","second","third",null,"main","second","third",null,"main","second","third"],["main","second","third",null,"main","second","third",null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"The photo: R, G, B in each pixel","hi-Latn":"Photo: har pixel mein R, G, B"}},{"type":"cells","rows":[["R1","G1","B1",null,"R3","G3","B3",null,"R5","G5","B5"],["R2","G2","B2",null,"R4","G4","B4",null,"R6","G6","B6"]],"tones":[["main","second","third",null,"main","second","third",null,"main","second","third"],["main","second","third",null,"main","second","third",null,"main","second","third"]],"rowNames":["row 0","row 1"],"title":{"en":"Planes 0 red, 1 green, 2 blue","hi-Latn":"Planes 0 red, 1 green, 2 blue"}}],"readouts":[{"label":"Pixel","value":"all"},{"label":"In a plane of its colour","value":"6 of 18","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A batch has shape (b, h, w, c) and you need (b, c, h, w). Why is reshape wrong?",
+    "back": "Reshape keeps the reading order and only cuts again, so colours mix. Move the axes: transpose with the order (0, 3, 1, 2)."
+  },
+  "related": [
+    "ml-diary-marks-into-table",
+    "ml-one-photo-needs-a-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class photos bikhri hui nikli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat `b h w c` wali line se hoti hai. Phir `b · h` lines aati hain, photo ke baad photo aur row ke baad row. Har line mein `w · c` numbers hain: pixels baayein se daayein, har ek ke `c` colours saath mein.",
+      "output_format": "Har case ke liye: ek line mein return hue array ka shape, phir uski rows, har line mein ek: photo ke baad photo, uske andar plane ke baad plane, uske andar row ke baad row.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b, h, w ≤ 200`\n- `1 ≤ c ≤ 4`\n- `the sum of b · h · w · c over all cases ≤ 60000`\n- `0 ≤ number ≤ 255, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha hoti hai, ek pixel aur ek colour ke saath."
+      },
+      "hints": [
+        "1 row, 2 pixels aur 3 colours wali ek photo lo. Uske 6 numbers ek line mein likho. Return hue red plane mein unmein se kaunse hain, aur kaunse hone chahiye?",
+        "Starter saare numbers ko purane padhne ke kram mein rakhta hai aur line ko sirf nayi jagahon par kaat-ta hai. Red numbers us line mein saath nahi khade, isliye koi bhi kaat unhe ikattha nahi kar sakti.",
+        "Iske badle axes ko naya kram dena hai. Naye shape ki har jagah ke liye likho ki wahan kaunsa purana axis aata hai: colour ka axis number 3 tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har photo, plane, row aur column ke liye sahi number input ki line mein uski jagah se seedha padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaaron axes ko naya kram do, photos, colours, rows, columns, taaki har number ki apni row, column aur colour bani rahe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 pixels wali ek photo. Har pixel ka pehla number red hai: 200, 210, 220, 230. Inse plane 0 banta hai."
+            },
+            {
+              "explanation": "Case 1 mein 3 pixels aur 2 colours wali do photos hain; photos alag alag rehti hain. Case 2 mein ek hi colour hai, isliye numbers pehle jaise dikhte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah pixels ki ek chhoti photo, har pixel mein red, green aur blue number, aur neeche teen planes. Play ek ek pixel ko dikhata hai ki uske teen numbers kahan khade hain, un planes mein jo chahiye aur un planes mein jo jaldi wala program deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch ka shape (b, h, w, c) hai aur (b, c, h, w) chahiye. Reshape kyun galat hai?",
+        "back": "Reshape padhne ka kram rakhta hai aur sirf dobara kaat-ta hai, isliye colours mil jaate hain. Axes ko hilao: transpose, kram (0, 3, 1, 2)."
+      }
+    }
+  }
+}

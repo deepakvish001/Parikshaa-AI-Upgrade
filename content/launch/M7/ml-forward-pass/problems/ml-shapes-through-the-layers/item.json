@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shapes-through-the-layers",
+  "version": 1,
+  "title": "Which layer does not fit?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neural-networks",
+      "shapes"
+    ],
+    "patterns": [
+      "shape-tracking",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own task, numbers and tests; the classic idea is following the shapes of arrays through dense layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `L`, the number of layers. Then come `L` lines, each with the rows and the columns of one `W`.",
+  "output_format": "For every case: one line for each layer before the stop, with the length of `b`, the rows of `Z` and the columns of `Z`. Then one line with the number of the layer that does not fit, or `0`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 50`\n- `1 ≤ n, d, rows, columns ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer; if the first one does not fit, the list is empty and only the number 1 is printed.",
+    "no_answer": "The number is 0 when every layer fits."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-first-input.py"
+      },
+      "expect": "WA",
+      "why": "Compares every layer with the size of the first input and forgets that each layer changes the number of columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-per-input.py"
+      },
+      "expect": "WA",
+      "why": "Gives b one number for each input of the layer, but a bias belongs to a neuron, so its length is the columns of W."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 3 2\n3 5\n5 2\n2 6 3\n6 4\n3 4\n4 1\n",
+          "expected": "5 4 5\n2 4 2\n0\n4 2 4\n2\n",
+          "explanation": "In case 1 the columns go 3, 5, 2 and both layers fit; the 4 rows stay. In case 2 layer 1 gives 4 columns but layer 2 wants 3, so it is the one that does not fit."
+        },
+        {
+          "input": "1\n3 3 1\n2 3\n",
+          "expected": "1\n",
+          "explanation": "Three columns come in and the only layer wants two, so no triple is printed, only the layer's number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 1\n",
+          "note": "everything is 1"
+        },
+        {
+          "input": "1\n1 1 1\n2 1\n",
+          "note": "one number comes in, the layer wants two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1000000 2\n1000000 1000000\n1000000 999999\n",
+          "note": "the largest sizes"
+        },
+        {
+          "input": "1\n1000000 999999 2\n999999 1000000\n999999 1000000\n",
+          "note": "the largest sizes, off by one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n3 4\n2 4\n",
+          "note": "the second W is turned round"
+        },
+        {
+          "input": "1\n5 4 1\n5 3\n",
+          "note": "n equals the wrong rows of W"
+        },
+        {
+          "input": "1\n2 3 4\n3 2\n4 5\n6 2\n2 2\n",
+          "note": "two layers do not fit: the first one counts"
+        },
+        {
+          "input": "1\n3 2 3\n2 5\n5 4\n5 1\n",
+          "note": "the last layer does not fit"
+        },
+        {
+          "input": "1\n2 6 3\n6 4\n4 3\n6 2\n",
+          "note": "the third W wants the size of the first input"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "turned"
+        ],
+        [
+          14,
+          40,
+          5,
+          4,
+          "square"
+        ],
+        [
+          15,
+          40,
+          5,
+          7,
+          "fits"
+        ],
+        [
+          16,
+          40,
+          4,
+          5,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          50,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          1000000,
+          "fits"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          3,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          50,
+          1000000,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only one number changes from layer to layer. Which one does the next layer care about?",
+    "Keep a variable for the columns that are coming in. At the start it is `d`.",
+    "For each `W`, compare its rows with that variable. If they agree, note the triple and let the variable become the columns of this `W`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · n · d_in · d_out)",
+      "space": "O(n · d)",
+      "summary": "Build real tables of zeros and multiply them layer by layer, then measure what came out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Remember only how many columns come in; each layer that fits replaces that number with its own columns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three blocks drawn to scale: what comes in, the weights W, and what goes out. Each step moves to the next layer, and the output block becomes the new input. A control changes the number of rows in the batch.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"batch","kind":"choice","label":{"en":"Rows in the batch","hi-Latn":"Batch ki rows"},"values":["1","3","5"],"start":1}],"marks":[{"type":"rects","boxes":[[0.5,7,6.5,8]],"tone":"second"},{"type":"words","at":[3.5,8.7],"text":{"en":"X"},"tone":"second"},{"type":"words","at":[3.5,6.2],"text":{"en":"1 x 6"},"tone":"second"},{"type":"rects","boxes":[[8,2,12,8]],"tone":"third"},{"type":"words","at":[10,8.7],"text":{"en":"W1"},"tone":"third"},{"type":"words","at":[10,1.2],"text":{"en":"6 x 4"},"tone":"third"},{"type":"rects","boxes":[[13.5,7,17.5,8]],"tone":"main"},{"type":"words","at":[15.5,8.7],"text":{"en":"Z1"},"tone":"main"},{"type":"words","at":[15.5,6.2],"text":{"en":"1 x 4"},"tone":"main"},{"type":"rects","boxes":[[0.5,7,4.5,8]],"tone":"second"},{"type":"words","at":[2.5,8.7],"text":{"en":"Z1"},"tone":"second"},{"type":"words","at":[2.5,6.2],"text":{"en":"1 x 4"},"tone":"second"},{"type":"rects","boxes":[[6,4,13,8]],"tone":"third"},{"type":"words","at":[9.5,8.7],"text":{"en":"W2"},"tone":"third"},{"type":"words","at":[9.5,3.2],"text":{"en":"4 x 7"},"tone":"third"},{"type":"rects","boxes":[[14.5,7,21.5,8]],"tone":"main"},{"type":"words","at":[18,8.7],"text":{"en":"Z2"},"tone":"main"},{"type":"words","at":[18,6.2],"text":{"en":"1 x 7"},"tone":"main"},{"type":"rects","boxes":[[0.5,7,7.5,8]],"tone":"second"},{"type":"words","at":[4,8.7],"text":{"en":"Z2"},"tone":"second"},{"type":"words","at":[4,6.2],"text":{"en":"1 x 7"},"tone":"second"},{"type":"rects","boxes":[[9,1,11,8]],"tone":"third"},{"type":"words","at":[10,8.7],"text":{"en":"W3"},"tone":"third"},{"type":"words","at":[10,0.2],"text":{"en":"7 x 2"},"tone":"third"},{"type":"rects","boxes":[[12.5,7,14.5,8]],"tone":"main"},{"type":"words","at":[13.5,8.7],"text":{"en":"Z3"},"tone":"main"},{"type":"words","at":[13.5,6.2],"text":{"en":"1 x 2"},"tone":"main"},{"type":"rects","boxes":[[0.5,5,6.5,8]],"tone":"second"},{"type":"words","at":[3.5,4.2],"text":{"en":"3 x 6"},"tone":"second"},{"type":"rects","boxes":[[13.5,5,17.5,8]],"tone":"main"},{"type":"words","at":[15.5,4.2],"text":{"en":"3 x 4"},"tone":"main"},{"type":"rects","boxes":[[0.5,5,4.5,8]],"tone":"second"},{"type":"words","at":[2.5,4.2],"text":{"en":"3 x 4"},"tone":"second"},{"type":"rects","boxes":[[14.5,5,21.5,8]],"tone":"main"},{"type":"words","at":[18,4.2],"text":{"en":"3 x 7"},"tone":"main"},{"type":"rects","boxes":[[0.5,5,7.5,8]],"tone":"second"},{"type":"words","at":[4,4.2],"text":{"en":"3 x 7"},"tone":"second"},{"type":"rects","boxes":[[12.5,5,14.5,8]],"tone":"main"},{"type":"words","at":[13.5,4.2],"text":{"en":"3 x 2"},"tone":"main"},{"type":"rects","boxes":[[0.5,3,6.5,8]],"tone":"second"},{"type":"words","at":[3.5,2.2],"text":{"en":"5 x 6"},"tone":"second"},{"type":"rects","boxes":[[13.5,3,17.5,8]],"tone":"main"},{"type":"words","at":[15.5,2.2],"text":{"en":"5 x 4"},"tone":"main"},{"type":"rects","boxes":[[0.5,3,4.5,8]],"tone":"second"},{"type":"words","at":[2.5,2.2],"text":{"en":"5 x 4"},"tone":"second"},{"type":"rects","boxes":[[14.5,3,21.5,8]],"tone":"main"},{"type":"words","at":[18,2.2],"text":{"en":"5 x 7"},"tone":"main"},{"type":"rects","boxes":[[0.5,3,7.5,8]],"tone":"second"},{"type":"words","at":[4,2.2],"text":{"en":"5 x 7"},"tone":"second"},{"type":"rects","boxes":[[12.5,3,14.5,8]],"tone":"main"},{"type":"words","at":[13.5,2.2],"text":{"en":"5 x 2"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"X comes in: 1 rows, one per example, and 6 columns.","hi-Latn":"X andar aata hai: 1 rows, har example ki ek, aur 6 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[0,1,2],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"W1 has 6 rows for the 6 columns coming in, and 4 columns for its 4 neurons.","hi-Latn":"W1 mein andar aane wale 6 columns ke liye 6 rows hain, aur 4 neurons ke liye 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[0,1,2,3,4,5],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 goes out: still 1 rows, now 4 columns. The bias has 4 numbers.","hi-Latn":"Z1 bahar jaata hai: rows ab bhi 1, columns ab 4. Bias mein 4 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 comes in: 1 rows, one per example, and 4 columns.","hi-Latn":"Z1 andar aata hai: 1 rows, har example ki ek, aur 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[9,10,11],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"W2 has 4 rows for the 4 columns coming in, and 7 columns for its 7 neurons.","hi-Latn":"W2 mein andar aane wale 4 columns ke liye 4 rows hain, aur 7 neurons ke liye 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[9,10,11,12,13,14],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 goes out: still 1 rows, now 7 columns. The bias has 7 numbers.","hi-Latn":"Z2 bahar jaata hai: rows ab bhi 1, columns ab 7. Bias mein 7 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[9,10,11,12,13,14,15,16,17],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 comes in: 1 rows, one per example, and 7 columns.","hi-Latn":"Z2 andar aata hai: 1 rows, har example ki ek, aur 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[18,19,20],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"W3 has 7 rows for the 7 columns coming in, and 2 columns for its 2 neurons.","hi-Latn":"W3 mein andar aane wale 7 columns ke liye 7 rows hain, aur 2 neurons ke liye 2 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[18,19,20,21,22,23],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"Z3 goes out: still 1 rows, now 2 columns. The bias has 2 numbers.","hi-Latn":"Z3 bahar jaata hai: rows ab bhi 1, columns ab 2. Bias mein 2 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[18,19,20,21,22,23,24,25,26],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"1","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"X comes in: 3 rows, one per example, and 6 columns.","hi-Latn":"X andar aata hai: 3 rows, har example ki ek, aur 6 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[27,1,28],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"W1 has 6 rows for the 6 columns coming in, and 4 columns for its 4 neurons.","hi-Latn":"W1 mein andar aane wale 6 columns ke liye 6 rows hain, aur 4 neurons ke liye 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[27,1,28,3,4,5],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 goes out: still 3 rows, now 4 columns. The bias has 4 numbers.","hi-Latn":"Z1 bahar jaata hai: rows ab bhi 3, columns ab 4. Bias mein 4 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[27,1,28,3,4,5,29,7,30],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 comes in: 3 rows, one per example, and 4 columns.","hi-Latn":"Z1 andar aata hai: 3 rows, har example ki ek, aur 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[31,10,32],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"W2 has 4 rows for the 4 columns coming in, and 7 columns for its 7 neurons.","hi-Latn":"W2 mein andar aane wale 4 columns ke liye 4 rows hain, aur 7 neurons ke liye 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[31,10,32,12,13,14],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 goes out: still 3 rows, now 7 columns. The bias has 7 numbers.","hi-Latn":"Z2 bahar jaata hai: rows ab bhi 3, columns ab 7. Bias mein 7 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[31,10,32,12,13,14,33,16,34],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 comes in: 3 rows, one per example, and 7 columns.","hi-Latn":"Z2 andar aata hai: 3 rows, har example ki ek, aur 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[35,19,36],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"W3 has 7 rows for the 7 columns coming in, and 2 columns for its 2 neurons.","hi-Latn":"W3 mein andar aane wale 7 columns ke liye 7 rows hain, aur 2 neurons ke liye 2 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[35,19,36,21,22,23],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"Z3 goes out: still 3 rows, now 2 columns. The bias has 2 numbers.","hi-Latn":"Z3 bahar jaata hai: rows ab bhi 3, columns ab 2. Bias mein 2 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[35,19,36,21,22,23,37,25,38],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"3","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"X comes in: 5 rows, one per example, and 6 columns.","hi-Latn":"X andar aata hai: 5 rows, har example ki ek, aur 6 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[39,1,40],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"W1 has 6 rows for the 6 columns coming in, and 4 columns for its 4 neurons.","hi-Latn":"W1 mein andar aane wale 6 columns ke liye 6 rows hain, aur 4 neurons ke liye 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[39,1,40,3,4,5],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 goes out: still 5 rows, now 4 columns. The bias has 4 numbers.","hi-Latn":"Z1 bahar jaata hai: rows ab bhi 5, columns ab 4. Bias mein 4 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[39,1,40,3,4,5,41,7,42],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"1"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"4","tone":"main"}]},{"caption":{"en":"Z1 comes in: 5 rows, one per example, and 4 columns.","hi-Latn":"Z1 andar aata hai: 5 rows, har example ki ek, aur 4 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[43,10,44],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"W2 has 4 rows for the 4 columns coming in, and 7 columns for its 7 neurons.","hi-Latn":"W2 mein andar aane wale 4 columns ke liye 4 rows hain, aur 7 neurons ke liye 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[43,10,44,12,13,14],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 goes out: still 5 rows, now 7 columns. The bias has 7 numbers.","hi-Latn":"Z2 bahar jaata hai: rows ab bhi 5, columns ab 7. Bias mein 7 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[43,10,44,12,13,14,45,16,46],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"2"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"7","tone":"main"}]},{"caption":{"en":"Z2 comes in: 5 rows, one per example, and 7 columns.","hi-Latn":"Z2 andar aata hai: 5 rows, har example ki ek, aur 7 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[47,19,48],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"W3 has 7 rows for the 7 columns coming in, and 2 columns for its 2 neurons.","hi-Latn":"W3 mein andar aane wale 7 columns ke liye 7 rows hain, aur 2 neurons ke liye 2 columns."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[47,19,48,21,22,23],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]},{"caption":{"en":"Z3 goes out: still 5 rows, now 2 columns. The bias has 2 numbers.","hi-Latn":"Z3 bahar jaata hai: rows ab bhi 5, columns ab 2. Bias mein 2 numbers hain."},"panels":[{"type":"plot","x":[0,17],"y":[-1,9.5],"marks":[47,19,48,21,22,23,49,25,50],"xLabel":"columns","yLabel":"rows"}],"readouts":[{"label":"Layer","value":"3"},{"label":"Batch","value":"5","tone":"second"},{"label":"Neurons","value":"2","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An input of shape (n, d) goes through a layer with W of shape (d_in, d_out). What must agree, and what comes out?",
+    "back": "d must equal d_in. The bias has d_out numbers and the output has shape (n, d_out). The number of rows never changes."
+  },
+  "related": [
+    "ml-whole-batch-one-layer",
+    "ml-count-the-network-knobs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi layer fit nahi hoti?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `L` (layers ki ginti) hain. Phir `L` lines hain, har ek mein ek `W` ki rows aur columns.",
+      "output_format": "Har case ke liye: rukne se pehle ki har layer ki ek line, jisme `b` ki length, `Z` ki rows aur `Z` ke columns hon. Phir ek line mein us layer ka number jo fit nahi hoti, ya `0`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 50`\n- `1 ≤ n, d, rows, columns ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai; agar pehli hi fit na ho to list khaali hai aur sirf number 1 print hota hai.",
+        "no_answer": "Jab har layer fit ho to number 0 hai."
+      },
+      "hints": [
+        "Layer se layer sirf ek number badalta hai. Agli layer ko kis number se matlab hai?",
+        "Ek variable rakho jo andar aane wale columns yaad rakhe. Shuru mein wo `d` hai.",
+        "Har `W` ki rows ko us variable se milao. Barabar hon to triple likho aur variable ko is `W` ke columns bana do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zeros ki asli tables banao, unhe layer dar layer multiply karo, phir jo nikla use naap lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf ye yaad rakho ki kitne columns andar aa rahe hain; jo layer fit hoti hai wo is number ko apne columns se badal deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein columns 3, 5, 2 chalte hain aur dono layers fit hain; 4 rows waisi hi rehti hain. Case 2 mein layer 1 se 4 columns nikalte hain par layer 2 ko 3 chahiye, isliye wahi fit nahi hoti."
+            },
+            {
+              "explanation": "Teen columns andar aate hain aur ek hi layer hai jise do chahiye, isliye koi triple nahi, sirf layer ka number print hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen blocks apne sahi size mein bane hain: jo andar aata hai, weights W, aur jo bahar jaata hai. Har step agli layer par jaata hai aur output block naya input ban jaata hai. Ek control batch ki rows badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shape (n, d) ka input ek layer se guzarta hai jiska W (d_in, d_out) hai. Kya barabar hona chahiye, aur kya nikalta hai?",
+        "back": "d ko d_in ke barabar hona chahiye. Bias mein d_out numbers hote hain aur output ka shape (n, d_out) hai. Rows ki ginti kabhi nahi badalti."
+      }
+    }
+  }
+}

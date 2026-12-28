@@ -224,14 +224,17 @@ describe("VisualStore (migration 0081)", () => {
   it("is held by the database to what F2 allows: the lock its owner has, the kinds, the caps, the alt's languages", async () => {
     const refused = (owner: VisualOwner, v: VisualInput, constraint: RegExp, item = ITEM) => expect(store.replaceFor(sql, A, owner, item, [v], at())).rejects.toThrow(constraint);
 
-    // F2-A1: a problem's visual opens with its editorial, a lesson's with the lesson; nothing with the statement yet.
+    // F2-A1: a problem's visual opens with its editorial, a lesson's with the lesson; only a scene with the statement (0121).
     await refused(PROBLEM, visual("walk", { lockedWith: "lesson" }), /content_visuals_lock_of_owner/);
     await refused(LESSON, visual("walk", { lockedWith: "editorial" }), /content_visuals_lock_of_owner/);
-    await refused(PROBLEM, visual("walk", { lockedWith: "statement" as never }), /content_visuals_locked_with_check/);
+    await refused(PROBLEM, visual("walk", { lockedWith: "statement" }), /content_visuals_statement_is_scene/);
+    await refused(LESSON, visual("scene", { kind: "scene", lockedWith: "statement" }), /content_visuals_lock_of_owner/);
+    await refused(PROBLEM, visual("walk", { lockedWith: "page" as never }), /content_visuals_locked_with_check/);
     // Kinds the player draws; a mermaid or a timeline is not one.
     for (const kind of ["mermaid", "timeline", ""]) await refused(PROBLEM, visual("walk", { kind: kind as never }), /content_visuals_kind_check/);
     await refused(PROBLEM, visual("walk", { source: "ai" as never }), /content_visuals_source_check/);
-    // Caps: 1 to 20 frames, a doc of at most 256 KB (its canonical size, and a backstop on the doc itself), a SHA-256.
+    await refused(PROBLEM, visual("scene", { kind: "scene", lockedWith: "statement", frames: 41 }), /content_visuals_frames_check/);
+    // Caps: 1 to 20 frames (a scene's 40), a doc of at most 256 KB (its canonical size, and a backstop on the doc itself), a SHA-256.
     for (const frames of [0, 21]) await refused(PROBLEM, visual("walk", { frames }), /content_visuals_frames_check/);
     for (const bytes of [1, 262_145]) await refused(PROBLEM, visual("walk", { bytes }), /content_visuals_bytes_check/);
     await refused(PROBLEM, visual("walk", { doc: { ...doc(5), pad: "x".repeat(524_288) } }), /content_visuals_doc_ok/);
@@ -253,6 +256,17 @@ describe("VisualStore (migration 0081)", () => {
     // Hinglish alone is an alt, for an item written in Hinglish.
     await store.replaceFor(sql, A, PROBLEM, ITEM, [visual("walk", { alt: { "hi-Latn": "Do pointer, ek ek kadam" } })], at());
     expect((await store.one(A, PROBLEM, "walk"))?.alt).toEqual({ "hi-Latn": "Do pointer, ek ek kadam" });
+  });
+
+  it("keeps a problem's scene, opened with its statement, beside its editorial's dry runs", async () => {
+    const scene = visual("scene", { kind: "scene", source: "authored", lockedWith: "statement", doc: { schema: "parikshaa.visual/scene@1" }, frames: 40 });
+    expect((await store.replaceFor(sql, A, PROBLEM, ITEM, [scene, visual("walk")], at())).written).toEqual(["scene", "walk"]);
+    expect((await store.replaceFor(sql, A, PROBLEM, ITEM, [scene, visual("walk")], at())).unchanged).toEqual(["scene", "walk"]);
+    expect((await store.listFor(A, PROBLEM)).map((v) => [v.key, v.kind, v.lockedWith, v.frames])).toEqual([
+      ["scene", "scene", "statement", 40],
+      ["walk", "dry-run", "editorial", 5],
+    ]);
+    expect(await store.one(A, PROBLEM, "scene")).toMatchObject({ doc: scene.doc, alt: scene.alt });
   });
 
   it("takes every kind STORED_VISUAL_KINDS names, table too: the store's list and the database's are one list", async () => {

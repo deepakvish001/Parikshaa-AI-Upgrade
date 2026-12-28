@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-layer-hands-back-three",
+  "version": 1,
+  "title": "Three answers from one layer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "linear-layer-backward",
+      "matrix-shapes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the backward step of a dense layer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d_in` and `d_out`; then come the `n` rows of `X`, the `d_in` rows of `W` and the `n` rows of `G`.",
+  "output_format": "For every case first the `d_in` rows of `dW`, then one line with `db`, then the `n` rows of `dX`. All with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted. An array of another shape is reported as `wrong shape`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d_in, d_out ≤ 400`\n- `the sum of n · d_in + d_in · d_out + n · d_out over all cases ≤ 60000`\n- `every number lies from -1000 to 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "d_in",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "d_out",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every size is at least 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-again.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of rows, though the mean, if there is one, is already inside G."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reshapes-to-fit.py"
+      },
+      "expect": "WA",
+      "why": "Gets the sums right but uses reshape in place of a transpose, so the numbers land in the wrong cells."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bias-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the whole of G, so every output unit gets the same bias gradient."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n1 2 0\n3 -1 2\n1 0\n2 1\n0 -1\n1 2\n-1 1\n",
+          "expected": "-2.000000 5.000000\n3.000000 3.000000\n-2.000000 2.000000\n0.000000 3.000000\n1.000000 4.000000 -2.000000\n-1.000000 -1.000000 -1.000000\n",
+          "explanation": "The first weight meets 1 with gradient 1 in row 1 and 3 with gradient -1 in row 2: 1 - 3 = -2. The bias of unit 1 gets 1 - 1 = 0. The second input of row 1 feeds both units: 2 times 1 plus 1 times 2 is 4."
+        },
+        {
+          "input": "1\n1 1 3\n2\n1 -2 0.5\n3 1 4\n",
+          "expected": "6.000000 2.000000 8.000000\n3.000000 1.000000 4.000000\n3.000000\n",
+          "explanation": "One box with one number, 2: each weight gets 2 times its unit's gradient. The input gets 3 - 2 + 2 = 3 from the three units."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n-2\n5\n",
+          "note": "one row, one input, one output"
+        },
+        {
+          "input": "1\n2 1 1\n1\n4\n0.5\n2\n-3\n",
+          "note": "two rows, one input, one output"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1000 -1000\n1000 1000\n1000\n-1000\n1000\n1000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n1 5 1\n1 2 3 4 5\n5\n4\n3\n2\n1\n-2\n",
+          "note": "one row and one output, many inputs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1 2\n3 4\n5 6\n7 8\n1 0\n0 2\n",
+          "note": "square everywhere, so a wrong turn still fits"
+        },
+        {
+          "input": "1\n3 2 2\n1 1\n2 -2\n9 9\n1 2\n3 4\n1 -1\n2 5\n0 0\n",
+          "note": "a gradient of zero in one row"
+        },
+        {
+          "input": "1\n3 2 3\n0 1\n0 2\n0 -1\n1 2 3\n4 5 6\n1 1 1\n2 0 -1\n0.5 0.5 3\n",
+          "note": "an input column that is all zero"
+        },
+        {
+          "input": "1\n2 1 2\n1\n2\n1 1\n5 1\n-5 1\n",
+          "note": "bias gradients that cancel in one unit only"
+        },
+        {
+          "input": "1\n4 1 2\n1\n-1\n2\n0\n3 -3\n1 2\n3 4\n5 6\n7 8\n",
+          "note": "one input, many rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          3,
+          "small"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          4,
+          "small"
+        ],
+        [
+          13,
+          30,
+          4,
+          4,
+          4,
+          "square"
+        ],
+        [
+          14,
+          30,
+          6,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          4,
+          6,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          150,
+          170,
+          "full"
+        ],
+        [
+          22,
+          1,
+          400,
+          60,
+          70,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          15,
+          13,
+          "big"
+        ],
+        [
+          32,
+          60,
+          17,
+          17,
+          17,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one weight, `W[i][j]`. Which scores move when only this weight moves, and by how much in each row?",
+    "A thing that is used in many places collects a share from every place. The weight is used once in every row, the bias too, and one input number is used once for every output unit. Write each as a sum.",
+    "Each of the two sums with `X` or `W` in it is a matrix product. Let the shapes tell you which side to put each array on and which one to turn, then check one cell by hand."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d_in · d_out)",
+      "space": "O(n · d_in + d_in · d_out)",
+      "summary": "Walk over every row, input and output and add each wire's share to the weight, the bias and the input it belongs to."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d_in · d_out)",
+      "space": "O(n · d_in + d_in · d_out)",
+      "summary": "Write the three sums as two matrix products and one column sum, which NumPy does in compiled code."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small layer with three inputs and two outputs. One wire is chosen. The batch goes by row by row, and bars show what each row adds to the gradient of that one weight, with the total so far.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"from","kind":"choice","label":{"en":"Wire from","hi-Latn":"Taar kahan se"},"values":["x1","x2","x3"],"start":0},{"id":"to","kind":"choice","label":{"en":"Wire to","hi-Latn":"Taar kahan tak"},"values":["z1","z2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Row 1: the wire carries 2 in, and its score's gradient is 1.0. The row adds 2.0; the total is now 2.0.","hi-Latn":"Row 1: taar 2 le jaata hai, aur uske score ka gradient 1.0 hai. Row 2.0 jodti hai; total ab 2.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"main"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[2,0,0,0,2],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x1-z1","hi-Latn":"Taar x1-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"2.0","tone":"main"},{"label":"Total","value":"2.0","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 0 in, and its score's gradient is 2.0. The row adds 0.0; the total is now 2.0.","hi-Latn":"Row 2: taar 0 le jaata hai, aur uske score ka gradient 2.0 hai. Row 0.0 jodti hai; total ab 2.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"main"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[2,0,0,0,2],"range":[-8,8],"tones":["good","main","mute","mute","third"],"title":{"en":"Shares for wire x1-z1","hi-Latn":"Taar x1-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"0.0","tone":"main"},{"label":"Total","value":"2.0","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries 1 in, and its score's gradient is -1.0. The row adds -1.0; the total is now 1.0.","hi-Latn":"Row 3: taar 1 le jaata hai, aur uske score ka gradient -1.0 hai. Row -1.0 jodti hai; total ab 1.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"main"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[2,0,-1,0,1],"range":[-8,8],"tones":["good","mute","main","mute","third"],"title":{"en":"Shares for wire x1-z1","hi-Latn":"Taar x1-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-1.0","tone":"main"},{"label":"Total","value":"1.0","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries -1 in, and its score's gradient is 0.5. The row adds -0.5; the total is now 0.5.","hi-Latn":"Row 4: taar -1 le jaata hai, aur uske score ka gradient 0.5 hai. Row -0.5 jodti hai; total ab 0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"main"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[2,0,-1,-0.5,0.5],"range":[-8,8],"tones":["good","mute","bad","main","third"],"title":{"en":"Shares for wire x1-z1","hi-Latn":"Taar x1-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-0.5","tone":"main"},{"label":"Total","value":"0.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Row 1: the wire carries 2 in, and its score's gradient is -0.5. The row adds -1.0; the total is now -1.0.","hi-Latn":"Row 1: taar 2 le jaata hai, aur uske score ka gradient -0.5 hai. Row -1.0 jodti hai; total ab -1.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"main"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,0,0,0,-1],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x1-z2","hi-Latn":"Taar x1-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-1.0","tone":"main"},{"label":"Total","value":"-1.0","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 0 in, and its score's gradient is 1.0. The row adds 0.0; the total is now -1.0.","hi-Latn":"Row 2: taar 0 le jaata hai, aur uske score ka gradient 1.0 hai. Row 0.0 jodti hai; total ab -1.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"main"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,0,0,0,-1],"range":[-8,8],"tones":["bad","main","mute","mute","third"],"title":{"en":"Shares for wire x1-z2","hi-Latn":"Taar x1-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"0.0","tone":"main"},{"label":"Total","value":"-1.0","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries 1 in, and its score's gradient is 0.5. The row adds 0.5; the total is now -0.5.","hi-Latn":"Row 3: taar 1 le jaata hai, aur uske score ka gradient 0.5 hai. Row 0.5 jodti hai; total ab -0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"main"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,0,0.5,0,-0.5],"range":[-8,8],"tones":["bad","mute","main","mute","third"],"title":{"en":"Shares for wire x1-z2","hi-Latn":"Taar x1-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"0.5","tone":"main"},{"label":"Total","value":"-0.5","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries -1 in, and its score's gradient is 2.0. The row adds -2.0; the total is now -2.5.","hi-Latn":"Row 4: taar -1 le jaata hai, aur uske score ka gradient 2.0 hai. Row -2.0 jodti hai; total ab -2.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"main"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"main"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,0,0.5,-2,-2.5],"range":[-8,8],"tones":["bad","mute","good","main","third"],"title":{"en":"Shares for wire x1-z2","hi-Latn":"Taar x1-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-2.0","tone":"main"},{"label":"Total","value":"-2.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Row 1: the wire carries -1 in, and its score's gradient is 1.0. The row adds -1.0; the total is now -1.0.","hi-Latn":"Row 1: taar -1 le jaata hai, aur uske score ka gradient 1.0 hai. Row -1.0 jodti hai; total ab -1.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"main"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,0,0,0,-1],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x2-z1","hi-Latn":"Taar x2-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-1.0","tone":"main"},{"label":"Total","value":"-1.0","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 3 in, and its score's gradient is 2.0. The row adds 6.0; the total is now 5.0.","hi-Latn":"Row 2: taar 3 le jaata hai, aur uske score ka gradient 2.0 hai. Row 6.0 jodti hai; total ab 5.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"main"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,6,0,0,5],"range":[-8,8],"tones":["bad","main","mute","mute","third"],"title":{"en":"Shares for wire x2-z1","hi-Latn":"Taar x2-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"6.0","tone":"main"},{"label":"Total","value":"5.0","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries 2 in, and its score's gradient is -1.0. The row adds -2.0; the total is now 3.0.","hi-Latn":"Row 3: taar 2 le jaata hai, aur uske score ka gradient -1.0 hai. Row -2.0 jodti hai; total ab 3.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"main"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,6,-2,0,3],"range":[-8,8],"tones":["bad","good","main","mute","third"],"title":{"en":"Shares for wire x2-z1","hi-Latn":"Taar x2-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-2.0","tone":"main"},{"label":"Total","value":"3.0","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries 1 in, and its score's gradient is 0.5. The row adds 0.5; the total is now 3.5.","hi-Latn":"Row 4: taar 1 le jaata hai, aur uske score ka gradient 0.5 hai. Row 0.5 jodti hai; total ab 3.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"main"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-1,6,-2,0.5,3.5],"range":[-8,8],"tones":["bad","good","bad","main","third"],"title":{"en":"Shares for wire x2-z1","hi-Latn":"Taar x2-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"0.5","tone":"main"},{"label":"Total","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Row 1: the wire carries -1 in, and its score's gradient is -0.5. The row adds 0.5; the total is now 0.5.","hi-Latn":"Row 1: taar -1 le jaata hai, aur uske score ka gradient -0.5 hai. Row 0.5 jodti hai; total ab 0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"main"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[0.5,0,0,0,0.5],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x2-z2","hi-Latn":"Taar x2-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"0.5","tone":"main"},{"label":"Total","value":"0.5","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 3 in, and its score's gradient is 1.0. The row adds 3.0; the total is now 3.5.","hi-Latn":"Row 2: taar 3 le jaata hai, aur uske score ka gradient 1.0 hai. Row 3.0 jodti hai; total ab 3.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"main"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[0.5,3,0,0,3.5],"range":[-8,8],"tones":["good","main","mute","mute","third"],"title":{"en":"Shares for wire x2-z2","hi-Latn":"Taar x2-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"3.0","tone":"main"},{"label":"Total","value":"3.5","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries 2 in, and its score's gradient is 0.5. The row adds 1.0; the total is now 4.5.","hi-Latn":"Row 3: taar 2 le jaata hai, aur uske score ka gradient 0.5 hai. Row 1.0 jodti hai; total ab 4.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"main"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[0.5,3,1,0,4.5],"range":[-8,8],"tones":["good","good","main","mute","third"],"title":{"en":"Shares for wire x2-z2","hi-Latn":"Taar x2-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"1.0","tone":"main"},{"label":"Total","value":"4.5","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries 1 in, and its score's gradient is 2.0. The row adds 2.0; the total is now 6.5.","hi-Latn":"Row 4: taar 1 le jaata hai, aur uske score ka gradient 2.0 hai. Row 2.0 jodti hai; total ab 6.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"main"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"mute"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"main"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[0.5,3,1,2,6.5],"range":[-8,8],"tones":["good","good","good","main","third"],"title":{"en":"Shares for wire x2-z2","hi-Latn":"Taar x2-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"2.0","tone":"main"},{"label":"Total","value":"6.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Row 1: the wire carries 1 in, and its score's gradient is 1.0. The row adds 1.0; the total is now 1.0.","hi-Latn":"Row 1: taar 1 le jaata hai, aur uske score ka gradient 1.0 hai. Row 1.0 jodti hai; total ab 1.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"main"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[1,0,0,0,1],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x3-z1","hi-Latn":"Taar x3-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"1.0","tone":"main"},{"label":"Total","value":"1.0","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 1 in, and its score's gradient is 2.0. The row adds 2.0; the total is now 3.0.","hi-Latn":"Row 2: taar 1 le jaata hai, aur uske score ka gradient 2.0 hai. Row 2.0 jodti hai; total ab 3.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"main"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[1,2,0,0,3],"range":[-8,8],"tones":["good","main","mute","mute","third"],"title":{"en":"Shares for wire x3-z1","hi-Latn":"Taar x3-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"2.0","tone":"main"},{"label":"Total","value":"3.0","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries -2 in, and its score's gradient is -1.0. The row adds 2.0; the total is now 5.0.","hi-Latn":"Row 3: taar -2 le jaata hai, aur uske score ka gradient -1.0 hai. Row 2.0 jodti hai; total ab 5.0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"main"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[1,2,2,0,5],"range":[-8,8],"tones":["good","good","main","mute","third"],"title":{"en":"Shares for wire x3-z1","hi-Latn":"Taar x3-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"2.0","tone":"main"},{"label":"Total","value":"5.0","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries 3 in, and its score's gradient is 0.5. The row adds 1.5; the total is now 6.5.","hi-Latn":"Row 4: taar 3 le jaata hai, aur uske score ka gradient 0.5 hai. Row 1.5 jodti hai; total ab 6.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"second"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"mute"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"main"},{"from":"x2","to":"z1","tone":"mute"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[1,2,2,1.5,6.5],"range":[-8,8],"tones":["good","good","good","main","third"],"title":{"en":"Shares for wire x3-z1","hi-Latn":"Taar x3-z1 ke hisse"}}],"readouts":[{"label":"This row adds","value":"1.5","tone":"main"},{"label":"Total","value":"6.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Row 1: the wire carries 1 in, and its score's gradient is -0.5. The row adds -0.5; the total is now -0.5.","hi-Latn":"Row 1: taar 1 le jaata hai, aur uske score ka gradient -0.5 hai. Row -0.5 jodti hai; total ab -0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 2","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = -1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: -0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"main"}],"title":{"en":"Row 1 in the layer","hi-Latn":"Layer mein row 1"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-0.5,0,0,0,-0.5],"range":[-8,8],"tones":["main","mute","mute","mute","third"],"title":{"en":"Shares for wire x3-z2","hi-Latn":"Taar x3-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-0.5","tone":"main"},{"label":"Total","value":"-0.5","tone":"third"}]},{"caption":{"en":"Row 2: the wire carries 1 in, and its score's gradient is 1.0. The row adds 1.0; the total is now 0.5.","hi-Latn":"Row 2: taar 1 le jaata hai, aur uske score ka gradient 1.0 hai. Row 1.0 jodti hai; total ab 0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 0","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 3","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 1","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 2.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 1.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"main"}],"title":{"en":"Row 2 in the layer","hi-Latn":"Layer mein row 2"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-0.5,1,0,0,0.5],"range":[-8,8],"tones":["bad","main","mute","mute","third"],"title":{"en":"Shares for wire x3-z2","hi-Latn":"Taar x3-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"1.0","tone":"main"},{"label":"Total","value":"0.5","tone":"third"}]},{"caption":{"en":"Row 3: the wire carries -2 in, and its score's gradient is 0.5. The row adds -1.0; the total is now -0.5.","hi-Latn":"Row 3: taar -2 le jaata hai, aur uske score ka gradient 0.5 hai. Row -1.0 jodti hai; total ab -0.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = 1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 2","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = -2","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: -1.0","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 0.5","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"main"}],"title":{"en":"Row 3 in the layer","hi-Latn":"Layer mein row 3"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-0.5,1,-1,0,-0.5],"range":[-8,8],"tones":["bad","good","main","mute","third"],"title":{"en":"Shares for wire x3-z2","hi-Latn":"Taar x3-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"-1.0","tone":"main"},{"label":"Total","value":"-0.5","tone":"third"}]},{"caption":{"en":"Row 4: the wire carries 3 in, and its score's gradient is 2.0. The row adds 6.0; the total is now 5.5.","hi-Latn":"Row 4: taar 3 le jaata hai, aur uske score ka gradient 2.0 hai. Row 6.0 jodti hai; total ab 5.5 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.15,"y":0.15,"text":"x1 = -1","tone":"mute"},{"id":"x1","x":0.15,"y":0.5,"text":"x2 = 1","tone":"mute"},{"id":"x2","x":0.15,"y":0.85,"text":"x3 = 3","tone":"main"},{"id":"z0","x":0.82,"y":0.3,"text":"z1: 0.5","tone":"mute"},{"id":"z1","x":0.82,"y":0.7,"text":"z2: 2.0","tone":"second"}],"edges":[{"from":"x0","to":"z0","tone":"mute"},{"from":"x0","to":"z1","tone":"mute"},{"from":"x1","to":"z0","tone":"mute"},{"from":"x1","to":"z1","tone":"mute"},{"from":"x2","to":"z0","tone":"mute"},{"from":"x2","to":"z1","tone":"main"}],"title":{"en":"Row 4 in the layer","hi-Latn":"Layer mein row 4"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","total"],"values":[-0.5,1,-1,6,5.5],"range":[-8,8],"tones":["bad","good","bad","main","third"],"title":{"en":"Shares for wire x3-z2","hi-Latn":"Taar x3-z2 ke hisse"}}],"readouts":[{"label":"This row adds","value":"6.0","tone":"main"},{"label":"Total","value":"5.5","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a dense layer Z = XW + b hand back when dL/dZ = G comes in?",
+    "back": "dW is X turned, times G. db is the sum of G down the rows. dX is G times W turned. No extra division: a mean is already inside G."
+  },
+  "related": [
+    "ml-relu-sigmoid-pass-back",
+    "ml-two-layer-full-return",
+    "ml-same-weights-two-doors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek layer ke teen jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `d_in` aur `d_out` hain; phir `X` ki `n` rows, `W` ki `d_in` rows aur `G` ki `n` rows aati hain.",
+      "output_format": "Har case ke liye pehle `dW` ki `d_in` rows, phir `db` ki ek line, phir `dX` ki `n` rows. Sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega. Kisi aur shape ka array `wrong shape` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d_in, d_out ≤ 400`\n- `the sum of n · d_in + d_in · d_out + n · d_out over all cases ≤ 60000`\n- `every number lies from -1000 to 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har size kam se kam 1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot (absolute ya relative) ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek weight lo, `W[i][j]`. Sirf ye weight hile to kaunse scores hilte hain, aur har row mein kitna?",
+        "Jo cheez kai jagah kaam aati hai, wo har jagah se ek hissa jama karti hai. Weight har row mein ek baar lagta hai, bias bhi, aur input ka ek number har output unit ke liye ek baar. Har ek ko sum ki tarah likho.",
+        "`X` ya `W` wale dono sums matrix product hain. Shapes se samjho ki kaunsa array kis taraf jaayega aur kise palatna hai, phir ek cell haath se check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row, input aur output par chalo aur har taar ka hissa uske weight, bias aur input mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno sums ko do matrix products aur ek column sum ki tarah likho, jo NumPy compiled code mein karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla weight row 1 mein 1 se milta hai jahan gradient 1 hai, aur row 2 mein 3 se jahan gradient -1 hai: 1 - 3 = -2. Unit 1 ke bias ko 1 - 1 = 0 milta hai. Row 1 ka doosra input dono units ko jaata hai: 2 guna 1 plus 1 guna 2 yaani 4."
+            },
+            {
+              "explanation": "Ek dabba, ek number, 2: har weight ko 2 guna uske unit ka gradient milta hai. Input ko teen units se 3 - 2 + 2 = 3 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen inputs aur do outputs wali chhoti layer. Ek taar chuna hua hai. Batch ek ek row karke guzarta hai, aur bars dikhate hain ki har row us ek weight ke gradient mein kya jodti hai, saath mein ab tak ka total."
+        }
+      ],
+      "revision_card": {
+        "front": "dL/dZ = G aane par dense layer Z = XW + b peeche kya deti hai?",
+        "back": "dW = palta hua X guna G. db = rows ke upar G ka sum. dX = G guna palta hua W. Alag se divide nahi: mean pehle se G ke andar hai."
+      }
+    }
+  }
+}

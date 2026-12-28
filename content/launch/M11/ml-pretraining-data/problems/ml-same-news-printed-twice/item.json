@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-news-printed-twice",
+  "version": 1,
+  "title": "The same news printed twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "deduplication",
+      "text-similarity"
+    ],
+    "patterns": [
+      "hashing",
+      "set-similarity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common idea of exact deduplication after normalising and near-duplicate removal by the Jaccard similarity of word shingles.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n k p`, then `n` lines follow, one page each.",
+  "output_format": "For every case `n` lines, the verdict of each page in order: `keep`, `exact j` or `near j`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`, `the sum of n over all cases ≤ 2000`\n- `1 ≤ k ≤ 5`, `1 ≤ p ≤ 100`\n- `each page has 1 to 400 printable ASCII characters, at least one letter or digit, no space at its start or end, and no two spaces together`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "page",
+      "type": "string",
+      "min": 1,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every page has at least one word, and the first page of a case is always kept.",
+    "ties": "Among kept pages with the same largest similarity, the one that came first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-dropped-pages.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every page as a reference, the dropped ones too, so a chain of small edits is all pinned to the latest copy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-lowercases.py"
+      },
+      "expect": "WA",
+      "why": "Lowercases and splits on spaces but leaves the punctuation, so \"road,\" and \"road\" are different words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-page-on-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the later kept page when two are equally similar."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 50\nRain floods the old bazaar road\nRAIN floods the old bazaar road\nRain floods the old bazaar road again\nMill strike ends after ten days\n",
+          "expected": "keep\nexact 1\nnear 1\nkeep\n",
+          "explanation": "Page 2 has the same words once lowercased. Page 3 shares all 5 pairs of page 1 and adds \"road again\": J = 5/6, and 500/6 is at least 50. Page 4 shares nothing."
+        },
+        {
+          "input": "1\n3 1 60\ntea price up today\ntea price up again\nship sails at dawn\n",
+          "expected": "keep\nnear 1\nkeep\n",
+          "explanation": "With k = 1 the shingles are single words: 3 shared out of 5 different ones, J = 3/5, and 100 · 3/5 = 60 meets the mark exactly."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\nx\n",
+          "note": "one page"
+        },
+        {
+          "input": "1\n3 5 100\na\na\nb\n",
+          "note": "one word pages and k larger than every page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 75\na b c d\na b c e\n2 1 60\na b c d\na b c e\n",
+          "note": "J just below and exactly at the mark"
+        },
+        {
+          "input": "2\n3 5 100\na b c d e f\na b c d e f g\nA b, c d e f!\n3 1 1\nred tin\ntin cap\ncap mat\n",
+          "note": "the largest k and p, and the smallest p"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 60\na b c d e\na b c d f\na b c f g\na b f g h\n",
+          "note": "a chain of small edits: each page is near the one before, but only page 1 is kept"
+        },
+        {
+          "input": "1\n3 2 90\nRain, rain -- go away!\nrain RAIN go: away\n(Rain) \"rain\" go away.\n",
+          "note": "punctuation and case only: exact copies"
+        },
+        {
+          "input": "1\n3 1 60\na b c\na b d\na b\n",
+          "note": "a tie between two kept pages: the first one"
+        },
+        {
+          "input": "1\n3 2 100\na a a a\na a\na a a\n",
+          "note": "repeated words: shingles are a set"
+        },
+        {
+          "input": "1\n3 1 100\n1947-08-15 freedom\n1947 08 15 FREEDOM\nfreedom 1947 08 15\n",
+          "note": "digits are words, symbols split words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          "chain"
+        ],
+        [
+          14,
+          40,
+          8,
+          "punct"
+        ],
+        [
+          15,
+          40,
+          6,
+          "short"
+        ],
+        [
+          16,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          400,
+          "full"
+        ],
+        [
+          22,
+          5,
+          400,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          400,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          33,
+          "punct"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two things for every kept page: its word list (as a tuple, for a dictionary) and its shingle set.",
+    "Compare $J$ without division: $100 \\cdot |A \\cap B| \\ge p \\cdot |A \\cup B|$, and $|A \\cup B| = |A| + |B| - |A \\cap B|$.",
+    "A dropped page is never a reference for later pages, even when a later page looks more like it than like the page it copied."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · s^2)",
+      "space": "O(n · s)",
+      "summary": "Keep the kept pages as lists of shingles without repeats, and for each new page count the shared shingles by comparing every pair of shingles."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · s)",
+      "space": "O(n · s)",
+      "summary": "Normalise once, look up exact copies in a dictionary of word tuples, and compare the shingle set of each page with the sets of kept pages by set intersection, in whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five short pages arrive one by one. For each, bars show its similarity with every page kept so far against the mark, and a table shows the verdicts. A control changes the shingle length k.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Shingle length k","hi-Latn":"Shingle lambai k"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Page 1, k = 1: no kept page reaches 50%: kept.","hi-Latn":"Page 1, k = 1: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["none"],"values":[0],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,5,"keep"],[5,5,null],[6,6,null],[5,5,null],[4,4,null]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"1","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 2, k = 1: same words as page 1: exact copy.","hi-Latn":"Page 2, k = 1: page 1 jaise hi words: exact copy."},"panels":[{"type":"bars","names":["page 1"],"values":[1],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,5,"keep"],[5,5,"exact 1"],[6,6,null],[5,5,null],[4,4,null]],"tones":[["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"2","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 3, k = 1: J = 0.83 with page 1 reaches 50%: near copy.","hi-Latn":"Page 3, k = 1: page 1 ke saath J = 0.83, 50% tak pahuncha: near copy."},"panels":[{"type":"bars","names":["page 1"],"values":[0.8333],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,5,"keep"],[5,5,"exact 1"],[6,6,"near 1"],[5,5,null],[4,4,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"3","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 4, k = 1: J = 0.67 with page 1 reaches 50%: near copy.","hi-Latn":"Page 4, k = 1: page 1 ke saath J = 0.67, 50% tak pahuncha: near copy."},"panels":[{"type":"bars","names":["page 1"],"values":[0.6667],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,5,"keep"],[5,5,"exact 1"],[6,6,"near 1"],[5,5,"near 1"],[4,4,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"4","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 5, k = 1: no kept page reaches 50%: kept.","hi-Latn":"Page 5, k = 1: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1"],"values":[0],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,5,"keep"],[5,5,"exact 1"],[6,6,"near 1"],[5,5,"near 1"],[4,4,"keep"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"5","tone":"main"},{"label":"Kept","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Page 1, k = 2: no kept page reaches 50%: kept.","hi-Latn":"Page 1, k = 2: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["none"],"values":[0],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,4,"keep"],[5,4,null],[6,5,null],[5,4,null],[4,3,null]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"1","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 2, k = 2: same words as page 1: exact copy.","hi-Latn":"Page 2, k = 2: page 1 jaise hi words: exact copy."},"panels":[{"type":"bars","names":["page 1"],"values":[1],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,4,"keep"],[5,4,"exact 1"],[6,5,null],[5,4,null],[4,3,null]],"tones":[["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"2","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 3, k = 2: J = 0.50 with page 1 reaches 50%: near copy.","hi-Latn":"Page 3, k = 2: page 1 ke saath J = 0.50, 50% tak pahuncha: near copy."},"panels":[{"type":"bars","names":["page 1"],"values":[0.5],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,4,"keep"],[5,4,"exact 1"],[6,5,"near 1"],[5,4,null],[4,3,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"3","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 4, k = 2: no kept page reaches 50%: kept.","hi-Latn":"Page 4, k = 2: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1"],"values":[0.3333],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,4,"keep"],[5,4,"exact 1"],[6,5,"near 1"],[5,4,"keep"],[4,3,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"4","tone":"main"},{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"Page 5, k = 2: no kept page reaches 50%: kept.","hi-Latn":"Page 5, k = 2: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1","page 4"],"values":[0,0],"range":[0,1],"tones":["mute","mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,4,"keep"],[5,4,"exact 1"],[6,5,"near 1"],[5,4,"keep"],[4,3,"keep"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"5","tone":"main"},{"label":"Kept","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Page 1, k = 3: no kept page reaches 50%: kept.","hi-Latn":"Page 1, k = 3: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["none"],"values":[0],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,3,"keep"],[5,3,null],[6,4,null],[5,3,null],[4,2,null]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"1","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 2, k = 3: same words as page 1: exact copy.","hi-Latn":"Page 2, k = 3: page 1 jaise hi words: exact copy."},"panels":[{"type":"bars","names":["page 1"],"values":[1],"range":[0,1],"tones":["good"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,3,"keep"],[5,3,"exact 1"],[6,4,null],[5,3,null],[4,2,null]],"tones":[["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"2","tone":"main"},{"label":"Kept","value":"1","tone":"good"}]},{"caption":{"en":"Page 3, k = 3: no kept page reaches 50%: kept.","hi-Latn":"Page 3, k = 3: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1"],"values":[0.1667],"range":[0,1],"tones":["mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,3,"keep"],[5,3,"exact 1"],[6,4,"keep"],[5,3,null],[4,2,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"3","tone":"main"},{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"Page 4, k = 3: no kept page reaches 50%: kept.","hi-Latn":"Page 4, k = 3: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1","page 3"],"values":[0,0],"range":[0,1],"tones":["mute","mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,3,"keep"],[5,3,"exact 1"],[6,4,"keep"],[5,3,"keep"],[4,2,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],["mute","mute","mute"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"4","tone":"main"},{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"Page 5, k = 3: no kept page reaches 50%: kept.","hi-Latn":"Page 5, k = 3: koi rakha page 50% tak nahi: rakha gaya."},"panels":[{"type":"bars","names":["page 1","page 3","page 4"],"values":[0,0,0],"range":[0,1],"tones":["mute","mute","mute"],"title":{"en":"J with kept pages, mark 0.50","hi-Latn":"Rakhe pages se J, mark 0.50"}},{"type":"cells","rows":[[5,3,"keep"],[5,3,"exact 1"],[6,4,"keep"],[5,3,"keep"],[4,2,"keep"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"]],"rowNames":["page 1","page 2","page 3","page 4","page 5"],"colNames":["words","shingles","verdict"],"title":{"en":"Pages in order","hi-Latn":"Kram se pages"}}],"readouts":[{"label":"Page","value":"5","tone":"main"},{"label":"Kept","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is a near-duplicate page compared only with the pages already kept, and how do you test J ≥ p/100 without division?",
+    "back": "The first copy stays and is the one reference; dropped copies must not pull later pages along a chain of edits. Test 100 · |A ∩ B| ≥ p · (|A| + |B| − |A ∩ B|)."
+  },
+  "related": [
+    "ml-archive-page-quality-gate",
+    "ml-few-numbers-stand-for-a-page",
+    "ml-exam-questions-in-training-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi khabar do baar chhapi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n k p` se shuru hota hai, phir `n` lines aati hain, har line ek page.",
+      "output_format": "Har case ke liye `n` lines, kram se har page ka faisla: `keep`, `exact j` ya `near j`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`, `the sum of n over all cases ≤ 2000`\n- `1 ≤ k ≤ 5`, `1 ≤ p ≤ 100`\n- `each page has 1 to 400 printable ASCII characters, at least one letter or digit, no space at its start or end, and no two spaces together`",
+      "statement_rules": {
+        "output_when_empty": "Har page mein kam se kam ek word hai, aur case ka pehla page hamesha rakha jaata hai.",
+        "ties": "Sabse badi barabar similarity wale rakhe gaye pages mein jo pehle aaya."
+      },
+      "hints": [
+        "Har rakhe gaye page ke liye do cheezein rakho: uski word list (tuple ki tarah, dictionary ke liye) aur uska shingle set.",
+        "$J$ ko bina bhaag ke milao: $100 \\cdot |A \\cap B| \\ge p \\cdot |A \\cup B|$, aur $|A \\cup B| = |A| + |B| - |A \\cap B|$.",
+        "Hataya gaya page baad ke pages ke liye kabhi reference nahi banta, chahe baad wala page usse zyada milta ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rakhe gaye pages ko bina repeat ke shingles ki lists ki tarah rakho, aur har naye page ke liye har jode ke shingles milakar common shingles gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar normalise karo, exact copies word tuples ki dictionary mein dekho, aur har page ke shingle set ko rakhe gaye pages ke sets se set intersection se milao, poore numbers mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page 2 lowercase ke baad wahi words hain. Page 3 page 1 ke saare 5 jode share karta hai aur \"road again\" jodta hai: J = 5/6, aur 500/6 kam se kam 50 hai. Page 4 kuch share nahi karta."
+            },
+            {
+              "explanation": "k = 1 par shingles akele words hain: 5 alag mein se 3 common, J = 3/5, aur 100 · 3/5 = 60 theek mark par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch chhote pages ek ek karke aate hain. Har page ke liye bars ab tak rakhe gaye har page se uski similarity mark ke saamne dikhate hain, aur ek table faisle dikhati hai. Ek control shingle ki lambai k badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Near-duplicate page sirf ab tak rakhe gaye pages se kyon milaya jaata hai, aur J ≥ p/100 bina bhaag ke kaise jaanchte hain?",
+        "back": "Pehli copy rehti hai aur wahi ek reference hai; hatayi copies baad ke pages ko edits ki chain mein na kheenchen. Jaancho 100 · |A ∩ B| ≥ p · (|A| + |B| − |A ∩ B|)."
+      }
+    }
+  }
+}

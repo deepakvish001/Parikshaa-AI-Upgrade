@@ -36,7 +36,7 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Problems" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "DSA Problems" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solved");
   // MCQs alone, no DSA problem: the learner's progress counts DSA only, so it has no number.

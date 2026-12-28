@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tagger-loss-and-push",
+  "version": 1,
+  "title": "One push for the whole line of tags",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sequences",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "forward-backward",
+      "expected-minus-true-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the negative log likelihood of a linear chain conditional random field and its gradient.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line with `B`, `T` and `K`; a line with the `B` lengths; `K` lines with the rows of `trans`; `B` lines with the rows of `tags`; then `B · T` lines with `K` values each: all places of row 0 of `emit`, then of row 1, and so on.",
+  "output_format": "For every case: a line with the loss; `K` lines with the gradient for `trans`; `B · T` lines with the gradient for `emit`, in the order of the input. All numbers have 6 decimals. A difference up to `0.000001` (absolute or relative) is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 64, 1 ≤ T ≤ 100, 1 ≤ K ≤ 10`\n- `the sum of B · T · K over all cases ≤ 30000`\n- `1 ≤ lengths[b] ≤ T`\n- `0 ≤ tag < K on real places`\n- `-300 ≤ every score ≤ 300, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "tag",
+      "type": "int",
+      "min": -1,
+      "max": 9
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every row has at least one real word.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-padding-speaks.py"
+      },
+      "expect": "WA",
+      "why": "Lets the sums from the left run on through the padding, so the junk scores enter log Z."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-by-rows.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of rows and not by the number of real words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Counts the true neighbours on the padding too, where the tag -1 quietly means the last tag."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-uphill.py"
+      },
+      "expect": "WA",
+      "why": "Gives the true counts minus the expected ones for the step table, which is the way up the loss."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n2 1\n0.00 0.00\n1.00 0.00\n1 0\n0 -1\n0.00 0.00\n0.00 0.00\n0.00 0.00\n9.00 -9.00\n",
+          "expected": "0.478939\n0.058293 0.058293\n-0.174878 0.058293\n0.116585 -0.116585\n-0.116585 0.116585\n-0.166667 0.166667\n0.000000 0.000000\n",
+          "explanation": "Row 0 has Z = 3 + e = 5.718282 and its true line scores 1: cost 0.743668. Row 1 has one word and Z = 2: cost 0.693147. There are 3 real words, so the loss is 1.436816 / 3. The junk 9 and -9 play no part."
+        },
+        {
+          "input": "1\n1 1 3\n1\n0.00 5.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n1\n0.00 0.00 0.00\n",
+          "expected": "1.098612\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0.333333 -0.666667 0.333333\n",
+          "explanation": "One word has no neighbour, so the step table gets no push. Each tag has chance 1/3 and the true one is tag 1: the loss is log 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n7.00\n0\n-3.00\n",
+          "note": "one word, one tag"
+        },
+        {
+          "input": "1\n2 1 2\n1 1\n4.00 -4.00\n2.00 1.00\n0\n1\n1.00 2.00\n0.50 0.00\n",
+          "note": "two rows of one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n3 2\n300.00 -300.00\n-300.00 300.00\n0 1 0\n1 1 -1\n300.00 300.00\n300.00 300.00\n300.00 300.00\n-300.00 -300.00\n-300.00 -300.00\n300.00 -300.00\n",
+          "note": "scores at both ends"
+        },
+        {
+          "input": "1\n3 4 1\n4 1 2\n2.50\n0 0 0 0\n0 -1 -1 -1\n0 0 -1 -1\n1.00\n2.00\n3.00\n4.00\n5.00\n99.00\n99.00\n99.00\n6.00\n7.00\n-99.00\n-99.00\n",
+          "note": "only one tag, rows of different lengths"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3\n1 2\n0.00 1.00 2.00\n2.00 0.00 1.00\n1.00 2.00 0.00\n2 -1 -1 -1 -1\n2 2 -1 -1 -1\n0.50 0.00 1.00\n40.00 0.00 0.00\n0.00 40.00 0.00\n0.00 0.00 40.00\n40.00 0.00 0.00\n0.00 0.00 0.00\n1.00 1.00 0.00\n0.00 80.00 0.00\n80.00 0.00 0.00\n0.00 80.00 0.00\n",
+          "note": "every row is much shorter than the batch"
+        },
+        {
+          "input": "1\n1 3 2\n3\n5.00 -5.00\n-5.00 5.00\n0 0 0\n9.00 0.00\n9.00 0.00\n9.00 0.00\n",
+          "note": "the true line is almost certain: a loss near 0"
+        },
+        {
+          "input": "1\n1 3 2\n3\n0.00 50.00\n50.00 0.00\n1 1 1\n60.00 0.00\n0.00 -20.00\n100.00 0.00\n",
+          "note": "the true line is almost impossible: a large loss"
+        },
+        {
+          "input": "1\n1 4 2\n4\n0.00 1.00\n-1.00 0.50\n1 1 1 0\n0.00 0.00\n0.30 0.00\n0.00 0.30\n0.10 0.20\n",
+          "note": "a step used twice in one row"
+        },
+        {
+          "input": "1\n2 2 4\n2 2\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 1 1 1\n0 3\n2 2\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 1 1 1\n",
+          "note": "whole numbers, all equal scores"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          3,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          3,
+          4,
+          3,
+          "big"
+        ],
+        [
+          16,
+          15,
+          4,
+          5,
+          3,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          50,
+          10,
+          "full"
+        ],
+        [
+          22,
+          4,
+          25,
+          100,
+          3,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          64,
+          90,
+          5,
+          "short"
+        ],
+        [
+          32,
+          10,
+          12,
+          40,
+          6,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one score, say `trans[a, b]`. In how many places of the true line is it used? In how many on average, if lines are drawn with the model's own chances?",
+    "The slope of log Z for a score is how often the model expects to use it. The slope of the true score is how often the true tags use it.",
+    "Sums from the left and from the right, as logs, give the chance of each tag and of each pair of neighbours. Freeze a row's left sum when the row ends, and start its right sum at its own last word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B · K^T · T)",
+      "space": "O(B · T · K)",
+      "summary": "For every row list all taggings of its real words, and add each one's chance to every score it uses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B · T · K^2)",
+      "space": "O(B · T · K)",
+      "summary": "Left and right sums in log space give the chance of each tag and each neighbouring pair; the gradient is these expected counts minus the true counts, over the number of real words."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small tagger is trained on one line of four words. A table compares how often the true tags use each step with how often the model expects to use it; a curve shows the loss falling as the two come together. A control sets the step size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Step size","hi-Latn":"Step size"},"values":["0.5","2","6"],"start":1}],"marks":[{"type":"dots","points":[[0,0.8434]],"tone":"main"},{"type":"dots","points":[[0,0.8434]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363]],"tone":"main"},{"type":"dots","points":[[1,0.7363]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502]],"tone":"main"},{"type":"dots","points":[[2,0.6502]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792]],"tone":"main"},{"type":"dots","points":[[3,0.5792]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196]],"tone":"main"},{"type":"dots","points":[[4,0.5196]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196],[5,0.4688]],"tone":"main"},{"type":"dots","points":[[5,0.4688]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196],[5,0.4688],[6,0.4252]],"tone":"main"},{"type":"dots","points":[[6,0.4252]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196],[5,0.4688],[6,0.4252],[7,0.3875]],"tone":"main"},{"type":"dots","points":[[7,0.3875]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196],[5,0.4688],[6,0.4252],[7,0.3875],[8,0.3548]],"tone":"main"},{"type":"dots","points":[[8,0.3548]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.7363],[2,0.6502],[3,0.5792],[4,0.5196],[5,0.4688],[6,0.4252],[7,0.3875],[8,0.3548],[9,0.3261]],"tone":"main"},{"type":"dots","points":[[9,0.3261]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845]],"tone":"main"},{"type":"dots","points":[[1,0.4845]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224]],"tone":"main"},{"type":"dots","points":[[2,0.3224]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326]],"tone":"main"},{"type":"dots","points":[[3,0.2326]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784]],"tone":"main"},{"type":"dots","points":[[4,0.1784]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784],[5,0.1432]],"tone":"main"},{"type":"dots","points":[[5,0.1432]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784],[5,0.1432],[6,0.1188]],"tone":"main"},{"type":"dots","points":[[6,0.1188]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784],[5,0.1432],[6,0.1188],[7,0.1011]],"tone":"main"},{"type":"dots","points":[[7,0.1011]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784],[5,0.1432],[6,0.1188],[7,0.1011],[8,0.08773]],"tone":"main"},{"type":"dots","points":[[8,0.08773]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.4845],[2,0.3224],[3,0.2326],[4,0.1784],[5,0.1432],[6,0.1188],[7,0.1011],[8,0.08773],[9,0.07736]],"tone":"main"},{"type":"dots","points":[[9,0.07736]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156]],"tone":"main"},{"type":"dots","points":[[1,0.156]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965]],"tone":"main"},{"type":"dots","points":[[2,0.06965]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048]],"tone":"main"},{"type":"dots","points":[[3,0.05048]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975]],"tone":"main"},{"type":"dots","points":[[4,0.03975]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975],[5,0.03284]],"tone":"main"},{"type":"dots","points":[[5,0.03284]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975],[5,0.03284],[6,0.02799]],"tone":"main"},{"type":"dots","points":[[6,0.02799]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975],[5,0.03284],[6,0.02799],[7,0.02441]],"tone":"main"},{"type":"dots","points":[[7,0.02441]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975],[5,0.03284],[6,0.02799],[7,0.02441],[8,0.02164]],"tone":"main"},{"type":"dots","points":[[8,0.02164]],"tone":"good","big":true},{"type":"line","points":[[0,0.8434],[1,0.156],[2,0.06965],[3,0.05048],[4,0.03975],[5,0.03284],[6,0.02799],[7,0.02441],[8,0.02164],[9,0.01944]],"tone":"main"},{"type":"dots","points":[[9,0.01944]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0, loss 0.84. The largest gap is for the pair other, other: the model expects 0.87, the true line has 0. That is too often.","hi-Latn":"Step 0, loss 0.84. Sabse bada gap jode other, other par hai: model ki ummeed 0.87, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.87","0.87","0.00"],["1","0.70","-0.30","0.00"],["1","0.80","-0.20","0.00"],["1","0.63","-0.37","0.00"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[0,1],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.843","tone":"good"},{"label":"largest gap","value":"0.87","tone":"bad"}]},{"caption":{"en":"Step 1, loss 0.74. The largest gap is for the pair other, other: the model expects 0.72, the true line has 0. That is too often.","hi-Latn":"Step 1, loss 0.74. Sabse bada gap jode other, other par hai: model ki ummeed 0.72, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.72","0.72","-0.11"],["1","0.73","-0.27","0.04"],["1","0.82","-0.18","0.03"],["1","0.74","-0.26","0.05"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[2,3],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.736","tone":"good"},{"label":"largest gap","value":"0.72","tone":"bad"}]},{"caption":{"en":"Step 2, loss 0.65. The largest gap is for the pair other, other: the model expects 0.60, the true line has 0. That is too often.","hi-Latn":"Step 2, loss 0.65. Sabse bada gap jode other, other par hai: model ki ummeed 0.60, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.60","0.60","-0.20"],["1","0.75","-0.25","0.07"],["1","0.83","-0.17","0.05"],["1","0.82","-0.18","0.08"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[4,5],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.650","tone":"good"},{"label":"largest gap","value":"0.60","tone":"bad"}]},{"caption":{"en":"Step 3, loss 0.58. The largest gap is for the pair other, other: the model expects 0.52, the true line has 0. That is too often.","hi-Latn":"Step 3, loss 0.58. Sabse bada gap jode other, other par hai: model ki ummeed 0.52, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.52","0.52","-0.27"],["1","0.77","-0.23","0.10"],["1","0.84","-0.16","0.07"],["1","0.87","-0.13","0.10"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[6,7],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.579","tone":"good"},{"label":"largest gap","value":"0.52","tone":"bad"}]},{"caption":{"en":"Step 4, loss 0.52. The largest gap is for the pair other, other: the model expects 0.46, the true line has 0. That is too often.","hi-Latn":"Step 4, loss 0.52. Sabse bada gap jode other, other par hai: model ki ummeed 0.46, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.46","0.46","-0.34"],["1","0.78","-0.22","0.13"],["1","0.85","-0.15","0.09"],["1","0.91","-0.09","0.12"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[8,9],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.520","tone":"good"},{"label":"largest gap","value":"0.46","tone":"bad"}]},{"caption":{"en":"Step 5, loss 0.47. The largest gap is for the pair other, other: the model expects 0.41, the true line has 0. That is too often.","hi-Latn":"Step 5, loss 0.47. Sabse bada gap jode other, other par hai: model ki ummeed 0.41, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.41","0.41","-0.40"],["1","0.80","-0.20","0.16"],["1","0.86","-0.14","0.11"],["1","0.94","-0.06","0.13"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[10,11],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.469","tone":"good"},{"label":"largest gap","value":"0.41","tone":"bad"}]},{"caption":{"en":"Step 6, loss 0.43. The largest gap is for the pair other, other: the model expects 0.37, the true line has 0. That is too often.","hi-Latn":"Step 6, loss 0.43. Sabse bada gap jode other, other par hai: model ki ummeed 0.37, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.37","0.37","-0.45"],["1","0.81","-0.19","0.18"],["1","0.86","-0.14","0.13"],["1","0.95","-0.05","0.14"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[12,13],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.425","tone":"good"},{"label":"largest gap","value":"0.37","tone":"bad"}]},{"caption":{"en":"Step 7, loss 0.39. The largest gap is for the pair other, other: the model expects 0.34, the true line has 0. That is too often.","hi-Latn":"Step 7, loss 0.39. Sabse bada gap jode other, other par hai: model ki ummeed 0.34, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.34","0.34","-0.49"],["1","0.83","-0.17","0.21"],["1","0.87","-0.13","0.14"],["1","0.96","-0.04","0.14"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[14,15],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.388","tone":"good"},{"label":"largest gap","value":"0.34","tone":"bad"}]},{"caption":{"en":"Step 8, loss 0.35. The largest gap is for the pair other, other: the model expects 0.31, the true line has 0. That is too often.","hi-Latn":"Step 8, loss 0.35. Sabse bada gap jode other, other par hai: model ki ummeed 0.31, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.31","0.31","-0.54"],["1","0.84","-0.16","0.23"],["1","0.88","-0.12","0.16"],["1","0.97","-0.03","0.15"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[16,17],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.355","tone":"good"},{"label":"largest gap","value":"0.31","tone":"bad"}]},{"caption":{"en":"Step 9, loss 0.33. The largest gap is for the pair other, other: the model expects 0.29, the true line has 0. That is too often.","hi-Latn":"Step 9, loss 0.33. Sabse bada gap jode other, other par hai: model ki ummeed 0.29, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.29","0.29","-0.57"],["1","0.85","-0.15","0.25"],["1","0.89","-0.11","0.17"],["1","0.98","-0.02","0.15"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[18,19],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.326","tone":"good"},{"label":"largest gap","value":"0.29","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0, loss 0.84. The largest gap is for the pair other, other: the model expects 0.87, the true line has 0. That is too often.","hi-Latn":"Step 0, loss 0.84. Sabse bada gap jode other, other par hai: model ki ummeed 0.87, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.87","0.87","0.00"],["1","0.70","-0.30","0.00"],["1","0.80","-0.20","0.00"],["1","0.63","-0.37","0.00"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[0,1],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.843","tone":"good"},{"label":"largest gap","value":"0.87","tone":"bad"}]},{"caption":{"en":"Step 1, loss 0.48. The largest gap is for the pair other, other: the model expects 0.36, the true line has 0. That is too often.","hi-Latn":"Step 1, loss 0.48. Sabse bada gap jode other, other par hai: model ki ummeed 0.36, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.36","0.36","-0.44"],["1","0.77","-0.23","0.15"],["1","0.83","-0.17","0.10"],["1","1.03","0.03","0.19"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[20,21],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.485","tone":"good"},{"label":"largest gap","value":"0.36","tone":"bad"}]},{"caption":{"en":"Step 2, loss 0.32. The largest gap is for the pair other, other: the model expects 0.27, the true line has 0. That is too often.","hi-Latn":"Step 2, loss 0.32. Sabse bada gap jode other, other par hai: model ki ummeed 0.27, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.27","0.27","-0.62"],["1","0.85","-0.15","0.26"],["1","0.88","-0.12","0.18"],["1","1.01","0.01","0.17"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[22,23],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.322","tone":"good"},{"label":"largest gap","value":"0.27","tone":"bad"}]},{"caption":{"en":"Step 3, loss 0.23. The largest gap is for the pair other, other: the model expects 0.21, the true line has 0. That is too often.","hi-Latn":"Step 3, loss 0.23. Sabse bada gap jode other, other par hai: model ki ummeed 0.21, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.21","0.21","-0.75"],["1","0.89","-0.11","0.34"],["1","0.91","-0.09","0.24"],["1","1.00","-0.00","0.17"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[24,25],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.233","tone":"good"},{"label":"largest gap","value":"0.21","tone":"bad"}]},{"caption":{"en":"Step 4, loss 0.18. The largest gap is for the pair other, other: the model expects 0.17, the true line has 0. That is too often.","hi-Latn":"Step 4, loss 0.18. Sabse bada gap jode other, other par hai: model ki ummeed 0.17, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.17","0.17","-0.86"],["1","0.91","-0.09","0.40"],["1","0.92","-0.08","0.29"],["1","0.99","-0.01","0.17"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[26,27],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.178","tone":"good"},{"label":"largest gap","value":"0.17","tone":"bad"}]},{"caption":{"en":"Step 5, loss 0.14. The largest gap is for the pair other, other: the model expects 0.15, the true line has 0. That is too often.","hi-Latn":"Step 5, loss 0.14. Sabse bada gap jode other, other par hai: model ki ummeed 0.15, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.15","0.15","-0.94"],["1","0.93","-0.07","0.44"],["1","0.93","-0.07","0.33"],["1","0.99","-0.01","0.17"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[28,29],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.143","tone":"good"},{"label":"largest gap","value":"0.15","tone":"bad"}]},{"caption":{"en":"Step 6, loss 0.12. The largest gap is for the pair other, other: the model expects 0.13, the true line has 0. That is too often.","hi-Latn":"Step 6, loss 0.12. Sabse bada gap jode other, other par hai: model ki ummeed 0.13, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.13","0.13","-1.02"],["1","0.94","-0.06","0.48"],["1","0.94","-0.06","0.36"],["1","1.00","-0.00","0.18"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[30,31],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.119","tone":"good"},{"label":"largest gap","value":"0.13","tone":"bad"}]},{"caption":{"en":"Step 7, loss 0.10. The largest gap is for the pair other, other: the model expects 0.11, the true line has 0. That is too often.","hi-Latn":"Step 7, loss 0.10. Sabse bada gap jode other, other par hai: model ki ummeed 0.11, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.11","0.11","-1.08"],["1","0.94","-0.06","0.51"],["1","0.95","-0.05","0.39"],["1","1.00","-0.00","0.18"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[32,33],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.101","tone":"good"},{"label":"largest gap","value":"0.11","tone":"bad"}]},{"caption":{"en":"Step 8, loss 0.09. The largest gap is for the pair other, other: the model expects 0.10, the true line has 0. That is too often.","hi-Latn":"Step 8, loss 0.09. Sabse bada gap jode other, other par hai: model ki ummeed 0.10, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.10","0.10","-1.14"],["1","0.95","-0.05","0.54"],["1","0.95","-0.05","0.42"],["1","1.00","-0.00","0.18"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[34,35],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.088","tone":"good"},{"label":"largest gap","value":"0.10","tone":"bad"}]},{"caption":{"en":"Step 9, loss 0.08. The largest gap is for the pair other, other: the model expects 0.09, the true line has 0. That is too often.","hi-Latn":"Step 9, loss 0.08. Sabse bada gap jode other, other par hai: model ki ummeed 0.09, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.09","0.09","-1.19"],["1","0.96","-0.04","0.56"],["1","0.96","-0.04","0.44"],["1","1.00","-0.00","0.18"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[36,37],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.077","tone":"good"},{"label":"largest gap","value":"0.09","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0, loss 0.84. The largest gap is for the pair other, other: the model expects 0.87, the true line has 0. That is too often.","hi-Latn":"Step 0, loss 0.84. Sabse bada gap jode other, other par hai: model ki ummeed 0.87, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.87","0.87","0.00"],["1","0.70","-0.30","0.00"],["1","0.80","-0.20","0.00"],["1","0.63","-0.37","0.00"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[0,1],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.843","tone":"good"},{"label":"largest gap","value":"0.87","tone":"bad"}]},{"caption":{"en":"Step 1, loss 0.16. The largest gap is for the pair name, name: the model expects 1.30, the true line has 1. That is too often.","hi-Latn":"Step 1, loss 0.16. Sabse bada gap jode name, name par hai: model ki ummeed 1.30, sahi line mein 1. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.05","0.05","-1.31"],["1","0.83","-0.17","0.45"],["1","0.82","-0.18","0.30"],["1","1.30","0.30","0.56"]],"tones":[[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second","bad","main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[38,39],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.156","tone":"good"},{"label":"largest gap","value":"0.30","tone":"bad"}]},{"caption":{"en":"Step 2, loss 0.07. The largest gap is for the pair other, other: the model expects 0.07, the true line has 0. That is too often.","hi-Latn":"Step 2, loss 0.07. Sabse bada gap jode other, other par hai: model ki ummeed 0.07, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.07","0.07","-1.39"],["1","0.97","-0.03","0.71"],["1","0.97","-0.03","0.57"],["1","0.98","-0.02","0.12"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[40,41],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.070","tone":"good"},{"label":"largest gap","value":"0.07","tone":"bad"}]},{"caption":{"en":"Step 3, loss 0.05. The largest gap is for the pair other, other: the model expects 0.06, the true line has 0. That is too often.","hi-Latn":"Step 3, loss 0.05. Sabse bada gap jode other, other par hai: model ki ummeed 0.06, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.06","0.06","-1.50"],["1","0.98","-0.02","0.75"],["1","0.97","-0.03","0.61"],["1","0.99","-0.01","0.14"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[42,43],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.050","tone":"good"},{"label":"largest gap","value":"0.06","tone":"bad"}]},{"caption":{"en":"Step 4, loss 0.04. The largest gap is for the pair other, other: the model expects 0.05, the true line has 0. That is too often.","hi-Latn":"Step 4, loss 0.04. Sabse bada gap jode other, other par hai: model ki ummeed 0.05, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.05","0.05","-1.58"],["1","0.98","-0.02","0.78"],["1","0.98","-0.02","0.65"],["1","1.00","-0.00","0.15"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[44,45],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.040","tone":"good"},{"label":"largest gap","value":"0.05","tone":"bad"}]},{"caption":{"en":"Step 5, loss 0.03. The largest gap is for the pair other, other: the model expects 0.04, the true line has 0. That is too often.","hi-Latn":"Step 5, loss 0.03. Sabse bada gap jode other, other par hai: model ki ummeed 0.04, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.04","0.04","-1.65"],["1","0.98","-0.02","0.82"],["1","0.98","-0.02","0.68"],["1","1.00","-0.00","0.16"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[46,47],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.033","tone":"good"},{"label":"largest gap","value":"0.04","tone":"bad"}]},{"caption":{"en":"Step 6, loss 0.03. The largest gap is for the pair other, other: the model expects 0.03, the true line has 0. That is too often.","hi-Latn":"Step 6, loss 0.03. Sabse bada gap jode other, other par hai: model ki ummeed 0.03, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.03","0.03","-1.71"],["1","0.98","-0.02","0.84"],["1","0.98","-0.02","0.71"],["1","1.00","-0.00","0.16"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[48,49],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.028","tone":"good"},{"label":"largest gap","value":"0.03","tone":"bad"}]},{"caption":{"en":"Step 7, loss 0.02. The largest gap is for the pair other, other: the model expects 0.03, the true line has 0. That is too often.","hi-Latn":"Step 7, loss 0.02. Sabse bada gap jode other, other par hai: model ki ummeed 0.03, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.03","0.03","-1.76"],["1","0.99","-0.01","0.87"],["1","0.99","-0.01","0.73"],["1","1.00","0.00","0.16"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[50,51],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.024","tone":"good"},{"label":"largest gap","value":"0.03","tone":"bad"}]},{"caption":{"en":"Step 8, loss 0.02. The largest gap is for the pair other, other: the model expects 0.03, the true line has 0. That is too often.","hi-Latn":"Step 8, loss 0.02. Sabse bada gap jode other, other par hai: model ki ummeed 0.03, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.03","0.03","-1.80"],["1","0.99","-0.01","0.89"],["1","0.99","-0.01","0.76"],["1","1.00","0.00","0.16"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[52,53],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.022","tone":"good"},{"label":"largest gap","value":"0.03","tone":"bad"}]},{"caption":{"en":"Step 9, loss 0.02. The largest gap is for the pair other, other: the model expects 0.02, the true line has 0. That is too often.","hi-Latn":"Step 9, loss 0.02. Sabse bada gap jode other, other par hai: model ki ummeed 0.02, sahi line mein 0. Ye zyada hai."},"panels":[{"type":"cells","rows":[["0","0.02","0.02","-1.84"],["1","0.99","-0.01","0.91"],["1","0.99","-0.01","0.78"],["1","1.00","0.00","0.16"]],"tones":[[null,"second","bad","main"],[null,"second",null,"main"],[null,"second",null,"main"],[null,"second",null,"main"]],"rowNames":["other, other","other, name","name, other","name, name"],"colNames":["true","expected","gap","score now"],"title":{"en":"Steps between neighbour tags","hi-Latn":"Padosi tags ke beech ke steps"}},{"type":"plot","x":[0,9],"y":[0,1],"marks":[54,55],"xLabel":"training step","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.019","tone":"good"},{"label":"largest gap","value":"0.02","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the gradient of a chain tagger's loss for one of its scores?",
+    "back": "How often the model expects to use that score minus how often the true tags use it. The expected counts come from sums from the left and from the right."
+  },
+  "related": [
+    "ml-how-sure-each-tag",
+    "ml-best-tag-road",
+    "ml-blame-back-through-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tags ki poori line ko ek dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line mein `B`, `T` aur `K`; ek line mein `B` lengths; `K` lines mein `trans` ki rows; `B` lines mein `tags` ki rows; phir `B · T` lines mein `K` values: pehle `emit` ki row 0 ki saari jagah, phir row 1 ki, aur aage aise hi.",
+      "output_format": "Har case ke liye: ek line mein loss; `K` lines mein `trans` ka gradient; `B · T` lines mein `emit` ka gradient, input wale kram mein. Sab numbers 6 decimals ke saath. `0.000001` tak ka farq (absolute ya relative) chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 64, 1 ≤ T ≤ 100, 1 ≤ K ≤ 10`\n- `the sum of B · T · K over all cases ≤ 30000`\n- `1 ≤ lengths[b] ≤ T`\n- `0 ≤ tag < K on real places`\n- `-300 ≤ every score ≤ 300, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har row mein kam se kam ek asli shabd hota hai.",
+        "floating": "Har number 0.000001 ki chhoot (absolute ya relative) ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek score lo, jaise `trans[a, b]`. Sahi line mein wo kitni jagah kaam aata hai? Aur agar lines model ke apne chance se nikaali jaayein, to average mein kitni jagah?",
+        "Kisi score ke liye log Z ki slope batati hai ki model use kitni baar kaam mein lene ki ummeed karta hai. Sahi score ki slope batati hai ki sahi tags use kitni baar lete hain.",
+        "Baayein aur daayein se jod, log mein, har tag ka aur har padosi jode ka chance dete hain. Row khatam hote hi uska baayan jod rok do, aur daayan jod uske apne aakhri shabd se shuru karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke asli shabdon ki saari taggings likho, aur har ek ka chance un sab scores mein jodo jo wo kaam mein leti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log mein baayein aur daayein ke jod har tag aur har padosi jode ka chance dete hain; gradient yahi expected ginti minus sahi ginti hai, asli shabdon ki ginti se bhaag."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 mein Z = 3 + e = 5.718282 hai aur sahi line ka score 1: cost 0.743668. Row 1 mein ek shabd hai aur Z = 2: cost 0.693147. Asli shabd 3 hain, isliye loss 1.436816 / 3 hai. Kachra 9 aur -9 kuch nahi badalta."
+            },
+            {
+              "explanation": "Ek shabd ka koi padosi nahi, isliye step table ko dhakka nahi milta. Har tag ka chance 1/3 hai aur sahi tag 1 hai: loss log 3 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota tagger chaar shabdon ki ek line par train hota hai. Table dikhati hai ki sahi tags har step kitni baar lete hain aur model kitni baar ki ummeed karta hai; curve mein loss girta hai jab dono paas aate hain. Control step size badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chain tagger ke loss ka gradient kisi ek score ke liye kya hota hai?",
+        "back": "Model us score ko kitni baar lene ki ummeed karta hai, minus sahi tags use kitni baar lete hain. Expected ginti baayein aur daayein ke jod se aati hai."
+      }
+    }
+  }
+}

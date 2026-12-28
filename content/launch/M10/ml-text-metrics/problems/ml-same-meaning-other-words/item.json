@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-meaning-other-words",
+  "version": 1,
+  "title": "Other words, same announcement",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "cosine-matrix",
+      "greedy-matching",
+      "inverse-document-frequency",
+      "correlation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is matching word vectors by cosine in both directions with rare-word weights (BERTScore, Zhang et al., 2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `V`, `d` and `M`; then `V` lines with the `d` numbers of a vector each; then two lines for each pair, the original and the simpler version, written as the number of words and then the word numbers; then one line with the `M` marks. The program around your function reads this and prints the results.",
+  "output_format": "For every case one line: the $M$ values $F$, then $\\rho$, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 1000`\n- `1 ≤ d ≤ 64`\n- `V · d ≤ 40000` summed over all cases\n- `1 ≤ M ≤ 2000`\n- an original has 1 to 2000 words and a simpler version 0 to 2000; all cases together have at most 100000 words\n- vector entries are from -100 to 100 and marks from 0 to 10, both with at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "entry",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty simpler version has F = 0. With one pair, or no spread in F or in the marks, the correlation is 0.",
+    "ties": "Two equally good partners give the same maximum, so it does not matter which one is meant.",
+    "floating": "All numbers are compared with a tolerance of 0.000001. The logarithm is the natural one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-vectors-win.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain dot product, so a word with a long vector looks like everything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-copy.py"
+      },
+      "expect": "WA",
+      "why": "Counts a word again for each copy in one original, so a word repeated in one text looks common everywhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-weights-give-zero.py"
+      },
+      "expect": "WA",
+      "why": "Returns 0 when all words of a side have weight 0, in place of the plain mean the rule asks for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-direction.py"
+      },
+      "expect": "WA",
+      "why": "Reports the recall alone, so a version that says everything and much more besides is never punished."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opposite-words-pull-down.py"
+      },
+      "expect": "WA",
+      "why": "Keeps negative cosines, so a word whose partners all point away gives less than nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 3\n2 0\n0 1\n3 4\n0 0\n2 0 1\n1 2\n1 0\n2 1 2\n2 1 2\n0\n9 6 1\n",
+          "expected": "0.746667 0.496887 0.000000 0.998967\n",
+          "explanation": "Words 0 and 1 are in two of the 3 originals, word 2 in one, so the weights are log(4/3) = 0.287682 for 0 and 1 and log 2 = 0.693147 for 2. Word 2 has cosine 0.6 with word 0 and 0.8 with word 1. Pair 1: R = 0.7, P = 0.8, F = 0.746667. Pair 2: R = 0.6 and P = 0.6 times 0.693147 / 0.980829 = 0.424017. Pair 3 is empty: 0. The marks fall in the same order, so the correlation is close to 1."
+        },
+        {
+          "input": "1\n3 3 1\n1 0 0\n0 5 0\n-1 0 0\n2 0 1\n2 1 2\n7\n",
+          "expected": "0.000000 0.000000\n",
+          "explanation": "With one original, its own words 0 and 1 have weight log(2/2) = 0, so R is a plain mean. Word 0 finds only a negative cosine and a 0, word 1 finds itself: R = 0.5. On the other side word 1 has weight 0 and word 2 has log 2 with likeness 0, so P = 0 and F = 0. One pair has no spread, so the correlation is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n1 0\n1 0\n5\n",
+          "note": "one word, one number, the same word on both sides"
+        },
+        {
+          "input": "1\n2 1 1\n2\n-4\n1 0\n1 1\n5\n",
+          "note": "opposite words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n0 0 0\n0 0 0\n2 0 1\n2 1 0\n1 1\n1 1\n0 10\n",
+          "note": "every vector is zero"
+        },
+        {
+          "input": "1\n3 2 3\n100 -100\n100 100\n-100 99.99\n2 0 1\n1 0\n2 0 2\n2 0 2\n1 0\n2 1 2\n10 0 5.25\n",
+          "note": "largest entries, and a word that is in every original"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 4\n1 0\n1 1\n0 2\n3 1\n4 0 0 0 1\n2 0 2\n2 1 2\n2 1 3\n1 3\n2 2 3\n2 2 3\n1 1\n8 6.5 2 4\n",
+          "note": "a word repeated in one original is still in one original only"
+        },
+        {
+          "input": "1\n2 2 2\n1 0\n1 3\n1 0\n1 1\n1 1\n1 1\n4 4\n",
+          "note": "all marks are equal"
+        },
+        {
+          "input": "1\n3 2 3\n1 0\n0 2\n7 0\n1 0\n1 2\n2 0 1\n2 1 0\n1 1\n3 1 1 1\n1 5 9\n",
+          "note": "all scores are equal although the texts differ"
+        },
+        {
+          "input": "1\n3 2 3\n1 0\n1 1\n0 1\n2 0 1\n2 0 1\n2 0 2\n1 1\n1 2\n1 0\n1 5 9.5\n",
+          "note": "marks that run against the scores"
+        },
+        {
+          "input": "1\n5 3 2\n1 0 0\n0 1 0\n0 0 1\n1 1 1\n2 -1 0\n1 0\n6 0 1 2 3 4 4\n2 1 2\n2 1 2\n3 8\n",
+          "note": "a long version that says much more than the original"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          2,
+          5,
+          4,
+          "copies"
+        ],
+        [
+          13,
+          40,
+          6,
+          3,
+          4,
+          4,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          8,
+          4,
+          6,
+          5,
+          "extra"
+        ],
+        [
+          15,
+          30,
+          6,
+          2,
+          4,
+          4,
+          "flat"
+        ],
+        [
+          16,
+          50,
+          9,
+          5,
+          7,
+          6,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          800,
+          48,
+          2000,
+          24,
+          "full"
+        ],
+        [
+          22,
+          3,
+          200,
+          60,
+          60,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          40,
+          20,
+          1900,
+          "long"
+        ],
+        [
+          32,
+          60,
+          20,
+          7,
+          20,
+          12,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The likeness of two words never changes between pairs. How many different values are there in all, and can one matrix product give them?",
+    "Give every row of `vectors` the length 1, taking care of zero rows. Then the product with its own transpose holds all cosines, and a pair needs only a block of that table: rows of the original, columns of the simpler version.",
+    "In a block, the maximum along each row serves R and the maximum along each column serves P. Take the weights by word number too, so that copies are counted by themselves, and look at the sum of the weights before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of |x| · |y| · d)",
+      "space": "O(V)",
+      "summary": "For every word of a text work out the cosine with every word of the other text from the vectors, and keep the largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V^2 · d + sum of |x| · |y|)",
+      "space": "O(V^2)",
+      "summary": "One matrix product of the vectors at length 1 gives all cosines; each pair reads its block of the table, takes the maximum along both axes and averages with the weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Words are arrows from one point, long ones for the original and short ones for the new version. One word after another looks for the arrow with the closest direction. Beside it a heat map of cosines marks the best partner, first along the rows, then along the columns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"new","kind":"choice","label":{"en":"New version","hi-Latn":"Naya version"},"values":["close meaning","other news","one word again","far away"],"start":0},{"id":"weights","kind":"choice","label":{"en":"Weights","hi-Latn":"Wazan"},"values":["all alike","rare count more"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,0.9781,0.2079],[0,0,0.4695,0.8829],[0,0,-0.1045,0.9945],[0,0,-0.866,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5664,0.2522],[0,0,0.3817,0.4886],[0,0,-0.06481,0.6166],[0,0,-0.4749,0.3985]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.9781,0.2079]],"tone":"main"},{"type":"words","at":[1.096,0.2329],"text":{"en":"boat"},"tone":"main"},{"type":"words","at":[0.5258,0.9889],"text":{"en":"docks"},"tone":"second"},{"type":"words","at":[-0.1171,1.114],"text":{"en":"at"},"tone":"second"},{"type":"words","at":[-0.9699,0.56],"text":{"en":"dawn"},"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5664,0.2522]],"tone":"good"},{"type":"words","at":[0.676,0.301],"text":{"en":"ferry"},"tone":"good"},{"type":"words","at":[0.4556,0.5831],"text":{"en":"lands"},"tone":"mute"},{"type":"words","at":[-0.07735,0.7359],"text":{"en":"at"},"tone":"mute"},{"type":"words","at":[-0.5669,0.4757],"text":{"en":"sunrise"},"tone":"mute"},{"type":"words","at":[1.096,0.2329],"text":{"en":"boat"},"tone":"second"},{"type":"arrows","pairs":[[0,0,0.4695,0.8829]],"tone":"main"},{"type":"words","at":[0.5258,0.9889],"text":{"en":"docks"},"tone":"main"},{"type":"words","at":[0.676,0.301],"text":{"en":"ferry"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.3817,0.4886]],"tone":"good"},{"type":"words","at":[0.4556,0.5831],"text":{"en":"lands"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.1045,0.9945]],"tone":"main"},{"type":"words","at":[-0.1171,1.114],"text":{"en":"at"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.06481,0.6166]],"tone":"good"},{"type":"words","at":[-0.07735,0.7359],"text":{"en":"at"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.866,0.5]],"tone":"main"},{"type":"words","at":[-0.9699,0.56],"text":{"en":"dawn"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4749,0.3985]],"tone":"good"},{"type":"words","at":[-0.5669,0.4757],"text":{"en":"sunrise"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9781,0.2079]],"tone":"good"},{"type":"words","at":[1.096,0.2329],"text":{"en":"boat"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.5664,0.2522]],"tone":"main"},{"type":"words","at":[0.676,0.301],"text":{"en":"ferry"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.4695,0.8829]],"tone":"good"},{"type":"words","at":[0.5258,0.9889],"text":{"en":"docks"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.3817,0.4886]],"tone":"main"},{"type":"words","at":[0.4556,0.5831],"text":{"en":"lands"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1045,0.9945]],"tone":"good"},{"type":"words","at":[-0.1171,1.114],"text":{"en":"at"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.06481,0.6166]],"tone":"main"},{"type":"words","at":[-0.07735,0.7359],"text":{"en":"at"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.866,0.5]],"tone":"good"},{"type":"words","at":[-0.9699,0.56],"text":{"en":"dawn"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.4749,0.3985]],"tone":"main"},{"type":"words","at":[-0.5669,0.4757],"text":{"en":"sunrise"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6065,0.1289],[0,0,0.08629,0.614],[0,0,-0.06481,0.6166],[0,0,-0.2911,0.5474]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.6065,0.1289]],"tone":"good"},{"type":"words","at":[0.7238,0.1539],"text":{"en":"boat"},"tone":"good"},{"type":"words","at":[0.103,0.7328],"text":{"en":"sinks"},"tone":"mute"},{"type":"words","at":[-0.3474,0.6534],"text":{"en":"dusk"},"tone":"mute"},{"type":"words","at":[0.7238,0.1539],"text":{"en":"boat"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.08629,0.614]],"tone":"good"},{"type":"words","at":[0.103,0.7328],"text":{"en":"sinks"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.2911,0.5474]],"tone":"good"},{"type":"words","at":[-0.3474,0.6534],"text":{"en":"dusk"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.6065,0.1289]],"tone":"main"},{"type":"words","at":[0.7238,0.1539],"text":{"en":"boat"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.08629,0.614]],"tone":"main"},{"type":"words","at":[0.103,0.7328],"text":{"en":"sinks"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.2911,0.5474]],"tone":"main"},{"type":"words","at":[-0.3474,0.6534],"text":{"en":"dusk"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.06481,0.6166]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.4749,0.3985],[0,0,-0.614,0.08629]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.4749,0.3985]],"tone":"good"},{"type":"words","at":[0.5669,0.4757],"text":{"en":"hello"},"tone":"good"},{"type":"words","at":[-0.7328,0.103],"text":{"en":"goat"},"tone":"mute"},{"type":"words","at":[0.5669,0.4757],"text":{"en":"hello"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.614,0.08629]],"tone":"good"},{"type":"words","at":[-0.7328,0.103],"text":{"en":"goat"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.4749,0.3985]],"tone":"main"},{"type":"words","at":[0.5669,0.4757],"text":{"en":"hello"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.614,0.08629]],"tone":"main"},{"type":"words","at":[-0.7328,0.103],"text":{"en":"goat"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"'boat' of the original is closest to 'ferry': cosine 0.98, weight 1.0.","hi-Latn":"Original ka 'boat' sabse paas 'ferry' ke hai: cosine 0.98, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'lands': cosine 0.98, weight 1.0.","hi-Latn":"Original ka 'docks' sabse paas 'lands' ke hai: cosine 0.98, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,13,14,5,6,15,16,17,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,18,19,6,15,9,20,21,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.99","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'sunrise': cosine 0.98, weight 1.0.","hi-Latn":"Original ka 'dawn' sabse paas 'sunrise' ke hai: cosine 0.98, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,5,22,23,15,9,10,24,25],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.99","tone":"second"}]},{"caption":{"en":"Now back: 'ferry' of the new version is closest to 'boat': cosine 0.98, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'ferry' sabse paas 'boat' ke hai: cosine 0.98, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,26,27,4,5,6,28,29,9,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.99","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'lands' of the new version is closest to 'docks': cosine 0.98, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'lands' sabse paas 'docks' ke hai: cosine 0.98, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,30,31,5,6,15,32,33,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.99","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,34,35,6,15,9,36,37,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.99","tone":"second"},{"label":"P so far","value":"0.99","tone":"main"}]},{"caption":{"en":"Now back: 'sunrise' of the new version is closest to 'dawn': cosine 0.98, weight 1.0. Together F = 0.99.","hi-Latn":"Ab ulta: naye version ka 'sunrise' sabse paas 'dawn' ke hai: cosine 0.98, wazan 1.0. Dono milkar F = 0.99."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,5,38,39,15,9,10,40,41],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.99","tone":"second"},{"label":"P","value":"0.99","tone":"main"},{"label":"F","value":"0.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'ferry': cosine 0.98, weight 1.1.","hi-Latn":"Original ka 'boat' sabse paas 'ferry' ke hai: cosine 0.98, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'lands': cosine 0.98, weight 1.1.","hi-Latn":"Original ka 'docks' sabse paas 'lands' ke hai: cosine 0.98, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,13,14,5,6,15,16,17,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,18,19,6,15,9,20,21,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'sunrise': cosine 0.98, weight 0.7.","hi-Latn":"Original ka 'dawn' sabse paas 'sunrise' ke hai: cosine 0.98, wazan 0.7."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,5,22,23,15,9,10,24,25],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"Now back: 'ferry' of the new version is closest to 'boat': cosine 0.98, weight 1.4.","hi-Latn":"Ab ulta: naye version ka 'ferry' sabse paas 'boat' ke hai: cosine 0.98, wazan 1.4."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,26,27,4,5,6,28,29,9,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.98","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'lands' of the new version is closest to 'docks': cosine 0.98, weight 1.4.","hi-Latn":"Ab ulta: naye version ka 'lands' sabse paas 'docks' ke hai: cosine 0.98, wazan 1.4."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,30,31,5,6,15,32,33,10,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.98","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,34,35,6,15,9,36,37,11],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.98","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'sunrise' of the new version is closest to 'dawn': cosine 0.98, weight 1.4. Together F = 0.98.","hi-Latn":"Ab ulta: naye version ka 'sunrise' sabse paas 'dawn' ke hai: cosine 0.98, wazan 1.4. Dono milkar F = 0.98."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,1,12,4,5,38,39,15,9,10,40,41],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.98,0.77,0.1,0],[0.79,0.98,0.83,0.21],[0.31,0.72,1,0.72],[0,0,0.59,0.98]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["ferry","lands","at","sunrise"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.98","tone":"second"},{"label":"P","value":"0.98","tone":"main"},{"label":"F","value":"0.98","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'boat': cosine 1.00, weight 1.0.","hi-Latn":"Original ka 'boat' sabse paas 'boat' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,2,3,4,5,6,43,44,45,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"1.00","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'sinks': cosine 0.94, weight 1.0.","hi-Latn":"Original ka 'docks' sabse paas 'sinks' ke hai: cosine 0.94, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,13,14,5,6,47,48,49,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.97","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,18,19,6,47,45,20,21,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.98","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'dusk': cosine 0.85, weight 1.0.","hi-Latn":"Original ka 'dawn' sabse paas 'dusk' ke hai: cosine 0.85, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,5,22,23,47,45,10,50,51],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.95","tone":"second"}]},{"caption":{"en":"Now back: 'boat' of the new version is closest to 'boat': cosine 1.00, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'boat' sabse paas 'boat' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,26,27,4,5,6,52,53,45,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.95","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'sinks' of the new version is closest to 'at': cosine 0.97, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'sinks' sabse paas 'at' ke hai: cosine 0.97, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,54,55,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,"good",null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.95","tone":"second"},{"label":"P so far","value":"0.99","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,45,36,37,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.95","tone":"second"},{"label":"P so far","value":"0.99","tone":"main"}]},{"caption":{"en":"Now back: 'dusk' of the new version is closest to 'at': cosine 0.93, weight 1.0. Together F = 0.96.","hi-Latn":"Ab ulta: naye version ka 'dusk' sabse paas 'at' ke hai: cosine 0.93, wazan 1.0. Dono milkar F = 0.96."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,45,10,56,57],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.95","tone":"second"},{"label":"P","value":"0.97","tone":"main"},{"label":"F","value":"0.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'boat': cosine 1.00, weight 1.1.","hi-Latn":"Original ka 'boat' sabse paas 'boat' ke hai: cosine 1.00, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,2,3,4,5,6,43,44,45,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"1.00","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'sinks': cosine 0.94, weight 1.1.","hi-Latn":"Original ka 'docks' sabse paas 'sinks' ke hai: cosine 0.94, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,13,14,5,6,47,48,49,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.97","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,18,19,6,47,45,20,21,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.97","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'dusk': cosine 0.85, weight 0.7.","hi-Latn":"Original ka 'dawn' sabse paas 'dusk' ke hai: cosine 0.85, wazan 0.7."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,5,22,23,47,45,10,50,51],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.94","tone":"second"}]},{"caption":{"en":"Now back: 'boat' of the new version is closest to 'boat': cosine 1.00, weight 1.1.","hi-Latn":"Ab ulta: naye version ka 'boat' sabse paas 'boat' ke hai: cosine 1.00, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,26,27,4,5,6,52,53,45,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.94","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'sinks' of the new version is closest to 'at': cosine 0.97, weight 1.4.","hi-Latn":"Ab ulta: naye version ka 'sinks' sabse paas 'at' ke hai: cosine 0.97, wazan 1.4."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,54,55,10,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,"good",null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.94","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,45,36,37,46],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.94","tone":"second"},{"label":"P so far","value":"0.98","tone":"main"}]},{"caption":{"en":"Now back: 'dusk' of the new version is closest to 'at': cosine 0.93, weight 1.4. Together F = 0.95.","hi-Latn":"Ab ulta: naye version ka 'dusk' sabse paas 'at' ke hai: cosine 0.93, wazan 1.4. Dono milkar F = 0.95."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,42,12,4,34,35,6,47,45,10,56,57],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[1,0.34,0.1,0],[0.64,0.94,0.83,0.56],[0.1,0.97,1,0.93],[0,0.37,0.59,0.85]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"],[null,null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["boat","sinks","at","dusk"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.94","tone":"second"},{"label":"P","value":"0.96","tone":"main"},{"label":"F","value":"0.95","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'at': cosine 0.10, weight 1.0.","hi-Latn":"Original ka 'boat' sabse paas 'at' ke hai: cosine 0.10, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,2,3,4,5,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[["good",null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.10","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'at': cosine 0.83, weight 1.0.","hi-Latn":"Original ka 'docks' sabse paas 'at' ke hai: cosine 0.83, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,13,14,5,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],["good",null,null],[null,null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.47","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,18,19,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.64","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'at': cosine 0.59, weight 1.0.","hi-Latn":"Original ka 'dawn' sabse paas 'at' ke hai: cosine 0.59, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,5,22,23,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good",null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.63","tone":"second"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.63","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,"good",null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.63","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 1.0. Together F = 0.77.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 1.0. Dono milkar F = 0.77."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,null,"good"],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.63","tone":"second"},{"label":"P","value":"1.00","tone":"main"},{"label":"F","value":"0.77","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'at': cosine 0.10, weight 1.1.","hi-Latn":"Original ka 'boat' sabse paas 'at' ke hai: cosine 0.10, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,2,3,4,5,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[["good",null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.10","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'at': cosine 0.83, weight 1.1.","hi-Latn":"Original ka 'docks' sabse paas 'at' ke hai: cosine 0.83, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,13,14,5,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],["good",null,null],[null,null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.47","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Original ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,18,19,6,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.51","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'at': cosine 0.59, weight 0.7.","hi-Latn":"Original ka 'dawn' sabse paas 'at' ke hai: cosine 0.59, wazan 0.7."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,5,22,23,20,21],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good",null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.53","tone":"second"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.53","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 0.2.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,"good",null],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.53","tone":"second"},{"label":"P so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Now back: 'at' of the new version is closest to 'at': cosine 1.00, weight 0.2. Together F = 0.69.","hi-Latn":"Ab ulta: naye version ka 'at' sabse paas 'at' ke hai: cosine 1.00, wazan 0.2. Dono milkar F = 0.69."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,58,12,4,34,35,6,36,37],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.1,0.1,0.1],[0.83,0.83,0.83],[1,1,1],[0.59,0.59,0.59]],"tones":[[null,null,null],[null,null,null],[null,null,"good"],[null,null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["at","at","at"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.53","tone":"second"},{"label":"P","value":"1.00","tone":"main"},{"label":"F","value":"0.69","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'hello': cosine 0.88, weight 1.0.","hi-Latn":"Original ka 'boat' sabse paas 'hello' ke hai: cosine 0.88, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,2,3,4,5,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[["good",null],[null,null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.88","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'hello': cosine 0.93, weight 1.0.","hi-Latn":"Original ka 'docks' sabse paas 'hello' ke hai: cosine 0.93, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,13,14,5,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],["good",null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.91","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'hello': cosine 0.56, weight 1.0.","hi-Latn":"Original ka 'at' sabse paas 'hello' ke hai: cosine 0.56, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,18,19,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],["good",null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.79","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'goat': cosine 0.93, weight 1.0.","hi-Latn":"Original ka 'dawn' sabse paas 'goat' ke hai: cosine 0.93, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,5,22,23,63,64,65],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],[null,null],[null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.82","tone":"second"}]},{"caption":{"en":"Now back: 'hello' of the new version is closest to 'docks': cosine 0.93, weight 1.0.","hi-Latn":"Ab ulta: naye version ka 'hello' sabse paas 'docks' ke hai: cosine 0.93, wazan 1.0."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,30,31,5,6,66,67,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],["good",null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.82","tone":"second"},{"label":"P so far","value":"0.93","tone":"main"}]},{"caption":{"en":"Now back: 'goat' of the new version is closest to 'dawn': cosine 0.93, weight 1.0. Together F = 0.87.","hi-Latn":"Ab ulta: naye version ka 'goat' sabse paas 'dawn' ke hai: cosine 0.93, wazan 1.0. Dono milkar F = 0.87."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,5,38,39,63,68,69],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],[null,null],[null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.82","tone":"second"},{"label":"P","value":"0.93","tone":"main"},{"label":"F","value":"0.87","tone":"good"}]}]},{"frames":[{"caption":{"en":"'boat' of the original is closest to 'hello': cosine 0.88, weight 1.1.","hi-Latn":"Original ka 'boat' sabse paas 'hello' ke hai: cosine 0.88, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,2,3,4,5,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[["good",null],[null,null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.88","tone":"second"}]},{"caption":{"en":"'docks' of the original is closest to 'hello': cosine 0.93, weight 1.1.","hi-Latn":"Original ka 'docks' sabse paas 'hello' ke hai: cosine 0.93, wazan 1.1."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,13,14,5,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],["good",null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.91","tone":"second"}]},{"caption":{"en":"'at' of the original is closest to 'hello': cosine 0.56, weight 0.2.","hi-Latn":"Original ka 'at' sabse paas 'hello' ke hai: cosine 0.56, wazan 0.2."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,18,19,6,60,61,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],["good",null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.88","tone":"second"}]},{"caption":{"en":"'dawn' of the original is closest to 'goat': cosine 0.93, weight 0.7.","hi-Latn":"Original ka 'dawn' sabse paas 'goat' ke hai: cosine 0.93, wazan 0.7."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,5,22,23,63,64,65],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],[null,null],[null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R so far","value":"0.89","tone":"second"}]},{"caption":{"en":"Now back: 'hello' of the new version is closest to 'docks': cosine 0.93, weight 1.4.","hi-Latn":"Ab ulta: naye version ka 'hello' sabse paas 'docks' ke hai: cosine 0.93, wazan 1.4."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,30,31,5,6,66,67,62],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],["good",null],[null,null],[null,null]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.89","tone":"second"},{"label":"P so far","value":"0.93","tone":"main"}]},{"caption":{"en":"Now back: 'goat' of the new version is closest to 'dawn': cosine 0.93, weight 1.4. Together F = 0.91.","hi-Latn":"Ab ulta: naye version ka 'goat' sabse paas 'dawn' ke hai: cosine 0.93, wazan 1.4. Dono milkar F = 0.91."},"panels":[{"type":"plot","x":[-1.3,1.3],"y":[0,1.3],"marks":[0,59,12,4,5,38,39,63,68,69],"equal":true,"title":{"en":"Long: original. Short: new version.","hi-Latn":"Lambe: original. Chhote: naya version."}},{"type":"cells","rows":[[0.88,0],[0.93,0],[0.56,0.24],[0,0.93]],"tones":[[null,null],[null,null],[null,null],[null,"good"]],"heat":[0,1],"rowNames":["boat","docks","at","dawn"],"colNames":["hello","goat"],"title":{"en":"Cosine of two words","hi-Latn":"Do words ka cosine"}}],"readouts":[{"label":"R","value":"0.89","tone":"second"},{"label":"P","value":"0.93","tone":"main"},{"label":"F","value":"0.91","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you score two texts with the same meaning but no common word?",
+    "back": "Take cosines between all word vectors. Each word keeps its best partner on the other side. Average these with weights that are larger for rare words: over the original for recall, over the new text for precision, then F. Trust it only if it correlates with human marks."
+  },
+  "related": [
+    "ml-letters-in-common",
+    "ml-summary-what-was-kept",
+    "ml-two-judges-one-song"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Words alag, announcement wahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `V`, `d` aur `M` wali line se shuru hota hai; phir `V` lines, har ek mein ek vector ke `d` numbers; phir har jodi ke liye do lines, original aur aasaan version, pehle words ki ginti aur phir word numbers; phir ek line mein `M` marks. Function ke aas paas ka program ye padhta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line: $M$ values $F$, phir $\\rho$, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 1000`\n- `1 ≤ d ≤ 64`\n- `V · d ≤ 40000`, saare cases ka jod\n- `1 ≤ M ≤ 2000`\n- original mein 1 se 2000 words hain aur aasaan version mein 0 se 2000; saare cases milakar zyada se zyada 100000 words\n- vector ke numbers -100 se 100 tak aur marks 0 se 10 tak, dono mein zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Khaali aasaan version ka F 0 hai. Ek hi jodi ho, ya F ya marks mein koi phailaav na ho, to correlation 0 hai.",
+        "ties": "Do barabar achhe saathi ek hi maximum dete hain, isliye kaunsa wala hai isse farq nahi padta.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Logarithm natural hai."
+      },
+      "hints": [
+        "Do words ki samaanta jodi badalne par nahi badalti. Kul kitni alag values hain, aur kya ek matrix product unhe de sakta hai?",
+        "`vectors` ki har row ki lambai 1 karo, zero rows ka dhyaan rakhkar. Phir apne hi transpose ke saath product mein saare cosines hain, aur ek jodi ko us table ka sirf ek block chahiye: original ki rows, aasaan version ke columns.",
+        "Block mein har row ka maximum R ke kaam aata hai aur har column ka maximum P ke. Wazan bhi word number se uthao, taaki copies apne aap gini jaayen, aur divide se pehle wazan ka jod dekh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ke har word ke liye doosre text ke har word ke saath cosine vectors se nikalo, aur sabse bada rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lambai 1 wale vectors ka ek matrix product saare cosines deta hai; har jodi table ka apna block padhti hai, dono axes par maximum leti hai aur wazan ke saath mean nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Words 0 aur 1, 3 mein se do originals mein hain, word 2 ek mein, isliye wazan 0 aur 1 ke liye log(4/3) = 0.287682 aur 2 ke liye log 2 = 0.693147 hain. Word 2 ka cosine word 0 ke saath 0.6 aur word 1 ke saath 0.8 hai. Jodi 1: R = 0.7, P = 0.8, F = 0.746667. Jodi 2: R = 0.6 aur P = 0.6 guna 0.693147 / 0.980829 = 0.424017. Jodi 3 khaali hai: 0. Marks bhi usi kram mein girte hain, isliye correlation 1 ke paas hai."
+            },
+            {
+              "explanation": "Ek hi original hai, isliye uske apne words 0 aur 1 ka wazan log(2/2) = 0 hai, aur R seedha mean ban jaata hai. Word 0 ko sirf ek negative cosine aur ek 0 milta hai, word 1 khud ko paata hai: R = 0.5. Doosri taraf word 1 ka wazan 0 hai aur word 2 ka log 2, samaanta 0 ke saath, isliye P = 0 aur F = 0. Ek jodi mein phailaav nahi hota, isliye correlation 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Words ek hi jagah se nikalte arrows hain, lambe wale original ke aur chhote wale naye version ke. Ek ek karke har word sabse paas ki disha wala arrow dhoondta hai. Bagal mein cosines ka heat map sabse achha saathi dikhata hai, pehle rows par, phir columns par."
+        }
+      ],
+      "revision_card": {
+        "front": "Do texts ka matlab ek ho par koi word common na ho, to score kaise doge?",
+        "back": "Saare word vectors ke beech cosine lo. Har word doosri taraf ka apna sabse achha saathi rakhta hai. Inka wazan wala mean lo, rare words ka wazan zyada: original par recall, naye text par precision, phir F. Ispar bharosa tabhi karo jab ye logon ke marks se correlate kare."
+      }
+    }
+  }
+}

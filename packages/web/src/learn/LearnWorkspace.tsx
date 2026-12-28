@@ -4,7 +4,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink, type PaneDef } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
+import { FAMILY_SCREEN, familyOf, limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
 import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
@@ -23,7 +23,7 @@ import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { art } from "./page-head.tsx";
-import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
+import { PROBLEM_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
@@ -212,8 +212,7 @@ export const LW = {
   correct: ["Correct"],
   incorrect: ["Not correct"],
   notFoundTitle: ["No problem at this address"],
-  notFoundBody: ["It may have been moved or taken down. Practice has every problem."],
-  toProblems: ["Open Practice"],
+  notFoundBody: ["It may have been moved or taken down. The list has every problem."],
   // SQL (K2-7)
   query: ["Query"],
   queryEditor: ["Your query"],
@@ -329,6 +328,8 @@ const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.Problem
 const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
 const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
 
+/** The interactive picture under an ML problem's statement: a chunk of its own, for the problems that have one. */
+const ProblemScene = lazy(() => import("./problem-scene.tsx"));
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -412,8 +413,8 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
           title={t(LW.notFoundTitle)}
           body={t(LW.notFoundBody)}
           action={
-            <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-              {t(LW.toProblems)}
+            <ScreenLink to={FAMILY_SCREEN[familyOf(slug)]} className="ln-btn ln-btn-pri">
+              {t(screenById(FAMILY_SCREEN[familyOf(slug)])!.title)}
             </ScreenLink>
           }
         />
@@ -733,6 +734,11 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
+      {problem.visuals?.some((v) => v.kind === "scene" && !v.takenDown) === true ? (
+        <Suspense fallback={<div className="lw-scene-wait" />}>
+          <ProblemScene problem={problem} />
+        </Suspense>
+      ) : null}
       {q.kind === "code" ? <CodeSections question={q} /> : null}
       {test === null ? (
         <Suspense fallback={null}>
@@ -910,7 +916,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
           <li key={entry.id} className="lw-hint lw-open">
             <b className="lw-hint-h">{fill(t(LW.hintN), { n: entry.hintLevel ?? 0 })}</b>
             <div className="ln-md" data-content>
-              <Markdown source={entry.answer} />
+              <RichText source={entry.answer} />
             </div>
           </li>
         ))}

@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shop-rate-without-own-fold",
+  "version": 1,
+  "title": "A shop's rate that never counts itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "target-encoding",
+      "leakage"
+    ],
+    "patterns": [
+      "group-by",
+      "out-of-fold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of out-of-fold target encoding with smoothing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n` and `m`; the `n` shop numbers; the `n` values of `back`; the `n` fold numbers.",
+  "output_format": "For every case one line with the `n` rates, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ m ≤ 100`\n- `1 ≤ shop ≤ 1000000000`\n- `0 ≤ fold ≤ 19`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "back",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "fold",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A shop with no row outside the fold gets the share of all rows outside the fold.",
+    "floating": "Every rate is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-fold-is-inside.py"
+      },
+      "expect": "WA",
+      "why": "Uses all rows of the shop, so every delivery helps to make its own rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the share of returns over all rows, so the answers of the own fold still come in through the pull."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unseen-shop-gets-zero.py"
+      },
+      "expect": "WA",
+      "why": "With m equal to 0 a shop that has no row outside the fold gets the rate 0 in place of the common share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 1\n1 1 1 2 2 5\n1 0 1 0 1 0\n0 0 1 1 0 1\n",
+          "expected": "0.666667 0.666667 0.555556 0.833333 0.166667 0.666667\n",
+          "explanation": "Outside fold 0 the share is 1/3 and shop 1 has one return in one row: (1 + 1/3) / 2 = 0.666667. Outside fold 1 the share is 2/3 and shop 1 has one return in two rows: (1 + 2/3) / 3 = 0.555556. Shop 5 is unseen there: 2/3."
+        },
+        {
+          "input": "2\n4 0\n9 9 4 4\n1 0 0 1\n2 0 0 2\n3 0\n1 2 3\n1 0 1\n0 1 1\n",
+          "expected": "0.000000 1.000000 1.000000 0.000000\n0.500000 1.000000 1.000000\n",
+          "explanation": "Case 1: with m = 0 each row gets the plain rate of its shop in the other fold. Case 2: no shop is seen outside its fold, so row 0 gets 1/2 and the others get 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0\n3 3\n1 0\n0 1\n",
+          "note": "two rows of one shop"
+        },
+        {
+          "input": "1\n2 5\n3 4\n1 1\n0 1\n",
+          "note": "two rows of two shops"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 100\n1000000000 1 1000000000 1\n1 0 0 1\n19 0 0 19\n",
+          "note": "largest shop number, fold number and pull"
+        },
+        {
+          "input": "1\n5 0\n2 2 2 2 2\n1 1 0 0 1\n0 1 2 3 4\n",
+          "note": "no pull at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 0\n7 7 7 8 8 8\n1 1 1 0 1 0\n0 0 0 1 2 1\n",
+          "note": "a shop that lives in one fold only, without pull"
+        },
+        {
+          "input": "1\n5 3\n1 2 1 2 3\n0 0 0 0 0\n0 0 1 1 1\n",
+          "note": "nothing came back"
+        },
+        {
+          "input": "1\n7 2\n5 5 5 5 6 6 6\n1 1 1 0 0 1 0\n4 4 4 4 4 4 17\n",
+          "note": "fold numbers with holes and one large fold"
+        },
+        {
+          "input": "1\n6 1\n1 2 3 1 2 3\n1 1 1 0 0 0\n2 2 2 5 5 5\n",
+          "note": "a fold with all the returns"
+        },
+        {
+          "input": "1\n5 10\n10 20 30 40 50\n1 0 1 1 0\n0 1 2 0 1\n",
+          "note": "every row in a shop of its own"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          4,
+          "alone"
+        ],
+        [
+          13,
+          40,
+          12,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          8,
+          3,
+          "alone"
+        ],
+        [
+          16,
+          40,
+          25,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          300,
+          "full"
+        ],
+        [
+          22,
+          1,
+          50000,
+          40000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          20,
+          "alone"
+        ],
+        [
+          32,
+          60,
+          800,
+          60,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All rows of one shop in one fold get the same rate. So you need one answer for each pair of shop and fold, not for each row.",
+    "Make two tables with a row for each shop and a column for each fold: how many deliveries, and how many came back. What lies outside a fold is the shop's total minus one cell.",
+    "The share of all rows outside a fold comes from the column sums in the same way. Where the denominator is 0, take that share."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every row walk over all rows, skip those of its own fold and count the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + shops · folds)",
+      "space": "O(n + shops · folds)",
+      "summary": "Count deliveries and returns in a table of shops by folds, subtract each cell from its shop's total to get what lies outside the fold, and look the rate up for every row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of four shops and three folds, each cell with returns out of deliveries. The column of the chosen fold is greyed out. Step by step each shop's rate is worked out from the other cells, and bars compare it with the rate that counts everything.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"fold","kind":"choice","label":{"en":"Fold of the row","hi-Latn":"Row ka fold"},"values":["1","2","3"],"start":0},{"id":"m","kind":"choice","label":{"en":"Pull m","hi-Latn":"Khichaav m"},"values":["0","10"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Shop A for fold 1: outside it 2 of 10 came back. With m = 0 the rate is 0.20.","hi-Latn":"Dukaan A, fold 1 ke liye: uske bahar 10 mein se 2 wapas aayin. m = 0 ke saath rate 0.20 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute","main","main"],["mute",null,null],["mute",null,null],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.2,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.20","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop B for fold 1: outside it 3 of 8 came back. With m = 0 the rate is 0.38.","hi-Latn":"Dukaan B, fold 1 ke liye: uske bahar 8 mein se 3 wapas aayin. m = 0 ke saath rate 0.38 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute","main","main"],["mute",null,null],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.375,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.38","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop C has no delivery outside fold 1, so it gets the share of all shops there, 0.24.","hi-Latn":"Dukaan C ki fold 1 ke bahar koi delivery nahi, isliye use wahan ki sabhi dukaanon ka hissa milta hai, 0.24."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute",null,null],["mute","main","main"],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,0.2414,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"0.24","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop D for fold 1: outside it 2 of 11 came back. With m = 0 the rate is 0.18.","hi-Latn":"Dukaan D, fold 1 ke liye: uske bahar 11 mein se 2 wapas aayin. m = 0 ke saath rate 0.18 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute",null,null],["mute",null,null],["mute","main","main"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.1818,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.18","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Shop A for fold 1: outside it 2 of 10 came back. With m = 10 the rate is 0.22.","hi-Latn":"Dukaan A, fold 1 ke liye: uske bahar 10 mein se 2 wapas aayin. m = 10 ke saath rate 0.22 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute","main","main"],["mute",null,null],["mute",null,null],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.2207,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.22","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop B for fold 1: outside it 3 of 8 came back. With m = 10 the rate is 0.30.","hi-Latn":"Dukaan B, fold 1 ke liye: uske bahar 8 mein se 3 wapas aayin. m = 10 ke saath rate 0.30 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute","main","main"],["mute",null,null],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.3008,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.30","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop C has no delivery outside fold 1, so it gets the share of all shops there, 0.24.","hi-Latn":"Dukaan C ki fold 1 ke bahar koi delivery nahi, isliye use wahan ki sabhi dukaanon ka hissa milta hai, 0.24."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute",null,null],["mute","main","main"],["mute",null,null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,0.2414,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"0.24","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]},{"caption":{"en":"Shop D for fold 1: outside it 2 of 11 came back. With m = 10 the rate is 0.21.","hi-Latn":"Dukaan D, fold 1 ke liye: uske bahar 11 mein se 2 wapas aayin. m = 10 ke saath rate 0.21 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["mute",null,null],["mute",null,null],["mute",null,null],["mute","main","main"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.2102,0.2414],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.21","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.24","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Shop A for fold 2: outside it 3 of 11 came back. With m = 0 the rate is 0.27.","hi-Latn":"Dukaan A, fold 2 ke liye: uske bahar 11 mein se 3 wapas aayin. m = 0 ke saath rate 0.27 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["main","mute","main"],[null,"mute",null],[null,"mute",null],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.2727,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.27","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop B for fold 2: outside it 4 of 7 came back. With m = 0 the rate is 0.57.","hi-Latn":"Dukaan B, fold 2 ke liye: uske bahar 7 mein se 4 wapas aayin. m = 0 ke saath rate 0.57 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],["main","mute","main"],[null,"mute",null],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.5714,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.57","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop C for fold 2: outside it 2 of 2 came back. With m = 0 the rate is 1.00.","hi-Latn":"Dukaan C, fold 2 ke liye: uske bahar 2 mein se 2 wapas aayin. m = 0 ke saath rate 1.00 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],[null,"mute",null],["main","mute","main"],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,1,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop D for fold 2: outside it 1 of 8 came back. With m = 0 the rate is 0.12.","hi-Latn":"Dukaan D, fold 2 ke liye: uske bahar 8 mein se 1 wapas aayin. m = 0 ke saath rate 0.12 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],[null,"mute",null],[null,"mute",null],["main","mute","main"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.125,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.12","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Shop A for fold 2: outside it 3 of 11 came back. With m = 10 the rate is 0.31.","hi-Latn":"Dukaan A, fold 2 ke liye: uske bahar 11 mein se 3 wapas aayin. m = 10 ke saath rate 0.31 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["main","mute","main"],[null,"mute",null],[null,"mute",null],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.3129,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.31","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop B for fold 2: outside it 4 of 7 came back. With m = 10 the rate is 0.45.","hi-Latn":"Dukaan B, fold 2 ke liye: uske bahar 7 mein se 4 wapas aayin. m = 10 ke saath rate 0.45 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],["main","mute","main"],[null,"mute",null],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.4454,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.45","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop C for fold 2: outside it 2 of 2 came back. With m = 10 the rate is 0.46.","hi-Latn":"Dukaan C, fold 2 ke liye: uske bahar 2 mein se 2 wapas aayin. m = 10 ke saath rate 0.46 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],[null,"mute",null],["main","mute","main"],[null,"mute",null]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,0.4643,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"0.46","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]},{"caption":{"en":"Shop D for fold 2: outside it 1 of 8 came back. With m = 10 the rate is 0.25.","hi-Latn":"Dukaan D, fold 2 ke liye: uske bahar 8 mein se 1 wapas aayin. m = 10 ke saath rate 0.25 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,"mute",null],[null,"mute",null],[null,"mute",null],["main","mute","main"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.254,0.3571],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.25","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.36","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Shop A for fold 3: outside it 1 of 9 came back. With m = 0 the rate is 0.11.","hi-Latn":"Dukaan A, fold 3 ke liye: uske bahar 9 mein se 1 wapas aayin. m = 0 ke saath rate 0.11 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["main","main","mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.1111,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.11","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop B for fold 3: outside it 5 of 9 came back. With m = 0 the rate is 0.56.","hi-Latn":"Dukaan B, fold 3 ke liye: uske bahar 9 mein se 5 wapas aayin. m = 0 ke saath rate 0.56 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],["main","main","mute"],[null,null,"mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.5556,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.56","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop C for fold 3: outside it 2 of 2 came back. With m = 0 the rate is 1.00.","hi-Latn":"Dukaan C, fold 3 ke liye: uske bahar 2 mein se 2 wapas aayin. m = 0 ke saath rate 1.00 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],[null,null,"mute"],["main","main","mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,1,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"1.00","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop D for fold 3: outside it 1 of 9 came back. With m = 0 the rate is 0.11.","hi-Latn":"Dukaan D, fold 3 ke liye: uske bahar 9 mein se 1 wapas aayin. m = 0 ke saath rate 0.11 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],["main","main","mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.1111,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.11","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Shop A for fold 3: outside it 1 of 9 came back. With m = 10 the rate is 0.22.","hi-Latn":"Dukaan A, fold 3 ke liye: uske bahar 9 mein se 1 wapas aayin. m = 10 ke saath rate 0.22 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[["main","main","mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.2,0.216,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop A","hi-Latn":"Dukaan A ka rate"}}],"readouts":[{"label":"Rate","value":"0.22","tone":"good"},{"label":"Counts itself","value":"0.20","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop B for fold 3: outside it 5 of 9 came back. With m = 10 the rate is 0.43.","hi-Latn":"Dukaan B, fold 3 ke liye: uske bahar 9 mein se 5 wapas aayin. m = 10 ke saath rate 0.43 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],["main","main","mute"],[null,null,"mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.5,0.4265,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop B","hi-Latn":"Dukaan B ka rate"}}],"readouts":[{"label":"Rate","value":"0.43","tone":"good"},{"label":"Counts itself","value":"0.50","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop C for fold 3: outside it 2 of 2 came back. With m = 10 the rate is 0.43.","hi-Latn":"Dukaan C, fold 3 ke liye: uske bahar 2 mein se 2 wapas aayin. m = 10 ke saath rate 0.43 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],[null,null,"mute"],["main","main","mute"],[null,null,"mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[1,0.4253,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop C","hi-Latn":"Dukaan C ka rate"}}],"readouts":[{"label":"Rate","value":"0.43","tone":"good"},{"label":"Counts itself","value":"1.00","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]},{"caption":{"en":"Shop D for fold 3: outside it 1 of 9 came back. With m = 10 the rate is 0.22.","hi-Latn":"Dukaan D, fold 3 ke liye: uske bahar 9 mein se 1 wapas aayin. m = 10 ke saath rate 0.22 hai."},"panels":[{"type":"cells","rows":[["1/5","0/4","2/6"],["3/4","2/5","1/3"],["2/2","0/0","0/0"],["0/3","1/6","1/5"]],"tones":[[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],["main","main","mute"]],"rowNames":["A","B","C","D"],"colNames":["fold 1","fold 2","fold 3"],"title":{"en":"Came back / deliveries","hi-Latn":"Wapas / deliveries"}},{"type":"bars","names":["counts itself","other folds","all shops"],"values":[0.1429,0.216,0.3103],"range":[0,1],"tones":["bad","good","mute"],"title":{"en":"Rate of shop D","hi-Latn":"Dukaan D ka rate"}}],"readouts":[{"label":"Rate","value":"0.22","tone":"good"},{"label":"Counts itself","value":"0.14","tone":"bad"},{"label":"All shops outside","value":"0.31","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you replace a category by its rate without telling the model the answer?",
+    "back": "Deal the rows into folds. For each row use only rows of the other folds, for the category's rate and for the common share that small categories are pulled to. An unseen category gets the common share."
+  },
+  "related": [
+    "ml-lane-average-pulled-to-town",
+    "ml-answers-read-back-from-averages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ka rate jo khud ko nahi ginta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n` aur `m`; `n` dukaan numbers; `back` ki `n` values; `n` fold numbers.",
+      "output_format": "Har case ke liye ek line mein `n` rates, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ m ≤ 100`\n- `1 ≤ shop ≤ 1000000000`\n- `0 ≤ fold ≤ 19`",
+      "statement_rules": {
+        "output_when_empty": "Jis dukaan ki fold ke bahar koi row nahi, use fold ke bahar ki saari rows ka hissa milta hai.",
+        "floating": "Har rate 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek dukaan ki ek fold wali saari rows ka rate ek hi hota hai. To har dukaan aur fold ke jode ka ek jawab chahiye, har row ka nahi.",
+        "Do tables banao jinmein har dukaan ki ek row aur har fold ka ek column ho: kitni deliveries, aur kitni wapas aayin. Fold ke bahar jo hai wo dukaan ka total minus ek cell hai.",
+        "Fold ke bahar ki saari rows ka hissa bhi isi tarah column ke jod se nikalta hai. Jahan denominator 0 ho, wahan yahi hissa lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye saari rows par chalo, uske apne fold ki rows chhodo aur baaki gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deliveries aur wapsi ko dukaan aur fold ki table mein gino, dukaan ke total se har cell ghata kar fold ke bahar ka hissa nikalo, aur har row ke liye rate dekh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Fold 0 ke bahar hissa 1/3 hai aur dukaan 1 ki ek row mein ek wapsi: (1 + 1/3) / 2 = 0.666667. Fold 1 ke bahar hissa 2/3 hai aur dukaan 1 ki do rows mein ek wapsi: (1 + 2/3) / 3 = 0.555556. Dukaan 5 wahan dikhi hi nahi: 2/3."
+            },
+            {
+              "explanation": "Case 1: m = 0 ke saath har row ko doosre fold mein uski dukaan ka seedha rate milta hai. Case 2: koi dukaan apne fold ke bahar nahi dikhti, isliye row 0 ko 1/2 milta hai aur baaki ko 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar dukaanon aur teen folds ki table, har cell mein deliveries mein se wapsi. Chune hue fold ka column dhundhla hai. Ek ek karke har dukaan ka rate baaki cells se nikalta hai, aur bars use us rate se milate hain jo sab kuch ginta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Category ki jagah uska rate kaise rakhein ki model ko jawab pata na chale?",
+        "back": "Rows ko folds mein baanto. Har row ke liye sirf doosre folds ki rows lo, category ke rate ke liye bhi aur us aam hisse ke liye bhi jiski taraf chhoti categories khinchti hain. Jo category dikhi nahi, use aam hissa milta hai."
+      }
+    }
+  }
+}

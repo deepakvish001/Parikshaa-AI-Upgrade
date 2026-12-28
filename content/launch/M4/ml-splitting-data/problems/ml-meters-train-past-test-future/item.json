@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-meters-train-past-test-future",
+  "version": 1,
+  "title": "Learn from old days, judge on later days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "time-split",
+      "validation"
+    ],
+    "patterns": [
+      "time-split",
+      "sorting",
+      "prefix-sum",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of rolling time splits with a gap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Splitting data right",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n first window gap horizon`; then the `n` days; then the `n` values of `use`.",
+  "output_format": "For every case three lines: the train counts, the test counts and the drifts of all rounds. The drifts have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `0 ≤ day ≤ 1000000`\n- `0 ≤ use ≤ 1000`\n- `0 ≤ first ≤ the last day in day`\n- `0 ≤ window, gap ≤ 1000000`\n- `1 ≤ horizon ≤ 1000000`\n- `the sum of rounds over all cases ≤ 20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "use",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "horizon",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A round without test rows or without train rows has drift 0. There is always at least one round.",
+    "ties": "Rows of the same day always go to the same side.",
+    "floating": "The drifts are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-row-order.py"
+      },
+      "expect": "WA",
+      "why": "Takes the rows as if they already stood in time order, so the borders cut the list at wrong places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-border-day.py"
+      },
+      "expect": "WA",
+      "why": "Lets the day at the end of the train side in, which is a day of the gap, or the first test day when the gap is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-measured-from-the-test.py"
+      },
+      "expect": "WA",
+      "why": "Counts the window back from the first test day, so the gap eats a part of the train days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 4 0 1 2\n4 1 2 6 3 5\n12 10 14 20 9 16\n3 1 2 0 1\n1 1 3\n5 7 10\n",
+          "expected": "2 4\n2 1\n2.000000 8.750000\n0 2 2\n2 0 1\n0.000000 0.000000 4.000000\n",
+          "explanation": "In case 1 round 0 tests days 4 and 5 (average 14) and learns from days 1 and 2 (average 12); day 3 is the gap. Round 1 tests day 6 (20) and learns from days 1 to 4 (11.25). In case 2 the first round has no old days and the second has no test rows, so both drifts are 0."
+        },
+        {
+          "input": "1\n5 8 3 2 3\n9 2 5 10 3\n70 30 50 75 40\n",
+          "expected": "2\n2\n27.500000\n",
+          "explanation": "The test days are 8 to 10, average 72.5. The gap takes days 6 and 7, so the train days are 3 to 5, average 45. Day 2 is too old for the window."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0 0 1\n0\n7\n",
+          "note": "one row, tested without any old day"
+        },
+        {
+          "input": "1\n2 1 0 0 1\n1 0\n9 4\n",
+          "note": "two rows, one old and one new"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 1000000 1000000 0 1000000\n0 1000000 999999\n1000 0 1000\n3 500000 1 1000000 250000\n1000000 0 500000\n5 6 7\n",
+          "note": "the largest days and settings"
+        },
+        {
+          "input": "2\n4 3 1 1 1\n1 2 3 3\n10 20 30 50\n4 2 0 1 5\n1 2 3 4\n8 6 4 2\n",
+          "note": "a window of one day and a gap that ends just before the first row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 0 0 2\n5 5 5 5\n1 2 3 4\n",
+          "note": "all rows on one day"
+        },
+        {
+          "input": "1\n6 3 2 1 1\n6 5 4 3 2 1\n60 50 40 30 20 10\n",
+          "note": "rows from the newest day to the oldest"
+        },
+        {
+          "input": "1\n4 0 4 1 3\n0 20 21 2\n100 900 700 300\n",
+          "note": "long stretches without any row"
+        },
+        {
+          "input": "1\n5 4 0 50 1\n1 2 3 4 5\n5 5 5 5 9\n",
+          "note": "a gap longer than all old days"
+        },
+        {
+          "input": "1\n8 6 2 2 2\n2 4 2 3 3 4 6 5\n11 500 13 21 27 700 40 900\n",
+          "note": "equal days on both borders of the train side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          12,
+          "expand"
+        ],
+        [
+          13,
+          40,
+          8,
+          12,
+          "window"
+        ],
+        [
+          14,
+          40,
+          9,
+          10,
+          "nogap"
+        ],
+        [
+          15,
+          40,
+          8,
+          14,
+          "same"
+        ],
+        [
+          16,
+          40,
+          10,
+          15,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          1000000,
+          "wide"
+        ],
+        [
+          22,
+          20,
+          2000,
+          100000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          19999,
+          "full"
+        ],
+        [
+          32,
+          1,
+          40000,
+          19999,
+          "fullwin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one round, write down the first and the last day allowed on each side. Watch which ends belong to the side and which do not.",
+    "If the rows stood in time order, the train rows of a round would be one unbroken block, and so would the test rows. What do you need to know about a block to get its average?",
+    "Sort the rows by day and keep running sums of `use` with a 0 in front. A binary search for each border day gives the places of the block ends, for all rounds in one call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * rounds)",
+      "space": "O(rounds)",
+      "summary": "For every round go through all rows, decide the side of each one from its day, and add it up."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + rounds) log n)",
+      "space": "O(n + rounds)",
+      "summary": "Sort the rows by day, find the four border places of every round by binary search, and read each count and sum as a difference of running sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Meter rows as dots over 24 days. A box of train days, an empty gap and a box of test days move to the right, round by round. One control changes the gap, the other lets the train side keep all old days or only the last 8.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Old days kept","hi-Latn":"Kitne purane din"},"values":["all","last 8"],"start":0},{"id":"gap","kind":"slider","label":{"en":"Gap in days","hi-Latn":"Gap ke din"},"values":["0","2","4"],"start":1}],"marks":[{"type":"rects","boxes":[[0.5,20,9.5,75]],"tone":"main"},{"type":"rects","boxes":[[9.5,20,13.5,75]],"tone":"second"},{"type":"dots","points":[[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42]],"tone":"main","big":true},{"type":"dots","points":[[10,39],[11,44],[12,47],[13,43],[13,49]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,34.6,9.5,34.6]],"tone":"main"},{"type":"segments","pairs":[[9.5,44.4,13.5,44.4]],"tone":"second"},{"type":"rects","boxes":[[0.5,20,13.5,75]],"tone":"main"},{"type":"rects","boxes":[[13.5,20,17.5,75]],"tone":"second"},{"type":"dots","points":[[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49]],"tone":"main","big":true},{"type":"dots","points":[[14,46],[15,52],[16,50],[17,55]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,37.87,13.5,37.87]],"tone":"main"},{"type":"segments","pairs":[[13.5,50.75,17.5,50.75]],"tone":"second"},{"type":"rects","boxes":[[0.5,20,17.5,75]],"tone":"main"},{"type":"rects","boxes":[[17.5,20,21.5,75]],"tone":"second"},{"type":"dots","points":[[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52],[16,50],[17,55]],"tone":"main","big":true},{"type":"dots","points":[[18,58],[19,54],[20,60],[21,63]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,40.58,17.5,40.58]],"tone":"main"},{"type":"segments","pairs":[[17.5,58.75,21.5,58.75]],"tone":"second"},{"type":"rects","boxes":[[0.5,20,21.5,75]],"tone":"main"},{"type":"rects","boxes":[[21.5,20,25.5,75]],"tone":"second"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63]],"tone":"main","big":true},{"type":"dots","points":[[22,59],[23,66],[24,68]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,43.74,21.5,43.74]],"tone":"main"},{"type":"segments","pairs":[[21.5,64.33,25.5,64.33]],"tone":"second"},{"type":"rects","boxes":[[0.5,20,7.5,75]],"tone":"main"},{"type":"rects","boxes":[[7.5,20,9.5,75]],"tone":"mute"},{"type":"dots","points":[[8,37],[9,42],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,33.38,7.5,33.38]],"tone":"main"},{"type":"rects","boxes":[[0.5,20,11.5,75]],"tone":"main"},{"type":"rects","boxes":[[11.5,20,13.5,75]],"tone":"mute"},{"type":"dots","points":[[12,47],[13,43],[13,49],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,35.75,11.5,35.75]],"tone":"main"},{"type":"rects","boxes":[[0.5,20,15.5,75]],"tone":"main"},{"type":"rects","boxes":[[15.5,20,17.5,75]],"tone":"mute"},{"type":"dots","points":[[16,50],[17,55],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,39.18,15.5,39.18]],"tone":"main"},{"type":"rects","boxes":[[0.5,20,19.5,75]],"tone":"main"},{"type":"rects","boxes":[[19.5,20,21.5,75]],"tone":"mute"},{"type":"dots","points":[[20,60],[21,63]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,42.05,19.5,42.05]],"tone":"main"},{"type":"rects","boxes":[[0.5,20,5.5,75]],"tone":"main"},{"type":"rects","boxes":[[5.5,20,9.5,75]],"tone":"mute"},{"type":"dots","points":[[6,35],[7,40],[8,37],[9,42],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,32,5.5,32]],"tone":"main"},{"type":"rects","boxes":[[9.5,20,13.5,75]],"tone":"mute"},{"type":"dots","points":[[10,39],[11,44],[12,47],[13,43],[13,49],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"rects","boxes":[[13.5,20,17.5,75]],"tone":"mute"},{"type":"dots","points":[[14,46],[15,52],[16,50],[17,55],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"rects","boxes":[[17.5,20,21.5,75]],"tone":"mute"},{"type":"dots","points":[[18,58],[19,54],[20,60],[21,63]],"tone":"mute"},{"type":"rects","boxes":[[1.5,20,9.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42]],"tone":"main","big":true},{"type":"segments","pairs":[[1.5,35.11,9.5,35.11]],"tone":"main"},{"type":"rects","boxes":[[5.5,20,13.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49]],"tone":"main","big":true},{"type":"segments","pairs":[[5.5,41.78,13.5,41.78]],"tone":"main"},{"type":"rects","boxes":[[9.5,20,17.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52],[16,50],[17,55]],"tone":"main","big":true},{"type":"segments","pairs":[[9.5,47.22,17.5,47.22]],"tone":"main"},{"type":"rects","boxes":[[13.5,20,21.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49]],"tone":"mute"},{"type":"dots","points":[[14,46],[15,52],[16,50],[17,55],[18,58],[19,54],[20,60],[21,63]],"tone":"main","big":true},{"type":"segments","pairs":[[13.5,54.75,21.5,54.75]],"tone":"main"},{"type":"rects","boxes":[[3.5,20,11.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[12,47],[13,43],[13,49],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,38,11.5,38]],"tone":"main"},{"type":"rects","boxes":[[7.5,20,15.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[16,50],[17,55],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[8,37],[9,42],[10,39],[11,44],[12,47],[13,43],[13,49],[14,46],[15,52]],"tone":"main","big":true},{"type":"segments","pairs":[[7.5,44.33,15.5,44.33]],"tone":"main"},{"type":"rects","boxes":[[11.5,20,19.5,75]],"tone":"main"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[10,39],[11,44],[20,60],[21,63]],"tone":"mute"},{"type":"dots","points":[[12,47],[13,43],[13,49],[14,46],[15,52],[16,50],[17,55],[18,58],[19,54]],"tone":"main","big":true},{"type":"segments","pairs":[[11.5,50.44,19.5,50.44]],"tone":"main"},{"type":"dots","points":[[1,30],[10,39],[11,44],[12,47],[13,43],[13,49],[18,58],[19,54],[20,60],[21,63],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[14,46],[15,52],[16,50],[17,55],[22,59],[23,66],[24,68]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,28],[3,33],[4,31],[5,36],[6,35],[7,40],[8,37],[9,42],[18,58],[19,54],[20,60],[21,63]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Round 0: days 1 to 9 teach (circles), there is no gap, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 1 se 9 sikhate hain (gol), koi gap nahi, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[0,1,2,3,4,5,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"10","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"9.80"}]},{"caption":{"en":"Round 1: days 1 to 13 teach (circles), there is no gap, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 1 se 13 sikhate hain (gol), koi gap nahi, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[7,8,9,10,11,12,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"15","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"12.88"}]},{"caption":{"en":"Round 2: days 1 to 17 teach (circles), there is no gap, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 1 se 17 sikhate hain (gol), koi gap nahi, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[14,15,16,17,18,19,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"19","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"18.17"}]},{"caption":{"en":"Round 3: days 1 to 21 teach (circles), there is no gap, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 1 se 21 sikhate hain (gol), koi gap nahi, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[21,22,23,24,25,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"23","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"20.59"}]}]},{"frames":[{"caption":{"en":"Round 0: days 1 to 7 teach (circles), 2 gap days are skipped, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 1 se 7 sikhate hain (gol), gap ke 2 din chhoote, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[27,1,28,29,30,4,31,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"8","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"11.02"}]},{"caption":{"en":"Round 1: days 1 to 11 teach (circles), 2 gap days are skipped, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 1 se 11 sikhate hain (gol), gap ke 2 din chhoote, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[32,8,33,34,35,11,36,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"12","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"15.00"}]},{"caption":{"en":"Round 2: days 1 to 15 teach (circles), 2 gap days are skipped, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 1 se 15 sikhate hain (gol), gap ke 2 din chhoote, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[37,15,38,39,40,18,41,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"17","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"19.57"}]},{"caption":{"en":"Round 3: days 1 to 19 teach (circles), 2 gap days are skipped, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 1 se 19 sikhate hain (gol), gap ke 2 din chhoote, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[42,22,43,44,45,24,46,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"21","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"22.29"}]}]},{"frames":[{"caption":{"en":"Round 0: days 1 to 5 teach (circles), 4 gap days are skipped, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 1 se 5 sikhate hain (gol), gap ke 4 din chhoote, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[47,1,48,49,50,4,51,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"6","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"12.40"}]},{"caption":{"en":"Round 1: days 1 to 9 teach (circles), 4 gap days are skipped, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 1 se 9 sikhate hain (gol), gap ke 4 din chhoote, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[0,8,52,53,3,11,5,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"10","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"16.15"}]},{"caption":{"en":"Round 2: days 1 to 13 teach (circles), 4 gap days are skipped, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 1 se 13 sikhate hain (gol), gap ke 4 din chhoote, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[7,15,54,55,10,18,12,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"15","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"20.88"}]},{"caption":{"en":"Round 3: days 1 to 17 teach (circles), 4 gap days are skipped, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 1 se 17 sikhate hain (gol), gap ke 4 din chhoote, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[14,22,56,57,17,24,19,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"19","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"23.75"}]}]},{"frames":[{"caption":{"en":"Round 0: days 2 to 9 teach (circles), there is no gap, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 2 se 9 sikhate hain (gol), koi gap nahi, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[58,1,59,60,4,61,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"9.29"}]},{"caption":{"en":"Round 1: days 6 to 13 teach (circles), there is no gap, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 6 se 13 sikhate hain (gol), koi gap nahi, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[62,8,63,64,11,65,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"8.97"}]},{"caption":{"en":"Round 2: days 10 to 17 teach (circles), there is no gap, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 10 se 17 sikhate hain (gol), koi gap nahi, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[66,15,67,68,18,69,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"11.53"}]},{"caption":{"en":"Round 3: days 14 to 21 teach (circles), there is no gap, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 14 se 21 sikhate hain (gol), koi gap nahi, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[70,22,71,72,24,73,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"8","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"9.58"}]}]},{"frames":[{"caption":{"en":"Round 0: days 1 to 7 teach (circles), 2 gap days are skipped, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 1 se 7 sikhate hain (gol), gap ke 2 din chhoote, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[27,1,28,29,30,4,31,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"8","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"11.02"}]},{"caption":{"en":"Round 1: days 4 to 11 teach (circles), 2 gap days are skipped, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 4 se 11 sikhate hain (gol), gap ke 2 din chhoote, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[74,8,33,75,76,11,77,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"8","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"12.75"}]},{"caption":{"en":"Round 2: days 8 to 15 teach (circles), 2 gap days are skipped, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 8 se 15 sikhate hain (gol), gap ke 2 din chhoote, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[78,15,38,79,80,18,81,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"14.42"}]},{"caption":{"en":"Round 3: days 12 to 19 teach (circles), 2 gap days are skipped, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 12 se 19 sikhate hain (gol), gap ke 2 din chhoote, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[82,22,43,83,84,24,85,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"13.89"}]}]},{"frames":[{"caption":{"en":"Round 0: days 1 to 5 teach (circles), 4 gap days are skipped, days 10 to 13 judge (squares).","hi-Latn":"Round 0: din 1 se 5 sikhate hain (gol), gap ke 4 din chhoote, din 10 se 13 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[47,1,48,49,50,4,51,6],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"6","tone":"main"},{"label":"Test rows","value":"5","tone":"second"},{"label":"Drift","value":"12.40"}]},{"caption":{"en":"Round 1: days 2 to 9 teach (circles), 4 gap days are skipped, days 14 to 17 judge (squares).","hi-Latn":"Round 1: din 2 se 9 sikhate hain (gol), gap ke 4 din chhoote, din 14 se 17 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[58,8,52,86,60,11,61,13],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"15.64"}]},{"caption":{"en":"Round 2: days 6 to 13 teach (circles), 4 gap days are skipped, days 18 to 21 judge (squares).","hi-Latn":"Round 2: din 6 se 13 sikhate hain (gol), gap ke 4 din chhoote, din 18 se 21 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[62,15,54,87,64,18,65,20],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"4","tone":"second"},{"label":"Drift","value":"16.97"}]},{"caption":{"en":"Round 3: days 10 to 17 teach (circles), 4 gap days are skipped, days 22 to 24 judge (squares).","hi-Latn":"Round 3: din 10 se 17 sikhate hain (gol), gap ke 4 din chhoote, din 22 se 24 parkhte hain (chaukor)."},"panels":[{"type":"plot","x":[0,26],"y":[20,75],"marks":[66,22,56,88,68,24,69,26],"xLabel":"day","yLabel":"units"}],"readouts":[{"label":"Train rows","value":"9","tone":"main"},{"label":"Test rows","value":"3","tone":"second"},{"label":"Drift","value":"17.11"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test a model on rows that come one after the other in time?",
+    "back": "Train on days before a border, leave a gap, test on the days after it, then move the border on. Sort by day once: every side is a block, and running sums give its average."
+  },
+  "related": [
+    "ml-each-row-tested-once-in-folds",
+    "ml-mess-average-without-that-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane dinon se seekho, baad ke dinon par parkho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n first window gap horizon`; phir `n` din; phir `use` ki `n` values.",
+      "output_format": "Har case ke liye teen lines: saare rounds ki train ginti, test ginti aur drift. Drift 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `0 ≤ day ≤ 1000000`\n- `0 ≤ use ≤ 1000`\n- `0 ≤ first ≤ the last day in day`\n- `0 ≤ window, gap ≤ 1000000`\n- `1 ≤ horizon ≤ 1000000`\n- `the sum of rounds over all cases ≤ 20000`",
+      "statement_rules": {
+        "output_when_empty": "Jis round mein test rows ya train rows nahi hain uska drift 0 hai. Kam se kam ek round hamesha hota hai.",
+        "ties": "Ek hi din ki rows hamesha ek hi taraf jaati hain.",
+        "floating": "Drift 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek round ke liye likho ki dono taraf ka pehla aur aakhri din kaunsa ho sakta hai. Dhyan do ki kaunsa kinara andar hai aur kaunsa nahi.",
+        "Agar rows time ke kram mein hoti, to ek round ki train rows ek juda hua block hoti, aur test rows bhi. Block ka average nikaalne ke liye kya pata hona chahiye?",
+        "Rows ko din ke hisaab se sort karo aur `use` ke running sums rakho, aage ek 0 ke saath. Har border din ki binary search block ke kinaron ki jagah deti hai, saare rounds ke liye ek hi call mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein saari rows par chalo, din dekhkar har row ka side tay karo aur jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ko din se sort karo, har round ke chaar border ki jagah binary search se dhoondho, aur har ginti aur sum ko running sums ke farq se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein round 0 din 4 aur 5 par test karta hai (average 14) aur din 1 aur 2 se seekhta hai (average 12); din 3 gap hai. Round 1 din 6 par test karta hai (20) aur din 1 se 4 tak seekhta hai (11.25). Case 2 mein pehle round ke paas purane din nahi aur doosre ke paas test rows nahi, isliye dono drift 0 hain."
+            },
+            {
+              "explanation": "Test ke din 8 se 10 hain, average 72.5. Gap din 6 aur 7 le leta hai, isliye train ke din 3 se 5 hain, average 45. Din 2 window ke liye bahut purana hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 dinon ki meter rows dots ki tarah. Train dinon ka box, khaali gap aur test dinon ka box round ke saath daayein khisakte hain. Ek control gap badalta hai, doosra tay karta hai ki train mein saare purane din rahein ya sirf aakhri 8."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo rows time mein ek ke baad ek aati hain, un par model ka test kaise karte hain?",
+        "back": "Border se pehle ke dinon par train karo, gap chhodo, baad ke dinon par test karo, phir border aage badhao. Din se ek baar sort karo: har side ek block hai, aur running sums uska average dete hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-closest-old-answer-sheet",
+  "version": 1,
+  "title": "The old answer sheet most like the new one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pairwise-tables",
+      "distances",
+      "memory"
+    ],
+    "patterns": [
+      "pairwise-distance",
+      "nearest-neighbour"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of old and new answer sheets, numbers and tests; the classic idea of squared distances from norms and a matrix product.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `m` and `d`; then `n` lines with the `d` marks of the new sheets; then `m` lines with the `d` marks of the old sheets.",
+  "output_format": "For every new sheet one line: the row number of the closest old sheet and the distance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `1 ≤ d ≤ 100`\n- `the sum of (n + m) · d over all cases ≤ 380000`\n- `0 ≤ mark ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of (n + m) times d is at most 380000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new and one old sheet.",
+    "ties": "The smallest row number among the closest old sheets.",
+    "floating": "The distance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-gaps-in-one-array.py"
+      },
+      "expect": "MLE",
+      "why": "Builds the gaps of every pair in every question at once, which does not fit in memory at the largest size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-product-is-closest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the old sheet with the largest dot product, which favours sheets with high marks and not close ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last of several equally close sheets and not the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n3 0\n6 6\n0 0\n3 4\n6 8\n",
+          "expected": "0 3.000000\n2 2.000000\n",
+          "explanation": "New sheet 0 has sums of squares 9, 16 and 73, so old sheet 0 is closest, at 3. New sheet 1 has 72, 13 and 4: old sheet 2, at 2."
+        },
+        {
+          "input": "2\n1 3 1\n5\n9\n3\n7\n1 3 3\n4 0 1\n1 1 1\n4 0 1\n4 0 1\n",
+          "expected": "1 2.000000\n1 0.000000\n",
+          "explanation": "Case 1: the marks 3 and 7 are both 2 away from 5; the smaller row number is 1. Case 2: rows 1 and 2 are both equal to the new sheet, so row 1 with distance 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n4\n9\n",
+          "note": "one mark against one mark"
+        },
+        {
+          "input": "1\n1 2 2\n0 0\n0 0\n0 0\n",
+          "note": "all zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n0 0 0\n1000 1000 1000\n1000 1000 1000\n1000 1000 999\n",
+          "note": "the farthest possible marks"
+        },
+        {
+          "input": "1\n4 1 2\n0 0\n1 1\n1000 0\n3 4\n0 0\n",
+          "note": "one old sheet for many new ones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2\n2 2\n100 100\n2 3\n50 0\n",
+          "note": "a sheet with high marks is not the closest one"
+        },
+        {
+          "input": "1\n3 3 3\n1 2 3\n4 5 6\n7 8 9\n7 8 8\n1 2 4\n4 4 6\n",
+          "note": "as many new as old sheets, and as many questions"
+        },
+        {
+          "input": "1\n1 4 2\n5 5\n5 6\n6 5\n5 4\n4 5\n",
+          "note": "every old sheet equally close"
+        },
+        {
+          "input": "1\n2 3 2\n999 1000\n1000 999\n1000 1000\n999 999\n1000 999\n",
+          "note": "large marks that differ by one"
+        },
+        {
+          "input": "1\n3 2 2\n3 3\n3 3\n3 3\n0 0\n4 4\n",
+          "note": "the same new sheet three times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          6,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          4,
+          8,
+          2,
+          "copy"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          5,
+          "big"
+        ],
+        [
+          15,
+          40,
+          1,
+          9,
+          1,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          8,
+          1,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          1500,
+          40,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          2000,
+          2000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1800,
+          2000,
+          100,
+          "full"
+        ],
+        [
+          32,
+          1,
+          2000,
+          1800,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The root does not change who is closest, so look at the sum of squares. What do you get when you open the brackets of $(a_q - b_q)^2$?",
+    "After opening there are three pieces: one depends only on the new sheet, one only on the old sheet, and one mixes the two. Each piece can be summed over the questions alone.",
+    "The mixed piece for all pairs is one matrix product of shape `(n, m)`. The other two are a column and a row that stretch over it. Take the root only of the winners."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m * d)",
+      "space": "O((n + m) * d)",
+      "summary": "Compare every new sheet with every old one, question by question, and keep the first smallest sum of squares."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m * d)",
+      "space": "O(n * m)",
+      "summary": "Open the square: the sum of squares of the new sheet, plus that of the old sheet, minus twice their dot product. A column, a row and one matrix product give the whole table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "New and old answer sheets as points for two questions. One new sheet is measured against each old sheet in turn, its table row fills, and the nearest is marked. A second control compares the size of the table with a box of all gaps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sheet","kind":"slider","label":{"en":"New sheet","hi-Latn":"Nayi sheet"},"values":["0","1","2"],"start":0},{"id":"size","kind":"choice","label":{"en":"Count numbers for","hi-Latn":"Numbers gino"},"values":["this map","largest test"],"start":0}],"marks":[{"type":"segments","pairs":[[3,2,1,1]],"tone":"main"},{"type":"dots","points":[[1,1],[5,4],[8,7],[4,9]],"tone":"second","shape":"square","big":true,"labels":["old 0","old 1","old 2","old 3"]},{"type":"dots","points":[[3,2]],"tone":"main","big":true,"labels":["new 0"]},{"type":"segments","pairs":[[3,2,1,1]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,2,5,4]],"tone":"main"},{"type":"segments","pairs":[[3,2,1,1],[3,2,5,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,2,8,7]],"tone":"main"},{"type":"segments","pairs":[[3,2,1,1],[3,2,5,4],[3,2,8,7]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,2,4,9]],"tone":"main"},{"type":"segments","pairs":[[3,2,1,1]],"tone":"good"},{"type":"segments","pairs":[[7,5,1,1]],"tone":"main"},{"type":"dots","points":[[7,5]],"tone":"main","big":true,"labels":["new 1"]},{"type":"segments","pairs":[[7,5,1,1]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[7,5,5,4]],"tone":"main"},{"type":"segments","pairs":[[7,5,1,1],[7,5,5,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[7,5,8,7]],"tone":"main"},{"type":"segments","pairs":[[7,5,1,1],[7,5,5,4],[7,5,8,7]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[7,5,4,9]],"tone":"main"},{"type":"segments","pairs":[[7,5,8,7]],"tone":"third","dashed":true},{"type":"segments","pairs":[[7,5,5,4]],"tone":"good"},{"type":"segments","pairs":[[2,7,1,1]],"tone":"main"},{"type":"dots","points":[[2,7]],"tone":"main","big":true,"labels":["new 2"]},{"type":"segments","pairs":[[2,7,1,1]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[2,7,5,4]],"tone":"main"},{"type":"segments","pairs":[[2,7,1,1],[2,7,5,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[2,7,8,7]],"tone":"main"},{"type":"segments","pairs":[[2,7,1,1],[2,7,5,4],[2,7,8,7]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[2,7,4,9]],"tone":"main"},{"type":"segments","pairs":[[2,7,4,9]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"New 0 to old 0: the gaps are 2 and 1 marks, so the distance is 2.24.","hi-Latn":"New 0 se old 0: gaps 2 aur 1 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 1: the gaps are 2 and 2 marks, so the distance is 2.83.","hi-Latn":"New 0 se old 1: gaps 2 aur 2 marks hain, isliye distance 2.83 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[3,4,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 2: the gaps are 5 and 5 marks, so the distance is 7.07.","hi-Latn":"New 0 se old 2: gaps 5 aur 5 marks hain, isliye distance 7.07 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[5,6,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 3: the gaps are 1 and 7 marks, so the distance is 7.07.","hi-Latn":"New 0 se old 3: gaps 1 aur 7 marks hain, isliye distance 7.07 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[7,8,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"The smallest number in row new 0 is 2.24, so old 0 is the closest sheet.","hi-Latn":"Row new 0 mein sabse chhota number 2.24 hai, isliye old 0 sabse paas wali sheet hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[9,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New 0 to old 0: the gaps are 2 and 1 marks, so the distance is 2.24.","hi-Latn":"New 0 se old 0: gaps 2 aur 1 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 1: the gaps are 2 and 2 marks, so the distance is 2.83.","hi-Latn":"New 0 se old 1: gaps 2 aur 2 marks hain, isliye distance 2.83 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[3,4,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 2: the gaps are 5 and 5 marks, so the distance is 7.07.","hi-Latn":"New 0 se old 2: gaps 5 aur 5 marks hain, isliye distance 7.07 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[5,6,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 0 to old 3: the gaps are 1 and 7 marks, so the distance is 7.07.","hi-Latn":"New 0 se old 3: gaps 1 aur 7 marks hain, isliye distance 7.07 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[7,8,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"The smallest number in row new 0 is 2.24, so old 0 is the closest sheet.","hi-Latn":"Row new 0 mein sabse chhota number 2.24 hai, isliye old 0 sabse paas wali sheet hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[9,1,2],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New 1 to old 0: the gaps are 6 and 4 marks, so the distance is 7.21.","hi-Latn":"New 1 se old 0: gaps 6 aur 4 marks hain, isliye distance 7.21 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[10,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 1: the gaps are 2 and 1 marks, so the distance is 2.24.","hi-Latn":"New 1 se old 1: gaps 2 aur 1 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 2: the gaps are 1 and 2 marks, so the distance is 2.24.","hi-Latn":"New 1 se old 2: gaps 1 aur 2 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[14,15,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 3: the gaps are 3 and 4 marks, so the distance is 5.00.","hi-Latn":"New 1 se old 3: gaps 3 aur 4 marks hain, isliye distance 5.00 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[16,17,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"Old 1 and old 2 are equally close, 2.24 away. The smaller row number wins: old 1.","hi-Latn":"Old 1 aur old 2 barabar paas hain, 2.24 door. Chhota row number jeetta hai: old 1."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[18,19,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],[null,null,null,null]],"tones":[[null,null,null,null],[null,"good","third",null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New 1 to old 0: the gaps are 6 and 4 marks, so the distance is 7.21.","hi-Latn":"New 1 se old 0: gaps 6 aur 4 marks hain, isliye distance 7.21 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[10,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 1: the gaps are 2 and 1 marks, so the distance is 2.24.","hi-Latn":"New 1 se old 1: gaps 2 aur 1 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 2: the gaps are 1 and 2 marks, so the distance is 2.24.","hi-Latn":"New 1 se old 2: gaps 1 aur 2 marks hain, isliye distance 2.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[14,15,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 1 to old 3: the gaps are 3 and 4 marks, so the distance is 5.00.","hi-Latn":"New 1 se old 3: gaps 3 aur 4 marks hain, isliye distance 5.00 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[16,17,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"Old 1 and old 2 are equally close, 2.24 away. The smaller row number wins: old 1.","hi-Latn":"Old 1 aur old 2 barabar paas hain, 2.24 door. Chhota row number jeetta hai: old 1."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[18,19,1,11],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],[null,null,null,null]],"tones":[[null,null,null,null],[null,"good","third",null],[null,null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New 2 to old 0: the gaps are 1 and 6 marks, so the distance is 6.08.","hi-Latn":"New 2 se old 0: gaps 1 aur 6 marks hain, isliye distance 6.08 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[20,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 1: the gaps are 3 and 3 marks, so the distance is 4.24.","hi-Latn":"New 2 se old 1: gaps 3 aur 3 marks hain, isliye distance 4.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[22,23,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 2: the gaps are 6 and 0 marks, so the distance is 6.00.","hi-Latn":"New 2 se old 2: gaps 6 aur 0 marks hain, isliye distance 6.00 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[24,25,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 3: the gaps are 2 and 2 marks, so the distance is 2.83.","hi-Latn":"New 2 se old 3: gaps 2 aur 2 marks hain, isliye distance 2.83 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00","2.83"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]},{"caption":{"en":"The smallest number in row new 2 is 2.83, so old 3 is the closest sheet.","hi-Latn":"Row new 2 mein sabse chhota number 2.83 hai, isliye old 3 sabse paas wali sheet hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[28,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00","2.83"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=3, m=4, d=2"},{"label":"Table n x m","value":"12 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"24 numbers","tone":"bad"}]}]},{"frames":[{"caption":{"en":"New 2 to old 0: the gaps are 1 and 6 marks, so the distance is 6.08.","hi-Latn":"New 2 se old 0: gaps 1 aur 6 marks hain, isliye distance 6.08 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[20,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 1: the gaps are 3 and 3 marks, so the distance is 4.24.","hi-Latn":"New 2 se old 1: gaps 3 aur 3 marks hain, isliye distance 4.24 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[22,23,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 2: the gaps are 6 and 0 marks, so the distance is 6.00.","hi-Latn":"New 2 se old 2: gaps 6 aur 0 marks hain, isliye distance 6.00 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[24,25,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"New 2 to old 3: the gaps are 2 and 2 marks, so the distance is 2.83.","hi-Latn":"New 2 se old 3: gaps 2 aur 2 marks hain, isliye distance 2.83 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00","2.83"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]},{"caption":{"en":"The smallest number in row new 2 is 2.83, so old 3 is the closest sheet.","hi-Latn":"Row new 2 mein sabse chhota number 2.83 hai, isliye old 3 sabse paas wali sheet hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[28,1,21],"xLabel":"marks in question 1","yLabel":"marks in question 2","title":{"en":"Sheets as points","hi-Latn":"Sheets points ki tarah"}},{"type":"cells","rows":[["2.24","2.83","7.07","7.07"],["7.21","2.24","2.24","5.00"],["6.08","4.24","6.00","2.83"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"rowNames":["new 0","new 1","new 2"],"colNames":["old 0","old 1","old 2","old 3"],"title":{"en":"Distance table","hi-Latn":"Distance table"}}],"readouts":[{"label":"Sheets and questions","value":"n=1800, m=2000, d=100"},{"label":"Table n x m","value":"3,600,000 numbers","tone":"good"},{"label":"All gaps n x m x d","value":"360,000,000 numbers","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get all squared distances between `n` and `m` points without an array of shape `(n, m, d)`?",
+    "back": "$\\|a\\|^2 + \\|b\\|^2 - 2\\, a \\cdot b$: a column, a row and one matrix product `A @ B.T`. Rounding can give a tiny negative number, so cut at 0 before the root."
+  },
+  "related": [
+    "ml-home-to-stop-distance-table",
+    "ml-einsum-matching-letters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi answer sheet se sabse milti purani sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein `n`, `m` aur `d` wali line hai; phir nayi sheets ke `d` marks ki `n` lines; phir purani sheets ke `d` marks ki `m` lines.",
+      "output_format": "Har nayi sheet ke liye ek line: sabse paas wali purani sheet ka row number aur distance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `1 ≤ d ≤ 100`\n- `the sum of (n + m) · d over all cases ≤ 380000`\n- `0 ≤ mark ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek nayi aur ek purani sheet hamesha hoti hai.",
+        "ties": "Sabse paas wali purani sheets mein sabse chhota row number.",
+        "floating": "Distance 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Root se ye nahi badalta ki sabse paas kaun hai, isliye squares ka sum dekho. $(a_q - b_q)^2$ ka bracket kholne par kya milta hai?",
+        "Kholne par teen tukde hain: ek sirf nayi sheet par tika hai, ek sirf purani par, aur ek dono ko milata hai. Har tukda questions par alag se jod sakte ho.",
+        "Saare pairs ka mila hua tukda shape `(n, m)` ka ek matrix product hai. Baaki do ek column aur ek row hain jo us par phail jaate hain. Root sirf jeetne walon ka lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nayi sheet ko har purani se question by question milao, aur squares ka pehla sabse chhota sum rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Square kholo: nayi sheet ke squares ka sum, plus purani ka, minus dono ke dot product ka do guna. Ek column, ek row aur ek matrix product se poori table banti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nayi sheet 0 ke squares ke sum 9, 16 aur 73 hain, isliye purani sheet 0 sabse paas hai, 3 par. Nayi sheet 1 ke 72, 13 aur 4 hain: purani sheet 2, 2 par."
+            },
+            {
+              "explanation": "Case 1: marks 3 aur 7 dono 5 se 2 door hain; chhota row number 1 hai. Case 2: rows 1 aur 2 dono nayi sheet ke barabar hain, isliye row 1, distance 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nayi aur purani answer sheets do questions ke points hain. Ek nayi sheet baari baari har purani sheet se naapi jaati hai, table ki row bharti hai, aur sabse paas wali par nishaan lagta hai. Doosra control table ka size saare gaps ke box se milata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`n` aur `m` points ke beech saari squared distances, `(n, m, d)` shape ke array ke bina, kaise nikaloge?",
+        "back": "$\\|a\\|^2 + \\|b\\|^2 - 2\\, a \\cdot b$: ek column, ek row aur ek matrix product `A @ B.T`. Rounding se chhota negative number aa sakta hai, isliye root se pehle 0 par kaato."
+      }
+    }
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-big-order-in-small-plates",
+  "version": 1,
+  "title": "A big order in small plates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scheduling",
+      "latency",
+      "simulation"
+    ],
+    "patterns": [
+      "simulation",
+      "counting-by-end-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is chunked prefill with a token budget for each step of a language model server.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `budget`, `a` and `c`, then come `n` lines with `arrive`, `prompt` and `need` of one request.",
+  "output_format": "For every case two lines: the `n` first-token times; then the longest gap.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ budget ≤ 100000`\n- `0 ≤ a ≤ 1000, 1 ≤ c ≤ 100`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, need; the sum of prompt over all cases ≤ 300000, the same for need`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "arrive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "prompt",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request; the longest gap is 0 if every request gets only one token.",
+    "ties": "Prompts that wait together are read in the order of the input."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answers-cost-no-budget.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole budget to the prompts and does not take off the tokens that the answers use."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-prompt-a-step.py"
+      },
+      "expect": "WA",
+      "why": "Stops after one prompt, though the rest of the budget should go to the next one in the queue."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-the-whole-budget.py"
+      },
+      "expect": "WA",
+      "why": "Lets every step last as long as a full one, even if fewer tokens were worked on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-step-is-a-gap.py"
+      },
+      "expect": "WA",
+      "why": "Counts also the steps in which only prompts were read and nobody was waiting for a next token."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 4 10 1\n0 3 3\n5 6 2\n1 2 1 2\n4 5 1\n",
+          "expected": "13 41\n14\n17\n0\n",
+          "explanation": "In case 1 step 1 reads 3 tokens and ends at 13. Steps 2 and 3 give one answer token and read 3 of the second prompt, 14 ms each, so its first token comes at 41. In case 2 the pieces 2, 2, 1 take 5, 5 and 3 ms from time 4."
+        },
+        {
+          "input": "1\n3 5 2 1\n0 2 2\n0 2 1\n0 4 2\n",
+          "expected": "7 7 13\n6\n",
+          "explanation": "Step 1 reads both short prompts and 1 token of the third: 5 tokens, 7 ms. Step 2 has one answer and the last 3 prompt tokens: 6 ms, the longest gap. Step 3 has only one answer: 3 ms."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1\n0 1 1\n",
+          "note": "one token to read, one to write"
+        },
+        {
+          "input": "1\n1 1 3 2\n7 1 2\n",
+          "note": "one token to read, two to write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 100000 1000 100\n1000000000 300000 1\n",
+          "note": "the largest prompt in three big pieces, at the latest time"
+        },
+        {
+          "input": "1\n1 100000 1000 100\n0 1 300000\n",
+          "note": "the largest number of answer tokens"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 1\n0 1 6\n0 1 6\n0 1 6\n0 2 2\n",
+          "note": "more answers than the budget: the waiting prompt gets nothing"
+        },
+        {
+          "input": "1\n2 4 6 1\n0 4 3\n10 2 2\n",
+          "note": "a request arrives exactly when a step starts"
+        },
+        {
+          "input": "1\n2 4 6 1\n0 4 3\n11 2 2\n",
+          "note": "a request arrives one millisecond too late for the step"
+        },
+        {
+          "input": "1\n2 3 5 2\n0 6 1\n500 7 1\n",
+          "note": "idle time between two requests, nobody waits for a next token"
+        },
+        {
+          "input": "1\n3 3 2 3\n0 1 4\n0 1 4\n9 1 1\n",
+          "note": "budget used up exactly by answers and one short prompt"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "crowd"
+        ],
+        [
+          14,
+          40,
+          8,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          5,
+          "crowd"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          "drip"
+        ],
+        [
+          32,
+          1,
+          2900,
+          "giant"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Play one step on paper: count the answers, take them off the budget, give the rest to the prompts from the front. What must you remember for the next step?",
+    "You need not touch every answering request in every step. How many there are is enough, if you know in which step each of them gets its last token.",
+    "An answering request takes part in every step until it is done. So its gaps are just the lengths of those steps: look at every step that has at least one answer in it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · steps)",
+      "space": "O(n + tokens)",
+      "summary": "Walk over all requests in every step, write down the time of every token, and compare neighbours at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + steps)",
+      "space": "O(n + steps)",
+      "summary": "Keep only the number of answering requests and, for each step, how many of them end there; a pointer walks over the prompts, and every step with an answer in it is a gap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Steps as blocks on a time axis, as wide as they last and as high as their work: answers at the bottom, prompt pieces on top. Below, each request's tokens as dots. The control changes the budget, so one long prompt is cut finer or coarser.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"choice","label":{"en":"Budget","hi-Latn":"Budget"},"values":["6","10","32"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,8,3],[0,3,8,5]],"tone":"third"},{"type":"segments","pairs":[[0,6,105,6]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,4,8,4],[0,3,8,3],[6,2,8,2]],"tone":"mute"},{"type":"words","at":[-4,4],"text":{"en":"A"},"tone":"mute"},{"type":"dots","points":[[8,4]],"tone":"second"},{"type":"words","at":[-4,3],"text":{"en":"B"},"tone":"mute"},{"type":"dots","points":[[8,3]],"tone":"second"},{"type":"words","at":[-4,2],"text":{"en":"C"},"tone":"mute"},{"type":"words","at":[-4,1],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[8,0,17,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,17,4],[0,3,17,3],[6,2,17,2],[10,1,17,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,26,4],[0,3,26,3],[6,2,26,2],[10,1,26,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3],[26,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6],[26,2,35,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,35,4],[0,3,35,3],[6,2,35,2],[10,1,35,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3],[26,3],[35,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6],[26,2,35,6],[35,2,44,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,44,4],[0,3,44,3],[6,2,44,2],[10,1,44,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4],[44,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3],[26,3],[35,3],[44,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6],[26,2,35,6],[35,2,44,6],[44,2,53,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,53,4],[0,3,53,3],[6,2,53,2],[10,1,53,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4],[44,4],[53,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3],[26,3],[35,3],[44,3],[53,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2],[53,0,62,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6],[26,2,35,6],[35,2,44,6],[44,2,53,6],[53,2,62,6]],"tone":"main"},{"type":"segments","pairs":[[0,4,62,4],[0,3,62,3],[6,2,62,2],[10,1,62,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4],[44,4],[53,4],[62,4]],"tone":"second"},{"type":"dots","points":[[8,3],[17,3],[26,3],[35,3],[44,3],[53,3],[62,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2],[53,0,62,2],[62,0,71,1]],"tone":"second"},{"type":"rects","boxes":[[0,0,8,3],[0,3,8,5],[62,3,71,6]],"tone":"third"},{"type":"rects","boxes":[[8,2,17,6],[17,2,26,6],[26,2,35,6],[35,2,44,6],[44,2,53,6],[53,2,62,6],[62,1,71,3]],"tone":"main"},{"type":"segments","pairs":[[0,4,71,4],[0,3,62,3],[6,2,71,2],[10,1,71,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4],[44,4],[53,4],[62,4],[71,4]],"tone":"second"},{"type":"dots","points":[[71,2]],"tone":"main"},{"type":"dots","points":[[71,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2],[53,0,62,2],[62,0,71,1],[71,0,77,3]],"tone":"second"},{"type":"segments","pairs":[[0,4,77,4],[0,3,62,3],[6,2,77,2],[10,1,77,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[17,4],[26,4],[35,4],[44,4],[53,4],[62,4],[71,4],[77,4]],"tone":"second"},{"type":"dots","points":[[71,2],[77,2]],"tone":"main"},{"type":"dots","points":[[71,1],[77,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2],[53,0,62,2],[62,0,71,1],[71,0,77,3],[77,0,82,2]],"tone":"second"},{"type":"segments","pairs":[[0,4,77,4],[0,3,62,3],[6,2,82,2],[10,1,82,1]],"tone":"mute"},{"type":"dots","points":[[71,2],[77,2],[82,2]],"tone":"main"},{"type":"dots","points":[[71,1],[77,1],[82,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,17,2],[17,0,26,2],[26,0,35,2],[35,0,44,2],[44,0,53,2],[53,0,62,2],[62,0,71,1],[71,0,77,3],[77,0,82,2],[82,0,86,1]],"tone":"second"},{"type":"segments","pairs":[[0,4,77,4],[0,3,62,3],[6,2,82,2],[10,1,86,1]],"tone":"mute"},{"type":"dots","points":[[71,1],[77,1],[82,1],[86,1]],"tone":"third"},{"type":"segments","pairs":[[0,10,105,10]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[8,0,21,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,21,10]],"tone":"main"},{"type":"segments","pairs":[[0,4,21,4],[0,3,21,3],[6,2,21,2],[10,1,21,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,21,10],[21,2,34,10]],"tone":"main"},{"type":"segments","pairs":[[0,4,34,4],[0,3,34,3],[6,2,34,2],[10,1,34,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3],[34,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,21,10],[21,2,34,10],[34,2,47,10]],"tone":"main"},{"type":"segments","pairs":[[0,4,47,4],[0,3,47,3],[6,2,47,2],[10,1,47,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3],[34,3],[47,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2],[47,0,57,2]],"tone":"second"},{"type":"rects","boxes":[[0,0,8,3],[0,3,8,5],[47,4,57,7]],"tone":"third"},{"type":"rects","boxes":[[8,2,21,10],[21,2,34,10],[34,2,47,10],[47,2,57,4]],"tone":"main"},{"type":"segments","pairs":[[0,4,57,4],[0,3,57,3],[6,2,57,2],[10,1,57,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4],[57,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3],[34,3],[47,3],[57,3]],"tone":"second"},{"type":"dots","points":[[57,2]],"tone":"main"},{"type":"dots","points":[[57,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2],[47,0,57,2],[57,0,64,4]],"tone":"second"},{"type":"segments","pairs":[[0,4,64,4],[0,3,64,3],[6,2,64,2],[10,1,64,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4],[57,4],[64,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3],[34,3],[47,3],[57,3],[64,3]],"tone":"second"},{"type":"dots","points":[[57,2],[64,2]],"tone":"main"},{"type":"dots","points":[[57,1],[64,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2],[47,0,57,2],[57,0,64,4],[64,0,71,4]],"tone":"second"},{"type":"segments","pairs":[[0,4,71,4],[0,3,71,3],[6,2,71,2],[10,1,71,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4],[57,4],[64,4],[71,4]],"tone":"second"},{"type":"dots","points":[[8,3],[21,3],[34,3],[47,3],[57,3],[64,3],[71,3]],"tone":"second"},{"type":"dots","points":[[57,2],[64,2],[71,2]],"tone":"main"},{"type":"dots","points":[[57,1],[64,1],[71,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2],[47,0,57,2],[57,0,64,4],[64,0,71,4],[71,0,76,2]],"tone":"second"},{"type":"segments","pairs":[[0,4,76,4],[0,3,71,3],[6,2,71,2],[10,1,76,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4],[57,4],[64,4],[71,4],[76,4]],"tone":"second"},{"type":"dots","points":[[57,1],[64,1],[71,1],[76,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,21,2],[21,0,34,2],[34,0,47,2],[47,0,57,2],[57,0,64,4],[64,0,71,4],[71,0,76,2],[76,0,80,1]],"tone":"second"},{"type":"segments","pairs":[[0,4,80,4],[0,3,71,3],[6,2,71,2],[10,1,76,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[21,4],[34,4],[47,4],[57,4],[64,4],[71,4],[76,4],[80,4]],"tone":"second"},{"type":"segments","pairs":[[0,32,105,32]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[8,0,39,2]],"tone":"second"},{"type":"rects","boxes":[[8,2,39,28]],"tone":"main"},{"type":"segments","pairs":[[0,4,39,4],[0,3,39,3],[6,2,39,2],[10,1,39,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3]],"tone":"second"},{"type":"dots","points":[[39,2]],"tone":"main"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3]],"tone":"second"},{"type":"rects","boxes":[[0,0,8,3],[0,3,8,5],[39,3,48,6]],"tone":"third"},{"type":"segments","pairs":[[0,4,48,4],[0,3,48,3],[6,2,48,2],[10,1,48,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3],[48,3]],"tone":"second"},{"type":"dots","points":[[39,2],[48,2]],"tone":"main"},{"type":"dots","points":[[48,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4]],"tone":"second"},{"type":"segments","pairs":[[0,4,55,4],[0,3,55,3],[6,2,55,2],[10,1,55,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3],[48,3],[55,3]],"tone":"second"},{"type":"dots","points":[[39,2],[48,2],[55,2]],"tone":"main"},{"type":"dots","points":[[48,1],[55,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4],[55,0,61,3]],"tone":"second"},{"type":"segments","pairs":[[0,4,61,4],[0,3,61,3],[6,2,55,2],[10,1,61,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4],[61,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3],[48,3],[55,3],[61,3]],"tone":"second"},{"type":"dots","points":[[48,1],[55,1],[61,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4],[55,0,61,3],[61,0,67,3]],"tone":"second"},{"type":"segments","pairs":[[0,4,67,4],[0,3,67,3],[6,2,55,2],[10,1,67,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4],[61,4],[67,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3],[48,3],[55,3],[61,3],[67,3]],"tone":"second"},{"type":"dots","points":[[48,1],[55,1],[61,1],[67,1]],"tone":"third"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4],[55,0,61,3],[61,0,67,3],[67,0,72,2]],"tone":"second"},{"type":"segments","pairs":[[0,4,72,4],[0,3,72,3],[6,2,55,2],[10,1,67,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4],[61,4],[67,4],[72,4]],"tone":"second"},{"type":"dots","points":[[8,3],[39,3],[48,3],[55,3],[61,3],[67,3],[72,3]],"tone":"second"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4],[55,0,61,3],[61,0,67,3],[67,0,72,2],[72,0,76,1]],"tone":"second"},{"type":"segments","pairs":[[0,4,76,4],[0,3,72,3],[6,2,55,2],[10,1,67,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4],[61,4],[67,4],[72,4],[76,4]],"tone":"second"},{"type":"rects","boxes":[[8,0,39,2],[39,0,48,3],[48,0,55,4],[55,0,61,3],[61,0,67,3],[67,0,72,2],[72,0,76,1],[76,0,80,1]],"tone":"second"},{"type":"segments","pairs":[[0,4,80,4],[0,3,72,3],[6,2,55,2],[10,1,67,1]],"tone":"mute"},{"type":"dots","points":[[8,4],[39,4],[48,4],[55,4],[61,4],[67,4],[72,4],[76,4],[80,4]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Step 1: answer tokens 0, prompt tokens 3 of A, 2 of B. It lasts 8 ms.","hi-Latn":"Step 1: answer ke tokens 0, prompt ke tokens A ke 3, B ke 2. Ye 8 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[0,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[2,3,4,5,6,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"0 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 2: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 2: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[9,0,10,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[11,3,12,5,13,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 3: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 3: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[14,0,15,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[16,3,17,5,18,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 4: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 4: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[19,0,20,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[21,3,22,5,23,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 5: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 5: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[24,0,25,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[26,3,27,5,28,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 6: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 6: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[29,0,30,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[31,3,32,5,33,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 7: answer tokens 2, prompt tokens 4 of C. It lasts 9 ms.","hi-Latn":"Step 7: answer ke tokens 2, prompt ke tokens C ke 4. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[34,0,35,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[36,3,37,5,38,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 8: answer tokens 1, prompt tokens 2 of C, 3 of D. It lasts 9 ms.","hi-Latn":"Step 8: answer ke tokens 1, prompt ke tokens C ke 2, D ke 3. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[39,40,41,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[42,3,43,5,38,7,44,8,45],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"71 ms","tone":"main"}]},{"caption":{"en":"Step 9: answer tokens 3. It lasts 6 ms.","hi-Latn":"Step 9: answer ke tokens 3. Ye 6 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[46,40,41,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[47,3,48,5,38,7,49,8,50],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"71 ms","tone":"main"}]},{"caption":{"en":"Step 10: answer tokens 2. It lasts 5 ms.","hi-Latn":"Step 10: answer ke tokens 2. Ye 5 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[51,40,41,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[52,3,48,5,38,7,53,8,54],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"71 ms","tone":"main"}]},{"caption":{"en":"Step 11: answer tokens 1. It lasts 4 ms.","hi-Latn":"Step 11: answer ke tokens 1. Ye 4 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[55,40,41,1],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[56,3,48,5,38,7,53,8,57],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"9 ms","tone":"bad"},{"label":"First token of C","value":"71 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: answer tokens 0, prompt tokens 3 of A, 2 of B. It lasts 8 ms.","hi-Latn":"Step 1: answer ke tokens 0, prompt ke tokens A ke 3, B ke 2. Ye 8 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[0,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[2,3,4,5,6,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"0 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 2: answer tokens 2, prompt tokens 8 of C. It lasts 13 ms.","hi-Latn":"Step 2: answer ke tokens 2, prompt ke tokens C ke 8. Ye 13 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[59,0,60,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[61,3,62,5,63,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 3: answer tokens 2, prompt tokens 8 of C. It lasts 13 ms.","hi-Latn":"Step 3: answer ke tokens 2, prompt ke tokens C ke 8. Ye 13 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[64,0,65,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[66,3,67,5,68,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 4: answer tokens 2, prompt tokens 8 of C. It lasts 13 ms.","hi-Latn":"Step 4: answer ke tokens 2, prompt ke tokens C ke 8. Ye 13 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[69,0,70,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[71,3,72,5,73,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 5: answer tokens 2, prompt tokens 2 of C, 3 of D. It lasts 10 ms.","hi-Latn":"Step 5: answer ke tokens 2, prompt ke tokens C ke 2, D ke 3. Ye 10 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[74,75,76,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[77,3,78,5,79,7,80,8,81],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"57 ms","tone":"main"}]},{"caption":{"en":"Step 6: answer tokens 4. It lasts 7 ms.","hi-Latn":"Step 6: answer ke tokens 4. Ye 7 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[82,75,76,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[83,3,84,5,85,7,86,8,87],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"57 ms","tone":"main"}]},{"caption":{"en":"Step 7: answer tokens 4. It lasts 7 ms.","hi-Latn":"Step 7: answer ke tokens 4. Ye 7 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[88,75,76,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[89,3,90,5,91,7,92,8,93],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"57 ms","tone":"main"}]},{"caption":{"en":"Step 8: answer tokens 2. It lasts 5 ms.","hi-Latn":"Step 8: answer ke tokens 2. Ye 5 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[94,75,76,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[95,3,96,5,91,7,92,8,97],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"57 ms","tone":"main"}]},{"caption":{"en":"Step 9: answer tokens 1. It lasts 4 ms.","hi-Latn":"Step 9: answer ke tokens 1. Ye 4 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[98,75,76,58],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[99,3,100,5,91,7,92,8,97],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"13 ms","tone":"bad"},{"label":"First token of C","value":"57 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: answer tokens 0, prompt tokens 3 of A, 2 of B. It lasts 8 ms.","hi-Latn":"Step 1: answer ke tokens 0, prompt ke tokens A ke 3, B ke 2. Ye 8 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[0,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[2,3,4,5,6,7,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"0 ms","tone":"bad"},{"label":"First token of C","value":"not yet","tone":"main"}]},{"caption":{"en":"Step 2: answer tokens 2, prompt tokens 26 of C. It lasts 31 ms.","hi-Latn":"Step 2: answer ke tokens 2, prompt ke tokens C ke 26. Ye 31 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[102,0,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[104,3,105,5,106,7,107,8],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 3: answer tokens 3, prompt tokens 3 of D. It lasts 9 ms.","hi-Latn":"Step 3: answer ke tokens 3, prompt ke tokens D ke 3. Ye 9 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[108,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[110,3,111,5,112,7,113,8,114],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 4: answer tokens 4. It lasts 7 ms.","hi-Latn":"Step 4: answer ke tokens 4. Ye 7 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[115,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[116,3,117,5,118,7,119,8,120],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 5: answer tokens 3. It lasts 6 ms.","hi-Latn":"Step 5: answer ke tokens 3. Ye 6 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[121,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[122,3,123,5,124,7,119,8,125],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 6: answer tokens 3. It lasts 6 ms.","hi-Latn":"Step 6: answer ke tokens 3. Ye 6 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[126,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[127,3,128,5,129,7,119,8,130],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 7: answer tokens 2. It lasts 5 ms.","hi-Latn":"Step 7: answer ke tokens 2. Ye 5 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[131,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[132,3,133,5,134,7,119,8,130],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 8: answer tokens 1. It lasts 4 ms.","hi-Latn":"Step 8: answer ke tokens 1. Ye 4 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[135,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[136,3,137,5,134,7,119,8,130],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]},{"caption":{"en":"Step 9: answer tokens 1. It lasts 4 ms.","hi-Latn":"Step 9: answer ke tokens 1. Ye 4 ms chalta hai."},"panels":[{"type":"plot","x":[0,105],"y":[0,34],"marks":[138,109,103,101],"xLabel":"ms","yLabel":"tokens of work","title":{"en":"Answers below, prompt pieces above","hi-Latn":"Neeche answers, upar prompt ke tukde"}},{"type":"plot","x":[-8,105],"y":[0.4,4.6],"marks":[139,3,140,5,134,7,119,8,130],"xLabel":"ms","title":{"en":"Tokens of each request","hi-Latn":"Har request ke tokens"}}],"readouts":[{"label":"Longest gap","value":"31 ms","tone":"bad"},{"label":"First token of C","value":"39 ms","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a server cut a long prompt into pieces, and what does it pay for that?",
+    "back": "Every answer in progress waits for the whole step. Pieces under a token budget keep steps short, so gaps stay small; the long prompt gets its own first token later."
+  },
+  "related": [
+    "ml-first-word-and-speed",
+    "ml-seat-freed-seat-filled",
+    "ml-reading-then-writing-work"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bada order, chhoti plates mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `budget`, `a` aur `c` hain, phir `n` lines mein ek ek request ke `arrive`, `prompt` aur `need`.",
+      "output_format": "Har case ke liye do lines: pehle token ke `n` times; phir longest gap.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ budget ≤ 100000`\n- `0 ≤ a ≤ 1000, 1 ≤ c ≤ 100`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, need; the sum of prompt over all cases ≤ 300000, the same for need`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai; agar har request ko sirf ek token milta hai to longest gap 0 hai.",
+        "ties": "Ek saath wait kar rahe prompts input ke order mein padhe jaate hain."
+      },
+      "hints": [
+        "Ek step kaagaz par chalao: answers gino, unhe budget se ghatao, baaki aage ke prompts ko do. Agle step ke liye kya yaad rakhna hai?",
+        "Har step mein har answer wali request ko chhoona zaroori nahi. Unki ginti kaafi hai, agar pata ho ki kis step mein kise aakhri token milega.",
+        "Answer wali request khatam hone tak har step mein hissa leti hai. Isliye uske gaps bas un steps ki lambai hain: har us step ko dekho jisme kam se kam ek answer hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step mein saari requests par chalo, har token ka time likho, aur ant mein paas paas wale times ki tulna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf answer wali requests ki ginti rakho aur har step ke liye ye ki kitni wahan khatam hoti hain; ek pointer prompts par chalta hai, aur jis step mein koi answer hai uski lambai ek gap hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein step 1 mein 3 tokens padhe jaate hain aur wo 13 par khatam hota hai. Steps 2 aur 3 ek answer token dete hain aur doosre prompt ke 3 padhte hain, 14 ms har ek, isliye uska pehla token 41 par aata hai. Case 2 mein tukde 2, 2, 1 time 4 se 5, 5 aur 3 ms lete hain."
+            },
+            {
+              "explanation": "Step 1 mein dono chhote prompts aur teesre ka 1 token padha jaata hai: 5 tokens, 7 ms. Step 2 mein ek answer aur prompt ke aakhri 3 tokens hain: 6 ms, sabse bada gap. Step 3 mein sirf ek answer hai: 3 ms."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Steps time ki axis par blocks hain, jitne lambe chalte hain utne chaude, aur jitna kaam utne oonche: neeche answers, upar prompt ke tukde. Unke neeche har request ke tokens dots hain. Control budget badalta hai, jisse lamba prompt chhota ya bada katta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Server lambe prompt ko tukdon mein kyun kaatta hai, aur iski keemat kya hai?",
+        "back": "Har chal raha answer poore step ka wait karta hai. Token budget ke andar tukde steps ko chhota rakhte hain, isliye gaps chhote rehte hain; lambe prompt ka apna pehla token der se aata hai."
+      }
+    }
+  }
+}

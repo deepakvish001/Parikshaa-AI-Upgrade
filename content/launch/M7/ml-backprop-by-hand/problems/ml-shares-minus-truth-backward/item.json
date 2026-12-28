@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shares-minus-truth-backward",
+  "version": 1,
+  "title": "Which scores should move, and how hard?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "softmax",
+      "loss-functions"
+    ],
+    "patterns": [
+      "softmax-cross-entropy-gradient",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the gradient of softmax followed by cross-entropy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `k` and `how`; then come the `n` rows of `S` and one line with the `n` values of `y`.",
+  "output_format": "For every case one line with the loss, then `n` lines with `k` numbers each, the gradient. All with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted. If your function changed an input, the line `an input was changed` is printed instead.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 1000`\n- `the sum of n · k over all cases ≤ 30000`\n- `-10000 ≤ score ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n * k over all cases is at most 30000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one class.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-only-in-the-loss.py"
+      },
+      "expect": "WA",
+      "why": "Averages the loss but hands back the gradient of the sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-off-every-row.py"
+      },
+      "expect": "WA",
+      "why": "Takes 1 off whole columns, so a row also pays for the right classes of the other rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-tiny-share.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of the share plus a tiny number, so a very wrong row costs about 27.6 and never more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-powers.py"
+      },
+      "expect": "WA",
+      "why": "Takes e to the power of the raw scores, which overflows and turns the answers into nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 mean\n5.00 5.00\n1000.00 0.00\n0 1\n",
+          "expected": "500.346574\n-0.250000 0.250000\n0.500000 -0.500000\n",
+          "explanation": "Row 1 gives each class one half: loss 0.693147. Row 2 gives the right class a share of almost 0: loss 1000. The mean is 500.346574. Each row's gradient is halved by the mean."
+        },
+        {
+          "input": "1\n3 2 sum\n0.00 0.00\n0.00 0.00\n0.00 0.00\n0 0 1\n",
+          "expected": "2.079442\n-0.500000 0.500000\n-0.500000 0.500000\n0.500000 -0.500000\n",
+          "explanation": "Every row costs 0.693147, and three of them make 2.079442. The right class is pushed up (minus sign: more score, less loss), the other one down."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 sum\n7.00\n0\n",
+          "note": "one class only: nothing to learn"
+        },
+        {
+          "input": "1\n1 3 mean\n2.00 2.00 2.00\n1\n",
+          "note": "one row, three equal scores"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 sum\n10000.00 -10000.00 0.00\n-10000.00 -10000.00 -10000.00\n1 2\n1 2 mean\n-10000.00 10000.00\n0\n",
+          "note": "the largest scores of both signs"
+        },
+        {
+          "input": "1\n2 3 mean\n-9999.00 -10000.00 -9998.50\n-10000.00 -9999.00 -9999.00\n0 1\n",
+          "note": "all scores very low but close to each other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 sum\n800.00 -800.00\n-3.00 900.00\n0 1\n",
+          "note": "the right class wins by far: loss and gradient near 0"
+        },
+        {
+          "input": "1\n1 2 sum\n0.00 60.00\n0\n",
+          "note": "a share too small for a common safety number"
+        },
+        {
+          "input": "1\n3 3 mean\n1.00 2.00 3.00\n3.00 2.00 1.00\n0.50 0.50 4.00\n2 2 2\n",
+          "note": "every row has the same right class"
+        },
+        {
+          "input": "1\n3 3 mean\n1.00 0.00 -1.00\n0.50 2.00 0.00\n-1.50 1.00 1.00\n2 0 1\n",
+          "note": "as many rows as classes"
+        },
+        {
+          "input": "1\n4 1 mean\n5.00\n-5.00\n10000.00\n0.00\n0 0 0 0\n",
+          "note": "one class, many rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          4,
+          4,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "shift"
+        ],
+        [
+          15,
+          30,
+          1,
+          6,
+          "mid"
+        ],
+        [
+          16,
+          40,
+          6,
+          5,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          18,
+          "far"
+        ],
+        [
+          32,
+          60,
+          25,
+          18,
+          "shift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one row and write its loss without a fraction: $-s_y + \\log \\sum_j e^{s_j}$. What does each score do to the two parts?",
+    "The slope of the second part for score $c$ is exactly the share $p_c$. The first part adds something only for the right class. Then think about what the mean does to every cell.",
+    "Taking the same number off all scores of a row changes no share. Take off the largest, so no power is above 1, and work out the loss from the shifted scores and never as the log of a share."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k^2)",
+      "space": "O(n · k)",
+      "summary": "For each row work out every share from the differences to all other scores, and add up the losses one row at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "Shift every row by its largest score, get shares and losses from the same powers, take 1 off the share of the right class in each row, and divide everything by n for the mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three classes with their shares as bars. One class's score slides from -3 to 5; a second plot shows the loss as that score moves, with a short line touching the curve to show its slope.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"Move the score of","hi-Latn":"Kiska score hilana hai"},"values":["good","fair","poor"],"start":0}],"marks":[{"type":"line","points":[[-3.5,5.631],[-3.3,5.431],[-3.1,5.232],[-2.9,5.033],[-2.7,4.835],[-2.5,4.637],[-2.3,4.439],[-2.1,4.241],[-1.9,4.045],[-1.7,3.848],[-1.5,3.653],[-1.3,3.459],[-1.1,3.266],[-0.9,3.074],[-0.7,2.884],[-0.5,2.697],[-0.3,2.512],[-0.1,2.329],[0.1,2.151],[0.3,1.976],[0.5,1.806],[0.7,1.642],[0.9,1.484],[1.1,1.333],[1.3,1.19],[1.5,1.055],[1.7,0.9292],[1.9,0.813],[2.1,0.7067],[2.3,0.6104],[2.5,0.5239],[2.7,0.4471],[2.9,0.3795],[3.1,0.3206],[3.3,0.2696],[3.5,0.2258],[3.7,0.1885],[3.9,0.1568],[4.1,0.1302],[4.3,0.1078],[4.5,0.0891],[4.7,0.07353],[4.9,0.0606],[5.1,0.04988],[5.3,0.04102],[5.5,0.03371]],"tone":"second"},{"type":"line","points":[[-3.8,5.928],[-2.2,4.338]],"tone":"main"},{"type":"dots","points":[[-3,5.133]],"tone":"main","big":true},{"type":"line","points":[[-2.8,4.93],[-1.2,3.356]],"tone":"main"},{"type":"dots","points":[[-2,4.143]],"tone":"main","big":true},{"type":"line","points":[[-1.8,3.936],[-0.2,2.403]],"tone":"main"},{"type":"dots","points":[[-1,3.17]],"tone":"main","big":true},{"type":"line","points":[[-0.8,2.954],[0.8,1.525]],"tone":"main"},{"type":"dots","points":[[0,2.24]],"tone":"main","big":true},{"type":"line","points":[[0.2,2.012],[1.8,0.8034]],"tone":"main"},{"type":"dots","points":[[1,1.408]],"tone":"main","big":true},{"type":"line","points":[[1.2,1.184],[2.8,0.3333]],"tone":"main"},{"type":"dots","points":[[2,0.7586]],"tone":"main","big":true},{"type":"line","points":[[2.2,0.5847],[3.8,0.1133]],"tone":"main"},{"type":"dots","points":[[3,0.349]],"tone":"main","big":true},{"type":"line","points":[[3.2,0.2495],[4.8,0.03638]],"tone":"main"},{"type":"dots","points":[[4,0.1429]],"tone":"main","big":true},{"type":"line","points":[[4.2,0.09779],[5.8,0.01218]],"tone":"main"},{"type":"dots","points":[[5,0.05499]],"tone":"main","big":true},{"type":"line","points":[[-3.5,1.316],[-3.3,1.317],[-3.1,1.318],[-2.9,1.319],[-2.7,1.32],[-2.5,1.321],[-2.3,1.323],[-2.1,1.325],[-1.9,1.328],[-1.7,1.331],[-1.5,1.335],[-1.3,1.34],[-1.1,1.346],[-0.9,1.353],[-0.7,1.361],[-0.5,1.372],[-0.3,1.384],[-0.1,1.399],[0.1,1.417],[0.3,1.439],[0.5,1.464],[0.7,1.495],[0.9,1.531],[1.1,1.573],[1.3,1.623],[1.5,1.68],[1.7,1.746],[1.9,1.821],[2.1,1.905],[2.3,2],[2.5,2.104],[2.7,2.218],[2.9,2.342],[3.1,2.475],[3.3,2.617],[3.5,2.766],[3.7,2.923],[3.9,3.086],[4.1,3.255],[4.3,3.429],[4.5,3.606],[4.7,3.788],[4.9,3.973],[5.1,4.16],[5.3,4.349],[5.5,4.54]],"tone":"second"},{"type":"line","points":[[-3.8,1.314],[-2.2,1.322]],"tone":"main"},{"type":"dots","points":[[-3,1.318]],"tone":"main","big":true},{"type":"line","points":[[-2.8,1.316],[-1.2,1.337]],"tone":"main"},{"type":"dots","points":[[-2,1.327]],"tone":"main","big":true},{"type":"line","points":[[-1.8,1.321],[-0.2,1.377]],"tone":"main"},{"type":"dots","points":[[-1,1.349]],"tone":"main","big":true},{"type":"line","points":[[-0.8,1.336],[0.8,1.48]],"tone":"main"},{"type":"dots","points":[[0,1.408]],"tone":"main","big":true},{"type":"line","points":[[0.2,1.382],[1.8,1.721]],"tone":"main"},{"type":"dots","points":[[1,1.551]],"tone":"main","big":true},{"type":"line","points":[[1.2,1.524],[2.8,2.2]],"tone":"main"},{"type":"dots","points":[[2,1.862]],"tone":"main","big":true},{"type":"line","points":[[2.2,1.875],[3.8,2.94]],"tone":"main"},{"type":"dots","points":[[3,2.408]],"tone":"main","big":true},{"type":"line","points":[[3.2,2.495],[4.8,3.845]],"tone":"main"},{"type":"dots","points":[[4,3.17]],"tone":"main","big":true},{"type":"line","points":[[4.2,3.317],[5.8,4.815]],"tone":"main"},{"type":"dots","points":[[5,4.066]],"tone":"main","big":true},{"type":"line","points":[[-3.5,0.3214],[-3.3,0.3231],[-3.1,0.3253],[-2.9,0.328],[-2.7,0.3312],[-2.5,0.3351],[-2.3,0.3399],[-2.1,0.3457],[-1.9,0.3527],[-1.7,0.3612],[-1.5,0.3715],[-1.3,0.384],[-1.1,0.399],[-0.9,0.417],[-0.7,0.4386],[-0.5,0.4644],[-0.3,0.4949],[-0.1,0.5311],[0.1,0.5735],[0.3,0.623],[0.5,0.6803],[0.7,0.7461],[0.9,0.821],[1.1,0.9055],[1.3,0.9998],[1.5,1.104],[1.7,1.218],[1.9,1.342],[2.1,1.475],[2.3,1.617],[2.5,1.766],[2.7,1.923],[2.9,2.086],[3.1,2.255],[3.3,2.429],[3.5,2.606],[3.7,2.788],[3.9,2.973],[4.1,3.16],[4.3,3.349],[4.5,3.54],[4.7,3.733],[4.9,3.927],[5.1,4.122],[5.3,4.318],[5.5,4.515]],"tone":"second"},{"type":"line","points":[[-3.8,0.316],[-2.2,0.3371]],"tone":"main"},{"type":"dots","points":[[-3,0.3266]],"tone":"main","big":true},{"type":"line","points":[[-2.8,0.3209],[-1.2,0.3771]],"tone":"main"},{"type":"dots","points":[[-2,0.349]],"tone":"main","big":true},{"type":"line","points":[[-1.8,0.3356],[-0.2,0.4796]],"tone":"main"},{"type":"dots","points":[[-1,0.4076]],"tone":"main","big":true},{"type":"line","points":[[-0.8,0.3819],[0.8,0.721]],"tone":"main"},{"type":"dots","points":[[0,0.5514]],"tone":"main","big":true},{"type":"line","points":[[0.2,0.5241],[1.8,1.2]],"tone":"main"},{"type":"dots","points":[[1,0.862]],"tone":"main","big":true},{"type":"line","points":[[1.2,0.8754],[2.8,1.94]],"tone":"main"},{"type":"dots","points":[[2,1.408]],"tone":"main","big":true},{"type":"line","points":[[2.2,1.495],[3.8,2.845]],"tone":"main"},{"type":"dots","points":[[3,2.17]],"tone":"main","big":true},{"type":"line","points":[[3.2,2.317],[4.8,3.815]],"tone":"main"},{"type":"dots","points":[[4,3.066]],"tone":"main","big":true},{"type":"line","points":[[4.2,3.244],[5.8,4.805]],"tone":"main"},{"type":"dots","points":[[5,4.025]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The score of 'good' is -3. The right class has the share 0.01. Raise this score a little and the loss falls at rate 0.99.","hi-Latn":"'good' ka score -3 hai. Sahi class ka hissa 0.01 hai. Ye score zara badhao to loss 0.99 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.0059,0.1185,0.8756],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,1,2],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"5.13","tone":"bad"},{"label":"Slope","value":"-0.99","tone":"main"}]},{"caption":{"en":"The score of 'good' is -2. The right class has the share 0.02. Raise this score a little and the loss falls at rate 0.98.","hi-Latn":"'good' ka score -2 hai. Sahi class ka hissa 0.02 hai. Ye score zara badhao to loss 0.98 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.01588,0.1173,0.8668],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,3,4],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"4.14","tone":"bad"},{"label":"Slope","value":"-0.98","tone":"main"}]},{"caption":{"en":"The score of 'good' is -1. The right class has the share 0.04. Raise this score a little and the loss falls at rate 0.96.","hi-Latn":"'good' ka score -1 hai. Sahi class ka hissa 0.04 hai. Ye score zara badhao to loss 0.96 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.04201,0.1142,0.8438],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,5,6],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"3.17","tone":"bad"},{"label":"Slope","value":"-0.96","tone":"main"}]},{"caption":{"en":"The score of 'good' is 0. The right class has the share 0.11. Raise this score a little and the loss falls at rate 0.89.","hi-Latn":"'good' ka score 0 hai. Sahi class ka hissa 0.11 hai. Ye score zara badhao to loss 0.89 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.1065,0.1065,0.787],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,7,8],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"2.24","tone":"bad"},{"label":"Slope","value":"-0.89","tone":"main"}]},{"caption":{"en":"The score of 'good' is 1. The right class has the share 0.24. Raise this score a little and the loss falls at rate 0.76.","hi-Latn":"'good' ka score 1 hai. Sahi class ka hissa 0.24 hai. Ye score zara badhao to loss 0.76 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2447,0.09003,0.6652],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,9,10],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.41","tone":"bad"},{"label":"Slope","value":"-0.76","tone":"main"}]},{"caption":{"en":"The score of 'good' is 2. The right class has the share 0.47. Raise this score a little and the loss falls at rate 0.53.","hi-Latn":"'good' ka score 2 hai. Sahi class ka hissa 0.47 hai. Ye score zara badhao to loss 0.53 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.4683,0.06338,0.4683],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,11,12],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.76","tone":"bad"},{"label":"Slope","value":"-0.53","tone":"main"}]},{"caption":{"en":"The score of 'good' is 3. The right class has the share 0.71. Raise this score a little and the loss falls at rate 0.29.","hi-Latn":"'good' ka score 3 hai. Sahi class ka hissa 0.71 hai. Ye score zara badhao to loss 0.29 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.7054,0.03512,0.2595],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,13,14],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.35","tone":"bad"},{"label":"Slope","value":"-0.29","tone":"main"}]},{"caption":{"en":"The score of 'good' is 4. The right class has the share 0.87. Raise this score a little and the loss falls at rate 0.13.","hi-Latn":"'good' ka score 4 hai. Sahi class ka hissa 0.87 hai. Ye score zara badhao to loss 0.13 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.8668,0.01588,0.1173],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,15,16],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.14","tone":"bad"},{"label":"Slope","value":"-0.13","tone":"main"}]},{"caption":{"en":"The score of 'good' is 5. The right class has the share 0.95. Raise this score a little and the loss falls at rate 0.05.","hi-Latn":"'good' ka score 5 hai. Sahi class ka hissa 0.95 hai. Ye score zara badhao to loss 0.05 ki dar se girta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.9465,0.006377,0.04712],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[0,17,18],"xLabel":"score of good","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.05","tone":"bad"},{"label":"Slope","value":"-0.05","tone":"main"}]}]},{"frames":[{"caption":{"en":"The score of 'fair' is -3. The right class has the share 0.27. Raise this score a little and the loss rises at rate 0.00.","hi-Latn":"'fair' ka score -3 hai. Sahi class ka hissa 0.27 hai. Ye score zara badhao to loss 0.00 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2676,0.004902,0.7275],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,20,21],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.32","tone":"bad"},{"label":"Slope","value":"0.00","tone":"main"}]},{"caption":{"en":"The score of 'fair' is -2. The right class has the share 0.27. Raise this score a little and the loss rises at rate 0.01.","hi-Latn":"'fair' ka score -2 hai. Sahi class ka hissa 0.27 hai. Ye score zara badhao to loss 0.01 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2654,0.01321,0.7214],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,22,23],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.33","tone":"bad"},{"label":"Slope","value":"0.01","tone":"main"}]},{"caption":{"en":"The score of 'fair' is -1. The right class has the share 0.26. Raise this score a little and the loss rises at rate 0.04.","hi-Latn":"'fair' ka score -1 hai. Sahi class ka hissa 0.26 hai. Ye score zara badhao to loss 0.04 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2595,0.03512,0.7054],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,24,25],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.35","tone":"bad"},{"label":"Slope","value":"0.04","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 0. The right class has the share 0.24. Raise this score a little and the loss rises at rate 0.09.","hi-Latn":"'fair' ka score 0 hai. Sahi class ka hissa 0.24 hai. Ye score zara badhao to loss 0.09 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2447,0.09003,0.6652],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,26,27],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.41","tone":"bad"},{"label":"Slope","value":"0.09","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 1. The right class has the share 0.21. Raise this score a little and the loss rises at rate 0.21.","hi-Latn":"'fair' ka score 1 hai. Sahi class ka hissa 0.21 hai. Ye score zara badhao to loss 0.21 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2119,0.2119,0.5761],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,28,29],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.55","tone":"bad"},{"label":"Slope","value":"0.21","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 2. The right class has the share 0.16. Raise this score a little and the loss rises at rate 0.42.","hi-Latn":"'fair' ka score 2 hai. Sahi class ka hissa 0.16 hai. Ye score zara badhao to loss 0.42 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.1554,0.4223,0.4223],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,30,31],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.86","tone":"bad"},{"label":"Slope","value":"0.42","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 3. The right class has the share 0.09. Raise this score a little and the loss rises at rate 0.67.","hi-Latn":"'fair' ka score 3 hai. Sahi class ka hissa 0.09 hai. Ye score zara badhao to loss 0.67 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.09003,0.6652,0.2447],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,32,33],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"2.41","tone":"bad"},{"label":"Slope","value":"0.67","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 4. The right class has the share 0.04. Raise this score a little and the loss rises at rate 0.84.","hi-Latn":"'fair' ka score 4 hai. Sahi class ka hissa 0.04 hai. Ye score zara badhao to loss 0.84 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.04201,0.8438,0.1142],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,34,35],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"3.17","tone":"bad"},{"label":"Slope","value":"0.84","tone":"main"}]},{"caption":{"en":"The score of 'fair' is 5. The right class has the share 0.02. Raise this score a little and the loss rises at rate 0.94.","hi-Latn":"'fair' ka score 5 hai. Sahi class ka hissa 0.02 hai. Ye score zara badhao to loss 0.94 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.01715,0.9362,0.04661],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[19,36,37],"xLabel":"score of fair","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"4.07","tone":"bad"},{"label":"Slope","value":"0.94","tone":"main"}]}]},{"frames":[{"caption":{"en":"The score of 'poor' is -3. The right class has the share 0.72. Raise this score a little and the loss rises at rate 0.01.","hi-Latn":"'poor' ka score -3 hai. Sahi class ka hissa 0.72 hai. Ye score zara badhao to loss 0.01 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.7214,0.2654,0.01321],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,39,40],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.33","tone":"bad"},{"label":"Slope","value":"0.01","tone":"main"}]},{"caption":{"en":"The score of 'poor' is -2. The right class has the share 0.71. Raise this score a little and the loss rises at rate 0.04.","hi-Latn":"'poor' ka score -2 hai. Sahi class ka hissa 0.71 hai. Ye score zara badhao to loss 0.04 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.7054,0.2595,0.03512],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,41,42],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.35","tone":"bad"},{"label":"Slope","value":"0.04","tone":"main"}]},{"caption":{"en":"The score of 'poor' is -1. The right class has the share 0.67. Raise this score a little and the loss rises at rate 0.09.","hi-Latn":"'poor' ka score -1 hai. Sahi class ka hissa 0.67 hai. Ye score zara badhao to loss 0.09 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.6652,0.2447,0.09003],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,43,44],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.41","tone":"bad"},{"label":"Slope","value":"0.09","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 0. The right class has the share 0.58. Raise this score a little and the loss rises at rate 0.21.","hi-Latn":"'poor' ka score 0 hai. Sahi class ka hissa 0.58 hai. Ye score zara badhao to loss 0.21 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.5761,0.2119,0.2119],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,45,46],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.55","tone":"bad"},{"label":"Slope","value":"0.21","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 1. The right class has the share 0.42. Raise this score a little and the loss rises at rate 0.42.","hi-Latn":"'poor' ka score 1 hai. Sahi class ka hissa 0.42 hai. Ye score zara badhao to loss 0.42 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.4223,0.1554,0.4223],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,47,48],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"0.86","tone":"bad"},{"label":"Slope","value":"0.42","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 2. The right class has the share 0.24. Raise this score a little and the loss rises at rate 0.67.","hi-Latn":"'poor' ka score 2 hai. Sahi class ka hissa 0.24 hai. Ye score zara badhao to loss 0.67 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.2447,0.09003,0.6652],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,49,50],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"1.41","tone":"bad"},{"label":"Slope","value":"0.67","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 3. The right class has the share 0.11. Raise this score a little and the loss rises at rate 0.84.","hi-Latn":"'poor' ka score 3 hai. Sahi class ka hissa 0.11 hai. Ye score zara badhao to loss 0.84 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.1142,0.04201,0.8438],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,51,52],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"2.17","tone":"bad"},{"label":"Slope","value":"0.84","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 4. The right class has the share 0.05. Raise this score a little and the loss rises at rate 0.94.","hi-Latn":"'poor' ka score 4 hai. Sahi class ka hissa 0.05 hai. Ye score zara badhao to loss 0.94 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.04661,0.01715,0.9362],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,53,54],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"3.07","tone":"bad"},{"label":"Slope","value":"0.94","tone":"main"}]},{"caption":{"en":"The score of 'poor' is 5. The right class has the share 0.02. Raise this score a little and the loss rises at rate 0.98.","hi-Latn":"'poor' ka score 5 hai. Sahi class ka hissa 0.02 hai. Ye score zara badhao to loss 0.98 ki dar se badhta hai."},"panels":[{"type":"bars","names":["good","fair","poor"],"values":[0.01787,0.006573,0.9756],"range":[0,1],"tones":["good","mute","mute"],"title":{"en":"Shares (right class: good)","hi-Latn":"Hisse (sahi class: good)"}},{"type":"plot","x":[-3.5,5.5],"y":[-0.5,6.5],"marks":[38,55,56],"xLabel":"score of poor","yLabel":"loss","title":{"en":"Loss as this score moves","hi-Latn":"Ye score hile to loss"}}],"readouts":[{"label":"Loss","value":"4.02","tone":"bad"},{"label":"Slope","value":"0.98","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the gradient of softmax plus cross-entropy for the scores?",
+    "back": "The shares, minus 1 at the right class of each row; divided by n when the loss is a mean. Take the row's largest score off first, and get the loss from the shifted scores."
+  },
+  "related": [
+    "ml-layer-hands-back-three",
+    "ml-two-layer-full-return",
+    "ml-uneven-batches-same-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse scores hilein, aur kitne zor se?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `k` aur `how` hain; phir `S` ki `n` rows aur ek line mein `y` ki `n` values aati hain.",
+      "output_format": "Har case ke liye ek line mein loss, phir `n` lines, har ek mein `k` numbers: gradient. Sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega. Agar function ne koi input badal diya, to iski jagah line `an input was changed` print hoti hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 1000`\n- `the sum of n · k over all cases ≤ 30000`\n- `-10000 ≤ score ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek class hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki chhoot (absolute ya relative) ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek row lo aur uska loss bina fraction ke likho: $-s_y + \\log \\sum_j e^{s_j}$. Har score in dono hisson ke saath kya karta hai?",
+        "Score $c$ ke liye doosre hisse ka slope theek $p_c$ hai. Pehla hissa sirf sahi class ke liye kuch jodta hai. Phir socho ki mean har cell ke saath kya karta hai.",
+        "Row ke saare scores se ek hi number ghatao to koi hissa nahi badalta. Sabse bada ghatao, taaki koi power 1 se upar na jaaye, aur loss khiske hue scores se nikaalo, kabhi kisi hisse ke log se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row mein har hissa baaki saare scores ke farq se nikaalo, aur loss ek ek row karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko uske sabse bade score se khiskao, unhi powers se hisse aur loss nikaalo, har row mein sahi class ke hisse se 1 ghatao, aur mean ke liye sab kuch n se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 dono classes ko aadha deti hai: loss 0.693147. Row 2 mein sahi class ka hissa lagbhag 0 hai: loss 1000. Mean 500.346574 hai. Mean har row ke gradient ko aadha kar deta hai."
+            },
+            {
+              "explanation": "Har row ka loss 0.693147 hai, teen milkar 2.079442. Sahi class upar jaani chahiye (minus sign: zyada score, kam loss), doosri neeche."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen classes, unke hisse bars mein. Ek class ka score -3 se 5 tak khisakta hai; doosra plot dikhata hai ki us score ke saath loss kaise badalta hai, aur curve ko chhooti chhoti line uska slope dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Softmax aur cross-entropy ka gradient scores ke liye kya hai?",
+        "back": "Hisse, har row ki sahi class par minus 1; loss mean ho to n se divide. Pehle row ka sabse bada score ghatao, aur loss khiske hue scores se nikaalo."
+      }
+    }
+  }
+}

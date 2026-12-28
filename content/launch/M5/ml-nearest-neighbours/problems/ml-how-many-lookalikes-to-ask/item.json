@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-many-lookalikes-to-ask",
+  "version": 1,
+  "title": "How many lookalikes should we ask?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "model-selection"
+    ],
+    "patterns": [
+      "leave-one-out",
+      "cumulative-sum",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own nursery story, numbers and tests; the classic idea of choosing k by the leave-one-out error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d C K`. Then come `n` lines, each with the `d` measurements of a plant and its kind.",
+  "output_format": "For every case two lines: first the best `k` and its share of errors $E_k / n$ with 6 decimals; then the `K` numbers of errors. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 1500`\n- `the sum of n · n over all cases ≤ 2250000`\n- `1 ≤ d ≤ 6`\n- `1 ≤ C ≤ 6`\n- `1 ≤ K ≤ n - 1`\n- `0 ≤ measurement ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1500,
+      "note": "the sum of n * n over all cases is at most 2250000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 1499,
+      "note": "at most n - 1"
+    },
+    {
+      "name": "measurement",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two plants, so every plant has a voter.",
+    "ties": "Equal distance: the smaller row index. Equal votes: the smallest kind. Equal errors: the smallest k.",
+    "floating": "The share is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-first-place.py"
+      },
+      "expect": "WA",
+      "why": "Takes for granted that the plant itself stands first in its own order; a twin with a smaller row index stands there instead, so the twin loses its vote and the plant votes on itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-votes-on-itself.py"
+      },
+      "expect": "WA",
+      "why": "Never takes the tested plant out, so k = 1 looks almost perfect: every plant is its own nearest neighbour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-k-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last k with the smallest number of errors instead of the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 2 3\n1 0\n2 0\n4 1\n9 1\n11 1\n",
+          "expected": "1 0.200000\n1 1 3\n",
+          "explanation": "With k = 1 only the plant with 4 is wrong: its nearest is 2, of kind 0. With k = 2 the plants 1 and 2 see one vote each way and kind 0 wins, so still one error. With k = 3 the first three plants are all wrong."
+        },
+        {
+          "input": "1\n4 2 2 3\n5 5 0\n5 5 1\n5 6 0\n6 5 0\n",
+          "expected": "2 0.250000\n2 1 1\n",
+          "explanation": "The first two plants are twins of different kinds. With k = 1 each names the other wrongly: 2 errors. With k = 2 row 0 gets one vote each way and kind 0 wins, so only row 1 is wrong. k = 3 is no better, so 2 is chosen."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n3 0\n8 0\n",
+          "note": "two plants of one kind"
+        },
+        {
+          "input": "1\n2 1 2 1\n3 0\n8 1\n",
+          "note": "two plants of different kinds: both wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 6 3\n0 0 0 5\n1000 1000 1000 0\n1000 1000 999 0\n0 1 0 5\n",
+          "note": "largest and smallest measurements"
+        },
+        {
+          "input": "1\n5 2 3 4\n7 7 2\n7 7 1\n7 7 1\n7 7 0\n7 7 0\n",
+          "note": "all plants the same: only the row index orders them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 2 5\n4 0\n4 1\n4 1\n4 1\n9 0\n9 0\n",
+          "note": "twins of one kind that sit after others"
+        },
+        {
+          "input": "1\n5 1 4 4\n1 3\n2 3\n3 1\n5 1\n6 3\n",
+          "note": "a kind that no plant has"
+        },
+        {
+          "input": "1\n5 1 2 2\n5 1\n3 0\n7 1\n1 0\n9 1\n",
+          "note": "equally far on both sides: the smaller row index"
+        },
+        {
+          "input": "1\n5 2 2 4\n1 1 0\n1 2 0\n2 1 0\n2 2 0\n1 1 1\n",
+          "note": "one lonely plant of its kind is never right"
+        },
+        {
+          "input": "1\n6 1 2 2\n0 0\n1 0\n2 0\n100 1\n101 1\n102 1\n",
+          "note": "every k is equally good"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          "twin"
+        ],
+        [
+          14,
+          30,
+          10,
+          "real"
+        ],
+        [
+          15,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          16,
+          20,
+          14,
+          "twin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          "full"
+        ],
+        [
+          22,
+          4,
+          700,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1500,
+          "fulltwin"
+        ],
+        [
+          32,
+          60,
+          90,
+          "twin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "When you go from `k = 4` to `k = 5` for one plant, how many votes change?",
+    "Order the other plants once for each plant, write each vote as a row with a single 1 in its kind's column, and take a running sum along the order.",
+    "A plant must never vote on itself. Give it a distance larger than all others before you sort; leaving out the first place of the order goes wrong when another plant has the same measurements."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 K)",
+      "space": "O(n)",
+      "summary": "For every k and every plant, sort the other plants, count the votes of the first k from the start and compare the winner with the true kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 log n + n K C)",
+      "space": "O(n K C)",
+      "summary": "Sort each row of the distance table once with the plant itself pushed to the end; a running sum of one-hot votes along the order holds the vote table for every k at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two kinds of plants on a plane of height and leaf width. As k grows, a cross marks each plant that the others name wrongly, and a second plot draws the number of errors for each k, which falls and later climbs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"crosses","kind":"choice","label":{"en":"Mark the wrong ones","hi-Latn":"Galat walon par nishaan"},"values":["yes","no"],"start":0}],"marks":[{"type":"dots","points":[[2.3,3.4],[2.9,4.9],[3.5,3.5],[4.2,1.4],[6,2.9],[5.7,4.2],[6.6,2.9],[3.5,4.6],[0.2,5.4],[5.3,3.8],[4.7,4]],"tone":"second"},{"type":"dots","points":[[8.8,3.2],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.2,4.3],[5.6,5],[6.6,5.9],[6.2,5.8],[6.5,4.7],[6.4,6.7],[6,5.5],[6.9,5.9]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,8]],"tone":"good","big":true},{"type":"dots","points":[[2.3,3.4],[6.2,4.3],[5.6,5],[2.9,4.9],[3.5,3.5],[4.2,1.4],[6,2.9],[5.7,4.2],[6.6,2.9],[3.5,4.6],[0.2,5.4],[5.3,3.8],[4.7,4]],"tone":"second"},{"type":"dots","points":[[6.6,5.9],[6.2,5.8],[6.5,4.7],[6.4,6.7],[6,5.5],[6.9,5.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6]],"tone":"main"},{"type":"dots","points":[[3,6]],"tone":"good","big":true},{"type":"dots","points":[[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6.9,5.9]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.6,5.9],[6.2,5.8],[6.5,4.7],[8.8,3.2],[6.4,6.7],[6,5.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6]],"tone":"main"},{"type":"dots","points":[[5,6]],"tone":"good","big":true},{"type":"dots","points":[[8.8,3.2],[6.4,6.7],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6.9,5.9]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.6,5.9],[6.2,5.8],[6.5,4.7],[6,5.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4]],"tone":"main"},{"type":"dots","points":[[7,4]],"tone":"good","big":true},{"type":"dots","points":[[2.3,3.4],[6.2,4.3],[5.6,5],[2.9,4.9],[3.5,3.5],[4.2,1.4],[6,2.9],[5.7,4.2],[6.6,2.9],[3.5,4.6],[0.2,5.4],[5.3,3.8],[6.2,5.8],[4.7,4]],"tone":"second"},{"type":"dots","points":[[8.8,3.2],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6.9,5.9]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.6,5.9],[6.5,4.7],[6.4,6.7],[6,5.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4]],"tone":"main"},{"type":"dots","points":[[9,4]],"tone":"good","big":true},{"type":"dots","points":[[6.4,6.7],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6.9,5.9]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.6,5.9],[6.2,5.8],[6.5,4.7],[8.8,3.2],[6,5.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5]],"tone":"main"},{"type":"dots","points":[[11,5]],"tone":"main","big":true},{"type":"dots","points":[[6.4,6.7],[8.3,9.1],[8.5,6.1],[9.1,6.3]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.6,5.9],[6.5,4.7],[8.8,3.2],[8.1,4.6],[6,5.5],[6.9,5.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6]],"tone":"main"},{"type":"dots","points":[[13,6]],"tone":"main","big":true},{"type":"dots","points":[[2.3,3.4],[6.2,4.3],[5.6,5],[2.9,4.9],[3.5,3.5],[4.2,1.4],[6,2.9],[5.7,4.2],[6.6,2.9],[3.5,4.6],[0.2,5.4],[6.6,5.9],[5.3,3.8],[6.2,5.8],[4.7,4]],"tone":"second"},{"type":"dots","points":[[8.3,9.1],[8.5,6.1],[9.1,6.3]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.5,4.7],[8.8,3.2],[6.4,6.7],[8.1,4.6],[6,5.5],[6.9,5.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6],[15,6]],"tone":"main"},{"type":"dots","points":[[15,6]],"tone":"main","big":true},{"type":"dots","points":[[6.5,4.7],[8.8,3.2],[6.4,6.7],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6,5.5],[6.9,5.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6],[15,6],[17,9]],"tone":"main"},{"type":"dots","points":[[17,9]],"tone":"main","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6],[15,6],[17,9],[19,9]],"tone":"main"},{"type":"dots","points":[[19,9]],"tone":"main","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6],[15,6],[17,9],[19,9],[21,9]],"tone":"main"},{"type":"dots","points":[[21,9]],"tone":"main","big":true},{"type":"line","points":[[1,8],[3,6],[5,6],[7,4],[9,4],[11,5],[13,6],[15,6],[17,9],[19,9],[21,9],[23,9]],"tone":"main"},{"type":"dots","points":[[23,9]],"tone":"main","big":true},{"type":"dots","points":[[6.5,4.7],[8.8,3.2],[6.4,6.7],[8.3,9.1],[8.5,6.1],[8.1,4.6],[9.1,6.3],[6,5.5],[6.9,5.9]],"tone":"third","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"k = 1: the others name 8 of 24 plants wrongly. Fewest so far: 8, first at k = 1.","hi-Latn":"k = 1: baaki paudhe 24 mein se 8 ka naam galat batate hain. Ab tak sabse kam: 8, pehli baar k = 1 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[0,1,2],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[3],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"8","tone":"bad"},{"label":"Best k so far","value":"1","tone":"good"}]},{"caption":{"en":"k = 3: the others name 6 of 24 plants wrongly. Fewest so far: 6, first at k = 3.","hi-Latn":"k = 3: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 6, pehli baar k = 3 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[4,1,5],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[6,7],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 5: the others name 6 of 24 plants wrongly. Fewest so far: 6, first at k = 3.","hi-Latn":"k = 5: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 6, pehli baar k = 3 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[4,8,9],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[10,11],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 7: the others name 4 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 7: baaki paudhe 24 mein se 4 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[4,12,13],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[14,15],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"4","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 9: the others name 4 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 9: baaki paudhe 24 mein se 4 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[16,17,18],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[19,20],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"4","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 11: the others name 5 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 11: baaki paudhe 24 mein se 5 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[4,21,22],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[23,24],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"5","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 13: the others name 6 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 13: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[16,25,26],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[27,28],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 15: the others name 6 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 15: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,30,31],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[32,33],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 17: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 17: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,34],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[35,36],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 19: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 19: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,34],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[37,38],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 21: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 21: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,34],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[39,40],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 23: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 23: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,34],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[41,42],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"k = 1: the others name 8 of 24 plants wrongly. Fewest so far: 8, first at k = 1.","hi-Latn":"k = 1: baaki paudhe 24 mein se 8 ka naam galat batate hain. Ab tak sabse kam: 8, pehli baar k = 1 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[3],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"8","tone":"bad"},{"label":"Best k so far","value":"1","tone":"good"}]},{"caption":{"en":"k = 3: the others name 6 of 24 plants wrongly. Fewest so far: 6, first at k = 3.","hi-Latn":"k = 3: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 6, pehli baar k = 3 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[6,7],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 5: the others name 6 of 24 plants wrongly. Fewest so far: 6, first at k = 3.","hi-Latn":"k = 5: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 6, pehli baar k = 3 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[10,11],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 7: the others name 4 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 7: baaki paudhe 24 mein se 4 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[14,15],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"4","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 9: the others name 4 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 9: baaki paudhe 24 mein se 4 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[19,20],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"4","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 11: the others name 5 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 11: baaki paudhe 24 mein se 5 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[23,24],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"5","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 13: the others name 6 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 13: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[27,28],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 15: the others name 6 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 15: baaki paudhe 24 mein se 6 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[32,33],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"6","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 17: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 17: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[35,36],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 19: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 19: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[37,38],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 21: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 21: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[39,40],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]},{"caption":{"en":"k = 23: the others name 9 of 24 plants wrongly. Fewest so far: 4, first at k = 7.","hi-Latn":"k = 23: baaki paudhe 24 mein se 9 ka naam galat batate hain. Ab tak sabse kam: 4, pehli baar k = 7 par."},"panels":[{"type":"plot","x":[-1,12],"y":[-1,12],"marks":[29,43],"xLabel":"height","yLabel":"leaf width","title":{"en":"Circles: kind 0, squares: kind 1","hi-Latn":"Gol: kism 0, square: kism 1"}},{"type":"plot","x":[0,24],"y":[0,11],"marks":[41,42],"xLabel":"k","yLabel":"errors"}],"readouts":[{"label":"Errors","value":"9","tone":"bad"},{"label":"Best k so far","value":"7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the leave-one-out error of k-NN for every k at once?",
+    "back": "Sort the other rows once per row, keep the row itself out by giving it the largest distance, and take a running sum of one-hot votes along the order. Column k of that table is the vote with k neighbours."
+  },
+  "related": [
+    "ml-seedling-tray-by-lookalikes",
+    "ml-plant-checked-alone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne milte julte paudhon se poochein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d C K` wali line se shuru hota hai. Phir `n` lines, har ek mein ek paudhe ke `d` naap aur uski kism.",
+      "output_format": "Har case ke liye do lines: pehle sabse achha `k` aur uski galtiyon ka hissa $E_k / n$, 6 decimals ke saath; phir galtiyon ki `K` ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 1500`\n- `the sum of n · n over all cases ≤ 2250000`\n- `1 ≤ d ≤ 6`\n- `1 ≤ C ≤ 6`\n- `1 ≤ K ≤ n - 1`\n- `0 ≤ measurement ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do paudhe hamesha hote hain, isliye har paudhe ka koi voter hota hai.",
+        "ties": "Barabar distance: chhota row index. Barabar vote: sabse chhoti kism. Barabar galtiyan: sabse chhota k.",
+        "floating": "Hissa 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek paudhe ke liye `k = 4` se `k = 5` par jaao to kitne vote badalte hain?",
+        "Har paudhe ke liye baaki paudhon ko ek hi baar kram mein lagao, har vote ko aisi row likho jisme sirf uski kism ke column mein 1 ho, aur kram ke saath running sum lo.",
+        "Paudha khud par kabhi vote na kare. Sort se pehle use sabse badi distance de do; kram ki pehli jagah chhod dena tab galat hota hai jab kisi aur paudhe ke naap bilkul wahi hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har k aur har paudhe ke liye baaki paudhon ko sort karo, pehle k ke vote shuru se gino aur jeetne wali kism ko asli kism se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Distance table ki har row ek baar sort karo, paudhe ko khud ant mein bhej kar; kram ke saath one-hot votes ka running sum har k ki vote table ek saath deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "k = 1 par sirf 4 wala paudha galat hai: uske sabse paas 2 hai, kism 0. k = 2 par paudhe 1 aur 2 ko dono taraf ek ek vote dikhta hai aur kism 0 jeetti hai, isliye ab bhi ek galti. k = 3 par pehle teeno paudhe galat hain."
+            },
+            {
+              "explanation": "Pehle do paudhe judwa hain par kism alag. k = 1 par dono ek doosre ka naam galat batate hain: 2 galtiyan. k = 2 par row 0 ko dono taraf ek vote milta hai aur kism 0 jeetti hai, isliye sirf row 1 galat hai. k = 3 isse behtar nahi, isliye 2 chuna gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Height aur leaf width ke plane par do kism ke paudhe. k badhne par cross un paudhon par lagta hai jinka naam baaki paudhe galat batate hain, aur doosra plot har k ki galtiyan dikhata hai, jo girti hain aur baad mein badhti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "k-NN ka leave-one-out error har k ke liye ek saath kaise milta hai?",
+        "back": "Har row ke liye baaki rows ek baar sort karo, row ko khud sabse badi distance dekar bahar rakho, aur kram ke saath one-hot votes ka running sum lo. Us table ka column k hi k padosiyon ka vote hai."
+      }
+    }
+  }
+}

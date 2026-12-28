@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-word-count-table",
+  "version": 1,
+  "title": "The recipe table that counts too little",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bag-of-words",
+      "counting"
+    ],
+    "patterns": [
+      "flat-index-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a bag-of-words count matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `m`, `n_recipes` and `n_words`; then the `m` values of `recipe`; then the `m` values of `word`.",
+  "output_format": "For every case print the table: `n_recipes` lines with `n_words` whole numbers each.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 100000`\n- `1 ≤ n_recipes, n_words ≤ 1000`\n- `the sum of n_recipes · n_words over all cases ≤ 100000`\n- `0 ≤ recipe[i] < n_recipes`\n- `-1 ≤ word[i] < n_words`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "n_recipes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n_words",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "recipe",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": -1,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A recipe with no known word gives a row of zeros."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-for-any-number.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 through a list of cells, so a cell that is named several times still goes up only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-goes-to-last-word.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to drop the words marked -1, and an index of -1 quietly means the last column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-in-one-byte.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts in 8-bit numbers to save memory, and a count above 255 starts again from 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 3\n0 0 0 1 1 0\n2 0 2 1 0 2\n",
+          "expected": "1 0 3\n1 1 0\n",
+          "explanation": "Recipe 0 has the words 2, 0, 2, 2: word 2 three times and word 0 once. Recipe 1 has word 1 and word 0 once each."
+        },
+        {
+          "input": "2\n3 3 2\n2 0 2\n1 1 1\n4 1 4\n0 0 0 0\n3 1 3 0\n",
+          "expected": "0 1\n0 0\n0 2\n1 1 0 2\n",
+          "explanation": "In case 1 no word stands in recipe 1, so its row is all zeros, and recipe 2 has word 1 twice. In case 2 word 2 never appears, but it keeps its column."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n0\n",
+          "note": "one word, one cell"
+        },
+        {
+          "input": "1\n1 1 1\n0\n-1\n",
+          "note": "one word that is not in the list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 5\n0 0 1 1\n0 4 0 4\n",
+          "note": "the four corners of the table"
+        },
+        {
+          "input": "1\n2 6 2\n5 5\n1 1\n",
+          "note": "the last recipe and the last word only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3\n0 0 1 1 1\n-1 2 -1 -1 0\n",
+          "note": "a word outside the list must not reach the last column"
+        },
+        {
+          "input": "1\n4 3 4\n0 1 2 2\n-1 -1 -1 -1\n",
+          "note": "no word is known: a table of zeros"
+        },
+        {
+          "input": "1\n3 4 5\n0 0 1\n0 0 1\n",
+          "note": "the last recipes and last words are empty"
+        },
+        {
+          "input": "1\n6 3 1\n2 0 2 2 1 2\n0 0 0 -1 0 0\n",
+          "note": "one column"
+        },
+        {
+          "input": "1\n7 1 3\n0 0 0 0 0 0 0\n1 1 1 1 1 1 1\n",
+          "note": "one row, the same word all the time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          12,
+          "same"
+        ],
+        [
+          14,
+          30,
+          10,
+          "unknown"
+        ],
+        [
+          15,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          20,
+          "unknown"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "wide"
+        ],
+        [
+          22,
+          5,
+          20000,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1600,
+          "same"
+        ],
+        [
+          32,
+          40,
+          2400,
+          "unknown"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the code by hand on one recipe that has the same word twice. Which line runs once where you expected it to work twice?",
+    "An update of many cells at once reads all the old values first and writes afterwards. If the same cell is named twice, both writes put down the same number.",
+    "Give every cell of the table one single number, row after row. Then the task is only to count how often each number appears, and to fold the long row of counts back into a table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m + n_recipes · n_words)",
+      "space": "O(n_recipes · n_words)",
+      "summary": "Start with a table of zeros and walk over the words one by one, adding 1 to the cell of each known word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + n_recipes · n_words)",
+      "space": "O(m + n_recipes · n_words)",
+      "summary": "Turn each pair of recipe and word into one cell number, count the cell numbers in one go, and fold the counts into the table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Thirteen words of three small recipes stand in two rows, and a count table is filled below them. Press Play: each step takes one word and one cell of the table goes up by 1. Mixing the words gives the same table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the words","hi-Latn":"Words ka kram"},"values":["as written","mixed up"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The table starts with zeros: 3 recipes, 5 words in the list.","hi-Latn":"Table zeros se shuru hoti hai: 3 recipes, list mein 5 words."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"0","tone":"main"},{"label":"Sum of the table","value":"0","tone":"second"}]},{"caption":{"en":"Word 1 is dal in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 1 recipe 0 ka dal hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"1","tone":"main"},{"label":"Sum of the table","value":"1","tone":"second"}]},{"caption":{"en":"Word 2 is pani in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 2 recipe 0 ka pani hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","main",null,null,null,null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,0,1,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"2","tone":"main"},{"label":"Sum of the table","value":"2","tone":"second"}]},{"caption":{"en":"Word 3 is jeera in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 3 recipe 0 ka jeera hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,1,1,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"3","tone":"main"},{"label":"Sum of the table","value":"3","tone":"second"}]},{"caption":{"en":"Word 4 is pani in recipe 0: that cell goes from 1 to 2.","hi-Latn":"Word 4 recipe 0 ka pani hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null,null,null,null],["mute","mute","mute","main",null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,1,2,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"4","tone":"main"},{"label":"Sum of the table","value":"4","tone":"second"}]},{"caption":{"en":"Word 5 is ghee in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 5 recipe 0 ka ghee hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null],["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"5","tone":"main"},{"label":"Sum of the table","value":"5","tone":"second"}]},{"caption":{"en":"Word 6 is tel in recipe 1: that cell goes from 0 to 1.","hi-Latn":"Word 6 recipe 1 ka tel hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,0,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"6","tone":"main"},{"label":"Sum of the table","value":"6","tone":"second"}]},{"caption":{"en":"Word 7 is jeera in recipe 1: that cell goes from 0 to 1.","hi-Latn":"Word 7 recipe 1 ka jeera hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"7","tone":"main"},{"label":"Sum of the table","value":"7","tone":"second"}]},{"caption":{"en":"Word 8 is tel in recipe 1: that cell goes from 1 to 2.","hi-Latn":"Word 8 recipe 1 ka tel hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,2],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"8","tone":"main"},{"label":"Sum of the table","value":"8","tone":"second"}]},{"caption":{"en":"Word 9 is tel in recipe 1: that cell goes from 2 to 3.","hi-Latn":"Word 9 recipe 1 ka tel hai: wo cell 2 se 3 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"9","tone":"main"},{"label":"Sum of the table","value":"9","tone":"second"}]},{"caption":{"en":"Word 10 is pani in recipe 2: that cell goes from 0 to 1.","hi-Latn":"Word 10 recipe 2 ka pani hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[0,0,0,1,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"10","tone":"main"},{"label":"Sum of the table","value":"10","tone":"second"}]},{"caption":{"en":"Word 11 is dal in recipe 2: that cell goes from 0 to 1.","hi-Latn":"Word 11 recipe 2 ka dal hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[1,0,0,1,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"11","tone":"main"},{"label":"Sum of the table","value":"11","tone":"second"}]},{"caption":{"en":"Word 12 is dal in recipe 2: that cell goes from 1 to 2.","hi-Latn":"Word 12 recipe 2 ka dal hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[2,0,0,1,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"12","tone":"main"},{"label":"Sum of the table","value":"12","tone":"second"}]},{"caption":{"en":"Word 13 is pani in recipe 2: that cell goes from 1 to 2.","hi-Latn":"Word 13 recipe 2 ka pani hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1","1","1","1","2","2","2","2"],["dal","pani","jeera","pani","ghee","tel","jeera","tel","tel","pani","dal","dal","pani"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main"]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[2,0,0,2,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"13","tone":"main"},{"label":"Sum of the table","value":"13","tone":"second"}]}]},{"frames":[{"caption":{"en":"The table starts with zeros: 3 recipes, 5 words in the list.","hi-Latn":"Table zeros se shuru hoti hai: 3 recipes, list mein 5 words."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"0","tone":"main"},{"label":"Sum of the table","value":"0","tone":"second"}]},{"caption":{"en":"Word 1 is pani in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 1 recipe 0 ka pani hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[0,0,0,1,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"1","tone":"main"},{"label":"Sum of the table","value":"1","tone":"second"}]},{"caption":{"en":"Word 2 is tel in recipe 1: that cell goes from 0 to 1.","hi-Latn":"Word 2 recipe 1 ka tel hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","main",null,null,null,null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[0,0,0,1,0],[0,0,0,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"2","tone":"main"},{"label":"Sum of the table","value":"2","tone":"second"}]},{"caption":{"en":"Word 3 is dal in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 3 recipe 0 ka dal hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,0,1,0],[0,0,0,0,1],[0,0,0,0,0]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"3","tone":"main"},{"label":"Sum of the table","value":"3","tone":"second"}]},{"caption":{"en":"Word 4 is tel in recipe 1: that cell goes from 1 to 2.","hi-Latn":"Word 4 recipe 1 ka tel hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null,null,null,null],["mute","mute","mute","main",null,null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,0,1,0],[0,0,0,0,2],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"4","tone":"main"},{"label":"Sum of the table","value":"4","tone":"second"}]},{"caption":{"en":"Word 5 is dal in recipe 2: that cell goes from 0 to 1.","hi-Latn":"Word 5 recipe 2 ka dal hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null],["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,0,1,0],[0,0,0,0,2],[1,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"5","tone":"main"},{"label":"Sum of the table","value":"5","tone":"second"}]},{"caption":{"en":"Word 6 is jeera in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 6 recipe 0 ka jeera hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null],["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,1,1,0],[0,0,0,0,2],[1,0,0,0,0]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"6","tone":"main"},{"label":"Sum of the table","value":"6","tone":"second"}]},{"caption":{"en":"Word 7 is tel in recipe 1: that cell goes from 2 to 3.","hi-Latn":"Word 7 recipe 1 ka tel hai: wo cell 2 se 3 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,1,1,0],[0,0,0,0,3],[1,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"7","tone":"main"},{"label":"Sum of the table","value":"7","tone":"second"}]},{"caption":{"en":"Word 8 is pani in recipe 2: that cell goes from 0 to 1.","hi-Latn":"Word 8 recipe 2 ka pani hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,0,1,1,0],[0,0,0,0,3],[1,0,0,1,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"8","tone":"main"},{"label":"Sum of the table","value":"8","tone":"second"}]},{"caption":{"en":"Word 9 is ghee in recipe 0: that cell goes from 0 to 1.","hi-Latn":"Word 9 recipe 0 ka ghee hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,1,0],[0,0,0,0,3],[1,0,0,1,0]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"9","tone":"main"},{"label":"Sum of the table","value":"9","tone":"second"}]},{"caption":{"en":"Word 10 is pani in recipe 2: that cell goes from 1 to 2.","hi-Latn":"Word 10 recipe 2 ka pani hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,1,0],[0,0,0,0,3],[1,0,0,2,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"10","tone":"main"},{"label":"Sum of the table","value":"10","tone":"second"}]},{"caption":{"en":"Word 11 is pani in recipe 0: that cell goes from 1 to 2.","hi-Latn":"Word 11 recipe 0 ka pani hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,0,0,3],[1,0,0,2,0]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"11","tone":"main"},{"label":"Sum of the table","value":"11","tone":"second"}]},{"caption":{"en":"Word 12 is jeera in recipe 1: that cell goes from 0 to 1.","hi-Latn":"Word 12 recipe 1 ka jeera hai: wo cell 0 se 1 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[1,0,0,2,0]],"tones":[[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"12","tone":"main"},{"label":"Sum of the table","value":"12","tone":"second"}]},{"caption":{"en":"Word 13 is dal in recipe 2: that cell goes from 1 to 2.","hi-Latn":"Word 13 recipe 2 ka dal hai: wo cell 1 se 2 hota hai."},"panels":[{"type":"cells","rows":[["0","1","0","1","2","0","1","2","0","2","0","1","2"],["pani","tel","dal","tel","dal","jeera","tel","pani","ghee","pani","pani","jeera","dal"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main"]],"rowNames":["recipe","word"],"title":{"en":"The words, one by one","hi-Latn":"Words, ek ek karke"}},{"type":"cells","rows":[[1,1,1,2,0],[0,0,1,0,3],[2,0,0,2,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null]],"heat":[0,3],"rowNames":["recipe 0","recipe 1","recipe 2"],"colNames":["dal","ghee","jeera","pani","tel"],"title":{"en":"Count table","hi-Latn":"Count table"}}],"readouts":[{"label":"Words read","value":"13","tone":"main"},{"label":"Sum of the table","value":"13","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can adding 1 at a list of table cells give counts that are too small?",
+    "back": "The update reads all old values first, so a cell named many times goes up only once. Give each cell one number, `row * columns + column`, and count those numbers."
+  },
+  "related": [
+    "ml-recipe-index-both-words",
+    "ml-chat-words-in-few-boxes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe ki table jo kam ginti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `m`, `n_recipes` aur `n_words`; phir `recipe` ki `m` values; phir `word` ki `m` values.",
+      "output_format": "Har case ke liye table print karo: `n_recipes` lines, har line mein `n_words` whole numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 100000`\n- `1 ≤ n_recipes, n_words ≤ 1000`\n- `the sum of n_recipes · n_words over all cases ≤ 100000`\n- `0 ≤ recipe[i] < n_recipes`\n- `-1 ≤ word[i] < n_words`",
+      "statement_rules": {
+        "output_when_empty": "Jis recipe mein koi jaana hua word nahi, uski row zeros ki hoti hai."
+      },
+      "hints": [
+        "Code ko haath se ek aisi recipe par chalao jisme ek hi word do baar hai. Kaunsi line ek baar chalti hai jahan tumhe do baar ka asar chahiye tha?",
+        "Kai cells ka ek saath update pehle saari purani values padhta hai aur baad mein likhta hai. Ek hi cell do baar aaye to dono baar wahi number likha jaata hai.",
+        "Table ke har cell ko ek akela number do, row ke baad row. Phir kaam bas itna hai ki har number kitni baar aata hai ye gino, aur counts ki lambi row ko wapas table mein mod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zeros ki table se shuru karo aur words par ek ek karke chalo, har jaane hue word ke cell mein 1 jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Recipe aur word ke har jode ko ek cell number banao, saare cell numbers ek baar mein gino, aur counts ko table mein mod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Recipe 0 mein words 2, 0, 2, 2 hain: word 2 teen baar aur word 0 ek baar. Recipe 1 mein word 1 aur word 0 ek ek baar hain."
+            },
+            {
+              "explanation": "Case 1 mein recipe 1 mein koi word nahi, isliye uski row zeros hai, aur recipe 2 mein word 1 do baar hai. Case 2 mein word 2 kabhi nahi aata, par uska column rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen chhoti recipes ke terah words do rows mein hain, aur neeche count table bharti hai. Play dabao: har step ek word leta hai aur table ka ek cell 1 se badhta hai. Words ko milane par bhi table wahi banti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Table cells ki list par 1 jodne se counts kam kyon aa sakte hain?",
+        "back": "Update pehle saari purani values padhta hai, isliye kai baar aaya cell ek hi baar badhta hai. Har cell ko ek number do, `row * columns + column`, aur un numbers ko gino."
+      }
+    }
+  }
+}

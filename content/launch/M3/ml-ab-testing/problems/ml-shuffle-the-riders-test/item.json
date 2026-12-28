@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shuffle-the-riders-test",
+  "version": 1,
+  "title": "Was it the new map or a lucky draw?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "p-value"
+    ],
+    "patterns": [
+      "permutation-test",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a permutation test for the difference of two means.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `B`. Then come a line with the `n` minutes, a line with `new_map` as `n` digits without spaces, and `B` lines with one shuffle each, written the same way.",
+  "output_format": "For every case one line: the real gap and $p$, both with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ B ≤ 4000`\n- `the sum of n · B over all cases ≤ 600000`\n- `0 ≤ minutes ≤ 1000, whole numbers`\n- `every draw has at least one 1 and at least one 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum of n times B is at most 600000"
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both groups always hold at least one rider, and there is at least one shuffle.",
+    "ties": "A shuffle whose gap is exactly as far from 0 as the real gap counts as extreme.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the shuffles on the same side of 0 as the real gap, so a luck of the same size the other way is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-real-draw.py"
+      },
+      "expect": "WA",
+      "why": "Divides the plain count by B, so p can even be 0, as if luck could never make this gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-rounded-means.py"
+      },
+      "expect": "WA",
+      "why": "Compares gaps made of rounded means, so an exactly equal distance on the other side is sometimes lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-equal-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the shuffles that are farther than the real gap and drops the ones that are exactly as far."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n20 30 26 40\n1100\n1010\n0101\n0110\n",
+          "expected": "-8.000000000 0.750000000\n",
+          "explanation": "New map: mean 25, old map: mean 33, so the gap is -8. The shuffles have gaps -12, 12 and -2. Two are at least 8 away from 0, so p is 3 / 4."
+        },
+        {
+          "input": "2\n3 4\n10 13 16\n100\n001\n010\n100\n001\n2 2\n7 7\n10\n01\n10\n",
+          "expected": "-4.500000000 0.800000000\n0.000000000 1.000000000\n",
+          "explanation": "In case 1 the gaps are 4.5, 0, -4.5 and 4.5: three are exactly as far as the real one, so p is 4 / 5. In case 2 every gap is 0, and so is the real one: all count."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n5 9\n10\n01\n",
+          "note": "two riders, one shuffle that swaps them"
+        },
+        {
+          "input": "1\n2 1\n0 1\n01\n01\n",
+          "note": "two riders, the shuffle repeats the real draw"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n0 1000 1000 0\n0110\n1001\n1010\n0110\n",
+          "note": "smallest and largest minutes"
+        },
+        {
+          "input": "1\n5 4\n1 2 900 950 1000\n11000\n00110\n01100\n01010\n10001\n",
+          "note": "no shuffle is as extreme: p is not 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n30 30 30 30 30\n11100\n00111\n10101\n01110\n",
+          "note": "all minutes equal"
+        },
+        {
+          "input": "1\n4 3\n10 20 20 10\n1100\n0110\n1001\n1010\n",
+          "note": "the real gap is 0, so every shuffle counts"
+        },
+        {
+          "input": "1\n5 5\n12 40 41 43 70\n00001\n10000\n01000\n00100\n00010\n00001\n",
+          "note": "only one rider with the new map, extreme on the other side"
+        },
+        {
+          "input": "1\n4 4\n8 3 3 3\n0111\n1011\n1101\n1110\n0111\n",
+          "note": "one rider with the old map"
+        },
+        {
+          "input": "1\n7 4\n1 2 3 4 5 6 7\n1000000\n0000001\n0000010\n0100000\n0001000\n",
+          "note": "equal distance on the other side with groups of 1 and 6"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          12,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          10,
+          "one"
+        ],
+        [
+          14,
+          40,
+          10,
+          9,
+          "effect"
+        ],
+        [
+          15,
+          40,
+          10,
+          20,
+          "uneven"
+        ],
+        [
+          16,
+          60,
+          5,
+          6,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          2000,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          200,
+          "uneven"
+        ],
+        [
+          32,
+          60,
+          40,
+          200,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The minutes never change, so their total never changes either. What is the one number you need from a shuffle to know its gap?",
+    "The sum of the minutes in the new-map group is enough. A matrix of zeros and ones times the vector of minutes gives that sum for all shuffles at once.",
+    "Multiply the gap by both group sizes: with group sum $S$, total $T$ and $k$ new maps it becomes $nS - kT$, a whole number. Whole numbers show equal distances exactly."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n B)",
+      "space": "O(n)",
+      "summary": "For each shuffle collect the two groups in lists, take both means as exact fractions and compare the distances."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n B)",
+      "space": "O(B)",
+      "summary": "One matrix product gives the new-map sum of every shuffle; scaled to whole numbers, the distances are compared exactly and counted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of eight riders with their minutes, the real draw and the latest shuffle. Beside it a pile grows: the gap of every shuffle so far, with the part at least as far from 0 as the real gap in another colour.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"draw","kind":"choice","label":{"en":"The real draw","hi-Latn":"Asli draw"},"values":["big gap","small gap","middle gap"],"start":0}],"marks":[{"type":"rects","boxes":[[-5,0,-4.5,1]],"tone":"mute"},{"type":"segments","pairs":[[-7.25,0,-7.25,1.25]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,1.25]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.5],[-0.5,0,0,0.5]],"tone":"mute"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.625]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.625]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.333],[-0.5,0,0,0.333]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.333]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.4167]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.4167]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.2],[-3.5,0,-3,0.2],[-0.5,0,0,0.2],[0.5,0,1,0.2]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.2]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.25]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.25]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.25],[-3.5,0,-3,0.125],[-0.5,0,0,0.25],[0.5,0,1,0.125],[5,0,5.5,0.125]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.125]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.3125]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.3125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-6.5,0,-6,0.071],[-5,0,-4.5,0.143],[-4,0,-3.5,0.071],[-3.5,0,-3,0.071],[-1,0,-0.5,0.071],[-0.5,0,0,0.143],[0.5,0,1,0.071],[3.5,0,4,0.214],[5,0,5.5,0.071]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.071]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.2679]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.2679]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-6.5,0,-6,0.033],[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.033],[-3,0,-2.5,0.033],[-2,0,-1.5,0.067],[-1,0,-0.5,0.033],[-0.5,0,0,0.067],[0,0,0.5,0.1],[0.5,0,1,0.067],[1,0,1.5,0.067],[1.5,0,2,0.067],[2.5,0,3,0.033],[3.5,0,4,0.133],[4.5,0,5,0.033],[5,0,5.5,0.033]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.033],[7,0,7.5,0.067]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.1667]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.1667]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-6.5,0,-6,0.05],[-5.5,0,-5,0.017],[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.017],[-3,0,-2.5,0.05],[-2,0,-1.5,0.083],[-1.5,0,-1,0.017],[-1,0,-0.5,0.05],[-0.5,0,0,0.067],[0,0,0.5,0.05],[0.5,0,1,0.067],[1,0,1.5,0.083],[1.5,0,2,0.1],[2.5,0,3,0.05],[3,0,3.5,0.017],[3.5,0,4,0.067],[4.5,0,5,0.05],[5,0,5.5,0.017]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.017],[7,0,7.5,0.033]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.125]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-6.5,0,-6,0.027],[-6,0,-5.5,0.007],[-5.5,0,-5,0.027],[-5,0,-4.5,0.047],[-4.5,0,-4,0.013],[-4,0,-3.5,0.047],[-3.5,0,-3,0.007],[-3,0,-2.5,0.067],[-2.5,0,-2,0.007],[-2,0,-1.5,0.093],[-1.5,0,-1,0.033],[-1,0,-0.5,0.053],[-0.5,0,0,0.067],[0,0,0.5,0.047],[0.5,0,1,0.08],[1,0,1.5,0.047],[1.5,0,2,0.093],[2.5,0,3,0.06],[3,0,3.5,0.02],[3.5,0,4,0.06],[4,0,4.5,0.013],[4.5,0,5,0.033],[5,0,5.5,0.02],[6,0,6.5,0.007]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.007],[7,0,7.5,0.02]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.1167]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.1167]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-6.5,0,-6,0.025],[-6,0,-5.5,0.02],[-5.5,0,-5,0.02],[-5,0,-4.5,0.04],[-4.5,0,-4,0.02],[-4,0,-3.5,0.055],[-3.5,0,-3,0.008],[-3,0,-2.5,0.052],[-2.5,0,-2,0.01],[-2,0,-1.5,0.078],[-1.5,0,-1,0.04],[-1,0,-0.5,0.055],[-0.5,0,0,0.045],[0,0,0.5,0.06],[0.5,0,1,0.065],[1,0,1.5,0.028],[1.5,0,2,0.075],[2,0,2.5,0.005],[2.5,0,3,0.092],[3,0,3.5,0.022],[3.5,0,4,0.075],[4,0,4.5,0.008],[4.5,0,5,0.025],[5,0,5.5,0.02],[5.5,0,6,0.018],[6,0,6.5,0.018]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.008],[7,0,7.5,0.015]],"tone":"bad"},{"type":"segments","pairs":[[-7.25,0,-7.25,0.1156]],"tone":"main"},{"type":"segments","pairs":[[7.25,0,7.25,0.1156]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,1]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,1.25]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,1.25]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-0.5,0,0,0.5]],"tone":"mute"},{"type":"rects","boxes":[[-5,0,-4.5,0.5]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.625]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.625]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-0.5,0,0,0.333]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.333],[-5,0,-4.5,0.333]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.4167]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.4167]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-0.5,0,0,0.2],[0.5,0,1,0.2]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.2],[-5,0,-4.5,0.2],[-3.5,0,-3,0.2]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.25]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.25]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-0.5,0,0,0.25],[0.5,0,1,0.125]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.125],[-5,0,-4.5,0.25],[-3.5,0,-3,0.125],[5,0,5.5,0.125]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.3125]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.3125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-1,0,-0.5,0.071],[-0.5,0,0,0.143],[0.5,0,1,0.071]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.071],[-6.5,0,-6,0.071],[-5,0,-4.5,0.143],[-4,0,-3.5,0.071],[-3.5,0,-3,0.071],[3.5,0,4,0.214],[5,0,5.5,0.071]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.2679]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.2679]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-1,0,-0.5,0.033],[-0.5,0,0,0.067],[0,0,0.5,0.1],[0.5,0,1,0.067],[1,0,1.5,0.067]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.033],[-6.5,0,-6,0.033],[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.033],[-3,0,-2.5,0.033],[-2,0,-1.5,0.067],[1.5,0,2,0.067],[2.5,0,3,0.033],[3.5,0,4,0.133],[4.5,0,5,0.033],[5,0,5.5,0.033],[7,0,7.5,0.067]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.1667]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.1667]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-1.5,0,-1,0.017],[-1,0,-0.5,0.05],[-0.5,0,0,0.067],[0,0,0.5,0.05],[0.5,0,1,0.067],[1,0,1.5,0.083]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.017],[-6.5,0,-6,0.05],[-5.5,0,-5,0.017],[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.017],[-3,0,-2.5,0.05],[-2,0,-1.5,0.083],[1.5,0,2,0.1],[2.5,0,3,0.05],[3,0,3.5,0.017],[3.5,0,4,0.067],[4.5,0,5,0.05],[5,0,5.5,0.017],[7,0,7.5,0.033]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.125]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-1.5,0,-1,0.033],[-1,0,-0.5,0.053],[-0.5,0,0,0.067],[0,0,0.5,0.047],[0.5,0,1,0.08],[1,0,1.5,0.047]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.007],[-6.5,0,-6,0.027],[-6,0,-5.5,0.007],[-5.5,0,-5,0.027],[-5,0,-4.5,0.047],[-4.5,0,-4,0.013],[-4,0,-3.5,0.047],[-3.5,0,-3,0.007],[-3,0,-2.5,0.067],[-2.5,0,-2,0.007],[-2,0,-1.5,0.093],[1.5,0,2,0.093],[2.5,0,3,0.06],[3,0,3.5,0.02],[3.5,0,4,0.06],[4,0,4.5,0.013],[4.5,0,5,0.033],[5,0,5.5,0.02],[6,0,6.5,0.007],[7,0,7.5,0.02]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.1167]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.1167]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-1.5,0,-1,0.04],[-1,0,-0.5,0.055],[-0.5,0,0,0.045],[0,0,0.5,0.06],[0.5,0,1,0.065],[1,0,1.5,0.028]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.008],[-6.5,0,-6,0.025],[-6,0,-5.5,0.02],[-5.5,0,-5,0.02],[-5,0,-4.5,0.04],[-4.5,0,-4,0.02],[-4,0,-3.5,0.055],[-3.5,0,-3,0.008],[-3,0,-2.5,0.052],[-2.5,0,-2,0.01],[-2,0,-1.5,0.078],[1.5,0,2,0.075],[2,0,2.5,0.005],[2.5,0,3,0.092],[3,0,3.5,0.022],[3.5,0,4,0.075],[4,0,4.5,0.008],[4.5,0,5,0.025],[5,0,5.5,0.02],[5.5,0,6,0.018],[6,0,6.5,0.018],[7,0,7.5,0.015]],"tone":"bad"},{"type":"segments","pairs":[[-1.75,0,-1.75,0.1156]],"tone":"main"},{"type":"segments","pairs":[[1.75,0,1.75,0.1156]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-5.75,0,-5.75,1.25]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,1.25]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-5.75,0,-5.75,0.625]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.625]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-5.75,0,-5.75,0.4167]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.4167]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-5.75,0,-5.75,0.25]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.25]],"tone":"main","dashed":true},{"type":"segments","pairs":[[-5.75,0,-5.75,0.3125]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.3125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.143],[-4,0,-3.5,0.071],[-3.5,0,-3,0.071],[-1,0,-0.5,0.071],[-0.5,0,0,0.143],[0.5,0,1,0.071],[3.5,0,4,0.214],[5,0,5.5,0.071]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.071],[-6.5,0,-6,0.071]],"tone":"bad"},{"type":"segments","pairs":[[-5.75,0,-5.75,0.2679]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.2679]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.033],[-3,0,-2.5,0.033],[-2,0,-1.5,0.067],[-1,0,-0.5,0.033],[-0.5,0,0,0.067],[0,0,0.5,0.1],[0.5,0,1,0.067],[1,0,1.5,0.067],[1.5,0,2,0.067],[2.5,0,3,0.033],[3.5,0,4,0.133],[4.5,0,5,0.033],[5,0,5.5,0.033]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.033],[-6.5,0,-6,0.033],[7,0,7.5,0.067]],"tone":"bad"},{"type":"segments","pairs":[[-5.75,0,-5.75,0.1667]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.1667]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5.5,0,-5,0.017],[-5,0,-4.5,0.067],[-4,0,-3.5,0.033],[-3.5,0,-3,0.017],[-3,0,-2.5,0.05],[-2,0,-1.5,0.083],[-1.5,0,-1,0.017],[-1,0,-0.5,0.05],[-0.5,0,0,0.067],[0,0,0.5,0.05],[0.5,0,1,0.067],[1,0,1.5,0.083],[1.5,0,2,0.1],[2.5,0,3,0.05],[3,0,3.5,0.017],[3.5,0,4,0.067],[4.5,0,5,0.05],[5,0,5.5,0.017]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.017],[-6.5,0,-6,0.05],[7,0,7.5,0.033]],"tone":"bad"},{"type":"segments","pairs":[[-5.75,0,-5.75,0.125]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.125]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5.5,0,-5,0.027],[-5,0,-4.5,0.047],[-4.5,0,-4,0.013],[-4,0,-3.5,0.047],[-3.5,0,-3,0.007],[-3,0,-2.5,0.067],[-2.5,0,-2,0.007],[-2,0,-1.5,0.093],[-1.5,0,-1,0.033],[-1,0,-0.5,0.053],[-0.5,0,0,0.067],[0,0,0.5,0.047],[0.5,0,1,0.08],[1,0,1.5,0.047],[1.5,0,2,0.093],[2.5,0,3,0.06],[3,0,3.5,0.02],[3.5,0,4,0.06],[4,0,4.5,0.013],[4.5,0,5,0.033],[5,0,5.5,0.02]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.007],[-6.5,0,-6,0.027],[-6,0,-5.5,0.007],[6,0,6.5,0.007],[7,0,7.5,0.02]],"tone":"bad"},{"type":"segments","pairs":[[-5.75,0,-5.75,0.1167]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.1167]],"tone":"main","dashed":true},{"type":"rects","boxes":[[-5.5,0,-5,0.02],[-5,0,-4.5,0.04],[-4.5,0,-4,0.02],[-4,0,-3.5,0.055],[-3.5,0,-3,0.008],[-3,0,-2.5,0.052],[-2.5,0,-2,0.01],[-2,0,-1.5,0.078],[-1.5,0,-1,0.04],[-1,0,-0.5,0.055],[-0.5,0,0,0.045],[0,0,0.5,0.06],[0.5,0,1,0.065],[1,0,1.5,0.028],[1.5,0,2,0.075],[2,0,2.5,0.005],[2.5,0,3,0.092],[3,0,3.5,0.022],[3.5,0,4,0.075],[4,0,4.5,0.008],[4.5,0,5,0.025],[5,0,5.5,0.02]],"tone":"mute"},{"type":"rects","boxes":[[-7.5,0,-7,0.008],[-6.5,0,-6,0.025],[-6,0,-5.5,0.02],[5.5,0,6,0.018],[6,0,6.5,0.018],[7,0,7.5,0.015]],"tone":"bad"},{"type":"segments","pairs":[[-5.75,0,-5.75,0.1156]],"tone":"main"},{"type":"segments","pairs":[[5.75,0,5.75,0.1156]],"tone":"main","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Shuffle 1 has gap -4.75. Shuffles so far: 1; at least 7.25 away from 0: 0.","hi-Latn":"Shuffle 1 ka gap -4.75 hai. Ab tak ke shuffles: 1; 0 se kam se kam 7.25 door: 0."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","new","old","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","second","mute","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 1"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,1.25],"marks":[0,1,2],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"0 of 1","tone":"bad"},{"label":"p","value":"0.500"}]},{"caption":{"en":"Shuffle 2 has gap -0.25. Shuffles so far: 2; at least 7.25 away from 0: 0.","hi-Latn":"Shuffle 2 ka gap -0.25 hai. Ab tak ke shuffles: 2; 0 se kam se kam 7.25 door: 0."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["old","old","new","old","new","new","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["mute","mute","second","mute","second","second","second","mute"]],"rowNames":["minutes","real draw","shuffle 2"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.625],"marks":[3,4,5],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"0 of 2","tone":"bad"},{"label":"p","value":"0.333"}]},{"caption":{"en":"Shuffle 3 has gap -7.25. Shuffles so far: 3; at least 7.25 away from 0: 1.","hi-Latn":"Shuffle 3 ka gap -7.25 hai. Ab tak ke shuffles: 3; 0 se kam se kam 7.25 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","new","old","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","second","mute","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 3"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.4167],"marks":[6,7,8,9],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"1 of 3","tone":"bad"},{"label":"p","value":"0.500"}]},{"caption":{"en":"Shuffle 5 has gap -3.25. Shuffles so far: 5; at least 7.25 away from 0: 1.","hi-Latn":"Shuffle 5 ka gap -3.25 hai. Ab tak ke shuffles: 5; 0 se kam se kam 7.25 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","old","new","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","mute","second","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 5"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.25],"marks":[10,11,12,13],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"1 of 5","tone":"bad"},{"label":"p","value":"0.333"}]},{"caption":{"en":"Shuffle 8 has gap 5.25. Shuffles so far: 8; at least 7.25 away from 0: 1.","hi-Latn":"Shuffle 8 ka gap 5.25 hai. Ab tak ke shuffles: 8; 0 se kam se kam 7.25 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["old","old","new","new","new","old","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["mute","mute","second","second","second","mute","second","mute"]],"rowNames":["minutes","real draw","shuffle 8"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.3125],"marks":[14,15,16,17],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"1 of 8","tone":"bad"},{"label":"p","value":"0.222"}]},{"caption":{"en":"Shuffle 14 has gap -6.25. Shuffles so far: 14; at least 7.25 away from 0: 1.","hi-Latn":"Shuffle 14 ka gap -6.25 hai. Ab tak ke shuffles: 14; 0 se kam se kam 7.25 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","old","old","new","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","mute","mute","second","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 14"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.2679],"marks":[18,19,20,21],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"1 of 14","tone":"bad"},{"label":"p","value":"0.133"}]},{"caption":{"en":"Shuffle 30 has gap 1.75. Shuffles so far: 30; at least 7.25 away from 0: 3.","hi-Latn":"Shuffle 30 ka gap 1.75 hai. Ab tak ke shuffles: 30; 0 se kam se kam 7.25 door: 3."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["old","old","new","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["mute","mute","second","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 30"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1667],"marks":[22,23,24,25],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"3 of 30","tone":"bad"},{"label":"p","value":"0.129"}]},{"caption":{"en":"Shuffle 60 has gap -0.75. Shuffles so far: 60; at least 7.25 away from 0: 3.","hi-Latn":"Shuffle 60 ka gap -0.75 hai. Ab tak ke shuffles: 60; 0 se kam se kam 7.25 door: 3."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","old","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","mute","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 60"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.125],"marks":[26,27,28,29],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"3 of 60","tone":"bad"},{"label":"p","value":"0.066"}]},{"caption":{"en":"Shuffle 150 has gap 4.25. Shuffles so far: 150; at least 7.25 away from 0: 4.","hi-Latn":"Shuffle 150 ka gap 4.25 hai. Ab tak ke shuffles: 150; 0 se kam se kam 7.25 door: 4."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["old","new","new","new","new","old","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["mute","second","second","second","second","mute","mute","mute"]],"rowNames":["minutes","real draw","shuffle 150"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1167],"marks":[30,31,32,33],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"4 of 150","tone":"bad"},{"label":"p","value":"0.033"}]},{"caption":{"en":"Shuffle 400 has gap -1.75. Shuffles so far: 400; at least 7.25 away from 0: 9.","hi-Latn":"Shuffle 400 ka gap -1.75 hai. Ab tak ke shuffles: 400; 0 se kam se kam 7.25 door: 9."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","old","new","old","new"],["new","old","old","new","new","new","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","mute","main","mute","main"],["second","mute","mute","second","second","second","mute","mute"]],"rowNames":["minutes","real draw","shuffle 400"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1156],"marks":[34,35,36,37],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-7.25","tone":"main"},{"label":"As extreme","value":"9 of 400","tone":"bad"},{"label":"p","value":"0.025"}]}]},{"frames":[{"caption":{"en":"Shuffle 1 has gap -4.75. Shuffles so far: 1; at least 1.75 away from 0: 1.","hi-Latn":"Shuffle 1 ka gap -4.75 hai. Ab tak ke shuffles: 1; 0 se kam se kam 1.75 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","new","old","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","second","mute","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 1"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,1.25],"marks":[38,39,40],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"1 of 1","tone":"bad"},{"label":"p","value":"1.000"}]},{"caption":{"en":"Shuffle 2 has gap -0.25. Shuffles so far: 2; at least 1.75 away from 0: 1.","hi-Latn":"Shuffle 2 ka gap -0.25 hai. Ab tak ke shuffles: 2; 0 se kam se kam 1.75 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["old","old","new","old","new","new","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["mute","mute","second","mute","second","second","second","mute"]],"rowNames":["minutes","real draw","shuffle 2"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.625],"marks":[41,42,43,44],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"1 of 2","tone":"bad"},{"label":"p","value":"0.667"}]},{"caption":{"en":"Shuffle 3 has gap -7.25. Shuffles so far: 3; at least 1.75 away from 0: 2.","hi-Latn":"Shuffle 3 ka gap -7.25 hai. Ab tak ke shuffles: 3; 0 se kam se kam 1.75 door: 2."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","new","old","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","second","mute","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 3"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.4167],"marks":[45,46,47,48],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"2 of 3","tone":"bad"},{"label":"p","value":"0.750"}]},{"caption":{"en":"Shuffle 5 has gap -3.25. Shuffles so far: 5; at least 1.75 away from 0: 3.","hi-Latn":"Shuffle 5 ka gap -3.25 hai. Ab tak ke shuffles: 5; 0 se kam se kam 1.75 door: 3."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","old","new","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","mute","second","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 5"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.25],"marks":[49,50,51,52],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"3 of 5","tone":"bad"},{"label":"p","value":"0.667"}]},{"caption":{"en":"Shuffle 8 has gap 5.25. Shuffles so far: 8; at least 1.75 away from 0: 5.","hi-Latn":"Shuffle 8 ka gap 5.25 hai. Ab tak ke shuffles: 8; 0 se kam se kam 1.75 door: 5."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["old","old","new","new","new","old","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["mute","mute","second","second","second","mute","second","mute"]],"rowNames":["minutes","real draw","shuffle 8"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.3125],"marks":[53,54,55,56],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"5 of 8","tone":"bad"},{"label":"p","value":"0.667"}]},{"caption":{"en":"Shuffle 14 has gap -6.25. Shuffles so far: 14; at least 1.75 away from 0: 10.","hi-Latn":"Shuffle 14 ka gap -6.25 hai. Ab tak ke shuffles: 14; 0 se kam se kam 1.75 door: 10."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","old","old","new","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","mute","mute","second","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 14"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.2679],"marks":[57,58,59,60],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"10 of 14","tone":"bad"},{"label":"p","value":"0.733"}]},{"caption":{"en":"Shuffle 30 has gap 1.75. Shuffles so far: 30; at least 1.75 away from 0: 20.","hi-Latn":"Shuffle 30 ka gap 1.75 hai. Ab tak ke shuffles: 30; 0 se kam se kam 1.75 door: 20."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["old","old","new","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["mute","mute","second","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 30"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1667],"marks":[61,62,63,64],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"20 of 30","tone":"bad"},{"label":"p","value":"0.677"}]},{"caption":{"en":"Shuffle 60 has gap -0.75. Shuffles so far: 60; at least 1.75 away from 0: 40.","hi-Latn":"Shuffle 60 ka gap -0.75 hai. Ab tak ke shuffles: 60; 0 se kam se kam 1.75 door: 40."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","old","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","mute","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 60"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.125],"marks":[65,66,67,68],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"40 of 60","tone":"bad"},{"label":"p","value":"0.672"}]},{"caption":{"en":"Shuffle 150 has gap 4.25. Shuffles so far: 150; at least 1.75 away from 0: 101.","hi-Latn":"Shuffle 150 ka gap 4.25 hai. Ab tak ke shuffles: 150; 0 se kam se kam 1.75 door: 101."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["old","new","new","new","new","old","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["mute","second","second","second","second","mute","mute","mute"]],"rowNames":["minutes","real draw","shuffle 150"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1167],"marks":[69,70,71,72],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"101 of 150","tone":"bad"},{"label":"p","value":"0.675"}]},{"caption":{"en":"Shuffle 400 has gap -1.75. Shuffles so far: 400; at least 1.75 away from 0: 283.","hi-Latn":"Shuffle 400 ka gap -1.75 hai. Ab tak ke shuffles: 400; 0 se kam se kam 1.75 door: 283."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","new","old","old","old","new","new","old"],["new","old","old","new","new","new","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","main","mute","mute","mute","main","main","mute"],["second","mute","mute","second","second","second","mute","mute"]],"rowNames":["minutes","real draw","shuffle 400"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1156],"marks":[73,74,75,76],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-1.75","tone":"main"},{"label":"As extreme","value":"283 of 400","tone":"bad"},{"label":"p","value":"0.708"}]}]},{"frames":[{"caption":{"en":"Shuffle 1 has gap -4.75. Shuffles so far: 1; at least 5.75 away from 0: 0.","hi-Latn":"Shuffle 1 ka gap -4.75 hai. Ab tak ke shuffles: 1; 0 se kam se kam 5.75 door: 0."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","new","old","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","second","mute","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 1"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,1.25],"marks":[0,77,78],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"0 of 1","tone":"bad"},{"label":"p","value":"0.500"}]},{"caption":{"en":"Shuffle 2 has gap -0.25. Shuffles so far: 2; at least 5.75 away from 0: 0.","hi-Latn":"Shuffle 2 ka gap -0.25 hai. Ab tak ke shuffles: 2; 0 se kam se kam 5.75 door: 0."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["old","old","new","old","new","new","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["mute","mute","second","mute","second","second","second","mute"]],"rowNames":["minutes","real draw","shuffle 2"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.625],"marks":[3,79,80],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"0 of 2","tone":"bad"},{"label":"p","value":"0.333"}]},{"caption":{"en":"Shuffle 3 has gap -7.25. Shuffles so far: 3; at least 5.75 away from 0: 1.","hi-Latn":"Shuffle 3 ka gap -7.25 hai. Ab tak ke shuffles: 3; 0 se kam se kam 5.75 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","new","old","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","second","mute","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 3"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.4167],"marks":[6,7,81,82],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"1 of 3","tone":"bad"},{"label":"p","value":"0.500"}]},{"caption":{"en":"Shuffle 5 has gap -3.25. Shuffles so far: 5; at least 5.75 away from 0: 1.","hi-Latn":"Shuffle 5 ka gap -3.25 hai. Ab tak ke shuffles: 5; 0 se kam se kam 5.75 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","old","new","old","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","mute","second","mute","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 5"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.25],"marks":[10,11,83,84],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"1 of 5","tone":"bad"},{"label":"p","value":"0.333"}]},{"caption":{"en":"Shuffle 8 has gap 5.25. Shuffles so far: 8; at least 5.75 away from 0: 1.","hi-Latn":"Shuffle 8 ka gap 5.25 hai. Ab tak ke shuffles: 8; 0 se kam se kam 5.75 door: 1."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["old","old","new","new","new","old","new","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["mute","mute","second","second","second","mute","second","mute"]],"rowNames":["minutes","real draw","shuffle 8"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.3125],"marks":[14,15,85,86],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"1 of 8","tone":"bad"},{"label":"p","value":"0.222"}]},{"caption":{"en":"Shuffle 14 has gap -6.25. Shuffles so far: 14; at least 5.75 away from 0: 2.","hi-Latn":"Shuffle 14 ka gap -6.25 hai. Ab tak ke shuffles: 14; 0 se kam se kam 5.75 door: 2."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","old","old","new","new","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","mute","mute","second","second","mute","second"]],"rowNames":["minutes","real draw","shuffle 14"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.2679],"marks":[87,88,89,90],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"2 of 14","tone":"bad"},{"label":"p","value":"0.200"}]},{"caption":{"en":"Shuffle 30 has gap 1.75. Shuffles so far: 30; at least 5.75 away from 0: 4.","hi-Latn":"Shuffle 30 ka gap 1.75 hai. Ab tak ke shuffles: 30; 0 se kam se kam 5.75 door: 4."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["old","old","new","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["mute","mute","second","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 30"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1667],"marks":[91,92,93,94],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"4 of 30","tone":"bad"},{"label":"p","value":"0.161"}]},{"caption":{"en":"Shuffle 60 has gap -0.75. Shuffles so far: 60; at least 5.75 away from 0: 6.","hi-Latn":"Shuffle 60 ka gap -0.75 hai. Ab tak ke shuffles: 60; 0 se kam se kam 5.75 door: 6."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","old","new","new","old","old","new"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","mute","second","second","mute","mute","second"]],"rowNames":["minutes","real draw","shuffle 60"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.125],"marks":[95,96,97,98],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"6 of 60","tone":"bad"},{"label":"p","value":"0.115"}]},{"caption":{"en":"Shuffle 150 has gap 4.25. Shuffles so far: 150; at least 5.75 away from 0: 10.","hi-Latn":"Shuffle 150 ka gap 4.25 hai. Ab tak ke shuffles: 150; 0 se kam se kam 5.75 door: 10."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["old","new","new","new","new","old","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["mute","second","second","second","second","mute","mute","mute"]],"rowNames":["minutes","real draw","shuffle 150"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1167],"marks":[99,100,101,102],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"10 of 150","tone":"bad"},{"label":"p","value":"0.073"}]},{"caption":{"en":"Shuffle 400 has gap -1.75. Shuffles so far: 400; at least 5.75 away from 0: 41.","hi-Latn":"Shuffle 400 ka gap -1.75 hai. Ab tak ke shuffles: 400; 0 se kam se kam 5.75 door: 41."},"panels":[{"type":"cells","rows":[[22,31,27,35,29,24,33,26],["new","old","new","old","new","new","old","old"],["new","old","old","new","new","new","old","old"]],"tones":[[null,null,null,null,null,null,null,null],["main","mute","main","mute","main","main","mute","mute"],["second","mute","mute","second","second","second","mute","mute"]],"rowNames":["minutes","real draw","shuffle 400"],"title":{"en":"Same minutes, maps handed out again","hi-Latn":"Minutes wahi, maps dobara baante"}},{"type":"plot","x":[-9,9],"y":[0,0.1156],"marks":[103,104,105,106],"xLabel":"gap of a shuffle (minutes)","yLabel":"share","title":{"en":"Gaps that luck alone makes","hi-Latn":"Akeli kismat ke banaye gaps"}}],"readouts":[{"label":"Real gap","value":"-5.75","tone":"main"},{"label":"As extreme","value":"41 of 400","tone":"bad"},{"label":"p","value":"0.105"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get a p-value for a gap between two groups without any formula for its spread?",
+    "back": "Hand out the group labels again at random, many times, and count the gaps at least as far from 0 as the real one. p = (1 + count) / (1 + shuffles)."
+  },
+  "related": [
+    "ml-delivery-minutes-off-claim",
+    "ml-two-kitchens-unequal-spread"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye map ka kamaal ya lucky draw?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `B` wali line se shuru hota hai. Phir ek line mein `n` minutes, ek line mein `new_map` ke `n` digits bina space ke, aur `B` lines mein ek ek shuffle, usi tarah likha hua.",
+      "output_format": "Har case ke liye ek line: asli gap aur $p$, dono 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ B ≤ 4000`\n- `the sum of n · B over all cases ≤ 600000`\n- `0 ≤ minutes ≤ 1000, whole numbers`\n- `every draw has at least one 1 and at least one 0`",
+      "statement_rules": {
+        "output_when_empty": "Dono groups mein hamesha kam se kam ek rider hota hai, aur kam se kam ek shuffle.",
+        "ties": "Jis shuffle ka gap 0 se theek utna hi door hai jitna asli gap, wo extreme gina jaata hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Minutes kabhi nahi badalte, isliye unka total bhi nahi badalta. Kisi shuffle ka gap jaanne ke liye usse kaunsa ek number chahiye?",
+        "Naye map wale group ke minutes ka sum kaafi hai. Zeros aur ones ki matrix ko minutes ke vector se multiply karo, saare shuffles ke sums ek saath mil jaate hain.",
+        "Gap ko dono groups ke size se multiply karo: group sum $S$, total $T$ aur $k$ naye maps ke saath wo $nS - kT$ ban jaata hai, ek poora number. Poore numbers barabar doori ko exact dikhate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuffle ke liye dono groups ki list banao, dono mean exact fractions mein lo aur doori compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product se har shuffle ka naye map wala sum milta hai; poore numbers mein badal kar doori exact compare aur count hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naya map: mean 25, purana map: mean 33, isliye gap -8 hai. Shuffles ke gaps -12, 12 aur -2 hain. Do gaps 0 se kam se kam 8 door hain, isliye p = 3 / 4."
+            },
+            {
+              "explanation": "Case 1 mein gaps 4.5, 0, -4.5 aur 4.5 hain: teen theek asli gap jitne door hain, isliye p = 4 / 5. Case 2 mein har gap 0 hai, aur asli bhi: sab gine jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath riders ki table: unke minutes, asli draw aur sabse naya shuffle. Saath mein ek dher badhta hai: ab tak ke har shuffle ka gap, aur jo hissa 0 se kam se kam asli gap jitna door hai wo doosre rang mein."
+        }
+      ],
+      "revision_card": {
+        "front": "Do groups ke gap ka p-value uske spread ke formula ke bina kaise nikle?",
+        "back": "Group ke labels baar baar random baanto aur wo gaps gino jo 0 se kam se kam asli gap jitne door hain. p = (1 + count) / (1 + shuffles)."
+      }
+    }
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-nudge-for-the-neuron",
+  "version": 1,
+  "title": "One nudge for the neuron",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "derivatives"
+    ],
+    "patterns": [
+      "chain-rule",
+      "batch-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is one gradient-descent step of a sigmoid neuron with squared error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `d`, `lr` and `b`; a line with the `d` weights; then `n` lines, each with the `d` numbers of a row and its `y` at the end.",
+  "output_format": "For every case one line: the loss before the step, the new bias, then the `d` new weights, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `-1000 ≤ x, w, b ≤ 1000, at most 3 decimals`\n- `0.001 ≤ lr ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of n times d over all cases is at most 60000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-bend.py"
+      },
+      "expect": "WA",
+      "why": "Skips the sigmoid's own slope p(1 - p), so the chain from the score to the loss has a missing link."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-and-not-mean.py"
+      },
+      "expect": "WA",
+      "why": "Adds the slopes of the rows without dividing by n, so the step grows with the size of the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-after-weights.py"
+      },
+      "expect": "WA",
+      "why": "Moves the weights first and then takes the slope of the bias at the new weights instead of the old ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 4.000 0.000\n0.000 0.000\n2.000 0.000 1\n0.000 4.000 0\n",
+          "expected": "0.250000 0.000000 1.000000 -2.000000\n",
+          "explanation": "Both p are 0.5, so the loss is 0.25. The two rows pull the bias in opposite ways by the same amount, and each row moves only the weight of its own column."
+        },
+        {
+          "input": "2\n1 1 1.000 0.000\n0.000\n2.000 1\n1 1 100.000 0.000\n1.000\n1000.000 0\n",
+          "expected": "0.250000 0.250000 0.500000\n1.000000 0.000000 1.000000\n",
+          "explanation": "In case 1 the row's number is 2 times -0.5 times 0.25, that is -0.25; the weight gets it times 2. In case 2 the neuron is completely wrong but so sure that its curve is flat, and nothing moves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1.000 0.500\n2.000\n0.000 0\n",
+          "note": "a row of zeros moves only the bias"
+        },
+        {
+          "input": "1\n1 3 0.500 -0.200\n0.100 0.200 -0.300\n1.000 -2.000 0.500 1\n",
+          "note": "one row and three columns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 100.000 1000.000\n1000.000 1000.000\n1000.000 1000.000 0\n-1000.000 -1000.000 0\n2 2 100.000 -1000.000\n-1000.000 -1000.000\n1000.000 1000.000 1\n-1000.000 -1000.000 1\n",
+          "note": "the largest numbers on both sides"
+        },
+        {
+          "input": "2\n2 1 0.001 0.000\n1.000\n500.000 0\n-0.500 1\n2 1 100.000 0.000\n1.000\n500.000 0\n-0.500 1\n",
+          "note": "the smallest and the largest learning rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2.000 0.100\n0.500 -0.500 0.250\n1.000 2.000 3.000 1\n0.000 1.000 -1.000 0\n2.000 0.000 1.000 0\n",
+          "note": "as many rows as columns"
+        },
+        {
+          "input": "2\n4 2 3.000 0.000\n0.300 0.300\n1.000 2.000 0\n1.000 2.000 0\n1.000 2.000 0\n1.000 2.000 0\n1 2 3.000 0.000\n0.300 0.300\n1.000 2.000 0\n",
+          "note": "four equal rows act like one"
+        },
+        {
+          "input": "1\n2 1 10.000 0.000\n0.800\n1.500 1\n1.500 0\n",
+          "note": "equal rows with opposite decisions"
+        },
+        {
+          "input": "1\n3 2 4.000 0.000\n0.000 0.500\n1.000 0.200 1\n1.000 -1.300 1\n1.000 0.700 0\n",
+          "note": "a constant column beside the bias"
+        },
+        {
+          "input": "2\n2 1 50.000 0.000\n1.000\n12.000 0\n-14.000 1\n1 1 100.000 0.000\n1.000\n-18.000 1\n",
+          "note": "scores where the curve is nearly flat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          1,
+          5,
+          "one"
+        ],
+        [
+          14,
+          20,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          15,
+          12,
+          6,
+          "wild"
+        ],
+        [
+          16,
+          20,
+          10,
+          4,
+          "stuck"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          50,
+          "full"
+        ],
+        [
+          22,
+          3,
+          20000,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          6000,
+          10,
+          "wild"
+        ],
+        [
+          32,
+          60,
+          50,
+          20,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a single row first. A small change of one weight changes $z$, that changes $p$, and that changes the squared error. Find how strongly each link passes the change on.",
+    "The three links are $x_j$, then $p \\cdot (1 - p)$, then $2 \\cdot (p - y)$. Multiply them. For the bias the first link is 1.",
+    "Give each row one number, $2 \\cdot (p - y) \\cdot p \\cdot (1 - p)$ divided by `n`. The slope of `b` is the sum of these numbers, and the slopes of `w` are the rows of `X` added up with these numbers as weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(d)",
+      "summary": "Go through the rows one by one and add each row's share to the slope of every weight and of the bias."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d)",
+      "space": "O(n + d)",
+      "summary": "Compute one number per row by the chain rule; its sum is the slope of the bias and its product with the table gives all slopes of the weights at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight performances with one feature and the S-shaped curve of the neuron. Each step nudges the weight and the bias, the curve moves towards the points, and a second plot draws the loss after every step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lr","kind":"choice","label":{"en":"Learning rate","hi-Latn":"Learning rate"},"values":["0.3","1","4"],"start":1}],"marks":[{"type":"line","points":[[-3.6,0.9507],[-3.3,0.9416],[-3,0.9309],[-2.7,0.9183],[-2.4,0.9038],[-2.1,0.887],[-1.8,0.8676],[-1.5,0.8455],[-1.2,0.8205],[-0.9,0.7925],[-0.6,0.7613],[-0.3,0.7271],[0,0.69],[0.3,0.6502],[0.6,0.6083],[0.9,0.5646],[1.2,0.52],[1.5,0.475],[1.8,0.4305],[2.1,0.387],[2.4,0.3452],[2.7,0.3058],[3,0.2689],[3.3,0.2351],[3.6,0.2042]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.9346],[-2.2,0,-2.2,0.8928],[-1.4,0,-1.4,0.8375],[-0.3,1,-0.3,0.7271],[0.4,0,0.4,0.6365],[1.2,1,1.2,0.52],[2.3,1,2.3,0.3589],[3.2,1,3.2,0.246]],"tone":"bad","dashed":true},{"type":"dots","points":[[-3.1,0],[-2.2,0],[-1.4,0],[-0.3,1],[0.4,0],[1.2,1],[2.3,1],[3.2,1]],"tone":"second","big":true},{"type":"dots","points":[[0,0.5077]],"tone":"bad"},{"type":"dots","points":[[0,0.5077]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.9303],[-3.3,0.92],[-3,0.9084],[-2.7,0.8952],[-2.4,0.8804],[-2.1,0.8638],[-1.8,0.8453],[-1.5,0.8248],[-1.2,0.8022],[-0.9,0.7775],[-0.6,0.7507],[-0.3,0.7218],[0,0.6909],[0.3,0.6582],[0.6,0.624],[0.9,0.5884],[1.2,0.5519],[1.5,0.5149],[1.8,0.4777],[2.1,0.4407],[2.4,0.4044],[2.7,0.3691],[3,0.3351],[3.3,0.3028],[3.6,0.2723]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.9124],[-2.2,0,-2.2,0.8695],[-1.4,0,-1.4,0.8175],[-0.3,1,-0.3,0.7218],[0.4,0,0.4,0.647],[1.2,1,1.2,0.5519],[2.3,1,2.3,0.4164],[3.2,1,3.2,0.3134]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707]],"tone":"bad"},{"type":"dots","points":[[1,0.4707]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.8999],[-3.3,0.889],[-3,0.877],[-2.7,0.8639],[-2.4,0.8497],[-2.1,0.8343],[-1.8,0.8177],[-1.5,0.7998],[-1.2,0.7806],[-0.9,0.7601],[-0.6,0.7383],[-0.3,0.7153],[0,0.6911],[0.3,0.6659],[0.6,0.6396],[0.9,0.6125],[1.2,0.5847],[1.5,0.5563],[1.8,0.5275],[2.1,0.4986],[2.4,0.4696],[2.7,0.4409],[3,0.4126],[3.3,0.3848],[3.6,0.3578]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.8811],[-2.2,0,-2.2,0.8396],[-1.4,0,-1.4,0.7935],[-0.3,1,-0.3,0.7153],[0.4,0,0.4,0.6572],[1.2,1,1.2,0.5847],[2.3,1,2.3,0.4793],[3.2,1,3.2,0.394]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294]],"tone":"bad"},{"type":"dots","points":[[2,0.4294]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.8558],[-3.3,0.8454],[-3,0.8345],[-2.7,0.8229],[-2.4,0.8107],[-2.1,0.7979],[-1.8,0.7844],[-1.5,0.7702],[-1.2,0.7555],[-0.9,0.7401],[-0.6,0.7241],[-0.3,0.7075],[0,0.6903],[0.3,0.6726],[0.6,0.6544],[0.9,0.6357],[1.2,0.6166],[1.5,0.5972],[1.8,0.5774],[2.1,0.5574],[2.4,0.5371],[2.7,0.5168],[3,0.4964],[3.3,0.476],[3.6,0.4557]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.8382],[-2.2,0,-2.2,0.8022],[-1.4,0,-1.4,0.7654],[-0.3,1,-0.3,0.7075],[0.4,0,0.4,0.6666],[1.2,1,1.2,0.6166],[2.3,1,2.3,0.5439],[3.2,1,3.2,0.4828]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855]],"tone":"bad"},{"type":"dots","points":[[3,0.3855]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.7954],[-3.3,0.7876],[-3,0.7796],[-2.7,0.7714],[-2.4,0.763],[-2.1,0.7544],[-1.8,0.7455],[-1.5,0.7365],[-1.2,0.7272],[-0.9,0.7177],[-0.6,0.7081],[-0.3,0.6982],[0,0.6882],[0.3,0.678],[0.6,0.6676],[0.9,0.657],[1.2,0.6463],[1.5,0.6355],[1.8,0.6245],[2.1,0.6133],[2.4,0.6021],[2.7,0.5907],[3,0.5793],[3.3,0.5677],[3.6,0.5561]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.7823],[-2.2,0,-2.2,0.7573],[-1.4,0,-1.4,0.7334],[-0.3,1,-0.3,0.6982],[0.4,0,0.4,0.6745],[1.2,1,1.2,0.6463],[2.3,1,2.3,0.6059],[3.2,1,3.2,0.5716]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417]],"tone":"bad"},{"type":"dots","points":[[4,0.3417]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.7189],[-3.3,0.7161],[-3,0.7133],[-2.7,0.7105],[-2.4,0.7077],[-2.1,0.7049],[-1.8,0.702],[-1.5,0.6992],[-1.2,0.6963],[-0.9,0.6934],[-0.6,0.6905],[-0.3,0.6876],[0,0.6846],[0.3,0.6817],[0.6,0.6787],[0.9,0.6757],[1.2,0.6727],[1.5,0.6697],[1.8,0.6667],[2.1,0.6637],[2.4,0.6606],[2.7,0.6575],[3,0.6545],[3.3,0.6514],[3.6,0.6483]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.7143],[-2.2,0,-2.2,0.7058],[-1.4,0,-1.4,0.6982],[-0.3,1,-0.3,0.6876],[0.4,0,0.4,0.6807],[1.2,1,1.2,0.6727],[2.3,1,2.3,0.6616],[3.2,1,3.2,0.6524]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417],[5,0.2999]],"tone":"bad"},{"type":"dots","points":[[5,0.2999]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.6307],[-3.3,0.6349],[-3,0.6391],[-2.7,0.6433],[-2.4,0.6474],[-2.1,0.6516],[-1.8,0.6557],[-1.5,0.6598],[-1.2,0.6638],[-0.9,0.6679],[-0.6,0.6719],[-0.3,0.6759],[0,0.6799],[0.3,0.6838],[0.6,0.6877],[0.9,0.6916],[1.2,0.6955],[1.5,0.6993],[1.8,0.7031],[2.1,0.7069],[2.4,0.7106],[2.7,0.7144],[3,0.7181],[3.3,0.7217],[3.6,0.7254]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.6377],[-2.2,0,-2.2,0.6502],[-1.4,0,-1.4,0.6611],[-0.3,1,-0.3,0.6759],[0.4,0,0.4,0.6851],[1.2,1,1.2,0.6955],[2.3,1,2.3,0.7094],[3.2,1,3.2,0.7205]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417],[5,0.2999],[6,0.262]],"tone":"bad"},{"type":"dots","points":[[6,0.262]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.5393],[-3.3,0.5511],[-3,0.5628],[-2.7,0.5745],[-2.4,0.586],[-2.1,0.5975],[-1.8,0.6089],[-1.5,0.6201],[-1.2,0.6313],[-0.9,0.6422],[-0.6,0.6531],[-0.3,0.6638],[0,0.6743],[0.3,0.6846],[0.6,0.6948],[0.9,0.7048],[1.2,0.7146],[1.5,0.7242],[1.8,0.7336],[2.1,0.7427],[2.4,0.7517],[2.7,0.7605],[3,0.769],[3.3,0.7774],[3.6,0.7855]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.5589],[-2.2,0,-2.2,0.5937],[-1.4,0,-1.4,0.6239],[-0.3,1,-0.3,0.6638],[0.4,0,0.4,0.6881],[1.2,1,1.2,0.7146],[2.3,1,2.3,0.7488],[3.2,1,3.2,0.7746]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417],[5,0.2999],[6,0.262],[7,0.2295]],"tone":"bad"},{"type":"dots","points":[[7,0.2295]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.4539],[-3.3,0.4722],[-3,0.4907],[-2.7,0.5091],[-2.4,0.5275],[-2.1,0.5459],[-1.8,0.5641],[-1.5,0.5822],[-1.2,0.6001],[-0.9,0.6176],[-0.6,0.6349],[-0.3,0.6519],[0,0.6684],[0.3,0.6846],[0.6,0.7003],[0.9,0.7156],[1.2,0.7304],[1.5,0.7446],[1.8,0.7584],[2.1,0.7717],[2.4,0.7845],[2.7,0.7967],[3,0.8084],[3.3,0.8196],[3.6,0.8302]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.4845],[-2.2,0,-2.2,0.5398],[-1.4,0,-1.4,0.5882],[-0.3,1,-0.3,0.6519],[0.4,0,0.4,0.6899],[1.2,1,1.2,0.7304],[2.3,1,2.3,0.7803],[3.2,1,3.2,0.8159]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417],[5,0.2999],[6,0.262],[7,0.2295],[8,0.203]],"tone":"bad"},{"type":"dots","points":[[8,0.203]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.3803],[-3.3,0.4034],[-3,0.427],[-2.7,0.4508],[-2.4,0.4749],[-2.1,0.4991],[-1.8,0.5233],[-1.5,0.5474],[-1.2,0.5713],[-0.9,0.5949],[-0.6,0.618],[-0.3,0.6406],[0,0.6626],[0.3,0.6839],[0.6,0.7045],[0.9,0.7243],[1.2,0.7432],[1.5,0.7613],[1.8,0.7784],[2.1,0.7947],[2.4,0.8101],[2.7,0.8245],[3,0.8381],[3.3,0.8508],[3.6,0.8627]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.4191],[-2.2,0,-2.2,0.4911],[-1.4,0,-1.4,0.5554],[-0.3,1,-0.3,0.6406],[0.4,0,0.4,0.6909],[1.2,1,1.2,0.7432],[2.3,1,2.3,0.805],[3.2,1,3.2,0.8467]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.4707],[2,0.4294],[3,0.3855],[4,0.3417],[5,0.2999],[6,0.262],[7,0.2295],[8,0.203],[9,0.1824]],"tone":"bad"},{"type":"dots","points":[[9,0.1824]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.8497],[-3.3,0.8397],[-3,0.8291],[-2.7,0.818],[-2.4,0.8063],[-2.1,0.7941],[-1.8,0.7813],[-1.5,0.768],[-1.2,0.7541],[-0.9,0.7396],[-0.6,0.7246],[-0.3,0.7091],[0,0.693],[0.3,0.6765],[0.6,0.6596],[0.9,0.6422],[1.2,0.6244],[1.5,0.6063],[1.8,0.5879],[2.1,0.5693],[2.4,0.5504],[2.7,0.5314],[3,0.5123],[3.3,0.4932],[3.6,0.4741]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.8327],[-2.2,0,-2.2,0.7983],[-1.4,0,-1.4,0.7634],[-0.3,1,-0.3,0.7091],[0.4,0,0.4,0.6709],[1.2,1,1.2,0.6244],[2.3,1,2.3,0.5567],[3.2,1,3.2,0.4996]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795]],"tone":"bad"},{"type":"dots","points":[[1,0.3795]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.582],[-3.3,0.5911],[-3,0.6],[-2.7,0.6089],[-2.4,0.6177],[-2.1,0.6265],[-1.8,0.6351],[-1.5,0.6437],[-1.2,0.6522],[-0.9,0.6606],[-0.6,0.6689],[-0.3,0.677],[0,0.6851],[0.3,0.6931],[0.6,0.7009],[0.9,0.7087],[1.2,0.7163],[1.5,0.7238],[1.8,0.7312],[2.1,0.7384],[2.4,0.7455],[2.7,0.7525],[3,0.7594],[3.3,0.7661],[3.6,0.7727]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.597],[-2.2,0,-2.2,0.6236],[-1.4,0,-1.4,0.6465],[-0.3,1,-0.3,0.677],[0.4,0,0.4,0.6957],[1.2,1,1.2,0.7163],[2.3,1,2.3,0.7432],[3.2,1,3.2,0.7639]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442]],"tone":"bad"},{"type":"dots","points":[[2,0.2442]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.2992],[-3.3,0.3267],[-3,0.3555],[-2.7,0.3854],[-2.4,0.4161],[-2.1,0.4475],[-1.8,0.4794],[-1.5,0.5114],[-1.2,0.5433],[-0.9,0.5749],[-0.6,0.6058],[-0.3,0.636],[0,0.6651],[0.3,0.693],[0.6,0.7196],[0.9,0.7447],[1.2,0.7683],[1.5,0.7903],[1.8,0.8107],[2.1,0.8296],[2.4,0.847],[2.7,0.8628],[3,0.8773],[3.3,0.8904],[3.6,0.9023]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.3458],[-2.2,0,-2.2,0.437],[-1.4,0,-1.4,0.5221],[-0.3,1,-0.3,0.636],[0.4,0,0.4,0.702],[1.2,1,1.2,0.7683],[2.3,1,2.3,0.8413],[3.2,1,3.2,0.8862]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625]],"tone":"bad"},{"type":"dots","points":[[3,0.1625]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.1724],[-3.3,0.1999],[-3,0.2305],[-2.7,0.2643],[-2.4,0.3011],[-2.1,0.3406],[-1.8,0.3824],[-1.5,0.4261],[-1.2,0.471],[-0.9,0.5163],[-0.6,0.5614],[-0.3,0.6055],[0,0.6479],[0.3,0.6881],[0.6,0.7257],[0.9,0.7603],[1.2,0.7918],[1.5,0.8202],[1.8,0.8454],[2.1,0.8677],[2.4,0.8872],[2.7,0.9041],[3,0.9187],[3.3,0.9313],[3.6,0.942]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.22],[-2.2,0,-2.2,0.3271],[-1.4,0,-1.4,0.441],[-0.3,1,-0.3,0.6055],[0.4,0,0.4,0.701],[1.2,1,1.2,0.7918],[2.3,1,2.3,0.881],[3.2,1,3.2,0.9273]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325]],"tone":"bad"},{"type":"dots","points":[[4,0.1325]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.1185],[-3.3,0.1427],[-3,0.1708],[-2.7,0.2032],[-2.4,0.24],[-2.1,0.281],[-1.8,0.3261],[-1.5,0.3746],[-1.2,0.4258],[-0.9,0.4787],[-0.6,0.532],[-0.3,0.5846],[0,0.6353],[0.3,0.6832],[0.6,0.7275],[0.9,0.7677],[1.2,0.8036],[1.5,0.8351],[1.8,0.8625],[2.1,0.8859],[2.4,0.9058],[2.7,0.9225],[3,0.9364],[3.3,0.948],[3.6,0.9576]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.161],[-2.2,0,-2.2,0.2669],[-1.4,0,-1.4,0.3915],[-0.3,1,-0.3,0.5846],[0.4,0,0.4,0.6984],[1.2,1,1.2,0.8036],[2.3,1,2.3,0.8995],[3.2,1,3.2,0.9444]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325],[5,0.1203]],"tone":"bad"},{"type":"dots","points":[[5,0.1203]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.09018],[-3.3,0.1114],[-3,0.137],[-2.7,0.1672],[-2.4,0.2026],[-2.1,0.2433],[-1.8,0.2892],[-1.5,0.3398],[-1.2,0.3944],[-0.9,0.4518],[-0.6,0.5105],[-0.3,0.5688],[0,0.6254],[0.3,0.6787],[0.6,0.7277],[0.9,0.7718],[1.2,0.8106],[1.5,0.8441],[1.8,0.8726],[2.1,0.8966],[2.4,0.9164],[2.7,0.9328],[3,0.9461],[3.3,0.9569],[3.6,0.9657]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.128],[-2.2,0,-2.2,0.2291],[-1.4,0,-1.4,0.3576],[-0.3,1,-0.3,0.5688],[0.4,0,0.4,0.6956],[1.2,1,1.2,0.8106],[2.3,1,2.3,0.9102],[3.2,1,3.2,0.9536]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325],[5,0.1203],[6,0.1141]],"tone":"bad"},{"type":"dots","points":[[6,0.1141]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.07305],[-3.3,0.09201],[-3,0.1153],[-2.7,0.1435],[-2.4,0.1773],[-2.1,0.217],[-1.8,0.2628],[-1.5,0.3143],[-1.2,0.3708],[-0.9,0.4312],[-0.6,0.4936],[-0.3,0.5562],[0,0.6172],[0.3,0.6746],[0.6,0.7272],[0.9,0.7742],[1.2,0.8151],[1.5,0.8501],[1.8,0.8794],[2.1,0.9036],[2.4,0.9234],[2.7,0.9394],[3,0.9522],[3.3,0.9625],[3.6,0.9706]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.107],[-2.2,0,-2.2,0.2031],[-1.4,0,-1.4,0.3326],[-0.3,1,-0.3,0.5562],[0.4,0,0.4,0.6927],[1.2,1,1.2,0.8151],[2.3,1,2.3,0.9173],[3.2,1,3.2,0.9593]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325],[5,0.1203],[6,0.1141],[7,0.1103]],"tone":"bad"},{"type":"dots","points":[[7,0.1103]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.06167],[-3.3,0.07885],[-3,0.1003],[-2.7,0.1268],[-2.4,0.159],[-2.1,0.1976],[-1.8,0.2428],[-1.5,0.2946],[-1.2,0.3523],[-0.9,0.4146],[-0.6,0.4799],[-0.3,0.5458],[0,0.6101],[0.3,0.6708],[0.6,0.7263],[0.9,0.7756],[1.2,0.8182],[1.5,0.8543],[1.8,0.8842],[2.1,0.9086],[2.4,0.9283],[2.7,0.944],[3,0.9564],[3.3,0.9662],[3.6,0.9739]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.09263],[-2.2,0,-2.2,0.184],[-1.4,0,-1.4,0.3132],[-0.3,1,-0.3,0.5458],[0.4,0,0.4,0.69],[1.2,1,1.2,0.8182],[2.3,1,2.3,0.9222],[3.2,1,3.2,0.9632]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325],[5,0.1203],[6,0.1141],[7,0.1103],[8,0.1079]],"tone":"bad"},{"type":"dots","points":[[8,0.1079]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.05363],[-3.3,0.06939],[-3,0.08933],[-2.7,0.1143],[-2.4,0.1452],[-2.1,0.1826],[-1.8,0.2272],[-1.5,0.2789],[-1.2,0.3372],[-0.9,0.401],[-0.6,0.4683],[-0.3,0.5368],[0,0.6039],[0.3,0.6673],[0.6,0.7252],[0.9,0.7764],[1.2,0.8204],[1.5,0.8574],[1.8,0.8877],[2.1,0.9123],[2.4,0.9319],[2.7,0.9474],[3,0.9595],[3.3,0.9689],[3.6,0.9762]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.08217],[-2.2,0,-2.2,0.1694],[-1.4,0,-1.4,0.2976],[-0.3,1,-0.3,0.5368],[0.4,0,0.4,0.6873],[1.2,1,1.2,0.8204],[2.3,1,2.3,0.9259],[3.2,1,3.2,0.966]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.3795],[2,0.2442],[3,0.1625],[4,0.1325],[5,0.1203],[6,0.1141],[7,0.1103],[8,0.1079],[9,0.1062]],"tone":"bad"},{"type":"dots","points":[[9,0.1062]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.1245],[-3.3,0.1523],[-3,0.1851],[-2.7,0.223],[-2.4,0.2661],[-2.1,0.3142],[-1.8,0.3667],[-1.5,0.4225],[-1.2,0.4804],[-0.9,0.5388],[-0.6,0.5962],[-0.3,0.651],[0,0.7022],[0.3,0.7487],[0.6,0.7901],[0.9,0.8263],[1.2,0.8574],[1.5,0.8837],[1.8,0.9056],[2.1,0.9238],[2.4,0.9387],[2.7,0.9509],[3,0.9607],[3.3,0.9687],[3.6,0.975]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.1736],[-2.2,0,-2.2,0.2977],[-1.4,0,-1.4,0.4417],[-0.3,1,-0.3,0.651],[0.4,0,0.4,0.7631],[1.2,1,1.2,0.8574],[2.3,1,2.3,0.9341],[3.2,1,3.2,0.9662]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305]],"tone":"bad"},{"type":"dots","points":[[1,0.1305]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.03424],[-3.3,0.04701],[-3,0.06424],[-2.7,0.0872],[-2.4,0.1173],[-2.1,0.1561],[-1.8,0.2047],[-1.5,0.2637],[-1.2,0.3326],[-0.9,0.4096],[-0.6,0.4912],[-0.3,0.5732],[0,0.6515],[0.3,0.7223],[0.6,0.7835],[0.9,0.8343],[1.2,0.8751],[1.5,0.907],[1.8,0.9314],[2.1,0.9497],[2.4,0.9633],[2.7,0.9734],[3,0.9807],[3.3,0.9861],[3.6,0.99]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.05793],[-2.2,0,-2.2,0.1421],[-1.4,0,-1.4,0.2857],[-0.3,1,-0.3,0.5732],[0.4,0,0.4,0.7438],[1.2,1,1.2,0.8751],[2.3,1,2.3,0.9592],[3.2,1,3.2,0.9845]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073]],"tone":"bad"},{"type":"dots","points":[[2,0.1073]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.02498],[-3.3,0.03504],[-3,0.04897],[-2.7,0.06804],[-2.4,0.0938],[-2.1,0.128],[-1.8,0.1722],[-1.5,0.2278],[-1.2,0.2949],[-0.9,0.3723],[-0.6,0.4567],[-0.3,0.5438],[0,0.6283],[0.3,0.7056],[0.6,0.7726],[0.9,0.8281],[1.2,0.8723],[1.5,0.9064],[1.8,0.9321],[2.1,0.9511],[2.4,0.965],[2.7,0.9751],[3,0.9823],[3.3,0.9874],[3.6,0.9911]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.04383],[-2.2,0,-2.2,0.1155],[-1.4,0,-1.4,0.2489],[-0.3,1,-0.3,0.5438],[0.4,0,0.4,0.7291],[1.2,1,1.2,0.8723],[2.3,1,2.3,0.9609],[3.2,1,3.2,0.9859]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044]],"tone":"bad"},{"type":"dots","points":[[3,0.1044]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.02115],[-3.3,0.02996],[-3,0.04227],[-2.7,0.05933],[-2.4,0.08268],[-2.1,0.1141],[-1.8,0.1555],[-1.5,0.2083],[-1.2,0.2732],[-0.9,0.3495],[-0.6,0.4343],[-0.3,0.5231],[0,0.6106],[0.3,0.6914],[0.6,0.762],[0.9,0.8206],[1.2,0.8674],[1.5,0.9033],[1.8,0.9303],[2.1,0.9502],[2.4,0.9646],[2.7,0.975],[3,0.9824],[3.3,0.9876],[3.6,0.9913]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.03771],[-2.2,0,-2.2,0.1026],[-1.4,0,-1.4,0.2286],[-0.3,1,-0.3,0.5231],[0.4,0,0.4,0.7162],[1.2,1,1.2,0.8674],[2.3,1,2.3,0.9603],[3.2,1,3.2,0.986]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103]],"tone":"bad"},{"type":"dots","points":[[4,0.103]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.01924],[-3.3,0.02736],[-3,0.03875],[-2.7,0.05462],[-2.4,0.07648],[-2.1,0.1061],[-1.8,0.1454],[-1.5,0.1961],[-1.2,0.259],[-0.9,0.3338],[-0.6,0.418],[-0.3,0.5072],[0,0.596],[0.3,0.6789],[0.6,0.7519],[0.9,0.8129],[1.2,0.8616],[1.5,0.8992],[1.8,0.9275],[2.1,0.9483],[2.4,0.9633],[2.7,0.9741],[3,0.9818],[3.3,0.9872],[3.6,0.9911]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.03452],[-2.2,0,-2.2,0.09525],[-1.4,0,-1.4,0.2157],[-0.3,1,-0.3,0.5072],[0.4,0,0.4,0.7045],[1.2,1,1.2,0.8616],[2.3,1,2.3,0.9589],[3.2,1,3.2,0.9856]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103],[5,0.1021]],"tone":"bad"},{"type":"dots","points":[[5,0.1021]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.01822],[-3.3,0.02592],[-3,0.03676],[-2.7,0.05188],[-2.4,0.07275],[-2.1,0.1011],[-1.8,0.1389],[-1.5,0.1879],[-1.2,0.2491],[-0.9,0.3223],[-0.6,0.4054],[-0.3,0.4944],[0,0.5837],[0.3,0.6678],[0.6,0.7424],[0.9,0.8052],[1.2,0.8556],[1.5,0.8947],[1.8,0.9242],[2.1,0.9459],[2.4,0.9616],[2.7,0.9729],[3,0.981],[3.3,0.9866],[3.6,0.9906]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.03273],[-2.2,0,-2.2,0.09072],[-1.4,0,-1.4,0.2069],[-0.3,1,-0.3,0.4944],[0.4,0,0.4,0.6939],[1.2,1,1.2,0.8556],[2.3,1,2.3,0.9569],[3.2,1,3.2,0.985]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103],[5,0.1021],[6,0.1015]],"tone":"bad"},{"type":"dots","points":[[6,0.1015]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.01767],[-3.3,0.02513],[-3,0.0356],[-2.7,0.05022],[-2.4,0.07041],[-2.1,0.09787],[-1.8,0.1345],[-1.5,0.1821],[-1.2,0.2418],[-0.9,0.3135],[-0.6,0.3955],[-0.3,0.4837],[0,0.573],[0.3,0.6578],[0.6,0.7336],[0.9,0.7977],[1.2,0.8496],[1.5,0.89],[1.8,0.9206],[2.1,0.9432],[2.4,0.9596],[2.7,0.9715],[3,0.9799],[3.3,0.9859],[3.6,0.9901]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.03171],[-2.2,0,-2.2,0.08779],[-1.4,0,-1.4,0.2006],[-0.3,1,-0.3,0.4837],[0.4,0,0.4,0.6843],[1.2,1,1.2,0.8496],[2.3,1,2.3,0.9547],[3.2,1,3.2,0.9841]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103],[5,0.1021],[6,0.1015],[7,0.1011]],"tone":"bad"},{"type":"dots","points":[[7,0.1011]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.0174],[-3.3,0.02469],[-3,0.03493],[-2.7,0.0492],[-2.4,0.06889],[-2.1,0.09567],[-1.8,0.1314],[-1.5,0.1778],[-1.2,0.2362],[-0.9,0.3066],[-0.6,0.3873],[-0.3,0.4748],[0,0.5638],[0.3,0.6489],[0.6,0.7255],[0.9,0.7907],[1.2,0.8438],[1.5,0.8854],[1.8,0.917],[2.1,0.9404],[2.4,0.9576],[2.7,0.97],[3,0.9788],[3.3,0.9851],[3.6,0.9895]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.03113],[-2.2,0,-2.2,0.08585],[-1.4,0,-1.4,0.1959],[-0.3,1,-0.3,0.4748],[0.4,0,0.4,0.6755],[1.2,1,1.2,0.8438],[2.3,1,2.3,0.9525],[3.2,1,3.2,0.9832]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103],[5,0.1021],[6,0.1015],[7,0.1011],[8,0.1007]],"tone":"bad"},{"type":"dots","points":[[8,0.1007]],"tone":"bad","big":true},{"type":"line","points":[[-3.6,0.01727],[-3.3,0.02446],[-3,0.03454],[-2.7,0.04857],[-2.4,0.06789],[-2.1,0.09414],[-1.8,0.1291],[-1.5,0.1746],[-1.2,0.2319],[-0.9,0.301],[-0.6,0.3806],[-0.3,0.4672],[0,0.5558],[0.3,0.6409],[0.6,0.7181],[0.9,0.7842],[1.2,0.8383],[1.5,0.8809],[1.8,0.9135],[2.1,0.9377],[2.4,0.9555],[2.7,0.9684],[3,0.9777],[3.3,0.9842],[3.6,0.9889]],"tone":"main"},{"type":"segments","pairs":[[-3.1,0,-3.1,0.0308],[-2.2,0,-2.2,0.08451],[-1.4,0,-1.4,0.1924],[-0.3,1,-0.3,0.4672],[0.4,0,0.4,0.6677],[1.2,1,1.2,0.8383],[2.3,1,2.3,0.9502],[3.2,1,3.2,0.9823]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5077],[1,0.1305],[2,0.1073],[3,0.1044],[4,0.103],[5,0.1021],[6,0.1015],[7,0.1011],[8,0.1007],[9,0.1005]],"tone":"bad"},{"type":"dots","points":[[9,0.1005]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 0 steps: w = -0.60, b = 0.80, loss 0.508. The slopes here are -0.345 for w and -0.014 for b.","hi-Latn":"0 steps ke baad: w = -0.60, b = 0.80, loss 0.508. Yahan slopes w ke liye -0.345 aur b ke liye -0.014 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[0,1,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[3,4],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.60","tone":"main"},{"label":"b","value":"0.80","tone":"main"},{"label":"Loss","value":"0.508","tone":"bad"}]},{"caption":{"en":"After 1 steps: w = -0.50, b = 0.80, loss 0.471. The slopes here are -0.367 for w and -0.004 for b.","hi-Latn":"1 steps ke baad: w = -0.50, b = 0.80, loss 0.471. Yahan slopes w ke liye -0.367 aur b ke liye -0.004 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[5,6,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[7,8],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.50","tone":"main"},{"label":"b","value":"0.80","tone":"main"},{"label":"Loss","value":"0.471","tone":"bad"}]},{"caption":{"en":"After 2 steps: w = -0.39, b = 0.81, loss 0.429. The slopes here are -0.381 for w and 0.012 for b.","hi-Latn":"2 steps ke baad: w = -0.39, b = 0.81, loss 0.429. Yahan slopes w ke liye -0.381 aur b ke liye 0.012 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[9,10,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[11,12],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.39","tone":"main"},{"label":"b","value":"0.81","tone":"main"},{"label":"Loss","value":"0.429","tone":"bad"}]},{"caption":{"en":"After 3 steps: w = -0.27, b = 0.80, loss 0.386. The slopes here are -0.382 for w and 0.033 for b.","hi-Latn":"3 steps ke baad: w = -0.27, b = 0.80, loss 0.386. Yahan slopes w ke liye -0.382 aur b ke liye 0.033 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[13,14,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[15,16],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.27","tone":"main"},{"label":"b","value":"0.80","tone":"main"},{"label":"Loss","value":"0.386","tone":"bad"}]},{"caption":{"en":"After 4 steps: w = -0.16, b = 0.79, loss 0.342. The slopes here are -0.373 for w and 0.055 for b.","hi-Latn":"4 steps ke baad: w = -0.16, b = 0.79, loss 0.342. Yahan slopes w ke liye -0.373 aur b ke liye 0.055 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[17,18,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[19,20],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.16","tone":"main"},{"label":"b","value":"0.79","tone":"main"},{"label":"Loss","value":"0.342","tone":"bad"}]},{"caption":{"en":"After 5 steps: w = -0.05, b = 0.78, loss 0.300. The slopes here are -0.353 for w and 0.073 for b.","hi-Latn":"5 steps ke baad: w = -0.05, b = 0.78, loss 0.300. Yahan slopes w ke liye -0.353 aur b ke liye 0.073 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[21,22,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[23,24],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.05","tone":"main"},{"label":"b","value":"0.78","tone":"main"},{"label":"Loss","value":"0.300","tone":"bad"}]},{"caption":{"en":"After 6 steps: w = 0.06, b = 0.75, loss 0.262. The slopes here are -0.326 for w and 0.085 for b.","hi-Latn":"6 steps ke baad: w = 0.06, b = 0.75, loss 0.262. Yahan slopes w ke liye -0.326 aur b ke liye 0.085 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[25,26,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[27,28],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.06","tone":"main"},{"label":"b","value":"0.75","tone":"main"},{"label":"Loss","value":"0.262","tone":"bad"}]},{"caption":{"en":"After 7 steps: w = 0.16, b = 0.73, loss 0.229. The slopes here are -0.293 for w and 0.089 for b.","hi-Latn":"7 steps ke baad: w = 0.16, b = 0.73, loss 0.229. Yahan slopes w ke liye -0.293 aur b ke liye 0.089 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[29,30,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[31,32],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.16","tone":"main"},{"label":"b","value":"0.73","tone":"main"},{"label":"Loss","value":"0.229","tone":"bad"}]},{"caption":{"en":"After 8 steps: w = 0.25, b = 0.70, loss 0.203. The slopes here are -0.256 for w and 0.087 for b.","hi-Latn":"8 steps ke baad: w = 0.25, b = 0.70, loss 0.203. Yahan slopes w ke liye -0.256 aur b ke liye 0.087 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[33,34,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[35,36],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.25","tone":"main"},{"label":"b","value":"0.70","tone":"main"},{"label":"Loss","value":"0.203","tone":"bad"}]},{"caption":{"en":"After 9 steps: w = 0.32, b = 0.67, loss 0.182. The slopes here are -0.222 for w and 0.082 for b.","hi-Latn":"9 steps ke baad: w = 0.32, b = 0.67, loss 0.182. Yahan slopes w ke liye -0.222 aur b ke liye 0.082 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[37,38,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[39,40],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.32","tone":"main"},{"label":"b","value":"0.67","tone":"main"},{"label":"Loss","value":"0.182","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After 0 steps: w = -0.60, b = 0.80, loss 0.508. The slopes here are -0.345 for w and -0.014 for b.","hi-Latn":"0 steps ke baad: w = -0.60, b = 0.80, loss 0.508. Yahan slopes w ke liye -0.345 aur b ke liye -0.014 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[0,1,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[3,4],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.60","tone":"main"},{"label":"b","value":"0.80","tone":"main"},{"label":"Loss","value":"0.508","tone":"bad"}]},{"caption":{"en":"After 1 steps: w = -0.26, b = 0.81, loss 0.380. The slopes here are -0.379 for w and 0.037 for b.","hi-Latn":"1 steps ke baad: w = -0.26, b = 0.81, loss 0.380. Yahan slopes w ke liye -0.379 aur b ke liye 0.037 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[41,42,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[43,44],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.26","tone":"main"},{"label":"b","value":"0.81","tone":"main"},{"label":"Loss","value":"0.380","tone":"bad"}]},{"caption":{"en":"After 2 steps: w = 0.12, b = 0.78, loss 0.244. The slopes here are -0.303 for w and 0.091 for b.","hi-Latn":"2 steps ke baad: w = 0.12, b = 0.78, loss 0.244. Yahan slopes w ke liye -0.303 aur b ke liye 0.091 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[45,46,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[47,48],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.12","tone":"main"},{"label":"b","value":"0.78","tone":"main"},{"label":"Loss","value":"0.244","tone":"bad"}]},{"caption":{"en":"After 3 steps: w = 0.43, b = 0.69, loss 0.163. The slopes here are -0.178 for w and 0.076 for b.","hi-Latn":"3 steps ke baad: w = 0.43, b = 0.69, loss 0.163. Yahan slopes w ke liye -0.178 aur b ke liye 0.076 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[49,50,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[51,52],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.43","tone":"main"},{"label":"b","value":"0.69","tone":"main"},{"label":"Loss","value":"0.163","tone":"bad"}]},{"caption":{"en":"After 4 steps: w = 0.61, b = 0.61, loss 0.132. The slopes here are -0.107 for w and 0.055 for b.","hi-Latn":"4 steps ke baad: w = 0.61, b = 0.61, loss 0.132. Yahan slopes w ke liye -0.107 aur b ke liye 0.055 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[53,54,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[55,56],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.61","tone":"main"},{"label":"b","value":"0.61","tone":"main"},{"label":"Loss","value":"0.132","tone":"bad"}]},{"caption":{"en":"After 5 steps: w = 0.71, b = 0.56, loss 0.120. The slopes here are -0.073 for w and 0.043 for b.","hi-Latn":"5 steps ke baad: w = 0.71, b = 0.56, loss 0.120. Yahan slopes w ke liye -0.073 aur b ke liye 0.043 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[57,58,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[59,60],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.71","tone":"main"},{"label":"b","value":"0.56","tone":"main"},{"label":"Loss","value":"0.120","tone":"bad"}]},{"caption":{"en":"After 6 steps: w = 0.78, b = 0.51, loss 0.114. The slopes here are -0.054 for w and 0.035 for b.","hi-Latn":"6 steps ke baad: w = 0.78, b = 0.51, loss 0.114. Yahan slopes w ke liye -0.054 aur b ke liye 0.035 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[61,62,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[63,64],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.78","tone":"main"},{"label":"b","value":"0.51","tone":"main"},{"label":"Loss","value":"0.114","tone":"bad"}]},{"caption":{"en":"After 7 steps: w = 0.84, b = 0.48, loss 0.110. The slopes here are -0.042 for w and 0.030 for b.","hi-Latn":"7 steps ke baad: w = 0.84, b = 0.48, loss 0.110. Yahan slopes w ke liye -0.042 aur b ke liye 0.030 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[65,66,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[67,68],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.84","tone":"main"},{"label":"b","value":"0.48","tone":"main"},{"label":"Loss","value":"0.110","tone":"bad"}]},{"caption":{"en":"After 8 steps: w = 0.88, b = 0.45, loss 0.108. The slopes here are -0.034 for w and 0.026 for b.","hi-Latn":"8 steps ke baad: w = 0.88, b = 0.45, loss 0.108. Yahan slopes w ke liye -0.034 aur b ke liye 0.026 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[69,70,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[71,72],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.88","tone":"main"},{"label":"b","value":"0.45","tone":"main"},{"label":"Loss","value":"0.108","tone":"bad"}]},{"caption":{"en":"After 9 steps: w = 0.91, b = 0.42, loss 0.106. The slopes here are -0.028 for w and 0.023 for b.","hi-Latn":"9 steps ke baad: w = 0.91, b = 0.42, loss 0.106. Yahan slopes w ke liye -0.028 aur b ke liye 0.023 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[73,74,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[75,76],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.91","tone":"main"},{"label":"b","value":"0.42","tone":"main"},{"label":"Loss","value":"0.106","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After 0 steps: w = -0.60, b = 0.80, loss 0.508. The slopes here are -0.345 for w and -0.014 for b.","hi-Latn":"0 steps ke baad: w = -0.60, b = 0.80, loss 0.508. Yahan slopes w ke liye -0.345 aur b ke liye -0.014 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[0,1,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[3,4],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"-0.60","tone":"main"},{"label":"b","value":"0.80","tone":"main"},{"label":"Loss","value":"0.508","tone":"bad"}]},{"caption":{"en":"After 1 steps: w = 0.78, b = 0.86, loss 0.130. The slopes here are -0.080 for w and 0.058 for b.","hi-Latn":"1 steps ke baad: w = 0.78, b = 0.86, loss 0.130. Yahan slopes w ke liye -0.080 aur b ke liye 0.058 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[77,78,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[79,80],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"0.78","tone":"main"},{"label":"b","value":"0.86","tone":"main"},{"label":"Loss","value":"0.130","tone":"bad"}]},{"caption":{"en":"After 2 steps: w = 1.10, b = 0.63, loss 0.107. The slopes here are -0.016 for w and 0.025 for b.","hi-Latn":"2 steps ke baad: w = 1.10, b = 0.63, loss 0.107. Yahan slopes w ke liye -0.016 aur b ke liye 0.025 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[81,82,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[83,84],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.10","tone":"main"},{"label":"b","value":"0.63","tone":"main"},{"label":"Loss","value":"0.107","tone":"bad"}]},{"caption":{"en":"After 3 steps: w = 1.16, b = 0.52, loss 0.104. The slopes here are -0.007 for w and 0.019 for b.","hi-Latn":"3 steps ke baad: w = 1.16, b = 0.52, loss 0.104. Yahan slopes w ke liye -0.007 aur b ke liye 0.019 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[85,86,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[87,88],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.16","tone":"main"},{"label":"b","value":"0.52","tone":"main"},{"label":"Loss","value":"0.104","tone":"bad"}]},{"caption":{"en":"After 4 steps: w = 1.19, b = 0.45, loss 0.103. The slopes here are -0.002 for w and 0.015 for b.","hi-Latn":"4 steps ke baad: w = 1.19, b = 0.45, loss 0.103. Yahan slopes w ke liye -0.002 aur b ke liye 0.015 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[89,90,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[91,92],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.19","tone":"main"},{"label":"b","value":"0.45","tone":"main"},{"label":"Loss","value":"0.103","tone":"bad"}]},{"caption":{"en":"After 5 steps: w = 1.20, b = 0.39, loss 0.102. The slopes here are -0.000 for w and 0.013 for b.","hi-Latn":"5 steps ke baad: w = 1.20, b = 0.39, loss 0.102. Yahan slopes w ke liye -0.000 aur b ke liye 0.013 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[93,94,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[95,96],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.20","tone":"main"},{"label":"b","value":"0.39","tone":"main"},{"label":"Loss","value":"0.102","tone":"bad"}]},{"caption":{"en":"After 6 steps: w = 1.20, b = 0.34, loss 0.102. The slopes here are 0.001 for w and 0.011 for b.","hi-Latn":"6 steps ke baad: w = 1.20, b = 0.34, loss 0.102. Yahan slopes w ke liye 0.001 aur b ke liye 0.011 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[97,98,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[99,100],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.20","tone":"main"},{"label":"b","value":"0.34","tone":"main"},{"label":"Loss","value":"0.102","tone":"bad"}]},{"caption":{"en":"After 7 steps: w = 1.20, b = 0.29, loss 0.101. The slopes here are 0.001 for w and 0.009 for b.","hi-Latn":"7 steps ke baad: w = 1.20, b = 0.29, loss 0.101. Yahan slopes w ke liye 0.001 aur b ke liye 0.009 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[101,102,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[103,104],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.20","tone":"main"},{"label":"b","value":"0.29","tone":"main"},{"label":"Loss","value":"0.101","tone":"bad"}]},{"caption":{"en":"After 8 steps: w = 1.19, b = 0.26, loss 0.101. The slopes here are 0.002 for w and 0.008 for b.","hi-Latn":"8 steps ke baad: w = 1.19, b = 0.26, loss 0.101. Yahan slopes w ke liye 0.002 aur b ke liye 0.008 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[105,106,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[107,108],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.19","tone":"main"},{"label":"b","value":"0.26","tone":"main"},{"label":"Loss","value":"0.101","tone":"bad"}]},{"caption":{"en":"After 9 steps: w = 1.18, b = 0.22, loss 0.100. The slopes here are 0.002 for w and 0.007 for b.","hi-Latn":"9 steps ke baad: w = 1.18, b = 0.22, loss 0.100. Yahan slopes w ke liye 0.002 aur b ke liye 0.007 hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-0.1,1.1],"marks":[109,110,2],"xLabel":"feature","yLabel":"p","title":{"en":"Curve and real decisions","hi-Latn":"Curve aur asli faisle"}},{"type":"plot","x":[0,9],"y":[0,0.6],"marks":[111,112],"xLabel":"step","yLabel":"loss","title":{"en":"Loss so far","hi-Latn":"Ab tak ka loss"}}],"readouts":[{"label":"w","value":"1.18","tone":"main"},{"label":"b","value":"0.22","tone":"main"},{"label":"Loss","value":"0.100","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the slopes of the mean squared error for a sigmoid neuron?",
+    "back": "Per row: g = 2(p − y) · p(1 − p) / n. The slope of b is the sum of g, the slopes of w are X-transpose times g. Take both at the old weights."
+  },
+  "related": [
+    "ml-judge-card-weighted-total",
+    "ml-three-ways-to-bend-score",
+    "ml-neurons-stuck-at-the-ends"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Neuron ko ek halka dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `d`, `lr` aur `b`; ek line mein `d` weights; phir `n` lines, har ek mein row ke `d` numbers aur ant mein uska `y`.",
+      "output_format": "Har case ke liye ek line: step se pehle ka loss, naya bias, phir `d` naye weights, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `-1000 ≤ x, w, b ≤ 1000, at most 3 decimals`\n- `0.001 ≤ lr ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek hi row lo. Ek weight ka chhota badlaav $z$ ko badalta hai, wo $p$ ko, aur wo squared error ko. Dekho ki har kadi badlaav ko kitni taakat se aage bhejti hai.",
+        "Teen kadiyan hain: $x_j$, phir $p \\cdot (1 - p)$, phir $2 \\cdot (p - y)$. Inhe guna karo. Bias ke liye pehli kadi 1 hai.",
+        "Har row ko ek number do, $2 \\cdot (p - y) \\cdot p \\cdot (1 - p)$ ko `n` se divide karke. `b` ka slope in numbers ka jod hai, aur `w` ke slopes `X` ki rows ka jod hain jisme ye numbers weights hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows par ek ek karke chalo aur har row ka hissa har weight aur bias ke slope mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chain rule se har row ka ek number nikalo; unka jod bias ka slope hai aur table ke saath unka product saare weights ke slopes ek saath deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono p 0.5 hain, isliye loss 0.25 hai. Dono rows bias ko barabar maatra se ulti taraf kheenchti hain, aur har row sirf apne column ka weight hilati hai."
+            },
+            {
+              "explanation": "Case 1 mein row ka number 2 guna -0.5 guna 0.25 hai, yaani -0.25; weight ko ye 2 guna milta hai. Case 2 mein neuron poora galat hai par itna pakka ki uski curve flat hai, aur kuch nahi hilta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek feature wali aath performances aur neuron ki S jaisi curve. Har step weight aur bias ko thoda hilata hai, curve points ki taraf jaati hai, aur doosra plot har step ke baad ka loss dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sigmoid neuron ke liye mean squared error ke slopes kya hain?",
+        "back": "Har row: g = 2(p − y) · p(1 − p) / n. b ka slope g ka jod hai, w ke slopes X-transpose guna g hain. Dono purane weights par lo."
+      }
+    }
+  }
+}

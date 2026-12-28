@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-paired-rain-from-plain-noise",
+  "version": 1,
+  "title": "Paired rain from plain noise",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gaussian",
+      "sampling"
+    ],
+    "patterns": [
+      "triangular-factor",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic way to draw linked Gaussian numbers with a triangular factor of the covariance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Many variables at once",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, the number of days, and `d`; then a line with the `d` means; then `d` lines with the rows of the covariance matrix; then `n` lines with `d` noise numbers each.",
+  "output_format": "For every case print `n` lines with `d` numbers each, with 6 decimals: the rain of the towns, day by day. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ d ≤ 100`\n- The sum of `n · d` over all cases is at most `40000`, the sum of `d · d` at most `10000`\n- `-1000 ≤ mean ≤ 1000, -10 ≤ noise ≤ 10`, entries of the covariance from `-10000` to `10000`, all with at most 4 decimals\n- The covariance matrix is symmetric and possible: no mix of the towns has a variance below 0\n- The variance left over for a town is either exactly 0 or at least `0.0001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * d over all cases is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the sum of d * d over all cases is at most 10000"
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "cov",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "noise",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one town. A town with variance 0 gets its mean on every day.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-the-wrong-side.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the division by zero; town 1 still collects noise that belongs to the later towns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-little-on-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Adds a millionth to every variance so that the library's factor never fails, but the copied gauge then moves on its own by a thousandth."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-copy.py"
+      },
+      "expect": "WA",
+      "why": "Ends the loop at the first copied gauge, so the towns after it never get their own noise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n10.0 6.0\n4.0 2.0\n2.0 5.0\n1.0 0.5\n-1.0 1.0\n",
+          "expected": "12.000000 8.000000\n8.000000 7.000000\n",
+          "explanation": "Town 1 has weight 2. Town 2 has the weights 1 and 2: 2·1 = 2 is the covariance and 1 + 4 = 5 the variance. Day 1 gives 10 + 2 and 6 + 1 + 1, day 2 gives 10 - 2 and 6 - 1 + 2."
+        },
+        {
+          "input": "2\n1 3\n5.0 5.0 20.0\n1.0 1.0 0.0\n1.0 1.0 0.0\n0.0 0.0 9.0\n0.5 2.0 -1.0\n1 1\n3.0\n0.0\n1.2\n",
+          "expected": "5.500000 5.500000 17.000000\n3.000000\n",
+          "explanation": "Towns 1 and 2 are on one roof: town 2 copies town 1 and the noise 2.0 is not used. Town 3 has weight 3, so 20 - 3. In case 2 the variance is 0 and the town keeps its mean."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.0\n1.0\n1.5\n",
+          "note": "one town, one day"
+        },
+        {
+          "input": "1\n1 2\n0.0 0.0\n4.0 2.0\n2.0 5.0\n1.0 0.0\n",
+          "note": "two linked towns, only the first noise is not 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000.0 -1000.0\n10000.0 -8000.0\n-8000.0 10000.0\n10.0 -10.0\n-10.0 10.0\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n2 2\n0.0 0.0\n1.0 1.0\n1.0 1.0001\n1.0 10.0\n2.0 -10.0\n",
+          "note": "the smallest left over variance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1.0 2.0 3.0\n0.0 0.0 0.0\n0.0 0.0 0.0\n0.0 0.0 0.0\n1.0 1.0 1.0\n-2.0 0.5 3.0\n",
+          "note": "all towns have variance 0"
+        },
+        {
+          "input": "1\n2 4\n10.0 10.0 10.0 10.0\n4.0 4.0 2.0 0.0\n4.0 4.0 2.0 0.0\n2.0 2.0 5.0 2.0\n0.0 0.0 2.0 5.0\n1.0 3.0 1.0 1.0\n0.5 -3.0 -1.0 2.0\n",
+          "note": "a copy in the middle, a linked town after it"
+        },
+        {
+          "input": "1\n2 3\n5.0 7.0 12.0\n1.0 0.0 1.0\n0.0 4.0 4.0\n1.0 4.0 5.0\n1.0 1.0 5.0\n-0.5 2.0 -5.0\n",
+          "note": "the third town is the sum of the first two"
+        },
+        {
+          "input": "1\n2 3\n0.0 8.0 9.0\n0.0 0.0 0.0\n0.0 9.0 -3.0\n0.0 -3.0 2.0\n4.0 1.0 1.0\n4.0 -1.0 2.0\n",
+          "note": "a dry town first"
+        },
+        {
+          "input": "1\n3 2\n20.0 20.0\n9.0 -9.0\n-9.0 9.0\n1.0 5.0\n0.0 -5.0\n-2.0 1.0\n",
+          "note": "towns that move in opposite ways"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          5,
+          5,
+          "roof"
+        ],
+        [
+          13,
+          20,
+          4,
+          4,
+          "apart"
+        ],
+        [
+          14,
+          20,
+          4,
+          6,
+          "roof"
+        ],
+        [
+          15,
+          30,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          6,
+          7,
+          "roof"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          100,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          2,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          100,
+          "copies"
+        ],
+        [
+          32,
+          8,
+          100,
+          30,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two towns with covariance rows (4, 2) and (2, 5) and the noise (1, 0). By the plan, which towns move? Which ones does the starter move?",
+    "`L[i, j]` in the starter is the weight of noise `j` in town `i`. A day is a **row** of `Z`. Write out which sum the product of `Z` and `L` really makes for one town.",
+    "The other fault is a division: look at `left[0]` for a town that copies an earlier one. Leave that column of weights at 0 and go on with the next town."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d^3 + n d^2)",
+      "space": "O(d^2)",
+      "summary": "Keep the covariance that is still unexplained as exact fractions; each noise number in turn takes its part out of every town, and a town with nothing left is passed over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^3 + n d^2)",
+      "space": "O(d^2 + n d)",
+      "summary": "Build the triangular weights column by column, leave the column of a fully fixed town at 0, and multiply the noise rows by the transpose of the weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, two lines of plain noise over twelve days. Below, the rain of two towns made from the same noise. The slider sets how strongly the towns are linked, from opposite to nearly equal, and the lower lines move apart or together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"link","kind":"slider","label":{"en":"Link of the towns","hi-Latn":"Towns ka jod"},"values":["-0.95","-0.8","-0.6","-0.4","-0.2","0","0.2","0.4","0.6","0.8","0.95"],"start":5}],"marks":[{"type":"segments","pairs":[[1,0,12,0]],"tone":"mute","dashed":true},{"type":"line","points":[[1,0.03419],[2,1.225],[3,-0.298],[4,0.5697],[5,0.7469],[6,1.567],[7,0.6804],[8,-0.3791],[9,0.8245],[10,-0.1528],[11,-0.8703],[12,0.395]],"tone":"second"},{"type":"line","points":[[1,1.36],[2,-0.5103],[3,-0.5274],[4,-0.05606],[5,-1.847],[6,-0.09643],[7,-0.1366],[8,0.4631],[9,-0.2025],[10,0.6857],[11,-1.514],[12,-0.6706]],"tone":"third","dashed":true},{"type":"segments","pairs":[[1,30,12,30]],"tone":"mute","dashed":true},{"type":"line","points":[[1,30.21],[2,37.35],[3,28.21],[4,33.42],[5,34.48],[6,39.4],[7,34.08],[8,27.73],[9,34.95],[10,29.08],[11,24.78],[12,32.37]],"tone":"second"},{"type":"line","points":[[1,32.35],[2,22.06],[3,30.71],[4,26.65],[5,22.28],[6,20.89],[7,25.87],[8,33.03],[9,24.92],[10,32.16],[11,32.12],[12,26.49]],"tone":"main","dashed":true},{"type":"line","points":[[1,34.73],[2,22.28],[3,29.53],[4,27.06],[5,19.76],[6,22.13],[7,26.24],[8,33.49],[9,25.31],[10,33.2],[11,28.73],[12,25.69]],"tone":"main","dashed":true},{"type":"line","points":[[1,36.4],[2,23.14],[3,28.54],[4,27.68],[5,18.44],[6,23.9],[7,26.9],[8,33.59],[9,26.06],[10,33.84],[11,25.86],[12,25.36]],"tone":"main","dashed":true},{"type":"line","points":[[1,37.4],[2,24.25],[3,27.81],[4,28.32],[5,18.05],[6,25.71],[7,27.62],[8,33.46],[9,26.91],[10,34.14],[11,23.76],[12,25.36]],"tone":"main","dashed":true},{"type":"line","points":[[1,37.95],[2,25.53],[3,27.26],[4,28.99],[5,18.24],[6,27.55],[7,28.38],[8,33.18],[9,27.82],[10,34.21],[11,22.14],[12,25.58]],"tone":"main","dashed":true},{"type":"line","points":[[1,38.16],[2,26.94],[3,26.84],[4,29.66],[5,18.92],[6,29.42],[7,29.18],[8,32.78],[9,28.78],[10,34.11],[11,20.91],[12,25.98]],"tone":"main","dashed":true},{"type":"line","points":[[1,38.03],[2,28.47],[3,26.54],[4,30.35],[5,20.04],[6,31.31],[7,30.01],[8,32.27],[9,29.8],[10,33.85],[11,20.05],[12,26.53]],"tone":"main","dashed":true},{"type":"line","points":[[1,37.56],[2,30.13],[3,26.38],[4,31.06],[5,21.63],[6,33.23],[7,30.88],[8,31.64],[9,30.87],[10,33.4],[11,19.58],[12,27.26]],"tone":"main","dashed":true},{"type":"line","points":[[1,36.65],[2,31.96],[3,26.4],[4,31.78],[5,23.82],[6,35.18],[7,31.79],[8,30.86],[9,32],[10,32.74],[11,19.6],[12,28.2]],"tone":"main","dashed":true},{"type":"line","points":[[1,35.06],[2,34.04],[3,26.67],[4,32.53],[5,26.93],[6,37.17],[7,32.77],[8,29.85],[9,33.23],[10,31.74],[11,20.37],[12,29.48]],"tone":"main","dashed":true},{"type":"line","points":[[1,32.74],[2,36.02],[3,27.31],[4,33.14],[5,30.8],[6,38.75],[7,33.62],[8,28.71],[9,34.32],[10,30.41],[11,22.2],[12,31]],"tone":"main","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Link -0.95: town 2 tends to be drier when town 1 is wetter. They differ by 8.1 mm a day.","hi-Latn":"Jod -0.95: town 1 mein zyada baarish ho to town 2 mein aksar kam. Roz ka farq 8.1 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,5],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"-0.95","tone":"main"},{"label":"seen in 12 days","value":"-0.93","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link -0.8: town 2 tends to be drier when town 1 is wetter. They differ by 8.1 mm a day.","hi-Latn":"Jod -0.8: town 1 mein zyada baarish ho to town 2 mein aksar kam. Roz ka farq 8.1 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,6],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"-0.80","tone":"main"},{"label":"seen in 12 days","value":"-0.75","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link -0.6: town 2 tends to be drier when town 1 is wetter. They differ by 7.7 mm a day.","hi-Latn":"Jod -0.6: town 1 mein zyada baarish ho to town 2 mein aksar kam. Roz ka farq 7.7 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,7],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"-0.60","tone":"main"},{"label":"seen in 12 days","value":"-0.55","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link -0.4: town 2 tends to be drier when town 1 is wetter. They differ by 7.4 mm a day.","hi-Latn":"Jod -0.4: town 1 mein zyada baarish ho to town 2 mein aksar kam. Roz ka farq 7.4 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,8],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"-0.40","tone":"main"},{"label":"seen in 12 days","value":"-0.38","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link -0.2: town 2 tends to be drier when town 1 is wetter. They differ by 7.2 mm a day.","hi-Latn":"Jod -0.2: town 1 mein zyada baarish ho to town 2 mein aksar kam. Roz ka farq 7.2 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,9],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"-0.20","tone":"main"},{"label":"seen in 12 days","value":"-0.21","tone":"second"}]}]},{"frames":[{"caption":{"en":"No link: each town follows a noise of its own. They differ by 6.7 mm a day.","hi-Latn":"Koi jod nahi: har town apne noise par chalta hai. Roz ka farq 6.7 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,10],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.00","tone":"main"},{"label":"seen in 12 days","value":"-0.05","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link 0.2: town 2 tends to rise and fall with town 1. They differ by 6.1 mm a day.","hi-Latn":"Jod 0.2: town 2 aksar town 1 ke saath badhta aur ghatta hai. Roz ka farq 6.1 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,11],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.20","tone":"main"},{"label":"seen in 12 days","value":"0.11","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link 0.4: town 2 tends to rise and fall with town 1. They differ by 5.3 mm a day.","hi-Latn":"Jod 0.4: town 2 aksar town 1 ke saath badhta aur ghatta hai. Roz ka farq 5.3 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,12],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.40","tone":"main"},{"label":"seen in 12 days","value":"0.29","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link 0.6: town 2 tends to rise and fall with town 1. They differ by 4.3 mm a day.","hi-Latn":"Jod 0.6: town 2 aksar town 1 ke saath badhta aur ghatta hai. Roz ka farq 4.3 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,13],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.60","tone":"main"},{"label":"seen in 12 days","value":"0.48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link 0.8: town 2 tends to rise and fall with town 1. They differ by 3.0 mm a day.","hi-Latn":"Jod 0.8: town 2 aksar town 1 ke saath badhta aur ghatta hai. Roz ka farq 3.0 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,14],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.80","tone":"main"},{"label":"seen in 12 days","value":"0.72","tone":"second"}]}]},{"frames":[{"caption":{"en":"Link 0.95: town 2 tends to rise and fall with town 1. They differ by 1.4 mm a day.","hi-Latn":"Jod 0.95: town 2 aksar town 1 ke saath badhta aur ghatta hai. Roz ka farq 1.4 mm hai."},"panels":[{"type":"plot","x":[1,12],"y":[-3.5,3.5],"marks":[0,1,2],"xLabel":"day","yLabel":"noise","title":{"en":"Plain noise: 1 solid, 2 dashed","hi-Latn":"Saada noise: 1 poori, 2 tooti line"}},{"type":"plot","x":[1,12],"y":[5,55],"marks":[3,4,15],"xLabel":"day","yLabel":"rain in mm","title":{"en":"Rain: town 1 solid, town 2 dashed","hi-Latn":"Baarish: town 1 poori, 2 tooti line"}}],"readouts":[{"label":"link asked for","value":"0.95","tone":"main"},{"label":"seen in 12 days","value":"0.92","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn plain noise into linked Gaussian numbers with a wanted covariance?",
+    "back": "Find lower triangular L with L times its transpose equal to the covariance. For a column z: mean + L z. For noise kept as rows: mean + Z times the transpose of L."
+  },
+  "related": [
+    "ml-odd-reading-log-score",
+    "ml-clinic-readings-spread-grid",
+    "ml-silent-rain-gauges"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saade noise se judi hui baarish",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, yaani dino ki ginti, aur `d` hain; phir ek line mein `d` means; phir `d` lines mein covariance matrix ki rows; phir `n` lines, har ek mein `d` noise numbers.",
+      "output_format": "Har case ke liye `n` lines print hoti hain, har ek mein `d` numbers, 6 decimals ke saath: din ke hisaab se towns ki baarish. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ d ≤ 100`\n- Saare cases mein `n · d` ka sum zyada se zyada `40000` hai, `d · d` ka sum zyada se zyada `10000`\n- `-1000 ≤ mean ≤ 1000, -10 ≤ noise ≤ 10`, covariance ki entries `-10000` se `10000` tak, sabmein zyada se zyada 4 decimals\n- Covariance matrix symmetric aur mumkin hai: towns ke kisi bhi mix ka variance 0 se neeche nahi\n- Kisi town ke liye bacha hua variance ya to theek 0 hai ya kam se kam `0.0001`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek town hamesha hota hai. Variance 0 wale town ko har din apna mean milta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Do towns lo jinki covariance rows (4, 2) aur (2, 5) hain, aur noise (1, 0). Plan ke hisaab se kaunse towns hilte hain? Starter kise hilata hai?",
+        "Starter mein `L[i, j]` town `i` mein noise `j` ka weight hai. Ek din `Z` ki ek **row** hai. Likh kar dekho ki `Z` aur `L` ka product ek town ke liye asal mein kaunsa sum banata hai.",
+        "Doosri galti ek division hai: jo town pehle wale ki nakal hai, uske liye `left[0]` dekho. Weights ka wo column 0 rehne do aur agle town par chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo covariance abhi samjhaya nahi gaya use exact fractions mein rakho; har noise number baari baari har town mein se apna hissa nikalta hai, aur jis town mein kuch bacha nahi use chhod dete hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Triangular weights column by column banao, poore tay ho chuke town ka column 0 rehne do, aur noise ki rows ko weights ke transpose se multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Town 1 ka weight 2 hai. Town 2 ke weights 1 aur 2 hain: 2·1 = 2 covariance hai aur 1 + 4 = 5 variance. Din 1 par 10 + 2 aur 6 + 1 + 1, din 2 par 10 - 2 aur 6 - 1 + 2."
+            },
+            {
+              "explanation": "Town 1 aur 2 ek hi chhat par hain: town 2 town 1 ki nakal hai aur noise 2.0 use nahi hota. Town 3 ka weight 3 hai, isliye 20 - 3. Case 2 mein variance 0 hai aur town apne mean par rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar barah dino ke saade noise ki do lines. Neeche usi noise se bani do towns ki baarish. Slider tay karta hai ki towns kitne jude hain, ulte se lekar lagbhag barabar tak, aur neeche ki lines door ya paas aati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Saade noise se chahiye wale covariance ke jude hue Gaussian numbers kaise bante hain?",
+        "back": "Aisi lower triangular L dhoondho ki L guna uska transpose covariance ho. Column z ke liye: mean + L z. Noise rows mein ho to: mean + Z guna L ka transpose."
+      }
+    }
+  }
+}

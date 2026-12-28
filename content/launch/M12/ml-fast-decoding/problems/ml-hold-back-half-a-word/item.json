@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hold-back-half-a-word",
+  "version": 1,
+  "title": "Never show half of the secret ending",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "streaming",
+      "decoding"
+    ],
+    "patterns": [
+      "suffix-prefix-match",
+      "string-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea of holding back text that may be the start of a stop string while streaming a model's output.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `m`; the `n` pieces; the `m` stop strings. A space inside the text is written as `_`.",
+  "output_format": "For every case two lines: the `n + 1` lengths of the strings you returned, then all of them joined, or `(nothing)` if no letter was sent.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `1 ≤ m ≤ 5`\n- `the length of all pieces of all cases together ≤ 300000`\n- `each stop string has 1 to 20 letters, each piece at least 1`\n- `the letters are printable signs without spaces`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "piece",
+      "type": "string",
+      "min": 1,
+      "max": 300000
+    },
+    {
+      "name": "stop",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no letter is sent at all, the second line is \"(nothing)\".",
+    "ties": "If several stop strings end at the same first letter, the longest one is cut off."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-holds-one-ending-too-short.py"
+      },
+      "expect": "WA",
+      "why": "Holds the shortest ending that begins a stop string, so the start of a longer one slips out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-first-start.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at the stop string that starts first, although another one was complete earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-part.py"
+      },
+      "expect": "WA",
+      "why": "Never sends the held letters when the text ends without a stop string."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1\ngo_ E NE ND!\nEND\n",
+          "expected": "3 0 2 0 0\ngo_EN\n",
+          "explanation": "`E` may begin `END`, so it waits. After `NE` the held text is `ENE`: only its last `E` can still begin `END`, so `EN` is sent. `ND!` completes `END`, which is cut off with the `!`."
+        },
+        {
+          "input": "2\n3 2\na_b END x\nND END\n2 1\nEN D\nEND\n",
+          "expected": "3 0 0 0\na_b\n0 0 0\n(nothing)\n",
+          "explanation": "In case 1 `ND` and `END` end at the same letter, so the longer `END` is cut; `x` comes too late. In case 2 the whole text is the stop string."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na\na\n",
+          "note": "a stop string of one letter at once"
+        },
+        {
+          "input": "1\n1 1\na\nab\n",
+          "note": "no stop: the held letter goes out at the end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\nabcdefghij klmnopqr s\nabcdefghijklmnopqrst\n",
+          "note": "a stop string of 20 letters, one letter missing in the end"
+        },
+        {
+          "input": "1\n3 1\nzabcdefghij klmnopqr stu\nabcdefghijklmnopqrst\n",
+          "note": "a stop string of 20 letters, complete across pieces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2\nxabcdy\nabcd bc\n3 2\nxab c dy\nabcd bc\n",
+          "note": "one stop string starts first, another is complete first"
+        },
+        {
+          "input": "1\n4 2\nxaba b acx yy\nababac ac\n",
+          "note": "a longer and a shorter beginning are both possible"
+        },
+        {
+          "input": "1\n6 1\naa a a b aa c\naab\n",
+          "note": "the held part repeats itself"
+        },
+        {
+          "input": "1\n5 2\none## two ## three ##\n## three\n",
+          "note": "everything after the stop is thrown away, even another stop"
+        },
+        {
+          "input": "1\n7 1\n<| en <| end |x <|end |\n<|end|>\n",
+          "note": "held letters are set free by a wrong letter, then held again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "two"
+        ],
+        [
+          12,
+          40,
+          12,
+          "three"
+        ],
+        [
+          13,
+          60,
+          8,
+          "words"
+        ],
+        [
+          14,
+          60,
+          15,
+          "words"
+        ],
+        [
+          15,
+          60,
+          5,
+          "three"
+        ],
+        [
+          16,
+          40,
+          20,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          3,
+          30000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          99999,
+          "same"
+        ],
+        [
+          32,
+          1,
+          95000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you really need to remember of the old text when a new piece arrives? Only what you did not send.",
+    "Join the held part and the new piece. A stop string that is completed now lies fully inside this short text, because its start was held.",
+    "Put all beginnings of the stop strings in a set. If nothing stopped, try the endings of the short text from the longest possible (one less than the longest stop string) down to 1 and hold the first one that is in the set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2 * m)",
+      "space": "O(L)",
+      "summary": "Keep the whole text, add one letter at a time and compare its end with every stop string; after each piece test every ending of the whole text."
+    },
+    {
+      "name": "optimal",
+      "time": "O((L + n * w) * m), w the longest stop string",
+      "space": "O(L)",
+      "summary": "Keep only the held letters; search the held part joined with the new piece, then look up its few possible endings in a set of beginnings."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Letters of a text arrive in pieces and are coloured as sent, held back or cut off. The held letters wait until it is clear whether a stop string is coming. Change the size of the pieces and the stop string.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Letters in a piece","hi-Latn":"Ek piece mein letters"},"values":["1","2","3","4"],"start":2},{"id":"stop","kind":"choice","label":{"en":"Stop string","hi-Latn":"Stop string"},"values":["_END","END_"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Piece 'T': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'T': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["sent",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"1","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'R': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'R': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R",null,null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'E': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'E': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R","E",null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent","sent",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"3","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'N': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'N': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"4","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'D': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'D': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R","E","N","D",null,null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent","sent",null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good",null,null,null,null,null,null,null,null,null,null],["good","good","good","good","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"5","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece '_': '_' may be the start of '_END', so it is held. Sent now (letters): 0.","hi-Latn":"Piece '_': '_' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","held",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null],["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"5","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'U': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 2.","hi-Latn":"Piece 'U': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U",null,null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent",null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good",null,null,null,null,null,null,null,null],["good","good","good","good","good","good","good",null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"7","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'P': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'P': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P",null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent",null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null],["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece '_': '_' may be the start of '_END', so it is held. Sent now (letters): 0.","hi-Latn":"Piece '_': '_' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_",null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","held",null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good","third",null,null,null,null,null,null],["good","good","good","good","good","good","good","good","third",null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'E': '_E' may be the start of '_END', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'E': '_E' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E",null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","held","held",null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good","third","third",null,null,null,null,null],["good","good","good","good","good","good","good","good","third","third",null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 'N': '_EN' may be the start of '_END', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'N': '_EN' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E","N",null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","held","held","held",null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good","third","third","third",null,null,null,null],["good","good","good","good","good","good","good","good","third","third","third",null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"3","tone":"third"}]},{"caption":{"en":"Piece 'D' completes '_END'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'D' se '_END' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E","N","D",null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","cut","cut","cut","cut",null,null,null]],"tones":[["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null],["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'T': no ending of the text can begin 'END_'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'T': text ka koi ant 'END_' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["sent",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"1","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'R': no ending of the text can begin 'END_'. Nothing is held; sent now (letters): 1.","hi-Latn":"Piece 'R': text ka koi ant 'END_' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R",null,null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'E': 'E' may be the start of 'END_', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'E': 'E' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E",null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent","held",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third",null,null,null,null,null,null,null,null,null,null,null,null],["good","good","third",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'N': 'EN' may be the start of 'END_', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'N': 'EN' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","held","held",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null],["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 'D': 'END' may be the start of 'END_', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'D': 'END' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D",null,null,null,null,null,null,null,null,null,null],["sent","sent","held","held","held",null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third","third","third",null,null,null,null,null,null,null,null,null,null],["good","good","third","third","third",null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"3","tone":"third"}]},{"caption":{"en":"Piece '_' completes 'END_'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece '_' se 'END_' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","cut","cut","cut","cut",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null],["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TR': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 2.","hi-Latn":"Piece 'TR': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R",null,null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'EN': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 2.","hi-Latn":"Piece 'EN': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"4","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'D_': '_' may be the start of '_END', so it is held. Sent now (letters): 1.","hi-Latn":"Piece 'D_': '_' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 1."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","held",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null],["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"5","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'UP': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 3.","hi-Latn":"Piece 'UP': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 3."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P",null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent",null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null],["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece '_E': '_E' may be the start of '_END', so it is held. Sent now (letters): 0.","hi-Latn":"Piece '_E': '_E' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E",null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","held","held",null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good","third","third",null,null,null,null,null],["good","good","good","good","good","good","good","good","third","third",null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 'ND' completes '_END'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'ND' se '_END' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E","N","D",null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","cut","cut","cut","cut",null,null,null]],"tones":[["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null],["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TR': no ending of the text can begin 'END_'. Nothing is held; sent now (letters): 2.","hi-Latn":"Piece 'TR': text ka koi ant 'END_' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R",null,null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'EN': 'EN' may be the start of 'END_', so it is held. Sent now (letters): 0.","hi-Latn":"Piece 'EN': 'EN' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 0."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","held","held",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null],["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 'D_' completes 'END_'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'D_' se 'END_' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","cut","cut","cut","cut",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null],["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TRE': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 3.","hi-Latn":"Piece 'TRE': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 3."},"panels":[{"type":"cells","rows":[["T","R","E",null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent","sent",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"3","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'ND_': '_' may be the start of '_END', so it is held. Sent now (letters): 2.","hi-Latn":"Piece 'ND_': '_' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","held",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null],["good","good","good","good","good","third",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"5","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'UP_': '_' may be the start of '_END', so it is held. Sent now (letters): 3.","hi-Latn":"Piece 'UP_': '_' shayad '_END' ki shuruaat hai, isliye roka. Abhi bheje (letters): 3."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_",null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","held",null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good","third",null,null,null,null,null,null],["good","good","good","good","good","good","good","good","third",null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'END' completes '_END'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'END' se '_END' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E","N","D",null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","cut","cut","cut","cut",null,null,null]],"tones":[["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null],["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TRE': 'E' may be the start of 'END_', so it is held. Sent now (letters): 2.","hi-Latn":"Piece 'TRE': 'E' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R","E",null,null,null,null,null,null,null,null,null,null,null,null],["sent","sent","held",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third",null,null,null,null,null,null,null,null,null,null,null,null],["good","good","third",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 'ND_' completes 'END_'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'ND_' se 'END_' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_",null,null,null,null,null,null,null,null,null],["sent","sent","cut","cut","cut","cut",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null],["good","good","bad","bad","bad","bad",null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TREN': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 4.","hi-Latn":"Piece 'TREN': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 4."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","sent","sent",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"4","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 'D_UP': no ending of the text can begin '_END'. Nothing is held; sent now (letters): 4.","hi-Latn":"Piece 'D_UP': text ka koi ant '_END' ki shuruaat nahi. Kuch nahi roka; abhi bheje (letters): 4."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P",null,null,null,null,null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent",null,null,null,null,null,null,null]],"tones":[["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null],["good","good","good","good","good","good","good","good",null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece '_END' completes '_END'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece '_END' se '_END' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P","_","E","N","D",null,null,null],["sent","sent","sent","sent","sent","sent","sent","sent","cut","cut","cut","cut",null,null,null]],"tones":[["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null],["good","good","good","good","good","good","good","good","bad","bad","bad","bad",null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 'TREN': 'EN' may be the start of 'END_', so it is held. Sent now (letters): 2.","hi-Latn":"Piece 'TREN': 'EN' shayad 'END_' ki shuruaat hai, isliye roka. Abhi bheje (letters): 2."},"panels":[{"type":"cells","rows":[["T","R","E","N",null,null,null,null,null,null,null,null,null,null,null],["sent","sent","held","held",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null],["good","good","third","third",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 'D_UP' completes 'END_'. Letters sent now: 0; the rest is cut off and the stream ends.","hi-Latn":"Piece 'D_UP' se 'END_' poora hua. Abhi bheje letters: 0; baaki kaat diye aur stream khatam."},"panels":[{"type":"cells","rows":[["T","R","E","N","D","_","U","P",null,null,null,null,null,null,null],["sent","sent","cut","cut","cut","cut","cut","cut",null,null,null,null,null,null,null]],"tones":[["good","good","bad","bad","bad","bad","bad","bad",null,null,null,null,null,null,null],["good","good","bad","bad","bad","bad","bad","bad",null,null,null,null,null,null,null]],"rowNames":["text","state"]}],"readouts":[{"label":"Sent","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you stream text without showing the start of a stop string?",
+    "back": "Hold back the longest ending of the text that begins some stop string and send the rest. Join the held part with the next piece, look for a complete stop string, and send the held part when the text ends."
+  },
+  "related": [
+    "ml-only-words-that-fit",
+    "ml-copy-from-earlier-words",
+    "ml-first-word-and-speed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhupe hue ant ka aadha hissa kabhi mat dikhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `m`; `n` pieces; `m` stop strings. Text ke andar ka space `_` likha jaata hai.",
+      "output_format": "Har case ke liye do lines: return ki hui strings ki `n + 1` lambaiyan, phir wo sab jodi hui, ya `(nothing)` agar koi letter nahi bheja gaya.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `1 ≤ m ≤ 5`\n- `the length of all pieces of all cases together ≤ 300000`\n- `each stop string has 1 to 20 letters, each piece at least 1`\n- `the letters are printable signs without spaces`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi letter na bheja jaaye to doosri line \"(nothing)\" hai.",
+        "ties": "Agar kai stop strings usi pehle letter par khatam hoti hain, to sabse lambi kaati jaati hai."
+      },
+      "hints": [
+        "Naya piece aane par purane text ka sach mein kya yaad rakhna hai? Sirf wo jo bheja nahi.",
+        "Ruke hue hisse aur naye piece ko jodo. Jo stop string ab poori hui wo is chhote text ke andar hi hai, kyunki uski shuruaat roki hui thi.",
+        "Stop strings ki saari shuruaaton ko ek set mein rakho. Kuch nahi ruka to chhote text ke ant ko sabse lambe mumkin (sabse lambi stop string se ek kam) se 1 tak dekho aur jo pehla set mein ho use roko."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora text rakho, ek ek letter jodo aur uska ant har stop string se milao; har piece ke baad poore text ka har ant jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf roke hue letters rakho; unhe naye piece se jod kar dhoondo, phir uske thode se mumkin ant shuruaaton ke set mein dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`E` se `END` shuru ho sakta hai, isliye wo rukta hai. `NE` ke baad ruka text `ENE` hai: sirf aakhri `E` se `END` ban sakta hai, isliye `EN` bheja. `ND!` se `END` poora hua, wo `!` ke saath kat gaya."
+            },
+            {
+              "explanation": "Case 1 mein `ND` aur `END` usi letter par khatam hote hain, isliye lamba `END` kata; `x` bahut der se aaya. Case 2 mein poora text hi stop string hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek text ke letters pieces mein aate hain aur rang batata hai ki wo bheje gaye, roke gaye ya kaate gaye. Roke hue letters tab tak rukte hain jab tak pata na chale ki stop string aa rahi hai ya nahi. Pieces ka size aur stop string badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Stop string ki shuruaat dikhaye bina text stream kaise karte hain?",
+        "back": "Text ka wo sabse lamba ant roko jisse koi stop string shuru hoti hai aur baaki bhejo. Ruke hisse ko agle piece se jodo, poori stop string dhoondo, aur text khatam hone par ruka hissa bhej do."
+      }
+    }
+  }
+}

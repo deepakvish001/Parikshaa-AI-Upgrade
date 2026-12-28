@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-daily-batches-main-direction",
+  "version": 1,
+  "title": "The main direction, one day at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "incremental-learning",
+      "main-directions",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "merge-of-moments",
+      "eigenvectors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the exact merging of means and scatter matrices and principal components on a stream.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `d` and the number of days. Every day starts with a line holding `b`, followed by its `b` rows.",
+  "output_format": "For every day one line: `share`, then the `d` numbers of `direction`. After the last day of a case one more line with the final `mean`. All with 6 decimals; a difference up to `0.000001` is accepted. If an input array was changed, the program prints `input changed`.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 30`\n- `1 ≤ days ≤ 400`\n- `0 ≤ b ≤ 2000, and b ≥ 1 on the first day`\n- `the sum of b * d over all days and cases ≤ 60000`\n- `-100000 ≤ demand ≤ 100000, at most 3 decimals`\n- `on every day on which the rows so far are not all equal, share ≥ 0.6, so the direction is never in doubt`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "demand",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day with 0 rows repeats the answer of the day before.",
+    "ties": "On a tie for the largest absolute entry, the first one decides the sign.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-adds-the-tables.py"
+      },
+      "expect": "WA",
+      "why": "Adds the two tables but not the piece for the gap between the means, so it misses how the days differ from each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-day-weighs-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the middle of the old mean and the day's mean, so a day with few rows counts as much as all the days before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centres-by-the-old-mean.py"
+      },
+      "expect": "WA",
+      "why": "Centres the new rows by the mean of the days before and never moves the old rows to the new mean."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-sums-then-subtract.py"
+      },
+      "expect": "WA",
+      "why": "Turns S back into raw sums of products and subtracts the mean part again; with large demands and small changes the digits that matter are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-by-the-first-entry.py"
+      },
+      "expect": "WA",
+      "why": "Makes the first entry positive and not the entry with the largest absolute value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n2\n1 2\n3 4\n1\n6 3\n",
+          "expected": "1.000000 0.707107 0.707107\n0.888364 0.983954 0.178425\n3.333333 3.000000\n",
+          "explanation": "After day 1 the mean is (2, 3) and every entry of S is 2. The gap of day 2 is (4, 0), so only S[0][0] grows, by 16 * 2 / 3, to 12.67. The direction turns towards area 1."
+        },
+        {
+          "input": "1\n3 3\n2\n5 5 5\n5 5 5\n0\n2\n5 1 5\n5 9 6\n",
+          "expected": "0.000000 0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000 0.000000\n0.992485 0.000000 0.992159 0.124981\n5.000000 5.000000 5.250000\n",
+          "explanation": "On day 1 all rows are equal, so there is no direction. Day 2 brings no rows. On day 3 area 2 varies most, and area 3 moves with it a little."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n1\n7 -3\n",
+          "note": "one row in all: no spread yet"
+        },
+        {
+          "input": "1\n1 2\n1\n4\n2\n6\n-1\n",
+          "note": "one area only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1\n100000 -100000\n1\n-100000 100000\n",
+          "note": "the largest demands on both sides"
+        },
+        {
+          "input": "1\n2 3\n2\n99999.999 100000\n100000 100000\n1\n100000 100000\n0\n",
+          "note": "the smallest change that still counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n2\n1 1\n2 2\n1\n5 5\n",
+          "note": "two areas that always move together: a tie for the largest entry"
+        },
+        {
+          "input": "1\n2 2\n2\n1 9\n2 8\n2\n4 6\n0 10\n",
+          "note": "two areas that move against each other: the first entry must be positive"
+        },
+        {
+          "input": "1\n3 3\n3\n1 2 3\n1 2 3\n1 2 3\n1\n4 2 0\n2\n2 2 2\n2 2 2\n",
+          "note": "equal rows within each day, different days: all the spread is in the gap"
+        },
+        {
+          "input": "1\n3 2\n2\n0 7 0\n1 7 -6\n3\n2 7 -9\n0 7 1\n-1 7 5\n",
+          "note": "an area that never changes, and a largest entry that is negative before the sign rule"
+        },
+        {
+          "input": "1\n2 2\n1\n50 50\n8\n1 2\n2 1\n3 4\n4 3\n5 6\n6 5\n7 8\n8 7\n",
+          "note": "a long day after a short one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          4,
+          6,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          25,
+          5,
+          6,
+          3,
+          "drift"
+        ],
+        [
+          13,
+          25,
+          3,
+          8,
+          1,
+          "ones"
+        ],
+        [
+          14,
+          25,
+          4,
+          5,
+          6,
+          "high"
+        ],
+        [
+          15,
+          20,
+          6,
+          8,
+          5,
+          "drift"
+        ],
+        [
+          16,
+          20,
+          2,
+          10,
+          3,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30,
+          400,
+          5,
+          "drift"
+        ],
+        [
+          22,
+          2,
+          15,
+          5,
+          400,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10,
+          100,
+          60,
+          "high"
+        ],
+        [
+          32,
+          1,
+          30,
+          20,
+          100,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First work out the day alone: its own mean and its own table of centred sums. What is missing when you only add the two tables?",
+    "The old rows were centred around the old mean and the new rows around the day's mean. Both must move to the common mean, and the size of that move depends only on the gap between the two means.",
+    "With gap = day mean - old mean, the new mean is the old mean + gap * b / (n + b), and the missing piece of S is the table of all products gap[i] * gap[j], times n * b / (n + b)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(days * rows * d^2)",
+      "space": "O(rows * d)",
+      "summary": "Break the rule and keep every row; each night compute the mean and the centred sums again and turn the table into a diagonal one by plane rotations."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b * d^2 + d^3) a day",
+      "space": "O(d^2)",
+      "summary": "Centre the new rows by their own mean, add their table to S, add one correction made from the gap between the two means, and take the top eigenvector of the small d by d table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Demand of two areas as dots. Each day only the new dots are bright, older ones are faint crosses because they are deleted. The main direction is drawn through the running mean, and a second plot shows its angle settling. The control sets the rows a day.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Rows a day","hi-Latn":"Ek din ki rows"},"values":["2","3","6"],"start":1}],"marks":[{"type":"dots","points":[[5.315,5.842],[4.056,4.693]],"tone":"second","big":true},{"type":"segments","pairs":[[0.9926,1.897,8.378,8.638]],"tone":"main"},{"type":"dots","points":[[4.685,5.267]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0,28.89,25,28.89]],"tone":"good","dashed":true},{"type":"dots","points":[[2,42.39]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[0.9926,1.897,8.378,8.638]],"tone":"third","dashed":true},{"type":"dots","points":[[6.754,5.266],[5.831,5.961]],"tone":"second","big":true},{"type":"segments","pairs":[[0.7148,3.954,10.26,6.927]],"tone":"main"},{"type":"dots","points":[[5.489,5.44]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[0.7148,3.954,10.26,6.927]],"tone":"third","dashed":true},{"type":"dots","points":[[4.753,4.119],[7.719,4.407]],"tone":"second","big":true},{"type":"segments","pairs":[[0.7409,4.872,10.73,5.224]],"tone":"main"},{"type":"dots","points":[[5.738,5.048]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[0.7409,4.872,10.73,5.224]],"tone":"third","dashed":true},{"type":"dots","points":[[5.613,5.356],[7.08,5.548]],"tone":"second","big":true},{"type":"segments","pairs":[[0.9131,4.668,10.87,5.63]],"tone":"main"},{"type":"dots","points":[[5.89,5.149]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[0.9131,4.668,10.87,5.63]],"tone":"third","dashed":true},{"type":"dots","points":[[5.932,2.892],[2.394,3.064]],"tone":"second","big":true},{"type":"segments","pairs":[[1.008,2.612,10.08,6.817]],"tone":"main"},{"type":"dots","points":[[5.544,4.715]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.008,2.612,10.08,6.817]],"tone":"third","dashed":true},{"type":"dots","points":[[5.443,4.679],[5.784,5.178]],"tone":"second","big":true},{"type":"segments","pairs":[[1.035,2.615,10.08,6.886]],"tone":"main"},{"type":"dots","points":[[5.556,4.75]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.035,2.615,10.08,6.886]],"tone":"third","dashed":true},{"type":"dots","points":[[6.67,7.624],[3.06,4.875]],"tone":"second","big":true},{"type":"segments","pairs":[[1.166,2.399,9.749,7.53]],"tone":"main"},{"type":"dots","points":[[5.457,4.964]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.166,2.399,9.749,7.53]],"tone":"third","dashed":true},{"type":"dots","points":[[7.193,5.345],[7.964,4.666]],"tone":"second","big":true},{"type":"segments","pairs":[[1.124,3.005,10.32,6.934]],"tone":"main"},{"type":"dots","points":[[5.722,4.97]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87],[16,23.13]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.124,3.005,10.32,6.934]],"tone":"third","dashed":true},{"type":"dots","points":[[4.452,4.454],[6.987,6.161]],"tone":"second","big":true},{"type":"segments","pairs":[[1.186,2.905,10.26,7.11]],"tone":"main"},{"type":"dots","points":[[5.722,5.007]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87],[16,23.13],[18,24.87]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666],[4.452,4.454],[6.987,6.161]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.186,2.905,10.26,7.11]],"tone":"third","dashed":true},{"type":"dots","points":[[6.582,7.247],[2.733,2.874]],"tone":"second","big":true},{"type":"segments","pairs":[[1.369,2.373,9.862,7.653]],"tone":"main"},{"type":"dots","points":[[5.616,5.013]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87],[16,23.13],[18,24.87],[20,31.87]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666],[4.452,4.454],[6.987,6.161],[6.582,7.247],[2.733,2.874]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.369,2.373,9.862,7.653]],"tone":"third","dashed":true},{"type":"dots","points":[[6.648,6.264],[7.348,6.752]],"tone":"second","big":true},{"type":"segments","pairs":[[1.597,2.351,9.885,7.946]],"tone":"main"},{"type":"dots","points":[[5.741,5.148]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87],[16,23.13],[18,24.87],[20,31.87],[22,34.03]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666],[4.452,4.454],[6.987,6.161],[6.582,7.247],[2.733,2.874],[6.648,6.264],[7.348,6.752]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.597,2.351,9.885,7.946]],"tone":"third","dashed":true},{"type":"dots","points":[[9.603,7.824],[10.83,6.313]],"tone":"second","big":true},{"type":"segments","pairs":[[1.737,2.893,10.49,7.724]],"tone":"main"},{"type":"dots","points":[[6.114,5.308]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,42.39],[4,17.29],[6,2.015],[8,5.522],[10,24.87],[12,25.28],[14,30.87],[16,23.13],[18,24.87],[20,31.87],[22,34.03],[24,28.89]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266]],"tone":"second","big":true},{"type":"segments","pairs":[[0.5009,4.151,10.25,6.383]],"tone":"main"},{"type":"dots","points":[[5.375,5.267]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,12.89]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[0.5009,4.151,10.25,6.383]],"tone":"third","dashed":true},{"type":"dots","points":[[5.831,5.961],[4.753,4.119],[7.719,4.407]],"tone":"second","big":true},{"type":"dots","points":[[3,12.89],[6,2.015]],"tone":"main","big":true},{"type":"dots","points":[[5.613,5.356],[7.08,5.548],[5.932,2.892]],"tone":"second","big":true},{"type":"segments","pairs":[[1.004,3.86,10.79,5.937]],"tone":"main"},{"type":"dots","points":[[5.895,4.898]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.004,3.86,10.79,5.937]],"tone":"third","dashed":true},{"type":"dots","points":[[2.394,3.064],[5.443,4.679],[5.784,5.178]],"tone":"second","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99],[12,25.28]],"tone":"main","big":true},{"type":"dots","points":[[6.67,7.624],[3.06,4.875],[7.193,5.345]],"tone":"second","big":true},{"type":"segments","pairs":[[1.191,2.581,9.955,7.398]],"tone":"main"},{"type":"dots","points":[[5.573,4.99]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99],[12,25.28],[15,28.8]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.191,2.581,9.955,7.398]],"tone":"third","dashed":true},{"type":"dots","points":[[7.964,4.666],[4.452,4.454],[6.987,6.161]],"tone":"second","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99],[12,25.28],[15,28.8],[18,24.87]],"tone":"main","big":true},{"type":"dots","points":[[6.582,7.247],[2.733,2.874],[6.648,6.264]],"tone":"second","big":true},{"type":"segments","pairs":[[1.462,2.364,9.868,7.781]],"tone":"main"},{"type":"dots","points":[[5.665,5.072]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99],[12,25.28],[15,28.8],[18,24.87],[21,32.8]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407],[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178],[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666],[4.452,4.454],[6.987,6.161],[6.582,7.247],[2.733,2.874],[6.648,6.264]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.462,2.364,9.868,7.781]],"tone":"third","dashed":true},{"type":"dots","points":[[7.348,6.752],[9.603,7.824],[10.83,6.313]],"tone":"second","big":true},{"type":"dots","points":[[3,12.89],[6,2.015],[9,11.99],[12,25.28],[15,28.8],[18,24.87],[21,32.8],[24,28.89]],"tone":"main","big":true},{"type":"dots","points":[[5.315,5.842],[4.056,4.693],[6.754,5.266],[5.831,5.961],[4.753,4.119],[7.719,4.407]],"tone":"second","big":true},{"type":"dots","points":[[6,2.015]],"tone":"main","big":true},{"type":"dots","points":[[5.613,5.356],[7.08,5.548],[5.932,2.892],[2.394,3.064],[5.443,4.679],[5.784,5.178]],"tone":"second","big":true},{"type":"dots","points":[[6,2.015],[12,25.28]],"tone":"main","big":true},{"type":"dots","points":[[6.67,7.624],[3.06,4.875],[7.193,5.345],[7.964,4.666],[4.452,4.454],[6.987,6.161]],"tone":"second","big":true},{"type":"dots","points":[[6,2.015],[12,25.28],[18,24.87]],"tone":"main","big":true},{"type":"dots","points":[[6.582,7.247],[2.733,2.874],[6.648,6.264],[7.348,6.752],[9.603,7.824],[10.83,6.313]],"tone":"second","big":true},{"type":"dots","points":[[6,2.015],[12,25.28],[18,24.87],[24,28.89]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1: 2 rows. The first direction is at 42 degrees; all 24 rows will give 29.","hi-Latn":"Din 1: 2 rows. Pehli direction 42 degrees par hai; saari 24 rows 29 dengi."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[0,1,2],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,4],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"2"},{"label":"Angle","value":"42","tone":"main"},{"label":"Share","value":"1.00","tone":"good"}]},{"caption":{"en":"Day 2: 2 new rows, 4 in all. The direction goes from 42 to 17 degrees.","hi-Latn":"Din 2: 2 nayi rows, kul 4. Direction 42 se 17 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[5,6,7,8,9],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,10],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"4"},{"label":"Angle","value":"17","tone":"main"},{"label":"Share","value":"0.85","tone":"good"}]},{"caption":{"en":"Day 3: 2 new rows, 6 in all. The direction goes from 17 to 2 degrees.","hi-Latn":"Din 3: 2 nayi rows, kul 6. Direction 17 se 2 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[11,12,13,14,15],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,16],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"6"},{"label":"Angle","value":"2","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 4: 2 new rows, 8 in all. The direction goes from 2 to 6 degrees.","hi-Latn":"Din 4: 2 nayi rows, kul 8. Direction 2 se 6 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[17,18,19,20,21],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,22],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"8"},{"label":"Angle","value":"6","tone":"main"},{"label":"Share","value":"0.77","tone":"good"}]},{"caption":{"en":"Day 5: 2 new rows, 10 in all. The direction goes from 6 to 25 degrees.","hi-Latn":"Din 5: 2 nayi rows, kul 10. Direction 6 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[23,24,25,26,27],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,28],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"10"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.76","tone":"good"}]},{"caption":{"en":"Day 6: 2 new rows, 12 in all. The direction goes from 25 to 25 degrees.","hi-Latn":"Din 6: 2 nayi rows, kul 12. Direction 25 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[29,30,31,32,33],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,34],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"12"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.76","tone":"good"}]},{"caption":{"en":"Day 7: 2 new rows, 14 in all. The direction goes from 25 to 31 degrees.","hi-Latn":"Din 7: 2 nayi rows, kul 14. Direction 25 se 31 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[35,36,37,38,39],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,40],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"14"},{"label":"Angle","value":"31","tone":"main"},{"label":"Share","value":"0.73","tone":"good"}]},{"caption":{"en":"Day 8: 2 new rows, 16 in all. The direction goes from 31 to 23 degrees.","hi-Latn":"Din 8: 2 nayi rows, kul 16. Direction 31 se 23 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[41,42,43,44,45],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,46],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"16"},{"label":"Angle","value":"23","tone":"main"},{"label":"Share","value":"0.74","tone":"good"}]},{"caption":{"en":"Day 9: 2 new rows, 18 in all. The direction goes from 23 to 25 degrees.","hi-Latn":"Din 9: 2 nayi rows, kul 18. Direction 23 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[47,48,49,50,51],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,52],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"18"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 10: 2 new rows, 20 in all. The direction goes from 25 to 32 degrees.","hi-Latn":"Din 10: 2 nayi rows, kul 20. Direction 25 se 32 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,54,55,56,57],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,58],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"20"},{"label":"Angle","value":"32","tone":"main"},{"label":"Share","value":"0.78","tone":"good"}]},{"caption":{"en":"Day 11: 2 new rows, 22 in all. The direction goes from 32 to 34 degrees.","hi-Latn":"Din 11: 2 nayi rows, kul 22. Direction 32 se 34 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[59,60,61,62,63],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,64],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"22"},{"label":"Angle","value":"34","tone":"main"},{"label":"Share","value":"0.79","tone":"good"}]},{"caption":{"en":"Day 12: 2 new rows, 24 in all. The direction goes from 34 to 29 degrees.","hi-Latn":"Din 12: 2 nayi rows, kul 24. Direction 34 se 29 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[65,66,67,68,69],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,70],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"24"},{"label":"Angle","value":"29","tone":"main"},{"label":"Share","value":"0.84","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1: 3 rows. The first direction is at 13 degrees; all 24 rows will give 29.","hi-Latn":"Din 1: 3 rows. Pehli direction 13 degrees par hai; saari 24 rows 29 dengi."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[71,72,73],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,74],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"3"},{"label":"Angle","value":"13","tone":"main"},{"label":"Share","value":"0.89","tone":"good"}]},{"caption":{"en":"Day 2: 3 new rows, 6 in all. The direction goes from 13 to 2 degrees.","hi-Latn":"Din 2: 3 nayi rows, kul 6. Direction 13 se 2 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[75,76,77,14,15],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,78],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"6"},{"label":"Angle","value":"2","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 3: 3 new rows, 9 in all. The direction goes from 2 to 12 degrees.","hi-Latn":"Din 3: 3 nayi rows, kul 9. Direction 2 se 12 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[17,18,79,80,81],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,82],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"9"},{"label":"Angle","value":"12","tone":"main"},{"label":"Share","value":"0.59","tone":"good"}]},{"caption":{"en":"Day 4: 3 new rows, 12 in all. The direction goes from 12 to 25 degrees.","hi-Latn":"Din 4: 3 nayi rows, kul 12. Direction 12 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[83,84,85,32,33],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,86],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"12"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.76","tone":"good"}]},{"caption":{"en":"Day 5: 3 new rows, 15 in all. The direction goes from 25 to 29 degrees.","hi-Latn":"Din 5: 3 nayi rows, kul 15. Direction 25 se 29 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[35,36,87,88,89],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,90],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"15"},{"label":"Angle","value":"29","tone":"main"},{"label":"Share","value":"0.74","tone":"good"}]},{"caption":{"en":"Day 6: 3 new rows, 18 in all. The direction goes from 29 to 25 degrees.","hi-Latn":"Din 6: 3 nayi rows, kul 18. Direction 29 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[91,92,93,50,51],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,94],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"18"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 7: 3 new rows, 21 in all. The direction goes from 25 to 33 degrees.","hi-Latn":"Din 7: 3 nayi rows, kul 21. Direction 25 se 33 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,54,95,96,97],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,98],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"21"},{"label":"Angle","value":"33","tone":"main"},{"label":"Share","value":"0.78","tone":"good"}]},{"caption":{"en":"Day 8: 3 new rows, 24 in all. The direction goes from 33 to 29 degrees.","hi-Latn":"Din 8: 3 nayi rows, kul 24. Direction 33 se 29 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[99,100,101,68,69],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,102],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"24"},{"label":"Angle","value":"29","tone":"main"},{"label":"Share","value":"0.84","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1: 6 rows. The first direction is at 2 degrees; all 24 rows will give 29.","hi-Latn":"Din 1: 6 rows. Pehli direction 2 degrees par hai; saari 24 rows 29 dengi."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[103,14,15],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,104],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"6"},{"label":"Angle","value":"2","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 2: 6 new rows, 12 in all. The direction goes from 2 to 25 degrees.","hi-Latn":"Din 2: 6 nayi rows, kul 12. Direction 2 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[17,18,105,32,33],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,106],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"12"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.76","tone":"good"}]},{"caption":{"en":"Day 3: 6 new rows, 18 in all. The direction goes from 25 to 25 degrees.","hi-Latn":"Din 3: 6 nayi rows, kul 18. Direction 25 se 25 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[35,36,107,50,51],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,108],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"18"},{"label":"Angle","value":"25","tone":"main"},{"label":"Share","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 4: 6 new rows, 24 in all. The direction goes from 25 to 29 degrees.","hi-Latn":"Din 4: 6 nayi rows, kul 24. Direction 25 se 29 degrees par jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,54,109,68,69],"xLabel":"demand, area 1","yLabel":"demand, area 2","equal":true},{"type":"plot","x":[0,25],"y":[-90,95],"marks":[3,110],"xLabel":"rows seen","yLabel":"angle"}],"readouts":[{"label":"Rows seen","value":"24"},{"label":"Angle","value":"29","tone":"main"},{"label":"Share","value":"0.84","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you merge the scatter of old rows and new rows without the old rows?",
+    "back": "S = S_old + S_new + (n b / (n + b)) * outer(gap, gap), with gap = new mean - old mean. The last piece moves both groups to the common mean. It is exact, not an estimate."
+  },
+  "related": [
+    "ml-library-main-directions",
+    "ml-film-scores-around-average",
+    "ml-how-many-directions-enough"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mukhya direction, ek din mein ek baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `d` aur dinon ki ginti se shuru hota hai. Har din ki pehli line mein `b` hai, phir uski `b` rows.",
+      "output_format": "Har din ke liye ek line: `share`, phir `direction` ke `d` numbers. Case ke aakhri din ke baad ek aur line, jisme aakhri `mean` hai. Sab 6 decimals ke saath; `0.000001` tak ka farq chalega. Agar koi input array badla, to program `input changed` print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 30`\n- `1 ≤ days ≤ 400`\n- `0 ≤ b ≤ 2000, and b ≥ 1 on the first day`\n- `the sum of b * d over all days and cases ≤ 60000`\n- `-100000 ≤ demand ≤ 100000, at most 3 decimals`\n- `on every day on which the rows so far are not all equal, share ≥ 0.6, so the direction is never in doubt`",
+      "statement_rules": {
+        "output_when_empty": "0 rows wale din pichhle din ka jawab hi dobara aata hai.",
+        "ties": "Sabse badi absolute entry par tie ho to pehli entry sign tay karti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle sirf us din ko dekho: uska apna mean aur centred sums ki apni table. Dono tables ko bas jod dene par kya chhoot jaata hai?",
+        "Purani rows purane mean ke aas paas centre hui thi, aur nayi rows din ke mean ke aas paas. Dono ko saajhe mean par lana hai, aur ye khisakna sirf dono means ke gap par depend karta hai.",
+        "gap = din ka mean - purana mean lo. Naya mean = purana mean + gap * b / (n + b), aur S ka chhoota hua tukda saare products gap[i] * gap[j] ki table hai, guna n * b / (n + b)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam tod kar har row rakho; har raat mean aur centred sums dobara nikaalo aur plane rotations se table ko diagonal bana do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nayi rows ko unke apne mean se centre karo, unki table S mein jodo, dono means ke gap se bana ek correction jodo, aur d by d ki chhoti table ka top eigenvector lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 ke baad mean (2, 3) hai aur S ki har entry 2 hai. Din 2 ka gap (4, 0) hai, isliye sirf S[0][0] badhta hai, 16 * 2 / 3 se, aur 12.67 ho jaata hai. Direction area 1 ki taraf mudti hai."
+            },
+            {
+              "explanation": "Din 1 par saari rows barabar hain, isliye koi direction nahi. Din 2 par koi row nahi aati. Din 3 par area 2 sabse zyada badalta hai, aur area 3 thoda uske saath chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do ilaakon ki demand dots mein. Har din sirf naye dots chamakte hain, purane halke cross hain kyunki wo delete ho chuke. Mukhya direction chalte hue mean se guzarti hai, aur doosra plot uske angle ko thamte dikhata hai. Control se ek din ki rows badalti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Purani rows ke bina purani aur nayi rows ka scatter kaise milate hain?",
+        "back": "S = S_old + S_new + (n b / (n + b)) * outer(gap, gap), jahan gap = naya mean - purana mean. Aakhri tukda dono groups ko saajhe mean par le aata hai. Ye exact hai, andaaza nahi."
+      }
+    }
+  }
+}

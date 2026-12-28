@@ -1,7 +1,9 @@
 import {
+  AppWindow,
   BadgeCheck,
   Bot,
   Box,
+  BrainCircuit,
   Bug,
   CalendarCheck,
   Calendar1,
@@ -24,7 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, Database, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Timer, Users, type LearnIcon } from "./icons.tsx";
-import { LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
+import { FAMILY_SCREEN, familyOf, LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -81,7 +83,9 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   // main
   s({ id: "aaj", group: "main", icon: House, tone: "red", title: ["Today"], desc: ["What to do now"] }),
   s({ id: "plan", group: "main", icon: CalendarCheck, title: ["My Prep"], desc: ["Your preps, day by day"] }),
-  s({ id: "practice", group: "main", icon: CodeXml, tone: "sky", title: ["Problems"], desc: ["Tracks, sheets, today's problem"] }),
+  s({ id: "practice", group: "main", icon: CodeXml, tone: "sky", title: ["DSA Problems"], desc: ["Data structures and algorithms: tracks, sheets, today's problem"] }),
+  s({ id: "ml", group: "main", icon: BrainCircuit, tone: "violet", title: ["ML Problems"], desc: ["Machine learning and AI, from arrays to research"] }),
+  s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages to build and test: HTML, CSS and JavaScript"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
   s({ id: "aptitude", group: "main", icon: Sigma, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
@@ -206,7 +210,7 @@ export const LESSON_SCREEN: LearnScreen = {
   desc: ["Read, check yourself, note"],
 };
 
-/** A problem's workspace (K2-5): it opens from Aaj, the sheet, Abhyas, the problem of the day or a list; it belongs to Abhyas. */
+/** A problem's workspace (K2-5): it opens from Aaj, the sheet, Abhyas, the problem of the day or a list; it belongs to its page of problems. */
 export const PROBLEM_SCREEN: LearnScreen = {
   id: "problems",
   group: "main",
@@ -225,6 +229,12 @@ export const EDITORIAL_SCREEN: LearnScreen = {
   title: ["Editorial"],
   desc: ["The editorial, step by step"],
 };
+
+/** A problem's screens belong to the page its problem is on: DSA, ML or Web Problems. */
+const ON_PAGE = new Map(
+  [PROBLEM_SCREEN, EDITORIAL_SCREEN].map((screen) => [screen, { dsa: screen, ml: { ...screen, under: FAMILY_SCREEN.ml }, web: { ...screen, under: FAMILY_SCREEN.web } }] as const),
+);
+const onPageOf = (screen: LearnScreen, slug: string): LearnScreen => ON_PAGE.get(screen)![familyOf(slug)];
 
 /** A problem's editorial: `problems/<problem>/editorial`. */
 export const EDITORIAL_ROUTE = /^problems\/([a-z0-9][a-z0-9-]{0,120})\/editorial$/;
@@ -247,14 +257,15 @@ export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|exp
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
   if (route === null) return undefined;
-  if (EDITORIAL_ROUTE.test(route)) return EDITORIAL_SCREEN;
+  const editorial = EDITORIAL_ROUTE.exec(route);
+  if (editorial !== null) return onPageOf(EDITORIAL_SCREEN, editorial[1]!);
   if (TEST_WORK_ROUTE.test(route)) return STAGE_TESTS_SCREEN;
   const sub = SUB_ROUTE.exec(route);
   if (sub === null) {
     const lane = LANE_ROUTE.exec(route)?.[1];
     return screenById(lane === "contest" ? "contests" : (lane ?? route));
   }
-  return sub[1] === "lessons" ? LESSON_SCREEN : sub[1] === "problems" ? PROBLEM_SCREEN : screenById(sub[1]!);
+  return sub[1] === "lessons" ? LESSON_SCREEN : sub[1] === "problems" ? onPageOf(PROBLEM_SCREEN, sub[2]!) : screenById(sub[1]!);
 }
 
 /** The phone's bottom tab a screen belongs to (LearnApp BottomTabs): its own, else that of the screen it is under. */

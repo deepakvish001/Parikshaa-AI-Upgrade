@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-softer-cousins-of-relu",
+  "version": 1,
+  "title": "Five softer cousins of ReLU",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "activation",
+      "derivatives"
+    ],
+    "patterns": [
+      "elementwise-functions",
+      "stable-formula"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the functions are the well-known activation family of leaky ReLU, ELU, GELU, SiLU and softplus.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `name`, `a` and `n`; then the `n` scores.",
+  "output_format": "For every case two lines with `n` numbers each: the values, then the slopes, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ z ≤ 1000, at most 4 decimals`\n- `0.01 ≤ a ≤ 3, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 3,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one score.",
+    "ties": "At a score of exactly 0 the slope of leaky and of elu is a.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-softplus-as-written.py"
+      },
+      "expect": "WA",
+      "why": "Computes softplus just as it is written, so the power overflows and a large score gives infinity."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gelu-by-tanh.py"
+      },
+      "expect": "WA",
+      "why": "Uses the popular tanh approximation of GELU, which is off by up to a few ten-thousandths."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-without-product-rule.py"
+      },
+      "expect": "WA",
+      "why": "Treats the sigmoid inside SiLU as a fixed number, so the slope misses the second half of the product rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-goes-right.py"
+      },
+      "expect": "WA",
+      "why": "Counts a score of exactly 0 as positive, so the slope there is 1 instead of a."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nleaky 0.10 3\n-2.0000 0.0000 3.0000\nelu 2.00 2\n-1.0000 5.0000\n",
+          "expected": "-0.200000 0.000000 3.000000\n0.100000 0.100000 1.000000\n-1.264241 5.000000\n0.735759 1.000000\n",
+          "explanation": "Leaky keeps one tenth of -2. For elu, e to the power -1 is 0.367879, so the value is 2 times -0.632121 and the slope 2 times 0.367879."
+        },
+        {
+          "input": "3\ngelu 1.00 2\n0.0000 1.0000\nsilu 1.00 2\n0.0000 1.0000\nsoftplus 1.00 1\n0.0000\n",
+          "expected": "0.000000 0.841345\n0.500000 1.083315\n0.000000 0.731059\n0.500000 0.927671\n0.693147\n0.500000\n",
+          "explanation": "At 1 the chance is 0.841345 and the bell curve is 0.241971, so the slope of gelu is their sum, a little above 1. Softplus at 0 is the log of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nleaky 0.50 1\n0.0000\n",
+          "note": "one score at zero for leaky"
+        },
+        {
+          "input": "1\nsoftplus 1.00 1\n1.5000\n",
+          "note": "one score for softplus"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nleaky 3.00 2\n-1000.0000 1000.0000\nelu 3.00 2\n-1000.0000 1000.0000\ngelu 3.00 2\n-1000.0000 1000.0000\nsilu 3.00 2\n-1000.0000 1000.0000\nsoftplus 3.00 2\n-1000.0000 1000.0000\n",
+          "note": "the farthest scores for all five"
+        },
+        {
+          "input": "4\nleaky 0.01 3\n-5.0000 0.0000 5.0000\nelu 0.01 3\n-5.0000 0.0000 5.0000\nleaky 3.00 3\n-5.0000 0.0000 5.0000\nelu 3.00 3\n-5.0000 0.0000 5.0000\n",
+          "note": "the smallest and the largest a"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nelu 0.40 3\n0.0000 0.0001 -0.0001\n",
+          "note": "elu at zero with a not equal to 1"
+        },
+        {
+          "input": "2\ngelu 1.00 3\n-0.7518 -0.7000 -0.8000\nsilu 1.00 3\n-1.2785 -1.2000 -1.3000\n",
+          "note": "the lowest places of gelu and silu"
+        },
+        {
+          "input": "2\nsilu 1.00 4\n-37.0000 -20.0000 20.0000 37.0000\nsoftplus 1.00 4\n-37.0000 -20.0000 20.0000 37.0000\n",
+          "note": "where the sigmoid is nearly at its ends"
+        },
+        {
+          "input": "2\nsoftplus 1.00 3\n709.0000 710.0000 -710.0000\nsilu 1.00 3\n709.0000 710.0000 -746.0000\n",
+          "note": "just past the largest power a float holds"
+        },
+        {
+          "input": "3\ngelu 0.20 4\n2.0000 2.0000 2.0000 2.0000\nleaky 0.20 4\n-2.0000 -2.0000 -2.0000 -2.0000\nelu 0.20 4\n-2.0000 -2.0000 -2.0000 -2.0000\n",
+          "note": "all scores equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          6,
+          "whole"
+        ],
+        [
+          12,
+          20,
+          6,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          5,
+          "far"
+        ],
+        [
+          16,
+          60,
+          10,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          4000,
+          "far"
+        ],
+        [
+          32,
+          60,
+          330,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the five derivatives on paper first. Two of the functions are a product of $z$ and something that also changes with $z$.",
+    "By the product rule the slope of `gelu` is $\\Phi(z)$ plus $z$ times the bell curve, and the slope of `silu` is $\\sigma(z)$ plus $z$ times the sigmoid's own slope. The slope of `softplus` is a function you already have.",
+    "For a large positive $z$, $e^{z}$ does not fit in a float. Take $z$ out of the log: `softplus` is $\\max(z, 0)$ plus the log of $1 + e^{-|z|}$, and that power is never above 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk over the scores one by one with the math module and choose the formula by the sign of each score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Use the closed form of each value and slope on the whole array, with the powers written so that they are never above 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The curve of one chosen function beside a dashed ReLU, with a short tangent at the score z. A second plot under it draws the slope at every score, and a dot moves on both while z goes from -3 to 3.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"name","kind":"choice","label":{"en":"Function (a = 0.3)","hi-Latn":"Function (a = 0.3)"},"values":["leaky","elu","gelu","silu","softplus"],"start":3}],"marks":[{"type":"line","points":[[-4.5,0],[0,0],[4.5,4.5]],"tone":"mute","dashed":true},{"type":"line","points":[[-4.5,-1.35],[-4.2,-1.26],[-3.9,-1.17],[-3.6,-1.08],[-3.3,-0.99],[-3,-0.9],[-2.7,-0.81],[-2.4,-0.72],[-2.1,-0.63],[-1.8,-0.54],[-1.5,-0.45],[-1.2,-0.36],[-0.9,-0.27],[-0.6,-0.18],[-0.3,-0.09],[0,0],[0.3,0.3],[0.6,0.6],[0.9,0.9],[1.2,1.2],[1.5,1.5],[1.8,1.8],[2.1,2.1],[2.4,2.4],[2.7,2.7],[3,3],[3.3,3.3],[3.6,3.6],[3.9,3.9],[4.2,4.2],[4.5,4.5]],"tone":"main"},{"type":"line","points":[[-3.8,-1.14],[-2.2,-0.66]],"tone":"second"},{"type":"dots","points":[[-3,-0.9]],"tone":"second","big":true},{"type":"line","points":[[-4.5,0.3],[-4.2,0.3],[-3.9,0.3],[-3.6,0.3],[-3.3,0.3],[-3,0.3],[-2.7,0.3],[-2.4,0.3],[-2.1,0.3],[-1.8,0.3],[-1.5,0.3],[-1.2,0.3],[-0.9,0.3],[-0.6,0.3],[-0.3,0.3],[0,0.3],[0.3,1],[0.6,1],[0.9,1],[1.2,1],[1.5,1],[1.8,1],[2.1,1],[2.4,1],[2.7,1],[3,1],[3.3,1],[3.6,1],[3.9,1],[4.2,1],[4.5,1]],"tone":"third"},{"type":"dots","points":[[-3,0.3]],"tone":"second","big":true},{"type":"line","points":[[-3.2,-0.96],[-1.6,-0.48]],"tone":"second"},{"type":"dots","points":[[-2.4,-0.72]],"tone":"second","big":true},{"type":"dots","points":[[-2.4,0.3]],"tone":"second","big":true},{"type":"line","points":[[-2.6,-0.78],[-1,-0.3]],"tone":"second"},{"type":"dots","points":[[-1.8,-0.54]],"tone":"second","big":true},{"type":"dots","points":[[-1.8,0.3]],"tone":"second","big":true},{"type":"line","points":[[-2,-0.6],[-0.4,-0.12]],"tone":"second"},{"type":"dots","points":[[-1.2,-0.36]],"tone":"second","big":true},{"type":"dots","points":[[-1.2,0.3]],"tone":"second","big":true},{"type":"line","points":[[-1.4,-0.42],[0.2,0.06]],"tone":"second"},{"type":"dots","points":[[-0.6,-0.18]],"tone":"second","big":true},{"type":"dots","points":[[-0.6,0.3]],"tone":"second","big":true},{"type":"line","points":[[-0.8,-0.24],[0.8,0.24]],"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"second","big":true},{"type":"dots","points":[[0,0.3]],"tone":"second","big":true},{"type":"line","points":[[-0.2,-0.2],[1.4,1.4]],"tone":"second"},{"type":"dots","points":[[0.6,0.6]],"tone":"second","big":true},{"type":"dots","points":[[0.6,1]],"tone":"second","big":true},{"type":"line","points":[[0.4,0.4],[2,2]],"tone":"second"},{"type":"dots","points":[[1.2,1.2]],"tone":"second","big":true},{"type":"dots","points":[[1.2,1]],"tone":"second","big":true},{"type":"line","points":[[1,1],[2.6,2.6]],"tone":"second"},{"type":"dots","points":[[1.8,1.8]],"tone":"second","big":true},{"type":"dots","points":[[1.8,1]],"tone":"second","big":true},{"type":"line","points":[[1.6,1.6],[3.2,3.2]],"tone":"second"},{"type":"dots","points":[[2.4,2.4]],"tone":"second","big":true},{"type":"dots","points":[[2.4,1]],"tone":"second","big":true},{"type":"line","points":[[2.2,2.2],[3.8,3.8]],"tone":"second"},{"type":"dots","points":[[3,3]],"tone":"second","big":true},{"type":"dots","points":[[3,1]],"tone":"second","big":true},{"type":"line","points":[[-4.5,-0.2967],[-4.2,-0.2955],[-3.9,-0.2939],[-3.6,-0.2918],[-3.3,-0.2889],[-3,-0.2851],[-2.7,-0.2798],[-2.4,-0.2728],[-2.1,-0.2633],[-1.8,-0.2504],[-1.5,-0.2331],[-1.2,-0.2096],[-0.9,-0.178],[-0.6,-0.1354],[-0.3,-0.07775],[0,0],[0.3,0.3],[0.6,0.6],[0.9,0.9],[1.2,1.2],[1.5,1.5],[1.8,1.8],[2.1,2.1],[2.4,2.4],[2.7,2.7],[3,3],[3.3,3.3],[3.6,3.6],[3.9,3.9],[4.2,4.2],[4.5,4.5]],"tone":"main"},{"type":"line","points":[[-3.8,-0.297],[-2.2,-0.2731]],"tone":"second"},{"type":"dots","points":[[-3,-0.2851]],"tone":"second","big":true},{"type":"line","points":[[-4.5,0.003333],[-4.2,0.004499],[-3.9,0.006073],[-3.6,0.008197],[-3.3,0.01106],[-3,0.01494],[-2.7,0.02016],[-2.4,0.02722],[-2.1,0.03674],[-1.8,0.04959],[-1.5,0.06694],[-1.2,0.09036],[-0.9,0.122],[-0.6,0.1646],[-0.3,0.2222],[0,0.3],[0.3,1],[0.6,1],[0.9,1],[1.2,1],[1.5,1],[1.8,1],[2.1,1],[2.4,1],[2.7,1],[3,1],[3.3,1],[3.6,1],[3.9,1],[4.2,1],[4.5,1]],"tone":"third"},{"type":"dots","points":[[-3,0.01494]],"tone":"second","big":true},{"type":"line","points":[[-3.2,-0.2946],[-1.6,-0.251]],"tone":"second"},{"type":"dots","points":[[-2.4,-0.2728]],"tone":"second","big":true},{"type":"dots","points":[[-2.4,0.02722]],"tone":"second","big":true},{"type":"line","points":[[-2.6,-0.2901],[-1,-0.2107]],"tone":"second"},{"type":"dots","points":[[-1.8,-0.2504]],"tone":"second","big":true},{"type":"dots","points":[[-1.8,0.04959]],"tone":"second","big":true},{"type":"line","points":[[-2,-0.2819],[-0.4,-0.1374]],"tone":"second"},{"type":"dots","points":[[-1.2,-0.2096]],"tone":"second","big":true},{"type":"dots","points":[[-1.2,0.09036]],"tone":"second","big":true},{"type":"line","points":[[-1.4,-0.2671],[0.2,-0.003642]],"tone":"second"},{"type":"dots","points":[[-0.6,-0.1354]],"tone":"second","big":true},{"type":"dots","points":[[-0.6,0.1646]],"tone":"second","big":true},{"type":"line","points":[[-4.5,-0.00001529],[-4.2,-0.00005605],[-3.9,-0.0001876],[-3.6,-0.0005728],[-3.3,-0.001595],[-3,-0.00405],[-2.7,-0.009361],[-2.4,-0.01967],[-2.1,-0.03752],[-1.8,-0.06467],[-1.5,-0.1002],[-1.2,-0.1381],[-0.9,-0.1657],[-0.6,-0.1646],[-0.3,-0.1146],[0,0],[0.3,0.1854],[0.6,0.4354],[0.9,0.7343],[1.2,1.062],[1.5,1.4],[1.8,1.735],[2.1,2.062],[2.4,2.38],[2.7,2.691],[3,2.996],[3.3,3.298],[3.6,3.599],[3.9,3.9],[4.2,4.2],[4.5,4.5]],"tone":"main"},{"type":"line","points":[[-3.8,0.005507],[-2.2,-0.01361]],"tone":"second"},{"type":"dots","points":[[-3,-0.00405]],"tone":"second","big":true},{"type":"line","points":[[-4.5,-0.00006853],[-4.2,-0.0002342],[-3.9,-0.0007267],[-3.6,-0.002044],[-3.3,-0.005201],[-3,-0.01195],[-2.7,-0.02467],[-2.4,-0.04555],[-2.1,-0.0745],[-1.8,-0.1062],[-1.5,-0.1275],[-1.2,-0.118],[-0.9,-0.05542],[-0.6,0.07432],[-0.3,0.2677],[0,0.5],[0.3,0.7323],[0.6,0.9257],[0.9,1.055],[1.2,1.118],[1.5,1.127],[1.8,1.106],[2.1,1.075],[2.4,1.046],[2.7,1.025],[3,1.012],[3.3,1.005],[3.6,1.002],[3.9,1.001],[4.2,1],[4.5,1]],"tone":"third"},{"type":"dots","points":[[-3,-0.01195]],"tone":"second","big":true},{"type":"line","points":[[-3.2,0.01677],[-1.6,-0.05611]],"tone":"second"},{"type":"dots","points":[[-2.4,-0.01967]],"tone":"second","big":true},{"type":"dots","points":[[-2.4,-0.04555]],"tone":"second","big":true},{"type":"line","points":[[-2.6,0.02027],[-1,-0.1496]],"tone":"second"},{"type":"dots","points":[[-1.8,-0.06467]],"tone":"second","big":true},{"type":"dots","points":[[-1.8,-0.1062]],"tone":"second","big":true},{"type":"line","points":[[-2,-0.04372],[-0.4,-0.2324]],"tone":"second"},{"type":"dots","points":[[-1.2,-0.1381]],"tone":"second","big":true},{"type":"dots","points":[[-1.2,-0.118]],"tone":"second","big":true},{"type":"line","points":[[-1.4,-0.224],[0.2,-0.1051]],"tone":"second"},{"type":"dots","points":[[-0.6,-0.1646]],"tone":"second","big":true},{"type":"dots","points":[[-0.6,0.07432]],"tone":"second","big":true},{"type":"line","points":[[-0.8,-0.4],[0.8,0.4]],"tone":"second"},{"type":"dots","points":[[0,0.5]],"tone":"second","big":true},{"type":"line","points":[[-0.2,-0.3051],[1.4,1.176]],"tone":"second"},{"type":"dots","points":[[0.6,0.4354]],"tone":"second","big":true},{"type":"dots","points":[[0.6,0.9257]],"tone":"second","big":true},{"type":"line","points":[[0.4,0.1676],[2,1.956]],"tone":"second"},{"type":"dots","points":[[1.2,1.062]],"tone":"second","big":true},{"type":"dots","points":[[1.2,1.118]],"tone":"second","big":true},{"type":"line","points":[[1,0.8504],[2.6,2.62]],"tone":"second"},{"type":"dots","points":[[1.8,1.735]],"tone":"second","big":true},{"type":"dots","points":[[1.8,1.106]],"tone":"second","big":true},{"type":"line","points":[[1.6,1.544],[3.2,3.217]],"tone":"second"},{"type":"dots","points":[[2.4,2.38]],"tone":"second","big":true},{"type":"dots","points":[[2.4,1.046]],"tone":"second","big":true},{"type":"line","points":[[2.2,2.186],[3.8,3.806]],"tone":"second"},{"type":"dots","points":[[3,2.996]],"tone":"second","big":true},{"type":"dots","points":[[3,1.012]],"tone":"second","big":true},{"type":"line","points":[[-4.5,-0.04944],[-4.2,-0.06205],[-3.9,-0.07738],[-3.6,-0.09575],[-3.3,-0.1174],[-3,-0.1423],[-2.7,-0.17],[-2.4,-0.1996],[-2.1,-0.2291],[-1.8,-0.2553],[-1.5,-0.2736],[-1.2,-0.2778],[-0.9,-0.2601],[-0.6,-0.2126],[-0.3,-0.1277],[0,0],[0.3,0.1723],[0.6,0.3874],[0.9,0.6399],[1.2,0.9222],[1.5,1.226],[1.8,1.545],[2.1,1.871],[2.4,2.2],[2.7,2.53],[3,2.858],[3.3,3.183],[3.6,3.504],[3.9,3.823],[4.2,4.138],[4.5,4.451]],"tone":"main"},{"type":"line","points":[[-3.8,-0.07179],[-2.2,-0.2128]],"tone":"second"},{"type":"dots","points":[[-3,-0.1423]],"tone":"second","big":true},{"type":"line","points":[[-4.5,-0.03791],[-4.2,-0.04636],[-3.9,-0.056],[-3.6,-0.06661],[-3.3,-0.07764],[-3,-0.0881],[-2.7,-0.09635],[-2.4,-0.09984],[-2.1,-0.09501],[-1.8,-0.07726],[-1.5,-0.04129],[-1.2,0.018],[-0.9,0.1041],[-0.6,0.2171],[-0.3,0.3522],[0,0.5],[0.3,0.6478],[0.6,0.7829],[0.9,0.8959],[1.2,0.982],[1.5,1.041],[1.8,1.077],[2.1,1.095],[2.4,1.1],[2.7,1.096],[3,1.088],[3.3,1.078],[3.6,1.067],[3.9,1.056],[4.2,1.046],[4.5,1.038]],"tone":"third"},{"type":"dots","points":[[-3,-0.0881]],"tone":"second","big":true},{"type":"line","points":[[-3.2,-0.1197],[-1.6,-0.2795]],"tone":"second"},{"type":"dots","points":[[-2.4,-0.1996]],"tone":"second","big":true},{"type":"dots","points":[[-2.4,-0.09984]],"tone":"second","big":true},{"type":"line","points":[[-2.6,-0.1935],[-1,-0.3171]],"tone":"second"},{"type":"dots","points":[[-1.8,-0.2553]],"tone":"second","big":true},{"type":"dots","points":[[-1.8,-0.07726]],"tone":"second","big":true},{"type":"line","points":[[-2,-0.2922],[-0.4,-0.2634]],"tone":"second"},{"type":"dots","points":[[-1.2,-0.2778]],"tone":"second","big":true},{"type":"dots","points":[[-1.2,0.018]],"tone":"second","big":true},{"type":"line","points":[[-1.4,-0.3863],[0.2,-0.03895]],"tone":"second"},{"type":"dots","points":[[-0.6,-0.2126]],"tone":"second","big":true},{"type":"dots","points":[[-0.6,0.2171]],"tone":"second","big":true},{"type":"line","points":[[-0.2,-0.2389],[1.4,1.014]],"tone":"second"},{"type":"dots","points":[[0.6,0.3874]],"tone":"second","big":true},{"type":"dots","points":[[0.6,0.7829]],"tone":"second","big":true},{"type":"line","points":[[0.4,0.1366],[2,1.708]],"tone":"second"},{"type":"dots","points":[[1.2,0.9222]],"tone":"second","big":true},{"type":"dots","points":[[1.2,0.982]],"tone":"second","big":true},{"type":"line","points":[[1,0.6829],[2.6,2.406]],"tone":"second"},{"type":"dots","points":[[1.8,1.545]],"tone":"second","big":true},{"type":"dots","points":[[1.8,1.077]],"tone":"second","big":true},{"type":"line","points":[[1.6,1.321],[3.2,3.08]],"tone":"second"},{"type":"dots","points":[[2.4,2.2]],"tone":"second","big":true},{"type":"dots","points":[[2.4,1.1]],"tone":"second","big":true},{"type":"line","points":[[2.2,1.987],[3.8,3.728]],"tone":"second"},{"type":"dots","points":[[3,2.858]],"tone":"second","big":true},{"type":"dots","points":[[3,1.088]],"tone":"second","big":true},{"type":"line","points":[[-4.5,0.01105],[-4.2,0.01488],[-3.9,0.02004],[-3.6,0.02696],[-3.3,0.03622],[-3,0.04859],[-2.7,0.06504],[-2.4,0.08684],[-2.1,0.1155],[-1.8,0.153],[-1.5,0.2014],[-1.2,0.2633],[-0.9,0.3412],[-0.6,0.4375],[-0.3,0.5544],[0,0.6931],[0.3,0.8544],[0.6,1.037],[0.9,1.241],[1.2,1.463],[1.5,1.701],[1.8,1.953],[2.1,2.216],[2.4,2.487],[2.7,2.765],[3,3.049],[3.3,3.336],[3.6,3.627],[3.9,3.92],[4.2,4.215],[4.5,4.511]],"tone":"main"},{"type":"line","points":[[-3.8,0.01065],[-2.2,0.08653]],"tone":"second"},{"type":"dots","points":[[-3,0.04859]],"tone":"second","big":true},{"type":"line","points":[[-4.5,0.01099],[-4.2,0.01477],[-3.9,0.01984],[-3.6,0.0266],[-3.3,0.03557],[-3,0.04743],[-2.7,0.06297],[-2.4,0.08317],[-2.1,0.1091],[-1.8,0.1419],[-1.5,0.1824],[-1.2,0.2315],[-0.9,0.2891],[-0.6,0.3543],[-0.3,0.4256],[0,0.5],[0.3,0.5744],[0.6,0.6457],[0.9,0.7109],[1.2,0.7685],[1.5,0.8176],[1.8,0.8581],[2.1,0.8909],[2.4,0.9168],[2.7,0.937],[3,0.9526],[3.3,0.9644],[3.6,0.9734],[3.9,0.9802],[4.2,0.9852],[4.5,0.989]],"tone":"third"},{"type":"dots","points":[[-3,0.04743]],"tone":"second","big":true},{"type":"line","points":[[-3.2,0.0203],[-1.6,0.1534]],"tone":"second"},{"type":"dots","points":[[-2.4,0.08684]],"tone":"second","big":true},{"type":"dots","points":[[-2.4,0.08317]],"tone":"second","big":true},{"type":"line","points":[[-2.6,0.0395],[-1,0.2665]],"tone":"second"},{"type":"dots","points":[[-1.8,0.153]],"tone":"second","big":true},{"type":"dots","points":[[-1.8,0.1419]],"tone":"second","big":true},{"type":"line","points":[[-2,0.0781],[-0.4,0.4485]],"tone":"second"},{"type":"dots","points":[[-1.2,0.2633]],"tone":"second","big":true},{"type":"dots","points":[[-1.2,0.2315]],"tone":"second","big":true},{"type":"line","points":[[-1.4,0.154],[0.2,0.721]],"tone":"second"},{"type":"dots","points":[[-0.6,0.4375]],"tone":"second","big":true},{"type":"dots","points":[[-0.6,0.3543]],"tone":"second","big":true},{"type":"line","points":[[-0.8,0.2931],[0.8,1.093]],"tone":"second"},{"type":"dots","points":[[0,0.6931]],"tone":"second","big":true},{"type":"line","points":[[-0.2,0.521],[1.4,1.554]],"tone":"second"},{"type":"dots","points":[[0.6,1.037]],"tone":"second","big":true},{"type":"dots","points":[[0.6,0.6457]],"tone":"second","big":true},{"type":"line","points":[[0.4,0.8485],[2,2.078]],"tone":"second"},{"type":"dots","points":[[1.2,1.463]],"tone":"second","big":true},{"type":"dots","points":[[1.2,0.7685]],"tone":"second","big":true},{"type":"line","points":[[1,1.266],[2.6,2.639]],"tone":"second"},{"type":"dots","points":[[1.8,1.953]],"tone":"second","big":true},{"type":"dots","points":[[1.8,0.8581]],"tone":"second","big":true},{"type":"line","points":[[1.6,1.753],[3.2,3.22]],"tone":"second"},{"type":"dots","points":[[2.4,2.487]],"tone":"second","big":true},{"type":"dots","points":[[2.4,0.9168]],"tone":"second","big":true},{"type":"line","points":[[2.2,2.287],[3.8,3.811]],"tone":"second"},{"type":"dots","points":[[3,3.049]],"tone":"second","big":true},{"type":"dots","points":[[3,0.9526]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"At z = -3.0 leaky gives -0.900, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = -3.0 par leaky -0.900 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,2,3],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,5],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.900","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = -2.4 leaky gives -0.720, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = -2.4 par leaky -0.720 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,6,7],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,8],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-2.4"},{"label":"Value","value":"-0.720","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = -1.8 leaky gives -0.540, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = -1.8 par leaky -0.540 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,9,10],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,11],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.8"},{"label":"Value","value":"-0.540","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = -1.2 leaky gives -0.360, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = -1.2 par leaky -0.360 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,12,13],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,14],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.2"},{"label":"Value","value":"-0.360","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = -0.6 leaky gives -0.180, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = -0.6 par leaky -0.180 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,15,16],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,17],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-0.6"},{"label":"Value","value":"-0.180","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = 0.0 leaky gives 0.000, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = 0.0 par leaky 0.000 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,18,19],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,20],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = 0.6 leaky gives 0.600, while ReLU gives 0.6. The slope here is 1.000.","hi-Latn":"z = 0.6 par leaky 0.600 deta hai, jabki ReLU 0.6 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,21,22],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,23],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.6"},{"label":"Value","value":"0.600","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 1.2 leaky gives 1.200, while ReLU gives 1.2. The slope here is 1.000.","hi-Latn":"z = 1.2 par leaky 1.200 deta hai, jabki ReLU 1.2 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,24,25],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,26],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.2"},{"label":"Value","value":"1.200","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 1.8 leaky gives 1.800, while ReLU gives 1.8. The slope here is 1.000.","hi-Latn":"z = 1.8 par leaky 1.800 deta hai, jabki ReLU 1.8 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,27,28],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,29],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.8"},{"label":"Value","value":"1.800","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 2.4 leaky gives 2.400, while ReLU gives 2.4. The slope here is 1.000.","hi-Latn":"z = 2.4 par leaky 2.400 deta hai, jabki ReLU 2.4 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,30,31],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,32],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"2.4"},{"label":"Value","value":"2.400","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 3.0 leaky gives 3.000, while ReLU gives 3.0. The slope here is 1.000.","hi-Latn":"z = 3.0 par leaky 3.000 deta hai, jabki ReLU 3.0 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,1,33,34],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[4,35],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"3.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"At z = -3.0 elu gives -0.285, while ReLU gives 0.0. The slope here is 0.015.","hi-Latn":"z = -3.0 par elu -0.285 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.015 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,37,38],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,40],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.285","tone":"main"},{"label":"Slope","value":"0.015","tone":"third"}]},{"caption":{"en":"At z = -2.4 elu gives -0.273, while ReLU gives 0.0. The slope here is 0.027.","hi-Latn":"z = -2.4 par elu -0.273 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.027 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,41,42],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,43],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-2.4"},{"label":"Value","value":"-0.273","tone":"main"},{"label":"Slope","value":"0.027","tone":"third"}]},{"caption":{"en":"At z = -1.8 elu gives -0.250, while ReLU gives 0.0. The slope here is 0.050.","hi-Latn":"z = -1.8 par elu -0.250 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.050 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,44,45],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,46],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.8"},{"label":"Value","value":"-0.250","tone":"main"},{"label":"Slope","value":"0.050","tone":"third"}]},{"caption":{"en":"At z = -1.2 elu gives -0.210, while ReLU gives 0.0. The slope here is 0.090.","hi-Latn":"z = -1.2 par elu -0.210 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.090 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,47,48],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,49],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.2"},{"label":"Value","value":"-0.210","tone":"main"},{"label":"Slope","value":"0.090","tone":"third"}]},{"caption":{"en":"At z = -0.6 elu gives -0.135, while ReLU gives 0.0. The slope here is 0.165.","hi-Latn":"z = -0.6 par elu -0.135 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.165 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,50,51],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,52],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-0.6"},{"label":"Value","value":"-0.135","tone":"main"},{"label":"Slope","value":"0.165","tone":"third"}]},{"caption":{"en":"At z = 0.0 elu gives 0.000, while ReLU gives 0.0. The slope here is 0.300.","hi-Latn":"z = 0.0 par elu 0.000 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.300 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,18,19],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,20],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.300","tone":"third"}]},{"caption":{"en":"At z = 0.6 elu gives 0.600, while ReLU gives 0.6. The slope here is 1.000.","hi-Latn":"z = 0.6 par elu 0.600 deta hai, jabki ReLU 0.6 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,21,22],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,23],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.6"},{"label":"Value","value":"0.600","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 1.2 elu gives 1.200, while ReLU gives 1.2. The slope here is 1.000.","hi-Latn":"z = 1.2 par elu 1.200 deta hai, jabki ReLU 1.2 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,24,25],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,26],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.2"},{"label":"Value","value":"1.200","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 1.8 elu gives 1.800, while ReLU gives 1.8. The slope here is 1.000.","hi-Latn":"z = 1.8 par elu 1.800 deta hai, jabki ReLU 1.8 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,27,28],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,29],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.8"},{"label":"Value","value":"1.800","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 2.4 elu gives 2.400, while ReLU gives 2.4. The slope here is 1.000.","hi-Latn":"z = 2.4 par elu 2.400 deta hai, jabki ReLU 2.4 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,30,31],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,32],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"2.4"},{"label":"Value","value":"2.400","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]},{"caption":{"en":"At z = 3.0 elu gives 3.000, while ReLU gives 3.0. The slope here is 1.000.","hi-Latn":"z = 3.0 par elu 3.000 deta hai, jabki ReLU 3.0 deta hai. Yahan slope 1.000 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,36,33,34],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[39,35],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"3.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"At z = -3.0 gelu gives -0.004, while ReLU gives 0.0. The slope here is -0.012.","hi-Latn":"z = -3.0 par gelu -0.004 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.012 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,54,55],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,57],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.004","tone":"main"},{"label":"Slope","value":"-0.012","tone":"third"}]},{"caption":{"en":"At z = -2.4 gelu gives -0.020, while ReLU gives 0.0. The slope here is -0.046.","hi-Latn":"z = -2.4 par gelu -0.020 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.046 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,58,59],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,60],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-2.4"},{"label":"Value","value":"-0.020","tone":"main"},{"label":"Slope","value":"-0.046","tone":"third"}]},{"caption":{"en":"At z = -1.8 gelu gives -0.065, while ReLU gives 0.0. The slope here is -0.106.","hi-Latn":"z = -1.8 par gelu -0.065 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.106 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,61,62],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,63],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.8"},{"label":"Value","value":"-0.065","tone":"main"},{"label":"Slope","value":"-0.106","tone":"third"}]},{"caption":{"en":"At z = -1.2 gelu gives -0.138, while ReLU gives 0.0. The slope here is -0.118.","hi-Latn":"z = -1.2 par gelu -0.138 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.118 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,64,65],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,66],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.2"},{"label":"Value","value":"-0.138","tone":"main"},{"label":"Slope","value":"-0.118","tone":"third"}]},{"caption":{"en":"At z = -0.6 gelu gives -0.165, while ReLU gives 0.0. The slope here is 0.074.","hi-Latn":"z = -0.6 par gelu -0.165 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.074 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,67,68],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,69],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-0.6"},{"label":"Value","value":"-0.165","tone":"main"},{"label":"Slope","value":"0.074","tone":"third"}]},{"caption":{"en":"At z = 0.0 gelu gives 0.000, while ReLU gives 0.0. The slope here is 0.500.","hi-Latn":"z = 0.0 par gelu 0.000 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.500 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,70,19],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,71],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.500","tone":"third"}]},{"caption":{"en":"At z = 0.6 gelu gives 0.435, while ReLU gives 0.6. The slope here is 0.926.","hi-Latn":"z = 0.6 par gelu 0.435 deta hai, jabki ReLU 0.6 deta hai. Yahan slope 0.926 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,72,73],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,74],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.6"},{"label":"Value","value":"0.435","tone":"main"},{"label":"Slope","value":"0.926","tone":"third"}]},{"caption":{"en":"At z = 1.2 gelu gives 1.062, while ReLU gives 1.2. The slope here is 1.118.","hi-Latn":"z = 1.2 par gelu 1.062 deta hai, jabki ReLU 1.2 deta hai. Yahan slope 1.118 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,75,76],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,77],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.2"},{"label":"Value","value":"1.062","tone":"main"},{"label":"Slope","value":"1.118","tone":"third"}]},{"caption":{"en":"At z = 1.8 gelu gives 1.735, while ReLU gives 1.8. The slope here is 1.106.","hi-Latn":"z = 1.8 par gelu 1.735 deta hai, jabki ReLU 1.8 deta hai. Yahan slope 1.106 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,78,79],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,80],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.8"},{"label":"Value","value":"1.735","tone":"main"},{"label":"Slope","value":"1.106","tone":"third"}]},{"caption":{"en":"At z = 2.4 gelu gives 2.380, while ReLU gives 2.4. The slope here is 1.046.","hi-Latn":"z = 2.4 par gelu 2.380 deta hai, jabki ReLU 2.4 deta hai. Yahan slope 1.046 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,81,82],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,83],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"2.4"},{"label":"Value","value":"2.380","tone":"main"},{"label":"Slope","value":"1.046","tone":"third"}]},{"caption":{"en":"At z = 3.0 gelu gives 2.996, while ReLU gives 3.0. The slope here is 1.012.","hi-Latn":"z = 3.0 par gelu 2.996 deta hai, jabki ReLU 3.0 deta hai. Yahan slope 1.012 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,53,84,85],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[56,86],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"2.996","tone":"main"},{"label":"Slope","value":"1.012","tone":"third"}]}]},{"frames":[{"caption":{"en":"At z = -3.0 silu gives -0.142, while ReLU gives 0.0. The slope here is -0.088.","hi-Latn":"z = -3.0 par silu -0.142 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.088 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,88,89],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,91],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.142","tone":"main"},{"label":"Slope","value":"-0.088","tone":"third"}]},{"caption":{"en":"At z = -2.4 silu gives -0.200, while ReLU gives 0.0. The slope here is -0.100.","hi-Latn":"z = -2.4 par silu -0.200 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.100 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,92,93],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,94],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-2.4"},{"label":"Value","value":"-0.200","tone":"main"},{"label":"Slope","value":"-0.100","tone":"third"}]},{"caption":{"en":"At z = -1.8 silu gives -0.255, while ReLU gives 0.0. The slope here is -0.077.","hi-Latn":"z = -1.8 par silu -0.255 deta hai, jabki ReLU 0.0 deta hai. Yahan slope -0.077 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,95,96],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,97],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.8"},{"label":"Value","value":"-0.255","tone":"main"},{"label":"Slope","value":"-0.077","tone":"third"}]},{"caption":{"en":"At z = -1.2 silu gives -0.278, while ReLU gives 0.0. The slope here is 0.018.","hi-Latn":"z = -1.2 par silu -0.278 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.018 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,98,99],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,100],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.2"},{"label":"Value","value":"-0.278","tone":"main"},{"label":"Slope","value":"0.018","tone":"third"}]},{"caption":{"en":"At z = -0.6 silu gives -0.213, while ReLU gives 0.0. The slope here is 0.217.","hi-Latn":"z = -0.6 par silu -0.213 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.217 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,101,102],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,103],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-0.6"},{"label":"Value","value":"-0.213","tone":"main"},{"label":"Slope","value":"0.217","tone":"third"}]},{"caption":{"en":"At z = 0.0 silu gives 0.000, while ReLU gives 0.0. The slope here is 0.500.","hi-Latn":"z = 0.0 par silu 0.000 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.500 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,70,19],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,71],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.500","tone":"third"}]},{"caption":{"en":"At z = 0.6 silu gives 0.387, while ReLU gives 0.6. The slope here is 0.783.","hi-Latn":"z = 0.6 par silu 0.387 deta hai, jabki ReLU 0.6 deta hai. Yahan slope 0.783 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,104,105],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,106],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.6"},{"label":"Value","value":"0.387","tone":"main"},{"label":"Slope","value":"0.783","tone":"third"}]},{"caption":{"en":"At z = 1.2 silu gives 0.922, while ReLU gives 1.2. The slope here is 0.982.","hi-Latn":"z = 1.2 par silu 0.922 deta hai, jabki ReLU 1.2 deta hai. Yahan slope 0.982 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,107,108],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,109],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.2"},{"label":"Value","value":"0.922","tone":"main"},{"label":"Slope","value":"0.982","tone":"third"}]},{"caption":{"en":"At z = 1.8 silu gives 1.545, while ReLU gives 1.8. The slope here is 1.077.","hi-Latn":"z = 1.8 par silu 1.545 deta hai, jabki ReLU 1.8 deta hai. Yahan slope 1.077 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,110,111],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,112],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.8"},{"label":"Value","value":"1.545","tone":"main"},{"label":"Slope","value":"1.077","tone":"third"}]},{"caption":{"en":"At z = 2.4 silu gives 2.200, while ReLU gives 2.4. The slope here is 1.100.","hi-Latn":"z = 2.4 par silu 2.200 deta hai, jabki ReLU 2.4 deta hai. Yahan slope 1.100 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,113,114],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,115],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"2.4"},{"label":"Value","value":"2.200","tone":"main"},{"label":"Slope","value":"1.100","tone":"third"}]},{"caption":{"en":"At z = 3.0 silu gives 2.858, while ReLU gives 3.0. The slope here is 1.088.","hi-Latn":"z = 3.0 par silu 2.858 deta hai, jabki ReLU 3.0 deta hai. Yahan slope 1.088 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,87,116,117],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[90,118],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"2.858","tone":"main"},{"label":"Slope","value":"1.088","tone":"third"}]}]},{"frames":[{"caption":{"en":"At z = -3.0 softplus gives 0.049, while ReLU gives 0.0. The slope here is 0.047.","hi-Latn":"z = -3.0 par softplus 0.049 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.047 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,120,121],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,123],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"0.049","tone":"main"},{"label":"Slope","value":"0.047","tone":"third"}]},{"caption":{"en":"At z = -2.4 softplus gives 0.087, while ReLU gives 0.0. The slope here is 0.083.","hi-Latn":"z = -2.4 par softplus 0.087 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.083 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,124,125],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,126],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-2.4"},{"label":"Value","value":"0.087","tone":"main"},{"label":"Slope","value":"0.083","tone":"third"}]},{"caption":{"en":"At z = -1.8 softplus gives 0.153, while ReLU gives 0.0. The slope here is 0.142.","hi-Latn":"z = -1.8 par softplus 0.153 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.142 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,127,128],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,129],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.8"},{"label":"Value","value":"0.153","tone":"main"},{"label":"Slope","value":"0.142","tone":"third"}]},{"caption":{"en":"At z = -1.2 softplus gives 0.263, while ReLU gives 0.0. The slope here is 0.231.","hi-Latn":"z = -1.2 par softplus 0.263 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.231 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,130,131],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,132],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-1.2"},{"label":"Value","value":"0.263","tone":"main"},{"label":"Slope","value":"0.231","tone":"third"}]},{"caption":{"en":"At z = -0.6 softplus gives 0.437, while ReLU gives 0.0. The slope here is 0.354.","hi-Latn":"z = -0.6 par softplus 0.437 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.354 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,133,134],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,135],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"-0.6"},{"label":"Value","value":"0.437","tone":"main"},{"label":"Slope","value":"0.354","tone":"third"}]},{"caption":{"en":"At z = 0.0 softplus gives 0.693, while ReLU gives 0.0. The slope here is 0.500.","hi-Latn":"z = 0.0 par softplus 0.693 deta hai, jabki ReLU 0.0 deta hai. Yahan slope 0.500 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,136,137],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,71],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.693","tone":"main"},{"label":"Slope","value":"0.500","tone":"third"}]},{"caption":{"en":"At z = 0.6 softplus gives 1.037, while ReLU gives 0.6. The slope here is 0.646.","hi-Latn":"z = 0.6 par softplus 1.037 deta hai, jabki ReLU 0.6 deta hai. Yahan slope 0.646 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,138,139],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,140],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"0.6"},{"label":"Value","value":"1.037","tone":"main"},{"label":"Slope","value":"0.646","tone":"third"}]},{"caption":{"en":"At z = 1.2 softplus gives 1.463, while ReLU gives 1.2. The slope here is 0.769.","hi-Latn":"z = 1.2 par softplus 1.463 deta hai, jabki ReLU 1.2 deta hai. Yahan slope 0.769 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,141,142],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,143],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.2"},{"label":"Value","value":"1.463","tone":"main"},{"label":"Slope","value":"0.769","tone":"third"}]},{"caption":{"en":"At z = 1.8 softplus gives 1.953, while ReLU gives 1.8. The slope here is 0.858.","hi-Latn":"z = 1.8 par softplus 1.953 deta hai, jabki ReLU 1.8 deta hai. Yahan slope 0.858 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,144,145],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,146],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"1.8"},{"label":"Value","value":"1.953","tone":"main"},{"label":"Slope","value":"0.858","tone":"third"}]},{"caption":{"en":"At z = 2.4 softplus gives 2.487, while ReLU gives 2.4. The slope here is 0.917.","hi-Latn":"z = 2.4 par softplus 2.487 deta hai, jabki ReLU 2.4 deta hai. Yahan slope 0.917 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,147,148],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,149],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"2.4"},{"label":"Value","value":"2.487","tone":"main"},{"label":"Slope","value":"0.917","tone":"third"}]},{"caption":{"en":"At z = 3.0 softplus gives 3.049, while ReLU gives 3.0. The slope here is 0.953.","hi-Latn":"z = 3.0 par softplus 3.049 deta hai, jabki ReLU 3.0 deta hai. Yahan slope 0.953 hai."},"panels":[{"type":"plot","x":[-4.5,4.5],"y":[-2,5],"marks":[0,119,150,151],"xLabel":"z","yLabel":"value","title":{"en":"The function, ReLU dashed","hi-Latn":"Function, ReLU dashed"}},{"type":"plot","x":[-4.5,4.5],"y":[-0.3,1.3],"marks":[122,152],"xLabel":"z","yLabel":"slope","title":{"en":"Its slope","hi-Latn":"Uska slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"3.049","tone":"main"},{"label":"Slope","value":"0.953","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the slopes of SiLU, GELU and softplus, and how is softplus computed safely?",
+    "back": "SiLU: s + z·s·(1 − s). GELU: Φ(z) + z times the bell curve. Softplus: the sigmoid. Safe softplus: max(z, 0) + log(1 + e^(−|z|))."
+  },
+  "related": [
+    "ml-three-ways-to-bend-score",
+    "ml-neurons-stuck-at-the-ends"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "ReLU ke paanch naram bhai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `name`, `a` aur `n`; phir `n` scores.",
+      "output_format": "Har case ke liye do lines, har ek mein `n` numbers: pehle values, phir slopes, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ z ≤ 1000, at most 4 decimals`\n- `0.01 ≤ a ≤ 3, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek score hamesha hota hai.",
+        "ties": "Score theek 0 ho to leaky aur elu ka slope a hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle paanchon derivatives kaagaz par nikalo. Do functions $z$ aur ek aisi cheez ka product hain jo khud bhi $z$ ke saath badalti hai.",
+        "Product rule se `gelu` ka slope $\\Phi(z)$ plus $z$ guna bell curve hai, aur `silu` ka slope $\\sigma(z)$ plus $z$ guna sigmoid ka apna slope. `softplus` ka slope ek aisa function hai jo tumhare paas pehle se hai.",
+        "Bade positive $z$ par $e^{z}$ float mein nahi samaata. $z$ ko log ke bahar nikalo: `softplus` barabar $\\max(z, 0)$ plus $1 + e^{-|z|}$ ka log, aur ye power kabhi 1 se upar nahi jaati."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Math module ke saath scores par ek ek karke chalo aur har score ke sign se formula chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har value aur slope ka closed form poore array par lagao, aur powers ko aise likho ki wo kabhi 1 se upar na jaayein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Leaky -2 ka dasvaan hissa rakhta hai. Elu mein e ki power -1 barabar 0.367879 hai, isliye value 2 guna -0.632121 aur slope 2 guna 0.367879 hai."
+            },
+            {
+              "explanation": "1 par chance 0.841345 aur bell curve 0.241971 hai, isliye gelu ka slope dono ka jod hai, 1 se thoda upar. Softplus 0 par 2 ka log hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chune hue function ki curve, saath mein dashed ReLU, aur score z par ek chhoti tangent. Neeche doosra plot har score ka slope dikhata hai, aur z ke -3 se 3 tak jaane par dono par ek dot chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "SiLU, GELU aur softplus ke slopes kya hain, aur softplus safe tareeke se kaise nikalta hai?",
+        "back": "SiLU: s + z·s·(1 − s). GELU: Φ(z) plus z guna bell curve. Softplus: sigmoid. Safe softplus: max(z, 0) + log(1 + e^(−|z|))."
+      }
+    }
+  }
+}

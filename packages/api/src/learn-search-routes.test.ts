@@ -74,7 +74,9 @@ describe("learn search", () => {
 
     // Launch settings: Courses is on, Practice off: no topics, no companies.
     const launch = await search("two");
-    expect(launch.groups.map((g) => g.type)).toEqual(["lesson", "problem"]);
+    expect(launch.groups.map((g) => g.type)).toEqual(["course", "lesson", "problem"]);
+    // Inside a word counts too, after every better match: "Neural networks".
+    expect(group(launch, "course").map((c) => c.slug)).toEqual(["ml-m7"]);
     expect(group(launch, "problem")).toEqual([
       { slug: expect.any(String), title: "Two sum", textLanguage: "en", difficulty: "easy", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
       { slug: expect.any(String), title: "Two sum II", textLanguage: "en", difficulty: "medium", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
@@ -88,7 +90,7 @@ describe("learn search", () => {
     await app.close();
     ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock }));
     const full = await search("two");
-    expect(full.groups.map((g) => g.type)).toEqual(["lesson", "problem", "topic", "company"]);
+    expect(full.groups.map((g) => g.type)).toEqual(["course", "lesson", "problem", "topic", "company"]);
     expect(group(full, "topic")[0]).toEqual({ name: "Two pointers", problems: 1, path: "practice?pattern=Two%20pointers" });
     expect(group(full, "topic").map((t) => t.name)).toEqual(["Two pointers", "two-pointers"]);
     expect(group(full, "company")).toEqual([{ slug: "two-sigma", name: "Two Sigma", problems: 0, path: "practice?company=two-sigma" }]);

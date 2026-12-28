@@ -4,7 +4,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { MCQ, seedSitting, type Sitting } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
-import { expectWhole } from "./whole.js";
+import { expectWhole, stillSignIn } from "./whole.js";
 
 /**
  * The console, page by page, held to its committed images: at 1440 in light
@@ -232,6 +232,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/console/");
       await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Make your institution's account" })).toBeVisible();
+      await stillSignIn(page);
       await settle(page);
       await expect(page).toHaveScreenshot(`console-sign-in-1440-${scheme}.png`);
     });
@@ -265,6 +266,7 @@ test.describe("390 · light", () => {
     await page.goto("/console/");
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Make your institution's account" })).toBeVisible();
+    await stillSignIn(page);
     await settle(page);
     await expect(page).toHaveScreenshot("console-sign-in-390-light.png");
   });
