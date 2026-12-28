@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-crowded-boxes-keep-a-chance",
+  "version": 1,
+  "title": "One changed line in a crowd detector",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vision",
+      "detection",
+      "metrics"
+    ],
+    "patterns": [
+      "soft-nms",
+      "greedy-matching",
+      "average-precision"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, rules, numbers and tests, with the reported score computed too; the published idea is \"Soft-NMS: Improving Object Detection With One Line of Code\" (Navaneeth Bodla and others, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line `images C method value floor q`, then a line with the `q` match limits $\\tau$;\n- for each image: a line `n g`; then `n` lines, each a box and its `C` scores; then `g` lines, each a class number (from 0) and a true box.",
+  "output_format": "For every case: `C` lines, one for each class, with the number of its detections in all images and the sum of their scores with 8 decimals; then a line with the `q` table values with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ images ≤ 20`, `1 ≤ C ≤ 4`, `1 ≤ q ≤ 10`\n- `1 ≤ n ≤ 120`, `0 ≤ g ≤ 40`\n- `0 ≤ x1 ≤ x2 ≤ 2000`, `0 ≤ y1 ≤ y2 ≤ 2000`\n- `0 ≤ score ≤ 1`, `0.001 ≤ floor ≤ 1`, `0 < value ≤ 1`, `0 < tau ≤ 1`\n- Every case has at least one true box.\n- Scores are compared with each other and with `floor`. In every such comparison the two numbers are exactly equal or differ by more than `1e-10`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "images",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A class with no detection has the sum 0, and its AP is 0 if it has a true box.",
+    "ties": "Equal scores: smaller image, then smaller row. Equal overlaps with true boxes: smaller truth number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-boxes-once.py"
+      },
+      "expect": "WA",
+      "why": "Goes through the boxes in the order of their first scores, although a faded box can fall behind one that was lower."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-area-without-the-last-pixel.py"
+      },
+      "expect": "WA",
+      "why": "Takes x2 - x1 as the width, but the last column and row belong to the box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-taken-truth-blocks-the-match.py"
+      },
+      "expect": "WA",
+      "why": "Lets a detection choose among all true boxes and calls it a miss when the best one is taken, although a free one is near enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-linear-fades-every-box.py"
+      },
+      "expect": "WA",
+      "why": "Uses 1 - o for all boxes in the linear method and ignores the overlap limit below which a score must stay as it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1 hard 0.3 0.1 1\n0.5\n3 2\n0 0 9 9 0.9\n5 0 14 9 0.8\n30 0 39 9 0.6\n0 0 0 9 9\n0 5 0 14 9\n1 1 linear 0.3 0.1 1\n0.5\n3 2\n0 0 9 9 0.9\n5 0 14 9 0.8\n30 0 39 9 0.6\n0 0 0 9 9\n0 5 0 14 9\n",
+          "expected": "2 1.50000000\n0.50000000\n3 2.03333333\n0.83333333\n",
+          "explanation": "Boxes 0 and 1 share 50 of 150 pixels, so o = 1/3. In case 1 box 1 is dropped; the detections 0.9 (hit) and 0.6 (miss) find one of two true boxes: AP = 1/2. In case 2 its score becomes 0.8 * 2/3 = 0.5333, so the order is hit 0.9, miss 0.6, hit 0.5333 with precisions 1, 1/2, 2/3: AP = (1 + 2/3) / 2."
+        },
+        {
+          "input": "1\n2 2 gauss 0.5 0.05 2\n0.5 0.9\n2 1\n0 0 9 9 0.8 0.01\n0 0 9 4 0.6 0.4\n0 0 0 9 9\n1 1\n2 2 5 5 0.7 0.02\n0 2 2 5 7\n",
+          "expected": "3 1.86391840\n1 0.40000000\n1.00000000 0.50000000\n",
+          "explanation": "In image 0 the second box is half of the first, o = 0.5, so in class 0 it keeps exp(-0.5) of its score: 0.6 * 0.6065 = 0.3639. Class 0 has the scores 0.8, 0.7, 0.3639. In image 1 the overlap with the truth is 16/24 = 0.6667: a hit at 0.5, a miss at 0.9. Class 1 has one detection and no true box, so it is left out of the table."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 hard 0.5 0.1 1\n1\n1 1\n3 3 3 3 0.4\n0 3 3 3 3\n",
+          "note": "one box of one pixel, exactly right"
+        },
+        {
+          "input": "1\n1 1 gauss 0.5 0.5 2\n0.5 0.7\n1 1\n0 0 4 4 0.3\n0 0 0 4 4\n",
+          "note": "the only score is below the floor: no detection"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 hard 0.5 0.1 1\n0.5\n2 2\n0 0 9 9 0.9\n0 0 9 4 0.8\n0 0 0 9 9\n0 0 0 9 4\n1 1 linear 0.5 0.35 1\n0.5\n2 2\n0 0 9 9 0.9\n0 0 9 4 0.8\n0 0 0 9 9\n0 0 0 9 4\n",
+          "note": "an overlap exactly at the limit counts as too much"
+        },
+        {
+          "input": "1\n1 1 linear 1 0.25 1\n1\n3 1\n0 0 1999 2000 0.25\n1999 1999 2000 2000 0.75\n0 0 2000 2000 1\n0 0 0 2000 2000\n",
+          "note": "a score equal to the floor stays, largest coordinates"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 linear 0.3 0.01 1\n0.5\n4 2\n0 0 9 9 0.9\n2 0 11 9 0.85\n40 0 49 9 0.5\n41 0 50 9 0.45\n0 0 0 9 9\n0 40 0 49 9\n",
+          "note": "a faded box falls behind one that began lower"
+        },
+        {
+          "input": "1\n1 1 linear 0.9 0.01 2\n0.4 0.7\n2 2\n0 0 9 9 0.9\n1 0 10 9 0.8\n0 0 0 9 9\n0 4 0 13 9\n",
+          "note": "the best truth is taken but a free one is near enough"
+        },
+        {
+          "input": "1\n3 1 gauss 0.5 0.1 1\n0.5\n2 1\n0 0 4 4 0.5\n9 9 12 12 0.5\n0 9 9 12 12\n1 0\n1 1 5 5 0.5\n2 1\n7 7 9 9 0.5\n0 0 3 3 0.5\n0 0 0 3 3\n",
+          "note": "equal scores inside an image and across images"
+        },
+        {
+          "input": "1\n1 3 hard 0.4 0.2 2\n0.5 0.6\n2 2\n0 0 5 5 0.9 0.1 0.8\n1 0 6 5 0.7 0.1 0.6\n0 0 0 5 5\n1 8 8 9 9\n",
+          "note": "a class without truth and a class without detection"
+        },
+        {
+          "input": "3\n1 1 hard 0.5 0.01 1\n0.5\n3 1\n2 2 7 9 0.6\n2 2 7 9 0.9\n2 2 7 9 0.7\n0 2 2 7 9\n1 1 linear 0.5 0.01 1\n0.5\n3 1\n2 2 7 9 0.6\n2 2 7 9 0.9\n2 2 7 9 0.7\n0 2 2 7 9\n1 1 gauss 0.5 0.01 1\n0.5\n3 1\n2 2 7 9 0.6\n2 2 7 9 0.9\n2 2 7 9 0.7\n0 2 2 7 9\n",
+          "note": "the same box three times in every method"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          45,
+          "small"
+        ],
+        [
+          12,
+          45,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          "crowd"
+        ],
+        [
+          14,
+          45,
+          "small"
+        ],
+        [
+          15,
+          45,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full",
+          "linear"
+        ],
+        [
+          22,
+          1,
+          "full",
+          "gauss"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          45,
+          "crowd"
+        ],
+        [
+          32,
+          1,
+          "full",
+          "hard"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two boxes that overlap by a third and compute their area from the pixels they contain. Then follow the scores through one round of each method.",
+    "After a round the order of the waiting boxes may have changed, so sorting once at the start is not enough. In the table step a detection must not be blocked by a true box that is taken when a free one is near.",
+    "Keep one array of current scores and set the picked and dropped ones to minus one. For the AP take the running precision and its running maximum from the end of the list, then add it up at the hits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(images · C · n^2 + q · detections^2)",
+      "space": "O(images · C · n)",
+      "summary": "Keep plain lists of waiting boxes and rebuild them after every pick; for the AP look at all later precisions again for each hit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(images · C · n^2 + q · detections · g)",
+      "space": "O(n^2)",
+      "summary": "Compute the overlap table of an image once, fade one score array in place and pick its maximum each round; for the AP match greedily with a taken flag and use a running maximum from the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five boxes on a street picture, two of them on two people who stand close together. Round after round the best box is picked and the scores of the boxes that overlap it fall, shown as bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"method","kind":"choice","label":{"en":"Method","hi-Latn":"Method"},"values":["hard","linear","gauss"],"start":0}],"marks":[{"type":"rects","boxes":[[4,6,24,46]],"tone":"second"},{"type":"rects","boxes":[[13,4,33,44]],"tone":"second"},{"type":"rects","boxes":[[6,8,26,48]],"tone":"second"},{"type":"rects","boxes":[[44,10,60,40]],"tone":"second"},{"type":"rects","boxes":[[46,6,62,36]],"tone":"second"},{"type":"words","at":[2,25],"text":{"en":"0","hi-Latn":"0"},"tone":"second"},{"type":"words","at":[35,25],"text":{"en":"1","hi-Latn":"1"},"tone":"second"},{"type":"words","at":[15.5,50],"text":{"en":"2","hi-Latn":"2"},"tone":"second"},{"type":"words","at":[42,25],"text":{"en":"3","hi-Latn":"3"},"tone":"second"},{"type":"words","at":[64,25],"text":{"en":"4","hi-Latn":"4"},"tone":"second"},{"type":"rects","boxes":[[4,6,24,46]],"tone":"main"},{"type":"words","at":[2,25],"text":{"en":"0","hi-Latn":"0"},"tone":"main"},{"type":"rects","boxes":[[13,4,33,44]],"tone":"mute"},{"type":"rects","boxes":[[6,8,26,48]],"tone":"mute"},{"type":"words","at":[35,25],"text":{"en":"1","hi-Latn":"1"},"tone":"mute"},{"type":"words","at":[15.5,50],"text":{"en":"2","hi-Latn":"2"},"tone":"mute"},{"type":"rects","boxes":[[4,6,24,46]],"tone":"good"},{"type":"rects","boxes":[[44,10,60,40]],"tone":"main"},{"type":"words","at":[2,25],"text":{"en":"0","hi-Latn":"0"},"tone":"good"},{"type":"words","at":[42,25],"text":{"en":"3","hi-Latn":"3"},"tone":"main"},{"type":"rects","boxes":[[46,6,62,36]],"tone":"mute"},{"type":"words","at":[64,25],"text":{"en":"4","hi-Latn":"4"},"tone":"mute"},{"type":"rects","boxes":[[44,10,60,40]],"tone":"good"},{"type":"words","at":[42,25],"text":{"en":"3","hi-Latn":"3"},"tone":"good"},{"type":"rects","boxes":[[13,4,33,44]],"tone":"main"},{"type":"words","at":[35,25],"text":{"en":"1","hi-Latn":"1"},"tone":"main"},{"type":"rects","boxes":[[13,4,33,44]],"tone":"good"},{"type":"rects","boxes":[[46,6,62,36]],"tone":"main"},{"type":"words","at":[35,25],"text":{"en":"1","hi-Latn":"1"},"tone":"good"},{"type":"words","at":[64,25],"text":{"en":"4","hi-Latn":"4"},"tone":"main"},{"type":"rects","boxes":[[46,6,62,36]],"tone":"good"},{"type":"rects","boxes":[[6,8,26,48]],"tone":"main"},{"type":"words","at":[15.5,50],"text":{"en":"2","hi-Latn":"2"},"tone":"main"},{"type":"words","at":[64,25],"text":{"en":"4","hi-Latn":"4"},"tone":"good"},{"type":"rects","boxes":[[6,8,26,48]],"tone":"good"},{"type":"words","at":[15.5,50],"text":{"en":"2","hi-Latn":"2"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Boxes 0 and 2 sit on one person, box 1 on a second person close by, 3 and 4 on a third.","hi-Latn":"Box 0 aur 2 ek insaan par hain, box 1 paas khade doosre par, aur 3 aur 4 teesre par."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Box 0 has the highest score now, 0.92. It is picked.","hi-Latn":"Box 0 ka score abhi sabse zyada hai, 0.92. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,3,4,10,11,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["main","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"}]},{"caption":{"en":"Box 2 overlaps it most, by 0.75. Its score goes from 0.70 to 0.00: dropped.","hi-Latn":"Box 2 ka overlap sabse zyada hai, 0.75. Uska score 0.70 se 0.00 hua: hat gaya."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[12,13,3,4,10,11,14,15,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0,0,0.62,0.5],"range":[0,1],"tones":["main","mute","mute","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Overlap","value":"0.75","tone":"second"}]},{"caption":{"en":"Box 3 has the highest score now, 0.62. It is picked.","hi-Latn":"Box 3 ka score abhi sabse zyada hai, 0.62. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[12,13,4,16,17,18,14,15,19,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0,0,0.62,0.5],"range":[0,1],"tones":["good","mute","mute","main","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"}]},{"caption":{"en":"Box 4 overlaps it most, by 0.61. Its score goes from 0.50 to 0.00: dropped.","hi-Latn":"Box 4 ka overlap sabse zyada hai, 0.61. Uska score 0.50 se 0.00 hua: hat gaya."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[12,13,20,16,17,18,14,15,19,21],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0,0,0.62,0],"range":[0,1],"tones":["good","mute","mute","main","mute"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Overlap","value":"0.61","tone":"second"}]},{"caption":{"en":"No box is left. The method hard keeps 2 of the 5 boxes; box 1 is lost.","hi-Latn":"Koi box nahi bacha. Method hard ne 5 mein se 2 boxes rakhe; box 1 kho jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[12,13,20,16,22,18,14,15,23,21],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0,0,0.62,0],"range":[0,1],"tones":["good","mute","mute","good","mute"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Boxes 0 and 2 sit on one person, box 1 on a second person close by, 3 and 4 on a third.","hi-Latn":"Box 0 aur 2 ek insaan par hain, box 1 paas khade doosre par, aur 3 aur 4 teesre par."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Box 0 has the highest score now, 0.92. It is picked.","hi-Latn":"Box 0 ka score abhi sabse zyada hai, 0.92. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,3,4,10,11,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["main","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"}]},{"caption":{"en":"Box 2 overlaps it most, by 0.75. Its score goes from 0.70 to 0.18: still waiting.","hi-Latn":"Box 2 ka overlap sabse zyada hai, 0.75. Uska score 0.70 se 0.18 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,3,4,10,11,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.1773,0.62,0.5],"range":[0,1],"tones":["main","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Overlap","value":"0.75","tone":"second"}]},{"caption":{"en":"Box 3 has the highest score now, 0.62. It is picked.","hi-Latn":"Box 3 ka score abhi sabse zyada hai, 0.62. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,4,16,17,18,6,7,19,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.1773,0.62,0.5],"range":[0,1],"tones":["good","second","second","main","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"}]},{"caption":{"en":"Box 4 overlaps it most, by 0.61. Its score goes from 0.50 to 0.19: still waiting.","hi-Latn":"Box 4 ka overlap sabse zyada hai, 0.61. Uska score 0.50 se 0.19 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,4,16,17,18,6,7,19,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.1773,0.62,0.1946],"range":[0,1],"tones":["good","second","second","main","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Overlap","value":"0.61","tone":"second"}]},{"caption":{"en":"Box 1 has the highest score now, 0.55. It is picked.","hi-Latn":"Box 1 ka score abhi sabse zyada hai, 0.55. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,4,16,22,24,18,25,7,23,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.1773,0.62,0.1946],"range":[0,1],"tones":["good","main","second","good","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"}]},{"caption":{"en":"Box 2 overlaps it most, by 0.41. Its score goes from 0.18 to 0.10: still waiting.","hi-Latn":"Box 2 ka overlap sabse zyada hai, 0.41. Uska score 0.18 se 0.10 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,4,16,22,24,18,25,7,23,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.104,0.62,0.1946],"range":[0,1],"tones":["good","main","second","good","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Overlap","value":"0.41","tone":"second"}]},{"caption":{"en":"Box 4 has the highest score now, 0.19. It is picked.","hi-Latn":"Box 4 ka score abhi sabse zyada hai, 0.19. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,16,26,22,27,18,28,7,23,29],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.104,0.62,0.1946],"range":[0,1],"tones":["good","good","second","good","main"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"}]},{"caption":{"en":"Box 2 has the highest score now, 0.10. It is picked.","hi-Latn":"Box 2 ka score abhi sabse zyada hai, 0.10. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[16,26,22,30,31,18,28,32,23,33],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.104,0.62,0.1946],"range":[0,1],"tones":["good","good","main","good","good"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"}]},{"caption":{"en":"No box is left. The method linear keeps 5 of the 5 boxes; box 1 stays with the score 0.55.","hi-Latn":"Koi box nahi bacha. Method linear ne 5 mein se 5 boxes rakhe; box 1 ka score 0.55 bachta hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[16,26,34,22,30,18,28,35,23,33],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.5494,0.104,0.62,0.1946],"range":[0,1],"tones":["good","good","good","good","good"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Boxes 0 and 2 sit on one person, box 1 on a second person close by, 3 and 4 on a third.","hi-Latn":"Box 0 aur 2 ek insaan par hain, box 1 paas khade doosre par, aur 3 aur 4 teesre par."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Box 0 has the highest score now, 0.92. It is picked.","hi-Latn":"Box 0 ka score abhi sabse zyada hai, 0.92. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,3,4,10,11,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.85,0.7,0.62,0.5],"range":[0,1],"tones":["main","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"}]},{"caption":{"en":"Box 2 overlaps it most, by 0.75. Its score goes from 0.70 to 0.23: still waiting.","hi-Latn":"Box 2 ka overlap sabse zyada hai, 0.75. Uska score 0.70 se 0.23 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[1,2,3,4,10,11,6,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.2295,0.62,0.5],"range":[0,1],"tones":["main","second","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Overlap","value":"0.75","tone":"second"}]},{"caption":{"en":"Box 1 has the highest score now, 0.66. It is picked.","hi-Latn":"Box 1 ka score abhi sabse zyada hai, 0.66. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,3,4,16,24,18,25,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.2295,0.62,0.5],"range":[0,1],"tones":["good","main","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"}]},{"caption":{"en":"Box 2 overlaps it most, by 0.41. Its score goes from 0.23 to 0.16: still waiting.","hi-Latn":"Box 2 ka overlap sabse zyada hai, 0.41. Uska score 0.23 se 0.16 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,3,4,16,24,18,25,7,8,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.5],"range":[0,1],"tones":["good","main","second","second","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Overlap","value":"0.41","tone":"second"}]},{"caption":{"en":"Box 3 has the highest score now, 0.62. It is picked.","hi-Latn":"Box 3 ka score abhi sabse zyada hai, 0.62. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,4,16,26,17,18,28,7,19,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.5],"range":[0,1],"tones":["good","good","second","main","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"}]},{"caption":{"en":"Box 4 overlaps it most, by 0.61. Its score goes from 0.50 to 0.24: still waiting.","hi-Latn":"Box 4 ka overlap sabse zyada hai, 0.61. Uska score 0.50 se 0.24 hua: abhi intezaar mein."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,4,16,26,17,18,28,7,19,9],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.2371],"range":[0,1],"tones":["good","good","second","main","second"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Overlap","value":"0.61","tone":"second"}]},{"caption":{"en":"Box 4 has the highest score now, 0.24. It is picked.","hi-Latn":"Box 4 ka score abhi sabse zyada hai, 0.24. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[2,16,26,22,27,18,28,7,23,29],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.2371],"range":[0,1],"tones":["good","good","second","good","main"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"}]},{"caption":{"en":"Box 2 has the highest score now, 0.16. It is picked.","hi-Latn":"Box 2 ka score abhi sabse zyada hai, 0.16. Ye chuna jaata hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[16,26,22,30,31,18,28,32,23,33],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.2371],"range":[0,1],"tones":["good","good","main","good","good"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"}]},{"caption":{"en":"No box is left. The method gauss keeps 5 of the 5 boxes; box 1 stays with the score 0.66.","hi-Latn":"Koi box nahi bacha. Method gauss ne 5 mein se 5 boxes rakhe; box 1 ka score 0.66 bachta hai."},"panels":[{"type":"plot","x":[0,68],"y":[0,54],"marks":[16,26,34,22,30,18,28,35,23,33],"xLabel":"column","yLabel":"height","title":{"en":"Five boxes, numbers beside them","hi-Latn":"Paanch boxes, number paas mein"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4"],"values":[0.92,0.6619,0.163,0.62,0.2371],"range":[0,1],"tones":["good","good","good","good","good"],"title":{"en":"Score at this moment","hi-Latn":"Is pal ka score"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does Soft-NMS change in greedy box cleaning, and why must the maximum be taken again every round?",
+    "back": "An overlapping box is not dropped, its score is multiplied by 1 - o or exp(-o^2 / sigma). Scores fall during the run, so the order changes, and the next box is the one that is best at that moment."
+  },
+  "related": [
+    "ml-scooter-boxes-scores-fade",
+    "ml-keep-one-box-per-car",
+    "ml-average-precision-traffic-camera"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bheed wale detector mein ek badli hui line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- line `images C method value floor q`, phir `q` match limits $\\tau$ ki ek line;\n- har image ke liye: line `n g`; phir `n` lines, har ek mein ek box aur uske `C` scores; phir `g` lines, har ek mein class number (0 se) aur ek true box.",
+      "output_format": "Har case ke liye: `C` lines, har class ki ek, jismein saari images mein uski detections ki ginti aur unke scores ka sum 8 decimals ke saath; phir table ki `q` values ki ek line 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ images ≤ 20`, `1 ≤ C ≤ 4`, `1 ≤ q ≤ 10`\n- `1 ≤ n ≤ 120`, `0 ≤ g ≤ 40`\n- `0 ≤ x1 ≤ x2 ≤ 2000`, `0 ≤ y1 ≤ y2 ≤ 2000`\n- `0 ≤ score ≤ 1`, `0.001 ≤ floor ≤ 1`, `0 < value ≤ 1`, `0 < tau ≤ 1`\n- Har case mein kam se kam ek true box hai.\n- Scores ki tulna aapas mein aur `floor` se hoti hai. Har aisi tulna mein dono numbers bilkul barabar hain ya unmein `1e-10` se zyada farq hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis class ki koi detection nahi, uska sum 0 hai, aur uska true box ho to AP 0 hai.",
+        "ties": "Scores barabar: chhoti image, phir chhoti row. True boxes ke saath overlap barabar: chhota truth number.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do boxes lo jinka overlap ek tihaai hai, aur unka area un pixels se gino jo unke andar hain. Phir har method ke ek round mein scores ko dekho.",
+        "Ek round ke baad intezaar karte boxes ka kram badal sakta hai, isliye shuru mein ek baar sort karna kaafi nahi. Table wale kadam mein liya hua true box detection ko tab nahi rokna chahiye jab paas mein ek khaali box ho.",
+        "Current scores ka ek array rakho aur chune ya hataye hue boxes ko minus one kar do. AP ke liye chalti precision lo, list ke ant se uska running maximum lo, aur hits par use jod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Intezaar karte boxes ki seedhi lists rakho aur har pick ke baad unhe dobara banao; AP ke liye har hit par aage ki saari precisions dobara dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek image ki overlap table ek baar nikalo, ek score array ko har round mein kam karo aur uska maximum chuno; AP ke liye taken flag ke saath greedy matching karo aur ant se running maximum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Boxes 0 aur 1 mein 150 mein se 50 pixels saajhe hain, isliye o = 1/3. Case 1 mein box 1 hat jaata hai; detections 0.9 (hit) aur 0.6 (miss) do mein se ek true box paati hain: AP = 1/2. Case 2 mein uska score 0.8 * 2/3 = 0.5333 hota hai, isliye kram hai hit 0.9, miss 0.6, hit 0.5333, precisions 1, 1/2, 2/3: AP = (1 + 2/3) / 2."
+            },
+            {
+              "explanation": "Image 0 mein doosra box pehle ka aadha hai, o = 0.5, isliye class 0 mein uska score exp(-0.5) guna bachta hai: 0.6 * 0.6065 = 0.3639. Class 0 ke scores 0.8, 0.7, 0.3639 hain. Image 1 mein truth ke saath overlap 16/24 = 0.6667 hai: 0.5 par hit, 0.9 par miss. Class 1 mein ek detection hai aur koi true box nahi, isliye wo table se bahar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sadak ki ek picture par paanch boxes, jinmein do paas paas khade do logon par hain. Har round mein sabse achha box chuna jaata hai aur usse overlap karne wale boxes ke scores girte hain, jo bars mein dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Soft-NMS greedy box safai mein kya badalta hai, aur maximum har round mein dobara kyun lena padta hai?",
+        "back": "Overlap karne wala box hataya nahi jaata, uska score 1 - o ya exp(-o^2 / sigma) se guna hota hai. Chalte chalte scores girte hain, isliye kram badalta hai, aur agla box wo hai jo us pal sabse achha hai."
+      }
+    }
+  }
+}

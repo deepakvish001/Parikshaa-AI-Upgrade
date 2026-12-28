@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-optimiser-keeps-two-edges",
+  "version": 1,
+  "title": "The optimiser with a small notebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2020,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "factored-second-moment",
+      "update-clipping",
+      "relative-step"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The method is Adafactor (Noam Shazeer and Mitchell Stern, 2018), told in our own words with our own numbers and tests; the rule for a stack of matrices is our own addition.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the shape: the number of axes (1, 2 or 3), then the size of each axis. The next line holds `T cap d eps1 eps2`. Then one line has the entries of the start parameter and `T` lines have the gradients, one step a line. Entries are in row-major order: the last axis moves fastest.",
+  "output_format": "For every case `T` lines with the learning rate and the RMS of the raw update, then one line with the last parameter in row-major order. All numbers have 8 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 300` for the size `n` of every axis\n- `1 ≤ T ≤ 60`, and the sum of `T` times the number of entries of `X` over all cases is at most `60000`\n- `0.01 ≤ cap ≤ 1` and `0.1 ≤ d ≤ 3`\n- `1e-30 ≤ eps1 ≤ 0.1` and `0.0001 ≤ eps2 ≤ 1`\n- the entries of `X` are from `-100` to `100`, those of the gradients from `-1000` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "d",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "eps1",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 1e-30, at most 0.1"
+    },
+    {
+      "name": "eps2",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one entry.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-steps-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the decay of the next step, as if the first step were step 2, so the zeros of the start stay in the memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-every-matrix-alone.py"
+      },
+      "expect": "WA",
+      "why": "Takes the RMS of each matrix of the stack and clips it alone, while the threshold is for the whole parameter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-scales-to-the-threshold.py"
+      },
+      "expect": "WA",
+      "why": "Divides by RMS/d every time, so a small update is made larger instead of being left alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-total-for-the-stack.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the row numbers of all matrices together, right for one matrix but not for a stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rate-from-the-first-parameter.py"
+      },
+      "expect": "WA",
+      "why": "Measures the size of the parameter once at the start, so the rate does not follow the parameter while it moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n2 0.5 1 1e-30 0.001\n1 2 2 0 -1 1\n3 0 4 1 2 0\n1 1 0 0 -2 2\n",
+          "expected": "0.67700320 1.21655251\n0.73260859 0.84514240\n0.00399676 1.57077045 1.39039224 -0.43105778 -1.22630140 0.19434236\n",
+          "explanation": "At step 1 the decay is 0, so the row sums are 25 and 5, the column sums 10, 4 and 16, and the total is 30. The entry at the top left is rebuilt as 25 · 10 / 30 = 8.3333, so its raw update is 3 / 2.8868 = 1.0392. The RMS of all six is 1.2166, above 1, so the update is made smaller. The rate is 0.5 times the RMS of the start, 1.3540."
+        },
+        {
+          "input": "2\n1 3\n2 1 1 1e-30 0.001\n3 0 -4\n1 -2 0\n2 2 0\n3 2 1 2\n2 0.05 1 0.01 0.001\n1 -1 2 0.5\n2 1 0 3\n0 1 1 0\n",
+          "expected": "2.88675135 0.81649658\n2.01437164 0.90718289\n-2.32816845 0.87237971 -4.00000000\n0.06250000 0.86407398\n0.06224315 0.82179751\n0.93757798 -1.12412408 1.91857545 0.43753469\n",
+          "explanation": "Case 1 is a plain vector: at step 1 every entry that is not 0 has a raw update of size 1, so the RMS is the root of 2/3. Case 2 is a stack of two matrices with one row each; both share one rate and one RMS."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1 1 1e-30 0.001\n2\n-5\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n2 1 1\n3 0.01 1 1e-30 0.001\n-1\n2\n0\n4\n",
+          "note": "one number as a matrix, three steps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n3 1 1 1e-30 1\n0 0 0 0\n1 2 3 4\n-1 2 0 1\n0 0 5 0\n",
+          "note": "a start of all zeros: the floor of the rate decides"
+        },
+        {
+          "input": "1\n1 4\n2 1 3 0.1 0.0001\n100 -100 100 0\n1000 -1000 0 1000\n0 1000 1000 0\n",
+          "note": "biggest gradients and the largest eps1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n3 0.5 1 1e-30 0.001\n1 2 3 4 5 6\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 0 0 0 0\n",
+          "note": "all gradients are zero: nothing moves"
+        },
+        {
+          "input": "2\n2 1 4\n2 0.5 1 1e-30 0.001\n1 1 1 1\n4 0 1 2\n1 1 1 1\n2 4 1\n2 0.5 1 1e-30 0.001\n1 1 1 1\n4 0 1 2\n1 1 1 1\n",
+          "note": "one row and one column"
+        },
+        {
+          "input": "1\n3 2 2 3\n3 0.5 0.8 1e-30 0.001\n1 1 1 1 1 1 1 1 1 1 1 1\n0.1 0.2 0.1 0.3 0.1 0.1 100 0 200 50 10 0\n0.1 0.1 0.1 0.1 0.2 0.1 10 0 0 0 10 0\n0.2 0 0 0 0 0.1 300 1 1 1 1 1\n",
+          "note": "a stack whose second matrix is far louder"
+        },
+        {
+          "input": "1\n2 3 2\n4 0.2 3 1e-30 0.001\n1 0 2 0 3 0\n1 2 3 4 5 6\n1 1 1 1 1 1\n0.1 0.1 0.1 0.1 0.1 0.1\n2 -2 2 -2 2 -2\n",
+          "note": "the threshold is far above every RMS"
+        },
+        {
+          "input": "1\n1 2\n10 0.4 1 1e-8 0.001\n5 -5\n1 1\n1 -1\n1 0\n0 1\n1 1\n2 2\n-1 -1\n1 1\n0 0\n3 1\n",
+          "note": "many steps, so that 1 over root t falls under the cap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          "mix",
+          4,
+          5
+        ],
+        [
+          12,
+          20,
+          "mix",
+          5,
+          6
+        ],
+        [
+          13,
+          20,
+          "stack",
+          4,
+          6
+        ],
+        [
+          14,
+          20,
+          "dead",
+          5,
+          6
+        ],
+        [
+          15,
+          20,
+          "loud",
+          4,
+          12
+        ],
+        [
+          16,
+          20,
+          "calm",
+          5,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "wide",
+          150,
+          8
+        ],
+        [
+          22,
+          1,
+          "long",
+          300,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          "heads",
+          24,
+          8
+        ],
+        [
+          32,
+          40,
+          "stack",
+          5,
+          10
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the decay of the first step. What does the memory hold after it, and does the start value 0 matter at all?",
+    "Write each formula with the last two axes in mind and keep the axis you sum over. The same code then serves one matrix and a stack; only the plain vector needs its own branch.",
+    "Three averages have three different reaches: the total under the fraction is for one matrix, the RMS for clipping is for the whole parameter, and the RMS in the rate is of the parameter before the step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · h · m · n)",
+      "space": "O(h · m · n)",
+      "summary": "Treat every parameter as a list of tables and follow the formulas entry by entry with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · h · m · n)",
+      "space": "O(h · (m + n)) between the steps",
+      "summary": "Keep the row and column sums with the last two axes, rebuild the table by broadcasting, then clip by one RMS over the whole parameter and scale by the relative step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables side by side for a weight table of 4 rows and 5 columns. The left one keeps an average for all 20 entries, the right one is rebuilt from 4 row sums and 5 column sums. They change step by step, and the entry that differs most is marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"grad","kind":"choice","label":{"en":"Gradients","hi-Latn":"Gradients"},"values":["loud rows","1 odd cell"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1: old numbers count 0%, new ones 100%. Most off: row 2, c4, rebuilt 11.2, real 27.3.","hi-Latn":"Step 1: purane numbers 0%, naye 100%. Sabse alag: row 2, c4, bani hui 11.2, asli 27.3."},"panels":[{"type":"cells","rows":[["0.4","0.0","11.1","0.7","1.7"],["0.0","0.6","0.6","27.3","0.2"],["0.0","0.2","0.1","0.2","0.5"],["13.0","2.3","12.4","0.5","1.3"]],"tones":[[null,null,null,null,null],[null,null,null,"bad",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["2.6","0.6","4.6","5.5","0.7","14"],["5.3","1.2","9.5","11.2","1.5","29"],["0.2","0.0","0.4","0.4","0.1","1"],["5.4","1.3","9.8","11.6","1.5","30"],["13","3","24","29","4",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,"bad",null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"97%","tone":"bad"}]},{"caption":{"en":"Step 2: old numbers count 43%, new ones 57%. Most off: row 2, c3, rebuilt 18.0, real 11.7.","hi-Latn":"Step 2: purane numbers 43%, naye 57%. Sabse alag: row 2, c3, bani hui 18.0, asli 11.7."},"panels":[{"type":"cells","rows":[["0.4","0.1","5.0","0.3","1.5"],["12.0","0.3","11.7","15.3","10.4"],["0.0","0.1","1.9","0.4","0.2"],["7.0","1.3","10.9","1.8","0.6"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["1.8","0.2","2.7","1.6","1.2","7"],["11.9","1.1","18.0","10.9","7.8","50"],["0.6","0.1","1.0","0.6","0.4","3"],["5.2","0.5","7.9","4.7","3.4","22"],["19","2","30","18","13",null]],"tones":[[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"41%","tone":"good"}]},{"caption":{"en":"Step 3: old numbers count 58%, new ones 42%. Most off: row 2, c3, rebuilt 16.6, real 7.0.","hi-Latn":"Step 3: purane numbers 58%, naye 42%. Sabse alag: row 2, c3, bani hui 16.6, asli 7.0."},"panels":[{"type":"cells","rows":[["0.5","0.1","3.8","0.4","1.1"],["7.9","0.2","7.0","27.5","6.5"],["0.0","0.1","1.6","0.3","0.1"],["4.7","1.2","14.4","1.3","0.4"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["1.0","0.1","2.0","2.2","0.6","6"],["8.2","1.0","16.6","18.3","5.0","49"],["0.4","0.0","0.7","0.8","0.2","2"],["3.7","0.4","7.5","8.2","2.2","22"],["13","2","27","29","8",null]],"tones":[[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"57%","tone":"bad"}]},{"caption":{"en":"Step 4: old numbers count 67%, new ones 33%. Most off: row 2, c4, rebuilt 16.4, real 20.5.","hi-Latn":"Step 4: purane numbers 67%, naye 33%. Sabse alag: row 2, c4, bani hui 16.4, asli 20.5."},"panels":[{"type":"cells","rows":[["0.6","0.1","4.0","0.3","0.7"],["5.5","0.6","16.8","20.5","6.5"],["0.5","0.0","1.8","0.9","0.1"],["4.1","1.0","9.9","4.9","2.2"]],"tones":[[null,null,null,null,null],[null,null,null,"bad",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.8","0.1","2.3","1.9","0.7","6"],["6.6","1.1","20.0","16.4","5.8","50"],["0.4","0.1","1.3","1.1","0.4","3"],["2.9","0.5","8.8","7.3","2.6","22"],["11","2","32","27","9",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,"bad",null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"24%","tone":"good"}]},{"caption":{"en":"Step 5: old numbers count 72%, new ones 28%. Most off: row 2, c3, rebuilt 17.0, real 12.4.","hi-Latn":"Step 5: purane numbers 72%, naye 28%. Sabse alag: row 2, c3, bani hui 17.0, asli 12.4."},"panels":[{"type":"cells","rows":[["0.7","0.1","3.6","3.0","0.7"],["5.7","0.6","12.4","21.3","7.1"],["0.4","0.1","1.3","0.7","0.2"],["3.0","0.7","10.8","3.9","1.6"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["1.0","0.2","2.9","3.0","1.0","8"],["6.0","0.9","17.0","17.4","5.8","47"],["0.3","0.1","1.0","1.0","0.3","3"],["2.5","0.4","7.2","7.4","2.5","20"],["10","1","28","29","10",null]],"tones":[[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"27%","tone":"good"}]},{"caption":{"en":"Step 6: old numbers count 76%, new ones 24%. Most off: row 2, c3, rebuilt 15.9, real 11.0.","hi-Latn":"Step 6: purane numbers 76%, naye 24%. Sabse alag: row 2, c3, bani hui 15.9, asli 11.0."},"panels":[{"type":"cells","rows":[["0.5","0.1","3.9","2.5","0.6"],["5.3","0.6","11.0","21.2","7.1"],["0.3","0.1","1.1","0.5","0.1"],["3.2","0.5","10.3","3.2","2.4"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.9","0.1","2.6","2.8","1.0","8"],["5.7","0.8","15.9","16.7","6.2","45"],["0.3","0.0","0.8","0.8","0.3","2"],["2.4","0.3","6.9","7.2","2.7","19"],["9","1","26","27","10",null]],"tones":[[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"31%","tone":"good"}]},{"caption":{"en":"Step 7: old numbers count 79%, new ones 21%. Most off: row 4, c3, rebuilt 14.7, real 23.2.","hi-Latn":"Step 7: purane numbers 79%, naye 21%. Sabse alag: row 4, c3, bani hui 14.7, asli 23.2."},"panels":[{"type":"cells","rows":[["1.0","0.1","3.0","3.8","1.1"],["4.2","0.6","14.9","23.0","5.6"],["0.3","0.1","0.9","0.5","0.1"],["3.2","0.5","23.2","2.6","2.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.8","0.1","4.1","2.9","0.9","9"],["4.6","0.7","22.3","15.9","4.9","48"],["0.2","0.0","0.9","0.6","0.2","2"],["3.0","0.4","14.7","10.5","3.3","32"],["9","1","42","30","9",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"39%","tone":"good"}]},{"caption":{"en":"Step 8: old numbers count 81%, new ones 19%. Most off: row 4, c3, rebuilt 12.1, real 18.8.","hi-Latn":"Step 8: purane numbers 81%, naye 19%. Sabse alag: row 4, c3, bani hui 12.1, asli 18.8."},"panels":[{"type":"cells","rows":[["1.0","0.1","3.2","3.1","0.9"],["3.4","0.7","12.5","18.7","4.9"],["0.3","0.1","0.9","0.5","0.1"],["2.6","0.4","18.8","2.1","2.1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.8","0.1","3.9","2.7","0.9","8"],["3.9","0.7","18.6","12.8","4.2","40"],["0.2","0.0","0.8","0.6","0.2","2"],["2.5","0.4","12.1","8.3","2.7","26"],["7","1","35","24","8",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"37%","tone":"good"}]},{"caption":{"en":"Step 9: old numbers count 83%, new ones 17%. Most off: row 2, c3, rebuilt 17.7, real 11.2.","hi-Latn":"Step 9: purane numbers 83%, naye 17%. Sabse alag: row 2, c3, bani hui 17.7, asli 11.2."},"panels":[{"type":"cells","rows":[["0.9","0.1","3.3","2.6","1.1"],["2.9","3.0","11.2","20.5","4.0"],["0.2","0.1","1.2","0.5","0.1"],["2.3","0.6","16.8","2.9","1.9"]],"tones":[[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.7","0.4","3.4","2.8","0.8","8"],["3.4","2.0","17.7","14.5","3.9","42"],["0.2","0.1","0.9","0.7","0.2","2"],["2.0","1.2","10.4","8.5","2.3","24"],["6","4","32","26","7",null]],"tones":[[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"39%","tone":"good"}]},{"caption":{"en":"Step 10: old numbers count 84%, new ones 16%. Most off: row 4, c3, rebuilt 10.2, real 17.0.","hi-Latn":"Step 10: purane numbers 84%, naye 16%. Sabse alag: row 4, c3, bani hui 10.2, asli 17.0."},"panels":[{"type":"cells","rows":[["0.8","0.1","3.2","2.1","1.8"],["4.8","2.8","9.4","17.5","3.4"],["0.3","0.1","1.0","0.4","0.1"],["2.1","0.6","17.0","2.6","1.6"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.9","0.4","3.4","2.5","0.8","8"],["4.2","1.9","16.2","12.0","3.7","38"],["0.2","0.1","0.8","0.6","0.2","2"],["2.7","1.2","10.2","7.6","2.3","24"],["8","4","31","23","7",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,"bad",null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"42%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1: old numbers count 0%, new ones 100%. Most off: row 3, c2, rebuilt 9.1, real 28.6.","hi-Latn":"Step 1: purane numbers 0%, naye 100%. Sabse alag: row 3, c2, bani hui 9.1, asli 28.6."},"panels":[{"type":"cells","rows":[["0.4","0.0","11.1","0.7","1.7"],["0.0","0.6","0.6","27.3","0.2"],["0.0","28.6","0.1","0.2","0.5"],["13.0","2.3","12.4","0.5","1.3"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["1.8","4.3","3.3","3.9","0.5","14"],["3.8","8.9","6.8","8.1","1.1","29"],["3.9","9.1","7.0","8.3","1.1","29"],["3.9","9.2","7.0","8.3","1.1","30"],["13","32","24","29","4",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"123%","tone":"bad"}]},{"caption":{"en":"Step 2: old numbers count 43%, new ones 57%. Most off: row 3, c2, rebuilt 14.2, real 39.1.","hi-Latn":"Step 2: purane numbers 43%, naye 57%. Sabse alag: row 3, c2, bani hui 14.2, asli 39.1."},"panels":[{"type":"cells","rows":[["0.4","0.0","4.7","2.4","2.0"],["0.0","1.0","8.9","38.8","0.4"],["0.0","39.1","0.9","0.1","0.4"],["6.9","1.4","9.0","0.3","1.1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.6","3.4","1.9","3.4","0.3","10"],["3.1","17.3","9.8","17.4","1.6","49"],["2.5","14.2","8.1","14.3","1.3","40"],["1.2","6.6","3.7","6.6","0.6","19"],["7","41","24","42","4",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"106%","tone":"bad"}]},{"caption":{"en":"Step 3: old numbers count 58%, new ones 42%. Most off: row 3, c2, rebuilt 21.1, real 43.6.","hi-Latn":"Step 3: purane numbers 58%, naye 42%. Sabse alag: row 3, c2, bani hui 21.1, asli 43.6."},"panels":[{"type":"cells","rows":[["0.5","0.1","3.8","1.7","1.2"],["0.0","3.3","7.9","23.1","0.6"],["0.1","43.6","0.5","0.2","0.4"],["6.0","0.8","5.4","1.5","0.9"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.5","3.4","1.2","1.9","0.2","7"],["2.3","16.4","6.0","9.1","1.0","35"],["2.9","21.1","7.8","11.7","1.3","45"],["1.0","6.9","2.5","3.8","0.4","15"],["7","48","18","26","3",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"99%","tone":"bad"}]},{"caption":{"en":"Step 4: old numbers count 67%, new ones 33%. Most off: row 3, c2, rebuilt 22.3, real 52.6.","hi-Latn":"Step 4: purane numbers 67%, naye 33%. Sabse alag: row 3, c2, bani hui 22.3, asli 52.6."},"panels":[{"type":"cells","rows":[["0.3","0.0","2.7","1.7","1.1"],["1.3","3.0","40.1","15.5","2.2"],["0.5","52.6","0.9","0.3","0.3"],["6.4","1.3","6.8","1.0","1.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.4","2.4","2.1","0.8","0.2","6"],["3.8","25.5","22.6","8.3","2.0","62"],["3.3","22.3","19.8","7.2","1.8","55"],["1.0","6.8","6.0","2.2","0.5","17"],["9","57","51","18","5",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"92%","tone":"bad"}]},{"caption":{"en":"Step 5: old numbers count 72%, new ones 28%. Most off: row 3, c2, rebuilt 20.8, real 49.3.","hi-Latn":"Step 5: purane numbers 72%, naye 28%. Sabse alag: row 3, c2, bani hui 20.8, asli 49.3."},"panels":[{"type":"cells","rows":[["0.5","0.1","2.4","1.2","1.2"],["4.7","2.5","38.9","11.2","2.1"],["0.5","49.3","0.6","0.4","0.2"],["4.7","1.0","5.0","2.1","1.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.4","2.2","1.9","0.6","0.2","5"],["4.8","24.2","21.5","6.9","2.1","59"],["4.1","20.8","18.5","5.9","1.8","51"],["1.1","5.6","5.0","1.6","0.5","14"],["10","53","47","15","4",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"88%","tone":"bad"}]},{"caption":{"en":"Step 6: old numbers count 76%, new ones 24%. Most off: row 3, c2, rebuilt 19.7, real 46.4.","hi-Latn":"Step 6: purane numbers 76%, naye 24%. Sabse alag: row 3, c2, bani hui 19.7, asli 46.4."},"panels":[{"type":"cells","rows":[["0.6","0.1","2.0","1.7","1.2"],["3.6","1.9","31.8","8.6","1.7"],["0.5","46.4","0.8","0.3","0.3"],["5.2","0.7","3.8","6.9","2.6"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.5","2.3","1.8","0.8","0.3","6"],["3.9","19.3","15.1","6.9","2.3","47"],["4.0","19.7","15.4","7.0","2.3","48"],["1.6","7.8","6.1","2.8","0.9","19"],["10","49","38","18","6",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"94%","tone":"bad"}]},{"caption":{"en":"Step 7: old numbers count 79%, new ones 21%. Most off: row 3, c2, rebuilt 17.6, real 42.2.","hi-Latn":"Step 7: purane numbers 79%, naye 21%. Sabse alag: row 3, c2, bani hui 17.6, asli 42.2."},"panels":[{"type":"cells","rows":[["0.5","0.1","4.0","1.4","0.9"],["4.8","1.5","28.1","7.6","2.4"],["0.5","42.2","0.6","0.5","0.3"],["4.9","0.7","3.0","5.4","2.0"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.7","2.8","2.2","0.9","0.4","7"],["4.3","17.7","14.2","5.9","2.3","44"],["4.2","17.6","14.1","5.9","2.2","44"],["1.5","6.4","5.2","2.1","0.8","16"],["11","45","36","15","6",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"92%","tone":"bad"}]},{"caption":{"en":"Step 8: old numbers count 81%, new ones 19%. Most off: row 3, c2, rebuilt 16.2, real 40.1.","hi-Latn":"Step 8: purane numbers 81%, naye 19%. Sabse alag: row 3, c2, bani hui 16.2, asli 40.1."},"panels":[{"type":"cells","rows":[["0.4","0.1","3.5","1.3","0.8"],["4.7","1.4","22.9","6.4","2.0"],["0.4","40.1","0.6","0.5","0.3"],["4.5","0.6","9.5","4.4","4.4"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.6","2.4","2.1","0.7","0.4","6"],["3.4","14.5","12.5","4.3","2.6","37"],["3.8","16.2","14.0","4.8","2.9","42"],["2.1","9.1","7.8","2.7","1.6","23"],["10","42","36","13","7",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"89%","tone":"bad"}]},{"caption":{"en":"Step 9: old numbers count 83%, new ones 17%. Most off: row 3, c2, rebuilt 15.3, real 38.6.","hi-Latn":"Step 9: purane numbers 83%, naye 17%. Sabse alag: row 3, c2, bani hui 15.3, asli 38.6."},"panels":[{"type":"cells","rows":[["0.8","0.1","3.0","1.3","0.9"],["5.0","1.3","19.7","9.1","2.1"],["0.4","38.6","0.5","0.4","0.2"],["3.7","1.4","12.1","4.5","3.6"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.6","2.3","2.0","0.9","0.4","6"],["3.4","14.2","12.1","5.2","2.3","37"],["3.7","15.3","13.1","5.6","2.5","40"],["2.3","9.6","8.2","3.6","1.6","25"],["10","41","35","15","7",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"86%","tone":"bad"}]},{"caption":{"en":"Step 10: old numbers count 84%, new ones 16%. Most off: row 3, c2, rebuilt 13.7, real 35.7.","hi-Latn":"Step 10: purane numbers 84%, naye 16%. Sabse alag: row 3, c2, bani hui 13.7, asli 35.7."},"panels":[{"type":"cells","rows":[["0.7","0.1","2.6","1.1","0.7"],["5.0","1.2","21.4","10.6","1.9"],["0.3","35.7","0.5","0.6","0.3"],["3.7","1.7","10.4","3.9","3.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,null,null,null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["c1","c2","c3","c4","c5"],"title":{"en":"All 20 averages kept","hi-Latn":"Saare 20 averages rakhe"}},{"type":"cells","rows":[["0.5","1.9","1.8","0.8","0.3","5"],["3.7","14.7","13.3","6.1","2.5","40"],["3.4","13.7","12.3","5.7","2.3","37"],["2.1","8.4","7.6","3.5","1.4","23"],["10","39","35","16","6",null]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,"bad",null,null,null,"second"],[null,null,null,null,null,"second"],["second","second","second","second","second",null]],"rowNames":["row 1","row 2","row 3","row 4","sum"],"colNames":["c1","c2","c3","c4","c5","sum"],"title":{"en":"Rebuilt from 9 sums","hi-Latn":"9 sums se bani"}}],"readouts":[{"label":"Numbers kept","value":"9, not 20","tone":"second"},{"label":"Total gap","value":"84%","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does Adafactor rebuild a full table of second moments from two vectors, and what keeps the update safe?",
+    "back": "The table is row sum times column sum over the total, per matrix. The update is divided by its RMS over a threshold only when that is above 1, and the rate is the RMS of the weights times min(cap, 1/root t)."
+  },
+  "related": [
+    "ml-first-steps-too-small",
+    "ml-three-lengths-of-a-step",
+    "ml-best-small-rank-correction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti notebook wala optimiser",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case shape se shuru hota hai: axes ki ginti (1, 2 ya 3), phir har axis ka size. Agli line mein `T cap d eps1 eps2` hai. Phir ek line mein shuru ke parameter ki entries hain aur `T` lines mein gradients, har step ki ek line. Entries row-major order mein hain: aakhri axis sabse tez chalta hai.",
+      "output_format": "Har case ke liye `T` lines, har ek mein learning rate aur raw update ka RMS, phir ek line mein aakhri parameter row-major order mein. Sab numbers 8 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 300`, jahan `n` kisi bhi axis ka size hai\n- `1 ≤ T ≤ 60`, aur saare cases mein `T` guna `X` ki entries ki ginti ka jod zyada se zyada `60000`\n- `0.01 ≤ cap ≤ 1` aur `0.1 ≤ d ≤ 3`\n- `1e-30 ≤ eps1 ≤ 0.1` aur `0.0001 ≤ eps2 ≤ 1`\n- `X` ki entries `-100` se `100` tak hain, gradients ki `-1000` se `1000` tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek entry hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle step ka decay nikalo. Uske baad memory mein kya hai, aur kya shuru ka 0 kuch bhi farq daalta hai?",
+        "Har formula aakhri do axes ko sochkar likho aur jis axis par sum karo use bacha kar rakho. Tab wahi code ek matrix aur stack dono par chalta hai; sirf seedhe vector ko apni branch chahiye.",
+        "Teen averages ki pahunch alag hai: fraction ke neeche ka total ek matrix ka hai, clipping ka RMS poore parameter ka, aur rate wala RMS step se pehle ke parameter ka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parameter ko tables ki list maano aur seedhe loops se har entry par formulas chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri do axes par row aur column sums rakho, broadcasting se table banao, phir poore parameter ke ek RMS se clip karo aur relative step se scale karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 par decay 0 hai, isliye row sums 25 aur 5 hain, column sums 10, 4 aur 16, aur total 30. Upar baayein ki entry 25 · 10 / 30 = 8.3333 banti hai, isliye uska raw update 3 / 2.8868 = 1.0392 hai. Sab chhe ka RMS 1.2166 hai, 1 se upar, isliye update chhota kiya jaata hai. Rate shuru ke RMS 1.3540 ka 0.5 guna hai."
+            },
+            {
+              "explanation": "Case 1 seedha vector hai: step 1 par jo entry 0 nahi hai uska raw update size 1 ka hai, isliye RMS 2/3 ka root hai. Case 2 do matrices ka stack hai, har ek mein ek row; dono ka rate aur RMS ek hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "4 rows aur 5 columns ki weight table ke liye do tables saath mein. Baayein wali har ek 20 entries ka average rakhti hai, daayein wali 4 row sums aur 5 column sums se banti hai. Dono step ke saath badalti hain, aur jis entry mein sabse zyada farq hai wo nishaan ke saath hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Adafactor do vectors se second moments ki poori table kaise banata hai, aur update ko surakshit kya rakhta hai?",
+        "back": "Table hai row sum guna column sum bhaag total, har matrix ke liye alag. Update apne RMS bhaag threshold se tabhi divide hota hai jab wo 1 se upar ho, aur rate hai weights ka RMS guna min(cap, 1/root t)."
+      }
+    }
+  }
+}
