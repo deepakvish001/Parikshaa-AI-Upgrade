@@ -11,4 +11,6 @@ Markets ko `0, 1, 2, ...` number unke **busy** stalls ke sabse chhote index ke h
 
 **`market_labels(xy, reach, crowd)` likho.** `xy` shape `(n, 2)` ka integer array hai. Markets ki ginti aur har stall ke label ka integer array return karo. `xy` ko mat badalna.
 
+8000 stalls mein 64 million pairs hote hain, aur memory limit 512 MB hai: har pair ke liye ek whole number wali ek hi table use poora bhar deti hai.
+
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

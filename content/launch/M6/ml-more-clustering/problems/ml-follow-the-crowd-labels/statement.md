@@ -11,4 +11,6 @@ Markets are numbered `0, 1, 2, ...` by the smallest index of a **busy** stall in
 
 **Write `market_labels(xy, reach, crowd)`.** `xy` is an integer array of shape `(n, 2)`. Return the number of markets and an integer array with the label of every stall. Do not change `xy`.
 
+With 8000 stalls there are 64 million pairs, and the memory limit is 512 MB: one table with a whole number for every pair already fills it.
+
 The program around your function reads the cases and prints the results.
