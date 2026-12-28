@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-which-shop-wrote-bill",
+  "version": 1,
+  "title": "Which shop wrote this bill?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1475,
+  "tags": {
+    "topics": [
+      "numpy",
+      "language-models",
+      "debugging"
+    ],
+    "patterns": [
+      "bigram-model",
+      "smoothing",
+      "log-probabilities",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea is scoring text with counted letter pairs per writer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `s` and `alpha`, where `s` is the number of shops. Then come `s` lines, each with the old bills of one shop, separated by spaces. One more line holds the torn bills, separated by spaces.",
+  "output_format": "For every torn bill one line: the shop's number and the logarithm with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 8`\n- `0.01 ≤ alpha ≤ 100`\n- `at least one old bill a shop and one torn bill a case`\n- `1 ≤ length of a bill ≤ 100000`\n- `all bills of a test together: at most 200000 symbols`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "never below 0.01"
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "all bills of a test together have at most 200000 symbols"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every shop has at least one old bill and every case at least one torn bill.",
+    "ties": "The smallest shop number among logarithms within 0.000000001 of the best.",
+    "floating": "The logarithm is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-zeros-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Gives unseen pairs a chance but still multiplies, so a long bill has the chance 0.0 at every shop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-product-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Adds logarithms but leaves unseen pairs at zero, so one new pair rules a shop out for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bottom-left-as-it-was.py"
+      },
+      "expect": "WA",
+      "why": "Adds alpha on top and only once below, so the chances after a symbol add up to more than 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bills-glued-together.py"
+      },
+      "expect": "WA",
+      "why": "Joins a shop's old bills into one long text, which invents pairs across two bills and counts one start only."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1\ndal\ngud\ndal gu\n",
+          "expected": "0 -7.917172\n1 -5.278115\n",
+          "explanation": "For `dal`, shop 0 has seen each of the three steps once: (1 + 1) / (1 + 27) = 1/14 each, and 3 ln(1/14) = -7.917. For `gu`, shop 1 has seen both steps: 2 ln(1/14)."
+        },
+        {
+          "input": "1\n3 0.5\naa\nab aa\nb\nx bb\n",
+          "expected": "0 -3.367296\n2 -5.564520\n",
+          "explanation": "Nobody ever wrote `x`. Shops 0 and 2 have one start each, so 0.5 / 14.5; shop 1 has two, so 0.5 / 15.5. Shops 0 and 2 tie on `x`, so 0 is taken. For `bb` shop 2 has seen the start: ln(1.5 / 14.5) + ln(0.5 / 13.5)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na\na\n",
+          "note": "one shop, one letter it knows"
+        },
+        {
+          "input": "1\n1 0.01\na\n-\n",
+          "note": "one shop, one letter it does not know"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100\ngud-gud\ndal-dal\ngud dal -\n",
+          "note": "the largest alpha makes all shops nearly alike"
+        },
+        {
+          "input": "1\n8 0.01\na\nb\nc\nd\ne\nf\ng\n-\ng - z\n",
+          "note": "eight shops with one letter each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.1\nab ba\naa bb\nbb ab\n",
+          "note": "a pair that only exists across two old bills"
+        },
+        {
+          "input": "1\n3 1\nchai-gud\ndal\ndal\ndal gud chai\n",
+          "note": "two shops with the same bills: the first wins"
+        },
+        {
+          "input": "1\n2 1\na a a a a\nab\nab aa\n",
+          "note": "the last letter of an old bill has nothing after it"
+        },
+        {
+          "input": "1\n2 0.5\nta la\ntal\ntala lata\n",
+          "note": "a letter that only ever ends a bill, asked in the middle"
+        },
+        {
+          "input": "1\n2 1\npoha-rawa-poha\ndal-dal-dal-dal\ndal-dalq-dal\n",
+          "note": "one step nobody knows inside a bill that clearly is from shop 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          "few"
+        ],
+        [
+          13,
+          30,
+          3,
+          12,
+          "twins"
+        ],
+        [
+          14,
+          30,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          4,
+          60,
+          "long"
+        ],
+        [
+          16,
+          50,
+          8,
+          4,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          6,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          5,
+          100,
+          "long"
+        ],
+        [
+          32,
+          10,
+          4,
+          90,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a torn bill of one letter that a shop never wrote. What chance does the formula give, and what does the program give?",
+    "Now take a bill of 2000 symbols, each with a chance of about 0.1. What is the smallest number above zero that a float can hold, and what does the program compare once every shop is below it?",
+    "The question asks for a logarithm. The logarithm of a product can be had without ever building the product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s * symbols)",
+      "space": "O(s * V^2)",
+      "summary": "Count pairs in a dictionary for each shop and walk through each torn bill symbol by symbol, adding one logarithm at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s * symbols)",
+      "space": "O(s * V^2)",
+      "summary": "Turn letters into numbers, count all pairs of a shop into one table, turn it into a table of logarithms once, and add up the entries a torn bill touches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table shows how often two shops wrote each letter after each other letter. A torn bill is read letter by letter: the cell in use lights up, two bars compare the chance at both shops, and the counters show the two chances of the bill so far.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bill","kind":"choice","label":{"en":"Torn bill","hi-Latn":"Phata bill"},"values":["dalgud","daalgull","guldal"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Letter 1 of dalgud: start then d. Chance 0.333 at A, 0.333 at B. They are level.","hi-Latn":"dalgud ka letter 1: start phir d. Chance A mein 0.333, B mein 0.333. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.3333,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.333","tone":"second"},{"label":"Bill at B","value":"0.333","tone":"third"}]},{"caption":{"en":"Letter 2 of dalgud: d then a. Chance 0.429 at A, 0.429 at B. They are level.","hi-Latn":"dalgud ka letter 2: d phir a. Chance A mein 0.429, B mein 0.429. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.143","tone":"second"},{"label":"Bill at B","value":"0.143","tone":"third"}]},{"caption":{"en":"Letter 3 of dalgud: a then l. Chance 0.500 at A, 0.333 at B. Shop A leads.","hi-Latn":"dalgud ka letter 3: a phir l. Chance A mein 0.500, B mein 0.333. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.5,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0714","tone":"good"},{"label":"Bill at B","value":"0.0476","tone":"third"}]},{"caption":{"en":"Letter 4 of dalgud: l then g. Chance 0.167 at A, 0.167 at B. Shop A leads.","hi-Latn":"dalgud ka letter 4: l phir g. Chance A mein 0.167, B mein 0.167. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.1667,0.1667],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0119","tone":"good"},{"label":"Bill at B","value":"0.00794","tone":"third"}]},{"caption":{"en":"Letter 5 of dalgud: g then u. Chance 0.429 at A, 0.429 at B. Shop A leads.","hi-Latn":"dalgud ka letter 5: g phir u. Chance A mein 0.429, B mein 0.429. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0051","tone":"good"},{"label":"Bill at B","value":"0.0034","tone":"third"}]},{"caption":{"en":"Letter 6 of dalgud: u then d. Chance 0.286 at A, 0.250 at B. Shop A leads.","hi-Latn":"dalgud ka letter 6: u phir d. Chance A mein 0.286, B mein 0.250. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main",null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.2857,0.25],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.00146","tone":"good"},{"label":"Bill at B","value":"0.00085","tone":"third"}]}]},{"frames":[{"caption":{"en":"Letter 1 of daalgull: start then d. Chance 0.333 at A, 0.333 at B. They are level.","hi-Latn":"daalgull ka letter 1: start phir d. Chance A mein 0.333, B mein 0.333. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.3333,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.333","tone":"second"},{"label":"Bill at B","value":"0.333","tone":"third"}]},{"caption":{"en":"Letter 2 of daalgull: d then a. Chance 0.429 at A, 0.429 at B. They are level.","hi-Latn":"daalgull ka letter 2: d phir a. Chance A mein 0.429, B mein 0.429. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.143","tone":"second"},{"label":"Bill at B","value":"0.143","tone":"third"}]},{"caption":{"en":"Letter 3 of daalgull: a then a. Chance 0.125 at A, 0.333 at B. Shop B leads.","hi-Latn":"daalgull ka letter 3: a phir a. Chance A mein 0.125, B mein 0.333. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.125,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0179","tone":"second"},{"label":"Bill at B","value":"0.0476","tone":"good"}]},{"caption":{"en":"Letter 4 of daalgull: a then l. Chance 0.500 at A, 0.333 at B. Shop B leads.","hi-Latn":"daalgull ka letter 4: a phir l. Chance A mein 0.500, B mein 0.333. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.5,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.00893","tone":"second"},{"label":"Bill at B","value":"0.0159","tone":"good"}]},{"caption":{"en":"Letter 5 of daalgull: l then g. Chance 0.167 at A, 0.167 at B. Shop B leads.","hi-Latn":"daalgull ka letter 5: l phir g. Chance A mein 0.167, B mein 0.167. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.1667,0.1667],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.00149","tone":"second"},{"label":"Bill at B","value":"0.00265","tone":"good"}]},{"caption":{"en":"Letter 6 of daalgull: g then u. Chance 0.429 at A, 0.429 at B. Shop B leads.","hi-Latn":"daalgull ka letter 6: g phir u. Chance A mein 0.429, B mein 0.429. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.000638","tone":"second"},{"label":"Bill at B","value":"0.00113","tone":"good"}]},{"caption":{"en":"Letter 7 of daalgull: u then l. Chance 0.286 at A, 0.250 at B. Shop B leads.","hi-Latn":"daalgull ka letter 7: u phir l. Chance A mein 0.286, B mein 0.250. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.2857,0.25],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.000182","tone":"second"},{"label":"Bill at B","value":"0.000283","tone":"good"}]},{"caption":{"en":"Letter 8 of daalgull: l then l. Chance 0.167 at A, 0.333 at B. Shop B leads.","hi-Latn":"daalgull ka letter 8: l phir l. Chance A mein 0.167, B mein 0.333. Dukaan B aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.1667,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"3.04e-05","tone":"second"},{"label":"Bill at B","value":"9.45e-05","tone":"good"}]}]},{"frames":[{"caption":{"en":"Letter 1 of guldal: start then g. Chance 0.333 at A, 0.333 at B. They are level.","hi-Latn":"guldal ka letter 1: start phir g. Chance A mein 0.333, B mein 0.333. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.3333,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.333","tone":"second"},{"label":"Bill at B","value":"0.333","tone":"third"}]},{"caption":{"en":"Letter 2 of guldal: g then u. Chance 0.429 at A, 0.429 at B. They are level.","hi-Latn":"guldal ka letter 2: g phir u. Chance A mein 0.429, B mein 0.429. Dono barabar hain."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.143","tone":"second"},{"label":"Bill at B","value":"0.143","tone":"third"}]},{"caption":{"en":"Letter 3 of guldal: u then l. Chance 0.286 at A, 0.250 at B. Shop A leads.","hi-Latn":"guldal ka letter 3: u phir l. Chance A mein 0.286, B mein 0.250. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.2857,0.25],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0408","tone":"good"},{"label":"Bill at B","value":"0.0357","tone":"third"}]},{"caption":{"en":"Letter 4 of guldal: l then d. Chance 0.167 at A, 0.167 at B. Shop A leads.","hi-Latn":"guldal ka letter 4: l phir d. Chance A mein 0.167, B mein 0.167. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main",null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.1667,0.1667],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.0068","tone":"good"},{"label":"Bill at B","value":"0.00595","tone":"third"}]},{"caption":{"en":"Letter 5 of guldal: d then a. Chance 0.429 at A, 0.429 at B. Shop A leads.","hi-Latn":"guldal ka letter 5: d phir a. Chance A mein 0.429, B mein 0.429. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.4286,0.4286],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.00292","tone":"good"},{"label":"Bill at B","value":"0.00255","tone":"third"}]},{"caption":{"en":"Letter 6 of guldal: a then l. Chance 0.500 at A, 0.333 at B. Shop A leads.","hi-Latn":"guldal ka letter 6: a phir l. Chance A mein 0.500, B mein 0.333. Dukaan A aage hai."},"panels":[{"type":"cells","rows":[["0 | 0","2 | 2","2 | 2","0 | 0","0 | 0"],["0 | 2","0 | 0","0 | 0","3 | 2","0 | 0"],["2 | 2","0 | 0","0 | 0","0 | 0","0 | 0"],["0 | 0","0 | 0","0 | 0","0 | 0","2 | 2"],["1 | 0","0 | 0","0 | 0","0 | 1","0 | 0"],["0 | 0","1 | 1","0 | 0","1 | 1","0 | 1"]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","a","d","g","l","u"],"colNames":["a","d","g","l","u"],"title":{"en":"Row, then column: times at A | B","hi-Latn":"Row, phir column: A | B mein ginti"}},{"type":"bars","names":["A","B"],"values":[0.5,0.3333],"range":[0,0.6],"tones":["second","third"],"title":{"en":"Chance of this step","hi-Latn":"Is kadam ka chance"}}],"readouts":[{"label":"Bill at A","value":"0.00146","tone":"good"},{"label":"Bill at B","value":"0.00085","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Text is scored by multiplying counted chances. Which two things go wrong, and what cures them?",
+    "back": "One pair never seen gives zero for the whole text: add a little to every count and the same for all V symbols below. A long product sinks to 0.0: add logarithms."
+  },
+  "related": [
+    "ml-biggest-light-in-photo",
+    "ml-papad-roller-which-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye bill kis dukaan ka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `s` aur `alpha` hain, `s` dukaanon ki ginti hai. Phir `s` lines aati hain, har ek mein ek dukaan ke purane bills, space se alag. Ek aur line mein phate bills hain, space se alag.",
+      "output_format": "Har phate bill ke liye ek line: dukaan ka number aur logarithm 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 8`\n- `0.01 ≤ alpha ≤ 100`\n- `at least one old bill a shop and one torn bill a case`\n- `1 ≤ length of a bill ≤ 100000`\n- `all bills of a test together: at most 200000 symbols`",
+      "statement_rules": {
+        "output_when_empty": "Har dukaan ka kam se kam ek purana bill aur har case mein kam se kam ek phata bill hai.",
+        "ties": "Sabse achhe se 0.000000001 ke andar wale logarithms mein sabse chhota dukaan number.",
+        "floating": "Logarithm 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek letter ka phata bill lo jo dukaan ne kabhi nahi likha. Formula kya chance deta hai, aur program kya deta hai?",
+        "Ab 2000 symbols ka bill lo, har ek ka chance lagbhag 0.1. Zero se upar sabse chhota number jo float rakh sakta hai kya hai, aur jab har dukaan usse neeche ho to program kya compare karta hai?",
+        "Sawaal logarithm maangta hai. Product ka logarithm product banaye bina bhi mil jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dukaan ke liye pairs ko dictionary mein gino aur har phate bill par symbol by symbol chalo, ek ek logarithm jodte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Letters ko numbers banao, dukaan ke saare pairs ek table mein gino, use ek baar logarithms ki table banao, aur phata bill jin entries ko chhoota hai unhe jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`dal` ke liye dukaan 0 ne teeno kadam ek ek baar dekhe hain: har ek (1 + 1) / (1 + 27) = 1/14, aur 3 ln(1/14) = -7.917. `gu` ke liye dukaan 1 ne dono kadam dekhe hain: 2 ln(1/14)."
+            },
+            {
+              "explanation": "`x` kisi ne kabhi nahi likha. Dukaan 0 aur 2 ke paas ek ek start hai, isliye 0.5 / 14.5; dukaan 1 ke paas do, isliye 0.5 / 15.5. `x` par 0 aur 2 barabar hain, isliye 0. `bb` ke liye dukaan 2 ne start dekha hai: ln(1.5 / 14.5) + ln(0.5 / 13.5)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Table dikhati hai ki do dukaanon ne kis letter ke baad kaunsa letter kitni baar likha. Phata bill letter by letter padha jaata hai: kaam ka cell jalta hai, do bars dono dukaanon ka chance milate hain, aur counters bill ke ab tak ke do chances dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Text ka score gine hue chances ke product se banta hai. Kaunsi do cheezein bigadti hain, aur ilaaj kya hai?",
+        "back": "Ek anjaan pair poore text ko zero kar deta hai: har count mein thoda jodo aur neeche saare V symbols ke liye utna hi. Lamba product 0.0 mein doob jaata hai: logarithms jodo."
+      }
+    }
+  }
+}

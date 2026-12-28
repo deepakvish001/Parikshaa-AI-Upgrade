@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-papad-roller-which-day",
+  "version": 1,
+  "title": "Did the papad roller change?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1425,
+  "tags": {
+    "topics": [
+      "numpy",
+      "model-selection",
+      "statistics"
+    ],
+    "patterns": [
+      "change-point",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is finding one change of the mean with a price for the extra number.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `least` and `price`; then the `n` numbers.",
+  "output_format": "For every case one line: the day as a whole number, then the two means with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `1 ≤ least ≤ 50000`\n- `0 ≤ price ≤ 1000000, whole or ending in .5`\n- `-100 ≤ x[i] ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day; when no change is allowed the day is 0.",
+    "ties": "The earliest day among equal changes; no change when a change only equals it. Costs within 0.000001 are equal.",
+    "floating": "The means are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-price.py"
+      },
+      "expect": "WA",
+      "why": "Compares the fits without the price, so it finds a change in almost any noise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-two-averages.py"
+      },
+      "expect": "WA",
+      "why": "Adds the average squared gap of each part, so a part of two days weighs as much as one of a thousand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-part-too-short.py"
+      },
+      "expect": "WA",
+      "why": "Checks the least number of days only for the front part, so one odd last day becomes a new setting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-jump.py"
+      },
+      "expect": "WA",
+      "why": "Takes the day with the largest step from the day before, which is only the noisiest pair of days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 2 5\n2 1 3 8 9 7\n4 1 3\n1 2 1 2\n",
+          "expected": "4 2.000000 8.000000\n0 1.500000 1.500000\n",
+          "explanation": "In case 1 one mean costs 58. A change on day 4 costs 2 + 2 + 5 = 9. In case 2 one mean costs 1, and any change already pays 3 for the price."
+        },
+        {
+          "input": "1\n6 2 1\n9 0 0 0 0 1\n",
+          "expected": "3 4.500000 0.250000\n",
+          "explanation": "Only day 1 is odd, but each part needs two days. Day 3 costs 40.5 + 0.75 + 1 = 42.25, less than the 65.33 of one mean and less than days 4 and 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n-7\n",
+          "note": "one day"
+        },
+        {
+          "input": "1\n2 1 0\n5 -5\n",
+          "note": "two days that differ, free change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 39999.5\n-100 -100 100 100\n",
+          "note": "the largest step and a price just below what it wins"
+        },
+        {
+          "input": "1\n4 2 40000\n-100 -100 100 100\n",
+          "note": "the change wins exactly its price: nothing changed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 0\n1 1 1 9 9\n",
+          "note": "too few days for two parts"
+        },
+        {
+          "input": "1\n6 3 0\n0 9 0 0 9 9\n",
+          "note": "exactly enough days for one cut"
+        },
+        {
+          "input": "1\n5 1 0\n4 4 4 4 4\n",
+          "note": "all equal and a price of 0: a change wins nothing"
+        },
+        {
+          "input": "1\n5 1 0\n0 0 6 0 0\n",
+          "note": "a bump in the middle: two days tie, the earlier one wins"
+        },
+        {
+          "input": "1\n8 2 10\n0 0 0 0 5 5 5 60\n",
+          "note": "one odd last day must not become a setting"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          12,
+          "near"
+        ],
+        [
+          14,
+          40,
+          10,
+          "short"
+        ],
+        [
+          15,
+          40,
+          10,
+          "odd"
+        ],
+        [
+          16,
+          30,
+          16,
+          "noise"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "near"
+        ],
+        [
+          32,
+          60,
+          800,
+          "noise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed day the work is easy: two means, two sums. What do you add up again and again when you move on to the next day?",
+    "The squared gaps of a part need only three things: how many numbers it has, their sum, and the sum of their squares. `squares - sum * sum / count`.",
+    "Running sums give those three for every front part at once, and the back part is the whole minus the front. Then keep only the days with `least` on both sides and compare the smallest cost with that of one mean."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every allowed day cut the list, work out both means and add up all squared gaps from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Running sums of the numbers and of their squares give the cost of every day at once; keep the allowed days and compare the cheapest with one mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sixteen days of papad weights as dots. A cut moves from left to right and each side gets its own mean line. Beside it the cost of each cut is drawn against the dashed cost of one single mean. You choose the price.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"choice","label":{"en":"Price of a change","hi-Latn":"Badlaav ki price"},"values":["0","80","220"],"start":1}],"marks":[{"type":"segments","pairs":[[2.5,-5,2.5,14]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,3],[2,-2],[3,1],[4,4],[5,0],[6,2],[7,-1],[8,3],[9,1],[10,9],[11,6],[12,8],[13,11],[14,7],[15,6],[16,10]],"tone":"mute"},{"type":"segments","pairs":[[0.6,0.5,2.4,0.5]],"tone":"second"},{"type":"segments","pairs":[[2.6,4.786,16.4,4.786]],"tone":"main"},{"type":"segments","pairs":[[2,243,20,243]],"tone":"bad","dashed":true},{"type":"words","at":[17.8,268],"text":{"en":"one mean","hi-Latn":"ek mean"},"tone":"bad"},{"type":"line","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108],[12,117.7],[13,146.7],[14,199.9],[15,210.9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,210.9]],"tone":"main"},{"type":"dots","points":[[3,210.9]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,-5,3.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,0.6667,3.4,0.6667]],"tone":"second"},{"type":"segments","pairs":[[3.6,5.077,16.4,5.077]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6]],"tone":"main"},{"type":"dots","points":[[4,195.6]],"tone":"main","big":true},{"type":"segments","pairs":[[4.5,-5,4.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1.5,4.4,1.5]],"tone":"second"},{"type":"segments","pairs":[[4.6,5.167,16.4,5.167]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7]],"tone":"main"},{"type":"dots","points":[[5,202.7]],"tone":"main","big":true},{"type":"segments","pairs":[[5.5,-5,5.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1.2,5.4,1.2]],"tone":"second"},{"type":"segments","pairs":[[5.6,5.636,16.4,5.636]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3]],"tone":"main"},{"type":"dots","points":[[6,175.3]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,-5,6.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1.333,6.4,1.333]],"tone":"second"},{"type":"segments","pairs":[[6.6,6,16.4,6]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3]],"tone":"main"},{"type":"dots","points":[[7,161.3]],"tone":"main","big":true},{"type":"segments","pairs":[[7.5,-5,7.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1,7.4,1]],"tone":"second"},{"type":"segments","pairs":[[7.6,6.778,16.4,6.778]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6]],"tone":"main"},{"type":"dots","points":[[8,111.6]],"tone":"main","big":true},{"type":"segments","pairs":[[8.5,-5,8.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1.25,8.4,1.25]],"tone":"second"},{"type":"segments","pairs":[[8.6,7.25,16.4,7.25]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99]],"tone":"main"},{"type":"dots","points":[[9,99]],"tone":"main","big":true},{"type":"segments","pairs":[[9.5,-5,9.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,1.222,9.4,1.222]],"tone":"second"},{"type":"segments","pairs":[[9.6,8.143,16.4,8.143]],"tone":"good"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41]],"tone":"main"},{"type":"dots","points":[[10,54.41]],"tone":"good","big":true},{"type":"segments","pairs":[[10.5,-5,10.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,2,10.4,2]],"tone":"second"},{"type":"segments","pairs":[[10.6,8,16.4,8]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108]],"tone":"main"},{"type":"dots","points":[[11,108]],"tone":"main","big":true},{"type":"segments","pairs":[[11.5,-5,11.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,2.364,11.4,2.364]],"tone":"second"},{"type":"segments","pairs":[[11.6,8.4,16.4,8.4]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108],[12,117.7]],"tone":"main"},{"type":"dots","points":[[12,117.7]],"tone":"main","big":true},{"type":"segments","pairs":[[12.5,-5,12.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,2.833,12.4,2.833]],"tone":"second"},{"type":"segments","pairs":[[12.6,8.5,16.4,8.5]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108],[12,117.7],[13,146.7]],"tone":"main"},{"type":"dots","points":[[13,146.7]],"tone":"main","big":true},{"type":"segments","pairs":[[13.5,-5,13.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,3.462,13.4,3.462]],"tone":"second"},{"type":"segments","pairs":[[13.6,7.667,16.4,7.667]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108],[12,117.7],[13,146.7],[14,199.9]],"tone":"main"},{"type":"dots","points":[[14,199.9]],"tone":"main","big":true},{"type":"segments","pairs":[[14.5,-5,14.5,14]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.6,3.714,14.4,3.714]],"tone":"second"},{"type":"segments","pairs":[[14.6,8,16.4,8]],"tone":"main"},{"type":"dots","points":[[3,210.9],[4,195.6],[5,202.7],[6,175.3],[7,161.3],[8,111.6],[9,99],[10,54.41],[11,108],[12,117.7],[13,146.7],[14,199.9],[15,210.9]],"tone":"main"},{"type":"dots","points":[[15,210.9]],"tone":"main","big":true},{"type":"line","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188],[12,197.7],[13,226.7],[14,279.9],[15,290.9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,290.9]],"tone":"main"},{"type":"dots","points":[[3,290.9]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6]],"tone":"main"},{"type":"dots","points":[[4,275.6]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7]],"tone":"main"},{"type":"dots","points":[[5,282.7]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3]],"tone":"main"},{"type":"dots","points":[[6,255.3]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3]],"tone":"main"},{"type":"dots","points":[[7,241.3]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6]],"tone":"main"},{"type":"dots","points":[[8,191.6]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179]],"tone":"main"},{"type":"dots","points":[[9,179]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4]],"tone":"main"},{"type":"dots","points":[[10,134.4]],"tone":"good","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188]],"tone":"main"},{"type":"dots","points":[[11,188]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188],[12,197.7]],"tone":"main"},{"type":"dots","points":[[12,197.7]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188],[12,197.7],[13,226.7]],"tone":"main"},{"type":"dots","points":[[13,226.7]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188],[12,197.7],[13,226.7],[14,279.9]],"tone":"main"},{"type":"dots","points":[[14,279.9]],"tone":"main","big":true},{"type":"dots","points":[[3,290.9],[4,275.6],[5,282.7],[6,255.3],[7,241.3],[8,191.6],[9,179],[10,134.4],[11,188],[12,197.7],[13,226.7],[14,279.9],[15,290.9]],"tone":"main"},{"type":"dots","points":[[15,290.9]],"tone":"main","big":true},{"type":"line","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328],[12,337.7],[13,366.7],[14,419.9],[15,430.9]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,430.9]],"tone":"main"},{"type":"dots","points":[[3,430.9]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6]],"tone":"main"},{"type":"dots","points":[[4,415.6]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7]],"tone":"main"},{"type":"dots","points":[[5,422.7]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3]],"tone":"main"},{"type":"dots","points":[[6,395.3]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3]],"tone":"main"},{"type":"dots","points":[[7,381.3]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6]],"tone":"main"},{"type":"dots","points":[[8,331.6]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319]],"tone":"main"},{"type":"dots","points":[[9,319]],"tone":"main","big":true},{"type":"segments","pairs":[[9.6,8.143,16.4,8.143]],"tone":"main"},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4]],"tone":"main"},{"type":"dots","points":[[10,274.4]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328]],"tone":"main"},{"type":"dots","points":[[11,328]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328],[12,337.7]],"tone":"main"},{"type":"dots","points":[[12,337.7]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328],[12,337.7],[13,366.7]],"tone":"main"},{"type":"dots","points":[[13,366.7]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328],[12,337.7],[13,366.7],[14,419.9]],"tone":"main"},{"type":"dots","points":[[14,419.9]],"tone":"main","big":true},{"type":"dots","points":[[3,430.9],[4,415.6],[5,422.7],[6,395.3],[7,381.3],[8,331.6],[9,319],[10,274.4],[11,328],[12,337.7],[13,366.7],[14,419.9],[15,430.9]],"tone":"main"},{"type":"dots","points":[[15,430.9]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"New setting from day 3: means 0.50 and 4.79, cost 210.9 with the price. Below one mean.","hi-Latn":"Din 3 se nayi setting: means 0.50 aur 4.79, price ke saath cost 210.9. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[0,1,2,3],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,7,8],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"210.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 4: means 0.67 and 5.08, cost 195.6 with the price. Below one mean.","hi-Latn":"Din 4 se nayi setting: means 0.67 aur 5.08, price ke saath cost 195.6. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[9,1,10,11],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,12,13],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"195.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 5: means 1.50 and 5.17, cost 202.7 with the price. Below one mean.","hi-Latn":"Din 5 se nayi setting: means 1.50 aur 5.17, price ke saath cost 202.7. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[14,1,15,16],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,17,18],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"202.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 6: means 1.20 and 5.64, cost 175.3 with the price. Below one mean.","hi-Latn":"Din 6 se nayi setting: means 1.20 aur 5.64, price ke saath cost 175.3. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[19,1,20,21],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,22,23],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"175.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 7: means 1.33 and 6.00, cost 161.3 with the price. Below one mean.","hi-Latn":"Din 7 se nayi setting: means 1.33 aur 6.00, price ke saath cost 161.3. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[24,1,25,26],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,27,28],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"161.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 8: means 1.00 and 6.78, cost 111.6 with the price. Below one mean.","hi-Latn":"Din 8 se nayi setting: means 1.00 aur 6.78, price ke saath cost 111.6. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[29,1,30,31],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,32,33],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"111.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 9: means 1.25 and 7.25, cost 99.0 with the price. Below one mean.","hi-Latn":"Din 9 se nayi setting: means 1.25 aur 7.25, price ke saath cost 99.0. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[34,1,35,36],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,37,38],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"99.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 10: means 1.22 and 8.14, cost 54.4 with the price. The cheapest story.","hi-Latn":"Din 10 se nayi setting: means 1.22 aur 8.14, price ke saath cost 54.4. Sabse sasti kahani."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[39,1,40,41],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,42,43],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"54.4","tone":"good"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 11: means 2.00 and 8.00, cost 108.0 with the price. Below one mean.","hi-Latn":"Din 11 se nayi setting: means 2.00 aur 8.00, price ke saath cost 108.0. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[44,1,45,46],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,47,48],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"108.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 12: means 2.36 and 8.40, cost 117.7 with the price. Below one mean.","hi-Latn":"Din 12 se nayi setting: means 2.36 aur 8.40, price ke saath cost 117.7. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[49,1,50,51],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,52,53],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"117.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 13: means 2.83 and 8.50, cost 146.7 with the price. Below one mean.","hi-Latn":"Din 13 se nayi setting: means 2.83 aur 8.50, price ke saath cost 146.7. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[54,1,55,56],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,57,58],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"146.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 14: means 3.46 and 7.67, cost 199.9 with the price. Below one mean.","hi-Latn":"Din 14 se nayi setting: means 3.46 aur 7.67, price ke saath cost 199.9. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[59,1,60,61],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,62,63],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"199.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]},{"caption":{"en":"New setting from day 15: means 3.71 and 8.00, cost 210.9 with the price. Below one mean.","hi-Latn":"Din 15 se nayi setting: means 3.71 aur 8.00, price ke saath cost 210.9. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[64,1,65,66],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,6,67,68],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"210.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"New setting from day 3: means 0.50 and 4.79, cost 290.9 with the price. Above one mean.","hi-Latn":"Din 3 se nayi setting: means 0.50 aur 4.79, price ke saath cost 290.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[0,1,2,3],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,70,71],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"290.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 4: means 0.67 and 5.08, cost 275.6 with the price. Above one mean.","hi-Latn":"Din 4 se nayi setting: means 0.67 aur 5.08, price ke saath cost 275.6. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[9,1,10,11],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,72,73],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"275.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 5: means 1.50 and 5.17, cost 282.7 with the price. Above one mean.","hi-Latn":"Din 5 se nayi setting: means 1.50 aur 5.17, price ke saath cost 282.7. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[14,1,15,16],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,74,75],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"282.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 6: means 1.20 and 5.64, cost 255.3 with the price. Above one mean.","hi-Latn":"Din 6 se nayi setting: means 1.20 aur 5.64, price ke saath cost 255.3. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[19,1,20,21],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,76,77],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"255.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 7: means 1.33 and 6.00, cost 241.3 with the price. Below one mean.","hi-Latn":"Din 7 se nayi setting: means 1.33 aur 6.00, price ke saath cost 241.3. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[24,1,25,26],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,78,79],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"241.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 8: means 1.00 and 6.78, cost 191.6 with the price. Below one mean.","hi-Latn":"Din 8 se nayi setting: means 1.00 aur 6.78, price ke saath cost 191.6. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[29,1,30,31],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,80,81],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"191.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 9: means 1.25 and 7.25, cost 179.0 with the price. Below one mean.","hi-Latn":"Din 9 se nayi setting: means 1.25 aur 7.25, price ke saath cost 179.0. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[34,1,35,36],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,82,83],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"179.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 10: means 1.22 and 8.14, cost 134.4 with the price. The cheapest story.","hi-Latn":"Din 10 se nayi setting: means 1.22 aur 8.14, price ke saath cost 134.4. Sabse sasti kahani."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[39,1,40,41],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,84,85],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"134.4","tone":"good"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 11: means 2.00 and 8.00, cost 188.0 with the price. Below one mean.","hi-Latn":"Din 11 se nayi setting: means 2.00 aur 8.00, price ke saath cost 188.0. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[44,1,45,46],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,86,87],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"188.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 12: means 2.36 and 8.40, cost 197.7 with the price. Below one mean.","hi-Latn":"Din 12 se nayi setting: means 2.36 aur 8.40, price ke saath cost 197.7. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[49,1,50,51],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,88,89],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"197.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 13: means 2.83 and 8.50, cost 226.7 with the price. Below one mean.","hi-Latn":"Din 13 se nayi setting: means 2.83 aur 8.50, price ke saath cost 226.7. Ek mean se sasta."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[54,1,55,56],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,90,91],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"226.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 14: means 3.46 and 7.67, cost 279.9 with the price. Above one mean.","hi-Latn":"Din 14 se nayi setting: means 3.46 aur 7.67, price ke saath cost 279.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[59,1,60,61],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,92,93],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"279.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]},{"caption":{"en":"New setting from day 15: means 3.71 and 8.00, cost 290.9 with the price. Above one mean.","hi-Latn":"Din 15 se nayi setting: means 3.71 aur 8.00, price ke saath cost 290.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[64,1,65,66],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,69,94,95],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"290.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"80","tone":"mute"}]}]},{"frames":[{"caption":{"en":"New setting from day 3: means 0.50 and 4.79, cost 430.9 with the price. Above one mean.","hi-Latn":"Din 3 se nayi setting: means 0.50 aur 4.79, price ke saath cost 430.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[0,1,2,3],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,97,98],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"430.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 4: means 0.67 and 5.08, cost 415.6 with the price. Above one mean.","hi-Latn":"Din 4 se nayi setting: means 0.67 aur 5.08, price ke saath cost 415.6. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[9,1,10,11],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,99,100],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"415.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 5: means 1.50 and 5.17, cost 422.7 with the price. Above one mean.","hi-Latn":"Din 5 se nayi setting: means 1.50 aur 5.17, price ke saath cost 422.7. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[14,1,15,16],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,101,102],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"422.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 6: means 1.20 and 5.64, cost 395.3 with the price. Above one mean.","hi-Latn":"Din 6 se nayi setting: means 1.20 aur 5.64, price ke saath cost 395.3. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[19,1,20,21],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,103,104],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"395.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 7: means 1.33 and 6.00, cost 381.3 with the price. Above one mean.","hi-Latn":"Din 7 se nayi setting: means 1.33 aur 6.00, price ke saath cost 381.3. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[24,1,25,26],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,105,106],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"381.3","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 8: means 1.00 and 6.78, cost 331.6 with the price. Above one mean.","hi-Latn":"Din 8 se nayi setting: means 1.00 aur 6.78, price ke saath cost 331.6. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[29,1,30,31],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,107,108],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"331.6","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 9: means 1.25 and 7.25, cost 319.0 with the price. Above one mean.","hi-Latn":"Din 9 se nayi setting: means 1.25 aur 7.25, price ke saath cost 319.0. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[34,1,35,36],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,109,110],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"319.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 10: means 1.22 and 8.14, cost 274.4 with the price. Above one mean.","hi-Latn":"Din 10 se nayi setting: means 1.22 aur 8.14, price ke saath cost 274.4. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[39,1,40,111],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,112,113],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"274.4","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 11: means 2.00 and 8.00, cost 328.0 with the price. Above one mean.","hi-Latn":"Din 11 se nayi setting: means 2.00 aur 8.00, price ke saath cost 328.0. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[44,1,45,46],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,114,115],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"328.0","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 12: means 2.36 and 8.40, cost 337.7 with the price. Above one mean.","hi-Latn":"Din 12 se nayi setting: means 2.36 aur 8.40, price ke saath cost 337.7. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[49,1,50,51],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,116,117],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"337.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 13: means 2.83 and 8.50, cost 366.7 with the price. Above one mean.","hi-Latn":"Din 13 se nayi setting: means 2.83 aur 8.50, price ke saath cost 366.7. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[54,1,55,56],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,118,119],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"366.7","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 14: means 3.46 and 7.67, cost 419.9 with the price. Above one mean.","hi-Latn":"Din 14 se nayi setting: means 3.46 aur 7.67, price ke saath cost 419.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[59,1,60,61],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,120,121],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"419.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]},{"caption":{"en":"New setting from day 15: means 3.71 and 8.00, cost 430.9 with the price. Above one mean.","hi-Latn":"Din 15 se nayi setting: means 3.71 aur 8.00, price ke saath cost 430.9. Ek mean se mehnga."},"panels":[{"type":"plot","x":[0,17],"y":[-5,14],"marks":[64,1,65,66],"xLabel":"day","yLabel":"mg"},{"type":"plot","x":[2,20],"y":[0,520],"marks":[4,5,96,122,123],"xLabel":"first day of the new setting","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"430.9","tone":"main"},{"label":"One mean","value":"243.0","tone":"bad"},{"label":"Price","value":"220","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find one change of the mean fast, and when do you believe it?",
+    "back": "Running sums of values and squares give the squared gaps of both parts for every cut. Believe the best cut only if it beats one single mean by more than the price of the extra number."
+  },
+  "related": [
+    "ml-idli-stall-tomorrow",
+    "ml-tap-on-the-lane"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya papad ka roller badal gaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `least` aur `price`; phir `n` numbers.",
+      "output_format": "Har case ke liye ek line: din poore number mein, phir dono means 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `1 ≤ least ≤ 50000`\n- `0 ≤ price ≤ 1000000, whole or ending in .5`\n- `-100 ≤ x[i] ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai; jab koi badlaav allowed na ho to din 0 hai.",
+        "ties": "Barabar badlaavon mein sabse pehla din; badlaav sirf barabar ho to kuch nahi badla. 0.000001 ke andar ki costs barabar hain.",
+        "floating": "Means 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek fixed din ke liye kaam aasaan hai: do means, do sums. Agle din par jaate hue tum kya baar baar jodte ho?",
+        "Ek hisse ke squared gaps ko sirf teen cheezein chahiye: kitne numbers, unka sum, aur unke squares ka sum. `squares - sum * sum / count`.",
+        "Running sums har aage wale hisse ke liye ye teeno ek saath dete hain, aur peeche wala hissa poore mein se aage wala ghatana hai. Phir sirf wo din rakho jinke dono taraf `least` hain, aur sabse kam cost ko ek mean ki cost se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har allowed din par list kaato, dono means nikaalo aur saare squared gaps shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Numbers aur unke squares ke running sums har din ki cost ek saath dete hain; allowed din rakho aur sabse saste ko ek mean se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein ek mean ki cost 58 hai. Din 4 ka badlaav 2 + 2 + 5 = 9 ka hai. Case 2 mein ek mean ki cost 1 hai, aur koi bhi badlaav sirf price mein 3 deta hai."
+            },
+            {
+              "explanation": "Sirf din 1 alag hai, par har hisse ko do din chahiye. Din 3 ki cost 40.5 + 0.75 + 1 = 42.25 hai, ek mean ke 65.33 se kam aur din 4 aur 5 se bhi kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Papad ke wazan ke solah din dots hain. Ek cut baayein se daayein chalta hai aur har taraf ko apni mean line milti hai. Saath mein har cut ki cost ek hi mean ki dashed cost ke saamne bani hai. Price tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Mean ka ek badlaav jaldi kaise dhoondte hain, aur us par bharosa kab karte hain?",
+        "back": "Values aur squares ke running sums har cut ke dono hisson ke squared gaps dete hain. Sabse achhe cut par tabhi bharosa karo jab wo ek mean ko price se zyada antar se haraaye."
+      }
+    }
+  }
+}

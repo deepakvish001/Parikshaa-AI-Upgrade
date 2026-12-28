@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-idli-stall-tomorrow",
+  "version": 1,
+  "title": "How many idli plates for tomorrow",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-regression",
+      "time-series"
+    ],
+    "patterns": [
+      "weighted-least-squares",
+      "centering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a least-squares line whose old rows count less.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `half`; then the `n` day numbers; then the `n` sales.",
+  "output_format": "For every case one line with the three numbers, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `3 ≤ half ≤ 1000, whole number`\n- `1 ≤ day ≤ 100000000, whole numbers, strictly rising, two neighbours at most 30 apart`\n- `0 ≤ sale ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "half",
+      "type": "int",
+      "min": 3,
+      "max": 1000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    },
+    {
+      "name": "sale",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row; with one row the slope and the miss are 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-rows-not-days.py"
+      },
+      "expect": "WA",
+      "why": "Lets the share halve by the number of rows, so a closed day does not make the older rows any older."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-used-twice.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies both sides of every row by its share before a plain fit, and squaring then counts the share twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-average-miss.py"
+      },
+      "expect": "WA",
+      "why": "Averages the squared misses with all rows equal, though old rows must count less here too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-of-raw-days.py"
+      },
+      "expect": "WA",
+      "why": "Puts the raw day numbers into the two equations; with days near ten to the eight the digits that matter are gone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3\n1 4 7\n10 10 17\n1 5\n12\n40\n",
+          "expected": "17.897436 1.435897 1.467599\n40.000000 0.000000 0.000000\n",
+          "explanation": "In case 1 the shares are 1/4, 1/2 and 1. The weighted means are day 37/7 and sale 14, the slope is 56/39, and the line reaches 17.897 on day 8. Case 2 has a single row."
+        },
+        {
+          "input": "1\n2 10\n100000 100003\n10 16\n",
+          "expected": "18.000000 2.000000 0.000000\n",
+          "explanation": "Two rows lie on one line whatever their shares: 6 plates in 3 days is 2 a day, so 18 tomorrow."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n1\n0\n",
+          "note": "one row with sale zero"
+        },
+        {
+          "input": "1\n2 3\n1 2\n9 4\n",
+          "note": "two rows, falling"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n99999970 99999980 99999999 100000000\n1000 0 1000 0\n",
+          "note": "the last day numbers allowed"
+        },
+        {
+          "input": "1\n4 3\n1 31 61 91\n0 1000 0 1000\n",
+          "note": "the shortest half-life and the longest gaps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 7\n2 3 9 10 12\n6 6 6 6 6\n",
+          "note": "equal sales: slope and miss are 0"
+        },
+        {
+          "input": "1\n4 4\n10 13 14 20\n5 11 13 25\n",
+          "note": "a perfect line, gaps in the days"
+        },
+        {
+          "input": "1\n6 3\n1 2 3 4 5 6\n0 10 20 30 20 10\n",
+          "note": "the trend turned: the new days must win"
+        },
+        {
+          "input": "1\n5 5\n1 30 59 60 61\n500 100 10 20 60\n",
+          "note": "rows far apart next to rows close by"
+        },
+        {
+          "input": "1\n3 1000\n1 2 3\n20 10 0\n",
+          "note": "the line goes below zero tomorrow, and that is the answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "gaps"
+        ],
+        [
+          13,
+          40,
+          8,
+          "late"
+        ],
+        [
+          14,
+          30,
+          6,
+          "slow"
+        ],
+        [
+          15,
+          30,
+          6,
+          "wild"
+        ],
+        [
+          16,
+          20,
+          12,
+          "daily"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "late"
+        ],
+        [
+          32,
+          60,
+          600,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If all rows counted the same, you would know the line from averages. What changes in an average when a row counts only half?",
+    "Use weighted means of day and sale. The slope is the weighted sum of (day gap × sale gap) over the weighted sum of (day gap squared), with gaps taken from those means.",
+    "Squares of day numbers near `10^8` eat all the digits you have. Count days backwards from today first, so that today is 0 and tomorrow is 1; the slope does not change."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Solve the two equations of the best line in exact fractions, with the day numbers as they are, so no digit is ever lost."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count days from today, take weighted means, and read slope, forecast and miss from the weighted gaps to those means."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen open days of sales as dots, with a line through them that ends in a square for tomorrow. Bars show how much each day counts. As the slider makes old days fade more slowly, the line turns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"half","kind":"slider","label":{"en":"Half-life in days","hi-Latn":"Half-life, dinon mein"},"values":["1.5","2","2.5","3","4","5","6","8","10","14","20","40"],"start":2}],"marks":[{"type":"dots","points":[[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[2.641,80],[19,32.67]],"tone":"main"},{"type":"segments","pairs":[[18.5,0,18.5,80]],"tone":"mute","dashed":true},{"type":"dots","points":[[19,32.67]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58],[10,57],[11,60],[13,54],[14,49],[15,46]],"tone":"mute"},{"type":"line","points":[[0,77.93],[19,34.36]],"tone":"main"},{"type":"dots","points":[[19,34.36]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,70.4],[19,36.04]],"tone":"main"},{"type":"dots","points":[[19,36.04]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,65.01],[19,37.52]],"tone":"main"},{"type":"dots","points":[[19,37.52]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58],[10,57],[11,60],[13,54],[14,49]],"tone":"mute"},{"type":"dots","points":[[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,58.26],[19,39.82]],"tone":"main"},{"type":"dots","points":[[19,39.82]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58],[10,57],[11,60],[13,54]],"tone":"mute"},{"type":"dots","points":[[13,54],[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,54.39],[19,41.46]],"tone":"main"},{"type":"dots","points":[[19,41.46]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58],[10,57],[11,60]],"tone":"mute"},{"type":"line","points":[[0,51.94],[19,42.66]],"tone":"main"},{"type":"dots","points":[[19,42.66]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[10,57],[11,60],[13,54],[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,49.05],[19,44.3]],"tone":"main"},{"type":"dots","points":[[19,44.3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58]],"tone":"mute"},{"type":"dots","points":[[9,58],[10,57],[11,60],[13,54],[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,47.42],[19,45.36]],"tone":"main"},{"type":"dots","points":[[19,45.36]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52]],"tone":"mute"},{"type":"dots","points":[[5,45],[6,47],[7,52],[9,58],[10,57],[11,60],[13,54],[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,45.66],[19,46.63]],"tone":"main"},{"type":"dots","points":[[19,46.63]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,34],[3,37]],"tone":"mute"},{"type":"dots","points":[[1,30],[2,34],[3,37],[5,45],[6,47],[7,52],[9,58],[10,57],[11,60],[13,54],[14,49],[15,46],[17,38],[18,35]],"tone":"second","big":true},{"type":"line","points":[[0,44.4],[19,47.63]],"tone":"main"},{"type":"dots","points":[[19,47.63]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,43.01],[19,48.86]],"tone":"main"},{"type":"dots","points":[[19,48.86]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"A day 1.5 days old counts half. The line says 32.7 plates for day 19; it moves by -2.89 plates a day.","hi-Latn":"1.5 din purana din aadha gina jaata hai. Line din 19 ke liye 32.7 plate kehti hai; har din -2.89 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[4,0,1,2,3],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.0003875,0.0006152,0.0009766,0.002461,0.003906,0.006201,0.01562,0.0248,0.03937,0.09921,0.1575,0.25,0.63,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"32.7","tone":"good"},{"label":"Slope","value":"-2.89","tone":"main"},{"label":"Usual miss","value":"2.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 2 days old counts half. The line says 34.4 plates for day 19; it moves by -2.29 plates a day.","hi-Latn":"2 din purana din aadha gina jaata hai. Line din 19 ke liye 34.4 plate kehti hai; har din -2.29 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[4,0,5,2,6],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.002762,0.003906,0.005524,0.01105,0.01562,0.0221,0.04419,0.0625,0.08839,0.1768,0.25,0.3536,0.7071,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"34.4","tone":"good"},{"label":"Slope","value":"-2.29","tone":"main"},{"label":"Usual miss","value":"4.2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 2.5 days old counts half. The line says 36.0 plates for day 19; it moves by -1.81 plates a day.","hi-Latn":"2.5 din purana din aadha gina jaata hai. Line din 19 ke liye 36.0 plate kehti hai; har din -1.81 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[4,0,7,2,8],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.008974,0.01184,0.01562,0.0272,0.0359,0.04737,0.08247,0.1088,0.1436,0.25,0.3299,0.4353,0.7579,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"36.0","tone":"good"},{"label":"Slope","value":"-1.81","tone":"main"},{"label":"Usual miss","value":"5.6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 3 days old counts half. The line says 37.5 plates for day 19; it moves by -1.45 plates a day.","hi-Latn":"3 din purana din aadha gina jaata hai. Line din 19 ke liye 37.5 plate kehti hai; har din -1.45 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[12,9,10,2,11],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.01969,0.0248,0.03125,0.04961,0.0625,0.07875,0.125,0.1575,0.1984,0.315,0.3969,0.5,0.7937,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"37.5","tone":"good"},{"label":"Slope","value":"-1.45","tone":"main"},{"label":"Usual miss","value":"6.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 4 days old counts half. The line says 39.8 plates for day 19; it moves by -0.97 plates a day.","hi-Latn":"4 din purana din aadha gina jaata hai. Line din 19 ke liye 39.8 plate kehti hai; har din -0.97 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[16,13,14,2,15],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.05256,0.0625,0.07433,0.1051,0.125,0.1487,0.2102,0.25,0.2973,0.4204,0.5,0.5946,0.8409,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"39.8","tone":"good"},{"label":"Slope","value":"-0.97","tone":"main"},{"label":"Usual miss","value":"7.6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 5 days old counts half. The line says 41.5 plates for day 19; it moves by -0.68 plates a day.","hi-Latn":"5 din purana din aadha gina jaata hai. Line din 19 ke liye 41.5 plate kehti hai; har din -0.68 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[20,17,18,2,19],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.09473,0.1088,0.125,0.1649,0.1895,0.2176,0.2872,0.3299,0.3789,0.5,0.5743,0.6598,0.8706,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"41.5","tone":"good"},{"label":"Slope","value":"-0.68","tone":"main"},{"label":"Usual miss","value":"8.2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 6 days old counts half. The line says 42.7 plates for day 19; it moves by -0.49 plates a day.","hi-Latn":"6 din purana din aadha gina jaata hai. Line din 19 ke liye 42.7 plate kehti hai; har din -0.49 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[20,17,21,2,22],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.1403,0.1575,0.1768,0.2227,0.25,0.2806,0.3536,0.3969,0.4454,0.5612,0.63,0.7071,0.8909,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"42.7","tone":"good"},{"label":"Slope","value":"-0.49","tone":"main"},{"label":"Usual miss","value":"8.6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 8 days old counts half. The line says 44.3 plates for day 19; it moves by -0.25 plates a day.","hi-Latn":"8 din purana din aadha gina jaata hai. Line din 19 ke liye 44.3 plate kehti hai; har din -0.25 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[26,23,24,2,25],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.2293,0.25,0.2726,0.3242,0.3536,0.3856,0.4585,0.5,0.5453,0.6484,0.7071,0.7711,0.917,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","second","second","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"44.3","tone":"good"},{"label":"Slope","value":"-0.25","tone":"main"},{"label":"Usual miss","value":"8.9","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 10 days old counts half. The line says 45.4 plates for day 19; it moves by -0.11 plates a day.","hi-Latn":"10 din purana din aadha gina jaata hai. Line din 19 ke liye 45.4 plate kehti hai; har din -0.11 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[30,27,28,2,29],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.3078,0.3299,0.3536,0.4061,0.4353,0.4665,0.5359,0.5743,0.6156,0.7071,0.7579,0.8123,0.933,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","second","second","second","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"45.4","tone":"good"},{"label":"Slope","value":"-0.11","tone":"main"},{"label":"Usual miss","value":"9.0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 14 days old counts half. The line says 46.6 plates for day 19; it moves by 0.05 plates a day.","hi-Latn":"14 din purana din aadha gina jaata hai. Line din 19 ke liye 46.6 plate kehti hai; har din 0.05 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[34,31,32,2,33],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.431,0.4529,0.4758,0.5254,0.552,0.5801,0.6404,0.673,0.7071,0.7807,0.8203,0.862,0.9517,1],"range":[0,1],"tones":["mute","mute","mute","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"46.6","tone":"good"},{"label":"Slope","value":"0.05","tone":"main"},{"label":"Usual miss","value":"9.1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 20 days old counts half. The line says 47.6 plates for day 19; it moves by 0.17 plates a day.","hi-Latn":"20 din purana din aadha gina jaata hai. Line din 19 ke liye 47.6 plate kehti hai; har din 0.17 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[35,36,2,37],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.5548,0.5743,0.5946,0.6373,0.6598,0.683,0.732,0.7579,0.7846,0.8409,0.8706,0.9013,0.9659,1],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"47.6","tone":"good"},{"label":"Slope","value":"0.17","tone":"main"},{"label":"Usual miss","value":"9.2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A day 40 days old counts half. The line says 48.9 plates for day 19; it moves by 0.31 plates a day.","hi-Latn":"40 din purana din aadha gina jaata hai. Line din 19 ke liye 48.9 plate kehti hai; har din 0.31 plate badalti hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,80],"marks":[35,38,2,39],"xLabel":"day","yLabel":"plates","title":{"en":"Big dots count half or more","hi-Latn":"Bade dots aadha ya zyada gine jaate hain"}},{"type":"bars","names":["1","2","3","5","6","7","9","10","11","13","14","15","17","18"],"values":[0.7448,0.7579,0.7711,0.7983,0.8123,0.8265,0.8556,0.8706,0.8858,0.917,0.933,0.9493,0.9828,1],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second"],"title":{"en":"How much each day counts","hi-Latn":"Har din kitna gina jaata hai"}}],"readouts":[{"label":"Tomorrow","value":"48.9","tone":"good"},{"label":"Slope","value":"0.31","tone":"main"},{"label":"Usual miss","value":"9.2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit a line when old rows should count less?",
+    "back": "Give each row a share by its age, then use weighted means: slope = weighted sum of gap products over weighted sum of squared gaps. Shift big day numbers to start near 0 first."
+  },
+  "related": [
+    "ml-tap-on-the-lane",
+    "ml-papad-roller-which-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kal ke liye idli ki kitni plate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `half`; phir `n` day numbers; phir `n` sales.",
+      "output_format": "Har case ke liye ek line mein teeno numbers, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `3 ≤ half ≤ 1000, whole number`\n- `1 ≤ day ≤ 100000000, whole numbers, strictly rising, two neighbours at most 30 apart`\n- `0 ≤ sale ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai; ek row ho to slope aur chook 0 hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Agar saari rows barabar gini jaati to line averages se mil jaati. Jab koi row sirf aadhi gini jaaye to average mein kya badalta hai?",
+        "Din aur sale ke weighted mean lo. Slope hai (din ka gap × sale ka gap) ka weighted sum, divided by (din ke gap ka square) ka weighted sum, jahan gap in means se hain.",
+        "`10^8` ke paas ke day numbers ke square tumhare saare digits kha jaate hain. Pehle din aaj se peeche gino, taaki aaj 0 ho aur kal 1; slope nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse achhi line ke do equations exact fractions mein solve karo, day numbers jaise hain waise, taaki koi digit na khoye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Din aaj se gino, weighted means lo, aur in means se weighted gaps se slope, forecast aur chook nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein hisse 1/4, 1/2 aur 1 hain. Weighted means din 37/7 aur sale 14 hain, slope 56/39 hai, aur din 8 par line 17.897 par pahunchti hai. Case 2 mein ek hi row hai."
+            },
+            {
+              "explanation": "Do rows ek line par hi hoti hain, hisse kuch bhi hon: 3 din mein 6 plate matlab din ki 2, isliye kal 18."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bikri ke chaudah khule din dots hain, unse guzarti ek line kal ke square par khatam hoti hai. Bars dikhate hain ki har din kitna gina jaata hai. Slider se purane din dheere fade hote hain to line ghoomti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab purani rows kam gini jaani hon to line kaise fit karte hain?",
+        "back": "Har row ko umar ke hisaab se hissa do, phir weighted means lo: slope = gap products ka weighted sum, divided by gap squares ka weighted sum. Bade day numbers ko pehle 0 ke paas le aao."
+      }
+    }
+  }
+}

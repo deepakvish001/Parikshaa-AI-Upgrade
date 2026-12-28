@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-biggest-light-in-photo",
+  "version": 1,
+  "title": "Lamps in the night photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "image-processing",
+      "segmentation"
+    ],
+    "patterns": [
+      "connected-components",
+      "flood-fill"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is labelling connected bright regions of an image.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `rows`, `cols`, `level`. Then come the rows of the photo.",
+  "output_format": "For every case one line: the two counts as whole numbers, then the row and the column of the bright centre with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ rows, cols ≤ 2000`\n- `rows * cols over all cases ≤ 160000`\n- `1 ≤ level ≤ 255`\n- `0 ≤ brightness ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "rows times cols over all cases is at most 160000"
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 255
+    },
+    {
+      "name": "brightness",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no pixel is lit the answer is 0, 0, -1, -1.",
+    "ties": "Among the biggest lamps, the one whose first pixel comes earliest in reading order.",
+    "floating": "The centre is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sides-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the four sides, so a lamp that hangs together at a corner is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-the-two-edges.py"
+      },
+      "expect": "WA",
+      "why": "Numbers the pixels without a frame on the sides, so the end of a row touches the start of the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-middle.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain middle of the pixels and forgets that bright pixels pull the centre."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-brighter-than-the-level.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the pixels whose brightness is exactly the level."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 5 5\n0 9 0 0 7\n6 0 0 0 5\n0 0 0 8 0\n1 3 3\n2 2 2\n",
+          "expected": "2 3 1.050000 3.600000\n0 0 -1.000000 -1.000000\n",
+          "explanation": "The 9 and the 6 touch at a corner: a lamp of 2. The 7, 5 and 8 make a lamp of 3; its row is (0 + 5 + 16) / 20 and its column (28 + 20 + 24) / 20. In case 2 nothing reaches the level."
+        },
+        {
+          "input": "1\n2 3 3\n3 0 9\n0 0 0\n",
+          "expected": "2 1 0.000000 0.000000\n",
+          "explanation": "Both lamps have one pixel. The 3 is exactly at the level, so it is lit, and it comes first in reading order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n",
+          "note": "one lit pixel"
+        },
+        {
+          "input": "1\n1 1 1\n0\n",
+          "note": "one dark pixel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 255\n255 255 255\n255 255 255\n",
+          "note": "everything at the top value"
+        },
+        {
+          "input": "1\n5 1 10\n10\n9\n200\n10\n0\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 5\n5 0 0 0\n0 6 0 0\n0 0 7 0\n0 0 0 8\n",
+          "note": "a chain of corners only"
+        },
+        {
+          "input": "1\n3 4 5\n0 0 0 9\n9 0 0 0\n0 0 0 9\n",
+          "note": "the last column and the first column do not touch"
+        },
+        {
+          "input": "1\n5 5 5\n9 9 9 9 9\n9 0 0 0 9\n9 0 7 0 9\n9 0 0 0 9\n5 9 9 9 9\n",
+          "note": "a ring with a lamp inside it"
+        },
+        {
+          "input": "1\n3 5 5\n0 0 0 0 6\n9 9 0 0 6\n0 0 0 0 0\n",
+          "note": "a tie: the lamp that starts higher up wins, though it is further right"
+        },
+        {
+          "input": "1\n3 5 5\n9 0 0 0 9\n9 0 9 0 9\n0 9 0 9 0\n",
+          "note": "two arms that meet only at the bottom"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          5,
+          "sparse"
+        ],
+        [
+          13,
+          40,
+          7,
+          6,
+          "dense"
+        ],
+        [
+          14,
+          40,
+          6,
+          6,
+          "sides"
+        ],
+        [
+          15,
+          40,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          5,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          400,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          400,
+          "dust"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          399,
+          401,
+          "snake"
+        ],
+        [
+          32,
+          60,
+          40,
+          60,
+          "sides"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget brightness: mark each pixel lit or dark. Put a finger on one lit pixel. How would you find all the others of the same lamp?",
+    "Keep a list of pixels still to look at. Take one, add its lit neighbours that nobody has seen yet, and mark them as seen at the moment you add them.",
+    "Walk through the photo in reading order and start a new lamp at every lit pixel not seen so far. A dark frame of one pixel around the photo saves all checks for the edge. Avoid a function that calls itself: a lamp may have thousands of pixels."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(pixels^2)",
+      "space": "O(pixels)",
+      "summary": "Give each lit pixel its own number and let neighbours copy the smaller number again and again until nothing changes; equal numbers are one lamp."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows * cols)",
+      "space": "O(rows * cols)",
+      "summary": "Put a dark frame around the photo, walk in reading order, and from each unseen lit pixel collect its lamp with a list of pixels still to visit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small night photo as a table of brightness values. A slider raises the level: dim pixels go dark, patches break apart or vanish, and the biggest one is marked. A second switch decides whether a corner counts as touching.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"level","kind":"slider","label":{"en":"Level","hi-Latn":"Level"},"values":["2","3","4","5","6","7","8","9"],"start":3},{"id":"corner","kind":"choice","label":{"en":"Corners count","hi-Latn":"Corner gina jaaye"},"values":["yes","no"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Level 2: 42 pixels are lit and make 2 lamps. The biggest has 38 pixels, centre (3.19, 5.05).","hi-Latn":"Level 2: 42 pixels jale hain aur 2 diye bante hain. Sabse bade mein 38 pixels, centre (3.19, 5.05)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,"good",null,null,null,"good",null,null,null,"good"],[null,"good","good","good",null,null,"good","good","good",null],["good","good","good","good",null,null,"good","good","good",null],[null,"good","good","good","good","good",null,"good","good",null],[null,null,"good",null,"good","good","good",null,null,"good"],["main",null,null,null,"good","good","good",null,null,null],["main","main",null,"good",null,null,"good",null,"good","good"],[null,"main",null,null,null,null,null,"good","good","good"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"2","tone":"main"},{"label":"Biggest","value":"38 pixels","tone":"good"},{"label":"Lit","value":"42","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 2: 42 pixels are lit and make 8 lamps. The biggest has 21 pixels, centre (2.94, 3.16).","hi-Latn":"Level 2: 42 pixels jale hain aur 8 diye bante hain. Sabse bade mein 21 pixels, centre (2.94, 3.16)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,"good",null,null,null,"main",null,null,null,"main"],[null,"good","good","good",null,null,"main","main","main",null],["good","good","good","good",null,null,"main","main","main",null],[null,"good","good","good","good","good",null,"main","main",null],[null,null,"good",null,"good","good","good",null,null,"main"],["main",null,null,null,"good","good","good",null,null,null],["main","main",null,"main",null,null,"good",null,"main","main"],[null,"main",null,null,null,null,null,"main","main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"8","tone":"main"},{"label":"Biggest","value":"21 pixels","tone":"good"},{"label":"Lit","value":"42","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 3: 28 pixels are lit and make 3 lamps. The biggest has 21 pixels, centre (2.56, 4.48).","hi-Latn":"Level 3: 28 pixels jale hain aur 3 diye bante hain. Sabse bade mein 21 pixels, centre (2.56, 4.48)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,"good"],[null,"good","good",null,null,null,null,"good","good",null],[null,"good","good","good",null,null,"good","good","good",null],[null,"good","good","good","good",null,null,"good",null,null],[null,null,null,null,"good","good","good",null,null,null],[null,null,null,null,null,"good","good",null,null,null],["main","main",null,null,null,null,null,null,"main","main"],[null,"main",null,null,null,null,null,null,"main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"3","tone":"main"},{"label":"Biggest","value":"21 pixels","tone":"good"},{"label":"Lit","value":"28","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 3: 28 pixels are lit and make 5 lamps. The biggest has 14 pixels, centre (2.93, 3.19).","hi-Latn":"Level 3: 28 pixels jale hain aur 5 diye bante hain. Sabse bade mein 14 pixels, centre (2.93, 3.19)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,"main"],[null,"good","good",null,null,null,null,"main","main",null],[null,"good","good","good",null,null,"main","main","main",null],[null,"good","good","good","good",null,null,"main",null,null],[null,null,null,null,"good","good","good",null,null,null],[null,null,null,null,null,"good","good",null,null,null],["main","main",null,null,null,null,null,null,"main","main"],[null,"main",null,null,null,null,null,null,"main","main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"5","tone":"main"},{"label":"Biggest","value":"14 pixels","tone":"good"},{"label":"Lit","value":"28","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 4: 23 pixels are lit and make 4 lamps. The biggest has 12 pixels, centre (2.88, 3.16).","hi-Latn":"Level 4: 23 pixels jale hain aur 4 diye bante hain. Sabse bade mein 12 pixels, centre (2.88, 3.16)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main","main",null],[null,"good","good","good",null,null,"main","main","main",null],[null,null,"good","good","good",null,null,"main",null,null],[null,null,null,null,"good","good",null,null,null,null],[null,null,null,null,null,"good","good",null,null,null],[null,"main",null,null,null,null,null,null,"main","main"],[null,"main",null,null,null,null,null,null,null,"main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"12 pixels","tone":"good"},{"label":"Lit","value":"23","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 4: 23 pixels are lit and make 4 lamps. The biggest has 12 pixels, centre (2.88, 3.16).","hi-Latn":"Level 4: 23 pixels jale hain aur 4 diye bante hain. Sabse bade mein 12 pixels, centre (2.88, 3.16)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main","main",null],[null,"good","good","good",null,null,"main","main","main",null],[null,null,"good","good","good",null,null,"main",null,null],[null,null,null,null,"good","good",null,null,null,null],[null,null,null,null,null,"good","good",null,null,null],[null,"main",null,null,null,null,null,null,"main","main"],[null,"main",null,null,null,null,null,null,null,"main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"12 pixels","tone":"good"},{"label":"Lit","value":"23","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 5: 18 pixels are lit and make 4 lamps. The biggest has 10 pixels, centre (2.87, 3.24).","hi-Latn":"Level 5: 18 pixels jale hain aur 4 diye bante hain. Sabse bade mein 10 pixels, centre (2.87, 3.24)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main",null,null],[null,"good","good","good",null,null,null,"main","main",null],[null,null,null,null,"good",null,null,"main",null,null],[null,null,null,null,"good","good",null,null,null,null],[null,null,null,null,null,"good","good",null,null,null],[null,"main",null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"10 pixels","tone":"good"},{"label":"Lit","value":"18","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 5: 18 pixels are lit and make 5 lamps. The biggest has 5 pixels, centre (1.60, 1.77).","hi-Latn":"Level 5: 18 pixels jale hain aur 5 diye bante hain. Sabse bade mein 5 pixels, centre (1.60, 1.77)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main",null,null],[null,"good","good","good",null,null,null,"main","main",null],[null,null,null,null,"main",null,null,"main",null,null],[null,null,null,null,"main","main",null,null,null,null],[null,null,null,null,null,"main","main",null,null,null],[null,"main",null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"5","tone":"main"},{"label":"Biggest","value":"5 pixels","tone":"good"},{"label":"Lit","value":"18","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 6: 13 pixels are lit and make 4 lamps. The biggest has 4 pixels, centre (1.53, 1.57).","hi-Latn":"Level 6: 13 pixels jale hain aur 4 diye bante hain. Sabse bade mein 4 pixels, centre (1.53, 1.57)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main","main",null],[null,null,null,null,"main",null,null,"main",null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main","main",null,null,null],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"4 pixels","tone":"good"},{"label":"Lit","value":"13","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 6: 13 pixels are lit and make 5 lamps. The biggest has 4 pixels, centre (1.53, 1.57).","hi-Latn":"Level 6: 13 pixels jale hain aur 5 diye bante hain. Sabse bade mein 4 pixels, centre (1.53, 1.57)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main","main",null],[null,null,null,null,"main",null,null,"main",null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main","main",null,null,null],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"5","tone":"main"},{"label":"Biggest","value":"4 pixels","tone":"good"},{"label":"Lit","value":"13","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 7: 8 pixels are lit and make 4 lamps. The biggest has 3 pixels, centre (1.67, 1.71).","hi-Latn":"Level 7: 8 pixels jale hain aur 4 diye bante hain. Sabse bade mein 3 pixels, centre (1.67, 1.71)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"3 pixels","tone":"good"},{"label":"Lit","value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 7: 8 pixels are lit and make 4 lamps. The biggest has 3 pixels, centre (1.67, 1.71).","hi-Latn":"Level 7: 8 pixels jale hain aur 4 diye bante hain. Sabse bade mein 3 pixels, centre (1.67, 1.71)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null],[null,"good","good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,"main","main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"3 pixels","tone":"good"},{"label":"Lit","value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 8: 5 pixels are lit and make 4 lamps. The biggest has 2 pixels, centre (1.53, 2.00).","hi-Latn":"Level 8: 5 pixels jale hain aur 4 diye bante hain. Sabse bade mein 2 pixels, centre (1.53, 2.00)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"2 pixels","tone":"good"},{"label":"Lit","value":"5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 8: 5 pixels are lit and make 4 lamps. The biggest has 2 pixels, centre (1.53, 2.00).","hi-Latn":"Level 8: 5 pixels jale hain aur 4 diye bante hain. Sabse bade mein 2 pixels, centre (1.53, 2.00)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"4","tone":"main"},{"label":"Biggest","value":"2 pixels","tone":"good"},{"label":"Lit","value":"5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 9: 2 pixels are lit and make 2 lamps. The biggest has 1 pixels, centre (2.00, 2.00).","hi-Latn":"Level 9: 2 pixels jale hain aur 2 diye bante hain. Sabse bade mein 1 pixels, centre (2.00, 2.00)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"2","tone":"main"},{"label":"Biggest","value":"1 pixels","tone":"good"},{"label":"Lit","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Level 9: 2 pixels are lit and make 2 lamps. The biggest has 1 pixels, centre (2.00, 2.00).","hi-Latn":"Level 9: 2 pixels jale hain aur 2 diye bante hain. Sabse bade mein 1 pixels, centre (2.00, 2.00)."},"panels":[{"type":"cells","rows":[[1,2,0,1,0,2,1,0,1,3],[0,6,8,2,1,0,2,5,4,1],[2,7,9,5,1,1,4,9,6,0],[1,3,4,4,6,2,1,6,2,1],[0,1,2,1,5,7,3,0,1,2],[2,0,1,0,2,8,6,1,0,0],[3,5,1,2,0,1,2,1,7,8],[1,4,0,1,1,0,1,2,3,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Green: biggest lamp, blue: other lit","hi-Latn":"Hara: sabse bada, neela: baaki jale"}}],"readouts":[{"label":"Lamps","value":"2","tone":"main"},{"label":"Biggest","value":"1 pixels","tone":"good"},{"label":"Lit","value":"2","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count and measure the bright patches of an image?",
+    "back": "Mark pixels at or above the level. In reading order, start a patch at each unseen lit pixel and collect its neighbours with a list, marking each one when it is added. A dark frame removes the edge checks."
+  },
+  "related": [
+    "ml-papad-roller-which-day",
+    "ml-which-shop-wrote-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ki photo mein diye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `rows`, `cols`, `level` hain. Phir photo ki rows aati hain.",
+      "output_format": "Har case ke liye ek line: dono ginti poore numbers mein, phir chamak wale centre ki row aur column 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ rows, cols ≤ 2000`\n- `rows * cols over all cases ≤ 160000`\n- `1 ≤ level ≤ 255`\n- `0 ≤ brightness ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi pixel jala na ho to jawab 0, 0, -1, -1 hai.",
+        "ties": "Sabse bade diyon mein wo jiska pehla pixel padhne ke kram mein sabse pehle aata hai.",
+        "floating": "Centre 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle brightness bhool jao: har pixel ko jala ya andhera maano. Ek jale pixel par ungli rakho. Usi diye ke baaki pixels kaise dhoondoge?",
+        "Un pixels ki list rakho jinhe abhi dekhna hai. Ek nikaalo, uske jale padosi jinhe kisi ne nahi dekha list mein daalo, aur daalte hi unhe dekha hua mark karo.",
+        "Photo ko padhne ke kram mein chalo aur har jale pixel par, jo ab tak dekha nahi gaya, naya diya shuru karo. Photo ke chaaron taraf ek pixel ka andhera frame kinare ke saare checks bacha deta hai. Khud ko call karne wale function se bacho: ek diye mein hazaaron pixels ho sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jale pixel ko apna number do aur padosiyon ko baar baar chhota number copy karne do jab tak kuch na badle; barabar number matlab ek diya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Photo ke chaaron taraf andhera frame lagao, padhne ke kram mein chalo, aur har naye jale pixel se uska diya us list se jama karo jisme dekhne wale pixels hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "9 aur 6 corner se chhoote hain: 2 ka diya. 7, 5 aur 8 se 3 ka diya banta hai; uski row (0 + 5 + 16) / 20 aur column (28 + 20 + 24) / 20 hai. Case 2 mein kuch bhi level tak nahi pahunchta."
+            },
+            {
+              "explanation": "Dono diyon mein ek pixel hai. 3 theek level par hai, isliye jala hua hai, aur padhne ke kram mein pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Raat ki chhoti photo brightness ki table hai. Slider level badhata hai: halke pixels bujhte hain, dhabbe toot-te ya gayab hote hain, aur sabse bada mark hota hai. Doosra switch tay karta hai ki corner se chhoona gina jaaye ya nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Image ke chamakdar dhabbe kaise gine aur naape jaate hain?",
+        "back": "Level ya usse upar ke pixels mark karo. Padhne ke kram mein har naye jale pixel par dhabba shuru karo aur list se padosi jama karo, har ek ko daalte hi mark karo. Andhera frame kinare ke checks hata deta hai."
+      }
+    }
+  }
+}

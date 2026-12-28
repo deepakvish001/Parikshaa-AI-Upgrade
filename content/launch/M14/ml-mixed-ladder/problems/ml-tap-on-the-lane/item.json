@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tap-on-the-lane",
+  "version": 1,
+  "title": "One tap for the whole lane",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1370,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convexity",
+      "optimisation"
+    ],
+    "patterns": [
+      "weighted-median",
+      "slope-sign-change"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a convex cost made of weighted distances and one quadratic term.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `a` and `c`; then the `n` positions; then the `n` bucket counts.",
+  "output_format": "For every case one line: the best place and its cost, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ b[i], a ≤ 1000, whole numbers`\n- `1 ≤ w[i] ≤ 10, whole numbers`\n- `0.01 ≤ c ≤ 100000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 100000,
+      "note": "never below 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one house.",
+    "ties": "The best place is always unique, because c is above 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tap-only-at-a-house.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the houses, but the best place is often inside a gap or outside all houses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-stops-at-a-house.py"
+      },
+      "expect": "WA",
+      "why": "Takes the flat point of the gap even when it lies beyond the house that ends the gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-everything.py"
+      },
+      "expect": "WA",
+      "why": "Treats the carrying as if it grew with the square of the distance, so it returns a weighted mean."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 8 1.00\n4 0 10\n3 1 1\n2 5 1.00\n9 2\n1 5\n",
+          "expected": "5.000000 17.500000\n2.000000 11.500000\n",
+          "explanation": "In case 1, between 4 and 10 the slope is 3 + 1 - 1 + (x - 8), which is zero at 5: carrying 3 + 5 + 5 and digging 4.5. In case 2 the slope is below zero left of 2 and above zero right of 2, so the tap stands at the house."
+        },
+        {
+          "input": "1\n2 20 0.50\n3 1\n1 2\n",
+          "expected": "14.000000 46.000000\n",
+          "explanation": "The pipe is far to the right. Past both houses the slope is 3 + 0.5(x - 20), zero at 14: carrying 11 + 26 and digging 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 10 2.00\n4\n3\n",
+          "note": "one house, the pipe wins a little"
+        },
+        {
+          "input": "1\n1 7 0.01\n7\n10\n",
+          "note": "one house at the pipe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1000 0.01\n0 0 1000\n10 10 10\n",
+          "note": "the weakest pull far away, the largest weights"
+        },
+        {
+          "input": "1\n3 0 100000.00\n1000 1000 999\n10 10 10\n",
+          "note": "the strongest pull"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1.00\n4 0 8\n2 3 3\n",
+          "note": "the flat point is exactly on a house"
+        },
+        {
+          "input": "1\n4 0 2.00\n5 5 5 5\n1 2 1 2\n",
+          "note": "all houses share one place"
+        },
+        {
+          "input": "1\n2 0 5.00\n10 6\n2 3\n",
+          "note": "left of all houses"
+        },
+        {
+          "input": "1\n2 9 0.50\n2 6\n4 4\n",
+          "note": "without the pipe any place between the houses would do"
+        },
+        {
+          "input": "1\n5 1 1.00\n1 2 3 4 12\n1 1 1 1 10\n",
+          "note": "a heavy house that comes last in the input"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "even"
+        ],
+        [
+          13,
+          40,
+          6,
+          "weak"
+        ],
+        [
+          14,
+          40,
+          6,
+          "strong"
+        ],
+        [
+          15,
+          40,
+          5,
+          "same"
+        ],
+        [
+          16,
+          40,
+          8,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          800,
+          "weak"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Move the tap a tiny step to the right. Which houses gain, which lose, and by how much? What does the pipe say about the step?",
+    "Add these up and you have the slope of the cost. It only grows from left to right, and it jumps by `2 * w` at a house. The best place is where it stops being below zero.",
+    "Sort the houses. With `S` = buckets on the left minus buckets on the right, the slope inside a gap is `S + c * (x - a)`. Find the first house after which it is not below zero. The answer is that house or a point in the gap just before it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Collect every house and, for every way to split the houses into left and right, the flat point of that curve; work out the full cost of each and keep the smallest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the houses and get the slope just after each one from running sums; the first slope that is not below zero marks the house, and the flat point of the gap before it may come earlier."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A lane with five houses, each as tall as its bucket count, and a pipe end. The tap walks from left to right, and beside it the total cost falls and then climbs, with its two parts drawn below. You choose how strong the pipe is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pull","kind":"choice","label":{"en":"Pull of the pipe c","hi-Latn":"Pipe ka zor c"},"values":["0.2","1","2.5"],"start":1}],"marks":[{"type":"segments","pairs":[[1,0,1,2],[3,0,3,1],[4,0,4,3],[8,0,8,1],[11,0,11,2]],"tone":"second"},{"type":"dots","points":[[1,2],[3,1],[4,3],[8,1],[11,2]],"tone":"second","shape":"square","big":true,"labels":["2","1","3","1","2"]},{"type":"words","at":[9,4.6],"text":{"en":"pipe end","hi-Latn":"pipe ka sira"},"tone":"third"},{"type":"segments","pairs":[[9,0,9,4.3]],"tone":"third","dashed":true},{"type":"segments","pairs":[[0,0,0,3.8]],"tone":"main"},{"type":"dots","points":[[0,3.8]],"tone":"main","big":true},{"type":"line","points":[[0,47],[1,38],[3,28],[4,25],[8,37],[11,52],[12,61]],"tone":"second","dashed":true},{"type":"line","points":[[0,8.1],[0.5,7.225],[1,6.4],[1.5,5.625],[2,4.9],[2.5,4.225],[3,3.6],[3.5,3.025],[4,2.5],[4.5,2.025],[5,1.6],[5.5,1.225],[6,0.9],[6.5,0.625],[7,0.4],[7.5,0.225],[8,0.1],[8.5,0.025],[9,0],[9.5,0.025],[10,0.1],[10.5,0.225],[11,0.4],[11.5,0.625],[12,0.9]],"tone":"third","dashed":true},{"type":"line","points":[[0,55.1],[0.5,49.73],[1,44.4],[1,44.4],[1.5,41.12],[2,37.9],[2.5,34.73],[3,31.6],[3,31.6],[3.5,29.52],[4,27.5],[4,27.5],[4.5,28.52],[5,29.6],[5.5,30.73],[6,31.9],[6.5,33.12],[7,34.4],[7.5,35.73],[8,37.1],[8,37.1],[8.5,39.52],[9,42],[9.5,44.52],[10,47.1],[10.5,49.73],[11,52.4],[11,52.4],[11.5,57.12],[12,61.9]],"tone":"mute"},{"type":"dots","points":[[0,55.1]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8,0,0.8,3.8]],"tone":"main"},{"type":"dots","points":[[0.8,3.8]],"tone":"main","big":true},{"type":"dots","points":[[0.8,46.52]],"tone":"main","big":true},{"type":"segments","pairs":[[1.6,0,1.6,3.8]],"tone":"main"},{"type":"dots","points":[[1.6,3.8]],"tone":"main","big":true},{"type":"dots","points":[[1.6,40.48]],"tone":"main","big":true},{"type":"segments","pairs":[[2.4,0,2.4,3.8]],"tone":"main"},{"type":"dots","points":[[2.4,3.8]],"tone":"main","big":true},{"type":"dots","points":[[2.4,35.36]],"tone":"main","big":true},{"type":"segments","pairs":[[3.2,0,3.2,3.8]],"tone":"main"},{"type":"dots","points":[[3.2,3.8]],"tone":"main","big":true},{"type":"dots","points":[[3.2,30.76]],"tone":"main","big":true},{"type":"segments","pairs":[[4,0,4,3.8]],"tone":"good"},{"type":"dots","points":[[4,3.8]],"tone":"good","big":true},{"type":"dots","points":[[4,27.5]],"tone":"good","big":true},{"type":"segments","pairs":[[4.8,0,4.8,3.8]],"tone":"main"},{"type":"dots","points":[[4.8,3.8]],"tone":"main","big":true},{"type":"dots","points":[[4.8,29.16]],"tone":"main","big":true},{"type":"segments","pairs":[[5.6,0,5.6,3.8]],"tone":"main"},{"type":"dots","points":[[5.6,3.8]],"tone":"main","big":true},{"type":"dots","points":[[5.6,30.96]],"tone":"main","big":true},{"type":"segments","pairs":[[6.4,0,6.4,3.8]],"tone":"main"},{"type":"dots","points":[[6.4,3.8]],"tone":"main","big":true},{"type":"dots","points":[[6.4,32.88]],"tone":"main","big":true},{"type":"segments","pairs":[[7.2,0,7.2,3.8]],"tone":"main"},{"type":"dots","points":[[7.2,3.8]],"tone":"main","big":true},{"type":"dots","points":[[7.2,34.92]],"tone":"main","big":true},{"type":"segments","pairs":[[8,0,8,3.8]],"tone":"main"},{"type":"dots","points":[[8,3.8]],"tone":"main","big":true},{"type":"dots","points":[[8,37.1]],"tone":"main","big":true},{"type":"segments","pairs":[[8.8,0,8.8,3.8]],"tone":"main"},{"type":"dots","points":[[8.8,3.8]],"tone":"main","big":true},{"type":"dots","points":[[8.8,41]],"tone":"main","big":true},{"type":"segments","pairs":[[9.6,0,9.6,3.8]],"tone":"main"},{"type":"dots","points":[[9.6,3.8]],"tone":"main","big":true},{"type":"dots","points":[[9.6,45.04]],"tone":"main","big":true},{"type":"segments","pairs":[[10.4,0,10.4,3.8]],"tone":"main"},{"type":"dots","points":[[10.4,3.8]],"tone":"main","big":true},{"type":"dots","points":[[10.4,49.2]],"tone":"main","big":true},{"type":"segments","pairs":[[11.2,0,11.2,3.8]],"tone":"main"},{"type":"dots","points":[[11.2,3.8]],"tone":"main","big":true},{"type":"dots","points":[[11.2,54.28]],"tone":"main","big":true},{"type":"segments","pairs":[[12,0,12,3.8]],"tone":"main"},{"type":"dots","points":[[12,3.8]],"tone":"main","big":true},{"type":"dots","points":[[12,61.9]],"tone":"main","big":true},{"type":"line","points":[[0,40.5],[0.5,36.12],[1,32],[1.5,28.12],[2,24.5],[2.5,21.12],[3,18],[3.5,15.12],[4,12.5],[4.5,10.12],[5,8],[5.5,6.125],[6,4.5],[6.5,3.125],[7,2],[7.5,1.125],[8,0.5],[8.5,0.125],[9,0],[9.5,0.125],[10,0.5],[10.5,1.125],[11,2],[11.5,3.125],[12,4.5]],"tone":"third","dashed":true},{"type":"line","points":[[0,87.5],[0.5,78.62],[1,70],[1,70],[1.5,63.62],[2,57.5],[2.5,51.62],[3,46],[3,46],[3.5,41.62],[4,37.5],[4,37.5],[4.5,36.62],[5,36],[5.5,35.62],[6,35.5],[6.5,35.62],[7,36],[7.5,36.62],[8,37.5],[8,37.5],[8.5,39.62],[9,42],[9.5,44.62],[10,47.5],[10.5,50.62],[11,54],[11,54],[11.5,59.62],[12,65.5]],"tone":"mute"},{"type":"dots","points":[[0,87.5]],"tone":"main","big":true},{"type":"dots","points":[[0.8,73.42]],"tone":"main","big":true},{"type":"dots","points":[[1.6,62.38]],"tone":"main","big":true},{"type":"dots","points":[[2.4,52.78]],"tone":"main","big":true},{"type":"dots","points":[[3.2,44.22]],"tone":"main","big":true},{"type":"segments","pairs":[[4,0,4,3.8]],"tone":"main"},{"type":"dots","points":[[4,3.8]],"tone":"main","big":true},{"type":"dots","points":[[4,37.5]],"tone":"main","big":true},{"type":"dots","points":[[4.8,36.22]],"tone":"main","big":true},{"type":"segments","pairs":[[5.6,0,5.6,3.8]],"tone":"good"},{"type":"dots","points":[[5.6,3.8]],"tone":"good","big":true},{"type":"dots","points":[[5.6,35.58]],"tone":"good","big":true},{"type":"segments","pairs":[[6.4,0,6.4,3.8]],"tone":"good"},{"type":"dots","points":[[6.4,3.8]],"tone":"good","big":true},{"type":"dots","points":[[6.4,35.58]],"tone":"good","big":true},{"type":"dots","points":[[7.2,36.22]],"tone":"main","big":true},{"type":"dots","points":[[8,37.5]],"tone":"main","big":true},{"type":"dots","points":[[8.8,41.02]],"tone":"main","big":true},{"type":"dots","points":[[9.6,45.18]],"tone":"main","big":true},{"type":"dots","points":[[10.4,49.98]],"tone":"main","big":true},{"type":"dots","points":[[11.2,56.22]],"tone":"main","big":true},{"type":"dots","points":[[12,65.5]],"tone":"main","big":true},{"type":"line","points":[[0,101.2],[0.5,90.31],[1,80],[1.5,70.31],[2,61.25],[2.5,52.81],[3,45],[3.5,37.81],[4,31.25],[4.5,25.31],[5,20],[5.5,15.31],[6,11.25],[6.5,7.812],[7,5],[7.5,2.812],[8,1.25],[8.5,0.3125],[9,0],[9.5,0.3125],[10,1.25],[10.5,2.812],[11,5],[11.5,7.812],[12,11.25]],"tone":"third","dashed":true},{"type":"line","points":[[1,118],[1,118],[1.5,105.8],[2,94.25],[2.5,83.31],[3,73],[3,73],[3.5,64.31],[4,56.25],[4,56.25],[4.5,51.81],[5,48],[5.5,44.81],[6,42.25],[6.5,40.31],[7,39],[7.5,38.31],[8,38.25],[8,38.25],[8.5,39.81],[9,42],[9.5,44.81],[10,48.25],[10.5,52.31],[11,57],[11,57],[11.5,64.31],[12,72.25]],"tone":"mute"},{"type":"dots","points":[[0.8,123.8]],"tone":"main","big":true},{"type":"dots","points":[[1.6,103.5]],"tone":"main","big":true},{"type":"dots","points":[[2.4,85.45]],"tone":"main","big":true},{"type":"dots","points":[[3.2,69.45]],"tone":"main","big":true},{"type":"dots","points":[[4,56.25]],"tone":"main","big":true},{"type":"dots","points":[[4.8,49.45]],"tone":"main","big":true},{"type":"dots","points":[[5.6,44.25]],"tone":"main","big":true},{"type":"dots","points":[[6.4,40.65]],"tone":"main","big":true},{"type":"dots","points":[[7.2,38.65]],"tone":"main","big":true},{"type":"segments","pairs":[[8,0,8,3.8]],"tone":"good"},{"type":"dots","points":[[8,3.8]],"tone":"good","big":true},{"type":"dots","points":[[8,38.25]],"tone":"good","big":true},{"type":"dots","points":[[8.8,41.05]],"tone":"main","big":true},{"type":"dots","points":[[9.6,45.45]],"tone":"main","big":true},{"type":"dots","points":[[10.4,51.45]],"tone":"main","big":true},{"type":"dots","points":[[11.2,59.85]],"tone":"main","big":true},{"type":"dots","points":[[12,72.25]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Tap at 0.00: carrying costs 47.00, digging 8.10, together 55.10.","hi-Latn":"Nal 0.00 par: dhone ka kharch 47.00, khudai 8.10, milkar 55.10."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,4,5],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,9],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"55.10","tone":"main"},{"label":"Carrying","value":"47.00","tone":"second"},{"label":"Digging","value":"8.10","tone":"third"}]},{"caption":{"en":"Tap at 0.80: carrying costs 39.80, digging 6.72, together 46.52.","hi-Latn":"Nal 0.80 par: dhone ka kharch 39.80, khudai 6.72, milkar 46.52."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,10,11],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,12],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"46.52","tone":"main"},{"label":"Carrying","value":"39.80","tone":"second"},{"label":"Digging","value":"6.72","tone":"third"}]},{"caption":{"en":"Tap at 1.60: carrying costs 35.00, digging 5.48, together 40.48.","hi-Latn":"Nal 1.60 par: dhone ka kharch 35.00, khudai 5.48, milkar 40.48."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,13,14],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,15],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"40.48","tone":"main"},{"label":"Carrying","value":"35.00","tone":"second"},{"label":"Digging","value":"5.48","tone":"third"}]},{"caption":{"en":"Tap at 2.40: carrying costs 31.00, digging 4.36, together 35.36.","hi-Latn":"Nal 2.40 par: dhone ka kharch 31.00, khudai 4.36, milkar 35.36."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,16,17],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,18],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"35.36","tone":"main"},{"label":"Carrying","value":"31.00","tone":"second"},{"label":"Digging","value":"4.36","tone":"third"}]},{"caption":{"en":"Tap at 3.20: carrying costs 27.40, digging 3.36, together 30.76.","hi-Latn":"Nal 3.20 par: dhone ka kharch 27.40, khudai 3.36, milkar 30.76."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,19,20],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,21],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"30.76","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"3.36","tone":"third"}]},{"caption":{"en":"Tap at 4.00: carrying costs 25.00, digging 2.50, together 27.50. Lowest of these steps.","hi-Latn":"Nal 4.00 par: dhone ka kharch 25.00, khudai 2.50, milkar 27.50. In steps mein sabse kam."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,22,23],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,24],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"27.50","tone":"good"},{"label":"Carrying","value":"25.00","tone":"second"},{"label":"Digging","value":"2.50","tone":"third"}]},{"caption":{"en":"Tap at 4.80: carrying costs 27.40, digging 1.76, together 29.16.","hi-Latn":"Nal 4.80 par: dhone ka kharch 27.40, khudai 1.76, milkar 29.16."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,25,26],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,27],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"29.16","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"1.76","tone":"third"}]},{"caption":{"en":"Tap at 5.60: carrying costs 29.80, digging 1.16, together 30.96.","hi-Latn":"Nal 5.60 par: dhone ka kharch 29.80, khudai 1.16, milkar 30.96."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,28,29],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,30],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"30.96","tone":"main"},{"label":"Carrying","value":"29.80","tone":"second"},{"label":"Digging","value":"1.16","tone":"third"}]},{"caption":{"en":"Tap at 6.40: carrying costs 32.20, digging 0.68, together 32.88.","hi-Latn":"Nal 6.40 par: dhone ka kharch 32.20, khudai 0.68, milkar 32.88."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,31,32],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,33],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"32.88","tone":"main"},{"label":"Carrying","value":"32.20","tone":"second"},{"label":"Digging","value":"0.68","tone":"third"}]},{"caption":{"en":"Tap at 7.20: carrying costs 34.60, digging 0.32, together 34.92.","hi-Latn":"Nal 7.20 par: dhone ka kharch 34.60, khudai 0.32, milkar 34.92."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,34,35],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,36],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"34.92","tone":"main"},{"label":"Carrying","value":"34.60","tone":"second"},{"label":"Digging","value":"0.32","tone":"third"}]},{"caption":{"en":"Tap at 8.00: carrying costs 37.00, digging 0.10, together 37.10.","hi-Latn":"Nal 8.00 par: dhone ka kharch 37.00, khudai 0.10, milkar 37.10."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,37,38],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,39],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"37.10","tone":"main"},{"label":"Carrying","value":"37.00","tone":"second"},{"label":"Digging","value":"0.10","tone":"third"}]},{"caption":{"en":"Tap at 8.80: carrying costs 41.00, digging 0.00, together 41.00.","hi-Latn":"Nal 8.80 par: dhone ka kharch 41.00, khudai 0.00, milkar 41.00."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,40,41],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,42],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"41.00","tone":"main"},{"label":"Carrying","value":"41.00","tone":"second"},{"label":"Digging","value":"0.00","tone":"third"}]},{"caption":{"en":"Tap at 9.60: carrying costs 45.00, digging 0.04, together 45.04.","hi-Latn":"Nal 9.60 par: dhone ka kharch 45.00, khudai 0.04, milkar 45.04."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,43,44],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,45],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"45.04","tone":"main"},{"label":"Carrying","value":"45.00","tone":"second"},{"label":"Digging","value":"0.04","tone":"third"}]},{"caption":{"en":"Tap at 10.40: carrying costs 49.00, digging 0.20, together 49.20.","hi-Latn":"Nal 10.40 par: dhone ka kharch 49.00, khudai 0.20, milkar 49.20."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,46,47],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,48],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"49.20","tone":"main"},{"label":"Carrying","value":"49.00","tone":"second"},{"label":"Digging","value":"0.20","tone":"third"}]},{"caption":{"en":"Tap at 11.20: carrying costs 53.80, digging 0.48, together 54.28.","hi-Latn":"Nal 11.20 par: dhone ka kharch 53.80, khudai 0.48, milkar 54.28."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,49,50],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,51],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"54.28","tone":"main"},{"label":"Carrying","value":"53.80","tone":"second"},{"label":"Digging","value":"0.48","tone":"third"}]},{"caption":{"en":"Tap at 12.00: carrying costs 61.00, digging 0.90, together 61.90.","hi-Latn":"Nal 12.00 par: dhone ka kharch 61.00, khudai 0.90, milkar 61.90."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,52,53],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,7,8,54],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"61.90","tone":"main"},{"label":"Carrying","value":"61.00","tone":"second"},{"label":"Digging","value":"0.90","tone":"third"}]}]},{"frames":[{"caption":{"en":"Tap at 0.00: carrying costs 47.00, digging 40.50, together 87.50.","hi-Latn":"Nal 0.00 par: dhone ka kharch 47.00, khudai 40.50, milkar 87.50."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,4,5],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,57],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"87.50","tone":"main"},{"label":"Carrying","value":"47.00","tone":"second"},{"label":"Digging","value":"40.50","tone":"third"}]},{"caption":{"en":"Tap at 0.80: carrying costs 39.80, digging 33.62, together 73.42.","hi-Latn":"Nal 0.80 par: dhone ka kharch 39.80, khudai 33.62, milkar 73.42."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,10,11],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,58],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"73.42","tone":"main"},{"label":"Carrying","value":"39.80","tone":"second"},{"label":"Digging","value":"33.62","tone":"third"}]},{"caption":{"en":"Tap at 1.60: carrying costs 35.00, digging 27.38, together 62.38.","hi-Latn":"Nal 1.60 par: dhone ka kharch 35.00, khudai 27.38, milkar 62.38."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,13,14],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,59],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"62.38","tone":"main"},{"label":"Carrying","value":"35.00","tone":"second"},{"label":"Digging","value":"27.38","tone":"third"}]},{"caption":{"en":"Tap at 2.40: carrying costs 31.00, digging 21.78, together 52.78.","hi-Latn":"Nal 2.40 par: dhone ka kharch 31.00, khudai 21.78, milkar 52.78."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,16,17],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,60],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"52.78","tone":"main"},{"label":"Carrying","value":"31.00","tone":"second"},{"label":"Digging","value":"21.78","tone":"third"}]},{"caption":{"en":"Tap at 3.20: carrying costs 27.40, digging 16.82, together 44.22.","hi-Latn":"Nal 3.20 par: dhone ka kharch 27.40, khudai 16.82, milkar 44.22."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,19,20],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,61],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"44.22","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"16.82","tone":"third"}]},{"caption":{"en":"Tap at 4.00: carrying costs 25.00, digging 12.50, together 37.50.","hi-Latn":"Nal 4.00 par: dhone ka kharch 25.00, khudai 12.50, milkar 37.50."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,62,63],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,64],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"37.50","tone":"main"},{"label":"Carrying","value":"25.00","tone":"second"},{"label":"Digging","value":"12.50","tone":"third"}]},{"caption":{"en":"Tap at 4.80: carrying costs 27.40, digging 8.82, together 36.22.","hi-Latn":"Nal 4.80 par: dhone ka kharch 27.40, khudai 8.82, milkar 36.22."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,25,26],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,65],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"36.22","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"8.82","tone":"third"}]},{"caption":{"en":"Tap at 5.60: carrying costs 29.80, digging 5.78, together 35.58. Lowest of these steps.","hi-Latn":"Nal 5.60 par: dhone ka kharch 29.80, khudai 5.78, milkar 35.58. In steps mein sabse kam."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,66,67],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,68],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"35.58","tone":"good"},{"label":"Carrying","value":"29.80","tone":"second"},{"label":"Digging","value":"5.78","tone":"third"}]},{"caption":{"en":"Tap at 6.40: carrying costs 32.20, digging 3.38, together 35.58. Lowest of these steps.","hi-Latn":"Nal 6.40 par: dhone ka kharch 32.20, khudai 3.38, milkar 35.58. In steps mein sabse kam."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,69,70],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,71],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"35.58","tone":"good"},{"label":"Carrying","value":"32.20","tone":"second"},{"label":"Digging","value":"3.38","tone":"third"}]},{"caption":{"en":"Tap at 7.20: carrying costs 34.60, digging 1.62, together 36.22.","hi-Latn":"Nal 7.20 par: dhone ka kharch 34.60, khudai 1.62, milkar 36.22."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,34,35],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,72],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"36.22","tone":"main"},{"label":"Carrying","value":"34.60","tone":"second"},{"label":"Digging","value":"1.62","tone":"third"}]},{"caption":{"en":"Tap at 8.00: carrying costs 37.00, digging 0.50, together 37.50.","hi-Latn":"Nal 8.00 par: dhone ka kharch 37.00, khudai 0.50, milkar 37.50."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,37,38],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,73],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"37.50","tone":"main"},{"label":"Carrying","value":"37.00","tone":"second"},{"label":"Digging","value":"0.50","tone":"third"}]},{"caption":{"en":"Tap at 8.80: carrying costs 41.00, digging 0.02, together 41.02.","hi-Latn":"Nal 8.80 par: dhone ka kharch 41.00, khudai 0.02, milkar 41.02."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,40,41],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,74],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"41.02","tone":"main"},{"label":"Carrying","value":"41.00","tone":"second"},{"label":"Digging","value":"0.02","tone":"third"}]},{"caption":{"en":"Tap at 9.60: carrying costs 45.00, digging 0.18, together 45.18.","hi-Latn":"Nal 9.60 par: dhone ka kharch 45.00, khudai 0.18, milkar 45.18."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,43,44],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,75],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"45.18","tone":"main"},{"label":"Carrying","value":"45.00","tone":"second"},{"label":"Digging","value":"0.18","tone":"third"}]},{"caption":{"en":"Tap at 10.40: carrying costs 49.00, digging 0.98, together 49.98.","hi-Latn":"Nal 10.40 par: dhone ka kharch 49.00, khudai 0.98, milkar 49.98."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,46,47],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,76],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"49.98","tone":"main"},{"label":"Carrying","value":"49.00","tone":"second"},{"label":"Digging","value":"0.98","tone":"third"}]},{"caption":{"en":"Tap at 11.20: carrying costs 53.80, digging 2.42, together 56.22.","hi-Latn":"Nal 11.20 par: dhone ka kharch 53.80, khudai 2.42, milkar 56.22."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,49,50],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,77],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"56.22","tone":"main"},{"label":"Carrying","value":"53.80","tone":"second"},{"label":"Digging","value":"2.42","tone":"third"}]},{"caption":{"en":"Tap at 12.00: carrying costs 61.00, digging 4.50, together 65.50.","hi-Latn":"Nal 12.00 par: dhone ka kharch 61.00, khudai 4.50, milkar 65.50."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,52,53],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,55,56,78],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"65.50","tone":"main"},{"label":"Carrying","value":"61.00","tone":"second"},{"label":"Digging","value":"4.50","tone":"third"}]}]},{"frames":[{"caption":{"en":"Tap at 0.00: carrying costs 47.00, digging 101.25, together 148.25.","hi-Latn":"Nal 0.00 par: dhone ka kharch 47.00, khudai 101.25, milkar 148.25."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,4,5],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"148.25","tone":"main"},{"label":"Carrying","value":"47.00","tone":"second"},{"label":"Digging","value":"101.25","tone":"third"}]},{"caption":{"en":"Tap at 0.80: carrying costs 39.80, digging 84.05, together 123.85.","hi-Latn":"Nal 0.80 par: dhone ka kharch 39.80, khudai 84.05, milkar 123.85."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,10,11],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,81],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"123.85","tone":"main"},{"label":"Carrying","value":"39.80","tone":"second"},{"label":"Digging","value":"84.05","tone":"third"}]},{"caption":{"en":"Tap at 1.60: carrying costs 35.00, digging 68.45, together 103.45.","hi-Latn":"Nal 1.60 par: dhone ka kharch 35.00, khudai 68.45, milkar 103.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,13,14],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,82],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"103.45","tone":"main"},{"label":"Carrying","value":"35.00","tone":"second"},{"label":"Digging","value":"68.45","tone":"third"}]},{"caption":{"en":"Tap at 2.40: carrying costs 31.00, digging 54.45, together 85.45.","hi-Latn":"Nal 2.40 par: dhone ka kharch 31.00, khudai 54.45, milkar 85.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,16,17],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,83],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"85.45","tone":"main"},{"label":"Carrying","value":"31.00","tone":"second"},{"label":"Digging","value":"54.45","tone":"third"}]},{"caption":{"en":"Tap at 3.20: carrying costs 27.40, digging 42.05, together 69.45.","hi-Latn":"Nal 3.20 par: dhone ka kharch 27.40, khudai 42.05, milkar 69.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,19,20],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,84],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"69.45","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"42.05","tone":"third"}]},{"caption":{"en":"Tap at 4.00: carrying costs 25.00, digging 31.25, together 56.25.","hi-Latn":"Nal 4.00 par: dhone ka kharch 25.00, khudai 31.25, milkar 56.25."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,62,63],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,85],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"56.25","tone":"main"},{"label":"Carrying","value":"25.00","tone":"second"},{"label":"Digging","value":"31.25","tone":"third"}]},{"caption":{"en":"Tap at 4.80: carrying costs 27.40, digging 22.05, together 49.45.","hi-Latn":"Nal 4.80 par: dhone ka kharch 27.40, khudai 22.05, milkar 49.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,25,26],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,86],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"49.45","tone":"main"},{"label":"Carrying","value":"27.40","tone":"second"},{"label":"Digging","value":"22.05","tone":"third"}]},{"caption":{"en":"Tap at 5.60: carrying costs 29.80, digging 14.45, together 44.25.","hi-Latn":"Nal 5.60 par: dhone ka kharch 29.80, khudai 14.45, milkar 44.25."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,28,29],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,87],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"44.25","tone":"main"},{"label":"Carrying","value":"29.80","tone":"second"},{"label":"Digging","value":"14.45","tone":"third"}]},{"caption":{"en":"Tap at 6.40: carrying costs 32.20, digging 8.45, together 40.65.","hi-Latn":"Nal 6.40 par: dhone ka kharch 32.20, khudai 8.45, milkar 40.65."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,31,32],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,88],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"40.65","tone":"main"},{"label":"Carrying","value":"32.20","tone":"second"},{"label":"Digging","value":"8.45","tone":"third"}]},{"caption":{"en":"Tap at 7.20: carrying costs 34.60, digging 4.05, together 38.65.","hi-Latn":"Nal 7.20 par: dhone ka kharch 34.60, khudai 4.05, milkar 38.65."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,34,35],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,89],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"38.65","tone":"main"},{"label":"Carrying","value":"34.60","tone":"second"},{"label":"Digging","value":"4.05","tone":"third"}]},{"caption":{"en":"Tap at 8.00: carrying costs 37.00, digging 1.25, together 38.25. Lowest of these steps.","hi-Latn":"Nal 8.00 par: dhone ka kharch 37.00, khudai 1.25, milkar 38.25. In steps mein sabse kam."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,90,91],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,92],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"38.25","tone":"good"},{"label":"Carrying","value":"37.00","tone":"second"},{"label":"Digging","value":"1.25","tone":"third"}]},{"caption":{"en":"Tap at 8.80: carrying costs 41.00, digging 0.05, together 41.05.","hi-Latn":"Nal 8.80 par: dhone ka kharch 41.00, khudai 0.05, milkar 41.05."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,40,41],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,93],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"41.05","tone":"main"},{"label":"Carrying","value":"41.00","tone":"second"},{"label":"Digging","value":"0.05","tone":"third"}]},{"caption":{"en":"Tap at 9.60: carrying costs 45.00, digging 0.45, together 45.45.","hi-Latn":"Nal 9.60 par: dhone ka kharch 45.00, khudai 0.45, milkar 45.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,43,44],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,94],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"45.45","tone":"main"},{"label":"Carrying","value":"45.00","tone":"second"},{"label":"Digging","value":"0.45","tone":"third"}]},{"caption":{"en":"Tap at 10.40: carrying costs 49.00, digging 2.45, together 51.45.","hi-Latn":"Nal 10.40 par: dhone ka kharch 49.00, khudai 2.45, milkar 51.45."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,46,47],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,95],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"51.45","tone":"main"},{"label":"Carrying","value":"49.00","tone":"second"},{"label":"Digging","value":"2.45","tone":"third"}]},{"caption":{"en":"Tap at 11.20: carrying costs 53.80, digging 6.05, together 59.85.","hi-Latn":"Nal 11.20 par: dhone ka kharch 53.80, khudai 6.05, milkar 59.85."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,49,50],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,96],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"59.85","tone":"main"},{"label":"Carrying","value":"53.80","tone":"second"},{"label":"Digging","value":"6.05","tone":"third"}]},{"caption":{"en":"Tap at 12.00: carrying costs 61.00, digging 11.25, together 72.25.","hi-Latn":"Nal 12.00 par: dhone ka kharch 61.00, khudai 11.25, milkar 72.25."},"panels":[{"type":"plot","x":[-0.5,12.5],"y":[0,5],"marks":[0,1,2,3,52,53],"xLabel":"position","yLabel":"buckets"},{"type":"plot","x":[-0.5,12.5],"y":[0,130],"marks":[6,79,80,97],"xLabel":"position","yLabel":"cost"}],"readouts":[{"label":"Total","value":"72.25","tone":"main"},{"label":"Carrying","value":"61.00","tone":"second"},{"label":"Digging","value":"11.25","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you minimise weighted distances plus a square term exactly?",
+    "back": "The slope only grows, and it jumps by twice the weight at each point. Sort, take running sums, find where the slope stops being below zero. The answer is that point or the flat point of the gap before it."
+  },
+  "related": [
+    "ml-idli-stall-tomorrow",
+    "ml-papad-roller-which-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori gali ke liye ek nal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `a` aur `c`; phir `n` positions; phir baltiyon ki `n` ginti.",
+      "output_format": "Har case ke liye ek line: sabse achhi jagah aur uski cost, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ b[i], a ≤ 1000, whole numbers`\n- `1 ≤ w[i] ≤ 10, whole numbers`\n- `0.01 ≤ c ≤ 100000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ghar hamesha hota hai.",
+        "ties": "Sabse achhi jagah hamesha ek hi hai, kyunki c 0 se bada hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Nal ko zara sa daayein khiskao. Kaunse ghar faayde mein hain, kaunse nuksaan mein, aur kitna? Pipe is kadam par kya kehta hai?",
+        "Inhe jodo to cost ka slope mil jaata hai. Baayein se daayein wo sirf badhta hai, aur ghar par `2 * w` se uchhalta hai. Sabse achhi jagah wahan hai jahan wo zero se neeche rehna band karta hai.",
+        "Gharon ko sort karo. `S` = baayein ki baltiyan minus daayein ki baltiyan ho to gap ke andar slope `S + c * (x - a)` hai. Pehla ghar dhoondo jiske baad wo zero se neeche nahi hai. Jawab wahi ghar hai ya usse theek pehle wale gap ka ek point."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghar ko lo, aur gharon ko baayein aur daayein baantne ke har tareeke ke liye us curve ka flat point; har ek ki poori cost nikaalo aur sabse chhoti rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gharon ko sort karo aur running sums se har ghar ke theek baad ka slope nikaalo; pehla slope jo zero se neeche nahi hai ghar batata hai, aur usse pehle wale gap ka flat point pehle aa sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 4 aur 10 ke beech slope 3 + 1 - 1 + (x - 8) hai, jo 5 par zero hai: dhona 3 + 5 + 5 aur khudai 4.5. Case 2 mein 2 ke baayein slope zero se neeche hai aur daayein zero se upar, isliye nal ghar par hi lagta hai."
+            },
+            {
+              "explanation": "Pipe bahut daayein hai. Dono gharon ke aage slope 3 + 0.5(x - 20) hai, jo 14 par zero hai: dhona 11 + 26 aur khudai 9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch gharon ki gali, har ghar apni baltiyon jitna ooncha, aur pipe ka sira. Nal baayein se daayein chalta hai, aur saath mein total cost girti hai phir badhti hai, uske do hisse neeche bane hain. Pipe ka zor tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Weighted doori aur ek square term ka jod theek theek sabse kam kaise karte hain?",
+        "back": "Slope sirf badhta hai, aur har point par weight ke dugne se uchhalta hai. Sort karo, running sums lo, dekho slope kahan zero se neeche rehna band karta hai. Jawab wahi point hai ya pehle wale gap ka flat point."
+      }
+    }
+  }
+}
