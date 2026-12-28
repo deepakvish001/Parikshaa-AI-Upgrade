@@ -6,7 +6,7 @@ Jawab do hisson me jaata hai: pehle status aur headers, phir body, tukda-tukda. 
 
 **1. Ek cell.** Quotes tabhi chahiye jab cell me comma, `"` ya line break ho. `value ?? ""` `null` aur gayab value ko khaali karta hai; `value || ""` to `0` wali price bhi mita deta.
 
-**2. Jawab ko chhune se pehle pehli kitaab lo.**
+**2. Jawab ko chhune se pehle pehli kitab lo.**
 
 ```js
 const books = readBooks();
@@ -23,8 +23,8 @@ Jo source shuru se hi toota hai wo yahin tootega, jab 500 dena abhi mumkin hai. 
 
 ## Aam galtiyan
 
-- **`finally` ya `catch` me `res.end()`.** Buyer ko 200 aur aadhi kitaabon wali saaf file milti hai, aur kisi ko kabhi pata nahi chalta.
-- **Aakhir me `lines.join("\n")`.** Teen kitaabon par theek. Teen lakh kitaabon aur das callers par server ki memory khatam.
+- **`finally` ya `catch` me `res.end()`.** Buyer ko 200 aur aadhi kitabon wali saaf file milti hai, aur kisi ko kabhi pata nahi chalta.
+- **Aakhir me `lines.join("\n")`.** Teen kitabon par theek. Teen lakh kitabon aur das callers par server ki memory khatam.
 - **Akela `await once(res, "drain")`.** Chalta hai, par caller chala jaaye to `drain` kabhi nahi aata aur function hamesha intezaar karta rehta hai. `pipeline` ye bhi dekh leta hai.
 
 Kaam par log cells ke liye aksar `csv-stringify` jaisa package lete hain. Tab do baatein poochho: Excel Hindi sahi tabhi dikhata hai jab file byte order mark se shuru ho, aur `=` se shuru hone wala cell formula ki tarah chalta hai, jo khatra hai jab titles anjaan log likhte hain.

@@ -2,11 +2,11 @@
 
 Code ko hatakar doosri jagah rakhna ek kaam hai, use behtar banana doosra. Dono alag dino par karo. Hatate waqt sawaal ek hi hai, "kya har caller ko wahi milta hai jo kal milta tha?", aur iska saaf jawab tabhi hai jab raaste me kuch sudhara na jaaye.
 
-Doosra hissa un files ka hai jinhe ek doosre ki zaroorat hai. Books ko batana hai ki kitaab kisne rakhwayi, holds ko kitaab dhoondhni hai. Agar `books.js` `holds.js` ko import kare aur `holds.js` `books.js` ko, to ek circle banta hai, aur wo tikega ya nahi ye is par hai ki **pehle kaun import hua**.
+Doosra hissa un files ka hai jinhe ek doosre ki zaroorat hai. Books ko batana hai ki kitab kisne rakhwayi, holds ko kitab dhoondhni hai. Agar `books.js` `holds.js` ko import kare aur `holds.js` `books.js` ko, to ek circle banta hai, aur wo tikega ya nahi ye is par hai ki **pehle kaun import hua**.
 
 ## Ek-ek kadam
 
-**1. Hatane se pehle padho.** Jo ajeeb lage use likh lo: `/ping` header se upar hai, isliye uspar header nahi. `/books/free` `/books/:id` se upar hai. `parseInt` `/books/3-malgudi-days` ko chalne deta hai. Nayi kitaab ka jawab `200` hai, naye hold ka `202`. Books `{"error"}` bolti hain, holds `{"message", "code"}`. Inme se har ek aisa jawab hai jiske bharose koi ho sakta hai.
+**1. Hatane se pehle padho.** Jo ajeeb lage use likh lo: `/ping` header se upar hai, isliye uspar header nahi. `/books/free` `/books/:id` se upar hai. `parseInt` `/books/3-malgudi-days` ko chalne deta hai. Nayi kitab ka jawab `200` hai, naye hold ka `202`. Books `{"error"}` bolti hain, holds `{"message", "code"}`. Inme se har ek aisa jawab hai jiske bharose koi ho sakta hai.
 
 **2. Jo poore stall ka hai wo `app.js` me rehta hai,** purane kram me: `/ping`, header, JSON parser, dono routers, aakhri 404, error handler. Header parser se pehle aata hai, isliye tooti body ke jawab me bhi wo hota hai.
 
@@ -28,7 +28,7 @@ Kaam par aise badlaav se pehle log purane program ke jawab bahut si requests par
 
 ## Aam galtiyan
 
-- **Har file `stall.json` khud padhti hai.** Circle gaya, aur sach bhi gaya: aaj judi kitaab hold nahi ho sakti, kyunki holds ki apni alag shelf hai.
+- **Har file `stall.json` khud padhti hai.** Circle gaya, aur sach bhi gaya: aaj judi kitab hold nahi ho sakti, kyunki holds ki apni alag shelf hai.
 - **Saare errors ki ek shape.** Achhi ichchha hai, agle hafte ke liye, callers ko bata kar.
 - **Do imports ki jagah badalna jab tak start na ho jaaye.** Galti wahin hai aur agli file ka intezaar kar rahi hai.
 

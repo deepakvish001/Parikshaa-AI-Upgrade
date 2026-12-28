@@ -6,13 +6,13 @@ File ek hi baar chalti hai, chahe use kitni bhi baar import karo. Isliye `stall.
 
 **1. State andar jaati hai.** `shelf`, `sales`, `lastId` aur Express app khud, sab `makeStall` me bante hain. App bahar reh gaya to dono stall apne routes ek hi app par lagate hain, aur pehla route jeet jaata hai: Meena ke customer ko Ravi ka naam dikhta hai.
 
-**2. List copy hoti hai, aur uski kitaabein bhi.**
+**2. List copy hoti hai, aur uski kitabein bhi.**
 
 ```js
 const shelf = books.map((book) => ({ ...book }));
 ```
 
-`[...books]` nayi list deta hai, par usme **wahi objects** hote hain. Ravi ki jodi hui kitaab Ravi ke paas hi rehti hai, isliye sab theek lagta hai. Par `book.soldOn = ...` us ek kitaab par likhta hai jo dono stall ke paas hai, aur wo Meena ki table se bhi gayab ho jaati hai.
+`[...books]` nayi list deta hai, par usme **wahi objects** hote hain. Ravi ki jodi hui kitab Ravi ke paas hi rehti hai, isliye sab theek lagta hai. Par `book.soldOn = ...` us ek kitab par likhta hai jo dono stall ke paas hai, aur wo Meena ki table se bhi gayab ho jaati hai.
 
 **3. Function diya jaata hai, uska result nahi.** `today` function isliye hai ki server hafton chalta hai. Use bikri ke waqt call karo. `makeStall` me sabse upar `const day = today()` hamesha wahi din rahega jis din stall khula.
 

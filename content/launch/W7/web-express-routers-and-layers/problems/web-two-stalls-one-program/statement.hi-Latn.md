@@ -12,12 +12,12 @@ Ravi ke book stall ka ek chhota program hai. Ab Meena uske bagal me stall khol r
 | Request | Jawab |
 |---|---|
 | `GET /` | `{"stall": "Ravi Book Corner", "sold": 0}` |
-| `GET /books` | jo kitaabein abhi biki nahi |
-| `POST /books`, body `{"title": "Atlas", "price": 150}` | `201` aur kitaab apni id ke saath: is stall ki ab tak ki sabse badi id se ek zyada, khaali stall par `1` |
-| `POST /books/1/sold` | kitaab, `"soldOn": "2026-03-08"` ke saath, ya `404` aur `{"error": "No such book"}` agar wo hai hi nahi ya bik chuki |
-| `GET /sales` | biki hui kitaabein apne `soldOn` ke saath, pehle biki pehle |
+| `GET /books` | jo kitabein abhi biki nahi |
+| `POST /books`, body `{"title": "Atlas", "price": 150}` | `201` aur kitab apni id ke saath: is stall ki ab tak ki sabse badi id se ek zyada, khaali stall par `1` |
+| `POST /books/1/sold` | kitab, `"soldOn": "2026-03-08"` ke saath, ya `404` aur `{"error": "No such book"}` agar wo hai hi nahi ya bik chuki |
+| `GET /sales` | biki hui kitabein apne `soldOn` ke saath, pehle biki pehle |
 
-- Ek stall par jo hota hai wo doosre par kabhi nahi dikhta, jabki `server.js` dono ko **wahi ek list** deta hai. List aur uski kitaabein waisi hi rehti hain jaisi di gayi thi.
+- Ek stall par jo hota hai wo doosre par kabhi nahi dikhta, jabki `server.js` dono ko **wahi ek list** deta hai. List aur uski kitabein waisi hi rehti hain jaisi di gayi thi.
 - Bikri par wahi din likha jaata hai jis din wo hui, aur `tell` ek baar call hota hai, `"Ravi Book Corner: Wings of Fire"` ke saath.
 - Kitne bhi stall ban sakte hain, server chalte waqt bhi.
 

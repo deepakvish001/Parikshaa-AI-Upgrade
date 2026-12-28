@@ -1,6 +1,6 @@
-Farida second-hand kitaabein ek counter par bechti hai, jiska program HTTP bolta hai, aur Sunday ko ek till par, jo plain text bhejta hai. Dono ek hi shelf se bechte hain, isliye dono par wahi niyam chalne chahiye. **`service.js` me `sell(lines)` likho aur `routes.js` poora karo.**
+Farida second-hand kitabein ek counter par bechti hai, jiska program HTTP bolta hai, aur Sunday ko ek till par, jo plain text bhejta hai. Dono ek hi shelf se bechte hain, isliye dono par wahi niyam chalne chahiye. **`service.js` me `sell(lines)` likho aur `routes.js` poora karo.**
 
-`sell` `{bookId, copies}` ki list leta hai, shelf se kitaabein uthata hai, sale save karta hai aur use wapas deta hai. Use request aur response ka kuch pata nahi: `till.js` bhi use call karta hai. Niyam toote to wo `code` wala error throw karta hai; kai toote hon to jo is table me upar hai:
+`sell` `{bookId, copies}` ki list leta hai, shelf se kitabein uthata hai, sale save karta hai aur use wapas deta hai. Use request aur response ka kuch pata nahi: `till.js` bhi use call karta hai. Niyam toote to wo `code` wala error throw karta hai; kai toote hon to jo is table me upar hai:
 
 | `code` | Kab | Status |
 |---|---|---|
@@ -15,7 +15,7 @@ Farida second-hand kitaabein ek counter par bechti hai, jiska program HTTP bolta
 
 **Till:** `1x2 3x1`, `POST /till` par bheja gaya, `SOLD 330` deta hai, ya `NO not-enough`.
 
-- Ek kitaab do lines me ho sakti hai. Sales ek hi pal me aa sakti hain. Jo hai nahi wo bikta nahi.
+- Ek kitab do lines me ho sakti hai. Sales ek hi pal me aa sakti hain. Jo hai nahi wo bikta nahi.
 - `store.js` apne kisi error se fail ho sakta hai. Tab counter `500` aur `{"error": "trouble"}` deta hai, store ke words ya code ke bina.
 - Jo sale nahi hui, chahe wajah kuch bhi ho, uske baad har copy shelf par wapas hai.
 

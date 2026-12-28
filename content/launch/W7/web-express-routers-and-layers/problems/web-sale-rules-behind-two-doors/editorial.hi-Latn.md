@@ -6,9 +6,9 @@ Teen layers, aur har ek ko ek hi baat pata hai. **Route** HTTP jaanta hai: body 
 
 **1. Code ke saath mana karo.** Service `409` nahi bol sakti: till ke paas status hote hi nahi. Wo `code` wala error throw karti hai, jo dukaan ki apni bhasha ka ek word hai. Counter use status banata hai, till use `NO not-enough` banata hai.
 
-**2. Pehle wo sab jo bina kuch badle poocha ja sakta hai.** Khaali list, galat copies, anjaan kitaabein: ye shelf ko chhune se pehle pata chal jaate hain, isliye kuch wapas nahi karna padta.
+**2. Pehle wo sab jo bina kuch badle poocha ja sakta hai.** Khaali list, galat copies, anjaan kitabein: ye shelf ko chhune se pehle pata chal jaate hain, isliye kuch wapas nahi karna padta.
 
-**3. Phir uthao, aur `take` ki baat maano.** `findBook` ne bataya tha ki kitni copies *thi*. Jab aap intezaar kar rahe the, koi doosri sale aakhri copy le ja sakti thi, ya aapki apni pehli line, agar ek kitaab do lines me hai. Sach sirf `take` ka jawab hai, kyunki wo ek hi kadam me dekhta aur uthata hai.
+**3. Phir uthao, aur `take` ki baat maano.** `findBook` ne bataya tha ki kitni copies *thi*. Jab aap intezaar kar rahe the, koi doosri sale aakhri copy le ja sakti thi, ya aapki apni pehli line, agar ek kitab do lines me hai. Sach sirf `take` ka jawab hai, kyunki wo ek hi kadam me dekhta aur uthata hai.
 
 **4. Jo uthaya uski list rakho.** Store me transaction nahi hai, isliye wapasi ka raasta aapko banana hai:
 
